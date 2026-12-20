@@ -62,6 +62,8 @@ Review intelligent tutoring, knowledge tracing, adaptive feedback and generative
 
 ## 05 Product and Competitive Research
 
+See the [product research protocol](05-product-and-competitive-research/README.md) and its common task.
+
 **Question.** How well can someone teach, practice and revisit one useful idea with tools available today?
 
 Sample at least one accessible product from each group. Candidate names are starting points for investigation.
