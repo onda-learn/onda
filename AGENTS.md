@@ -18,15 +18,15 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 
 ## Architecture
 
-ADR-0001 owns the stack and its reasons:
+ADR-0001 owns the stack and its reasons. `docs/adr/README.md` lists the decisions on access, files, agents, language and ingestion.
 
 - **Next.js** serves the mobile web app and the API.
 - **Supabase** (Cloud or self-hosted) supplies Postgres, auth, files, realtime and vector search.
-- **One Node worker** runs document processing and long AI jobs. It shares the app's codebase and Docker image.
+- **One Node worker** runs document ingestion and every agent run. It shares the app's codebase and Docker image.
 
 These rules hold across all parts:
 
-- RLS decides who can read data. An AI tutor searches with the learner's permissions, never with the service role.
+- RLS decides who can read data. An agent's tools act as the member, never with the service role.
 - The server scores answers. The browser never does.
 - Community serves one organization per installation. Do not add a tenant identifier.
 - AI calls must work with the organization's own key and with OpenAI-compatible local models.

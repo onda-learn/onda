@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
 updated: 2026-12-20
-related: [README.md, ../data-models/README.md]
+related: [README.md, 0006-agent-runs.md, ../data-models/README.md]
 sources: [../../README.md, ../research/README.md, ../../LICENSE.md]
 tags: [stack, nextjs, supabase, realtime, rag]
 ---
@@ -18,6 +18,8 @@ tags: [stack, nextjs, supabase, realtime, rag]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0006](0006-agent-runs.md) replaces one clause: the worker, not the Next.js server, calls AI providers for live requests.
 
 ## Context
 

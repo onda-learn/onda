@@ -17,6 +17,12 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | ADR | Decision | Status |
 | --- | --- | --- |
 | [0001](0001-nextjs-and-supabase.md) | Build Community v1 with Next.js and Supabase | Accepted |
+| [0002](0002-access-and-realtime.md) | Enforce access in Postgres and send realtime through Broadcast | Accepted |
+| [0003](0003-file-storage.md) | Keep files in private buckets behind signed URLs | Accepted |
+| [0004](0004-agent-runtime.md) | Run agents through one guarded runtime | Accepted |
+| [0005](0005-language-and-time.md) | Keep interface language, content language and time zone separate | Accepted |
+| [0006](0006-agent-runs.md) | Execute agent runs in the worker and record them in Postgres | Accepted |
+| [0007](0007-document-ingestion.md) | Ingest documents in the worker and search them with hybrid search | Accepted |
 
 ## Authoring rules
 
