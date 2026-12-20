@@ -9,6 +9,8 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 | Touching | Read |
 | --- | --- |
 | Anything under `docs/` | `docs/README.md` |
+| Product behavior or rules | `docs/features/` |
+| A flow across people, screens or services | `docs/workflows/` |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR; never override one from code. |
 | Tables, migrations, RLS | `docs/data-models/README.md` |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
