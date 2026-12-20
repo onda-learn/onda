@@ -31,6 +31,8 @@ When can a colleague teach a task safely? Compare explanation, demonstration wit
 
 ### WL3 — Choosing a format and checking transfer
 
+[Findings](wl3/findings.md) · [Evidence](wl3/evidence.csv) · [Search log](wl3/search-log.csv)
+
 For the same task compare a conversation, a shared reference and a short lesson with practice. Search for job aids, knowledge reuse and transfer to work. Allow ordinary tools and record assistance. Score first use and a changed case after a week or at the next real opportunity. Prefer the simpler route when outcomes are comparable. Separate lack of opportunity from failure.
 
 ### WL4 — Accuracy, correction and retirement
