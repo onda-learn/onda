@@ -1,11 +1,11 @@
 date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
-2026-12-20,Web search,electronic performance support systems job aid training versus training workplace experiment performance time DOI,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Nguyen2008
-2026-12-20,Web search,knowledge reuse types Markus 2001 knowledge reuse intermediary situations DOI,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Markus2001
+2026-12-20,Web search,electronic performance support systems job aid training versus training workplace experiment performance time DOI,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract or excerpt: Nguyen2008
+2026-12-20,Web search,knowledge reuse types Markus 2001 knowledge reuse intermediary situations DOI,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract or excerpt: Markus2001
 2026-12-20,Web search,training transfer work environment support meta-analysis Hughes sustainment supervisors peer support,"English, focused",Unknown,Not tallied,Selective,0,0,Hughes2020 already cataloged in LS5. No new estimate
 2026-12-20,Web search,job aid checklist training performance retention randomized workplace novices expert task cognitive aids,"English, focused",Unknown,Not tallied,Selective,0,0,Implementation resource outside contrast
 2026-12-20,Web search,"""10.1002/piq.20017"" results participants EPSS training performance time Nguyen","English, focused",Unknown,Not tallied,Selective,0,0,Nguyen comparison check
 2026-12-20,Web search,electronic performance support system vs training job aid performance task experiment Kert PDF,"English, focused",Unknown,Not tallied,Selective,0,0,Self-regulation outside primary outcome
-2026-12-20,Web search,training transfer predictors meta-analysis Blume 89 studies DOI transfer same source,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Blume2010
+2026-12-20,Web search,training transfer predictors meta-analysis Blume 89 studies DOI transfer same source,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract or excerpt: Blume2010
 2026-12-20,Web search,Bedwell Enhancing training with well designed checklists training reuse DOI results,"English, focused",Unknown,Not tallied,Selective,1,1,Full Fletcher2018
 2026-12-20,Web search,"""Knowledge reuse through electronic knowledge repositories"" Chhim survey DOI performance results","English, focused",Unknown,Not tallied,Selective,0,0,Repository survey lead only
 2026-12-20,Web search,"""10.1111/ijtd.12139"" OR ""10.1002/piq.20017"" erratum correction retraction","English, focused",Unknown,Not tallied,Selective,0,0,Notice screen inconclusive

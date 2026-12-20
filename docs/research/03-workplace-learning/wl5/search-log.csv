@@ -1,9 +1,9 @@
 date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
 2026-12-20,Web search,Eurostat CVTS paid working time costs training indirect cost 2020 hours participants enterprises,"English, focused",Unknown,Not tallied,Selective,0,0,Eurostat definitions already cataloged WL1
-2026-12-20,Web search,OECD employer training costs working time SMEs replacement costs opportunity case studies,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract OECDSkills2021 chapter excerpt
+2026-12-20,Web search,OECD employer training costs working time SMEs replacement costs opportunity case studies,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract or excerpt: OECDSkills2021 chapter excerpt
 2026-12-20,Web search,interrupted work cost more speed stress Mark experiment 48 pdf,"English, focused",Unknown,Not tallied,Selective,1,1,Full Mark2008
 2026-12-20,Web search,knowledge management benefits reuse cost authoring maintenance documentation software case study ROI empirical,"English, focused",Unknown,Not tallied,Selective,0,0,Unverified cost benchmarks excluded
-2026-12-20,Web search,time cost course development training asynchronous hours survey Chapman ATD limitations,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Defelice2021 methods excerpt only
+2026-12-20,Web search,time cost course development training asynchronous hours survey Chapman ATD limitations,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract or excerpt: Defelice2021 methods excerpt only
 2026-12-20,Web search,SME training costs working time employee replacement survey employers UK skills survey 2022 off the job labour cost report,"English, focused",Unknown,Not tallied,Selective,1,1,Full IFF2024 updated report
 2026-12-20,Web search,Mark cost interrupted work DOI 2008 results stress errors,"English, focused",Unknown,Not tallied,Selective,0,0,Mark DOI check
 2026-12-20,Web search,"""Incentives for SMEs to Invest in Skills"" 1eb16dc7 DOI OECD publication year","English, focused",Unknown,Not tallied,Selective,0,0,OECD metadata

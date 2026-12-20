@@ -60,6 +60,8 @@ For each direction keep findings.md, evidence.csv and search-log.csv. Identify t
 3. Use matched fictional tasks for the three routes. Counterbalance route and case order. Keep access to tools and scoring criteria constant. Measure both immediate success and independent performance on a changed case. Introduce a source revision and observe correction through retirement.
 4. Before recruitment agree on acceptable errors, a meaningful learning difference, follow-up, sample size, missing data rules and stop conditions. Stop for disclosure, coercion or unsafe advice. Report only anonymized aggregates. Use interviews to explain barriers and trials to compare outcomes.
 
-## Completion criteria
+## First review outputs
 
-Publish a workflow map, a workload budget method and a fieldwork guide after the five evidence reviews. Label hypothetical inputs and untested policies. An observed budget requires measured alternatives and participant agreement. Do not infer one from the literature alone.
+The five focused literature reviews are complete. Use the [workflow map](workflow-map.md) to choose a route, the [fieldwork guide](fieldwork-guide.md) to observe it and the [workload budget](workload-budget.md) with its [blank log](workload-log.csv) to compare costs. Interviews, route trials and an agreed local budget remain open.
+
+Each review used a separate headless Sonnet search session. Two additional sessions checked selected public text extracts. Search logs separate reported queries from independent checks. A full-text entry indicates access to the paper and inspection of relevant sections. Abstract entries include indexed excerpts. Searches were selective, with unknown result counts and incomplete correction coverage. The five reviews do not establish a causal advantage for a particular staffing model.

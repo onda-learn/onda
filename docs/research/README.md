@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — The first Learning Science and Behavioral Science reviews are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
+**Status** — The first reviews of Learning Science, Behavioral Science and Workplace Learning are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 
@@ -40,15 +40,9 @@ The [protocol](02-behavioral-science/README.md) links the five reviews on motiva
 
 ## 03 Workplace Learning
 
-The [review protocol](03-workplace-learning/README.md) covers WL1 through WL5.
+How does one colleague’s useful explanation become something another can find, trust and apply later?
 
-**Question.** How does one colleague’s useful explanation become something another can find, trust and apply later?
-
-- Review research on informal learning, peer teaching, knowledge sharing and transfer in small and medium-sized organizations. Compare teams with and without L&D specialists. Look for cases where direct conversation already works well.
-- Invite learners, occasional authors and experienced trainers to reconstruct the last time they taught or learned a task. Ask what prompted it, who checked the advice and what happened when it changed.
-- Map the same task through a conversation, a shared document and a short lesson. Count preparation, review, corrections, coordination and upkeep. Include time spent by everyone involved.
-
-**Decision.** Define the simplest viable path from draft to correction or retirement. Identify who owns accuracy, when expert review is essential and when a lesson adds unnecessary work. Derive a time budget from observed alternatives and what participants consider sustainable.
+The [protocol and five reviews](03-workplace-learning/README.md) cover informal learning, peer teaching, format choice, accuracy and workload. Use the [workflow map](03-workplace-learning/workflow-map.md) to compare a conversation, reference and lesson. The [fieldwork guide](03-workplace-learning/fieldwork-guide.md) and [workload budget](03-workplace-learning/workload-budget.md) describe how to collect the missing local evidence. The example costs are fictional.
 
 ## 04 AI in Education
 
