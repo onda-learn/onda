@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — The first reviews of Learning Science, Behavioral Science, Workplace Learning and AI in Education are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
+**Status** — The first reviews of all five tracks are complete. The [product comparison](05-product-and-competitive-research/comparison.md) distinguishes documented behavior from isolated tests. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 
@@ -62,7 +62,7 @@ Review intelligent tutoring, knowledge tracing, adaptive feedback and generative
 
 ## 05 Product and Competitive Research
 
-See the [product research protocol](05-product-and-competitive-research/README.md) and its common task.
+See the [product research protocol](05-product-and-competitive-research/README.md) and [task comparison](05-product-and-competitive-research/comparison.md).
 
 **Question.** How well can someone teach, practice and revisit one useful idea with tools available today?
 

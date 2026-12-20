@@ -1,7 +1,7 @@
 ---
 title: Product and Competitive Research Protocol
 type: reference
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 
@@ -11,17 +11,19 @@ updated: 2026-12-20
 
 Can an occasional author help a colleague apply one changing rule with less total work than sharing a document? Who can see an error, and who must act after a correction?
 
+**First pass complete.** Read the [comparison](comparison.md) or use the [observation sheet](walkthrough.csv). Each review links its evidence and search log. Claude Sonnet headless assisted discovery in five separate sessions. We checked public sources separately. Search counts are unknown and screening was selective. Relative page dates reflect the search index at access.
+
 ## Sample and decisions before review
 
 Choose one publicly documented example per group. These products represent different jobs. A combined feature score would favor broad platforms regardless of the work involved.
 
 | Review | Sample | Decision | What would change it |
 | --- | --- | --- | --- |
-| PC1 Consumer | Khan Academy | Offer a focused retry | Drop the extra step if it delays the next independent attempt |
-| PC2 Microlearning | 7taps | Share through a short link | Require identity only when the task needs continuity or proof |
-| PC3 Workplace | TalentLMS | Keep practice apart from required records | Expose additional detail only for an agreed intervention |
-| PC4 Study | Anki | Offer a review after a break | Prefer a simple reminder if history adds burden without better recall |
-| PC5 Self-hostable | Moodle | Make corrections traceable | Use an existing platform if it meets the same workload and control constraints |
+| [PC1](pc1/findings.md) Consumer | Khan Academy | Offer a focused retry | Drop the extra step if it delays the next independent attempt |
+| [PC2](pc2/findings.md) Microlearning | 7taps | Share through a short link | Require identity only when the task needs continuity or proof |
+| [PC3](pc3/findings.md) Workplace | TalentLMS | Keep practice apart from required records | Expose additional detail only for an agreed intervention |
+| [PC4](pc4/findings.md) Study | Anki | Offer a review after a break | Prefer a simple reminder if history adds burden without better recall |
+| [PC5](pc5/findings.md) Self-hostable | Moodle | Make corrections traceable | Use an existing platform if it meets the same workload and control constraints |
 
 ## Common walkthrough
 
