@@ -51,6 +51,8 @@ Track voluntary practice during use and for at least two weeks after the reward 
 
 ### BS5 — Returning after a break
 
+[First review](bs5/findings.md) · [Evidence](bs5/evidence.csv) · [Search log](bs5/search-log.csv)
+
 Compare a neutral invitation, a fresh start and a catch-up list after gaps of one day, two weeks and a month. Examine guilt, avoidance, self-compassion, changed goals and reasons for leaving. Distinguish a planned pause, a completed goal and an unwanted lapse.
 
 Measure the first meaningful attempt within seven days of the next opportunity and continued practice four weeks later. Ask about pressure and check independent performance. Remove backlog cues if they discourage return. Preserve the option to retire a goal.
