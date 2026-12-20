@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Onda · Hỏi để lắng nghe</title>
+<style>
+/* Exploratory learner flow. See ../EXPERIENCE.md for key flows and state patterns. */
+*{box-sizing:border-box}body{--paper:white;--ink:#142f52;--muted:#536886;--line:#dae6ee;--accent:#4543cf;--soft:#f0efff;margin:0;background:#e6f5f8;color:var(--ink);font:16px/1.45 ui-rounded,'Avenir Next',system-ui,sans-serif}
+body.night{--paper:#16273b;--ink:#f4fbff;--muted:#bdd2e7;--line:#38506a;--accent:#c2beff;--soft:#293858;background:#0e1d30}
+main{background:var(--paper);max-width:620px;margin:26px auto;border-radius:36px;box-shadow:0 18px 64px #27628a14;padding:24px 32px 30px}
+.compact main{max-width:390px;padding:22px}
+nav,header,.row,aside{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:22px}
+.logo{font-size:32px;letter-spacing:-2px;color:var(--accent);font-weight:1000;line-height:1}
+small,aside{color:var(--muted);font-size:14px;font-weight:650}
+.track{background:var(--line);height:10px;border-radius:10px;width:82px;overflow:hidden}
+.track div{height:100%;background:#13c6af;border-radius:inherit}
+button,select,summary{font:inherit;cursor:pointer;color:inherit;min-height:46px}
+button,select{background:var(--paper);border:2px solid var(--line);border-radius:17px;padding:10px 16px;font-weight:750;box-shadow:0 3px var(--line)}
+button:hover,select:hover{border-color:var(--accent)}
+button:active{transform:translateY(3px);box-shadow:none}
+:focus-visible{outline:3px solid #e57828;outline-offset:4px}
+button{width:100%}
+.primary{background:#534be2;color:white;border:none;font-size:18px;box-shadow:0 5px #3830b8;min-height:55px}
+.primary:hover{background:#443cd3}
+figure{margin:0;border-radius:24px;overflow:hidden;background:#b8b8ff}
+svg{display:block;width:100%}
+h1{font-size:clamp(24px,6vw,32px);line-height:1.22;letter-spacing:-.8px;margin:6px 0 12px;font-weight:850}
+.tag{color:var(--accent);font-size:13px;font-weight:850;letter-spacing:1px;margin:22px 0 0}
+p{color:var(--muted);margin:0 0 24px;font-size:17px}
+.answer{display:flex;align-items:center;gap:14px;text-align:left;margin:14px 0;padding:14px;font-weight:650}
+.answer b{padding:5px 10px;border-radius:10px;background:var(--soft);color:var(--accent)}
+.answer[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.note{padding:17px;border-radius:19px;background:#fff3da;color:#71411d;margin:18px 0}
+.good{background:#def9eb;color:#075444}
+.note strong{display:block;margin-bottom:4px}
+footer{margin-top:22px;display:grid;gap:10px}
+.link{color:var(--accent);border:0;box-shadow:none}
+aside{justify-content:center;flex-wrap:wrap;padding:10px}
+aside button{width:auto}
+details{text-align:center;color:var(--muted);font-size:13px;max-width:620px;margin:14px auto 32px}
+summary{padding:12px}
+@media(max-width:660px){main,.compact main{padding:22px 20px;margin:0 auto;border-radius:0 0 28px 28px}h1{font-size:26px}}
+</style>
+<main>
+<header><div class="logo">onda</div><div class="row"><small id="step"></small><div class="track"><div id="bar"></div></div></div></header>
+<figure>
+<svg viewBox="0 0 560 305" role="img" aria-label="Cá voi xanh lắng nghe bạn chim nhỏ giữa biển">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#afaaff"/><stop offset="1" stop-color="#ffddd2"/></linearGradient>
+<path id="star" d="M0 -12 Q1 -1 10 0 Q1 1 0 12 Q-1 1 -10 0 Q-1 -1 0 -12" fill="white"/>
+</defs>
+<rect width="560" height="305" fill="url(#sky)"/>
+<circle cx="428" cy="147" r="103" fill="#ffe79c"/>
+<path fill="#fffcf6" d="M-5 116v-40q24 -11 38 2c11 -56 84 -49 89 5q35 -8 45 33M470 130q4 -28 37 -26q10 -45 55 -36v62"/>
+<g fill="#847fee"><path d="M0 171q60 -55 125 23H0M420 194q67 -69 106 -41l34 -12v63Z"/></g>
+<path fill="#7386f7" d="M0 182 Q42 166 135 183 T310 186 T560 178 V305H0"/>
+<path fill="#485fe0" d="M0 218q46 -31 143 -6T327 220T560 208V305H0"/>
+<g fill="#05abb9" stroke="#123859" stroke-width="6" stroke-linejoin="round">
+<path d="M226 186Q144 234 123 161Q129 116 77 112Q71 135 86 151Q54 141 34 164Q62 203 101 184Q120 252 203 250"/>
+<path fill="#10cfcb" d="M140 211C209 209 174 77 298 76C418 74 441 235 344 260Q210 291 140 211Z"/>
+</g>
+<path fill="#e6fffa" d="M215 247Q242 240 270 210Q318 155 389 194Q377 253 310 260Q252 267 215 247"/>
+<path fill="#05abb9" stroke="#123859" stroke-width="6" stroke-linecap="round" d="M246 192q-12 51 -63 34q-4 -18 26 -31"/>
+<g fill="#123859"><ellipse cx="292" cy="152" rx="10" ry="14"/><ellipse cx="363" cy="149" rx="9" ry="13"/></g>
+<g fill="white"><circle cx="295" cy="147" r="3"/><circle cx="366" cy="144" r="3"/></g>
+<path d="M319 161q10 16 21 -2" fill="none" stroke="#123859" stroke-width="5" stroke-linecap="round"/>
+<g fill="#ff9596"><ellipse cx="274" cy="176" rx="15" ry="8"/><ellipse cx="376" cy="170" rx="12" ry="7"/></g>
+<path d="M222 132q11 -21 32 -29" stroke="#83fff3" stroke-width="10" stroke-linecap="round" fill="none"/>
+<path d="M271 61q-5 -35 -38 -35q-23 0 -11 20q7 8 18 2q17 -5 31 13M280 53q-6 -36 17 -40q22 0 11 18q-18 3 -28 22" fill="#f3fcff"/>
+<g stroke="#123859" stroke-width="5" stroke-linejoin="round"><path d="M422 217Q415 156 450 155Q477 153 480 184L503 178Q492 224 458 225Z" fill="#ffcd44"/><path d="M427 177l-16 7l15 5" fill="#ff8842"/><path d="M449 193q10 10 26 -2" stroke-linecap="round" fill="none"/></g>
+<circle cx="440" cy="173" r="5" fill="#123859"/>
+<g fill="#fff"><path d="M415 89h32a17 17 0 0 1 0 34h-7l-12 11v-11h-13a17 17 0 0 1 0 -34Z"/></g>
+<g fill="#4543cf"><circle cx="418" cy="106" r="4"/><circle cx="431" cy="106" r="4"/><circle cx="444" cy="106" r="4"/></g>
+<path d="M0 245Q45 221 112 250T240 261T390 246T560 228V305H0" fill="#2747be"/>
+<path d="M0 274Q45 247 155 280T365 281T560 267V305H0" fill="#3c60de"/>
+<g stroke="#b4cdff" stroke-width="6" stroke-linecap="round"><path d="M33 249h40M105 281h28M393 267h48M423 224h67M493 288h33"/></g>
+<use href="#star" x="163" y="74"/><use href="#star" x="336" y="45"/><use href="#star" x="89" y="223"/><use href="#star" x="377" y="287"/><use href="#star" x="513" y="46"/>
+</svg></figure>
+<section id="content" aria-live="polite"></section>
+</main>
+<details><summary>Bản mẫu · Video minh hoạ bằng thẻ nội dung</summary>
+<aside><select aria-label="Trạng thái" onchange="show(this.value)" id="mode"><option value="start">Bắt đầu</option><option value="story">Ví dụ</option><option value="quiz">Câu hỏi</option><option value="done">Hoàn thành</option><option value="empty">Trống</option><option value="loading">Đang tải</option><option value="error">Mất kết nối</option></select><button onclick="document.body.classList.toggle('night')">Sáng / Tối</button><button onclick="document.body.classList.toggle('compact')">Hẹp / Rộng</button></aside></details>
+<script>
+const answers=['Do thiếu thời gian nên bạn gặp khó khăn à?','Điều gì khiến bạn gặp khó khăn khi bắt đầu?','Bạn đã thử lập kế hoạch chưa?']
+const notes=['“Thiếu thời gian” là phỏng đoán của mình. Thử để bạn ấy tự kể xem điều gì khiến họ thấy khó nhé.','Câu hỏi này để người bạn tự kể điều đang vướng. Hỏi xong, thử chờ vài giây nhé.','Bạn đang gợi ý một cách giải quyết. Thử tìm hiểu khó khăn của người bạn trước nhé.']
+const card=(tag,title,body,actions)=>'<div class="tag">'+tag+'</div><h1>'+title+'</h1><p>'+body+'</p>'+actions
+const btn=(label,to,cls='primary')=>'<button class="'+cls+'" onclick="show(\''+to+'\')">'+label+'</button>'
+const foot=(...actions)=>'<footer>'+actions.join('')+'</footer>'
+const stages={
+ start:['GIAO TIẾP','Hỏi để lắng nghe','Thử một cách hỏi giúp người đối diện thoải mái kể câu chuyện của mình.',foot(btn('Bắt đầu','story'))],
+ story:['VÍ DỤ','Đừng đoán trước câu trả lời','“Vì kẹt xe nên bạn đến trễ à?” đã gợi sẵn một lý do. Thử hỏi “Chuyện gì xảy ra trên đường đến đây vậy?” rồi chờ bạn ấy kể.',foot(btn('Thử một câu','quiz'))],
+ done:['HOÀN THÀNH','Bạn đã làm được rồi!','Lần tới khi trò chuyện, thử hỏi một câu mở rồi dành vài giây để lắng nghe nhé.',foot(btn('Ôn lại câu hỏi','quiz'),btn('Xem lại ví dụ','story','link'))],
+ empty:['BÀI HỌC','Chưa có bài học nào','Khi có bài học mới, bạn sẽ thấy ở đây.',foot(btn('Quay lại bản mẫu','start'))],
+ loading:['BÀI HỌC','Đang tải bài học…','',foot(btn('Quay lại bản mẫu','start'))],
+ error:['BÀI HỌC','Chưa tải được bài học','Kiểm tra kết nối mạng rồi thử lại nhé.',foot(btn('Thử lại','start'))]
+}
+function show(page,choice=-1){
+ let quiz=page==='quiz', n=page==='done'?3:quiz?2:1
+ document.querySelector('figure').hidden=quiz||['empty','loading','error'].includes(page)
+ step.textContent=n+' / 3';bar.style.width=n/3*100+'%';mode.value=page
+ content.innerHTML=quiz?card('THỬ SỨC','Bạn sẽ hỏi thế nào?','Một người bạn kể rằng họ thấy khó bắt đầu dự án mới. Câu nào giúp họ chia sẻ thêm?',answers.map((a,i)=>'<button class="answer" aria-pressed="'+(choice===i)+'" onclick="show(\'quiz\','+i+')"><b>'+('ABC'[i])+'</b>'+a+'</button>').join('')+(choice<0?'':'<div class="note '+(choice===1?'good':'')+'"><strong>'+(choice===1?'Đúng rồi!':'Thử một góc khác nhé')+'</strong>'+notes[choice]+'</div>'+foot(choice===1?btn('Hoàn thành','done'):btn('Thử lại','quiz')))+btn('Xem lại ví dụ','story','link')):card(...stages[page])
+ if(choice>=0)document.querySelector('.note').scrollIntoView({block:'nearest'});else window.scrollTo(0,0)
+}
+show('start')
+</script></html>

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onda · Hành trình giao tiếp · V2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff;background:radial-gradient(ellipse at 72% 52%,#282169 0%,transparent 55%),linear-gradient(130deg,#101537,#0b1030 66%,#141446);font:16px/1.45 ui-rounded,'Avenir Next',system-ui,sans-serif;min-height:100vh;--mint:#63f0d2;--dim:#b9bde2}
+button{color:inherit;background:none;cursor:pointer;border:0;font:inherit;font-weight:700;padding:0}button:focus-visible{outline:3px solid #ffd966;outline-offset:4px}button:active{transform:translateY(2px)}svg{display:block;width:100%;height:100%}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}#sky i{position:absolute;background:white;border-radius:100%}#sky i.big{clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+header,.wrap{max-width:1190px;margin:auto;padding:0 36px}header,.stats,.logo,.line,.row,.tag{display:flex;align-items:center}header{height:88px;justify-content:space-between;border-bottom:1px solid #fff2}.logo{font-size:36px;font-weight:950;letter-spacing:-2px;gap:10px}.logo svg{width:39px;height:39px}.stats{gap:24px;font-size:18px;font-weight:850}.stat{display:flex;gap:7px;align-items:center}.stat svg{width:26px;height:28px}.stats button,.close{border:1px solid #ffffff30;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;background:#ffffff0d;letter-spacing:2px}
+.wrap{display:grid;grid-template-columns:38% 1fr;gap:5%;align-items:center;min-height:calc(100vh - 88px)}.summary{padding:36px 0}.tag{color:var(--mint);font-weight:850;text-transform:uppercase;letter-spacing:2px;font-size:12px;gap:10px}.tag:before{content:'';width:24px;height:3px;background:currentColor;border-radius:9px}h1{font-size:clamp(38px,4.1vw,60px);line-height:1.12;letter-spacing:-.045em;margin:16px 0 25px;font-weight:700;text-wrap:balance}
+.line{justify-content:space-between;gap:8px;color:var(--dim);font-size:15px;font-weight:650}.line b{color:white}.track{background:#ffffff20;height:11px;border-radius:22px;margin:10px 0 32px}.track div{height:100%;background:var(--mint);border-radius:22px;transition:width .6s;box-shadow:inset 0 -3px #008a8650}
+.panel,dialog{background:#f8f9ff;color:#1a2150;border-radius:28px;padding:25px;box-shadow:0 6px #b6b9e7,0 20px 55px #06052255}.kicker{font-size:12px;letter-spacing:1.6px;font-weight:900;color:#5647c9;text-transform:uppercase}h2{font-size:25px;line-height:1.2;letter-spacing:-.6px;margin:7px 0 15px}.row{width:100%;min-height:52px;text-align:left;gap:12px;font-size:15px;border-top:1px solid #e5e7f6}.row span{flex:1}.badge{display:grid;place-items:center;border-radius:50%;background:#e7e9fa;color:#555b87;font-size:13px;width:28px;height:28px}.checked{background:#b9f4e4;color:#08695a}.now{background:#5a49e6;color:white}.row small{font-size:12px;color:#676d91}.cta,.answer{display:block;width:100%;border-radius:16px;padding:15px;background:#5947df;color:white;box-shadow:0 5px #3b2eac;margin:15px 0 5px;font-weight:700}.cta:hover{background:#4938ca}.cta:active,.answer:active{box-shadow:none;transform:translateY(4px)}
+.map{position:relative;height:clamp(650px,calc(100vh - 100px),850px);isolation:isolate}.route{position:absolute;inset:0;overflow:visible;z-index:-1}.node{position:absolute;width:0;height:0}.planet{position:absolute;translate:-50% -50%;width:clamp(112px,11vw,146px);aspect-ratio:1;display:grid;place-items:center}.planet svg{transition:scale .25s;overflow:visible;filter:drop-shadow(0 8px 14px #080b3070)}.planet:hover svg{scale:1.08}.node.active .planet:before,.node.selected .planet:before{content:'';position:absolute;inset:6%;border:2px solid var(--mint);border-radius:50%;box-shadow:0 0 26px #52ffd466,inset 0 0 20px #49fed959}.node.selected:not(.active) .planet:before{border-color:white;box-shadow:none}.label{position:absolute;top:0;translate:0 -50%;left:clamp(69px,6.4vw,89px);text-align:left;width:max-content;max-width:185px;font-size:17px;line-height:1.25;text-shadow:0 2px 10px #10102d;min-height:48px}.right .label{right:clamp(69px,6.4vw,89px);left:auto;text-align:right}.label small{color:#b3b4e6;display:block;font-size:11px;letter-spacing:1.3px;font-weight:850;margin-bottom:6px}.active .label small,.done .label small{color:var(--mint)}.done .planet:after{content:'✓';position:absolute;right:12%;bottom:10%;background:var(--mint);color:#073a55;border-radius:100%;width:28px;height:28px;border:3px solid #191a4a;display:grid;place-items:center;font-weight:950}
+#ship{width:86px;height:86px;position:absolute;pointer-events:none;translate:-25% -105%;transition:top 1.2s ease-in-out,left 1.2s ease-in-out;z-index:3}#ship svg{animation:float 3s ease-in-out infinite;filter:drop-shadow(0 3px 8px #10153666)}.drift{position:absolute;opacity:.46;width:60px;height:50px;pointer-events:none}@keyframes float{50%{transform:translateY(-6px) rotate(4deg)}}
+dialog{border:0;width:min(420px,94vw);max-height:90dvh;overflow:auto}dialog::backdrop{background:#060627bb;backdrop-filter:blur(6px)}.close{background:#e8eafa;color:#3a4165;font-size:23px;margin-left:auto}.answer{background:white;color:#222952;text-align:left;border:2px solid #d9dbef;box-shadow:0 3px #d9dbef;margin-top:12px}.answer:hover{background:#eeeaff}.answer[aria-pressed=true]{background:#eae6ff;border-color:#6452de;box-shadow:0 3px #6452de}.hint{padding:15px;border-radius:15px;background:#ffedcc;margin-top:20px}.good{background:#cbf7ea}.muted{color:#545d84}.quiet{min-height:44px;margin-top:10px;width:100%;color:#50577e}.dock{display:none}#toast{position:fixed;left:50%;bottom:26px;translate:-50% 0;background:#fff2b3;color:#272451;font-weight:700;padding:13px 23px;border-radius:30px;z-index:4;text-align:center;width:max-content;max-width:92%;box-shadow:0 8px 24px #06062766}
+@media(max-width:940px){.label{max-width:142px;font-size:15px}.wrap{grid-template-columns:40% 1fr;gap:2%}.panel{padding:17px}.row{font-size:14px}.map{height:670px}.planet{width:108px}.right .label{right:60px}.label{left:60px}}
+@media(max-width:760px){header,.wrap{padding:0 18px}header{height:66px}.logo{font-size:28px;gap:6px}.logo svg{width:31px}.stats{gap:13px;font-size:16px}.stat svg{width:22px}.wrap{display:block;max-width:500px;padding-bottom:105px}.summary{padding:20px 0 0}.tag{font-size:10px}h1{font-size:28px;margin:7px 0 12px}.line{font-size:13px}.track{height:8px;margin:6px 0 0}.summary .panel{display:none}.map{height:565px}.planet{width:96px}.label{left:54px;font-size:14px;max-width:138px}.right .label{right:54px}.label small{font-size:10px;letter-spacing:.8px;margin-bottom:4px}#ship{width:62px;height:62px}.dock{display:block;position:fixed;bottom:0;left:0;right:0;padding:12px 18px max(20px,env(safe-area-inset-bottom));background:#12153ff5;border-top:1px solid #ffffff25;z-index:3}.dock button{margin:0 auto;max-width:460px;background:var(--mint);color:#132545;box-shadow:0 5px #27adab}#toast{bottom:100px}.drift{width:32px}.done .planet:after{width:21px;height:21px;font-size:14px}}
+@media(max-width:365px){.label{max-width:120px;font-size:13px}.planet{width:84px}h1{font-size:24px}.row{font-size:13px}.panel,dialog{padding:18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.node:not(.right) .label{margin-left:12px}
+@media(max-width:760px){.node:not(.right) .label{margin-left:8px}.summary,header{background:linear-gradient(#101537d9,#10153775)}}
+@media(max-width:365px){.right .label{right:51px}}
+#ship.flip svg{scale:-1 1}
+
+body{background-attachment:fixed}
+.viewport{height:calc(100dvh - 88px);min-height:520px;overflow:auto;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+.viewport::-webkit-scrollbar{display:none}
+.map{height:1800px}
+.summary{position:relative;padding:14px 0}
+#locate{margin-top:12px;height:44px;color:var(--mint);font-size:14px}
+.row{min-height:46px}
+#ship{width:62px;height:62px;translate:-50% -50%;transition:none}
+.stop{position:absolute;translate:-50% -50%;width:58px;height:54px;border-radius:50%;background:linear-gradient(#6563ad,#454586);box-shadow:0 6px #282764,0 12px 18px #07072088,inset 0 3px #ffffff38;border:2px solid #9996ed;display:grid;place-items:center;font-size:21px}
+.stop:hover{filter:brightness(1.23)}
+.past .stop{background:linear-gradient(#78f9da,#32cbae);border-color:#98ffe6;color:#10394e;box-shadow:0 5px #0b857f,0 9px 16px #0a153d;font-weight:900}
+.here .stop{box-shadow:0 0 0 6px #63f0d238,0 0 30px #43f9ce85;background:#183563;border-color:#70ffe0;width:72px;height:72px}
+.stop svg{width:24px;height:24px}
+.station .label{font-size:16px;left:43px;max-width:min(206px,24vw);margin:0!important}
+.station.right .label{left:auto;right:43px}
+.station.here .label{left:52px}.station.here.right .label{left:auto;right:52px}
+.station.here small,.past small{color:var(--mint)}
+.station .label small{font-size:11px;margin-bottom:4px}
+.here .label{color:#fff}.planet{width:120px}.node:not(.station) .label{font-size:20px}
+.node:not(.station) .label small{color:#ffda8d}
+.node:not(.station) .label{left:70px}.node.right:not(.station) .label{left:auto;right:73px}
+#toast{z-index:8}
+@media(min-width:761px){.wrap{align-items:start}.summary{align-self:center;max-height:calc(100dvh - 88px);overflow:auto;scrollbar-width:none}.track{margin-bottom:20px}h1{margin:9px 0 16px;font-size:clamp(32px,3.7vw,50px)}.panel{padding:19px}}
+@media(max-width:760px){
+.wrap{padding:0 12px;height:calc(100dvh - 66px);display:flex;flex-direction:column}
+.summary{width:100%;padding:10px 6px 6px}.summary .tag{display:none}h1{margin:0 0 6px;font-size:23px;max-width:calc(100% - 44px)}
+#locate{position:absolute;right:0;top:-7px;font-size:0;width:44px}#locate:before{content:'◎';font-size:28px}
+.viewport{width:100%;flex:1;min-height:0;margin-bottom:calc(80px + env(safe-area-inset-bottom))}
+.station .label{font-size:14px;max-width:43vw;left:37px}.station.right .label{right:37px}.station.here .label{left:43px}.station.here.right .label{right:43px}
+.planet{width:96px}.node:not(.station) .label{left:53px;font-size:17px;max-width:41vw}.node.right:not(.station) .label{right:60px}
+.stop{width:48px;height:45px}.here .stop{width:61px;height:61px}#ship{width:53px;height:53px}
+#next{font-size:15px;line-height:1.3;padding:15px 5px}
+}
+@media(max-height:530px){header{height:48px}.wrap{height:auto}.viewport{min-height:300px}.summary{max-height:none}}
+</style>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<header><div class="logo"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#63f0d2"/><path d="M5 24Q10 12 20 19T35 16Q30 31 20 24T5 24" fill="#12204d"/></svg>onda</div>
+<div class="stats"><span class="stat" title="Ngày học liên tiếp"><svg viewBox="0 0 30 34"><path fill="#ff744b" d="M14 1Q19 6 18 14Q23 12 23 7C36 26 22 34 13 33C-2 32-2 16 7 10L9 16Q14 10 14 1"/><path fill="#ffda62" d="M15 16Q29 32 14 32Q4 30 15 16"/></svg>7</span><span class="stat" title="Sao tích lũy"><svg viewBox="0 0 32 32"><path fill="#ffd653" stroke="#ffb535" stroke-width="2" stroke-linejoin="round" d="M16 2L21 11L31 13L24 20L25 30L16 25L7 30L8 20L1 13L11 11Z"/></svg><span id="stars"></span></span><button aria-label="Tùy chọn bản mẫu" onclick="options()">•••</button></div></header>
+<main class="wrap"><section class="summary"><div class="tag">Hành trình vũ trụ</div><h1>Nghệ thuật giao tiếp</h1><div class="line"><span id="count"></span><b id="percent"></b></div><div class="track"><div id="fill"></div></div><div class="panel" id="info"></div><button aria-label="Vị trí của tôi" id="locate" onclick="center(true)">◎ &nbsp; Vị trí của tôi</button></section>
+<div class="viewport" id="scroll" tabindex="0" aria-label="Cuộn để khám phá các chặng"><section class="map" aria-label="Bản đồ khóa học" id="map"><svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" id="route"></svg><div id="nodes"></div><div id="ship" aria-hidden="true"><svg viewBox="0 0 90 90"><g transform="rotate(34 45 45)" stroke="#252561" stroke-linejoin="round" stroke-width="3"><path fill="#ffa043" d="M35 60Q31 73 45 88Q58 74 55 60Z"/><path fill="#fff28b" stroke="none" d="M40 63L45 79L51 63"/><path fill="#ff637d" d="M34 39Q13 44 20 72L37 61M56 39Q77 44 70 72L53 61"/><path fill="#f4f7ff" d="M45 3Q20 24 32 62H58Q70 24 45 3Z"/><path fill="#ff7785" d="M45 3Q36 11 33 21H57Q54 11 45 3Z"/><circle cx="45" cy="38" r="11" fill="#60e2fa"/><path stroke="white" stroke-linecap="round" d="M40 37L44 33"/></g></svg></div></section></div></main>
+<div class="dock"><button class="cta" id="next" onclick="lesson(Math.min(progress,11))"></button></div>
+<dialog id="modal"></dialog><div id="toast" hidden role="status"></div>
+<script>
+const $=id=>document.getElementById(id), modal=$('modal');
+let seed=371;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+for(let i=0;i<235;i++){let s=document.createElement('i'),size=i%14?1+rand()*2:6+rand()*9;s.className=size>5?'big':'';s.style.cssText='left:'+rand()*100+'%;top:'+rand()*100+'%;width:'+size+'px;height:'+size+'px;opacity:'+(rand()*.65+.18);$('sky').append(s)}
+const names=['Lắng nghe','Đặt câu hỏi','Phản hồi','Thấu cảm','Đối thoại'], worlds=['Luna','Aqua','Nova','Solis','Vega']
+const palette=[['#fff1a6','#ffab45','#db5362'],['#92fff2','#29c5d0','#296cdc'],['#ffd0fc','#be80ff','#6c43d9'],['#ffda90','#ff7367','#bb3577'],['#efffff','#71c9ff','#5253cd']]
+function planet(i){
+ const [a,b,c]=palette[i],ring=i==0||i==2
+ const craters=[[29,45,9],[55,23,6],[69,63,13],[34,72,5],[78,38,4],[42,55,3]].map(([x,y,r])=>'<circle cx="'+x+'" cy="'+(y+2)+'" r="'+r+'" fill="'+a+'"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>').join('')
+ const graphic=i===4?'<g fill="#edfaff"><path d="M8 31L19 27L26 34L42 26L49 30L62 17L78 25L78 6H10Z M9 67L18 63L32 76L46 65L53 71L61 67L81 71L72 95H20Z"/><path d="M16 45Q47 37 74 47L57 49L52 55L34 53Z" opacity=".5"/></g>':i===1?'<path fill="#8df1a0" d="M18 19L39 16Q48 23 38 31L27 35Q18 44 35 49L45 56L33 71L33 85L5 56ZM59 9L83 24L78 34L65 40L67 50L51 52Q45 44 56 36L63 32L55 26ZM94 57L80 54L66 64L68 75L58 82L76 89Z"/>':i===3?'<g opacity=".56">'+craters+'</g>':'<g transform="rotate(-16 50 50)" stroke-linecap="round" fill="none"><path stroke="'+a+'" stroke-width="8" d="M0 30Q30 37 87 30M51 65H85M15 58H35" opacity=".46"/><path stroke="'+c+'" stroke-width="6" d="M0 42H54M27 74Q38 70 65 74M68 42H95" opacity=".48"/><path stroke="white" stroke-width="3" d="M31 23H48M16 51H60" opacity=".32"/></g>'
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="g'+i+'" cx=".28" cy=".18" r=".9"><stop stop-color="'+a+'"/><stop offset=".61" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient><clipPath id="c'+i+'"><circle cx="50" cy="50" r="36"/></clipPath></defs>'+(ring?'<ellipse cx="50" cy="50" rx="53" ry="13" transform="rotate(-20 50 50)" stroke="'+b+'" stroke-width="7" fill="none"/>':'')+'<circle cx="50" cy="50" r="36" fill="url(#g'+i+')"/><g clip-path="url(#c'+i+')">'+graphic+'<path fill="#252268" opacity=".20" d="M18 67Q73 90 82 26L95 77L48 97Z"/><path d="M25 35Q30 25 43 23" fill="none" stroke="white" stroke-width="4" opacity=".65" stroke-linecap="round"/></g>'+(ring?'<path transform="rotate(-20 50 50)" d="M-3 50A53 13 0 0 0 103 50" stroke="'+a+'" stroke-width="7" fill="none" stroke-linecap="round"/>':'')+'</svg>'
+}
+const lessons=[
+['Lắng nghe chủ động','Khi bạn mình đang kể chuyện, mình nên làm gì?','Chờ bạn nói hết','Kể ngay chuyện của mình','Chờ một chút giúp bạn ấy có đủ thời gian để nói hết ý.'],
+['Khoảng lặng','Bạn vừa ngừng nói và đang suy nghĩ. Bạn sẽ…','Đổi chủ đề','Chờ thêm vài giây','Khoảng lặng cho người nói thời gian sắp xếp suy nghĩ.'],
+['Câu hỏi mở','Câu nào khuyến khích người khác kể thêm?','Hôm nay có vui không?','Hôm nay có gì thú vị?','“Có gì thú vị” mở ra nhiều cách trả lời.'],
+['Hỏi mà không dẫn dắt','Một đồng nghiệp vừa lỡ hẹn. Bạn muốn hiểu chuyện gì đã xảy ra. Bạn sẽ hỏi thế nào?','Vì kẹt xe nên bạn đến trễ à?','Chuyện gì xảy ra trên đường đến đây vậy?','“Kẹt xe” gợi sẵn một nguyên nhân. Câu hỏi mở cho người kia tự kể lại.'],
+['Mô tả điều quan sát được','Câu nào mô tả một sự việc cụ thể?','Bạn luôn thiếu tập trung.','Hôm nay bạn ngắt lời hai lần.','Một hành động cụ thể giúp người nghe biết điều gì cần thay đổi.'],
+['Đề nghị một thay đổi','Bạn muốn đồng đội cập nhật tiến độ. Bạn nói gì?','Chiều nay gửi mình bản nháp nhé?','Bạn cần chủ động hơn.','Bản nháp và thời điểm cụ thể giúp người nghe biết bước tiếp theo.'],
+['Gọi tên cảm xúc','Bạn mình vừa nhận một tin khó. Mình nên nói gì?','Bạn thấy buồn lắm phải không?','Có gì đâu mà buồn.','Thử gọi tên cảm xúc và để người kia xác nhận hoặc sửa lại.'],
+['Hỏi trước khi khuyên','Bạn vừa kể xong một rắc rối. Mình sẽ…','Đưa lời khuyên ngay','Hỏi bạn có muốn nghe gợi ý không','Xin phép trước giúp người kia chọn cách được hỗ trợ.'],
+['Tìm điểm chung','Hai người bất đồng về cách làm. Bạn bắt đầu từ đâu?','Nhắc lại mục tiêu cả hai cùng muốn','Chứng minh cách của mình tốt hơn','Một mục tiêu chung giúp cả hai cùng nhìn về một hướng.'],
+['Khép lại cuộc trò chuyện','Cách nào giúp cả hai hiểu việc tiếp theo?','Chốt lại ai làm gì và khi nào','Nói “thống nhất nhé” rồi đi','Cụ thể hóa việc tiếp theo để cả hai có thể kiểm tra lại.']]
+lessons.splice(4,0,
+['Mỗi lần một câu','Bạn cần hiểu rõ hơn về một cuộc họp. Bạn sẽ hỏi gì trước?','Ai tham gia, họ nói gì, kết quả ra sao?','Điều gì đáng nhớ nhất trong buổi họp?','Một câu hỏi cho người nghe thời gian tập trung vào một ý.'],
+['Hỏi sâu hơn','Đồng nghiệp nói “Mình hơi lo”. Bạn sẽ hỏi gì để hiểu thêm?','Điều gì làm bạn lo nhất?','Bạn đã thử nghỉ ngơi chưa?','Hỏi về nỗi lo giúp người kia nói rõ hơn trước khi bạn đưa lời khuyên.'])
+const starts=[0,2,6,8,10,12], group=j=>starts.findIndex((n,i)=>j<starts[i+1]),current=()=>group(Math.min(progress,11))
+const key='onda-journey-v2', points=[], stops=[], ends=[]
+let progress=3,timer, displayed=-1
+try{const n=Number(localStorage.getItem(key)??3);if(Number.isInteger(n)&&n>=0&&n<=12)progress=n}catch{}
+function save(){try{localStorage.setItem(key,progress)}catch{}}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function layout(){
+ const gap=innerWidth<=760?90:102, pad=Math.max(160,$('scroll').clientHeight*.46)
+ points.length=0
+ for(let j=0;j<12;j++){
+  const i=group(j), n=points.length
+  stops[j]=n
+  points.push({x:[31,68,76,33,23,62,76,37,22,65,75,33][j],j,i})
+  if(j+1===starts[i+1]){ends[i]=points.length;points.push({x:[24,72,25,71,25][i],i})}
+ }
+ const H=pad*2+(points.length-1)*gap
+ $('map').style.height=H+'px'
+ $('route').setAttribute('viewBox','0 0 100 '+H)
+ points.forEach((p,n)=>p.y=H-pad-gap*n)
+}
+function panel(i){
+ const a=starts[i],b=starts[i+1],target=progress>=a&&progress<b?progress:a
+ return '<div class="kicker">'+worlds[i]+' · Chặng '+(i+1)+' / 5</div><h2>'+names[i]+'</h2>'+lessons.slice(a,b).map((l,k)=>{const j=k+a;return '<button class="row" onclick="lesson('+j+')"><b class="badge '+(j<progress?'checked':j===progress?'now':'')+'">'+(j<progress?'✓':k+1)+'</b><span>'+l[0]+'</span><small>'+(j>progress?'Xem trước':j<progress?'Ôn lại':'+3 ★')+'</small></button>'}).join('')+'<button class="cta" onclick="lesson('+target+')">'+(target<progress?'Ôn lại':target>progress?'Xem trước':'Tiếp tục học')+' &nbsp; →</button>'
+}
+const glyphs=['<path d="M5 4Q5 2 7 3L21 11Q23 12 21 13L7 21Q5 22 5 20Z" fill="currentColor"/>','<path d="M3 5Q8 3 12 6Q16 3 21 5V20Q16 18 12 21Q8 18 3 20ZM12 6V21"/>','<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>','<path d="M3 10a9 9 0 1 1 2 8M3 4V10H9"/>']
+const types=[0,2,1,2,0,4,1,2,0,3,2,4]
+function icon(j){return types[j]===4?'★':'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round">'+glyphs[types[j]]+'</svg>'}
+function index(){return progress===12?ends[4]:stops[progress]}
+function center(smooth){$('scroll').scrollTo({top:points[index()].y-$('scroll').clientHeight*.55,behavior:smooth&&!reduced.matches?'smooth':'instant'})}
+function place(p){$('ship').style.left=p.x+'%';$('ship').style.top=p.y+'px'}
+function render(fly=false){
+ layout()
+ const n=index(), sc=$('scroll')
+ $('count').textContent=progress+' / 12 bài học';$('percent').textContent=Math.round(progress/12*100)+'%';$('fill').style.width=progress/12*100+'%';$('stars').textContent=119+3*progress
+ $('info').innerHTML=panel(current())
+ $('next').textContent=progress===12?'Ôn lại hành trình':'Tiếp tục · Bài '+(progress+1)+'  →'
+ $('route').innerHTML=points.slice(1).map((p,k)=>{const a=points[k],m=(a.y+p.y)/2;return '<path id="path'+k+'" d="M'+a.x+' '+a.y+' C'+a.x+' '+m+' '+p.x+' '+m+' '+p.x+' '+p.y+'" stroke="'+(k<n?'#62efd2':'#8986d9')+'" vector-effect="non-scaling-stroke" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="'+(k<n?'1 7':'5 10')+'" fill="none"/>'}).join('')
+ $('nodes').innerHTML=points.map(({x,y,i,j},k)=>{
+ const land=j===undefined, title=land?names[i]:lessons[j][0],click=land?'pop(panel('+i+'))':'lesson('+j+')'
+ const sub=land?worlds[i]+' · '+(i+1)+'/5':(j===progress?'BẠN Ở ĐÂY · ':j<progress?'ĐÃ XONG · ':'')+'BÀI '+(j+1)
+ return '<div style="left:'+x+'%;top:'+y+'px" class="node '+(x>50?'right ':'')+(land?(k<=n?'done':''):'station '+(j===progress?'here':j<progress?'past':''))+'"><button aria-label="'+sub+' '+title+'" class="'+(land?'planet':'stop')+'" onclick="'+click+'">'+(land?planet(i):j<progress?'✓':icon(j))+'</button><button class="label" onclick="'+click+'"><small>'+sub.toUpperCase()+'</small>'+title+'</button></div>'
+ }).join('')
+ const ship=$('ship'),start=displayed
+ displayed=n
+ ship.style.visibility=progress===12?'hidden':'visible'
+ ship.classList.toggle('flip',points[Math.min(n+1,points.length-1)].x<points[n].x)
+ if(!fly||start<0||start>=n||reduced.matches){place(points[n]);center(false);return}
+ const t0=performance.now(),from=sc.scrollTop
+ ship.style.visibility='visible'
+ function frame(t){
+ if(n!==displayed)return
+ const u=Math.min(1,(t-t0)/(850*(n-start))),v=(.5-.5*Math.cos(u*Math.PI))*(n-start),k=Math.min(n-1,start+Math.floor(v)),path=$('path'+k)
+ place(path.getPointAtLength(path.getTotalLength()*(v+start-k)))
+ sc.scrollTop=from+(points[n].y-sc.clientHeight*.55-from)*u
+ if(u<1)requestAnimationFrame(frame);else if(progress===12)ship.style.visibility='hidden'
+ }
+ requestAnimationFrame(frame)
+}
+window.addEventListener('resize',()=>render())
+function pop(body){modal.innerHTML='<button class="close" aria-label="Đóng" onclick="modal.close()">×</button>'+body;if(!modal.open)modal.showModal();modal.scrollTop=0;modal.querySelector('button').focus()}
+function lesson(j){
+ const l=lessons[j],preview=j>progress
+ pop('<div class="kicker">'+worlds[group(j)]+' · '+(preview?'Xem trước':j<progress?'Ôn lại':'Bài '+(j+1))+'</div><h2>'+l[0]+'</h2><p>'+l[1]+'</p>'+[0,1].map(k=>'<button class="answer" onclick="checkAnswer('+j+','+k+',this)">'+l[k+2]+'</button>').join('')+'<div id="note" aria-live="polite"></div>'+(preview?'<p class="muted">Bài xem trước không tính sao. Bạn có thể quay lại chặng hiện tại bất cứ lúc nào.</p>':''))
+}
+function checkAnswer(j,k,button){
+ const ok=k===[0,1,1,1,1,0,1,0,0,1,0,0][j],fresh=ok&&j===progress
+ modal.querySelectorAll('.answer').forEach(b=>{b.setAttribute('aria-pressed',String(b===button));b.disabled=true})
+ if(fresh){progress++;save()}
+ const move=fresh&&starts.includes(progress)
+ $('note').innerHTML='<div class="hint '+(ok?'good':'')+'"><b>'+(ok?(fresh?'Chính xác! +3 sao':'Đúng rồi!'):'Thử một cách khác nhé')+'</b><br>'+lessons[j][4]+'</div><button class="cta" onclick="'+(ok?'finish('+move+')':'lesson('+j+')')+'">'+(!ok?'Thử lại':move?(progress===12?'Hoàn thành hành trình':'Chinh phục '+worlds[group(j)]+' →'):fresh?'Bay đến bài tiếp theo →':'Về bản đồ')+'</button>'
+ $('note').querySelector('button').focus()
+}
+modal.addEventListener('close',()=>{if(displayed!==index())render(true)})
+function finish(move){modal.close();if(move){let t=$('toast');t.textContent=progress===12?'Bạn đã hoàn thành cả 5 chặng!':'Đã chinh phục '+worlds[group(progress-1)]+'! +3 ★';t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2600)}}
+function options(){ $('toast').hidden=true;pop('<div class="kicker">Onda · Space V2</div><h2>Mỗi bài, một bước</h2><p>Chọn một trạm để thử bài. Chọn hành tinh để xem cả chặng. Cuộn lên để khám phá tiếp.</p><p class="muted">Mỗi trạm dùng một câu hỏi minh họa. Tiến độ lưu trên trình duyệt này. Chuỗi 7 ngày và số sao ban đầu là dữ liệu mẫu.</p>'+[0,3,5,12].map((n,i)=>'<button class="row" onclick="progress='+n+';save();render();modal.close()">'+['Bắt đầu từ bài đầu tiên','Về bản mẫu ban đầu · 3/12','Thử đến hành tinh Aqua · 5/12','Xem khi đã hoàn thành'][i]+'</button>').join('')+'<a class="row" href="course-journey-space.html">So sánh với phiên bản 1 ↗</a>')}
+render()
+</script></body></html>
