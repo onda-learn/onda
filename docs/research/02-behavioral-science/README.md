@@ -27,6 +27,8 @@ Look for voluntary practice after prompts stop, felt pressure and independent pe
 
 ### BS2 — Habit formation and behavioral design
 
+[First review](bs2/findings.md) · [Evidence](bs2/evidence.csv) · [Search log](bs2/search-log.csv)
+
 Compare a daily target, a weekly target and no target over several weeks. Separately test a learner-selected cue, a scheduled reminder and no reminder. Include irregular schedules. Search for automaticity, context stability, implementation intentions, capability, opportunity and friction.
 
 Check unprompted practice during a reminder-free follow-up of at least two weeks. Ask whether the activity feels automatic. Count dismissals and interruptions. If practice vanishes when reminders end, describe the effect as prompt-dependent. Keep reminders optional if the benefit depends on individual circumstances.

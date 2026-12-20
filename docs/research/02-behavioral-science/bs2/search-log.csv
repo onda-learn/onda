@@ -1,0 +1,27 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,learning vocabulary reminder dependence students days without reminders app randomized study,"English, targeted",Unknown,Not tallied,Selective,1,1,Nobbe2024
+2026-12-20,Web search,habit formation routine time cue randomized Keller 59 days automaticity PDF,"English, targeted",Unknown,Not tallied,Selective,0,0,Keller2021 repository returned HTML. Abstract checked later
+2026-12-20,Web search,online learning prompts planning MOOC randomized replication completion Kizilcec planning 250000,"English, targeted",Unknown,Not tallied,Selective,1,1,Yeomans2017 author copy. DOI verified separately
+2026-12-20,Web search,daily vs weekly goals randomized experiment learning goal frequency exercise flexible weekly,"English, targeted",Unknown,Not tallied,Selective,0,0,No matching learning contrast selected
+2026-12-20,Web search,habit formation systematic review meta analysis time automaticity 2024 Singh,"English, targeted",Unknown,Not tallied,Selective,1,1,Singh2024
+2026-12-20,Web search,"""reminders"" ""withdrawal"" study learning app reminders habit formation adult after reminders stop randomized online course","English, targeted",Unknown,Not tallied,Selective,0,0,Food safety outside scope. Unrelated JMIR result discarded
+2026-12-20,Web search,scaling up behavioral science interventions online education Kizilcec plan-making PDF PNAS study,"English, targeted",Unknown,Not tallied,Selective,1,1,Kizilcec2020
+2026-12-20,Web search,flexibility routines exercise habit formation randomized gym flexible incentives after incentives stop PDF,"English, targeted",Unknown,Not tallied,Selective,0,0,Gym incentive bundles outside scope
+2026-12-20,Web search,"""daily goals"" ""weekly goals"" randomized learning students language digital daily weekly goals comparison","English, targeted",Unknown,Not tallied,Selective,1,1,Koch2020 accepted manuscript
+2026-12-20,Web search,"""reminders"" meditate randomized Spotify days after reminders ended study DOI","English, targeted",Unknown,Not tallied,Selective,0,0,Meditation preprint outside scope
+2026-12-20,Web search,"""Habit formation following routine"" 192 Keller randomized 84 days automaticity 59 days results","English, targeted",Unknown,Not tallied,Selective,0,0,Keller2021 design check
+2026-12-20,Web search,"""planning prompts"" Yeomans Reich DOI 2017 completion 3.9","English, targeted",Unknown,Not tallied,Selective,0,0,Yeomans2017 record
+2026-12-20,Web search,"""study reminders"" adult education reminders field experiment after removal habit formation learning app persistence discontinuation","English, targeted",Unknown,Not tallied,Selective,0,0,Aliakbari2026 lead
+2026-12-20,Web search,"""Push Notifications and Habit Formation"" language 4724 PDF reminder 150 DOI","English, targeted",Unknown,Not tallied,Selective,1,0,Aliakbari2026 full text excluded from inference due to inconsistent statistics
+2026-12-20,Web search,"""Planning Prompts Increase and Forecast"" 10.1145 Yeomans 2017 DOI","English, targeted",Unknown,Not tallied,Selective,0,0,Yeomans2017 DOI check
+2026-12-20,Web search,"""habit formation"" context stability study habits students 2022 automaticity learning pdf","English, targeted",Unknown,Not tallied,Selective,1,1,Stojanovic2022 publisher PDF
+2026-12-20,Web search,"""10.61838/kman.aitech.4724"" erratum correction retraction compliance","English, targeted",Unknown,Not tallied,Selective,0,0,Notice screen only
+2026-12-20,Web search,"""10.1038/s41539-024-00253-7"" OR ""10.3389/fpsyg.2022.883795"" OR ""10.1016/j.jet.2019.104949"" retraction correction","English, targeted",Unknown,Not tallied,Selective,0,0,Notice screen only
+2026-12-20,Web search,"""10.1073/pnas.1921417117"" OR ""10.1145/3027385.3027416"" OR ""10.3390/healthcare12232488"" OR ""10.1111/bjhp.12504"" erratum retraction","English, targeted",Unknown,Not tallied,Selective,0,0,Notice screen only
+2026-12-20,Web search,Keller routine versus time cues 84 days no differences 59 automaticity nutritional habit formation PubMed,"English, targeted",Unknown,Not tallied,Selective,0,1,Keller2021 indexed abstract only
+2026-12-20,Web search,opportunity capability friction behavioral change wheel COM-B Michie 2011 framework,"English, targeted",Unknown,Not tallied,Selective,0,1,Michie2011 framework abstract only
+2026-12-20,"Sonnet headless, reported query",randomized trial reminders after withdrawal dropout online course students nudges MOOC re-engagement,Discovery only,Unknown,Not tallied,Selective,0,0,"Re-enrollment and scheduling, no prompt withdrawal"
+2026-12-20,"Sonnet headless, reported query",randomized experiment daily goal versus weekly goal versus no goal learning app engagement adults,Discovery only,Unknown,Not tallied,Selective,0,0,Koch duplicate. Extension query not supplied
+2026-12-20,"Sonnet headless, reported query",flexible versus fixed schedule habit formation randomized trial implementation intentions adults,Discovery only,Unknown,Not tallied,Selective,0,0,Gym incentive bundle and Keller duplicate
+2026-12-20,"Sonnet headless, reported query",habit automaticity Self-Report Habit Index 66 days Lally 2010 repetition habit formation,Discovery only,Unknown,Not tallied,Selective,0,0,Lally covered in Singh
+2026-12-20,"Sonnet headless, reported query",missed day habit formation interruption disruption null effect reminders text message randomized trial,Discovery only,Unknown,Not tallied,Selective,0,0,Walking and missed days indirect

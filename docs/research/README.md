@@ -32,7 +32,7 @@ The [review protocol](01-learning-science/README.md) links each decision to its 
 
 ## 02 Behavioral Science
 
-The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. Start with [BS1 on motivation and goal choice](02-behavioral-science/bs1/findings.md).
+The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. Read [BS1 on motivation and goal choice](02-behavioral-science/bs1/findings.md) and [BS2 on habits, targets and reminders](02-behavioral-science/bs2/findings.md).
 
 **Question.** Would someone choose to come back tomorrow? What about after missing two weeks?
 
