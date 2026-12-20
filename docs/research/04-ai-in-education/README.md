@@ -29,6 +29,8 @@ Compare structured tutoring with worked examples, fixed hints, ordinary practice
 
 ### AIE3 — Adaptive feedback and generative tutors
 
+[Findings](aie3/findings.md) · [Evidence](aie3/evidence.csv) · [Search log](aie3/search-log.csv)
+
 Compare a fixed hint, a rule keyed to an error and a generated hint. Examine factual accuracy, diagnosis, premature answers, uncertainty, learner effort and transfer. Include confident wrong responses, incomplete questions and conflicting sources. Reject an intervention that improves assisted completion while harming unaided work.
 
 ### AIE4 — Knowledge tracing

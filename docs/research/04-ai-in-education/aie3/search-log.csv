@@ -1,0 +1,13 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,Bastani generative AI without guardrails math PNAS study GPT Tutor correction PDF,"English, focused",Unknown,Not tallied,Selective,1,1,Full Bastani2025 class trial
+2026-12-20,Web search,Kestin AI tutoring active learning randomized physics PDF,"English, focused",Unknown,Not tallied,Selective,1,1,Full Kestin2025 crossover
+2026-12-20,Web search,Tutor CoPilot RCT human AI tutors mastery PDF,"English, focused",Unknown,Not tallied,Selective,1,1,Full Wang2025 human intermediary
+2026-12-20,Web search,generative feedback hints randomized controlled trial math generated hints errors learning gains Pardos PDF,"English, focused",Unknown,Not tallied,Selective,1,1,Full Pardos2024 screened hints
+2026-12-20,Web search,"""Generative AI without guardrails"" PNAS Bastani correction percentage unaided 17% Turkey","English, focused",Unknown,Not tallied,Selective,0,0,Duplicate and correction lead
+2026-12-20,Web search,site:nature.com Kestin randomized tutor active learning 194 physics trial 2025,"English, focused",Unknown,Not tallied,Selective,0,0,Duplicate publisher record
+2026-12-20,Web search,"""10.1371/journal.pone.0304013"" OR ""Tutor CoPilot"" correction erratum","English, focused",Unknown,Not tallied,Selective,0,0,Notice search for hints and copilot
+2026-12-20,Web search,"""Correction for Bastani"" ""authors"" affiliation PNAS 2025 correction changed text","English, focused",Unknown,Not tallied,Selective,0,0,"Affiliation correction for Bastani2025, linked in findings"
+2026-12-20,Web search,"""ChatGPT-generated help"" correction 2024 PLOS ONE error corrigendum","English, focused",Unknown,Not tallied,Selective,0,0,"Further notice check, no change identified"
+2026-12-20,"Sonnet headless, reported query",generative AI harm learning randomized controlled trial access removed GPT tutor hints high school math,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",meta-analysis ChatGPT effect on learning performance randomized experiments students,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",AI tutor outperforms active learning randomized controlled trial physics Kestin Scientific Reports,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
