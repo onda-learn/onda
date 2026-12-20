@@ -1,0 +1,15 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,SMEs informal learning small businesses training learning practices direct interaction Kitching studies DOI,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Coetzer2023
+2026-12-20,Web search,OECD training enterprises SMEs informal learning barriers training managers dedicated staff case studies,"English, focused",Unknown,Not tallied,Selective,1,1,Full OECD2021 brief
+2026-12-20,Web search,Eurostat CVTS 2020 small enterprises training large information 10 49 enterprises,"English, focused",Unknown,Not tallied,Selective,1,1,Full Eurostat2022
+2026-12-20,Web search,informal learning SME formal informal learning small enterprises systematic review Coetzer participation,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Coetzer2020
+2026-12-20,Web search,"""Enhancing learning in small businesses"" Coetzer proximity number case studies authors 2023","English, focused",Unknown,Not tallied,Selective,0,0,Author check
+2026-12-20,Web search,OECD training enterprises 100 case studies five countries informal learning by doing 2021 DOI report,"English, focused",Unknown,Not tallied,Selective,0,0,"Case report behind OECD brief, not independent"
+2026-12-20,Web search,"""13636820.2019.1584637"" informal learning employees results authors formal","English, focused",Unknown,Not tallied,Selective,0,0,Sample check
+2026-12-20,Web search,10.1108/EJTD-02-2014-0018 Padachi SMEs training barriers Mauritius findings,"English, focused",Unknown,Not tallied,Selective,0,0,Mauritius survey abstract lacked specific contrast
+2026-12-20,Web search,"""Enhancing learning in small businesses"" 470 author Coetzer citation Wallo authors business owner interviews locations","English, focused",Unknown,Not tallied,Selective,0,0,Coetzer metadata
+2026-12-20,Web search,"""4d1dafbc"" Training enterprises OECD brief doi","English, focused",Unknown,Not tallied,Selective,0,0,OECD brief metadata
+2026-12-20,Web search,"""Enhancing learning in small businesses"" Coetzer ""correction"" OR ""retraction""","English, focused",Unknown,Not tallied,Selective,0,0,Notice screen inconclusive
+2026-12-20,"Sonnet headless, reported query",informal workplace learning small and medium enterprises no dedicated training staff,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",OECD SMEs skills training barriers participation adult learning small firms report,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",survey barriers to training in SMEs cost time lack of HR employer survey informal learning,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.

@@ -19,6 +19,8 @@ When someone asks a colleague for help, what is worth saving for the next person
 
 ### WL1 — Informal learning in small teams
 
+[Findings](wl1/findings.md) · [Evidence](wl1/evidence.csv) · [Search log](wl1/search-log.csv)
+
 When does asking a colleague work well? Compare informal help, structured onboarding and specialist support. Search SME training surveys and case studies for unequal access, time constraints and work without dedicated trainers. Measure time to a usable answer, unresolved questions and dependence on one person. Keep direct help when it works across shifts. Reconsider when expertise is routinely unavailable.
 
 ### WL2 — Peer teaching and knowledge sharing
