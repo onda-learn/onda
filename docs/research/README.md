@@ -42,6 +42,8 @@ The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. R
 
 **Decision.** Record which reminders and social features to offer by default, make optional or avoid. Track voluntary return after a gap, perceived pressure, opt-outs and delayed learning together. If return rates rise while people feel obliged to protect a team score, revise the design before adopting it.
 
+- [BS3 — Attention and resumption](02-behavioral-science/bs3/findings.md)
+
 ## 03 Workplace Learning
 
 **Question.** How does one colleague’s useful explanation become something another can find, trust and apply later?

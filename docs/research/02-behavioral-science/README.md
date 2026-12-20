@@ -35,6 +35,8 @@ Check unprompted practice during a reminder-free follow-up of at least two weeks
 
 ### BS3 — Attention, engagement and flow
 
+[First review](bs3/findings.md) · [Evidence](bs3/evidence.csv) · [Search log](bs3/search-log.csv)
+
 Compare uninterrupted practice with an interrupted session that resumes at the same point, with or without a short recap. Record prior skill, task difficulty and the interruption length. Search for switching costs, attention residue, curiosity, boredom, effort and flow.
 
 Measure resumption errors, time to resume, perceived effort and a fresh task a week later. Compare a clear stopping point with an invitation to continue. Drop the invitation if extra time brings fatigue without better learning. Use [LS2](../01-learning-science/ls2/findings.md) for presentation decisions.
