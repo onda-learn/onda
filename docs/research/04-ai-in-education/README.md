@@ -35,6 +35,8 @@ Compare a fixed hint, a rule keyed to an error and a generated hint. Examine fac
 
 ### AIE4 — Knowledge tracing
 
+[Findings](aie4/findings.md) · [Evidence](aie4/evidence.csv) · [Search log](aie4/search-log.csv)
+
 Compare recent independent performance and simple statistical models with sequence models. Examine cold starts, repeated items, hints, time gaps, calibration and false mastery. Separate prediction on future attempts from a decision to skip practice. Reject a more complex model if its advantage disappears on new learners or items, or if learners cannot correct their history.
 
 ### AIE5 — Adaptive review scheduling
