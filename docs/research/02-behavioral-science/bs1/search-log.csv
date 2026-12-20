@@ -1,0 +1,16 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,Howard student motivation associated outcomes meta analysis persistence pdf,"English, targeted",Unknown,Not tallied,Selective,1,1,Howard2021 prepublication manuscript
+2026-12-20,Web search,Bureau pathways student motivation competence autonomy relatedness meta analysis pdf,"English, targeted",Unknown,Not tallied,Selective,1,1,Bureau2022 online first
+2026-12-20,Web search,voluntary mandatory training motivation transfer meta analysis Gegenfurtner,"English, targeted",Unknown,Not tallied,Selective,2,2,Gegenfurtner2016. deJong2025 also found by Sonnet
+2026-12-20,Web search,choice intrinsic motivation meta analysis Patall choice meaningful pdf,"English, targeted",Unknown,Not tallied,Selective,1,1,Patall2008
+2026-12-20,Web search,MOOC utility value intervention completion randomized null goal setting adults online courses,"English, targeted",Unknown,Not tallied,Selective,0,0,Planning outside the choice contrast. PMC challenge
+2026-12-20,Web search,adult online training learner choice assigned control randomized experiment choice training task adult learning yoked,"English, targeted",Unknown,Not tallied,Selective,0,0,Motor practice schedule outside goal selection
+2026-12-20,Web search,utility value interventions MOOCs large scale Kizilcec 250000 course completion value relevance pdf,"English, targeted",Unknown,Not tallied,Selective,0,0,Identity interventions outside scope
+2026-12-20,Web search,workplace self determination meta analysis 2026 motivation need support correction retraction Howard Bureau Patall,"English, targeted",Unknown,Not tallied,Selective,0,1,Hagger2026 abstract
+2026-12-20,Web search,Clark Gill Prowse Rush goal setting task based performance goals field experiments NBER,"English, targeted",Unknown,Not tallied,Selective,1,1,Clark2020 Purdue author manuscript. NBER PDF blocked
+2026-12-20,Web search,utility value randomized college students low confidence performance intervention relevance interest Hulleman college,"English, targeted",Unknown,Not tallied,Selective,0,1,Hulleman2010 ERIC abstract
+2026-12-20,Web search,"""Student Motivation and Associated Outcomes"" ""Pathways"" correction retraction Patall choice erratum","English, targeted",Unknown,Not tallied,Selective,0,0,Notice screen only
+2026-12-20,Web search,"""10.1111/ijtd.12371"" OR ""10.1111/ijtd.12089"" OR ""10.1037/0022-3514.87.2.246"" OR ""10.1002/smi.70151"" correction retraction","English, targeted",Unknown,Not tallied,Selective,0,0,Notice screen only
+2026-12-20,Web search,Using Goals to Motivate College Students 2020 doi rest Clark Gill,"English, targeted",Unknown,Not tallied,Selective,0,0,Clark2020 publication check
+2026-12-20,Sonnet headless discovery,"10 searches reported on motivation, choice and transfer. Exact strings unavailable",English,Unknown,Overlapping leads,6 main leads,0,0,Discovery only. Rechecked separately. Chung and Sitzmann left as leads.
+2026-12-20,PubMed follow-up,15301630,Sonnet lead,1,0,1,0,1,Vansteenkiste2004 abstract. Main effects separated from interaction.

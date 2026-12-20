@@ -32,6 +32,8 @@ The [review protocol](01-learning-science/README.md) links each decision to its 
 
 ## 02 Behavioral Science
 
+The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. Start with [BS1 on motivation and goal choice](02-behavioral-science/bs1/findings.md).
+
 **Question.** Would someone choose to come back tomorrow? What about after missing two weeks?
 
 - Examine autonomy, competence and social connection through research on self-determination, habit formation, attention, flow and rewards. Look for evidence of pressure, avoidance and loss of interest alongside engagement.
