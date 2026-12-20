@@ -1,10 +1,16 @@
 # Onda research plan
 
-**Status** — Learning Science is in progress. Read [LS1 on lesson length](01-learning-science/findings.md) and [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md). The [next review](01-learning-science/README.md) examines retrieval practice and feedback (LS3).
+**Status** — Learning Science is in progress. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md) and [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 
 We want to find out when short, self-directed lessons help adults remember and apply what they learn, and how a small team can sustain that practice without a dedicated learning and development (L&D) department. We’ll keep the subject matter open. The same design should be questioned across different skills, levels of experience and working conditions.
+
+## Research sources
+
+Use the [source catalog](sources.csv) to find a paper and see how it informed a review. The same keys appear in the [BibTeX bibliography](references.bib). A source can appear in the catalog even if the review excluded it. Check each review’s evidence table before citing a result.
+
+Commit links and original notes only. Keep papers you have permission to download in `.research-library/` at the repository root. Git ignores this directory. The catalog’s `local_path` is relative to that directory. The SHA-256 hash identifies the exact copy we checked. A blank path means we have no local copy on record.
 
 ## Research sequence
 
