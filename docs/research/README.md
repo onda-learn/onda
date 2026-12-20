@@ -40,6 +40,8 @@ The [protocol](02-behavioral-science/README.md) links the five reviews on motiva
 
 ## 03 Workplace Learning
 
+The [review protocol](03-workplace-learning/README.md) covers WL1 through WL5.
+
 **Question.** How does one colleague’s useful explanation become something another can find, trust and apply later?
 
 - Review research on informal learning, peer teaching, knowledge sharing and transfer in small and medium-sized organizations. Compare teams with and without L&D specialists. Look for cases where direct conversation already works well.
