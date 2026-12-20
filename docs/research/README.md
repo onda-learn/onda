@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — The first five Learning Science reviews are complete. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
+**Status** — The first Learning Science and Behavioral Science reviews are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 
@@ -32,21 +32,11 @@ The [review protocol](01-learning-science/README.md) links each decision to its 
 
 ## 02 Behavioral Science
 
-The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. Read [BS1 on motivation and goal choice](02-behavioral-science/bs1/findings.md) and [BS2 on habits, targets and reminders](02-behavioral-science/bs2/findings.md).
+Would someone choose to come back tomorrow? What about after missing two weeks?
 
-**Question.** Would someone choose to come back tomorrow? What about after missing two weeks?
+Use the [Behavioral Design Guide](02-behavioral-science/behavioral-design-guide.md), [motivation and recovery examples](02-behavioral-science/motivation-and-recovery-patterns.md) and [experiment backlog](02-behavioral-science/experiment-backlog.md).
 
-- Examine autonomy, competence and social connection through research on self-determination, habit formation, attention, flow and rewards. Look for evidence of pressure, avoidance and loss of interest alongside engagement.
-- Compare a self-chosen weekly goal, a team streak and an experience with no visible streak. Check who can see missed days, how reminders work and whether opting out carries a social cost.
-- Sketch the return experience after a missed session. Ask volunteers to walk through it. Separate voluntary use from mandatory training and manager prompts.
-
-**Decision.** Record which reminders and social features to offer by default, make optional or avoid. Track voluntary return after a gap, perceived pressure, opt-outs and delayed learning together. If return rates rise while people feel obliged to protect a team score, revise the design before adopting it.
-
-- [BS3 — Attention and resumption](02-behavioral-science/bs3/findings.md)
-
-- [BS4 — Rewards and social motivation](02-behavioral-science/bs4/findings.md)
-
-- [BS5 — Returning after a break](02-behavioral-science/bs5/findings.md)
+The [protocol](02-behavioral-science/README.md) links the five reviews on motivation, habit formation, attention, rewards and return after a break. The proposed defaults still need tests with volunteers.
 
 ## 03 Workplace Learning
 

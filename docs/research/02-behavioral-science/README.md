@@ -72,4 +72,6 @@ Start with consented walkthroughs. Ask who can see a missed day, whether declini
 
 Before recruitment, specify the primary outcome, denominator, minimum useful difference, sample size, comparison, attrition analysis and harm thresholds. Use a fresh [assessment task](../01-learning-science/assessment-examples.md). Report pressure, opt-outs and delayed learning alongside return. Stop for coercion or unintended disclosure. Keep individual responses away from managers and out of Git.
 
-After BS5, summarize defaults, optional features and features to avoid in a behavioral design guide. Include motivation and recovery examples and rank remaining experiments by risk, uncertainty, impact and effort.
+## First review outputs
+
+Use the [behavioral design guide](behavioral-design-guide.md) to choose a starting design, the [motivation and recovery examples](motivation-and-recovery-patterns.md) for walkthroughs and the [experiment backlog](experiment-backlog.md) to select the next test. The five literature reviews are complete. Participant validation remains open.
