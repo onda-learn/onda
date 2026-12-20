@@ -118,7 +118,7 @@ Use this format for each decision.
 
 ## Research synthesis
 
-These cross-track conclusions are proposals for evaluation. Participant validation remains open.
+Start with the [main conclusions across all five tracks](synthesis/README.md). The proposed designs still need participant validation.
 
 - [Learning principles](synthesis/learning-principles.md) — how Onda supports understanding, retention and application.
 - [Design principles](synthesis/design-principles.md) — how those principles shape authoring, practice and learner control.
