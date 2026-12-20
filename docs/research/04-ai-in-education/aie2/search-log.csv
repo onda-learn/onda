@@ -1,0 +1,12 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,intelligent tutoring meta analysis Ma Adesope individual tutoring results effect size,"English, focused",Unknown,Not tallied,Selective,1,1,Full Ma2014 comparator analysis
+2026-12-20,Web search,Kulik Fletcher intelligent tutor meta analysis local standardized test effect size PDF,"English, focused",Unknown,Not tallied,Selective,1,1,Full Kulik2016 assessment alignment
+2026-12-20,Web search,Vanlehn relative effectiveness human tutoring step based tutoring effect review,"English, focused",Unknown,Not tallied,Selective,0,0,"Other review, possible overlap"
+2026-12-20,Web search,ASSISTments randomized Maine 2850 Roschelle homework trial PDF,"English, focused",Unknown,Not tallied,Selective,0,0,"Maine trial discovery, counted below"
+2026-12-20,Web search,ASSISTments Maine Roschelle trial 43 schools 2850 homework online DOI,"English, focused",Unknown,Not tallied,Selective,0,1,Abstract Roschelle2016 bundled intervention
+2026-12-20,Web search,intelligent tutoring meta-analysis Ma Kulik erratum correction retraction,"English, focused",Unknown,Not tallied,Selective,0,0,"Notice search, no change identified"
+2026-12-20,Web search,worked examples mathematics meta analysis Barbieri effect size students 2023 DOI,"English, focused",Unknown,Not tallied,Selective,1,1,Full Barbieri2023 active comparator
+2026-12-20,Web search,ITS adult workplace training military tutoring effectiveness transfer field study digital tutor Navy limitations,"English, focused",Unknown,Not tallied,Selective,0,0,"Military leads, no matched adult comparison extracted"
+2026-12-20,"Sonnet headless, reported query",intelligent tutoring systems vs human tutoring meta-analysis effect size,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",worked examples effect meta-analysis delayed transfer test,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",intelligent tutoring workplace training transfer adult learners meta-analysis,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.

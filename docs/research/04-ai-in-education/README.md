@@ -23,6 +23,8 @@ Compare a person using a template with a person checking a draft generated from 
 
 ### AIE2 — Intelligent tutoring systems
 
+[Findings](aie2/findings.md) · [Evidence](aie2/evidence.csv) · [Search log](aie2/search-log.csv)
+
 Compare structured tutoring with worked examples, fixed hints, ordinary practice and human tutoring. Separate step checking from conversational generation. Look for prior skill, task structure, equal practice time and performance on a new problem after support is removed. Use a simpler path if the gain depends on extra content or time.
 
 ### AIE3 — Adaptive feedback and generative tutors
