@@ -24,7 +24,7 @@ Do not copy code from GPL or AGPL projects, such as Moodle or Canvas. Those lice
 3. Update the documentation your change affects.
 4. Fill in the pull request template, including how you checked the change.
 
-Setup and test commands will be added here once the technology stack is chosen.
+Onda will use Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). Setup and test commands will be added here with the first application code.
 
 ## Conduct
 

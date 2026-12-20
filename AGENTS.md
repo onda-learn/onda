@@ -1,0 +1,48 @@
+# Onda
+
+Source-available, AI-native microlearning LMS. Each organization hosts its own installation. The first client is a mobile web app.
+
+The repository holds documentation and BMad tooling only. There is no application code, build, lint or test command yet. Add the commands here, and setup steps to `CONTRIBUTING.md`, with the first code.
+
+## Read first
+
+| Touching | Read |
+| --- | --- |
+| Anything under `docs/` | `docs/README.md` |
+| Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR; never override one from code. |
+| Tables, migrations, RLS | `docs/data-models/README.md` |
+| Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
+| Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |
+
+## Architecture
+
+ADR-0001 owns the stack and its reasons:
+
+- **Next.js** serves the mobile web app and the API.
+- **Supabase** (Cloud or self-hosted) supplies Postgres, auth, files, realtime and vector search.
+- **One Node worker** runs document processing and long AI jobs. It shares the app's codebase and Docker image.
+
+These rules hold across all parts:
+
+- RLS decides who can read data. An AI tutor searches with the learner's permissions, never with the service role.
+- The server scores answers. The browser never does.
+- Community serves one organization per installation. Do not add a tenant identifier.
+- AI calls must work with the organization's own key and with OpenAI-compatible local models.
+
+## Licensing limits
+
+- Call Onda "source-available", never "open source".
+- Never copy, translate or closely rewrite code from GPL, AGPL, source-available or unlicensed projects. Learn from their behavior and docs instead.
+- Check the license before adding a dependency. Onda is also sold under commercial licenses, so GPL and AGPL packages cannot ship in it.
+
+## BMad
+
+- BMad installs `_bmad/` and `.agents/skills/`. `.claude/skills/` links to the latter. Do not hand-edit them; put overrides in `_bmad/custom/`.
+- Run BMad scripts with `uv run`, not `python`.
+- BMad writes to `_bmad-output/` by default. Save decision records in `docs/adr/` instead, and follow `docs/adr/README.md`.
+
+## Writing
+
+- Write repository docs in English: short sentences, plain words, one idea per sentence.
+- Keep personal values, research findings and untested ideas distinguishable.
+- The repository is public. Never name private projects, clients or companies.
