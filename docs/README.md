@@ -12,25 +12,34 @@ tags: [index, documentation]
 
 Start here when you need project context. The [project README](../README.md) explains why Onda exists.
 
-| Folder | Holds | Read it before |
-| --- | --- | --- |
-| [`features/`](features/README.md) | What each product area does, and its rules | Changing product behavior |
-| [`workflows/`](workflows/README.md) | End-to-end flows across people, screens and services | Changing a step in a flow |
-| [`adr/`](adr/README.md) | Technical decisions: what was chosen, why, and what it costs | Changing architecture, platform choices or cross-cutting rules |
-| [`data-models/`](data-models/README.md) | The contract for each schema and table | Adding a migration, a column or an RLS policy |
-| [`research/`](research/README.md) | Evidence on learning, motivation, workplace use and AI | Choosing a learning or product default |
+| Folder | Holds | Page type | Read it before you change |
+| --- | --- | --- | --- |
+| [`features/`](features/README.md) | What each product area does, and its rules | Explanation | Product behavior |
+| [`workflows/`](workflows/README.md) | End-to-end flows across people, screens and services | How-to guide | A step in a flow |
+| [`adr/`](adr/README.md) | Technical decisions, their reasons and their costs | Explanation | Architecture, platform choices or cross-cutting rules |
+| [`data-models/`](data-models/README.md) | Fields, constraints and access rules of each table | Reference | A migration, a column or an RLS policy |
+| [`research/`](research/README.md) | What studies found, and how sure we are | Explanation, with evidence tables | A learning or product default |
 
-## Where a fact belongs
+BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 
-State each fact in one place and link to it from the others.
+## Rules for every page
 
-| Fact | Home |
+- Give each page one reader job, as set by its page type. [Diataxis](https://diataxis.fr/) defines the types.
+- State each fact on one page. Link to that page from the others.
+- Name files in kebab-case, in English.
+- Create a folder only when its first document exists.
+
+## Frontmatter
+
+Pages in `features/`, `workflows/`, `adr/` and `data-models/` start with these YAML fields:
+
+| Field | Value |
 | --- | --- |
-| What the product does, and its rules | `features/` |
-| The steps of a process | `workflows/` |
-| Why a technical choice was made | `adr/` |
-| Fields, constraints and access rules of a table | `data-models/` |
-| What a study found, and how sure we are | `research/` |
-| BMad drafts and planning files | `_bmad-output/` at the repository root |
+| `title` | The page title |
+| `type` | `index`, `feature`, `workflow`, `adr` or `data-model` |
+| `status` | `draft` or `accepted`. ADRs have [more values](adr/README.md#authoring-rules). |
+| `created`, `updated` | Dates as `YYYY-MM-DD` |
+| `related` | Relative paths to related pages |
+| `tags` | Search terms in lowercase |
 
-Add a folder here when its first document exists.
+`status` describes the page. The `Status` column in an index describes the product.

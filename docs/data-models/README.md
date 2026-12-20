@@ -24,18 +24,12 @@ Status is `Draft`, `Designed` or `Built`. `Built` means a merged migration creat
 ## Layout
 
 - Use one folder per schema and one file per table, such as `learning/lesson-attempts.md` for `learning.lesson_attempts`.
-- Use kebab-case paths. Keep SQL names unchanged in the text.
+- Keep SQL names unchanged in the text.
 - Skip schemas that Supabase owns, such as `auth`, `storage` and `realtime`.
 
 **Schema `README.md`:** purpose, table index, a diagram of the relationships, and the rules its tables share.
 
-**Table page**, in this order:
-
-1. One sentence that says what a row is.
-2. Fields: name, type, description.
-3. Constraints.
-4. Access: who can create, read, update and delete, and under which conditions.
-5. Notes, when a reader needs them.
+**Table page:** one sentence that says what a row is, then fields, constraints, CRUD permissions and notes. The [`data-model-designer`](../../.agents/skills/data-model-designer/SKILL.md) skill holds the template and the shared conventions.
 
 ## Rules for every table
 

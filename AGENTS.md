@@ -11,8 +11,8 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 | Anything under `docs/` | `docs/README.md` |
 | Product behavior or rules | `docs/features/` |
 | A flow across people, screens or services | `docs/workflows/` |
-| Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR; never override one from code. |
-| Tables, migrations, RLS | `docs/data-models/README.md` |
+| Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. |
+| Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
 | Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |
 
@@ -39,12 +39,14 @@ These rules hold across all parts:
 
 ## BMad
 
-- BMad installs `_bmad/` and `.agents/skills/`. `.claude/skills/` links to the latter. Do not hand-edit them; put overrides in `_bmad/custom/`.
+- BMad installs `_bmad/` and its skills. Do not hand-edit them. Put overrides in `_bmad/custom/`.
+- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` belongs to this repository, so edit it directly.
 - Run BMad scripts with `uv run`, not `python`.
 - BMad writes to `_bmad-output/` by default. Save decision records in `docs/adr/` instead, and follow `docs/adr/README.md`.
 
 ## Writing
 
+- Activate the `diataxis-writer` skill before you create, restructure or shorten a doc under `docs/`. Keep one reader job per page.
 - Write repository docs in English: short sentences, plain words, one idea per sentence.
 - Keep personal values, research findings and untested ideas distinguishable.
 - The repository is public. Never name private projects, clients or companies.

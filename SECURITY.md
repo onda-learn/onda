@@ -15,4 +15,4 @@ Do not open a public issue, discussion or pull request.
 - the impact you expect
 - a suggested fix, if you have one
 
-You will get a reply in the private report. Please allow time for a fix before disclosing the problem publicly.
+You will get a reply in the private report. Please allow time for a fix before you disclose the problem publicly.

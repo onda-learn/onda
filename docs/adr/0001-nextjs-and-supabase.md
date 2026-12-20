@@ -50,7 +50,7 @@ Onda has no SaaS plan. An Enterprise edition may follow.
 
 ## Decision
 
-We will build Onda Community v1 with Next.js and Supabase, because Supabase covers realtime, auth, storage and vector search with little custom backend code.
+We will build Onda Community v1 with Next.js and Supabase. Supabase covers realtime, auth, storage and vector search with little custom backend code. The maintainer already knows both tools.
 
 | Part | Choice |
 | --- | --- |
@@ -74,25 +74,25 @@ flowchart LR
 
 Three rules apply to all code:
 
-1. **Access control:** Row Level Security (RLS) policies decide who can read data. AI tutors search with the learner's permissions. Only server-side code uses the service role, and never for a tutor's search.
-2. **Trusted operations:** The Next.js server scores answers, publishes lessons and calls AI providers for live requests. The browser never scores an answer.
-3. **One organization:** The Community schema has no tenant identifier.
+1. Row Level Security (RLS) policies decide who can read data. AI tutors search with the learner's permissions. The service role bypasses RLS. Only server-side code uses it, and never for a tutor's search.
+2. The Next.js server scores answers, publishes lessons and calls AI providers for live requests. The browser never scores an answer.
+3. The Community schema has no tenant identifier.
 
 ## Consequences
 
-**Easier**
+### Easier
 
 - The team writes less code for auth, files and realtime.
 - Small organizations can use Supabase Cloud and avoid running the database stack.
 
-**Harder**
+### Harder
 
 - Self-hosted organizations must operate and upgrade several Supabase services. Supabase [recommends 8 GB of RAM or more](https://supabase.com/docs/guides/self-hosting/docker) for its full stack.
 - Access rules live in SQL, so each policy needs tests.
 - The worker needs a container host. A Vercel deployment must run the worker elsewhere.
 - A later move away from Supabase would require replacing auth, storage, realtime and data access.
 
-**Deferred**
+### Deferred
 
 - Detailed architecture waits for the Product Brief.
 - Multi-tenancy waits for a SaaS decision.
