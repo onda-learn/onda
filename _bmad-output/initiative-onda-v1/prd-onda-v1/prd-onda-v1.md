@@ -1,0 +1,290 @@
+---
+title: Onda V1
+template: prd
+label: Initiative PRD
+version: 1.5.0
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+sources:
+  - ../../brief-onda/brief-onda.md
+  - ../../../docs/research/synthesis/README.md
+  - ../../../docs/research/02-behavioral-science/behavioral-design-guide.md
+  - ../../../docs/adr/0005-language-and-time.md
+  - ../../../docs/adr/0003-file-storage.md
+  - ../../../docs/adr/0002-access-and-realtime.md
+  - ../../../docs/adr/0004-agent-runtime.md
+  - ../../../docs/adr/0007-document-ingestion.md
+  - ../../../docs/adr/0009-agent-workspace.md
+  - ../../../docs/adr/README.md
+  - ../../../AGENTS.md
+  - ../../plan-standalone-lesson.md
+---
+
+# Onda V1
+
+**v0.1 scope approved.** The wider V1 roadmap remains a draft.
+
+**First pilot.** An admin already has a video. A learner can watch it on a phone, answer a question, get feedback and return later for review. Release this experience before building a course editor.
+
+## Table of Contents
+
+[Problem and users](#problem-and-users) · [OKRs](#okrs) · [Scope and non-goals](#scope-and-non-goals) · [Invariants](#invariants) · [Shared nouns and seams](#shared-nouns-and-seams) · [Journeys](#journeys) · [Capabilities Matrix](#capabilities-matrix) · [Epic map](#epic-map) · [Deferred decisions and risks](#deferred-decisions-and-risks)
+
+## Problem and users
+<!-- open -->
+
+A colleague discovers that a better question only helps if they wait for the answer. They can share that insight over lunch. Someone joining six months later misses both the conversation and the chance to practice.
+
+Onda helps members turn experiences like this into short lessons that others can choose, practice and use. V1 serves small and medium-sized businesses where people prepare training alongside their regular work.
+
+A member can learn today and teach tomorrow. A team lead can recommend a course. The organization chooses who can publish a lesson and who can see it.
+
+Some teams already have training material. A training coordinator needs to bring that work into Onda without rewriting each lesson or managing everyone's account.
+
+Designers, engineers and contributors use this document to turn the [Product Brief](../../brief-onda/brief-onda.md) into work they can deliver together. The [research synthesis](../../../docs/research/synthesis/README.md) informs the tests. Onda has no pilot results yet.
+
+## OKRs
+<!-- open -->
+
+**Objective 1. Members choose to learn and share what they discover.**
+
+**Objective 2. A small team can sustain accurate lessons that help people act independently.**
+
+The first pilot measures voluntary return (OKR-1), preparation time for one video lesson (OKR-3), independent application (OKR-4) and account access (OKR-5). Measure voluntary contribution (OKR-2) once members can author lessons. No baseline or target is established yet.
+
+| ID | Measure | How to check | Countercheck | Epics |
+| --- | --- | --- | --- | --- |
+| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06 |
+| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03 |
+| OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E02, E03, E07 |
+| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04 |
+| OKR-5 | **Account access** | Test invitation, sign-in and recovery with a learner outside the project team. | Confirm the learner cannot publish or open a draft. Test suspended access separately. | E08 |
+
+The broader V1 targets remain open. Use the release checks below for v0.1. See pilot criteria (OQ-1).
+
+## Scope and non-goals
+<!-- open -->
+
+### v0.1 — Learn
+
+The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Uploaded video is the primary material. Text supports instructions, questions, explanations and review.
+
+| Who | Minimum experience |
+| --- | --- |
+| Installation operator | Invite members and send recovery emails from Supabase Studio. Grant the first Onda admin access during setup. |
+| Admin | Submit a lesson form with a title, one learning goal, a ready video, a quiz, correct answers and feedback. Save a draft, preview it and publish directly. |
+| Learner | Sign in on a phone, find a published lesson, watch the video and take the quiz. Read the explanation, see saved progress and return later for review. |
+
+[ASSUMPTION: Begin with one audience of invited members, one single-choice question per lesson at minimum and a personal list for review. No reminder scheduler is required.]
+
+### v0.1 release checks
+
+Run these checks on the pilot installation with an admin and an invited member. The learning flow must work without Studio privileges, course enrollment or an AI provider.
+
+1. **Publish.** The admin can upload an existing video, resume an interrupted upload, preview the quiz and publish. Unsupported video formats produce a clear error.
+2. **Access.** The member can accept an invitation, sign in, recover access and play the published video on a phone. They cannot publish or obtain a draft video link.
+3. **Practice.** The server scores the answer. The learner sees why a choice was correct or incorrect and can retry.
+4. **Return.** After signing out and back in, the learner can find their saved progress and retry a previous question before replaying the video.
+
+**Pilot question.** After one lesson, does the learner choose another? Observe this with at least two published lessons. Use the result to guide the next release. No adoption threshold blocks v0.1.
+
+### After v0.1
+
+The following sequence is provisional. Revisit it after observing learners. None of these features is required for v0.1.
+
+| Proposed release | Focus | Scope |
+| --- | --- | --- |
+| v0.2 | Return | Streaks, stars and the first version of My Ocean |
+| v0.3 | Journey | Assemble existing lessons into lectures and courses. Show each lecture as a landmark on a themed map. |
+| v0.4 | Personalize | AI companion and personalized practice |
+| v0.5 | Create | AI assistance with quiz questions and text, document import and course assembly |
+| v0.6 | Share | Member contributions, publication review and expanded permissions |
+
+V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
+
+A shared ocean for the organization and a character for the AI companion are ideas for later exploration.
+
+Organization charts, workforce skill inventories and general knowledge management fall outside Onda's purpose.
+
+### Account boundary
+
+The installation operator uses [Studio Users](https://github.com/supabase/supabase/tree/master/apps/studio/components/interfaces/Auth/Users) for invitations, account lookup, suspension, reactivation and recovery email requests. The self-hosted routes include [invite](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/invite.ts) and [recovery](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/recover.ts). Verify the deployed Studio version before inviting learners.
+
+[ASSUMPTION: Use email and password, with public signup disabled.] Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
+
+Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Members learn. Designated Onda admins create and publish lessons. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, delegated Publisher role and group management.
+
+## Invariants
+<!-- open -->
+
+- **INV-1 — Voluntary learning:** Onda shall let a member stop learning without an overdue obligation.
+- **INV-2 — Independent access:** Onda shall let a member open any permitted lesson without course enrollment.
+- **INV-3 — Open contribution:** WHERE member authoring is available, Onda shall let every member propose a lesson for publication.
+- **INV-4 — Publication authority:** IF a member lacks publication permission, THEN Onda shall reject publication by that member.
+- **INV-5 — Private conversations:** Onda shall keep each member's companion conversations private from other members, including managers.
+- **INV-6 — Visible audience:** Onda shall show members who can see their learning progress.
+- **INV-7 — AI access:** Onda shall restrict each AI action to the requesting member's permissions.
+- **INV-8 — Answer scoring:** The server shall score submitted answers.
+- **INV-9 — Human approval:** Onda shall require an authorized person's approval before an agent publishes content.
+- **INV-10 — Course reuse:** Onda shall preserve the original lesson when an author rearranges its position in a course.
+
+## Shared nouns and seams
+<!-- open -->
+
+[ASSUMPTION: Onda keeps the following records. The states describe experiences that cross epic boundaries.]
+
+| Term | Meaning | States or changes | Record holder |
+| --- | --- | --- | --- |
+| Member | A person who can learn and contribute | Invited, active, suspended | Organization in Onda |
+| Lesson | A reusable unit with one purpose | Draft, proposed, published | Onda |
+| Audience | Members allowed to see a lesson | Access granted or removed | Organization in Onda |
+| Course | An ordered journey through lectures | Member joins or leaves | Onda |
+| Lecture | A section of a course that groups lessons at one landmark | Upcoming, current, completed | Onda |
+| Streak | Consecutive days of learning | Starts, grows or ends | Onda |
+| Star | A unit of personal reward | Earned through learning | Onda |
+| Learning history | A member's previous learning activity | Grows with practice | Onda |
+
+For later AI features, the [architecture decisions](../../../docs/adr/README.md) govern access, documents, AI and language. The organization configures an external or local model. Onda controls the context it sends. Provider retention and the scope of learning history need explicit decisions before an AI pilot.
+
+Supabase Auth handles identity. Onda controls membership, roles and content access. The [authoring agent](../../../docs/adr/0004-agent-runtime.md) acts with the member's permissions. The author and agent work on [one saved draft](../../../docs/adr/0009-agent-workspace.md). The author can compare and undo agent edits.
+
+## Journeys
+<!-- open -->
+
+**UJ-1 — Learn and review.** An invited member opens a video about asking open questions. They choose a response, read why it suggests an answer and retry (E01). On another day, they try the question before replaying the video. A repeat attempt alone cannot establish independent application.
+
+### Later journeys
+
+**UJ-2 — Pass experience on.** The colleague discovers that waiting matters. They describe the exchange, check the draft and add their example (E02). They propose the lesson. An authorized member publishes it for the chosen audience (E03). Another colleague can now practice it (E01).
+
+**UJ-3 — Find my place.** A member starts a feedback course on Listening Island (E05). They practice two lessons on listening (E01). Completing the lecture moves their marker to the next island, Asking Questions. After a break, they can see their current lecture and resume a lesson (E05).
+
+**UJ-4 — Keep a streak.** A member learns on three consecutive days. On day three they finish a lesson (E01). They see the daily star, the lesson reward and the three-day bonus separately (E06).
+
+**UJ-5 — Return to My Ocean.** A learner finishes a standalone lesson (E01) and sees the first coral in their reef (E06). Later, they complete a lesson in a mountain course (E05). Their course marker shows the current camp. Back in My Ocean, the same reef has grown (E06).
+
+### First release setup
+
+**UJ-6 — Publish a ready lesson.** An admin uploads a prepared video, enters a quiz and checks the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
+
+**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda.
+
+## Capabilities Matrix
+<!-- open -->
+
+[ASSUMPTION: These ownership boundaries and links to outcomes are provisional.]
+
+| ID | Capability | Owning Epics | OKRs Moved |
+| --- | --- | --- | --- |
+| CAP-1 | **Independent learning** | E01 | OKR-1, OKR-4 |
+| CAP-2 | **Lesson creation** | E02 | OKR-2, OKR-3 |
+| CAP-3 | **Controlled publication** | E03 | OKR-2, OKR-3 |
+| CAP-4 | **Personalized practice** | E04 | OKR-1, OKR-4 |
+| CAP-5 | **Course navigation** | E05 | OKR-1 |
+| CAP-6 | **Learning rewards** | E06 | OKR-1 |
+| CAP-7 | **My Ocean** | E06 | OKR-1 |
+| CAP-8 | **Course assembly** | E07 | OKR-3 |
+| CAP-9 | **Account access** | E08 | OKR-5 |
+
+## Epic map
+<!-- open -->
+
+Deliver one lesson end to end using account access (E08), lesson creation (E02), publication (E03) and learning (E01). Only the minimum behavior below ships first. The remaining epics describe later work.
+
+### E01: Watch, practice and review
+
+**Independent learning (CAP-1).** A learner watches a private video, attempts a quiz and receives server-scored feedback. Onda saves progress for later review.
+Check that the learner can return to the lesson for review without course enrollment. Uses published lessons (E03).
+Supports voluntary return (OKR-1) and independent application (OKR-4).
+
+Saved for this epic: The [public sample plan](../../plan-standalone-lesson.md) is an earlier exercise idea. Its anonymous, text-only scope does not define this release.
+
+### E02: Submit a video lesson
+
+**Lesson creation (CAP-2).** An admin uses a form to add a ready video and enter quiz content without AI.
+Check that the admin can preview and correct the lesson before publication. Uses account access (E08).
+Supports time to share (OKR-3). Later member authoring supports voluntary contribution (OKR-2).
+
+Saved for this epic: Follow [private file storage](../../../docs/adr/0003-file-storage.md). Show supported formats, resume interrupted uploads and play the original file without transcoding.
+
+### E03: Publish a lesson
+
+**Controlled publication (CAP-3).** An admin publishes a reviewed lesson from lesson creation (E02).
+Verify that learners can open the published lesson and cannot publish drafts. No separate approval queue in the pilot.
+Supports time to share (OKR-3). Later proposals support voluntary contribution (OKR-2).
+
+### E04: Practice with a companion
+
+**Personalized practice (CAP-4).** A member gets a different example based on a previous difficulty.
+Check that the companion respects lesson access from controlled publication (E03) and uses the member's own practice history from standalone learning (E01).
+Supports voluntary return (OKR-1) and independent application (OKR-4).
+
+### E05: Find your place in a course
+
+**Course navigation (CAP-5).** A learner follows a themed map of lectures. A sample course uses standalone learning (E01). Live courses use course assembly (E07) and controlled publication (E03).
+Check that completing a lecture advances the marker to the next landmark. After a break, learners can identify their lecture and resume without help.
+Supports voluntary return (OKR-1).
+
+Saved for this epic: Explore an archipelago of islands, a solar system of planets or a mountain route with camps. The theme changes the scenery. The same lectures, lesson order and learner progress carry across themes. A shared journey belongs to future learning groups.
+
+### E06: Grow My Ocean
+
+**My Ocean (CAP-7)** gives each learner a lasting view of their activity. **Learning rewards (CAP-6)** mark individual milestones.
+Start with standalone learning (E01). Include course activity when course navigation (E05) is available.
+Check that a learner can explain what changed in their reef and distinguish a streak bonus from a lesson reward.
+Supports voluntary return (OKR-1). Use the [behavioral design guide](../../../docs/research/02-behavioral-science/behavioral-design-guide.md) to check for pressure after a break.
+
+Saved for this epic: [ASSUMPTION: Start with one private reef. The first completed lesson adds coral. Later learning adds visible growth. A break leaves the reef intact, even if a streak ends.]
+
+During the My Ocean trial, ask returning learners what they remember learning when they look at the reef. Track independent application separately.
+
+Proposed reward schedule for the My Ocean trial. The [organization's time zone](../../../docs/adr/0005-language-and-time.md) defines each day.
+
+| Event | Stars earned |
+| --- | ---: |
+| Learn for the first time that day | 1 |
+| Complete a lesson | 3 |
+| Reach 3 consecutive days | 3 |
+| Reach 7 consecutive days | 10 |
+| Reach 14 consecutive days | 30 |
+| Reach 30 consecutive days | 100 |
+| Reach 90 consecutive days | 300 |
+| Reach 365 consecutive days | 1,200 |
+
+[ASSUMPTION: The quarterly and yearly milestones use 90 and 365 consecutive learning days from the start of a streak. Calendar boundaries do not reset the count. The proposed bonuses are 300 and 1,200 stars respectively.]
+
+[ASSUMPTION: A member earns each milestone bonus once per streak. Daily, lesson and milestone rewards add up. A missed day restarts the streak without taking away stars, levels or course progress.]
+
+With these rules, one new lesson per day for seven days earns 41 stars. Daily learning earns 7, lessons earn 21 and milestones earn 13.
+
+### E07: Assemble existing lessons later
+
+**Course assembly (CAP-8).** An admin selects saved lessons from lesson creation (E02) and orders them within lectures.
+Check that rearranging the course preserves standalone lessons. Measure assembly time separately when extending time to share (OKR-3).
+Document import and the authoring agent can wait until a team needs them.
+
+### E08: Connect invited members
+
+**Account access (CAP-9).** Use the account boundary above. Test an invitation and recovery on the deployed installation.
+Check that both links return to Onda and that the recovered account keeps its previous access.
+Supports account access (OKR-5). No prior epic.
+
+## Deferred decisions and risks
+<!-- open -->
+
+| ID | Decision | Owner and timing |
+| --- | --- | --- |
+| OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
+| OQ-2 | **Progress visibility** — Who besides the learner can see progress? Which history may the companion use? | Product owner before storing learner activity in E01 |
+| OQ-3 | **Video readiness** — Which supplied video files play on pilot phones? | E02 before the first upload trial |
+| OQ-4 | **Lesson changes** — What happens to earlier attempts and course references when an author corrects a published lesson? | E03 before enabling edits to published lessons |
+| OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |
+| OQ-6 | **Private context** — What leaves the installation, what persists and how can members find out? | E02 and E04 before sending member content to a provider |
+| OQ-7 | **Lecture progression** — Each lecture is one landmark. What counts as finishing a lecture, and can members explore ahead? | E05 before testing navigation |
+| OQ-8 | **Reward rules** — What counts as a learning day? Can repeat lessons earn stars? Do totals span courses? Should levels ship in V1? | E06 before piloting rewards |
+| OQ-9 | **Import depth** — Which source formats need direct import without AI? Should the agent preserve source text by default or adapt it for practice? | E07 before import design |
+| OQ-10 | **Admin setup** — How does the operator grant and revoke the first Onda admin permission without a management screen? | E08 before onboarding |
+| OQ-11 | **Revocation timing** — How quickly must existing sessions and live updates lose access after suspension? | E08 before inviting pilot members |
+
+For later authoring, an AI draft can move effort from writing to checking. Measure both costs. A manager's suggestion can feel compulsory. Ask members privately why they returned. A correct assisted answer can hide a gap in understanding. Use a fresh case later.
