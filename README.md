@@ -3,7 +3,7 @@
 > *"An education is not so much about making a living as making a person."*  
 > — Tara Westover
 
-**Onda** is an open-source, AI-native microlearning LMS built on a simple belief: workplace learning should feel light, joyful, and self-directed—not like another mandatory compliance checklist.
+**Onda** is a source-available, AI-native microlearning LMS built on a simple belief: workplace learning should feel light, joyful, and self-directed—not like another mandatory compliance checklist.
 
 Designed for modern teams and young workforces, Onda pairs a **Duolingo-inspired learning loop** with **multi-format micro-lessons** (short videos, swipeable slides, and quick scenario quizzes) and **AI Agents** that handle the heavy lifting of turning long internal documents into bite-sized habits.
 
@@ -37,8 +37,15 @@ Onda lives in the middle as a **B2B-lite microlearning platform**: playful and h
 
 ## Status
 
-Onda is currently in its **early concept and architecture design stage**. Contributions, ideas, and feedback on product design, micro-unit schemas, and agent workflows are warmly welcome via [Issues](https://www.google.com/search?q=https://github.com/tronghieu/onda/issues) and [Discussions](https://www.google.com/search?q=https://github.com/tronghieu/onda/discussions).
+Onda is currently in its **early concept and architecture design stage**. Contributions, ideas, and feedback on product design, micro-unit schemas, and agent workflows are warmly welcome via [Issues](https://github.com/tronghieu/onda/issues) and [Discussions](https://github.com/tronghieu/onda/discussions).
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md). Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
 
 ## License
 
-To be finalized before the initial public release (evaluating permissive open-source licenses such as MIT).
+Onda is source-available under the [Sustainable Use License](LICENSE.md).
+
+- **Free:** internal business use, personal use and non-commercial use.
+- **Paid:** selling Onda, embedding it in a commercial product, or offering it as a paid service. See [COMMERCIAL.md](COMMERCIAL.md).

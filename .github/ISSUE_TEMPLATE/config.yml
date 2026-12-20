@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or early idea
+    url: https://github.com/tronghieu/onda/discussions
+    about: Ask questions and explore ideas in Discussions.
+  - name: Security vulnerability
+    url: https://github.com/tronghieu/onda/security/advisories/new
+    about: Report vulnerabilities privately. Never open a public issue.
+  - name: Commercial license
+    url: https://github.com/tronghieu/onda/blob/main/COMMERCIAL.md
+    about: See when a commercial license is needed and how to get one.
