@@ -3,26 +3,41 @@
 > *"An education is not so much about making a living as making a person."*  
 > — Tara Westover
 
-**Onda** is a source-available, AI-native microlearning LMS built on a simple belief: workplace learning should feel light, joyful, and self-directed—not like another mandatory compliance checklist.
+**Onda** is a source-available, AI-native microlearning LMS for teams. The idea is to make it easy to share what you know and spend a few minutes each day learning something you can put to use.
 
-Designed for modern teams and young workforces, Onda pairs a **Duolingo-inspired learning loop** with **multi-format micro-lessons** (short videos, swipeable slides, and quick scenario quizzes) and **AI Agents** that handle the heavy lifting of turning long internal documents into bite-sized habits.
+## Why I’m building Onda
 
-## Why "Onda"?
+I’m no expert in education. I do learn something every day, though. I believe that continuing to learn and grow as a person is a good way to live. That’s why I like those words from Tara Westover so much.
 
-*Onda* means **"wave"** in Spanish and Portuguese.
+The trouble is, we’re busy. And even when we have a little time to ourselves, there’s no shortage of things competing for our attention.
 
-Real growth rarely happens in a single four-hour workshop. It arrives like waves—small, steady, effortless rhythms that shape who we are over time. A three-minute video during a coffee break, a handful of slides on the commute, two quick quiz questions that quietly reinforce what matters. Each wave is gentle on its own, yet together they build momentum, curiosity, and lasting capability.
+So I started thinking about microlearning. What’s one small thing I could learn this morning and try out this afternoon? Say I’m learning to ask better questions. I could spend a few minutes thinking about how I’d rephrase a question, then try it in my next conversation. I’d be curious to see how the other person responds. That’s part of the lesson, too.
 
-Onda reflects that philosophy: learning as a continuous, natural tide of becoming a better version of yourself—never forced, never heavy.
+*Onda* means “wave” in Spanish and Portuguese. I like the idea of learning a little at a time, one wave after another.
 
-## The Gap Onda Aims to Bridge
+### Who has time to put the lesson together?
 
-Open-source learning tools today tend to split into two extremes:
+Suppose you run a small or medium-sized business without a dedicated learning and development (L&D) team. People still need training. Who figures out what to teach, puts a program together, organizes the sessions and follows up? That’s a lot to ask of someone who already has a full-time job.
 
-- **Traditional & Enterprise LMS platforms** offer solid structure, permissions, and analytics, yet often feel rigid, heavy, and built for administrative compliance rather than daily learner delight.
-- **Gamified, Duolingo-style apps** nail motivation and tactile micro-interactions, yet usually stop at flashcards or text-only prototypes—without video, slides, team structures, or reliable agentic AI.
+There’s an advantage to being small, though. You can often walk over to a colleague and ask, “How did you do that?” There’s very little paperwork involved in that conversation. I’d like to keep some of that simplicity when you want to share the answer with the rest of the team.
 
-Onda lives in the middle as a **B2B-lite microlearning platform**: playful and human on the learner's screen, clean and transparent for L&D teams and managers behind the scenes.
+This is where I’d put AI to work. A colleague could give Onda the instructions they already use and review a short lesson drafted from them. Someone with experience in L&D can help decide what’s worth teaching and how people might practice it. I’d like to make the preparation lighter for both of them.
+
+On the learner’s side, you and I might take the same lesson today and need quite different things tomorrow. I might need another chance to practice the part I got wrong. You might be ready to try something harder. That’s the kind of personalization I’d like AI to help with.
+
+### A note to contributors
+
+I’d love to see a community of people running Onda themselves and sharing what works for them. What each team chooses to learn is up to them.
+
+I’d like us to draw on research into how people learn as we design Onda. For instance, if we’re exploring active recall and spaced repetition, let’s ask what someone can remember and use a week later. A record of which lessons they finished won’t tell us that.
+
+When you propose a feature, I’d love to hear whose work it makes easier. If we’ve made a lesson take three minutes to finish, how long did it take someone to prepare it?
+
+— Lưu Trọng Hiếu
+
+## Where Onda fits
+
+Onda aims to bring the playful, self-directed rhythm of a Duolingo lesson to workplace learning. Learners get short videos, swipeable slides and quick chances to practice. Teams get the parts of a traditional LMS they need to organize lessons, manage access and see how people are progressing, even when there’s no dedicated L&D team.
 
 ## Core Vision & Pillars
 
@@ -47,5 +62,6 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Everyone 
 
 Onda is source-available under the [Sustainable Use License](LICENSE.md).
 
-- **Free:** internal business use, personal use and non-commercial use.
-- **Paid:** selling Onda, embedding it in a commercial product, or offering it as a paid service. See [COMMERCIAL.md](COMMERCIAL.md).
+You can self-host and modify Onda for your organization’s own internal use free of charge. Personal and non-commercial use is also free.
+
+If you want to sell Onda, embed it in a commercial product, or offer it as a paid service (including SaaS), you’ll need a separate paid commercial license in writing first. See [Commercial licensing](COMMERCIAL.md) for examples and how to request one.
