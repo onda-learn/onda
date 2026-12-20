@@ -24,6 +24,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0006](0006-agent-runs.md) | Execute agent runs in the worker and record them in Postgres | Accepted |
 | [0007](0007-document-ingestion.md) | Ingest documents in the worker and search them with hybrid search | Accepted |
 | [0008](0008-model-classes.md) | Match each kind of work to a model class | Accepted |
+| [0009](0009-agent-workspace.md) | Let agents open app views in a workspace beside the chat | Accepted |
 
 ## Authoring rules
 
