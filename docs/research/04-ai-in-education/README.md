@@ -17,6 +17,8 @@ When can assistance reduce the work needed to produce an accurate lesson or help
 
 ### AIE1 — Generative authoring
 
+[Findings](aie1/findings.md) · [Evidence](aie1/evidence.csv) · [Search log](aie1/search-log.csv)
+
 Compare a person using a template with a person checking a draft generated from the same source. Include source selection, editing, rejection and final approval. Count unsupported claims, omitted exceptions, ambiguous items and reviewer disagreement. Prefer the template if review erases time savings. Stop release for an unresolved material error.
 
 ### AIE2 — Intelligent tutoring systems
