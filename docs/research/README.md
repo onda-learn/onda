@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — Learning Science is in progress. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md) and [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md).
+**Status** — The first five Learning Science reviews are complete. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 

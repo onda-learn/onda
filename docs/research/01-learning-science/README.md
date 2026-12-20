@@ -8,8 +8,9 @@
 | LS2 · Cognitive load and multimedia | [Choosing a format and pacing controls](ls2/findings.md) | [Evidence](ls2/evidence.csv) · [Search log](ls2/search-log.csv) |
 | LS3 · Retrieval practice and feedback | [When should a learner answer a question?](ls3/findings.md) | [Evidence](ls3/evidence.csv) · [Search log](ls3/search-log.csv) |
 | LS4 · Spacing and interleaving | [What should come back, when and in what order?](ls4/findings.md) | [Evidence](ls4/evidence.csv) · [Search log](ls4/search-log.csv) |
+| LS5 · Transfer | [Can the learner use the skill without a prompt?](ls5/findings.md) | [Evidence](ls5/evidence.csv) · [Search log](ls5/search-log.csv) |
 
-LS5 will examine transfer to new situations. The original LS1 protocol is preserved below.
+The next deliverable is a lesson design guide with assessment examples. The original LS1 protocol is preserved below.
 
 ## First decision
 
