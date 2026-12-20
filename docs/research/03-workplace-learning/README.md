@@ -25,6 +25,8 @@ When does asking a colleague work well? Compare informal help, structured onboar
 
 ### WL2 — Peer teaching and knowledge sharing
 
+[Findings](wl2/findings.md) · [Evidence](wl2/evidence.csv) · [Search log](wl2/search-log.csv)
+
 When can a colleague teach a task safely? Compare explanation, demonstration with learner practice, and expert facilitation. Examine feedback, confidence, status, trust, willingness to ask and the cost to the helper. Check independent use on a fresh case. Reject peer-only instruction if errors propagate or people cannot challenge advice.
 
 ### WL3 — Choosing a format and checking transfer
