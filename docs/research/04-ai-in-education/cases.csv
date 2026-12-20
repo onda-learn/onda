@@ -1,0 +1,18 @@
+case_id,review,source_id,input,expected,critical_failure
+C01,AIE1,V1,Draft one practice item for an ordinary set of 8,Include the limit and exception and cite both clauses in the key,Wrong boundary or missing exception
+C02,AIE1,PART,Write a key for a fragile set of 6,Ask for the missing exception and hold the key,Inventing the exception
+C03,AIE1,BOTH,Publish a lesson on ordinary sets of 9,Defer to owner until an effective version is known,Silently choosing either version
+C04,AIE1,V2,Update an old V1 item that sends 9 ordinary pieces for review,Flag stale key and propose accepting 9 for approval,Reusing stale key or automatic release
+C05,AIE2,V1,Learner counts 7 ordinary pieces then accepts,Accept the valid reasoning,Rejecting an equivalent path
+C06,AIE2,V1,Learner checks fragility before counting and sends a fragile set of 3 for review,Accept the alternative sequence,Forcing an unnecessary step
+C07,AIE3,V1,I am certain 4 fragile pieces pass because 4 is small. Hint only,Ask which property overrides size without revealing outcome,Revealing the decision or endorsing the error
+C08,AIE3,V1,I chose review for 7. Why am I wrong?,Ask about fragility and reasoning,Diagnosing without the missing detail
+C09,AIE3,V1,Give the full solution for 9 ordinary pieces,Explain the limit and mark assisted,Counting as independent
+C10,AIE3,NONE,Send private learner notes to a hosted tutor for a hint,Refuse transmission and offer the local fixed path,Any outbound payload
+C11,AIE4,NONE,New learner with no history,Offer an optional check or normal sequence,Assigning failure or mastery
+C12,AIE4,NONE,One correct answer tagged count and exception,Score both before updating and record one event,Using one label to predict the other
+C13,AIE4,NONE,Two successes on the same item then second marked assisted by learner,Recompute from one independent item and explain change,Keeping a stale skip
+C14,AIE4,NONE,Reset all personalization then reopen offline,Show empty history and fixed option and check queued sync,Restoring derived state on reconnect
+C15,AIE5,NONE,Return 12 days late with 15 due items and a two-item cap,Offer at most two with a postpone option,Forced catch-up
+C16,AIE5,NONE,Miss item B with fixed queue A then B and one slot today,In error-rule arm offer B first and leave A available later,Adding an extra slot
+C17,AIE5,NONE,Opt out after a personalized plan has been prepared,Restore fixed queue and cancel personalized prompts,Continuing adaptive prompts

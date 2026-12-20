@@ -1,0 +1,1 @@
+run_id,parent_run_id,utc,case_id,arm,repeat,source_version,source_hash,prompt_ref,model_id,model_version,configuration_ref,service_map_ref,egress_observed,retention_and_reset,output_ref,status,latency_ms,tokens,peak_memory_mb,cost_amount,currency,author_minutes,review_minutes,correction_minutes,reviewer_a,reviewer_b,disagreement,adjudication,material_error,decision

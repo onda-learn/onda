@@ -1,7 +1,7 @@
 ---
 title: AIE3 — What happens when help disappears?
 type: explanation
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 

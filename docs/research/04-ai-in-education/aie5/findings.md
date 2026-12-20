@@ -1,7 +1,7 @@
 ---
 title: AIE5 — Which review is worth a learner’s time?
 type: explanation
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 

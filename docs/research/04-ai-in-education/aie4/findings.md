@@ -1,7 +1,7 @@
 ---
 title: AIE4 — When can practice be skipped?
 type: explanation
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 

@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — The first reviews of Learning Science, Behavioral Science and Workplace Learning are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
+**Status** — The first reviews of Learning Science, Behavioral Science, Workplace Learning and AI in Education are complete. Participant validation remains open. Read [LS1 on lesson length](01-learning-science/findings.md), [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md), [LS3 on retrieval practice and feedback](01-learning-science/ls3/findings.md), [LS4 on spacing and interleaving](01-learning-science/ls4/findings.md) and [LS5 on transfer](01-learning-science/ls5/findings.md).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 
@@ -46,7 +46,7 @@ The [protocol and five reviews](03-workplace-learning/README.md) cover informal 
 
 ## 04 AI in Education
 
-The [review protocol](04-ai-in-education/README.md) covers AIE1 through AIE5.
+The [review protocol](04-ai-in-education/README.md) links the five reviews. The [evaluation plan](04-ai-in-education/evaluation-plan.md) includes the decision table, test cases and run log.
 
 **Question.** When does AI save people work or improve independent learning, and when does it get in the way?
 

@@ -1,7 +1,7 @@
 ---
 title: AI in Education Research Protocol
 type: reference
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 
@@ -59,6 +59,8 @@ For each direction publish findings.md, evidence.csv and search-log.csv. Record 
 4. Before any participant study obtain voluntary consent and set a primary outcome, sample size, useful difference, harm limits, follow-up and missing-data analysis. Use a fresh independent task at seven days and a longer retention check where feasible. Separate voluntary practice from required training. Keep individual responses private.
 5. Stop on unintended disclosure, unsafe guidance or loss of learner control. Preserve a usable path without personalization. A passing synthetic test permits further evaluation only.
 
-## Outputs
+## First review outputs
 
-Produce an evaluation plan, reusable synthetic cases, a run log template and a decision table covering simple rules, optional AI, human review and refusal. Distinguish published findings from proposals and observed Onda results. The literature review does not require running a live deployment.
+[Decision table and evaluation plan](evaluation-plan.md) · [Synthetic cases](cases.csv) · [Blank run log](run-log.csv)
+
+This focused review includes 19 publications with 21 evidence rows. We checked full texts for 14 and used abstracts or evaluation summaries for five. Search logs count a publication once within each review. The Sonnet headless queries were a separate discovery pass. The logs record reported queries, with unknown retrieval totals. Screening was selective and correction checks were limited. The comparison cases are proposals. No Onda intervention has been evaluated here.

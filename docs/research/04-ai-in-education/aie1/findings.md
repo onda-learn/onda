@@ -1,7 +1,7 @@
 ---
 title: AIE1 — Does a draft save work after review?
 type: explanation
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 

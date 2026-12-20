@@ -1,7 +1,7 @@
 ---
 title: AIE2 — Which part of tutoring earns its cost?
 type: explanation
-status: draft
+status: first-pass-complete
 updated: 2026-12-20
 ---
 
