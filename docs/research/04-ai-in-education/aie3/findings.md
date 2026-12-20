@@ -23,6 +23,14 @@ A carefully sequenced tutor could still be useful. [Kestin et al.](https://doi.o
 
 [Wang et al.](https://doi.org/10.26300/81nh-8262) instead gave suggestions to human tutors. The four-point improvement concerns session mastery. A team with an available trainer could test that approach separately.
 
+## What carries over to work?
+
+In [Shen and Tamkin’s randomized study](https://arxiv.org/pdf/2601.20245v3), 52 developers learned an unfamiliar library. Those given AI access scored 4.15 points lower on a 27-point unaided quiz immediately afterwards. This is 15.4 percentage points of the available score in version 3. Average completion time showed no clear improvement. The authors observed different ways of asking for help. Participants chose those strategies, so better scores among people who asked conceptual questions cannot prove that requiring such questions would help.
+
+[Customer support data](https://doi.org/10.1093/qje/qjae044) offer a counterexample worth investigating. After rollout, previously assisted workers still handled chats faster during large outages. The outage analysis measured duration. It could not confirm that a particular chat was resolved. Rare interruptions and changes in case mix leave room for other explanations. Repeated exposure to useful responses may help people learn familiar tasks even when delegating a new task impairs understanding.
+
+**Low confidence** about which mechanism dominates at work. Separate first encounters from recurring cases. On an independent task, measure both correctness and time, then ask the learner to spot a plausible error in a proposed solution. A quicker incorrect decision is a failure.
+
 ## What to test in Onda
 
 **Moderate confidence** that assisted success can mask harm. **Low confidence** that free generation adds lasting value over an error-specific rule for adults.
