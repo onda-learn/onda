@@ -37,6 +37,8 @@ For the same task compare a conversation, a shared reference and a short lesson 
 
 ### WL4 — Accuracy, correction and retirement
 
+[Findings](wl4/findings.md) · [Evidence](wl4/evidence.csv) · [Search log](wl4/search-log.csv)
+
 Who can check an explanation and repair it when the source changes? Compare author checks, independent review and specialist escalation. Examine stale knowledge, credibility, version conflicts and handover. Seed errors only in fictional tasks. Measure detection, false alarms, correction time and access to obsolete copies. Stop release for a material unresolved error or a missing source of authority.
 
 ### WL5 — Workload and sustainability

@@ -1,0 +1,20 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Web search,knowledge repositories maintenance outdated knowledge organizational wiki quality workplace reuse study knowledge maintenance,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Mannonen2013
+2026-12-20,Web search,credibility knowledge online communities of practice knowledge reuse trust expertise field research DOI,"English, focused",Unknown,Not tallied,Selective,0,0,Broad conceptual lead outside maintenance contrast
+2026-12-20,Web search,clinical guidelines validity outdated survival updating recommendations empirical study pdf,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract MartinezGarcia2014
+2026-12-20,Web search,peer review seeded errors reviewers randomized detection errors BMJ peer review,"English, focused",Unknown,Not tallied,Selective,0,0,Secondary lead traced to original
+2026-12-20,Web search,Godlee peer review errors eight deliberate errors 1998 BMJ JAMA 221 DOI reviewers,"English, focused",Unknown,Not tallied,Selective,0,0,Godlee lead
+2026-12-20,Web search,"""25200758"" guideline validity authors DOI","English, focused",Unknown,Not tallied,Selective,0,0,Guideline DOI check
+2026-12-20,Web search,knowledge repositories reuse validation knowledge seekers trust source credibility advice workplace expertise research knowledge sourcing,"English, focused",Unknown,Not tallied,Selective,0,0,Commercial commentary excluded
+2026-12-20,Web search,"""An Empirical Study of Obsolete Answers"" results authors DOI obsolete proportion","English, focused",Unknown,Not tallied,Selective,1,1,Full Zhang2021 via arXiv 1903.12282
+2026-12-20,Web search,"""Software Documentation Issues Unveiled"" authors number issues findings PDF","English, focused",Unknown,Not tallied,Selective,0,0,Documentation taxonomy lead only. PDF inaccessible
+2026-12-20,Web search,Godlee 1998 8 errors median detected peer review DOI blinding 221,"English, focused",Unknown,Not tallied,Selective,0,0,Abstract Godlee1998
+2026-12-20,Web search,"""An Empirical Study of Obsolete Answers"" OR ""10.1503/cmaj.140547"" correction retraction erratum","English, focused",Unknown,Not tallied,Selective,0,0,Correction identified
+2026-12-20,Web search,"""10.1503/cmaj.161414"" error correction affiliation author original correction","English, focused",Unknown,Not tallied,Selective,0,0,Abstract CMAJ2017 correction text excerpt
+2026-12-20,Web search,"""10.1001/jama.280.3.237"" 8 errors median peer review Godlee","English, focused",Unknown,Not tallied,Selective,0,0,Reviewer metadata
+2026-12-20,Web search,"""An empirical study of obsolete answers"" 10.1109 TSE issue year Zhang","English, focused",Unknown,Not tallied,Selective,0,0,Journal DOI verified for preprint
+2026-12-20,Web search,"Godlee Gale Martyn ""weaknesses"" 8 errors manuscript median 221 1998 JAMA deliberate mistakes peer review PubMed","English, focused",Unknown,Not tallied,Selective,0,0,Seeded weakness count check
+2026-12-20,Web search,Martinez Garcia recommendations survival 113 guideline authors pdf correction funding 2014 CMAJ,"English, focused",Unknown,Not tallied,Selective,0,0,Cohort record and authors
+2026-12-20,"Sonnet headless, reported query",organizational knowledge repository accuracy outdated content empirical study workplace wiki,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",obsolete procedures document review maintenance standard operating procedures outdated study,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
+2026-12-20,"Sonnet headless, reported query",document version control effect on errors documentation quality empirical evidence,Discovery only,Unknown,Not tallied,Selective,0,0,No separate inclusions from this pass. Evidence checked through the searches above.
