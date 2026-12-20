@@ -116,9 +116,11 @@ Use this format for each decision.
 | Next test | What will we compare, measure and do if the idea fails? |
 | Traceability | Source links, review date, contributor and reason to revisit |
 
-After the five reviews, publish the following in `synthesis/`.
+## Research synthesis
 
-- `learning-principles.md` — how Onda supports understanding, retention and application.
+These cross-track conclusions are proposals for evaluation. Participant validation remains open.
+
+- [Learning principles](synthesis/learning-principles.md) — how Onda supports understanding, retention and application.
 - `design-principles.md` — how those principles shape authoring, practice and learner control.
 - `design-anti-patterns.md` — choices to avoid and the circumstances in which they cause problems.
 - `open-questions.md` — unresolved disagreements and evidence gaps.
