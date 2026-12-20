@@ -57,7 +57,7 @@ We will use a few fixed roles, RLS policies that filter by set, and private Broa
 
 ### Easier
 
-- A tutor, a screen and an API call all meet the same read rule.
+- A coach, a screen and an API call all meet the same read rule.
 - Contests and progress share one way to send live updates.
 
 ### Harder

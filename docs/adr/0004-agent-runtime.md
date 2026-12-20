@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
 updated: 2026-12-20
-related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0006-agent-runs.md, 0007-document-ingestion.md]
+related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0006-agent-runs.md, 0007-document-ingestion.md, 0008-model-classes.md]
 tags: [ai, agents, tools, skills, byok]
 ---
 
@@ -18,9 +18,11 @@ tags: [ai, agents, tools, skills, byok]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
+[ADR-0008](0008-model-classes.md) replaces decisions 9 and 10: each kind of work has a model class, and settings map a class to a model.
+
 ## Context
 
-Onda v1 has two agents. An authoring agent drafts lessons from documents, and a tutor answers questions and runs review dialogues.
+Onda v1 has two agents. An authoring agent drafts lessons from documents, and a coach answers questions and runs review dialogues. The coach supports one learner. It does not assess people for a manager.
 
 - Both agents call typed functions in Onda's own code. Neither needs a shell or a file system.
 - Each organization brings its own key or a local model.
@@ -49,9 +51,9 @@ We will build one runtime module that owns the agent loop, the tools and the pro
 ### Agent declaration
 
 1. The repository holds each agent as a declaration: a key, a system prompt, a tool list, a skill list and limits on steps and tokens.
-2. A skill is a `SKILL.md` file with instructions and no script. An agent loads it when needed. The tutor's questioning method is a skill.
+2. A skill is a `SKILL.md` file with instructions and no script. An agent loads it when needed. The coach's questioning method is a skill.
 3. The runtime builds each prompt in a fixed order: shared safety rules, agent prompt, skill list, conversation, then marked untrusted content.
-4. A member can set the tutor's name, picture and tone. The runtime treats them as data, so they never replace the shared rules.
+4. A member can set the coach's name, picture and tone. The runtime treats them as data, so they never replace the shared rules.
 
 ### Tools
 
@@ -94,6 +96,6 @@ A tool that fits two levels takes the stricter one.
 
 ## Confirmation
 
-- A test asks the tutor about a document that the member cannot open. The answer reveals nothing from it.
+- A test asks the coach about a document that the member cannot open. The answer reveals nothing from it.
 - A test proves that role settings do not leak from one transaction to the next on a shared connection.
 - One evaluation set runs on a hosted model and on a local model.

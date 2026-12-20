@@ -29,6 +29,7 @@ These rules hold across all parts:
 - RLS decides who can read data. An agent's tools act as the member, never with the service role.
 - The server scores answers. The browser never does.
 - Community serves one organization per installation. Do not add a tenant identifier.
+- Code gives each kind of work a model class, and settings map the class to a model. Agents never name a model.
 - AI calls must work with the organization's own key and with OpenAI-compatible local models.
 
 ## Licensing limits

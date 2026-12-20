@@ -33,7 +33,7 @@ No table has a tenant column ([ADR-0001](../../../../docs/adr/0001-nextjs-and-su
 | `self-read/self-write` | The member the row belongs to. | The same member. Never use it for a value the server must decide. |
 
 RLS enforces every read rule (ADR-0001). A document and its search chunks share one read
-rule, so a tutor cannot find text that the learner may not open.
+rule, so a coach cannot find text that the learner may not open.
 
 ## Which to adopt
 

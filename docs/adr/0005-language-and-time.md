@@ -46,7 +46,7 @@ Onda targets organizations in more than one country. A team can mix people who r
 We will treat interface language, content language and time zone as three independent settings.
 
 1. **Interface language** belongs to the member. The first visit uses the browser's language. If Onda does not support it, the organization's default applies.
-2. **Content language** belongs to each lesson and document. A tutor replies in the language of the member's question.
+2. **Content language** belongs to each lesson and document. A coach replies in the language of the member's question.
 3. **Time zone** belongs to the organization. It sets the start of a day and the hours for reminders.
 4. The database stores every moment in UTC. Screens convert it for display.
 5. Interface text lives in message files. URLs carry no language code.
@@ -63,7 +63,7 @@ We will treat interface language, content language and time zone as three indepe
 
 - Each new interface text needs an entry in every supported language.
 - A member far from the organization's time zone can see a day change at an unusual hour.
-- The tutor can answer in one language from a document in another, so a reader may not be able to check the source.
+- The coach can answer in one language from a document in another, so a reader may not be able to check the source.
 
 ### Not decided
 

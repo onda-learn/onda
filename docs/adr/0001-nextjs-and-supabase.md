@@ -28,7 +28,7 @@ Onda has no application code yet. The first version has this scope:
 - The Community edition serves one organization per installation. Each organization hosts its own installation.
 - The first client is a mobile web app.
 - Learners see progress live, study in groups and join quiz contests in real time.
-- AI tutors answer from the organization's own documents, so retrieval-augmented generation (RAG) is a core feature.
+- AI coaches answer from the organization's own documents, so retrieval-augmented generation (RAG) is a core feature.
 - Organizations can bring their own AI key or run a local model.
 - The maintainer plans to sell commercial licenses. Onda must not include GPL or AGPL code.
 
@@ -76,7 +76,7 @@ flowchart LR
 
 Three rules apply to all code:
 
-1. Row Level Security (RLS) policies decide who can read data. AI tutors search with the learner's permissions. The service role bypasses RLS. Only server-side code uses it, and never for a tutor's search.
+1. Row Level Security (RLS) policies decide who can read data. AI coaches search with the learner's permissions. The service role bypasses RLS. Only server-side code uses it, and never for a coach's search.
 2. The Next.js server scores answers, publishes lessons and calls AI providers for live requests. The browser never scores an answer.
 3. The Community schema has no tenant identifier.
 

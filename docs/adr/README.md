@@ -23,6 +23,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0005](0005-language-and-time.md) | Keep interface language, content language and time zone separate | Accepted |
 | [0006](0006-agent-runs.md) | Execute agent runs in the worker and record them in Postgres | Accepted |
 | [0007](0007-document-ingestion.md) | Ingest documents in the worker and search them with hybrid search | Accepted |
+| [0008](0008-model-classes.md) | Match each kind of work to a model class | Accepted |
 
 ## Authoring rules
 
