@@ -43,6 +43,8 @@ Measure resumption errors, time to resume, perceived effort and a fresh task a w
 
 ### BS4 — Rewards and social motivation
 
+[First review](bs4/findings.md) · [Evidence](bs4/evidence.csv) · [Search log](bs4/search-log.csv)
+
 Compare private progress, a personal streak and a shared team goal against no visible score. Study points, badges, rankings, recognition and cooperative goals separately. Look for reward withdrawal, novelty, competition, social support and crowding out of interest.
 
 Track voluntary practice during use and for at least two weeks after the reward ends. Check who sees missed days, who opts out and what happens to people near the bottom. Reject a shared score if people return to avoid letting colleagues down at the cost of felt choice. Test team visibility with fictional data first.

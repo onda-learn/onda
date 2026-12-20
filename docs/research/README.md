@@ -44,6 +44,8 @@ The [review protocol](02-behavioral-science/README.md) covers BS1 through BS5. R
 
 - [BS3 — Attention and resumption](02-behavioral-science/bs3/findings.md)
 
+- [BS4 — Rewards and social motivation](02-behavioral-science/bs4/findings.md)
+
 ## 03 Workplace Learning
 
 **Question.** How does one colleague’s useful explanation become something another can find, trust and apply later?
