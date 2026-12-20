@@ -123,7 +123,7 @@ These cross-track conclusions are proposals for evaluation. Participant validati
 - [Learning principles](synthesis/learning-principles.md) — how Onda supports understanding, retention and application.
 - [Design principles](synthesis/design-principles.md) — how those principles shape authoring, practice and learner control.
 - [Design anti-patterns](synthesis/design-anti-patterns.md) — choices to avoid and the circumstances in which they cause problems.
-- `open-questions.md` — unresolved disagreements and evidence gaps.
+- [Open questions](synthesis/open-questions.md) — unresolved disagreements and evidence gaps.
 - `experiment-backlog.md` — tests ranked by potential harm, decision impact, uncertainty and effort.
 
 Use the synthesis to draft the Product Brief. Keep personal values, empirical findings and untested product bets distinguishable throughout.
