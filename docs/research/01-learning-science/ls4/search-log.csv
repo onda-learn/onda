@@ -1,0 +1,25 @@
+date,database,query,filters,hits,duplicates,screened,full_text_checked,included,exclusions_and_limits
+2026-12-20,Headless web search (reported queries),spaced retrieval practice expanding uniform schedules meta-analysis retention adults,Targeted first pass,Unknown,Not tallied,Selective,0,0,Latimier2021 abstract only. No estimate used.
+2026-12-20,Headless web search (reported queries),interleaving blocked category learning meta-analysis similarity adult spacing controlled experiment,Targeted first pass,Unknown,Not tallied,Selective,0,0,Carvalho2014 located. Counted at verification below. Firth review not extracted.
+2026-12-20,Headless web search (reported queries),spaced education workplace adult randomized trial equal exposure retention 2024 2025 2026,Targeted first pass,Unknown,Not tallied,Selective,0,0,No eligible match identified in this pass.
+2026-12-20,Web search,Latimier spaced retrieval meta analysis g uniform expanding,Targeted first pass,Unknown,Not tallied,Selective,0,0,ERIC EJ1310148 surfaced. Publisher full text unavailable.
+2026-12-20,Web search,Brunmair Richter interleaving similarity meta analysis g words,Targeted first pass,Unknown,Not tallied,Selective,0,0,Author manuscript verified separately.
+2026-12-20,Web search,Cepeda spacing effects in learning temporal ridgeline facts 1354,Targeted first pass,Unknown,Not tallied,Selective,0,0,2008 article unavailable in full. Used earlier quantitative review found here.
+2026-12-20,Web search,interleaving controlling spacing blocked categories adult learning separating spacing interleaving simultaneous comparison,Targeted first pass,Unknown,Not tallied,Selective,0,0,Followed contrast hypothesis via Brunmair references.
+2026-12-20,Web search,spaced education workplace adult randomized trial equal exposure retention 2024 2025 2026,Targeted first pass,Unknown,Not tallied,Selective,0,0,10.2196/51791 screened as a program evaluation. Matched exposure unverified.
+2026-12-20,Web search,Latimier Peyre Ramus filetype:pdf spacing retrieval meta site:ens.psl.eu OR site:scicog.fr OR site:hal.science,Targeted first pass,Unknown,Not tallied,Selective,0,0,No confirmed full text.
+2026-12-20,Web search,filetype:pdf spaced retrieval practice Karpicke Roediger expanding equally spaced long term retention 2007,Targeted first pass,Unknown,Not tallied,Selective,0,0,Full PDF timed out. Excluded from estimates.
+2026-12-20,Web search,filetype:pdf interleaving spacing juxtaposition category learning Carvalho Goldstone similar dissimilar blocked,Targeted first pass,Unknown,Not tallied,Selective,0,0,Different paper on immediate generalization. Prioritized delayed study.
+2026-12-20,Web search,site:eric.ed.gov interleaving spacing retrieval adults 2025 2026 correction erratum spaced practice,Targeted first pass,Unknown,Not tallied,Selective,0,0,EJ1478558 mathematics review surfaced. No verified full text.
+2026-12-20,Web search,"""spaced digital education"" health professionals systematic review meta-analysis spaced massed PMC knowledge 2024",Targeted first pass,Unknown,Not tallied,Selective,0,0,Found Martinengo2024.
+2026-12-20,Web search,"""spacing out retrieval"" latimier ""Table"" g 0.74 pdf author website",Targeted first pass,Unknown,Not tallied,Selective,0,0,Slides excluded.
+2026-12-20,Web search,filetype:pdf interleaving spacing independent blocked experiment Kang Pashler pdf paintings contrast,Targeted first pass,Unknown,Not tallied,Selective,0,0,Found Kang2012.
+2026-12-20,Web search,spacing interleaving replication correction erratum Cepeda Brunmair Latimier 2025 2026,Targeted first pass,Unknown,Not tallied,Selective,0,0,No decisive correction identified. Coverage incomplete.
+2026-12-20,Google Scholar,spaced retrieval interleaving adult workplace,Targeted first pass,Unknown,Not tallied,Selective,0,0,Direct access failed. Citation tracing used manuscript references.
+2026-12-20,OpenAlex,works/https://doi.org/10.1037/bul0000209,Targeted first pass,Unknown,Not tallied,Selective,0,0,Direct access failed. Citation tracing used manuscript references.
+2026-12-20,ERIC,EJ1310148,Targeted first pass,Unknown,Not tallied,Selective,0,0,Direct access failed. Citation tracing used manuscript references.
+2026-12-20,Full text,https://doi.org/10.1037/0033-2909.132.3.354,Targeted first pass,Unknown,Not tallied,Selective,1,1,"Tables 1, 5, 6 and 8"
+2026-12-20,Full text,https://doi.org/10.1037/bul0000209,Targeted first pass,Unknown,Not tallied,Selective,1,1,Table 2 and included studies
+2026-12-20,Full text,https://doi.org/10.2196/57760,Targeted first pass,Unknown,Not tallied,Selective,1,1,"PMC11502984 Figures 3, 4 and 6 and accompanying results"
+2026-12-20,Full text,https://doi.org/10.1002/acp.1801,Targeted first pass,Unknown,Not tallied,Selective,1,1,Experiment 1. Included in Brunmair2019.
+2026-12-20,Full text,https://doi.org/10.3389/fpsyg.2014.00936,Targeted first pass,Unknown,Not tallied,Selective,1,1,Experiment 1A. Included in Brunmair2019.

@@ -7,8 +7,9 @@
 | LS1 · Lesson length | [Where should a lesson end?](findings.md) | [Evidence](evidence.csv) · [Search log](search-log.csv) |
 | LS2 · Cognitive load and multimedia | [Choosing a format and pacing controls](ls2/findings.md) | [Evidence](ls2/evidence.csv) · [Search log](ls2/search-log.csv) |
 | LS3 · Retrieval practice and feedback | [When should a learner answer a question?](ls3/findings.md) | [Evidence](ls3/evidence.csv) · [Search log](ls3/search-log.csv) |
+| LS4 · Spacing and interleaving | [What should come back, when and in what order?](ls4/findings.md) | [Evidence](ls4/evidence.csv) · [Search log](ls4/search-log.csv) |
 
-LS4 will examine spaced practice and interleaving. The original LS1 protocol is preserved below.
+LS5 will examine transfer to new situations. The original LS1 protocol is preserved below.
 
 ## First decision
 
