@@ -13,7 +13,7 @@ The trouble is, we’re busy. And even when we have a little time to ourselves, 
 
 So I started thinking about microlearning. What’s one small thing I could learn this morning and try out this afternoon? Say I’m learning to ask better questions. I could spend a few minutes thinking about how I’d rephrase a question, then try it in my next conversation. I’d be curious to see how the other person responds. That’s part of the lesson, too.
 
-*Onda* means “wave” in Spanish and Portuguese. I like the idea of learning a little at a time, one wave after another.
+*Onda* means “wave” in Spanish and Portuguese. I like the idea of learning a little at a time, at your own pace. A small wave follows another. Over time, they gather momentum.
 
 ### Who has time to put the lesson together?
 
@@ -24,6 +24,16 @@ There’s an advantage to being small, though. You can often walk over to a coll
 This is where I’d put AI to work. A colleague could give Onda the instructions they already use and review a short lesson drafted from them. Someone with experience in L&D can help decide what’s worth teaching and how people might practice it. I’d like to make the preparation lighter for both of them.
 
 On the learner’s side, you and I might take the same lesson today and need quite different things tomorrow. I might need another chance to practice the part I got wrong. You might be ready to try something harder. That’s the kind of personalization I’d like AI to help with.
+
+### What could I teach you tomorrow?
+
+Suppose you show me how you ask a question that gets someone talking. I try it a few times and find that, in some conversations, what matters most is how long I wait before I say anything else. I’d like to tell you about that, too. We might end up with a better lesson than either of us could have written alone.
+
+That’s what I like about Ikujiro Nonaka’s SECI model. It helps me think about how much a team can learn from the experience of its members, including the things we do almost without thinking and have never written down.
+
+I’d like anyone in Onda to be able to turn an experience like that into a lesson and offer it to the team. The organization can decide who publishes on its behalf. You shouldn’t have to ask for a contributor role just to share an idea for a lesson.
+
+Sometimes I’ll want to learn one thing on my own. Other times I’ll want a few colleagues to try it with me so we can compare notes and cheer each other on. I’d like both to be easy.
 
 ### A note to contributors
 

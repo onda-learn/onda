@@ -29,7 +29,9 @@ This is a research proposal. The reviews have yet to establish demand, a learnin
 
 The [author’s philosophy](../../../README.md#why-im-building-onda) gives learning value beyond professional performance. A person can benefit from a better conversation without reporting it to anyone. That value guides our preference for private practice, clear choices and a way to leave or return without pressure.
 
-The following six ideas translate that preference and the evidence into choices we can challenge.
+The author also wants every member to be able to contribute what they learn through experience. Creating a lesson and proposing it for the organization should be open to everyone. The organization decides who can publish it. This is a design value. Whether people volunteer to contribute and maintain lessons remains an [open question](open-questions.md).
+
+The following six ideas translate those values and the evidence into choices we can challenge.
 
 | Principle to explore | What it would look like |
 | --- | --- |
