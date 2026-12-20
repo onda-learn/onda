@@ -46,6 +46,8 @@ The [protocol and five reviews](03-workplace-learning/README.md) cover informal 
 
 ## 04 AI in Education
 
+The [review protocol](04-ai-in-education/README.md) covers AIE1 through AIE5.
+
 **Question.** When does AI save people work or improve independent learning, and when does it get in the way?
 
 | Task | Comparison | What to check |
