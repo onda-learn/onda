@@ -1,6 +1,6 @@
 # Onda research plan
 
-**Status** — Learning Science is in progress. Read the [LS1 findings on lesson length](01-learning-science/findings.md) or see the [review protocol](01-learning-science/README.md). LS2 is next.
+**Status** — Learning Science is in progress. Read [LS1 on lesson length](01-learning-science/findings.md) and [LS2 on multimedia and cognitive load](01-learning-science/ls2/findings.md). The [next review](01-learning-science/README.md) examines retrieval practice and feedback (LS3).
 
 [Onda](../../README.md) starts with a question. What could I learn this morning and use this afternoon? For the person preparing the lesson, there’s another question. How much work will it take to share what I know?
 

@@ -1,10 +1,13 @@
 # Learning Science review protocol
 
-[Onda research plan](../README.md) · Track 01 · **LS1 first pass complete**
+[Onda research plan](../README.md) · Track 01
 
-[Read the findings](findings.md) · [Evidence table](evidence.csv) · [Search log](search-log.csv)
+| Review | Report | Supporting records |
+| --- | --- | --- |
+| LS1 · Lesson length | [Where should a lesson end?](findings.md) | [Evidence](evidence.csv) · [Search log](search-log.csv) |
+| LS2 · Cognitive load and multimedia | [Choosing a format and pacing controls](ls2/findings.md) | [Evidence](ls2/evidence.csv) · [Search log](ls2/search-log.csv) |
 
-The protocol below records the original plan. The next question is LS2.
+The next question is LS3. The original LS1 protocol is preserved below.
 
 ## First decision
 
@@ -24,7 +27,15 @@ Treat 3–5 minutes as a candidate design choice. Record the actual durations in
 | LS4 | How do spaced practice and interleaving compare with repeating one task in a single session? | Decide what to revisit, when and in what order |
 | LS5 | When can adults use a skill in a new situation? How do experience, reflection and opportunities to practice affect transfer? | Design an independent application task and identify skills that need coaching |
 
-Complete LS1 first. Use its limitations to refine the remaining searches. Keep motivation, workplace constraints and automation questions for their respective tracks.
+Use the limitations of each review to refine the next search. Keep motivation, workplace constraints and automation questions for their respective tracks.
+
+## LS2 scope
+
+LS1 left a practical question open. A chapter marker, a forced pause and a separate lesson can all change what someone sees. Which part of the presentation needs to change when a learner struggles?
+
+Compare equivalent explanations with different visual, spoken or written support. Record prior knowledge separately from language proficiency. Distinguish effort ratings from errors, immediate understanding and performance on a new task. Check whether learners used the controls they were offered. Carry forward any uncertainty about exposure time, practice and delayed use.
+
+For an authoring recommendation, state when to try it, who might be disadvantaged and what would change the decision. Keep access to essential information available across formats.
 
 ## LS1 search and screening
 
