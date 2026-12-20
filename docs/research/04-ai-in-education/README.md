@@ -41,6 +41,8 @@ Compare recent independent performance and simple statistical models with sequen
 
 ### AIE5 — Adaptive review scheduling
 
+[Findings](aie5/findings.md) · [Evidence](aie5/evidence.csv) · [Search log](aie5/search-log.csv)
+
 Compare a transparent fixed schedule with an error-based rule and a personalized scheduler. Keep item pools and time budgets comparable. Measure delayed recall, transfer, unnecessary reviews, overload and overrides. Include people who return late. Prefer the fixed option if extra reviews explain the gain or the schedule creates pressure.
 
 ## Evidence procedure
