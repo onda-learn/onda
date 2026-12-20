@@ -10,7 +10,7 @@
 | LS4 · Spacing and interleaving | [What should come back, when and in what order?](ls4/findings.md) | [Evidence](ls4/evidence.csv) · [Search log](ls4/search-log.csv) |
 | LS5 · Transfer | [Can the learner use the skill without a prompt?](ls5/findings.md) | [Evidence](ls5/evidence.csv) · [Search log](ls5/search-log.csv) |
 
-The next deliverable is a lesson design guide with assessment examples. The original LS1 protocol is preserved below.
+Use the [Learning Design Guide](learning-design-guide.md) to draft a lesson. Choose an [assessment example](assessment-examples.md) for recall, a procedure or a judgment task. The original LS1 protocol is preserved below.
 
 ## First decision
 

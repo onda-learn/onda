@@ -26,9 +26,9 @@ Start with learning outcomes. Use them to judge whether a habit is useful. Study
 
 ## 01 Learning Science
 
-The first review asks whether a **3–5 minute lesson** is a useful default for a particular learning objective. We’ll compare short and continuous instruction, then examine practice, feedback and review separately. A learner may remember a rule yet struggle to use it in an unfamiliar situation. We’ll measure both.
+Use the [Learning Design Guide](01-learning-science/learning-design-guide.md) to plan a short lesson. The [assessment examples](01-learning-science/assessment-examples.md) include prompts, corrections and scoring criteria for three kinds of tasks.
 
-The [review protocol](01-learning-science/README.md) includes search queries, screening rules, an extraction format and the first decision to make.
+The [review protocol](01-learning-science/README.md) links each decision to its findings, evidence table and search log.
 
 ## 02 Behavioral Science
 
