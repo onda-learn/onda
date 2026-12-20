@@ -43,6 +43,8 @@ Who can check an explanation and repair it when the source changes? Compare auth
 
 ### WL5 — Workload and sustainability
 
+[Findings](wl5/findings.md) · [Evidence](wl5/evidence.csv) · [Search log](wl5/search-log.csv)
+
 When does reuse repay preparation? Compare total person-minutes, waiting time and each role’s peak load across the three routes in WL3. Include search, interrupted work, review, coordination, rework, updates and retirement. Test sensitivity to repeat volume and change frequency. Reject a route if its gains rely on unpaid work or exceed any role’s agreed capacity.
 
 ## Review method
