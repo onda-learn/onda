@@ -81,9 +81,15 @@ describe('a member’s own records (E01-REQ-20.1)', () => {
     const own = await getLessonView(c.member.client, c.member.id, lessonId)
     expect(own).toMatchObject({ success: true, data: { completed: [videoId, quizId].sort(), attemptedQuestionIds: [questionId] } })
     for (const who of [c.other, c.admin]) {
-      expect(await getLessonView(who.client, c.member.id, lessonId)).toMatchObject({ success: true, data: { completed: [], attemptedQuestionIds: [] } })
-      const review = await listReview(who.client, c.member.id)
-      expect(review).toEqual({ success: true, data: [] })
+      // Asking for the owner's records with another session returns none of them.
+      expect(await getLessonView(who.client, c.member.id, lessonId)).toEqual({ success: false, error: 'forbidden' })
+      expect(await listReview(who.client, c.member.id)).toEqual({ success: false, error: 'forbidden' })
+      // Their own view of the same lesson holds nothing of the member's.
+      expect(await getLessonView(who.client, who.id, lessonId)).toMatchObject({ success: true, data: { completed: [], attemptedQuestionIds: [] } })
+      expect(await listReview(who.client, who.id)).toMatchObject({ success: true })
+      const rows = await who.client.from('question_attempts').select('id').eq('member_id', c.member.id)
+      const progress = await who.client.from('activity_progress').select('id').eq('member_id', c.member.id)
+      expect([rows.data, progress.data]).toEqual([[], []])
     }
     const review = await listReview(c.member.client, c.member.id)
     expect(review.success && review.data.some((l) => l.lessonId === lessonId && l.questions[0]?.id === questionId)).toBe(true)

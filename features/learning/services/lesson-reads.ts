@@ -1,0 +1,182 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+import { buildLessonList } from '@/features/learning/services/build-lesson-list'
+import { requireActiveMember } from '@/server/auth/active-member'
+import { singleChoiceQuestionSchema, videoContentSchema, type VideoContent } from '@/server/lessons/lesson-content'
+import { z } from 'zod'
+import { fail, ok, type Result } from '@/server/result'
+import type { Database } from '@/server/supabase/database.types'
+
+// A link with a malformed id is a lesson that is not there.
+const isId = (id: string) => z.uuid().safeParse(id).success
+
+// Every read here goes through the member client, so RLS decides what a member sees (AD-3, AD-7).
+type Client = SupabaseClient<Database>
+
+export type LessonQuestion = { id: string; position: number; prompt: string; choices: { id: string; text: string }[] }
+export type LessonActivity = { id: string; kind: 'video' | 'quiz'; position: number; video: VideoContent | null; questions: LessonQuestion[] }
+export type LessonView = {
+  id: string
+  title: string
+  goal: string
+  preview: boolean
+  lectureTitle: string | null
+  activities: LessonActivity[]
+  completed: string[]
+  attemptedQuestionIds: string[]
+}
+
+function failure(where: string, error: { code?: string; message: string }): Result<never> {
+  console.error(`lesson-reads ${where}: ${error.code ?? 'error'}: ${error.message}`)
+  return fail('unavailable')
+}
+
+const toQuestion = (row: { id: string; position: number; content: unknown }): LessonQuestion[] => {
+  const parsed = singleChoiceQuestionSchema.safeParse(row.content)
+  return parsed.success ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }] : []
+}
+
+export async function listLessons(client: Client): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
+  const [courses, lectures, placements, lessons] = await Promise.all([
+    client.from('courses').select('id, title').eq('status', 'published').order('published_at').order('title'),
+    client.from('lectures').select('id, course_id, title, position'),
+    client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
+    client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),
+  ])
+  for (const r of [courses, lectures, placements, lessons]) if (r.error) return failure('listLessons', r.error)
+
+  const activityCounts = Object.fromEntries(lessons.data!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
+  return ok(
+    buildLessonList({
+      courses: courses.data!,
+      lectures: lectures.data!,
+      placements: placements.data!,
+      lessons: lessons.data!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
+      activityCounts,
+    }),
+  )
+}
+
+export async function getLessonView(client: Client, memberId: string, lessonId: string): Promise<Result<LessonView>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  if (!isId(lessonId)) return fail('not_found')
+
+  const lesson = await client.from('lessons').select('id, title, goal, status').eq('id', lessonId).maybeSingle()
+  if (lesson.error) return failure('getLessonView lesson', lesson.error)
+  if (!lesson.data) return fail('not_found')
+
+  const [activities, questions, progress, attempts, placement] = await Promise.all([
+    client.from('lesson_activities').select('id, kind, position, content').eq('lesson_id', lessonId).order('position'),
+    client.from('quiz_questions').select('id, activity_id, position, content').eq('lesson_id', lessonId).order('position'),
+    client.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId),
+    client.from('question_attempts').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId),
+    client.from('lecture_lessons').select('lecture_id').eq('lesson_id', lessonId).limit(1).maybeSingle(),
+  ])
+  for (const r of [activities, questions, progress, attempts, placement]) if (r.error) return failure('getLessonView', r.error)
+  if (activities.data!.length === 0) return fail('not_found')
+
+  const lecture = placement.data
+    ? await client.from('lectures').select('title').eq('id', placement.data.lecture_id).maybeSingle()
+    : null
+  if (lecture?.error) return failure('getLessonView lecture', lecture.error)
+
+  return ok({
+    id: lesson.data.id,
+    title: lesson.data.title ?? '',
+    goal: lesson.data.goal ?? '',
+    preview: lesson.data.status !== 'published',
+    lectureTitle: lecture?.data?.title ?? null,
+    activities: activities.data!.map((a) => {
+      const kind = a.kind === 'quiz' ? 'quiz' : 'video'
+      const video = kind === 'video' ? videoContentSchema.safeParse(a.content) : null
+      return {
+        id: a.id,
+        kind,
+        position: a.position,
+        video: video?.success ? video.data : null,
+        questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],
+      }
+    }),
+    completed: progress.data!.map((p) => p.activity_id).sort(),
+    attemptedQuestionIds: attempts.data!.map((a) => a.question_id),
+  })
+}
+
+export type ReviewLesson = { lessonId: string; title: string; questions: { id: string; prompt: string }[] }
+
+// The lessons with attempts by this member, each with the questions answered at least once.
+export async function listReview(client: Client, memberId: string): Promise<Result<ReviewLesson[]>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+
+  const attempts = await client.from('question_attempts').select('question_id').eq('member_id', memberId)
+  if (attempts.error) return failure('listReview attempts', attempts.error)
+  const questionIds = [...new Set(attempts.data.map((a) => a.question_id))]
+  if (questionIds.length === 0) return ok([])
+
+  // A question of a deleted lesson is hidden by RLS and drops out here.
+  const questions = await client.from('quiz_questions').select('id, lesson_id, activity_id, position, content').in('id', questionIds)
+  if (questions.error) return failure('listReview questions', questions.error)
+  const lessonIds = [...new Set(questions.data.map((q) => q.lesson_id))]
+  const [lessons, activities] = await Promise.all([
+    client.from('lessons').select('id, title').in('id', lessonIds),
+    client.from('lesson_activities').select('id, position').in('lesson_id', lessonIds),
+  ])
+  if (lessons.error) return failure('listReview lessons', lessons.error)
+  if (activities.error) return failure('listReview activities', activities.error)
+  const activityPosition = new Map(activities.data.map((a) => [a.id, a.position]))
+
+  return ok(
+    lessons.data
+      .map((l) => ({
+        lessonId: l.id,
+        title: l.title ?? '',
+        questions: questions.data
+          .filter((q) => q.lesson_id === l.id)
+          .sort((a, b) => (activityPosition.get(a.activity_id) ?? 0) - (activityPosition.get(b.activity_id) ?? 0) || a.position - b.position)
+          .flatMap((q) => toQuestion(q).map((x) => ({ id: x.id, prompt: x.prompt }))),
+      }))
+      .filter((l) => l.questions.length > 0)
+      .sort((a, b) => a.title.localeCompare(b.title)),
+  )
+}
+
+export type ReviewQuestion = {
+  lessonId: string
+  lessonTitle: string
+  activityId: string
+  question: LessonQuestion
+  earlierChoiceId: string
+  replayPosition: number
+}
+
+// A question the member has answered before, with the choice they gave last. Never the key.
+export async function getReviewQuestion(client: Client, memberId: string, questionId: string): Promise<Result<ReviewQuestion>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  if (!isId(questionId)) return fail('not_found')
+
+  const [attempt, question] = await Promise.all([
+    client.from('question_attempts').select('response').eq('member_id', memberId).eq('question_id', questionId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
+    client.from('quiz_questions').select('id, lesson_id, activity_id, position, content').eq('id', questionId).maybeSingle(),
+  ])
+  if (attempt.error) return failure('getReviewQuestion attempt', attempt.error)
+  if (question.error) return failure('getReviewQuestion question', question.error)
+  const earlier = attempt.data?.response
+  const earlierChoiceId = typeof earlier === 'object' && earlier !== null && 'choice_id' in earlier && typeof earlier.choice_id === 'string' ? earlier.choice_id : null
+  const [parsed] = question.data ? toQuestion(question.data) : []
+  if (!question.data || !parsed || !earlierChoiceId) return fail('not_found')
+
+  const [lesson, activities] = await Promise.all([
+    client.from('lessons').select('title').eq('id', question.data.lesson_id).maybeSingle(),
+    client.from('lesson_activities').select('id, kind, position').eq('lesson_id', question.data.lesson_id).order('position'),
+  ])
+  if (lesson.error) return failure('getReviewQuestion lesson', lesson.error)
+  if (activities.error) return failure('getReviewQuestion activities', activities.error)
+  const { lesson_id, activity_id } = question.data
+  const quizPosition = activities.data.find((a) => a.id === activity_id)?.position ?? 1
+  const replayPosition = activities.data.findLast((a) => a.kind === 'video' && a.position < quizPosition)?.position ?? 1
+
+  return ok({ lessonId: lesson_id, lessonTitle: lesson.data?.title ?? '', activityId: activity_id, question: parsed, earlierChoiceId, replayPosition })
+}
