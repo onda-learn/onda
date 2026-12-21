@@ -35,6 +35,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0017](0017-soft-delete.md) | Remove members, lessons and files by soft delete | Accepted |
 | [0018](0018-integration-tests.md) | Test access rules with integration tests on a real database | Accepted |
 | [0019](0019-studio-authoring.md) | Manage content in Supabase Studio until Onda has admin screens | Rejected |
+| [0020](0020-shadcn-ui-components.md) | Build interface components on shadcn/ui | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

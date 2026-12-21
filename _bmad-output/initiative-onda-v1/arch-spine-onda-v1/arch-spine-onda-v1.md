@@ -348,7 +348,7 @@ Versions are the latest stable releases on npm on 2026-12-21. Every license is M
 | tus-js-client | 4.3 | Resumable uploads |
 | Zod | 4.6 | |
 | Implementation rules | — | [`docs/development-guide/implementation-rules.md`](../../../docs/development-guide/implementation-rules.md) binds all code. |
-| Tailwind CSS | 4.3 | No component library until the UX work names one. shadcn primitives are the lean. |
+| Tailwind CSS | 4.3 | Components are built on shadcn/ui ([ADR-0020](../../../docs/adr/0020-shadcn-ui-components.md)). |
 | Vitest | 5.1 | Unit and integration tests |
 | Playwright | 1.66 | Apache-2.0. Browser tests at a phone viewport. |
 | pg-boss | Not installed | Arrives with the worker |
