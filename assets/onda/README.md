@@ -4,7 +4,7 @@ Open [the gallery](index.html) locally to inspect the transparent SVGs. Select a
 
 - `journey/<theme>/` holds lecture landmarks and one current-position marker per theme (rocket, boat or pack). Keep lesson stops, path geometry, labels and focus states in the interface. Switching themes preserves progress. Reuse landmarks when needed.
 - `my-ocean/coral-1.svg` through `coral-4.svg` share a baseline. Swap them in the same square to show growth. These are visual samples. They do not set reward thresholds.
-- `companion/may.svg` is the chat avatar.
+- [May](companion/may.svg) is Onda’s official whale mascot. Use **Mây** in Vietnamese and **May** in English. The [lesson mockup](../../_bmad-output/initiative-onda-v1/ux-quick-onda/.working/video-quiz-companion.html) shows the whale in the video and as the AI companion avatar.
 
 Use SVGs as separate images to isolate gradient IDs. Provide localized text for meaning and empty alt text for purely decorative images. Keep filenames stable and update the gallery with new artwork.
 
