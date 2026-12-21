@@ -76,3 +76,10 @@ assume.
   itself would never produce.
 - **Never start services without user confirmation.** `db:reset` in particular is
   destructive — it resets and reseeds data a human may be mid-way through inspecting.
+
+## Driving the browser — gotchas
+
+- Keep browser profiles, scripts and scratch files outside the repository. A Chrome profile inside the project made Turbopack panic and `next dev` answered 500.
+- The signed-out language follows the browser's `Accept-Language`, then `ONDA_DEFAULT_LOCALE`. `/sign-in` has no language control; the control is on `/language`, after sign-in.
+- Real YouTube playback works in installed Google Chrome, not in a direct `/embed` URL (Error 153 without a referrer).
+- The `N` badge at the bottom-left is the Next.js dev overlay. It is not part of the product.
