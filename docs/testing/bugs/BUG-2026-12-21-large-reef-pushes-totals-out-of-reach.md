@@ -6,7 +6,7 @@ app: Onda web
 route: /studio/ocean?state=large (the same layout serves /ocean)
 date: 2026-12-21
 session: 2026-12-21-learner-home-session.md
-status: open
+status: fixed
 ---
 
 # BUG: On a large reef, My Ocean puts the star, coral and streak totals two to three screens below the top
