@@ -9,15 +9,15 @@ function Icon({ src }: { src: string }) {
 
 // The small solid chips that sit on a reef: the learning streak (a flame), then the stars. The picture says what the
 // number is, so the chip shows no word; its meaning is text for assistive technology. A zero streak says nothing
-// useful and reads cold, so its chip waits for the first learning day. With `corals`, the coral count is text for
+// useful and reads cold, so its chip waits for the first learning day. With `pieces`, the count of reef pieces is text for
 // assistive technology only (the reef shows it).
-export function ReefChips({ stars, streak, corals }: { stars: number; streak: number; corals?: number }) {
+export function ReefChips({ stars, streak, pieces }: { stars: number; streak: number; pieces?: number }) {
   const t = useTranslations('ocean')
   return (
     <ul className="flex flex-wrap gap-2">
-      {corals !== undefined && (
-        <li data-chip="corals" className="sr-only">
-          {t('corals')}: {corals}
+      {pieces !== undefined && (
+        <li data-chip="pieces" className="sr-only">
+          {t('pieces')}: {pieces}
         </li>
       )}
       {streak > 0 && (

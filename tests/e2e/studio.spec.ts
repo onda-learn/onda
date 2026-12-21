@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { screens } from '../../app/studio/screens'
+import { SCENE_ORDER, SLOTS } from '@/features/ocean/services/islands'
 import { shownSlots } from '../support/reef'
 
 // Runs against `next dev`: the studio is absent from the production build.
@@ -188,13 +189,16 @@ for (const [state, lines] of Object.entries(rewardLines)) {
   })
 }
 
-test('the ocean mock states: empty island, one coral, a full island plus three, forty corals; returning welcomes', async ({ page }) => {
+const [FIRST, SECOND, THIRD, FOURTH] = SCENE_ORDER
+const CYCLE = SCENE_ORDER.reduce((sum, name) => sum + SLOTS[name], 0)
+
+test('the ocean mock states: empty reef, a few pieces, a full reef plus three, more than one cycle; returning welcomes', async ({ page }) => {
   const o = messages('en').ocean
   const big = '[data-reef="full"]'
   const finished = page.locator('[data-finished-island]')
   await page.goto('/studio/ocean?state=empty')
   await expect(page.getByText(o.emptyBody)).toBeVisible()
-  await expect(page.locator(`${big}[data-island="1"][data-scene="lagoon"]`)).toBeVisible()
+  await expect(page.locator(`${big}[data-island="1"][data-scene="${FIRST}"]`)).toBeVisible()
   await expect(shownSlots(page, big)).toHaveCount(0)
   await expect(finished).toHaveCount(0)
 
@@ -206,30 +210,88 @@ test('the ocean mock states: empty island, one coral, a full island plus three, 
   await expect(page.locator('[data-chip="streak"] > span[aria-hidden="true"]')).toHaveText('3')
   await expect(finished).toHaveCount(0)
 
-  // A full first island and three corals on the second: the second is large, the first is a finished picture below.
+  // A full first island and three pieces on the second: the second is large, the first is a finished picture below.
   await page.goto('/studio/ocean?state=second')
-  await expect(page.locator(`${big}[data-island="2"][data-scene="arch"]`)).toBeVisible()
+  await expect(page.locator(`${big}[data-island="2"][data-scene="${SECOND}"]`)).toBeVisible()
   await expect(shownSlots(page, big)).toHaveCount(3)
   await expect(finished).toHaveCount(1)
-  await expect(finished.locator('[data-scene="lagoon"]')).toHaveCount(1)
-  await expect(shownSlots(page, '[data-finished-island]')).toHaveCount(12)
+  await expect(finished.locator(`[data-scene="${FIRST}"]`)).toHaveCount(1)
+  await expect(shownSlots(page, '[data-finished-island]')).toHaveCount(SLOTS[FIRST])
   await expect(finished.locator('.sr-only')).toHaveText('Island 1, complete')
   await expect(finished.locator('.island-live')).toHaveCount(0)
 
-  // Forty corals: three full islands, then the lagoon again with two. Finished islands list newest first.
+  // More than one cycle: four full islands, then the first scene again with five pieces. Finished islands list newest first.
   await page.goto('/studio/ocean?state=large')
-  await expect(page.locator(`${big}[data-island="4"][data-scene="lagoon"]`)).toBeVisible()
-  await expect(shownSlots(page, big)).toHaveCount(2)
-  await expect(finished).toHaveCount(3)
-  await expect(finished.locator('.sr-only')).toHaveText(['Island 3, complete', 'Island 2, complete', 'Island 1, complete'])
-  await expect(page.locator('[data-reef="thumb"]')).toHaveCount(3)
-  await expect(page.locator('[data-chip="corals"]')).toHaveText(`${o.corals}: 40`)
-  // Every island has its own gradient id, so two copies of one scene never share it.
-  const ids = await page.evaluate(() => [...document.querySelectorAll('main svg linearGradient')].map((el) => el.id))
+  await expect(page.locator(`${big}[data-island="5"][data-scene="${FIRST}"]`)).toBeVisible()
+  await expect(shownSlots(page, big)).toHaveCount(5)
+  await expect(finished).toHaveCount(4)
+  await expect(finished.locator('.sr-only')).toHaveText(['Island 4, complete', 'Island 3, complete', 'Island 2, complete', 'Island 1, complete'])
+  await expect(page.locator('[data-reef="thumb"]')).toHaveCount(4)
+  await expect(page.locator('[data-chip="pieces"]')).toHaveText(`${o.pieces}: ${CYCLE + 5}`)
+  // Every island has its own ids, so two copies of one scene never share one.
+  const ids = await page.evaluate(() => [...document.querySelectorAll('main svg [id]')].map((el) => el.id))
+  expect(ids.length).toBeGreaterThan(10)
   expect(new Set(ids).size).toBe(ids.length)
 
   await page.goto('/studio/ocean?state=returning')
   await expect(page.getByText(o.welcomeBack)).toBeVisible()
+})
+
+// E06-REQ-12.3: what moves, by kind. All of it stops under reduced motion.
+const MOTION: Record<string, string[]> = {
+  fish: ['fish-swim', 'fish-bob'],
+  turtle: ['fish-swim', 'glide-bob', 'glide-tilt'],
+  ray: ['fish-swim', 'glide-bob', 'glide-tilt'],
+  jelly: ['jelly-rise', 'jelly-squash'],
+  seahorse: ['seahorse-bob'],
+  octopus: ['floor-shuffle'],
+  crab: ['floor-shuffle'],
+  coral: ['coral-sway'],
+  plant: ['plant-sway'],
+  detail: [],
+}
+
+test('every kind of piece moves its own way on the live island, and nothing moves under reduced motion', async ({ page }) => {
+  const seen = new Set<string>()
+  for (const [i, scene] of [FIRST, SECOND, THIRD, FOURTH].entries()) {
+    await page.goto(`/studio/ocean?state=${i === 0 ? 'full' : `full-${i + 1}`}`)
+    const reef = page.locator(`[data-reef="full"][data-scene="${scene}"]`)
+    await expect(reef).toBeVisible()
+    const pieces = await reef.evaluate((root) =>
+      [...root.querySelectorAll('[data-move]')].map((move) => {
+        const piece = move.parentElement!
+        const animations = move.getAnimations().map((a) => ({ name: (a as CSSAnimation).animationName, duration: Number(a.effect!.getTiming().duration) }))
+        return { kind: piece.getAttribute('data-kind')!, piece: piece.getAttribute('data-piece')!, animations, events: getComputedStyle(move).pointerEvents }
+      }),
+    )
+    expect(pieces.length, scene).toBeGreaterThan(15)
+    for (const p of pieces) {
+      const key = p.kind === 'friend' ? p.piece : p.kind
+      seen.add(key)
+      expect(p.animations.map((a) => a.name).toSorted(), `${scene} ${p.piece}`).toEqual(MOTION[key]!.toSorted())
+      for (const a of p.animations) expect(a.duration, `${p.piece} ${a.name}`).toBeGreaterThanOrEqual(4000)
+      expect(p.events).toBe('none')
+    }
+    // The reef carries no label, control or text.
+    await expect(reef.locator('a, button, [tabindex]')).toHaveCount(0)
+    await expect(reef).toHaveAttribute('aria-hidden', 'true')
+  }
+  expect([...seen].toSorted()).toEqual(Object.keys(MOTION).toSorted())
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const state of ['full', 'full-2', 'full-3', 'full-4']) {
+    await page.goto(`/studio/ocean?state=${state}`)
+    await expect(page.locator('[data-reef="full"]')).toBeVisible()
+    expect(await page.evaluate(() => document.getAnimations().length), state).toBe(0)
+  }
+})
+
+test('a fish just earned fades and slides in', async ({ page }) => {
+  // The fourth piece of the first scene is a fish.
+  await page.goto('/studio/ocean?state=new-coral')
+  const grown = () =>
+    page.evaluate(() => [...document.querySelectorAll('[data-reef="full"] [data-slot][data-grow]')].map((el) => ({ kind: el.getAttribute('data-kind'), animations: el.getAnimations().map((a) => (a as CSSAnimation).animationName) })))
+  await expect.poll(grown).toEqual([{ kind: 'fish', animations: ['friend-in'] }])
 })
 
 test('touch targets are at least 44 CSS px', async ({ page }) => {
@@ -276,9 +338,9 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
   }
   await expect(shownSlots(page)).toHaveCount(0)
 
-  // The island being built is the one on the home page: here the second, with three corals.
+  // The island being built is the one on the home page: here the second, with three pieces.
   await page.goto('/studio/home?state=second-island')
-  await expect(page.locator('[data-reef="compact"][data-island="2"][data-scene="arch"]')).toBeVisible()
+  await expect(page.locator(`[data-reef="compact"][data-island="2"][data-scene="${SECOND}"]`)).toBeVisible()
   await expect(shownSlots(page)).toHaveCount(3)
   await expect(page.locator('[data-finished-island]')).toHaveCount(0)
 

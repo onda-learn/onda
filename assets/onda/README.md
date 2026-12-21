@@ -18,21 +18,19 @@ Open the [avatar picker and reef studies](ocean.html). The picker previews eight
 
 The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
 
-`my-ocean/scenes/` holds the same three scenes split into addressable layers: `data-layer` names `sea`, `rays`, `particles`, `island`, `rocks`, `growth`, `fish` and `bubbles`, each `data-slot="N"` (with `data-kind` and `data-anchor="x y"`) is one coral in growth order, and each `data-fish="N"` is one fish. `my-ocean/reefs/` keeps the untouched studies, and [the scene preview](my-ocean/scenes/preview.html) shows slots 1 to n with a slider.
-
-The app draws these scenes inline. Run `npm run build:scenes` after editing a scene: it rewrites `features/ocean/scenes/scene-svg.generated.ts`, and a unit test fails when that module and the SVGs differ. Keep the `data-layer`, `data-slot`, `data-anchor` and `data-fish` markup and the paint order.
-
 ### [My Ocean Asset Pack v1](my-ocean/pack.html)
 
 ![Turtle Bay, Moonlit Passage, Peach Cove and Mint Gardens](my-ocean/preview.png)
 
-Open the page locally to see four reef studies and select any of the 52 original, transparent SVGs. Each scene uses the individual files. To try a layout, edit its list in `pack.html`. Each entry gives the filename without the extension, centre x, bottom y and width on a 640 × 400 canvas. A negative width flips the drawing horizontally.
+Open the page locally to see four reef studies and select any of the 52 original, transparent SVGs. Each scene uses the individual files. To try a layout, edit its list in `compositions.js`. Each entry gives the filename without the extension, centre x, bottom y and width on a 640 × 400 canvas. A negative width flips the drawing horizontally.
 
 - Start with one of four 640 × 160 sand beds. Align its bottom with the canvas.
 - Layer eight rocks, twelve corals and six plants from back to front. Add six sea creatures and eight small decorations. These files use 120 × 120 squares.
 - Place the eight fish in open water. Each faces right in a 120 × 70 frame.
 
-The drawings and four compositions are the source for the next reef scenes in the app. They do not change what learners earn.
+The four compositions live in [`compositions.js`](my-ocean/compositions.js), which `pack.html` and the app both read. An optional fifth number on an item is its slot: the piece grows when the learner finishes that many lessons. An item without one is there from the start (rocks, pebbles and two fish). The slot order is part of the design: a coral first, a fish or sea friend every few slots, the signature friend around the middle.
+
+The app draws each scene inline. Run `npm run build:scenes` after editing a composition or a piece: it rewrites `features/ocean/scenes/scene-svg.generated.ts` from `compositions.js` and the piece files, and a unit test fails when they differ. The scene's `data-layer` groups are `sea`, `rays`, `distance`, `particles`, `island`, `reef` and `bubbles`. Inside `reef`, each piece is a group with `data-kind` (`rock`, `coral`, `plant`, `detail`, `fish`, `friend`) and `data-piece`. A grown piece also carries `data-slot="N"`; its `data-move` child takes the motion. [Stage sheets](my-ocean/scenes/.preview/) show each scene at slots 0, 1, 3, 6, half and all. The drawings do not change what learners earn.
 
 ## Brand artwork
 

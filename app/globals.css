@@ -69,26 +69,13 @@
 }
 
 /* The island scenes (E06-REQ-07): transform, translate, rotate and opacity only, slow, never flashing. Each loop lasts
-   5 seconds or more. Only `.island-live` moves; finished islands stay still. Units are the scene's 640 x 400 space.
-   `transform` carries a swim or a grow, `translate` a bob and `rotate` a sway, so they add up on one element.
-   The reduced-motion rule below stops all of it. */
+   4 seconds or more. Only `.island-live` moves; finished islands stay still. Units are the scene's 640 x 400 space.
+   A piece's `[data-slot]` group carries only its grow-in. Its `[data-move]` group carries the motion for its kind:
+   `transform` a swim or a squash, `translate` a bob, `rotate` a sway or a tilt, so they add up on one element.
+   `--s` is the slot number: it staggers every piece. `--dir` is 1 when the drawing faces right and -1 when it is
+   flipped; `--swim` is how far a swimmer goes each way. The reduced-motion rule below stops all of it. */
 .island-live [data-layer='rays'] {
   animation: ray-drift 14s ease-in-out infinite alternate;
-}
-.island-live [data-fish] {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation:
-    fish-swim 34s ease-in-out infinite,
-    fish-bob 5s ease-in-out infinite alternate;
-}
-.island-live [data-fish='2'] {
-  animation-duration: 42s, 6s;
-  animation-delay: -15s, -2s;
-}
-.island-live [data-fish='3'] {
-  animation-duration: 50s, 7s;
-  animation-delay: -31s, -4s;
 }
 .island-live [data-layer='bubbles'] > g {
   animation: bubble-rise 10s ease-in infinite;
@@ -101,16 +88,43 @@
   animation-duration: 8s;
   animation-delay: -3s;
 }
-.island-live [data-slot] {
+
+/* Fish swim out, turn and swim back, facing the way they move. Turtle and ray do the same along a longer, slower path, with a tilt. */
+.island-live [data-kind='fish'] > [data-move] {
+  animation:
+    fish-swim calc(24s + var(--s) * 0.8s) ease-in-out calc(var(--s) * -3.7s) infinite,
+    fish-bob calc(4.5s + var(--s) * 0.2s) ease-in-out calc(var(--s) * -1.3s) infinite alternate;
+}
+.island-live :is([data-piece='turtle'], [data-piece='ray']) > [data-move] {
+  animation:
+    fish-swim calc(48s + var(--s) * 0.6s) ease-in-out calc(var(--s) * -5s) infinite,
+    glide-bob 11s ease-in-out infinite alternate,
+    glide-tilt 8s ease-in-out infinite alternate;
+}
+.island-live [data-piece='jelly'] > [data-move] {
+  animation:
+    jelly-rise calc(9s + var(--s) * 0.3s) ease-in-out calc(var(--s) * -2.3s) infinite alternate,
+    jelly-squash 4.5s ease-in-out calc(var(--s) * -1.7s) infinite alternate;
+}
+.island-live [data-piece='seahorse'] > [data-move] {
+  animation: seahorse-bob 5s ease-in-out infinite alternate;
+}
+.island-live :is([data-piece='octopus'], [data-piece='crab']) > [data-move] {
+  animation: floor-shuffle calc(6s + var(--s) * 0.2s) ease-in-out calc(var(--s) * -1.9s) infinite alternate;
+}
+/* Corals sway from their base, plants a little more. Urchin, starfish, shells and rocks stay still. */
+.island-live [data-kind='coral'] > [data-move] {
   animation: coral-sway calc(5s + var(--s) * 0.3s) ease-in-out calc(var(--s) * -1.1s) infinite alternate;
 }
+.island-live [data-kind='plant'] > [data-move] {
+  animation: plant-sway calc(4.5s + var(--s) * 0.25s) ease-in-out calc(var(--s) * -1.3s) infinite alternate;
+}
+/* The piece just earned grows in once: from its base, or for a fish and a sea friend, by fading and sliding in. */
 .island-live [data-slot][data-grow] {
-  animation-name: coral-grow, coral-sway;
-  animation-duration: 2.4s, calc(5s + var(--s) * 0.3s);
-  animation-delay: 0s, 0s;
-  animation-iteration-count: 1, infinite;
-  animation-direction: normal, alternate;
-  animation-timing-function: ease-out, ease-in-out;
+  animation: coral-grow 2.4s ease-out;
+}
+.island-live :is([data-kind='fish'], [data-kind='friend'])[data-slot][data-grow] {
+  animation-name: friend-in;
 }
 
 @keyframes ray-drift {
@@ -123,28 +137,75 @@
     opacity: 1;
   }
 }
-/* A fish swims out, turns, and swims back, always facing the way it moves. */
 @keyframes fish-swim {
   0%,
   100% {
-    transform: translateX(-70px) scaleX(1);
+    transform: translateX(calc(var(--swim) * var(--dir) * -1)) scaleX(1);
   }
   44% {
-    transform: translateX(70px) scaleX(1);
+    transform: translateX(calc(var(--swim) * var(--dir))) scaleX(1);
   }
   50% {
-    transform: translateX(70px) scaleX(-1);
+    transform: translateX(calc(var(--swim) * var(--dir))) scaleX(-1);
   }
   94% {
-    transform: translateX(-70px) scaleX(-1);
+    transform: translateX(calc(var(--swim) * var(--dir) * -1)) scaleX(-1);
   }
 }
 @keyframes fish-bob {
   from {
-    translate: 0 -4px;
+    translate: 0 -3px;
   }
   to {
-    translate: 0 4px;
+    translate: 0 3px;
+  }
+}
+@keyframes glide-bob {
+  from {
+    translate: 0 -9px;
+  }
+  to {
+    translate: 0 9px;
+  }
+}
+@keyframes glide-tilt {
+  from {
+    rotate: -4deg;
+  }
+  to {
+    rotate: 4deg;
+  }
+}
+@keyframes jelly-rise {
+  from {
+    translate: 0 8px;
+  }
+  to {
+    translate: 0 -14px;
+  }
+}
+@keyframes jelly-squash {
+  from {
+    transform: scale(1.06, 0.93);
+  }
+  to {
+    transform: scale(0.95, 1.06);
+  }
+}
+@keyframes seahorse-bob {
+  from {
+    translate: 0 -5px;
+  }
+  to {
+    translate: 0 5px;
+  }
+}
+@keyframes floor-shuffle {
+  from {
+    translate: -6px 0;
+  }
+  to {
+    translate: 6px 0;
   }
 }
 @keyframes bubble-rise {
@@ -162,10 +223,18 @@
 }
 @keyframes coral-sway {
   from {
-    rotate: -1.5deg;
+    rotate: -3deg;
   }
   to {
-    rotate: 1.5deg;
+    rotate: 3deg;
+  }
+}
+@keyframes plant-sway {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 5deg;
   }
 }
 @keyframes coral-grow {
@@ -175,6 +244,16 @@
   }
   to {
     transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes friend-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
     opacity: 1;
   }
 }

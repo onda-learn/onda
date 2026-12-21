@@ -8,7 +8,7 @@ const defs = {
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus'] },
-  ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral'] },
+  ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral', 'full', 'full-2', 'full-3', 'full-4'] },
   review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },

@@ -7,9 +7,9 @@ import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { Avatar } from '@/features/shared/components/avatar'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 
-// The island being built is the screen, with the finished ones below as small pictures, newest first. The numbers sit on it as chips and carry their labels as text for assistive technology.
+// The reef being built is the screen, with the finished islands below as small pictures, newest first. The numbers sit on it as chips and carry their labels as text for assistive technology.
 // One line says what changed. No countdown, no warning, nothing taken away after a break (INV-1).
-// `growLessonId` is the lesson whose coral just grew, from the summary link. Any other value grows nothing.
+// `growLessonId` is the lesson whose piece just grew, from the summary link. Any other value grows nothing.
 export function MyOceanView({
   view,
   homeHref,
@@ -39,7 +39,7 @@ export function MyOceanView({
       <ReefPress>
         <Reef island={islands.at(-1)!} />
         <div data-reef-overlay className="pointer-events-none absolute left-2 top-2">
-          <ReefChips stars={view.stars} streak={view.streak} corals={view.corals.length} />
+          <ReefChips stars={view.stars} streak={view.streak} pieces={view.corals.length} />
         </div>
       </ReefPress>
       {finished.length > 0 && (

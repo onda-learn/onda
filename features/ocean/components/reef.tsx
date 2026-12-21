@@ -1,10 +1,10 @@
 import { sceneMarkup } from '@/features/ocean/scenes/scene-markup'
 import type { Island } from '@/features/ocean/services/islands'
 
-// One island scene, drawn inline so CSS can move its parts (the artwork is a trusted repository asset).
+// One island scene, drawn inline so CSS can move each piece (the artwork is a trusted repository asset).
 // `compact` is the home picture and `full` the large My Ocean picture: both move. `thumb` is a finished island: still.
 // Decorative: the text beside the reef states every count and change (E06-REQ-05.2). Nothing here takes a pointer,
-// holds text or a control. The coral at `island.grownSlot` grows in once, when the page opens (E06-REQ-07.2).
+// holds text or a control. The piece at `island.grownSlot` grows in once, when the page opens (E06-REQ-07.2).
 export function Reef({ island, size = 'full' }: { island: Island; size?: 'compact' | 'full' | 'thumb' }) {
   const live = size !== 'thumb'
   const html = sceneMarkup(island.scene, { filled: island.filled, grownSlot: live ? island.grownSlot : null, uid: `${size}-${island.number}` })
