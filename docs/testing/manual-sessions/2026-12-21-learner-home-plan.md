@@ -55,7 +55,7 @@ The machine needs internet access: videos play from YouTube. To finish a video i
 ### MT-11 — A new learner understands the home page at a glance
 
 - **Shows:** Whether the first screen answers "what do I learn today?" with no explanation.
-- **Steps:** Sign in as the learner right after the reset. Do not scroll. Read the screen in English, then switch the language on the profile and read it in Vietnamese.
+- **Steps:** Sign in as the learner right after the reset. Do not scroll. Read the screen in English, then switch the language (Me, then Language) and read it in Vietnamese.
 - **Expected:** Greeting with name and a line from Mây that fits a first visit; the reef; one keep-learning card that names a lesson; one action in the primary color. All of it in view without scrolling. No streak chip while nothing is learned. No raw key, no clipped accent, no mixed language. The Vietnamese line sounds like a friendly person, not a translation.
 
 ### MT-12 — The reef moves calmly and never gets in the way
@@ -76,7 +76,7 @@ The machine needs internet access: videos play from YouTube. To finish a video i
 
 ### MT-14 — A repeat earns nothing new and says so honestly
 
-- **Steps:** Open the finished lesson again and reach its summary. Answer one review question. Reload My Ocean and home.
+- **Steps:** Open the finished lesson again. It opens at its summary, which still lists the first completion's rewards. Open Review from the summary link and answer one question. Reload My Ocean and home.
 - **Expected:** The summary shows no reward line and no empty heading. Totals do not change on any screen. Reloading My Ocean does not grow a coral again without the summary link.
 
 ### MT-15 — Keep learning always points at the right place
@@ -89,7 +89,7 @@ The machine needs internet access: videos play from YouTube. To finish a video i
 
 ### MT-16 — The course map shows where the learner stands
 
-- **Steps:** From the home course card, open the map. Read it top to bottom. Open a stop that is not the current one. Come back. Then open `/studio/course-map` and look at each theme and state.
+- **Steps:** By now the learner has finished the whole course. From the home course card, open the map and read it top to bottom (the completed state). Open a stop. Come back. Sign in as the admin, who has learned nothing, and open the same map: the marker stands on stop 1. Then open `/studio/course-map?state=space`, `islands`, `mountains` and `complete` and look at each theme and state.
 - **Expected:** One landmark per lecture, one stop per lesson, the marker on the first unfinished stop, the count "N of M stops" equal to the home card and the Lessons tab. Finished stops and lectures read as finished in text. Any stop opens. In the studio, islands, mountains and space each look finished and consistent: artwork not stretched, labels readable over it, marker on the path. A completed course shows no action that implies more work.
 
 ### MT-17 — The avatar is easy to pick and follows the learner
@@ -114,7 +114,7 @@ The machine needs internet access: videos play from YouTube. To finish a video i
 
 ## Exploratory charter (15 minutes)
 
-Explore stars, streak and corals with unusual use: two tabs at once, signing out mid-lesson, answering review questions before any lesson, finishing two lessons back to back, and switching language between steps. Look for a number that disagrees between two screens, a reward shown twice, or a sentence that pressures the learner to return.
+Explore stars, streak and corals with unusual use: two tabs at once, signing out mid-lesson, answering a quiz by its link (`/lessons/<id>/2`) before the video, as the admin (a question never attempted has no Review page), finishing two lessons back to back, and switching language between steps. Look for a number that disagrees between two screens, a reward shown twice, or a sentence that pressures the learner to return.
 
 ## Not covered
 
