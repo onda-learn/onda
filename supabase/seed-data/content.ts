@@ -1,6 +1,15 @@
 import type { SeedCourse, SeedLesson } from './types.ts'
 
 // Sample content for the first runnable version: workplace communication, in English.
+// Every video is published on YouTube under Creative Commons Attribution (CC BY), checked 2026-12-21.
+// Onda embeds the YouTube player and stores no copy. Credits, in order of use:
+//   gbPPRPzB40Q  "Questions and Probing for Concreteness", Kelly Allison
+//   RVJoEn0ZQwM  "Writing good interview questions for user interviews", Superbloom Design
+//   vrjFhqEE3zM  "Healthcare Asking follow-up questions", Language, literacy, numeracy & cultural capability
+//   8EVIXlVMA1Q  "The Art of Asking Questions 7 C's #6: Clarify", Brighton Leadership
+//   ufkdj4VqLso  "What to Say in Your First One on One Meeting as a New Manager", LeDuc Leadership & Media Group
+//   mQNSojz-5I8  "Leading Effective One on One Meetings Practical Skills", iStudy
+//   CXOV7xZHY6I  "Healthcare Active listening", Language, literacy, numeracy & cultural capability
 export const lessons: SeedLesson[] = [
   {
     key: 'open-questions-basics',
@@ -9,7 +18,7 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=8GA2hlleuA8' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=gbPPRPzB40Q' },
       {
         kind: 'quiz',
         questions: [
@@ -31,7 +40,7 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=ZiSg7sb4E8E' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=RVJoEn0ZQwM' },
       {
         kind: 'quiz',
         questions: [
@@ -54,7 +63,7 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=5p3W0mHmb8Y' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=vrjFhqEE3zM' },
       {
         kind: 'quiz',
         questions: [
@@ -68,7 +77,7 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=gTHUl6N-eIg' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=8EVIXlVMA1Q' },
       {
         kind: 'quiz',
         questions: [
@@ -98,7 +107,7 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=LoUr9op_fjY' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=ufkdj4VqLso' },
       {
         kind: 'quiz',
         questions: [
@@ -111,7 +120,7 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=2oqW_LCayms' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=mQNSojz-5I8' },
       {
         kind: 'quiz',
         questions: [
@@ -134,7 +143,7 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'draft',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=OoFfEKGnG6o' },
+      { kind: 'video', url: 'https://www.youtube.com/watch?v=CXOV7xZHY6I' },
       {
         kind: 'quiz',
         questions: [

@@ -10,7 +10,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['**/__tests__/**/*.test.ts'],
-          exclude: ['node_modules/**', '.next/**'],
+          exclude: ['**/node_modules/**', '.next/**', '.claude/**'],
         },
       },
       {
@@ -18,7 +18,7 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['**/__integration_tests__/**/*.integration.test.ts'],
-          exclude: ['node_modules/**', '.next/**'],
+          exclude: ['**/node_modules/**', '.next/**', '.claude/**'],
           // The stack is shared and tests keep their rows, so files may run in parallel.
           testTimeout: 30_000,
         },

@@ -49,6 +49,8 @@ The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through t
 
 Content for the first runnable version comes from the seed. It loads sample lessons and one course from [supabase/seed-data/](supabase/seed-data/content.ts), and stops if a lesson breaks a publication rule. You can also edit rows by hand in Supabase Studio.
 
+Sample videos are YouTube links published under Creative Commons Attribution. The seed file credits each one. Add only videos with that licence, and credit them the same way.
+
 For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 
 In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.
