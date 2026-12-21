@@ -3,6 +3,7 @@ import type { Rewards } from '@/features/ocean/services/derive-ocean'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StarCount } from '@/features/shared/components/star-count'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 export type SummaryData = { headline: string; body: string }
@@ -25,7 +26,7 @@ function RewardLines({ rewards }: { rewards: Rewards }) {
         {lines.map((l) => (
           <li key={l.id} className="flex items-center justify-between gap-3 rounded-lg bg-tile px-4 py-2.5">
             <span className="font-semibold">{l.label}</span>
-            <span className="font-extrabold">{t('rewardStars', { count: l.stars })}</span>
+            <StarCount>{t('rewardStars', { count: l.stars })}</StarCount>
           </li>
         ))}
       </ul>

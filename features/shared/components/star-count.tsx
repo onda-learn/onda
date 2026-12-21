@@ -1,0 +1,10 @@
+import Image from 'next/image'
+
+export function StarCount({ children }: { children: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap align-middle font-extrabold">
+      {children}
+      <Image src="/rewards/star.svg" alt="" width={20} height={20} unoptimized className="shrink-0" />
+    </span>
+  )
+}
