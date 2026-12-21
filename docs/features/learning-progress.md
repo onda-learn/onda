@@ -10,9 +10,9 @@ tags: [learning, feedback, progress]
 
 # Practice and progress
 
-Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md), for example “Activity 2 of 4”. Each segment opens its activity. **Built.**
+Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md), for example “Activity 2 of 4”. Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. **Built.**
 
-An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress.
+An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress, so it omits the progress privacy notice.
 
 ## What the learner sees next
 
@@ -39,7 +39,7 @@ A wrong answer never blocks the next activity. A learner can retry a question wi
 
 Complete does not mean correct. Onda shows the result of each attempt and makes no claim of mastery.
 
-A learner can open any activity of a lesson in any order. A learner who opens a Quiz before the video ends leaves that Video incomplete.
+A learner can open any activity of a lesson in any order. A learner who opens a Quiz before the video ends leaves that Video incomplete. When Continue after the last quiz leads back to an incomplete activity, Onda opens it and says in one sentence what to finish.
 
 These rules follow the usual practice for ungraded quizzes in other learning products. Onda has not tested them with learners. A pass mark for a quiz is a common later option.
 

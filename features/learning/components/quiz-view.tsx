@@ -20,6 +20,7 @@ export type EarlierAnswer = { index: number; correct: boolean; feedback: string 
 type Result = 'wrong' | 'correct' | 'earlier'
 
 const LOCKED: QuizPhase[] = ['checking', 'wrong', 'correct', 'offline', 'save-failed', 'earlier']
+const FEEDBACK: QuizPhase[] = ['wrong', 'correct', 'offline', 'save-failed', 'earlier']
 const ROW_TONE: Record<Result, string> = {
   wrong: 'border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
   correct: 'border-success-line bg-success shadow-[0_3px_var(--color-success-lip)]',
@@ -37,6 +38,8 @@ export function QuizView({
   outcome = 'correct',
   earlier,
   canReveal = false,
+  earlierRevealed = false,
+  preview = false,
   replayHref,
   nextHref,
   onSelect,
@@ -52,6 +55,10 @@ export function QuizView({
   outcome?: Outcome
   earlier?: EarlierAnswer
   canReveal?: boolean
+  // Review, after Check: the earlier answer shows beside the new result.
+  earlierRevealed?: boolean
+  // A preview saves nothing, so it says nothing about saved progress.
+  preview?: boolean
   replayHref: string
   nextHref: string
   onSelect?: (index: number) => void
@@ -64,6 +71,15 @@ export function QuizView({
   const heading = useRef<HTMLHeadingElement>(null)
   // The question takes focus when it opens, for a learner who arrives from a video (E01-REQ-05.1).
   useEffect(() => heading.current?.focus(), [])
+  // Check and Reveal remove the control that had focus: move it to the feedback, so the next Tab reaches the actions after it.
+  const feedbackBox = useRef<HTMLDivElement>(null)
+  const lead = earlierRevealed ? undefined : feedbackBox
+  const seen = useRef({ phase, earlierRevealed })
+  useEffect(() => {
+    const before = seen.current
+    seen.current = { phase, earlierRevealed }
+    if ((before.phase !== phase || before.earlierRevealed !== earlierRevealed) && FEEDBACK.includes(phase)) feedbackBox.current?.focus()
+  }, [phase, earlierRevealed])
 
   const locked = LOCKED.includes(phase)
   const resultByPhase: Partial<Record<QuizPhase, Result>> = { wrong: 'wrong', correct: 'correct', 'save-failed': outcome, earlier: 'earlier' }
@@ -125,21 +141,26 @@ export function QuizView({
 
       <div className="mt-4 flex flex-col gap-3">
         {phase === 'checking' && <StateNotice>{t('checking')}</StateNotice>}
-        {phase === 'wrong' && <StateNotice tone="warning" title={t('wrongTitle')}>{feedback}</StateNotice>}
+        {phase === 'wrong' && <StateNotice ref={lead} tone="warning" title={t('wrongTitle')}>{feedback}</StateNotice>}
         {phase === 'earlier' && earlier && (
-          <StateNotice tone={earlier.correct ? 'success' : 'warning'} title={earlier.correct ? t('correctTitle') : t('wrongTitle')}>{earlier.feedback}</StateNotice>
+          <StateNotice ref={lead} tone={earlier.correct ? 'success' : 'warning'} title={earlier.correct ? t('correctTitle') : t('wrongTitle')}>{earlier.feedback}</StateNotice>
         )}
-        {phase === 'correct' && <StateNotice tone="success" title={t('correctTitle')}>{feedback}</StateNotice>}
+        {phase === 'correct' && <StateNotice ref={lead} tone="success" title={t('correctTitle')}>{feedback}</StateNotice>}
         {phase === 'save-failed' && (
-          <StateNotice tone={outcome === 'correct' ? 'success' : 'warning'} title={outcome === 'correct' ? t('correctTitle') : t('wrongTitle')}>{feedback}</StateNotice>
+          <StateNotice ref={lead} tone={outcome === 'correct' ? 'success' : 'warning'} title={outcome === 'correct' ? t('correctTitle') : t('wrongTitle')}>{feedback}</StateNotice>
         )}
         {phase === 'offline' && (
-          <StateNotice tone="warning" alert title={t('offline')}>{t('offlineHint')}</StateNotice>
+          <StateNotice ref={lead} tone="warning" alert title={t('offline')}>{t('offlineHint')}</StateNotice>
         )}
         {phase === 'save-failed' && <StateNotice tone="error" alert>{t('saveFailed')}</StateNotice>}
-        {mode === 'review' && phase === 'question' && canReveal && <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>}
+        {earlierRevealed && earlier && (
+          <StateNotice ref={feedbackBox} tone={earlier.correct ? 'success' : 'warning'} title={tr('earlierTitle', { answer: quiz.choices[earlier.index] ?? '' })}>{earlier.feedback}</StateNotice>
+        )}
+        {mode === 'review' && canReveal && !earlierRevealed && (phase === 'question' || phase === 'wrong' || phase === 'correct') && (
+          <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>
+        )}
       </div>
-      {mode === 'practice' && <div className="mt-4"><PrivacyNotice /></div>}
+      {mode === 'practice' && !preview && <div className="mt-4"><PrivacyNotice /></div>}
       <Footer>
         {primary}
         {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}

@@ -138,7 +138,8 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
   await expect(page.getByText('Question 1 of 1')).toBeVisible()
   await page.goto(`/lessons/${id}/summary`)
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?left=1$`))
+  await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.getByRole('link', { name: m('lesson.startQuiz'), exact: false }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
 
@@ -271,6 +272,103 @@ test('a lesson page sets a Content-Security-Policy whose frame hosts are the all
   const policy = response!.headers()['content-security-policy'] ?? ''
   const frames = policy.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === 'frame-src')!.slice(1)
   expect(frames.sort()).toEqual(['https://player.vimeo.com', 'https://www.youtube.com'])
+})
+
+// Item 1: the loading state ends on the player's ready signal, and no Onda mark ever takes a tap meant for the player.
+test('the video loading state ends on ready and its mark never takes pointer events (BUG video-loading-never-ends)', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await page.goto(`/lessons/${await lessonId(SAMPLE)}/1`)
+  const slot = page.getByRole('group', { name: /^Video:/ })
+  await expect(page.getByText(m('lesson.loading'))).toBeVisible()
+  await expect(slot.locator('span[aria-hidden]')).toHaveCSS('pointer-events', 'none')
+  await player(page, 'ready')
+  await expect(page.getByText(m('lesson.loading'))).toHaveCount(0)
+  await expect(page.getByText(m('lesson.afterVideo'))).toBeVisible()
+  const box = (await slot.boundingBox())!
+  const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])
+  expect(top).not.toBe('SPAN')
+})
+
+// Item 2: focus follows the learner through Check, Try again and Continue.
+test('keyboard focus lands on the feedback after Check, then Tab reaches Try again, then Continue (BUG keyboard-focus-lost-after-check)', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
+  await choice(page, 'Did the release go well').focus()
+  await page.keyboard.press('Space')
+  await check(page).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('status').filter({ hasText: m('quiz.wrongTitle') })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button', { name: m('quiz.tryAgain') })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('link', { name: m('quiz.continue') })).toBeFocused()
+  await page.getByRole('button', { name: m('quiz.tryAgain') }).press('Enter')
+  await expect(heading(page, 'Which one is an open question?')).toBeFocused()
+})
+
+// Item 3: the reveal stays after Check, and focus follows it.
+test('review keeps "show my earlier answer" after Check (BUG review-reveal-missing-after-check)', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
+  await choice(page, 'Did the release go well').click()
+  await check(page).click()
+  await expect(page.getByText('Not quite')).toBeVisible()
+  await page.goto('/review')
+  await page.getByRole('link', { name: /Which one is an open question/ }).click()
+  await choice(page, 'What went well in the release').click()
+  await check(page).click()
+  await expect(page.getByRole('status').filter({ hasText: m('quiz.correctTitle') })).toBeFocused()
+  await page.getByRole('button', { name: m('review.reveal') }).click()
+  const earlier = page.getByRole('status').filter({ hasText: 'Did the release go well' })
+  await expect(earlier).toBeVisible()
+  await expect(earlier).toBeFocused()
+  await expect(page.getByRole('button', { name: m('review.reveal') })).toHaveCount(0)
+})
+
+// Item 4: a Continue that leads back to an unfinished activity says so.
+test('Continue that returns to a skipped video says what is left (skipped video strands the learner)', async ({ page }) => {
+  const who = await newMember()
+  const { id } = await twoVideoLesson()
+  await signIn(page, who)
+  await page.goto(`/lessons/${id}/1`)
+  await page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
+  await choice(page, '^A').click()
+  await check(page).click()
+  await page.getByRole('link', { name: m('quiz.continue') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1`))
+  await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
+  await page.goto(`/lessons/${id}/1`)
+  await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
+})
+
+// Item 5: a preview saves nothing, so it does not talk about saved progress.
+test('a draft preview does not show the progress privacy notice (admin preview contradiction)', async ({ page }) => {
+  const id = await lessonId('Listen before you ask (draft)')
+  await signIn(page, seedAccounts.admin)
+  await page.goto(`/lessons/${id}/1`)
+  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
+  await expect(page.getByText(m('privacy.body'))).toHaveCount(0)
+  await page.goto(`/lessons/${id}/2`)
+  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
+  await expect(page.getByText(m('privacy.body'))).toHaveCount(0)
+})
+
+// Item 6: current, completed and upcoming segments each have their own colour.
+test('the progress bar tells the current segment from completed and upcoming ones (progress bar)', async ({ page }) => {
+  const who = await newMember()
+  const id = await lessonId(SAMPLE)
+  await signIn(page, who)
+  await page.goto(`/lessons/${id}/1`)
+  await player(page, 'ended')
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  const colour = (n: number) =>
+    page.getByRole('link', { name: m('lesson.openActivity').replace('{n}', String(n)) }).locator('span span').evaluate((e) => getComputedStyle(e).backgroundColor)
+  const [done, current, upcoming] = [await colour(1), await colour(2), await colour(3)]
+  expect(new Set([done, current, upcoming]).size).toBe(3)
 })
 
 // Two videos then a quiz, published, for the video-to-video offer.

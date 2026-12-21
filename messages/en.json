@@ -21,7 +21,7 @@
     "passwordHint": "Pick one you don’t use anywhere else.",
     "submit": "Save and continue",
     "submitting": "Saving…",
-    "error": "Choose a longer password and try again.",
+    "error": "Choose a password of at least {min} characters and try again.",
     "errorDisplayName": "Enter a display name of 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the person who manages Onda for a fresh email."
@@ -45,7 +45,9 @@
     "startQuiz": "Take the quiz now",
     "loading": "Getting your video ready…",
     "error": "The video couldn’t load.",
-    "retry": "Retry playback"
+    "retry": "Retry playback",
+    "leftVideo": "Finish this video to complete the lesson.",
+    "leftQuiz": "Finish this quiz to complete the lesson."
   },
   "quiz": {
     "tag": "Practice · Question {current} of {total}",
@@ -78,6 +80,7 @@
     "tag": "Review",
     "intro": "Try the question first. Your earlier answer comes after.",
     "reveal": "Show my earlier answer",
+    "earlierTitle": "Your earlier answer: {answer}",
     "listIntro": "Pick a question to try again.",
     "done": "Done",
     "emptyTitle": "Nothing to review yet.",

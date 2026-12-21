@@ -4,7 +4,7 @@ import { ReviewListView } from '@/features/learning/components/review-list-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
-import { earlier, review, reviewLessons } from './_data/review'
+import { checkedFeedback, earlier, review, reviewLessons } from './_data/review'
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('review'), (await searchParams).state)
@@ -12,13 +12,15 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell exitHref="/studio/lessons">
       {state === 'empty' && <ReviewEmptyView lessonsHref="/studio/lessons" />}
       {state === 'list' && <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" />}
-      {(state === 'question' || state === 'earlier') && (
+      {(state === 'question' || state === 'earlier' || state === 'checked') && (
         <QuizView
           key={state}
           quiz={review}
           mode="review"
-          phase={state === 'earlier' ? 'earlier' : 'question'}
-          selectedIndex={state === 'earlier' ? earlier.index : null}
+          phase={state === 'earlier' ? 'earlier' : state === 'checked' ? 'correct' : 'question'}
+          selectedIndex={state === 'earlier' ? earlier.index : state === 'checked' ? 1 : null}
+          feedback={state === 'checked' ? checkedFeedback : undefined}
+          earlierRevealed={state === 'checked'}
           earlier={earlier}
           canReveal
           replayHref="/studio/video"

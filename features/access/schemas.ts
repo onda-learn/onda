@@ -10,7 +10,8 @@ const nickname = z
   .transform((v) => (v === '' ? null : v))
 
 export const signInSchema = z.object({ email: z.email(), password: z.string().min(1) })
-export const firstRunSchema = z.object({ displayName, password: z.string().min(8).max(72) })
+export const PASSWORD_MIN = 8
+export const firstRunSchema = z.object({ displayName, password: z.string().min(PASSWORD_MIN).max(72) })
 
 // The form shows one message per field, so it asks which field failed. A password failure is the default.
 export function firstRunField(input: unknown): 'displayName' | 'password' {

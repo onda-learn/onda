@@ -35,5 +35,7 @@ export function VideoPlayer({
   }, [onReady, onEnded, onError])
 
   if (!playable || TEST_HOOK || url === null) return null
-  return <ReactPlayer src={url} controls width="100%" height="100%" onReady={onReady} onEnded={onEnded} onError={onError} />
+  // react-player's own `onReady` rides on `loadstart`, which a YouTube embed fires before React attaches its listener
+  // and again only after play. `loadedmetadata` fires when the embed's API is ready, with the player already on screen.
+  return <ReactPlayer src={url} controls width="100%" height="100%" onReady={onReady} onLoadedMetadata={onReady} onEnded={onEnded} onError={onError} />
 }

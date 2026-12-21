@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+import { PASSWORD_MIN, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
 
 describe('access schemas', () => {
   it('accepts a display name of 1 to 80 characters and trims it', () => {
@@ -14,6 +14,11 @@ describe('access schemas', () => {
 
   it('refuses a short password', () => {
     expect(firstRunSchema.safeParse({ displayName: 'Lan', password: 'short' }).success).toBe(false)
+  })
+
+  it('exports the minimum password length the schema enforces', () => {
+    expect(firstRunSchema.safeParse({ displayName: 'Lan', password: 'a'.repeat(PASSWORD_MIN) }).success).toBe(true)
+    expect(firstRunSchema.safeParse({ displayName: 'Lan', password: 'a'.repeat(PASSWORD_MIN - 1) }).success).toBe(false)
   })
 
   it('names the field that fails first-run validation', () => {
