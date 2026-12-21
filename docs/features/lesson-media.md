@@ -27,7 +27,7 @@ The link field rejects embed code and unsupported sources. A failed preview leav
 
 An admin can attach several text-based PDFs, DOCX files or Markdown files and enter notes in the same [draft](../workflows/prepare-lesson.md). For example, a note might explain when a closed question helps confirm a date. Replacing or removing that note leaves the videos and quizzes intact.
 
-The pilot assumes that publishing keeps the original material private to the admin. Learner access to individual sources remains open. A video link supplies no transcript. Manual quiz entry works even when an attachment fails.
+Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. A video link supplies no transcript. Manual quiz entry works even when an attachment fails.
 
 ## Later use
 

@@ -20,7 +20,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 
 ## Flow
 
-1. The learner opens a lesson. Onda shows the first activity or the saved position and indicates who can see progress.
+1. The learner opens a lesson. Onda shows the first activity or the saved position and tells the learner that only they can see their progress.
 2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.
@@ -31,7 +31,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 ```mermaid
 sequenceDiagram
     Learner->>Onda: Open lesson
-    Onda-->>Learner: Show current activity and position
+    Onda-->>Learner: Show current activity, position and privacy notice
     Onda-->>Learner: Show quiz when preceding video ends
     Learner->>Onda: Submit answer
     Onda->>Server: Score answer

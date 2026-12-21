@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.5.0
+version: 1.6.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
@@ -72,11 +72,21 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 | Who | Minimum experience |
 | --- | --- |
-| Installation operator | Invite members and send recovery emails from Supabase Studio. Grant the first Onda admin access during setup. |
+| Installation operator | Invite members and send recovery emails from Supabase Studio. Manually grant and revoke Onda admin rights in Supabase Studio. |
 | Admin | Enter a title and goal. Add and arrange videos and quizzes. Supply correct answers and feedback for each quiz. Optionally attach documents or enter notes. Preview the draft and publish. |
 | Learner | Sign in on a phone, find a published lesson and follow the activities in order. Read the explanation, see saved progress and return later for review. |
 
 [ASSUMPTION: Begin with one audience of invited members, at least one single-choice question per quiz and a personal list for review. No reminder scheduler is required.]
+
+### Approved v0.1 rules
+
+| Decision | Rule |
+| --- | --- |
+| Progress (OQ-2) | Only the learner can see their saved position, attempts and results. Tell learners this when they open a lesson. |
+| Publication (OQ-4) | Admins can edit drafts only. Once published, the lesson and its activities and sources are read-only. |
+| Admin rights (OQ-10) | The operator grants the first admin access during setup and manages all Onda admin rights manually in Supabase Studio. |
+| Revocation (OQ-11) | The server denies the revoked access on the next permission check, even in an existing session. Suspension blocks member access. Removing admin rights alone leaves member access intact. |
+| Lesson sources (OQ-12) | Only Onda admins can read supporting documents and notes, even after publication. Learners can play the videos in published lessons they can access. |
 
 ### Learning activities
 
@@ -110,11 +120,11 @@ An admin can add supporting material directly to a lesson, including lessons tha
 | Input | Example | Admin action |
 | --- | --- | --- |
 | Documents | A handbook or training guide | Upload one or more text-based PDFs, DOCX files or Markdown files to [private storage](../../../docs/adr/0003-file-storage.md). |
-| Notes | A transcript, key points, examples or exceptions | Type or paste text, save it with the lesson and edit it later. |
+| Notes | A transcript, key points, examples or exceptions | Type or paste text, edit it and save it with the draft. |
 
 For example, a trainer links a video about open questions and adds a note about confirming facts. A closed question can be useful when checking a date. That exception can inform both a quiz and a later explanation.
 
-[ASSUMPTION: v0.1 saves these sources for the admin. Publishing a lesson does not automatically share the original documents or notes with learners.] Allow admins to replace or remove sources without losing any activities. A video URL alone does not supply a transcript.
+Admins can replace or remove sources while the lesson is a draft. This leaves all activities intact. A video URL alone does not supply a transcript.
 
 The pilot needs no AI provider, automatic transcription or search index. Keep manual quiz entry available even if a source fails to upload.
 
@@ -132,11 +142,14 @@ Follow the [document ingestion decision](../../../docs/adr/0007-document-ingesti
 Run these checks on the pilot installation with an admin and an invited member. The learning flow must work without Studio privileges, course enrollment or an AI provider.
 
 1. **Publish.** Test one recording per supported source, a blocked embed, an unsupported file and an interrupted upload. Verify preview, recovery and publication.
-2. **Access.** An invited member can sign in, recover access and play each source on a phone. Verify that a video opens the next quiz when playback ends. Members cannot publish, read draft sources or request playback links for private draft files.
+2. **Access.** An invited member can sign in, recover access and play each supported video on a phone. Verify that a video opens the next quiz when playback ends. Members cannot publish, read draft sources or request playback links for private draft files.
 3. **Practice.** The server scores the answer. The learner sees why a choice was correct or incorrect and can retry.
 4. **Sequence.** Preview and publish Video → Quiz → Video → Quiz. Check that the first quiz leads to the second video after feedback. Resume at the third activity after signing back in. Verify that reordering a draft preserves each quiz’s questions and feedback.
 5. **Return.** After signing out and back in, the learner can find their saved progress and retry a previous question before replaying the video.
 6. **Lesson sources.** Save a document and a typed note together. Reopen the draft and verify both. Remove one and confirm the other stays. Verify publication with no sources and no AI.
+7. **Privacy.** Publish a lesson with a document and a note. Verify that a learner cannot retrieve either, even by direct link. Check that another member and an admin cannot read the learner’s progress.
+8. **Publication.** Try to save changes from an editor left open before publication. Verify that Onda rejects the changes and preserves the published lesson.
+9. **Revocation.** Grant admin rights in Studio and create a draft. Revoke those rights and retry a draft edit in the same session. Verify that the server denies the edit but allows learning. Suspend the member and verify that the next protected request fails.
 
 **Pilot question.** After one lesson, does the learner choose another? Observe this with at least two published lessons. Use the result to guide the next release. No adoption threshold blocks v0.1.
 
@@ -328,16 +341,14 @@ Supports account access (OKR-5). No prior epic.
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
 | OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
-| OQ-2 | **Progress visibility** — Who besides the learner can see progress? Which history may the companion use? | Product owner before storing learner activity in E01 |
+| OQ-2 | **Companion history** — Which parts of a learner’s own history may their companion use? | E04 before enabling personalized practice |
 | OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
-| OQ-4 | **Lesson changes** — What happens to earlier attempts and course references when an author corrects a published lesson? | E03 before enabling edits to published lessons |
+| OQ-4 | **Future corrections** — How should a future revision affect earlier attempts and course references? | Before introducing lesson revisions after v0.1 |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |
 | OQ-6 | **Private context** — What leaves the installation, what persists and how can members find out? | E02 and E04 before sending member content to a provider |
 | OQ-7 | **Lecture progression** — Each lecture is one landmark. What counts as finishing a lecture, and can members explore ahead? | E05 before testing navigation |
 | OQ-8 | **Reward rules** — What counts as a learning day? Can repeat lessons earn stars? Do totals span courses? Should levels ship in V1? | E06 before piloting rewards |
 | OQ-9 | **Import depth** — Which source formats need direct import without AI? Should the agent preserve source text by default or adapt it for practice? | E07 before import design |
-| OQ-10 | **Admin setup** — How does the operator grant and revoke the first Onda admin permission without a management screen? | E08 before onboarding |
-| OQ-11 | **Revocation timing** — How quickly must existing sessions and live updates lose access after suspension? | E08 before inviting pilot members |
-| OQ-12 | **Source visibility** — Which sources may learners read and cite? How does an admin preview that access before publication? | E02 and E04 before enabling learner retrieval |
+| OQ-12 | **Future source sharing** — If sharing becomes available, which sources may learners read and cite? How can admins preview access? | Before introducing learner access to sources after v0.1 |
 
 For later authoring, an AI draft can move effort from writing to checking. Measure both costs. A manager's suggestion can feel compulsory. Ask members privately why they returned. A correct assisted answer can hide a gap in understanding. Use a fresh case later.

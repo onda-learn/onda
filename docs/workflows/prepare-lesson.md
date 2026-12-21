@@ -24,7 +24,7 @@ Sign in as an Onda admin. Have a [video link or file](../features/lesson-media.m
 2. For the first Video, the admin pastes an HTTPS link or uploads a video. Onda shows a preview.
 3. The admin enters quiz questions, correct answers and explanations.
 4. The admin arranges the activities in the order learners will see them. Keep at least one video and one quiz.
-5. The admin can upload supporting documents and enter notes separately.
+5. The admin can upload supporting documents and enter notes. Only admins can read these sources, even after publication.
 6. The admin previews the draft and checks that each quiz still has the intended answers and feedback.
 
 ## Sequence

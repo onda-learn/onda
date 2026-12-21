@@ -22,4 +22,6 @@ Onda checks publication permission when the admin publishes. The pilot has no se
 
 ## Changes after publication
 
-How corrections affect past attempts and future course references remains open. Draft editing rules apply only before publication. Member proposals belong to a later release. If an agent publishes content in the future, an authorized person must approve it first.
+In v0.1, admins can edit drafts only. Publication locks the title, goal, activities and supporting material. Onda rejects later edits, even from a draft form that was already open.
+
+How future revisions affect past attempts and course references remains open. Member proposals belong to a later release. If an agent publishes content in the future, an authorized person must approve it first.

@@ -27,4 +27,4 @@ Members choose a published lesson and can stop at any time. Leaving creates no o
 
 Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached. [Review](../workflows/review-lesson.md) lets them try a previous question before replaying the video. A correct retry alone does not establish that they can apply the idea in a new situation.
 
-Onda must show members who can see their progress. Who else has access remains undecided. The pilot assumes a personal review list and needs no scheduled reminders.
+Onda tells learners that only they can see their saved position, attempts and results. Other members, including admins, cannot view that history. The pilot assumes a personal review list and needs no scheduled reminders.

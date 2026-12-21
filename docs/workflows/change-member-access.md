@@ -22,7 +22,7 @@ The operator can look up the member in the deployed Studio and has checked which
 
 1. The operator opens the account in Studio and checks its current state.
 2. The operator selects suspension to block access or reactivation to restore it.
-3. The operator checks the resulting state. Verify the change with a fresh sign-in during the pilot.
+3. The operator checks the resulting state. During the pilot, test a protected action in an existing session and try a fresh sign-in.
 
 ## Sequence
 
@@ -30,9 +30,9 @@ The operator can look up the member in the deployed Studio and has checked which
 sequenceDiagram
     Operator->>Studio: Find member and change account state
     Studio-->>Operator: Show resulting state
-    Member->>Onda: Try a fresh sign-in
+    Member->>Onda: Request a lesson from an existing session or sign in again
     alt Suspended
-        Onda-->>Member: Deny access
+        Onda-->>Member: Deny access at the next server check
     else Reactivated
         Onda-->>Member: Allow access after authentication
     end
@@ -40,8 +40,8 @@ sequenceDiagram
 
 ## Result
 
-A suspended account cannot start a new learning session. A reactivated member can sign in and open permitted lessons.
+After suspension, the next server permission check denies access even in an existing session. A suspended member cannot start a new session. A reactivated member can sign in and open permitted lessons.
 
 ## Failures
 
-If a fresh sign-in gives unexpected access, recheck the account and state in Studio. Test existing sessions separately. The revocation deadline for those sessions remains open.
+If either test still allows access after suspension, recheck the account and state in Studio. Report any protected request that still succeeds.
