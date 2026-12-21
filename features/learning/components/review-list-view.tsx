@@ -9,7 +9,7 @@ export function ReviewListView({ lessons, lessonsHref }: { lessons: ReviewListLe
   const t = useTranslations('review')
   return (
     <>
-      <ScreenHeading title={t('tag')} intro={t('listIntro')} />
+      <ScreenHeading title={t('tag')} />
       <div className="flex flex-col gap-6">
         {lessons.map((l) => (
           <section key={l.id} aria-labelledby={`review-${l.id}`}>

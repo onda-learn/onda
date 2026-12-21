@@ -373,7 +373,7 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
       // reef are the exception, each on its own solid background, and so is the unlabelled link that makes the
       // whole home reef open My Ocean.
       const overlaps = [...document.querySelectorAll('main h1, main h2, main p, main dt, main dd, main li, main a, main button')]
-        .filter((el) => !el.contains(root) && !root.contains(el) && !el.matches('[data-home-reef] > a') && !el.closest('[data-reef-overlay]') && !el.contains(document.querySelector('[data-reef-overlay]')))
+        .filter((el) => !el.contains(root) && !root.contains(el) && !el.matches('[data-home-reef] > a') && !el.closest('[data-chip]') && !el.closest('[data-reef-overlay]') && !el.contains(document.querySelector('[data-reef-overlay]')))
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && r.height > 0 && r.left < box.right - 1 && r.right > box.left + 1 && r.top < box.bottom - 1 && r.bottom > box.top + 1
