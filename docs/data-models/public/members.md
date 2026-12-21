@@ -34,7 +34,7 @@ One person with an account in the installation. **Designed, not yet built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Server | The system adds the row when Supabase Auth creates the user. |
-| **Read** | Member | The member's own row, unless deleted. |
+| **Read** | Member | The member's own row, while the member is active. |
 | **Update** | Member, Installation operator | A member changes `display_name`, `nickname` and `locale` on their own row. The operator changes `status` and `is_admin` in Studio. |
 | **Delete** | Installation operator | Soft delete only, in Studio. |
 

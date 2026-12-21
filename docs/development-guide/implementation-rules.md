@@ -19,6 +19,8 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - Logic that needs no database gets a unit test. A policy, a grant, a constraint or a Postgres function gets an integration test on real Postgres.
 - Before you change untested logic, add a test for its current behavior.
 - Docs, configuration and generated code are exempt.
+- An integration test creates rows with fresh ids and asserts on its own ids only. It removes nothing.
+- Keep one list of accepted and rejected video URLs. Run it against the URL classifier and against the publication function.
 
 ## Names and files
 
@@ -42,7 +44,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 ## Server Actions and services
 
 - A Server Action is a boundary. It checks the session, validates input and calls one service function. It holds no business logic.
-- A service function holds the business rule and the database calls.
+- A service function holds the business rule and the database calls. It takes its database client and the member id as arguments, so a test can call it directly.
 - A Server Component reads through a service function directly. It makes no HTTP call to its own server.
 - A Route Handler exists only for a caller that cannot use a Server Action, such as the email-link callback.
 - Only `server/privileged/` imports the service client ([ADR-0011](../adr/0011-database-clients.md)).
