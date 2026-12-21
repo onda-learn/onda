@@ -14,7 +14,7 @@ Each page explains one product area: what it does, and the rules behind it. The 
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). All features are planned. The first release has no admin screens: admins manage lessons and courses in [Supabase Studio](../adr/0019-studio-authoring.md). The pilot works without rewards or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). All features are planned. The pilot works without rewards or AI.
 
 | Page | Covers | Status |
 | --- | --- | --- |
@@ -22,7 +22,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Lessons and learning activities](lesson-activities.md) | E02 · One goal and an ordered sequence of videos and quizzes | Planned |
 | [Video and lesson sources](lesson-media.md) | E02 · Playback, uploads and optional source material | Planned |
 | [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
-| [Courses](courses.md) | E05, E07 · Lessons arranged into lectures, managed in Studio | Planned |
+| [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Mark each planned part in the text.

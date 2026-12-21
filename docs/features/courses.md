@@ -4,7 +4,7 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../adr/0019-studio-authoring.md, ../data-models/public/courses.md]
+related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
@@ -15,8 +15,6 @@ A course arranges existing lessons into an ordered path. An admin builds it, and
 ## How a course is built
 
 A course has ordered lectures. A lecture has ordered lessons. A course places a lesson by reference, so the lesson itself stays unchanged. A lesson appears at most once in a course, and can belong to several courses or to none.
-
-In the first release, an admin arranges courses in [Supabase Studio](../adr/0019-studio-authoring.md). Onda has no course editor yet.
 
 ## What members see
 

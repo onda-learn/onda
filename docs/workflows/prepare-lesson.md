@@ -12,8 +12,6 @@ tags: [authoring, video, quiz]
 
 ## Purpose
 
-> **First release.** An admin does these steps in Supabase Studio ([ADR-0019](../adr/0019-studio-authoring.md)). The form described below comes later.
-
 Prepare a [lesson](../features/lesson-activities.md) from existing material in one form.
 
 ## Prerequisites

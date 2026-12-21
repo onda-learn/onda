@@ -20,6 +20,8 @@ inputDocuments:
 
 # Test design progress: system
 
+> **Build note, 2026-12-21.** ADR-0019 was rejected. Entering content in Supabase Studio is only a shortcut for the first runnable version. Rules that this document derives from ADR-0019 are out of scope: database enforcement for every role, tests on a privileged connection, and the publication function's rule-by-rule checks. They return with the lesson form.
+
 ## Step 1: Mode
 
 System-Level Mode, by explicit request (headless, `initiative-onda-v1`, v0.1). No prior checkpoint.

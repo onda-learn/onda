@@ -4,7 +4,7 @@ type: reference
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [../README.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../adr/0019-studio-authoring.md, ../data-models/README.md]
+related: [../README.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../data-models/README.md]
 tags: [development-guide, implementation, conventions, testing]
 ---
 

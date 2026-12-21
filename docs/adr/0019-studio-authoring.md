@@ -4,7 +4,7 @@ type: adr
 id: ADR-0019
 template: decision-record
 version: 1.4.0
-status: accepted
+status: rejected
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
 updated: 2026-12-21
@@ -16,9 +16,9 @@ tags: [authoring, studio, publication, scope, mvp]
 
 ## Status
 
-**Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+**Rejected** by Lưu Trọng Hiếu on 2026-12-21.
 
-This record moves two checks from the server to the database: the publication rules of [ADR-0012](0012-lesson-version-and-lock.md) decision 6, and the content checks of [ADR-0016](0016-json-for-kind-content.md) decision 7.
+Entering content in Supabase Studio is a shortcut for building the first runnable version. It is no product or design decision. [ADR-0012](0012-lesson-version-and-lock.md) and [ADR-0016](0016-json-for-kind-content.md) stand unchanged, and no rule moves into the database because of it. The text below is kept as a record of the rejected proposal.
 
 ## Context
 

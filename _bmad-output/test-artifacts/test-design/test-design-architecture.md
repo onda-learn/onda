@@ -34,6 +34,8 @@ inputDocuments:
 
 # Test Design for Architecture: Onda v0.1 first release (Learn)
 
+> **Build note, 2026-12-21.** ADR-0019 was rejected. Entering content in Supabase Studio is only a shortcut for the first runnable version. Rules that this document derives from ADR-0019 are out of scope: database enforcement for every role, tests on a privileged connection, and the publication function's rule-by-rule checks. They return with the lesson form.
+
 **Purpose:** Testability gaps, risks and NFR needs that the maintainer must settle before red-mode tests are written. The [QA document](test-design-qa.md) holds the scenarios.
 
 **Date:** 2026-12-21

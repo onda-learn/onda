@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0011-database-clients.md, 0013-video-playback.md, 0015-cloud-and-self-hosted.md, 0019-studio-authoring.md]
+related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0011-database-clients.md, 0013-video-playback.md, 0015-cloud-and-self-hosted.md]
 tags: [testing, rls, vitest, playwright]
 ---
 
@@ -52,7 +52,7 @@ We will test in three bands, each with one job.
 
 1. Each policy ships with an integration test in the same pull request.
 2. The test acts as an admin, a member, another member, a suspended member, a removed member and a signed-out caller.
-3. A test signs in through the Supabase client, as the application does. A rule that binds every role also gets a test on a direct privileged connection, as Studio connects ([ADR-0019](0019-studio-authoring.md)).
+3. A test signs in through the Supabase client, as the application does.
 4. A denial, an edge case and a refusal go to the integration band, never to the browser band.
 5. CI runs all three bands. A release also passes the browser band on a Cloud project and on a self-hosted stack ([ADR-0015](0015-cloud-and-self-hosted.md)).
 

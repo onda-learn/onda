@@ -78,19 +78,6 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 [ASSUMPTION: Begin with one audience of invited members, at least one single-choice question per quiz and a personal list for review. No reminder scheduler is required.]
 
-### First release cut
-
-Approved by the maintainer on 2026-12-21. The first release proves the learning loop.
-
-| In the first release | Later in v0.1 |
-| --- | --- |
-| Sign-in, set password, language switch | Email invitation and recovery flows |
-| Learning screens: video, quiz, feedback, progress, resume, review | Lesson form, upload, lesson sources, preview and publish screens |
-| Lessons and courses entered in Supabase Studio, with every content rule enforced by the database | Course editor |
-| Published lessons listed by course and lecture | Themed map, joining a course |
-
-See the [Studio authoring decision](../../../docs/adr/0019-studio-authoring.md). Release checks that need a cut screen wait for that screen.
-
 ### Approved v0.1 rules
 
 | Decision | Rule |

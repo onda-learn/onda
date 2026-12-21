@@ -10,11 +10,11 @@ tags: [lessons, publication, permissions]
 
 # Lesson publication
 
-An Onda admin can [publish a reviewed draft](../workflows/publish-lesson.md) directly to members. In the first release the admin publishes from [Supabase Studio](../adr/0019-studio-authoring.md), and the same rules apply. The pilot assumes one audience of invited members.
+An Onda admin can [publish a reviewed draft](../workflows/publish-lesson.md) directly to members. The pilot assumes one audience of invited members.
 
 ## From draft to published lesson
 
-A draft lets an admin check a lesson on a phone before anyone learns from it. The admin opens the draft in the Onda learning screens. The preview scores answers and saves no attempt and no progress. An ordinary member cannot open a draft, obtain playback links for its private files or publish it.
+A draft lets an admin check a lesson on a phone before anyone learns from it. The preview scores answers and saves no attempt and no progress. An ordinary member cannot open a draft, obtain playback links for its private files or publish it.
 
 A publishable lesson meets every rule below. Onda names each unmet rule when it rejects publication.
 

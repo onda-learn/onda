@@ -32,7 +32,7 @@ One lesson placed in a lecture. **Designed, not yet built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | In Studio, in the first release. |
+| **Create** | Admin | Any admin. |
 | **Read** | Admin, Member | Whoever may read the course. |
 | **Update** | Admin | At any time. |
 | **Delete** | Admin | Hard delete. The lesson stays. |

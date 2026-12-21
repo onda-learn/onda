@@ -27,7 +27,7 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 | v0.1 | `quiz_questions`, `quiz_question_keys` | One question. Its answer key. | ADR-0016 |
 | v0.1 | `lesson_sources`, `files` | One document or note of a lesson. One stored object. | ADR-0003 |
 | v0.1 | `question_attempts`, `activity_progress` | One submitted answer. One completed activity. | ADR-0011 |
-| v0.1 | `courses`, `lectures`, `lecture_lessons` | One course. One lecture. One lesson placed in a lecture. Managed in Studio. | ADR-0019 |
+| v0.1 | `courses`, `lectures`, `lecture_lessons` | One course. One lecture. One lesson placed in a lecture. | Maintainer |
 | v0.2 | `organization_settings` | The organization's time zone and default language | ADR-0005 |
 | v0.2 | `star_awards` | One award of stars, append-only | PRD |
 | v0.2 | `learning_days` | One day on which a member learned | Maintainer |

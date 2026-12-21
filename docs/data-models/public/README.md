@@ -4,7 +4,7 @@ type: index
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md, ../../adr/0019-studio-authoring.md]
+related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
 
@@ -59,7 +59,6 @@ erDiagram
 - A row whose fields depend on its `kind` keeps them in one `jsonb` column ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - A row that only one member may read carries that member's id.
 - Only the server writes `question_attempts`, `activity_progress` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
-- In the first release, admins manage lessons and courses in Supabase Studio. The database enforces every content rule for every role ([ADR-0019](../../adr/0019-studio-authoring.md)).
 - `members`, `lessons`, `courses` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet ([ADR-0017](../../adr/0017-soft-delete.md)).
 - The server stores an attempt or progress only for a published lesson ([ADR-0011](../../adr/0011-database-clients.md)).
 - A moment that a screen shows or sorts by has its own `<event>_at` and `<event>_by` columns, such as `published_at`.

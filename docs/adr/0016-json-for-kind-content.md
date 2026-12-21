@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, 0011-database-clients.md, 0012-lesson-version-and-lock.md, 0019-studio-authoring.md, ../data-models/README.md, ../data-models/public/README.md, ../features/lesson-activities.md]
+related: [README.md, 0011-database-clients.md, 0012-lesson-version-and-lock.md, ../data-models/README.md, ../data-models/public/README.md, ../features/lesson-activities.md]
 tags: [data-model, json, lessons, quiz, attempts]
 ---
 
@@ -17,8 +17,6 @@ tags: [data-model, json, lessons, quiz, attempts]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
-
-[ADR-0019](0019-studio-authoring.md) moves the content checks of decision 7 to publication, inside the database.
 
 This record settles the point that [ADR-0012](0012-lesson-version-and-lock.md) left open: whether the parts of a lesson are rows or one stored document.
 

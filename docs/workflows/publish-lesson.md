@@ -12,8 +12,6 @@ tags: [publication, preview]
 
 ## Purpose
 
-> **First release.** An admin does these steps in Supabase Studio ([ADR-0019](../adr/0019-studio-authoring.md)). The form described below comes later.
-
 Publish a [reviewed lesson](../features/lesson-publication.md) while keeping [supporting documents and notes](../features/lesson-media.md) private.
 
 ## Prerequisites

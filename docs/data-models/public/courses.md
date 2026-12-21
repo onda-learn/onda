@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lectures.md, lecture-lessons.md, ../../adr/0017-soft-delete.md, ../../adr/0019-studio-authoring.md, ../../features/courses.md]
+related: [README.md, lectures.md, lecture-lessons.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
 
@@ -20,7 +20,7 @@ One ordered path through existing lessons. **Designed, not yet built.**
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`. Default `draft`. |
 | `published_at` | `timestamptz` | _Nullable._ When the course was published. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
-| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. `NULL` for a change made in Studio. |
+| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. |
 
 ## Constraints
 
@@ -31,7 +31,7 @@ One ordered path through existing lessons. **Designed, not yet built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | In Studio, in the first release. |
+| **Create** | Admin | Any admin. |
 | **Read** | Admin, Member | An admin reads every course. A member reads a published course. No read returns a deleted course. |
 | **Update** | Admin | At any time, draft or published. |
 | **Delete** | Admin | Soft delete only. |
