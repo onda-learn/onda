@@ -49,7 +49,7 @@ May can welcome learners, appear in a lesson or celebrate a milestone. Give the 
 
 ## Colors
 
-Use ink on white with a pale periwinkle surround. Violet signals action. Mint shows progress alongside a text count. Reserve amber for a useful retry and green for success. If using shadcn/ui, map roles to the local theme. Scope the outer background separately from the white reading surface. Keep selected, correct and incorrect distinct.
+Use ink on white with a pale periwinkle surround. Violet signals action. Mint shows progress alongside a text count. Reserve amber for a useful retry and green for success. Components come from shadcn/ui (ADR-0020), with its theme variables mapped onto these roles in `app/globals.css`. Onda's `muted` is a text colour: use `bg-tile` where shadcn expects `bg-muted`. Scope the outer background separately from the white reading surface. Keep selected, correct and incorrect distinct.
 
 ## Typography
 

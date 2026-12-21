@@ -71,6 +71,49 @@
   }
 }
 
+/* shadcn/ui variables. Each one points at an Onda token, so Onda stays the source of truth. No dark theme.
+   --color-primary is Onda's own violet. --color-muted stays Onda's text grey (text-muted), so shadcn's bg-muted needs bg-tile here. */
+:root {
+  --background: var(--color-page);
+  --foreground: var(--color-ink);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-surface);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-primary);
+  --primary-foreground: #ffffff;
+  --secondary: var(--color-selected);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-tile);
+  --muted-foreground: var(--color-muted);
+  --accent: var(--color-selected);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-error-ink);
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-focus);
+  --radius: var(--radius-lg);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 /* The island scenes (E06-REQ-07): transform, translate, rotate and opacity only, slow, never flashing. Each loop lasts
    4 seconds or more. Only `.island-live` moves; finished islands stay still. Units are the scene's 640 x 400 space.
    A piece's `[data-slot]` group carries only its grow-in. Its `[data-move]` group carries the motion for its kind:

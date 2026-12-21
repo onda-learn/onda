@@ -1,3 +1,5 @@
+import { Button } from '@/features/shared/components/ui/button'
+
 type ActionProps = {
   children: React.ReactNode
   href?: string
@@ -8,30 +10,28 @@ type ActionProps = {
   describedBy?: string
 }
 
-const PRIMARY =
-  'flex min-h-[54px] w-full items-center justify-center rounded-md bg-primary px-4 text-base font-bold text-white shadow-[0_5px_var(--color-primary-edge)] disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-[0_4px_var(--color-disabled-lip)] motion-safe:active:translate-y-0.5'
-const QUIET = 'inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-sm font-bold text-primary'
-
-function Action({ className, href, children, disabled, onClick, submit, describedBy }: ActionProps & { className: string }) {
+function Action({ variant, size, href, children, disabled, onClick, submit, describedBy }: ActionProps & Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {
   if (href) {
     return (
-      <a href={href} className={className} aria-describedby={describedBy}>
-        {children}
-      </a>
+      <Button asChild variant={variant} size={size}>
+        <a href={href} aria-describedby={describedBy}>
+          {children}
+        </a>
+      </Button>
     )
   }
   return (
-    <button type={submit ? 'submit' : 'button'} className={className} disabled={disabled} onClick={onClick} aria-describedby={describedBy}>
+    <Button type={submit ? 'submit' : 'button'} variant={variant} size={size} disabled={disabled} onClick={onClick} aria-describedby={describedBy}>
       {children}
-    </button>
+    </Button>
   )
 }
 
 // One prominent action per view.
-export const PrimaryAction = (p: ActionProps) => <Action {...p} className={PRIMARY} />
+export const PrimaryAction = (p: ActionProps) => <Action {...p} />
 
 // The quieter exit or side action.
-export const QuietAction = (p: ActionProps) => <Action {...p} className={QUIET} />
+export const QuietAction = (p: ActionProps) => <Action {...p} variant="quiet" size="compact" />
 
 // The shell pads its bottom edge by this much (screen-shell.tsx). A pinned footer takes that padding over.
 const PIN =
