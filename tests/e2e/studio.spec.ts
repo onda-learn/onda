@@ -35,7 +35,8 @@ for (const s of screens) {
       await page.setViewportSize({ width: 320, height: 640 })
       await page.goto(`/studio/${s.slug}?state=${state}`)
       await expect(page.getByRole('main')).toBeVisible()
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      // includeHidden: an open dialog hides the page behind it from assistive technology.
+      await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBeLessThanOrEqual(0)
       // One narrow scale: every text node computes to a stock Tailwind size (text-sm, base, lg, xl).

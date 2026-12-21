@@ -210,6 +210,8 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
   await page.goto(`/courses/${await courseId()}`)
   const first = landmark(page, 'Open questions')
   await expect(page.getByRole('list', { name: m('courseMap.mapLabel') }).getByText('1/2').first()).toBeVisible()
+  // The open dialog hides the page behind it from assistive technology, so read the stop's link first.
+  const firstHref = (await stop(page, FIRST).getAttribute('href'))!
   await first.click()
 
   const dialog = page.getByRole('dialog', { name: 'Open questions' })
@@ -221,7 +223,7 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
   await expect(rows.first()).toContainText(FIRST)
   await expect(rows.first()).toContainText(m('courseMap.stopCurrent'))
   await expect(rows.first()).toContainText('+3')
-  await expect(rows.first()).toHaveAttribute('href', (await stop(page, FIRST).getAttribute('href'))!)
+  await expect(rows.first()).toHaveAttribute('href', firstHref)
   await expect(dialog.getByRole('link', { name: m('courseMap.continue').replace('{n}', '1') })).toHaveAttribute('href', (await rows.first().getAttribute('href'))!)
 
   // Focus stays inside while tabbing around.
@@ -242,12 +244,13 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
 test('a stage that does not hold the current stop opens its first stop; a later row carries no lock (E05-REQ-06.3, 06.4)', async ({ page }) => {
   await signIn(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
+  const secondHref = (await stop(page, SECOND).getAttribute('href'))!
   await landmark(page, 'Follow-up questions').click()
   const dialog = page.getByRole('dialog', { name: 'Follow-up questions' })
   await expect(dialog.getByRole('link', { name: SECOND })).toContainText(m('courseMap.stopUpcoming'))
   await expect(dialog.getByRole('link', { name: SECOND })).not.toContainText('+3')
   const action = dialog.getByRole('link', { name: m('courseMap.open').replace('{n}', '2') })
-  await expect(action).toHaveAttribute('href', (await stop(page, SECOND).getAttribute('href'))!)
+  await expect(action).toHaveAttribute('href', secondHref)
   await action.click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
 })
