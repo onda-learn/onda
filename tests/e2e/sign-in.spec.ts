@@ -42,7 +42,7 @@ test('the seeded member signs in, reaches the home page and signs out', async ({
   await expect(page).toHaveURL(/\/$/)
   await heading(page, seedAccounts.member.displayName)
 
-  await page.getByRole('navigation', { name: en.nav!.label! }).getByRole('link', { name: en.nav!.me! }).click()
+  await page.getByRole('navigation', { name: en.nav!.label! }).getByRole('link', { name: en.nav!.me!, exact: true }).click()
   await page.getByRole('button', { name: en.profile!.signOut! }).click()
   await expect(page).toHaveURL(/\/sign-in$/)
   await heading(page, en.signIn!.title!)

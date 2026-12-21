@@ -18,13 +18,15 @@ A course has ordered lectures. A lecture has ordered lessons. A course places a 
 
 ## What members see
 
-**Built.** The lesson list sits on the [home page](my-ocean.md#the-home-page), below the reef and the keep-learning action. It shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
+**Built.** The lesson list has its own screen, the Lessons tab of the bottom bar. It shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
+
+The [home page](my-ocean.md#the-home-page) shows each published course as one card in a sideways row, below the first screen: theme artwork, title, "N of M stops done" and a link to its map. With no published course the row is absent. The lesson being learned stays one tap from Home through the keep-learning card. Any other lesson is two taps away, through the Lessons tab.
 
 A member opens any published lesson directly. A course never locks a lesson. A course needs no joining.
 
 ### Course map
 
-**Built.** Each published course opens as a themed map. The lesson list shows each course with its count of done stops and a link to its map. A course that is a draft, deleted or unknown shows a not-found state.
+**Built.** Each published course opens as a themed map. The Lessons tab and the home page show each course with its count of done stops and a link to its map. A course that is a draft, deleted or unknown shows a not-found state.
 
 - Each lecture is a landmark, in order. Each published lesson is one stop on the path, in course order. A draft lesson and a lecture with no published lesson stay hidden.
 - A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.

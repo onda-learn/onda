@@ -5,7 +5,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 export default async function Page() {
   const member = await currentMember()
-  if (member.success) redirect(member.data.profile.display_name === null ? '/set-password' : '/lessons')
+  if (member.success) redirect(member.data.profile.display_name === null ? '/set-password' : '/')
   return (
     <ScreenShell>
       <SignInScreen />

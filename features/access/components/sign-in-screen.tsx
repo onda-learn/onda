@@ -12,7 +12,7 @@ export function SignInScreen() {
   async function submit(form: FormData) {
     setStatus('submitting')
     const result = await signInAction(form)
-    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : '/lessons')
+    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : '/')
     if (result.error === 'forbidden') return router.replace('/access-lost')
     setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
   }

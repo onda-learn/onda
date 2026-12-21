@@ -1,0 +1,42 @@
+import { HomeView } from '@/features/learning/components/home-view'
+import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
+import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { pickState, type StudioProps } from '../_lib/pick-state'
+import { oceans } from '../ocean/_data/oceans'
+import { statesOf, type StateOf } from '../screens'
+import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
+import { longCourses, longName } from './_data/long-names'
+
+const links = { ocean: '/studio/ocean', lessons: '/studio/lessons' }
+
+// The home page. The first four states differ by greeting; the others change what the card and the row hold.
+// `reef-failed` is the reef read failing.
+const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof oceans] | null; list: { courses: typeof courses; otherLessons: typeof otherLessons } }> = {
+  courses: { ocean: oceans.small, list: { courses, otherLessons } },
+  plain: { ocean: { ...oceans.small, lastDay: oceans.small.today - 1 }, list: { courses, otherLessons } },
+  back: { ocean: oceans.returning, list: { courses, otherLessons } },
+  first: { ocean: oceans.empty, list: { courses, otherLessons } },
+  empty: { ocean: oceans.empty, list: { courses: [], otherLessons: [] } },
+  'all-done': { ocean: oceans.small, list: { courses: finishedCourses, otherLessons: finishedOtherLessons } },
+  'no-courses': { ocean: oceans.small, list: { courses: [], otherLessons } },
+  'reef-failed': { ocean: null, list: { courses, otherLessons } },
+  'long-names': { ocean: oceans.small, list: { courses: longCourses, otherLessons: [] } },
+}
+
+export default async function Page({ searchParams }: StudioProps) {
+  const state = pickState(statesOf('home'), (await searchParams).state)
+  const { ocean, list } = SHOWS[state]
+  return (
+    <ScreenShell nav={{ current: 'home', base: '/studio' }}>
+      <HomeView
+        ocean={ocean}
+        avatar="turtle"
+        displayName={state === 'long-names' ? longName : 'Lan'}
+        target={chooseKeepLearning(list, null)}
+        courses={list.courses}
+        hasLessons={list.courses.length + list.otherLessons.length > 0}
+        links={links}
+      />
+    </ScreenShell>
+  )
+}

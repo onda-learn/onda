@@ -38,14 +38,14 @@ function RewardLines({ rewards }: { rewards: Rewards }) {
 // A preview of a draft saves nothing, so it makes no such claim.
 export function LessonSummary({
   summary,
-  lessonsHref,
+  homeHref,
   reviewHref,
   oceanHref,
   rewards = null,
   saved = true,
 }: {
   summary: SummaryData
-  lessonsHref: string
+  homeHref: string
   reviewHref: string
   oceanHref: string
   rewards?: Rewards | null
@@ -59,7 +59,7 @@ export function LessonSummary({
       {saved && <StateNotice tone="success">{t('saved')}</StateNotice>}
       {rewards && <RewardLines rewards={rewards} />}
       <Footer>
-        <PrimaryAction href={lessonsHref}>{t('back')}</PrimaryAction>
+        <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
         <QuietAction href={oceanHref}>{t('ocean')}</QuietAction>
         <QuietAction href={reviewHref}>{t('review')}</QuietAction>
       </Footer>

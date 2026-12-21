@@ -239,7 +239,7 @@ test('the home mock with long Vietnamese names fits 320 px with no overlap and n
   await expect(page.getByRole('link', { name: messages('vi').home.keepLearning, exact: true })).toBeVisible()
   const facts = await page.evaluate(() => {
     const clipped = [...document.querySelectorAll('main h1, main h2, main p, main a, main span, nav[aria-label] a')]
-      .filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+      .filter((el) => !el.closest('.sr-only') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
       .map((el) => el.textContent?.trim().slice(0, 30))
     const parts = [...document.querySelectorAll('[data-reef-overlay] > *')].map((el) => el.getBoundingClientRect())
     const overlaps = parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1).map(() => i))

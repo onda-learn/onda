@@ -1,31 +1,38 @@
 import { useTranslations } from 'next-intl'
-import { Figure } from '@/features/ocean/components/figure'
-import { StarCount } from '@/features/shared/components/star-count'
 import { Reef } from '@/features/ocean/components/reef'
+import { ReefPress } from '@/features/ocean/components/reef-press'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
-import { Avatar } from '@/features/shared/components/avatar'
+import { StarCount } from '@/features/shared/components/star-count'
 
-// The compact reef that opens the home page (E06-REQ-06.1). The whole card opens My Ocean through the one link,
-// and the picture holds no text, so nothing moving ever sits under a word or a control.
-export function HomeReef({ view, oceanHref, avatar, displayName }: { view: OceanView; oceanHref: string; avatar: string | null; displayName: string }) {
+const CHIP = 'pointer-events-none inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-support font-extrabold text-ink shadow-[0_2px_var(--color-lip)]'
+
+// The reef is the main picture of the home page (E06-REQ-08.3). The star total and the streak sit on it as two small
+// chips, each on a solid background so the text holds over the artwork. The link opens My Ocean. A press on the
+// picture lifts bubbles (E06-REQ-08.4); the picture itself holds no text and no control.
+export function HomeReef({ view, oceanHref }: { view: OceanView; oceanHref: string }) {
   const t = useTranslations('ocean')
+  const home = useTranslations('home')
   return (
-    <div data-home-reef className="relative mb-5 overflow-hidden rounded-xl border-2 border-line shadow-[0_3px_var(--color-lip)]">
-      <Reef corals={view.corals} size="compact" />
-      <div className="flex items-start gap-3 px-3 pb-3 pt-2">
-        <div className="pt-1.5">
-          <Avatar avatar={avatar} displayName={displayName} size={40} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <a href={oceanHref} className="inline-flex min-h-11 items-center text-action font-extrabold after:absolute after:inset-0">
-            {t('link')}
-          </a>
-          {view.state === 'empty' && <p className="mb-2 text-support text-muted">{t('emptyTitle')}</p>}
-          <dl className="grid grid-cols-2 gap-2">
-            <Figure label={t('stars')} value={<StarCount>{String(view.stars)}</StarCount>} />
-            <Figure label={t('streak')} value={t('days', { count: view.streak })} />
-          </dl>
-        </div>
+    <div data-home-reef className="relative mb-4 overflow-hidden rounded-xl border-2 border-line shadow-[0_3px_var(--color-lip)]">
+      <ReefPress>
+        <Reef corals={view.corals} size="compact" />
+      </ReefPress>
+      <div data-reef-overlay className="pointer-events-none absolute inset-2 flex flex-col items-start justify-between">
+        <ul className="flex flex-wrap gap-2">
+          <li data-chip="stars" className={CHIP}>
+            <span className="sr-only">{t('stars')}</span>
+            <StarCount>{String(view.stars)}</StarCount>
+          </li>
+          <li data-chip="streak" className={CHIP}>
+            {home('streakChip', { count: view.streak })}
+          </li>
+        </ul>
+        <a
+          href={oceanHref}
+          className="pointer-events-auto inline-flex min-h-11 items-center self-end rounded-full bg-surface px-4 text-support font-extrabold text-ink shadow-[0_2px_var(--color-lip)]"
+        >
+          {t('link')}
+        </a>
       </div>
     </div>
   )

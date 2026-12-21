@@ -145,8 +145,8 @@ test('the chips show stars and days in a row as text, and the card shows the nex
 
   const card = page.getByRole('region', { name: SECOND })
   await expect(card.getByRole('heading', { level: 2, name: SECOND })).toBeVisible()
-  await expect(card.getByText(`${who.activities} activities`)).toBeVisible()
-  await expect(card.getByText(m('home.progress').replace('{done}', '1').replace('{total}', String(who.activities)))).toBeVisible()
+  await expect(card.getByText(`${who.activities} activities`, { exact: true })).toBeVisible()
+  await expect(card.getByText(m('home.progress').replace('{done}', '1').replace('{total}', String(who.activities)), { exact: true })).toBeVisible()
   await expect(card.locator('[data-progress-bar]')).toBeVisible()
   await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)
 
@@ -234,7 +234,7 @@ test('home lists each course as a card that opens its map; the Lessons tab holds
 
   await card.getByRole('link').click()
   await expect(page).toHaveURL(new RegExp(`/courses/[0-9a-f-]{36}$`))
-  await page.getByRole('link', { name: m('courseMap.allLessons') }).first().click()
+  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
   await expect(page).toHaveURL(/\/lessons$/)
 
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()

@@ -27,10 +27,25 @@
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the person who manages Onda for a fresh email."
   },
+  "nav": {
+    "label": "Main menu",
+    "home": "Home",
+    "lessons": "Lessons",
+    "review": "Review",
+    "me": "Me"
+  },
   "home": {
     "keepLearning": "Keep learning",
-    "upNext": "Up next:",
-    "allDone": "You have finished every lesson for now. Open any lesson to look back."
+    "upNext": "Up next",
+    "allDone": "You have finished every lesson for now. Open any lesson to look back.",
+    "openLessons": "See all lessons",
+    "greetingFirst": "Let's grow your first coral together.",
+    "greetingToday": "Lovely work today.",
+    "greetingPlain": "Good to see you again.",
+    "greetingBack": "Welcome back, your reef is just as you left it.",
+    "streakChip": "{count, plural, one {# day in a row} other {# days in a row}}",
+    "progress": "{done} of {total} activities done",
+    "courses": "Courses"
   },
   "lessonList": {
     "title": "Lessons",
@@ -97,7 +112,7 @@
     "headline": "You finished “{title}”.",
     "body": "Come back to review the questions whenever you like.",
     "saved": "Your progress is saved.",
-    "back": "Back to lessons",
+    "back": "Back to home",
     "review": "Review the question",
     "rewardsTitle": "Earned this time",
     "rewardDaily": "Daily star",
@@ -165,7 +180,7 @@
     "streak": "Learning days in a row",
     "days": "{count, plural, one {# day} other {# days}}",
     "start": "Start a lesson",
-    "lessons": "Back to lessons",
+    "lessons": "Back to home",
     "link": "My Ocean"
   },
   "avatars": {

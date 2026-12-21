@@ -9,7 +9,8 @@ import { checkedFeedback, earlier, review, reviewLessons } from './_data/review'
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('review'), (await searchParams).state)
   return (
-    <ScreenShell exitHref="/studio/lessons">
+    // The bar shows on the review list, never inside a question (E06-REQ-10.1).
+    <ScreenShell {...(state === 'empty' || state === 'list' ? { nav: { current: 'review' as const, base: '/studio' } } : { exitHref: '/studio/lessons' })}>
       {state === 'empty' && <ReviewEmptyView lessonsHref="/studio/lessons" />}
       {state === 'list' && <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" />}
       {(state === 'question' || state === 'earlier' || state === 'checked') && (

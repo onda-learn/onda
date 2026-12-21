@@ -7,10 +7,10 @@ import { oceans } from './_data/oceans'
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('ocean'), (await searchParams).state)
   return (
-    <ScreenShell exitHref="/studio/lessons">
+    <ScreenShell nav={{ current: 'home', base: '/studio' }}>
       <MyOceanView
         view={state === 'new-coral' ? oceans.small : oceans[state]}
-        lessonsHref="/studio/lessons"
+        homeHref="/studio/home"
         avatar="turtle"
         displayName="Lan"
         growLessonId={state === 'new-coral' ? 'lesson-3' : undefined}

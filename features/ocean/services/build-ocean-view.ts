@@ -10,6 +10,9 @@ export type OceanView = {
   state: 'empty' | 'growing' | 'returning'
   stars: number
   streak: number
+  // Learning-day numbers for the greeting (`greetingKey`).
+  lastDay: number | null
+  today: number
   corals: Coral[]
   // The lesson of the newest coral. A null title means the lesson was removed.
   latest: { title: string | null } | null
@@ -30,6 +33,8 @@ export function buildOceanView(facts: OceanFacts, timeZone: string, now: string)
     state: corals.length === 0 ? 'empty' : ocean.streak === 0 ? 'returning' : 'growing',
     stars: ocean.stars.total,
     streak: ocean.streak,
+    lastDay: ocean.lastDay,
+    today: ocean.today,
     corals,
     latest: newest ? { title: facts.titles[newest.lessonId] ?? null } : null,
   }

@@ -27,10 +27,25 @@
     "expiredTitle": "Liên kết này không còn dùng được",
     "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
   },
+  "nav": {
+    "label": "Điều hướng chính",
+    "home": "Trang chủ",
+    "lessons": "Bài học",
+    "review": "Ôn tập",
+    "me": "Tôi"
+  },
   "home": {
     "keepLearning": "Học tiếp",
-    "upNext": "Tiếp theo:",
-    "allDone": "Bạn đã học hết các bài hiện có. Mở bất kỳ bài nào để xem lại."
+    "upNext": "Tiếp theo",
+    "allDone": "Bạn đã học hết các bài hiện có. Mở bất kỳ bài nào để xem lại.",
+    "openLessons": "Xem tất cả bài học",
+    "greetingFirst": "Mình cùng trồng cụm san hô đầu tiên nhé.",
+    "greetingToday": "Hôm nay bạn học tốt lắm.",
+    "greetingPlain": "Rất vui được gặp lại bạn.",
+    "greetingBack": "Chào mừng bạn quay lại, rạn san hô vẫn như bạn đã để lại.",
+    "streakChip": "{count} ngày học liên tiếp",
+    "progress": "Đã xong {done}/{total} hoạt động",
+    "courses": "Khóa học"
   },
   "lessonList": {
     "title": "Bài học",
@@ -97,7 +112,7 @@
     "headline": "Bạn đã hoàn thành “{title}”.",
     "body": "Bạn có thể quay lại ôn các câu hỏi bất cứ lúc nào.",
     "saved": "Tiến độ của bạn đã được lưu.",
-    "back": "Về danh sách bài học",
+    "back": "Về trang chủ",
     "review": "Ôn lại câu hỏi",
     "rewardsTitle": "Bạn nhận được lần này",
     "rewardDaily": "Sao mỗi ngày",
@@ -165,7 +180,7 @@
     "streak": "Chuỗi ngày học",
     "days": "{count} ngày",
     "start": "Bắt đầu một bài học",
-    "lessons": "Về danh sách bài học",
+    "lessons": "Về trang chủ",
     "link": "Đại dương của tôi"
   },
   "avatars": {

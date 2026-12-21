@@ -23,7 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   }
   // A named member comes here only from a recovery link, and then sets a password without a name.
   const recovery = member.data.profile.display_name !== null
-  if (recovery && type !== 'recovery') redirect('/lessons')
+  if (recovery && type !== 'recovery') redirect('/')
   return (
     <ScreenShell>
       <SetPasswordScreen recovery={recovery} />
