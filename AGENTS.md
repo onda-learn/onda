@@ -9,6 +9,7 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 | Touching | Read |
 | --- | --- |
 | Anything under `docs/` | `docs/README.md` |
+| Onda screens, components, interaction states or UI copy | Use the `onda-design-system` skill and its visual and interaction references. |
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. |
 | Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
@@ -49,7 +50,7 @@ These rules hold across all parts:
 ## BMad
 
 - BMad installs `_bmad/` and its skills. Do not hand-edit them. Put overrides in `_bmad/custom/`.
-- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` belongs to this repository, so edit it directly.
+- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` and `onda-design-system` belong to this repository, so edit them directly.
 - Run BMad scripts with `uv run`, not `python`.
 - BMad writes to `_bmad-output/` by default. Save decision records in `docs/adr/` instead, and follow `docs/adr/README.md`.
 

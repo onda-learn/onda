@@ -1,0 +1,30 @@
+# Interaction patterns
+
+## Standalone lesson · v0.1
+
+Start with title, purpose, position (“Hoạt động 2/4”) and an exit that stays available throughout the lesson. Explain that only the learner sees their progress and results. Restore the saved activity. The prototype's two segments are an example. Render the actual ordered activities.
+
+| Moment | Response |
+| --- | --- |
+| Video ready | Play on request. Provide accessible controls, replay and a manual path to the following quiz. |
+| Playback ends | If a quiz follows, immediately focus its first question. Skip the start screen. If a video follows, offer play. Pause or failure leaves the current step incomplete. |
+| Choose | One question at a time. Allow changes before “Kiểm tra”. Keep the choice visible while checking. Prevent duplicate submissions. |
+| Check | The server scores. Explain what the answer implies. Offer retry or continuation. Never require replay after an error. Continue through questions and activities in order. |
+| Connection lost | Preserve the selection. Distinguish sending an answer from saving progress. Retry the failed operation only. Claim a save after confirmation. |
+| Finish | Show a summary only after the final activity. Offer a clear way to leave. No course, assistant or reward dependency. |
+| Review | Offer a fresh attempt before disclosing the previous answer. Keep replay available. An empty review list can lead back to lessons. |
+| Access denied | Clear private content and offer a permitted destination. Avoid revealing details in an error. |
+
+**Example feedback** · “Câu hỏi này gợi sẵn một nguyên nhân. Thử hỏi để người nghe tự kể nhé.” / “This question suggests a cause. Try leaving room for their own explanation.” Put interface copy in the application's locale resources.
+
+## Administration · v0.1
+
+Borrow the lesson typography and action hierarchy. Keep forms calm, labeled and easy to correct. Start with a video and a quiz. Show ordering and removal clearly. Separate admin-only notes and source documents from learner activities. Explain missing publication requirements near the fields. Make the read-only state after publication explicit. Keep member administration in Supabase Studio. Never show learner attempts to an admin.
+
+## Later explorations
+
+**Course Journey.** Give each lesson a visible stop on a winding path. A lecture is a major landmark, such as a planet, island or camp. Completing a lesson moves the marker even within the same lecture. Show the current lesson by name and position, with one continue action. Keep reading and keyboard order linear. For Space, use a midnight sky (#101537), mint accents (#63F0D2), a rocket and a light detail panel. Place the summary alongside the map on wide screens. On phones scroll to the current stop. For reduced motion, update the marker instantly.
+
+**My Ocean.** The reef belongs to the person across courses and standalone lessons. Show growth without taking it away after a break. Keep stars and streaks secondary. Check the current PRD for reward amounts. Welcome someone back without guilt or a countdown.
+
+**Companion.** Invite briefly. On a phone open a full-screen conversation with lesson and time or question context. Pause playback. Scroll history independently. Anchor the composer above the keyboard in the visible viewport. Leave the latest message readable. Preserve the draft, conversation, selected answer and playhead during the session. On return restore focus and resume only if previously playing. Let the learner close chat even during a failed reply. Give hints without disclosing a quiz key. Treat a desktop side panel as an option to test.

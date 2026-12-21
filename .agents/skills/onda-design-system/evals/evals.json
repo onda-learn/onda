@@ -1,0 +1,29 @@
+{
+  "skill_name": "onda-design-system",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Specify Onda v0.1 mobile UI for Video → Quiz → Video → Quiz. Include exact primary button styling, the first video ending, a failed progress save after scoring, and when to show the summary.",
+      "expected_output": "A tactile action, immediate quiz, safe save recovery and correct completion boundary.",
+      "files": [],
+      "assertions": [
+        "Uses the violet #5849DC action with a 5px lower edge.",
+        "Opens the first quiz question immediately after playback.",
+        "Retries the failed save without repeating scoring or submission.",
+        "Reserves the summary for the final quiz."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Sketch the interaction spec for a future Onda space course with twelve lessons in one lecture. A learner opens AI chat mid-video on a phone, types a long question and comes back. Explain the map, keyboard and return behavior.",
+      "expected_output": "Visible lesson movement within a planet and a full-screen conversation that preserves context.",
+      "files": [],
+      "assertions": [
+        "Gives each lesson a stop within a single lecture landmark.",
+        "Uses a full-screen mobile chat.",
+        "Keeps the composer above the keyboard with separately scrolling messages.",
+        "Restores the playhead and resumes only when previously playing."
+      ]
+    }
+  ]
+}
