@@ -3,7 +3,7 @@ import { z } from 'zod'
 // One schema per kind (ADR-0016). Later stories reuse these at every write.
 
 export const videoContentSchema = z.discriminatedUnion('source', [
-  z.strictObject({ source: z.literal('link'), url: z.string().min(1), provider: z.enum(['youtube', 'vimeo', 'mp4', 'hls']) }),
+  z.strictObject({ source: z.literal('link'), url: z.string(),provider: z.enum(['youtube', 'vimeo', 'mp4', 'hls']) }),
   z.strictObject({ source: z.literal('upload') }),
 ])
 
