@@ -107,8 +107,8 @@ test('a new learner sees an island with rocks, two fish, light and bubbles, and 
     for (const layer of SCENE_LAYERS) await expect(reef.locator(`[data-layer="${layer}"]`), `${url} ${layer}`).toHaveCount(1)
     await expect(reef.locator('[data-layer="reef"] [data-kind="rock"]').first()).toBeAttached()
     await expect(reef.locator('[data-layer="reef"] [data-piece="pebbles"]')).toHaveCount(1)
-    // Two fish are there from the start; the others wait in hidden slots.
-    await expect(reef.locator('[data-kind="fish"]:not([data-slot])')).toHaveCount(2)
+    // Two creatures are there from the start (today's visitors); the others wait in hidden slots.
+    await expect(reef.locator(':is([data-kind="fish"], [data-kind="friend"]):not([data-slot])')).toHaveCount(2)
     await expect(shownSlots(page), url).toHaveCount(0)
     await expect(reef).toHaveAttribute('data-scene', 'turtle-bay')
   }

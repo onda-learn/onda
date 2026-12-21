@@ -11,7 +11,7 @@ type Client = SupabaseClient<Database>
 export async function getOcean(client: Client, memberId: string): Promise<Result<OceanView>> {
   const facts = await oceanFacts(client, memberId)
   if (!facts.success) return facts
-  return ok(buildOceanView(facts.data, organizationTimeZone(), new Date().toISOString()))
+  return ok(buildOceanView(facts.data, organizationTimeZone(), new Date().toISOString(), memberId))
 }
 
 // The rewards that finishing this lesson earned, derived from the member's records (E06-REQ-04.1).

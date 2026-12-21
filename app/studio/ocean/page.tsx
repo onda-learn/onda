@@ -2,14 +2,15 @@ import { MyOceanView } from '@/features/ocean/components/my-ocean-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
-import { oceans } from './_data/oceans'
+import { oceans, onDay } from './_data/oceans'
 
 export default async function Page({ searchParams }: StudioProps) {
-  const state = pickState(statesOf('ocean'), (await searchParams).state)
+  const { state: raw, day } = await searchParams
+  const state = pickState(statesOf('ocean'), raw)
   return (
     <ScreenShell nav={{ current: 'home', base: '/studio' }}>
       <MyOceanView
-        view={state === 'new-coral' ? oceans.small : oceans[state]}
+        view={onDay(state === 'new-coral' ? oceans.small : oceans[state], day)}
         homeHref="/studio/home"
         avatar="turtle"
         displayName="Lan"
