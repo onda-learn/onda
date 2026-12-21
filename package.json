@@ -38,10 +38,11 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "npm run build && cp -r .next/static .next/standalone/.next/ && playwright test",
+    "test:e2e": "node scripts/with-stack-env.ts \"npm run build && cp -r .next/static .next/standalone/.next/ && playwright test\"",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset",
-    "db:types": "supabase gen types typescript --schema public > server/supabase/database.types.ts"
+    "db:reset": "supabase db reset && npm run db:seed",
+    "db:types": "supabase gen types typescript --schema public > server/supabase/database.types.ts",
+    "db:seed": "node supabase/seed.ts"
   }
 }
