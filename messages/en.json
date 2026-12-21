@@ -1,6 +1,7 @@
 {
   "shell": {
     "brand": "Onda",
+    "home": "Home",
     "lessons": "Lessons"
   },
   "signIn": {
@@ -55,10 +56,9 @@
     "stopDone": "Done",
     "stopCurrent": "You are here",
     "stopUpcoming": "Not started",
-    "lectureCompleted": "Completed",
-    "lectureCurrent": "In progress",
-    "lectureUpcoming": "Coming up",
-    "continue": "Continue",
+    "lectureCount": "{done} of {total} lessons done",
+    "lesson": "Lesson {n}",
+    "continue": "Continue · Lesson {n}",
     "completeTitle": "Course complete",
     "allLessons": "All lessons",
     "notFoundTitle": "This course is not available.",

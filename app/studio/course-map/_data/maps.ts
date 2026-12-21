@@ -2,14 +2,18 @@ import { buildCourseMap } from '@/features/learning/services/build-course-map'
 
 // Five lectures, so every theme reuses landmarks it has fewer of (E05-REQ-04.2).
 const titles = ['Asking', 'Listening', 'Following up', 'Feedback', 'Closing']
-const lectures = titles.map((title, i) => ({ id: `lecture-${i}`, title, position: i + 1 }))
-const lessons = titles.flatMap((title, i) => [0, 1].map((k) => ({ id: `lesson-${i}-${k}`, title: `${title} ${k + 1}`, status: 'published' })))
-const placements = lessons.map((l, n) => ({ lecture_id: `lecture-${Math.floor(n / 2)}`, lesson_id: l.id, position: (n % 2) + 1 }))
-const activityCounts = Object.fromEntries(lessons.map((l) => [l.id, 2]))
 
-const withDone = (n: number) =>
-  buildCourseMap({ lectures, placements, lessons, activityCounts, completedCounts: Object.fromEntries(lessons.slice(0, n).map((l) => [l.id, 2])) })
+function course(lectureCount: number, perLecture: number) {
+  const lectures = Array.from({ length: lectureCount }, (_, i) => ({ id: `lecture-${i}`, title: titles[i % titles.length]!, position: i + 1 }))
+  const lessons = lectures.flatMap((l, i) => Array.from({ length: perLecture }, (_, k) => ({ id: `lesson-${i}-${k}`, title: `${l.title} ${k + 1}`, status: 'published' })))
+  const placements = lessons.map((l, n) => ({ lecture_id: `lecture-${Math.floor(n / perLecture)}`, lesson_id: l.id, position: (n % perLecture) + 1 }))
+  const activityCounts = Object.fromEntries(lessons.map((l) => [l.id, 2]))
+  return (done: number) =>
+    buildCourseMap({ lectures, placements, lessons, activityCounts, completedCounts: Object.fromEntries(lessons.slice(0, done).map((l) => [l.id, 2])) })
+}
 
-export const midway = withDone(4)
-export const finished = withDone(lessons.length)
-export const description = 'Ten short lessons on questions, listening and feedback.'
+const short = course(5, 2)
+export const midway = short(4)
+export const finished = short(10)
+// Thirty-two lessons: the map scrolls and opens at the current stop.
+export const longMidway = course(8, 4)(17)

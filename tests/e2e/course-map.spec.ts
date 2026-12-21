@@ -44,7 +44,16 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 }
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
-const stop = (page: Page, title: string) => page.getByRole('link', { name: new RegExp(title) })
+// Inside the map list only: the pinned action names its lesson too.
+const stop = (page: Page, title: string) => page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('link', { name: new RegExp(title) })
+// The pinned action names the current lesson by its position.
+const proceed = (page: Page, n: number) => page.getByRole('link', { name: m('courseMap.continue').replace('{n}', String(n)) })
+const proceedAny = (page: Page) => page.getByRole('link', { name: m('courseMap.continue').split(' ')[0]! })
+// The numbers in the header chips, as on the home page: the stars, and whether the streak shows.
+const counters = async (page: Page) => ({
+  stars: (await page.locator('[data-chip="stars"]').first().textContent())!.match(/\d+/)![0],
+  streak: await page.locator('[data-chip="streak"]').count(),
+})
 
 // Finishes the four activities of the first sample lesson from its resume point.
 async function finishFirstLesson(page: Page) {
@@ -73,7 +82,9 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopCurrent'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopUpcoming'))
-  await page.getByRole('link', { name: m('courseMap.continue') }).click()
+  await expect(proceed(page, 1)).toContainText(FIRST)
+  await expect(proceed(page, 1)).toHaveAttribute('href', (await stop(page, FIRST).getAttribute('href'))!)
+  await proceed(page, 1).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   await finishFirstLesson(page)
 
@@ -84,6 +95,23 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await section.getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopCurrent'))
+  await expect(proceed(page, 2)).toBeVisible()
+})
+
+test('the header counters show the same stars and streak as home, and the Onda mark leads home', async ({ page }) => {
+  await signIn(page, await newMember())
+  const home = await counters(page)
+  await page.goto(`/courses/${await courseId()}`)
+  expect(await counters(page)).toEqual(home)
+  await page.getByRole('link', { name: m('shell.home') }).click()
+  await expect(page).toHaveURL(/\/$/)
+})
+
+test('a phone 320 px wide has no horizontal scroll on the map', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await signIn(page, await newMember())
+  await page.goto(`/courses/${await courseId()}`)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test('a member opens a later stop directly from the map (E05-REQ-03.2)', async ({ page }) => {
@@ -105,7 +133,12 @@ test('keyboard order follows course order and each stop names its lesson and sta
   expect(names[1]).toContain(SECOND)
   expect(names[1]).toContain(m('courseMap.stopUpcoming'))
 
+  // The icon shows the state, and the same state is text for assistive technology.
   const first = list.getByRole('link').first()
+  await expect(first.locator('.sr-only')).toContainText(`${m('courseMap.stopCurrent')}:`)
+  await expect(first.locator('img[src^="/journey/"]')).toHaveCount(1)
+  await expect(list.getByRole('link').nth(1).locator('.sr-only')).toContainText(`${m('courseMap.stopUpcoming')}:`)
+  await expect(list.getByRole('link').nth(1).locator('svg')).toHaveCount(1)
   await first.focus()
   await page.keyboard.press('Tab')
   await expect(list.getByRole('link').nth(1)).toBeFocused()
@@ -114,6 +147,7 @@ test('keyboard order follows course order and each stop names its lesson and sta
 })
 
 test('a long map opens scrolled to the current stop, and the continue action stays on screen (E05-REQ-05.2)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
   const who = await newMember()
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
   const id = (await insert('courses', { title: 'Long course', status: 'published' })).id as string
@@ -132,7 +166,8 @@ test('a long map opens scrolled to the current stop, and the continue action sta
   await page.goto(`/courses/${id}`)
   await expect(stop(page, 'Long stop 10')).toBeInViewport()
   await expect(stop(page, 'Long stop 1$')).not.toBeInViewport()
-  await expect(page.getByRole('link', { name: m('courseMap.continue') })).toBeInViewport()
+  await expect(proceed(page, 10)).toBeInViewport()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test('a finished course shows the completed state and no continue action (E05-REQ-02.4)', async ({ page }) => {
@@ -146,7 +181,7 @@ test('a finished course shows the completed state and no continue action (E05-RE
   await signIn(page, who)
   await page.goto(`/courses/${id}`)
   await expect(page.getByText(m('courseMap.completeTitle'))).toBeVisible()
-  await expect(page.getByRole('link', { name: m('courseMap.continue') })).toHaveCount(0)
+  await expect(proceedAny(page)).toHaveCount(0)
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopDone'))
 })

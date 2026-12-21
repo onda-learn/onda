@@ -153,6 +153,30 @@ for (const [theme, { landmarks, marker }] of Object.entries(artwork)) {
   })
 }
 
+test('the course-map mock: full-bleed sky, header counters as on home, a pinned action naming the lesson, icons for states', async ({ page }) => {
+  const en = messages('en')
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.goto('/studio/course-map?state=space')
+  await expect(page.locator('[data-chip="stars"]')).toContainText('17')
+  await expect(page.locator('[data-chip="streak"]')).toContainText('3')
+  const list = page.getByRole('list', { name: en.courseMap.mapLabel })
+  await expect(list.getByRole('link')).toHaveCount(10)
+  await expect(list.getByRole('link').first().locator('svg')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toContainText('Following up 1')
+  // The sky reaches both screen edges.
+  const box = await page.getByRole('main').boundingBox()
+  expect([box!.x, box!.width]).toEqual([0, 320])
+
+  await page.goto('/studio/course-map?state=long')
+  await expect(list.getByRole('link')).toHaveCount(32)
+  await expect(list.getByRole('link', { name: /Lesson 18/ })).toBeInViewport()
+  await expect(list.getByRole('link').first()).not.toBeInViewport()
+
+  await page.goto('/studio/course-map?state=complete')
+  await expect(page.getByText(en.courseMap.completeTitle)).toBeVisible()
+  await expect(page.getByRole('link', { name: en.courseMap.continue.split(' ')[0]! })).toHaveCount(0)
+})
+
 const rewardLines = { complete: [], 'daily-and-lesson': ['Daily star', 'Lesson reward'], 'lesson-only': ['Lesson reward'], 'streak-bonus': ['Daily star', 'Lesson reward', 'Streak bonus'] }
 for (const [state, lines] of Object.entries(rewardLines)) {
   test(`the summary mock lists ${lines.length} reward line(s) in the ${state} state`, async ({ page }) => {
