@@ -180,6 +180,51 @@ test('the course-map mock: full-bleed sky, header counters as on home, a pinned 
   await expect(page.getByRole('link', { name: en.courseMap.continue.split(' ')[0]! })).toHaveCount(0)
 })
 
+for (const theme of ['space', 'islands', 'mountains']) {
+  test(`the course-map mock in ${theme}: two columns from 761 px, no sideways scroll, a landmark changes the left card (E05-REQ-09)`, async ({ page }) => {
+    const en = messages('en')
+    for (const width of [761, 1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(`/studio/course-map?state=${theme}`)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      const list = (await page.getByRole('list', { name: en.courseMap.mapLabel }).boundingBox())!
+      const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
+      expect(title.x + title.width).toBeLessThanOrEqual(list.x)
+      // The left card holds the current stage and its action; there is no pinned bar.
+      const card = page.getByRole('region', { name: 'Following up' })
+      await expect(card.getByRole('link', { name: 'Following up 1' })).toContainText('+3')
+      await expect(card.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toBeVisible()
+      await expect(page.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toHaveCount(1)
+      // Every font on the screen is a stock size.
+      const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))])
+      for (const size of sizes) expect(['14px', '16px', '18px', '20px']).toContain(size)
+    }
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.getByRole('list', { name: en.courseMap.mapLabel }).getByRole('button', { name: 'Listening' }).click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const card = page.getByRole('region', { name: 'Listening' })
+    await expect(card.getByRole('link', { name: 'Listening 2' })).toContainText(en.courseMap.stopDone)
+    await expect(card.getByRole('link', { name: en.courseMap.open.replace('{n}', '3') })).toBeVisible()
+  })
+}
+
+test('the course-map mock: the stage dialog on a phone, and the marker on its way (E05-REQ-06.5, 08.1)', async ({ page }) => {
+  const en = messages('en')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/studio/course-map?state=stage')
+  const dialog = page.getByRole('dialog', { name: 'Following up' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await page.goto('/studio/course-map?state=travel')
+  await expect(page.locator('[data-travel]')).toBeVisible()
+  await expect(page.locator('[data-travel]')).toHaveCount(0)
+  expect(page.url()).toContain('state=travel')
+})
+
 const rewardLines = { complete: [], 'daily-and-lesson': ['Daily star', 'Lesson reward'], 'lesson-only': ['Lesson reward'], 'streak-bonus': ['Daily star', 'Lesson reward', 'Streak bonus'] }
 for (const [state, lines] of Object.entries(rewardLines)) {
   test(`the summary mock lists ${lines.length} reward line(s) in the ${state} state`, async ({ page }) => {

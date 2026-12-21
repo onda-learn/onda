@@ -14,6 +14,8 @@ function course(lectureCount: number, perLecture: number) {
 
 const short = course(5, 2)
 export const midway = short(4)
+// The stop the member finished last, where the marker starts its travel.
+export const midwayFrom = 'lesson-1-1'
 export const finished = short(10)
 // Thirty-two lessons: the map scrolls and opens at the current stop.
 export const longMidway = course(8, 4)(17)

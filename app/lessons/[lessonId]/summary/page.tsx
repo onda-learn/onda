@@ -4,6 +4,7 @@ import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonSummary } from '@/features/learning/components/lesson-summary'
 import { resumeTarget } from '@/features/learning/resume'
+import { getLessonCourseId } from '@/features/learning/services/course-reads'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
 import { getSummaryRewards } from '@/features/ocean/services/ocean-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -22,14 +23,17 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}?left=1`)
     // A failed reward read leaves the lines out. The summary itself still stands.
     const rewards = preview ? null : await getSummaryRewards(client, memberId, lessonId)
+    const courseId = preview ? null : await getLessonCourseId(client, lessonId)
+    // A first completion names its lesson, so the map moves the marker once (E05-REQ-08.1) and My Ocean grows its coral (E06-REQ-07.2).
+    const earned = rewards?.success === true && rewards.data.lesson > 0
     return (
       <ScreenShell exitHref="/lessons">
         <LessonSummary
           summary={{ headline: t('headline', { title }) }}
           homeHref="/"
           reviewHref="/review"
-          // A completion that earned a coral lets My Ocean grow it in (E06-REQ-07.2).
-          oceanHref={rewards?.success && rewards.data.lesson > 0 ? `/ocean?new=${lessonId}` : '/ocean'}
+          mapHref={courseId ? `/courses/${courseId}${earned ? `?from=${lessonId}` : ''}` : null}
+          oceanHref={earned ? `/ocean?new=${lessonId}` : '/ocean'}
           rewards={rewards?.success ? rewards.data : null}
         />
       </ScreenShell>

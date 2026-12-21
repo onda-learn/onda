@@ -39,12 +39,15 @@ export function LessonSummary({
   homeHref,
   reviewHref,
   oceanHref,
+  mapHref = null,
   rewards = null,
 }: {
   summary: SummaryData
   homeHref: string
   reviewHref: string
   oceanHref: string
+  // The map of the course that holds this lesson, when one does.
+  mapHref?: string | null
   rewards?: Rewards | null
 }) {
   const t = useTranslations('summary')
@@ -55,6 +58,7 @@ export function LessonSummary({
       {rewards && <RewardLines rewards={rewards} />}
       <Footer>
         <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
+        {mapHref && <QuietAction href={mapHref}>{t('map')}</QuietAction>}
         <QuietAction href={oceanHref}>{t('ocean')}</QuietAction>
         <QuietAction href={reviewHref}>{t('review')}</QuietAction>
       </Footer>
