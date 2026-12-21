@@ -1,9 +1,9 @@
 'use client'
 
 import * as React from 'react'
-import * as DialogPrimitive from '@radix-ui/react-dialog'
+import { Dialog as DialogPrimitive } from 'radix-ui'
 
-import { cn } from '@/features/shared/utils'
+import { cn } from 'cn'
 
 // shadcn's Dialog, without its close icon, header and animation: the caller lays out the content. Stacking is the primitive's own.
 const Dialog = DialogPrimitive.Root
