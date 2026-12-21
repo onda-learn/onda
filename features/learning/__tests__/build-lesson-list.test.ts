@@ -40,6 +40,20 @@ describe('buildLessonList', () => {
     expect(lessons.map((l) => [l.id, l.done])).toEqual([['l1', true], ['l2', false]])
   })
 
+  // E06-REQ-08.5
+  it('carries the completed-activity count of each lesson', () => {
+    const lessons = buildLessonList(input).courses[0]!.lectures[0]!.lessons
+    expect(lessons.map((l) => [l.id, l.completed])).toEqual([['l1', 4], ['l2', 1]])
+    expect(buildLessonList(input).otherLessons[0]).toMatchObject({ id: 'l3', completed: 0 })
+  })
+
+  // E06-REQ-09.1
+  it('gives each course its theme, falling back to space', () => {
+    const themed = buildLessonList({ ...input, courses: [{ id: 'c1', title: 'Course', theme: 'islands' }] })
+    expect(themed.courses[0]!.theme).toBe('islands')
+    expect(buildLessonList(input).courses[0]!.theme).toBe('space')
+  })
+
   // E05-REQ-01.3
   it('counts the stops done in each course and links its map', () => {
     expect(buildLessonList(input).courses[0]).toMatchObject({ done: 1, total: 2, href: '/courses/c1' })

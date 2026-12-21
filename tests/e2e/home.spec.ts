@@ -15,6 +15,7 @@ test.beforeAll(async () => {
   await seed()
 })
 
+const COURSE = 'Asking better questions'
 const SAMPLE = 'Open and closed questions'
 const SECOND = 'Ask follow-up questions'
 
@@ -33,7 +34,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
@@ -48,6 +49,15 @@ async function memberWithCoral() {
   return { ...who, lessonId: lesson.id as string }
 }
 
+// A member who finished the first activity of the second lesson just now: it is the keep-learning target, half done.
+async function memberMidway() {
+  const who = await newMember()
+  const lesson = (await service.from('lessons').select('id, lesson_activities(id, position)').eq('title', SECOND).single()).data!
+  const first = [...lesson.lesson_activities].sort((a, b) => a.position - b.position)[0]!
+  expect((await service.from('activity_progress').insert({ member_id: who.id, activity_id: first.id, lesson_id: lesson.id })).error).toBeNull()
+  return { ...who, lessonId: lesson.id as string, activities: lesson.lesson_activities.length }
+}
+
 const player = async (page: Page, event: 'ready' | 'ended') => {
   await page.waitForFunction(() => Reflect.get(window, '__ondaPlayer') !== undefined)
   await page.evaluate((e) => Reflect.get(window, '__ondaPlayer')[e](), event)
@@ -57,10 +67,18 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 
 const reefLink = (page: Page) => page.getByRole('link', { name: m('ocean.link'), exact: true })
 const keepLearning = (page: Page) => page.getByRole('link', { name: m('home.keepLearning'), exact: true })
-const lessonLink = (page: Page, title: string) => page.getByRole('link', { name: new RegExp(title) })
+const bar = (page: Page) => page.getByRole('navigation', { name: m('nav.label') })
+const tab = (page: Page, key: 'home' | 'lessons' | 'review' | 'me') => bar(page).getByRole('link', { name: m(`nav.${key}`), exact: true })
 
 // True when `a` comes before `b` in the document, which is the reading order of a screen reader.
 const precedes = async (a: Locator, b: Locator) => a.evaluate((x, y) => !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING), await b.elementHandle())
+
+// The whole box of `el` sits above the top edge of the bottom bar.
+async function aboveBar(page: Page, el: Locator) {
+  const barBox = (await bar(page).boundingBox())!
+  const box = (await el.boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(barBox.y + 0.5)
+}
 
 const motion = (page: Page, root = '[data-reef]') =>
   page.evaluate((selector) => {
@@ -71,37 +89,85 @@ const motion = (page: Page, root = '[data-reef]') =>
     })
   }, root)
 
-// E06-REQ-06.1, 06.2, 06.4
-test('home shows the reef, the keep-learning action and the list in that order; a lesson is one tap away', async ({ page }) => {
+// E06-REQ-08.1
+for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+  test(`home answers what to learn today without scrolling at ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size)
+    await signIn(page, await memberWithCoral())
+    // The action is in view, and the bar does not cover it.
+    await expect(keepLearning(page)).toBeInViewport({ ratio: 1 })
+    await aboveBar(page, keepLearning(page))
+    if (size.height >= 844) {
+      await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('[data-reef="compact"]')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('[data-chip="stars"]')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator('[data-chip="streak"]')).toBeInViewport({ ratio: 1 })
+    }
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(wide).toBeLessThanOrEqual(0)
+  })
+}
+
+// E06-REQ-08.2: the pure function is unit-tested; here each state reaches the screen, and none blames the learner.
+test('the greeting shows the avatar, the name and Mây\'s line for the state', async ({ page }) => {
   await signIn(page, await newMember())
-  await expect(page.locator('[data-reef="compact"]')).toBeVisible()
-  await expect(reefLink(page)).toBeVisible()
-  await expect(keepLearning(page)).toBeVisible()
-  // With nothing started, the target is the first unfinished lesson in list order.
-  await expect(keepLearning(page)).toHaveAccessibleDescription(SAMPLE)
-  await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
+  const greeting = page.locator('[data-greeting]')
+  await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeVisible()
+  await expect(greeting.locator('[data-avatar]')).toBeVisible()
+  await expect(greeting.locator('[data-greeting-line]')).toHaveText(m('home.greetingFirst'))
 
+  const back = await memberWithCoral()
+  await page.context().clearCookies()
+  await signIn(page, back)
+  await expect(greeting.locator('[data-greeting-line]')).toHaveText(m('home.greetingBack'))
+
+  const today = await memberMidway()
+  await page.context().clearCookies()
+  await signIn(page, today)
+  await expect(greeting.locator('[data-greeting-line]')).toHaveText(m('home.greetingToday'))
+  expect(await greeting.innerText()).not.toMatch(/missed|lost|broke|overdue|deadline|hurry|\blate\b/i)
+})
+
+// E06-REQ-08.3, 08.5
+test('the chips show stars and days in a row as text, and the card shows the next lesson with its progress and one primary action', async ({ page }) => {
+  const who = await memberMidway()
+  await signIn(page, who)
+
+  const chips = page.locator('[data-reef-overlay]')
+  await expect(chips.locator('[data-chip="stars"]')).toContainText(m('ocean.stars'))
+  await expect(chips.locator('[data-chip="stars"]')).toContainText('1')
+  await expect(chips.locator('[data-chip="streak"]')).toHaveText('1 day in a row')
+  // A solid background keeps the text readable over the artwork.
+  for (const kind of ['stars', 'streak']) {
+    const alpha = await page.locator(`[data-chip="${kind}"]`).evaluate((el) => getComputedStyle(el).backgroundColor)
+    expect(alpha, kind).toMatch(/^rgb\(/)
+  }
+
+  const card = page.getByRole('region', { name: SECOND })
+  await expect(card.getByRole('heading', { level: 2, name: SECOND })).toBeVisible()
+  await expect(card.getByText(`${who.activities} activities`)).toBeVisible()
+  await expect(card.getByText(m('home.progress').replace('{done}', '1').replace('{total}', String(who.activities)))).toBeVisible()
+  await expect(card.locator('[data-progress-bar]')).toBeVisible()
+  await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)
+
+  const primary = await page.evaluate(() =>
+    [...document.querySelectorAll('a, button')]
+      .filter((el) => el.getBoundingClientRect().width > 0 && getComputedStyle(el).backgroundColor === 'rgb(88, 73, 220)')
+      .map((el) => el.textContent?.trim()),
+  )
+  expect(primary).toEqual([m('home.keepLearning')])
+
+  expect(await precedes(page.locator('[data-greeting]'), reefLink(page))).toBe(true)
   expect(await precedes(reefLink(page), keepLearning(page))).toBe(true)
-  expect(await precedes(keepLearning(page), lessonLink(page, SAMPLE))).toBe(true)
-  const y = async (l: Locator) => (await l.boundingBox())!.y
-  expect(await y(reefLink(page))).toBeLessThan(await y(keepLearning(page)))
-  expect(await y(keepLearning(page))).toBeLessThan(await y(lessonLink(page, SAMPLE)))
-
-  // The star total and the streak sit in the compact reef, each with a text label.
-  const card = page.locator('[data-reef="compact"]').locator('xpath=ancestor::*[@data-home-reef]')
-  await expect(card.locator('dt', { hasText: m('ocean.stars') }).locator('xpath=following-sibling::dd')).toHaveText('0')
-  await expect(card.locator('dt', { hasText: m('ocean.streak') }).locator('xpath=following-sibling::dd')).toHaveText('0 days')
-  await expect(card.locator('[data-avatar]')).toBeVisible()
 
   await reefLink(page).click()
   await expect(page).toHaveURL(/\/ocean$/)
   await page.goBack()
-
-  await lessonLink(page, SAMPLE).click()
-  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
+  await keepLearning(page).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${who.lessonId}/2$`))
 })
 
-// E06-REQ-06.3
+// E06-REQ-06.3, unchanged by story 6.3
 test('after leaving a lesson midway, home names it and keep learning resumes it', async ({ page }) => {
   await signIn(page, await newMember())
   const id = await lessonId(SECOND)
@@ -110,31 +176,143 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
   await player(page, 'ended')
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
 
-  await page.goto('/lessons')
+  await page.goto('/')
   await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)
   await keepLearning(page).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
 })
 
-// E06-REQ-06.5
-test('sign-in, the root, the lesson summary and the header link all lead to home', async ({ page }) => {
+// E06-REQ-08.4
+test('pressing the reef lifts bubbles that no keyboard or screen reader can reach', async ({ page }) => {
+  await signIn(page, await memberWithCoral())
+  const press = page.locator('[data-reef-press]')
+  const focusable = () => page.evaluate(() => document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length)
+  const before = await focusable()
+  await expect(page.locator('[data-burst]')).toHaveCount(0)
+
+  const box = (await press.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.locator('[data-burst]').first()).toBeVisible()
+  const facts = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-burst]')].map((el) => ({
+      hidden: el.closest('[aria-hidden="true"]') !== null,
+      tabindex: el.getAttribute('tabindex'),
+      role: el.getAttribute('role'),
+      pointer: getComputedStyle(el).pointerEvents,
+      text: el.textContent,
+      anims: el.getAnimations().map((a) => (a as CSSAnimation).animationName),
+    })),
+  )
+  expect(facts.length).toBeGreaterThan(0)
+  for (const f of facts) expect(f).toEqual({ hidden: true, tabindex: null, role: null, pointer: 'none', text: '', anims: ['bubble-burst'] })
+  expect(await focusable()).toBe(before)
+  // Pressing the picture opens nothing; the burst clears itself.
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator('[data-burst]')).toHaveCount(0, { timeout: 5000 })
+})
+
+test('with reduced motion a press on the reef lifts no bubbles', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await signIn(page, await memberWithCoral())
+  const box = (await page.locator('[data-reef-press]').boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForTimeout(400)
+  await expect(page.locator('[data-burst]')).toHaveCount(0)
+  expect(await motion(page)).toEqual([])
+})
+
+// E06-REQ-09.1, 09.2
+test('home lists each course as a card that opens its map; the Lessons tab holds the full grouped list', async ({ page }) => {
+  await signIn(page, await newMember())
+  const row = page.getByRole('list', { name: m('home.courses') })
+  const card = row.getByRole('listitem').filter({ hasText: COURSE })
+  await expect(card.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
+  await expect(card.locator('img[src^="/journey/"]')).toHaveAttribute('alt', '')
+  // The row scrolls sideways inside itself, never the page.
+  expect(await row.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+
+  await card.getByRole('link').click()
+  await expect(page).toHaveURL(new RegExp(`/courses/[0-9a-f-]{36}$`))
+  await page.getByRole('link', { name: m('courseMap.allLessons') }).first().click()
+  await expect(page).toHaveURL(/\/lessons$/)
+
+  await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
+  const section = page.getByRole('region', { name: COURSE })
+  await expect(section.getByRole('link', { name: new RegExp(SAMPLE) })).toBeVisible()
+  await expect(section.getByRole('link', { name: m('lessonList.openMap') })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: m('lessonList.otherLessons') })).toBeVisible()
+  // The tab is the list alone: no reef, no keep-learning action.
+  await expect(page.locator('[data-reef]')).toHaveCount(0)
+  await expect(keepLearning(page)).toHaveCount(0)
+
+  await section.getByRole('link', { name: new RegExp(SAMPLE) }).click()
+  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
+})
+
+// E06-REQ-10.1
+test('the bottom bar sits on the five screens with the current item marked, and on no lesson, review question or first-run screen', async ({ page }) => {
+  const who = await memberMidway()
+  await signIn(page, who)
+  const items = ['home', 'lessons', 'review', 'me'] as const
+  const screens: [string, (typeof items)[number]][] = [['/', 'home'], ['/lessons', 'lessons'], ['/review', 'review'], ['/profile', 'me'], ['/ocean', 'home']]
+
+  for (const [url, current] of screens) {
+    await page.goto(url)
+    await expect(bar(page), url).toBeVisible()
+    for (const item of items) {
+      const link = tab(page, item)
+      await expect(link, `${url} ${item}`).toBeVisible()
+      if (item === current) await expect(link, `${url} ${item}`).toHaveAttribute('aria-current', 'page')
+      else await expect(link, `${url} ${item}`).not.toHaveAttribute('aria-current', /.+/)
+      const box = (await link.boundingBox())!
+      expect(box.height, `${url} ${item}`).toBeGreaterThanOrEqual(44)
+      expect(box.width, `${url} ${item}`).toBeGreaterThanOrEqual(44)
+    }
+    // A text label, an icon, fixed to the bottom edge.
+    expect(await tab(page, 'home').locator('svg').count(), url).toBe(1)
+    const viewport = page.viewportSize()!
+    const box = (await bar(page).boundingBox())!
+    expect(Math.round(box.y + box.height), url).toBe(viewport.height)
+    await expect(page.getByRole('navigation'), url).toHaveCount(1)
+  }
+
+  // Content scrolls clear of the bar: the end of a long screen sits above it.
+  await page.goto('/lessons')
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await aboveBar(page, page.locator('main a').last())
+
+  // Not inside a lesson, a review question, first run or sign-in.
+  await page.goto(`/lessons/${who.lessonId}/2`)
+  await expect(page.getByRole('button', { name: m('quiz.check'), exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await choice(page, 'Which step confused you most').click()
+  await check(page).click()
+  await expect(page.getByRole('status').filter({ hasText: new RegExp(`${m('quiz.correctTitle')}|${m('quiz.wrongTitle')}`) })).toBeVisible()
+  await page.goto('/review')
+  await page.locator('main a[href^="/review/"]').first().click()
+  await expect(page).toHaveURL(/\/review\/[0-9a-f-]{36}$/)
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+
+  await page.context().clearCookies()
+  await page.goto('/sign-in')
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  await page.goto('/set-password')
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+})
+
+// E06-REQ-10.2
+test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links lead to the Lessons tab', async ({ page }) => {
   const onHome = async () => {
-    await expect(page).toHaveURL(/\/lessons$/)
+    await expect(page).toHaveURL(/\/$/)
     await expect(page.locator('[data-reef="compact"]')).toBeVisible()
     await expect(keepLearning(page)).toBeVisible()
   }
   await signIn(page, await newMember())
   await onHome()
 
-  await page.goto('/')
-  await onHome()
-
   await page.goto('/ocean')
-  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
-  await onHome()
-
-  await page.goto('/profile')
-  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
+  await page.getByRole('link', { name: m('ocean.start') }).click()
   await onHome()
 
   const id = await lessonId(SAMPLE)
@@ -154,8 +332,18 @@ test('sign-in, the root, the lesson summary and the header link all lead to home
 
   // E06-REQ-07.2: the summary that earned a coral names it for My Ocean.
   await expect(page.getByRole('link', { name: m('summary.ocean') })).toHaveAttribute('href', `/ocean?new=${id}`)
+  await page.getByRole('link', { name: m('summary.ocean') }).click()
+  await page.getByRole('link', { name: m('ocean.lessons') }).click()
+  await onHome()
+  await page.goBack()
+  await page.goBack()
   await page.getByRole('link', { name: m('summary.back') }).click()
   await onHome()
+
+  // The course map and the review list still lead to the full list.
+  await page.goto('/review')
+  await page.getByRole('link', { name: m('review.browse') }).click()
+  await expect(page).toHaveURL(/\/lessons$/)
 })
 
 // E06-REQ-07.1, 07.4
@@ -163,7 +351,7 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
   const who = await memberWithCoral()
   await signIn(page, who)
 
-  for (const [url, size] of [['/lessons', 'compact'], ['/ocean', 'full']] as const) {
+  for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
     await page.goto(url)
     const reef = page.locator(`[data-reef="${size}"]`)
     await expect(reef).toBeVisible()
@@ -179,9 +367,10 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
       const text = (root as HTMLElement).innerText.trim()
       const controls = root.querySelectorAll('a, button, input, select, textarea, [tabindex]').length
       const box = root.getBoundingClientRect()
-      // Text and controls elsewhere on the screen must not share a pixel with the reef.
+      // Text and controls elsewhere on the screen must not share a pixel with the reef. The two chips and the link
+      // that sit on the home reef are the exception: each has its own solid background.
       const overlaps = [...document.querySelectorAll('main h1, main h2, main p, main dt, main dd, main li, main a, main button')]
-        .filter((el) => !el.contains(root) && !root.contains(el))
+        .filter((el) => !el.contains(root) && !root.contains(el) && !el.closest('[data-reef-overlay]') && !el.contains(document.querySelector('[data-reef-overlay]')))
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && r.height > 0 && r.left < box.right - 1 && r.right > box.left + 1 && r.top < box.bottom - 1 && r.bottom > box.top + 1
@@ -229,7 +418,7 @@ test('with reduced motion the reef is still and the new coral appears at once', 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await signIn(page, who)
 
-  for (const url of ['/lessons', `/ocean?new=${who.lessonId}`]) {
+  for (const url of ['/', `/ocean?new=${who.lessonId}`]) {
     await page.goto(url)
     await expect(page.locator('[data-reef]')).toBeVisible()
     expect(await motion(page), url).toEqual([])

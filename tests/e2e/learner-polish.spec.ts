@@ -25,7 +25,7 @@ async function signedIn(page: Page) {
   await page.getByLabel(m('signIn.email')).fill(email)
   await page.getByLabel(m('signIn.password')).fill(password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string

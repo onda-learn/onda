@@ -36,6 +36,13 @@ describe('buildOceanView', () => {
     expect(v.corals).toHaveLength(1)
   })
 
+  // E06-REQ-08.2
+  it('carries the last learning day and today for the greeting', () => {
+    const v = view(facts([{ id: 'a', day: 1, title: 'First' }]), day(3))
+    expect(v.today - v.lastDay!).toBe(2)
+    expect(view(facts([]), day(3)).lastDay).toBeNull()
+  })
+
   it('gives the same lessons the same reef (E06-REQ-03.1)', () => {
     const f = facts(Array.from({ length: 10 }, (_, i) => ({ id: `lesson-${i}`, day: i + 1, title: `T${i}` })))
     expect(view(f, day(10)).corals).toEqual(view(f, day(11)).corals)

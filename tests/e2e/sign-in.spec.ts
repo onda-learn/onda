@@ -37,12 +37,12 @@ test('a signed-out visitor is sent to sign-in', async ({ page }) => {
   await heading(page, en.signIn!.title!)
 })
 
-test('the seeded member signs in, reaches the lessons page and signs out', async ({ page }) => {
+test('the seeded member signs in, reaches the home page and signs out', async ({ page }) => {
   await signIn(page, seedAccounts.member)
-  await expect(page).toHaveURL(/\/lessons$/)
-  await heading(page, en.lessonList!.title!)
+  await expect(page).toHaveURL(/\/$/)
+  await heading(page, seedAccounts.member.displayName)
 
-  await page.getByRole('link', { name: en.profile!.title! }).click()
+  await page.getByRole('navigation', { name: en.nav!.label! }).getByRole('link', { name: en.nav!.me! }).click()
   await page.getByRole('button', { name: en.profile!.signOut! }).click()
   await expect(page).toHaveURL(/\/sign-in$/)
   await heading(page, en.signIn!.title!)
@@ -79,9 +79,9 @@ test('a first-run member sets a display name and a password before any lesson', 
 
   await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
-  await heading(page, en.lessonList!.title!)
-  // E06-REQ-06.5: the end of first run lands on the home page.
+  await expect(page).toHaveURL(/\/$/)
+  await heading(page, 'Minh')
+  // E06-REQ-10.2: the end of first run lands on the home page.
   await expect(page.getByRole('link', { name: en.home!.keepLearning!, exact: true })).toBeVisible()
 })
 
@@ -115,7 +115,7 @@ test('first-run errors sit beside their field and name it for assistive technolo
 test('the language choice persists after a reload', async ({ page }) => {
   const who = await newMember({ display_name: 'Lan' })
   await signIn(page, who)
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
   await page.goto('/language')
   await heading(page, en.language!.title!)
   await page.getByRole('button', { name: vi.language!.vi! }).click()
@@ -137,7 +137,7 @@ test('a suspended member is refused at sign-in', async ({ page }) => {
 test('a member suspended during a session sees the access-lost view on the next request', async ({ page }) => {
   const who = await newMember({ display_name: 'Lan' })
   await signIn(page, who)
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
   await setMember(who.id, { status: 'suspended' })
   await page.reload()
   await expect(page).toHaveURL(/\/access-lost$/)
