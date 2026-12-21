@@ -1,0 +1,21 @@
+import { useTranslations } from 'next-intl'
+import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
+import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StateNotice } from '@/features/shared/components/state-notice'
+
+export type SummaryData = { headline: string; body: string }
+
+// Shown only after every activity is complete, and after the server confirmed the save.
+export function LessonSummary({ summary, lessonsHref, reviewHref }: { summary: SummaryData; lessonsHref: string; reviewHref: string }) {
+  const t = useTranslations('summary')
+  return (
+    <>
+      <ScreenHeading tag={t('tag')} title={summary.headline} intro={summary.body} />
+      <StateNotice tone="success">{t('saved')}</StateNotice>
+      <Footer>
+        <PrimaryAction href={lessonsHref}>{t('back')}</PrimaryAction>
+        <QuietAction href={reviewHref}>{t('review')}</QuietAction>
+      </Footer>
+    </>
+  )
+}

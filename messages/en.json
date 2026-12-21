@@ -2,5 +2,97 @@
   "home": {
     "title": "Welcome to Onda",
     "subtitle": "Microlearning for your organization."
+  },
+  "shell": {
+    "brand": "onda",
+    "lessons": "Lessons"
+  },
+  "signIn": {
+    "title": "Sign in",
+    "intro": "Use the email and password for your Onda account.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "error": "That email and password don’t match. Try again.",
+    "help": "Forgot your password? Ask the person who manages Onda for a new email."
+  },
+  "setPassword": {
+    "title": "Set your password",
+    "intro": "Choose your display name and a password for next time.",
+    "displayName": "Display name",
+    "password": "Password",
+    "passwordHint": "Pick one you don’t use anywhere else.",
+    "submit": "Save and continue",
+    "submitting": "Saving…",
+    "error": "Choose a longer password and try again.",
+    "expiredTitle": "This link no longer works",
+    "expiredBody": "Ask the person who manages Onda for a fresh email."
+  },
+  "lessonList": {
+    "title": "Lessons",
+    "activities": "{count, plural, one {# activity} other {# activities}}",
+    "otherLessons": "Other lessons",
+    "emptyTitle": "No lessons yet.",
+    "emptyBody": "Published lessons appear here."
+  },
+  "lesson": {
+    "progress": "Activity {current} of {total}",
+    "videoLabel": "Video: {title}",
+    "hintTitle": "Try to notice",
+    "afterVideo": "When the video ends, you’ll try a question.",
+    "startQuiz": "Take the quiz now",
+    "loading": "Getting your video ready…",
+    "error": "The video couldn’t load.",
+    "retry": "Retry playback"
+  },
+  "quiz": {
+    "tag": "Practice · Question {current} of {total}",
+    "choices": "Answers",
+    "replay": "Watch the video again",
+    "check": "Check",
+    "checking": "Checking your answer…",
+    "tryAgain": "Try again",
+    "continue": "Continue",
+    "wrongTitle": "Try another angle",
+    "correctTitle": "That’s right!",
+    "rowWrong": "Not quite",
+    "rowCorrect": "Correct",
+    "rowEarlier": "Your earlier answer",
+    "offline": "Your answer hasn’t been sent yet.",
+    "offlineHint": "Your choice is kept.",
+    "retry": "Retry",
+    "saveFailed": "Your progress hasn’t been saved yet.",
+    "retrySave": "Retry saving"
+  },
+  "summary": {
+    "tag": "Lesson complete",
+    "saved": "Your progress is saved.",
+    "back": "Back to lessons",
+    "review": "Review the question"
+  },
+  "review": {
+    "tag": "Review",
+    "intro": "Try the question first. Your earlier answer comes after.",
+    "done": "Done",
+    "emptyTitle": "Nothing to review yet.",
+    "browse": "Browse lessons"
+  },
+  "accessLost": {
+    "title": "This lesson is no longer available to you.",
+    "body": "Nothing from it is shown here.",
+    "back": "Back to lessons"
+  },
+  "privacy": {
+    "title": "Who can see your progress",
+    "body": "Your saved position, answers and results are visible to you only. Other members, including admins, cannot see them. The person who runs this Onda installation has database access and could read them.",
+    "back": "Back to lessons"
+  },
+  "language": {
+    "title": "Language",
+    "intro": "Choose the language you read Onda in.",
+    "en": "English",
+    "vi": "Tiếng Việt",
+    "done": "Done"
   }
 }

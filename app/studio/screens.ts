@@ -1,0 +1,18 @@
+// Every mock, with its states. The first state is the default. The hub and the tests read this list.
+const defs = {
+  'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error'] },
+  'set-password': { title: 'Set password with display name', states: ['form', 'submitting', 'error', 'expired-link'] },
+  lessons: { title: 'Lesson list', states: ['courses', 'empty'] },
+  video: { title: 'Lesson video', states: ['ready', 'loading', 'error'] },
+  quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
+  summary: { title: 'Lesson summary', states: ['complete'] },
+  review: { title: 'Review', states: ['question', 'earlier', 'empty'] },
+  'access-lost': { title: 'Access lost', states: ['lost'] },
+  privacy: { title: 'Progress privacy notice', states: ['notice'] },
+  language: { title: 'Language switch', states: ['en', 'vi'] },
+} as const
+
+export const screens = Object.entries(defs).map(([slug, d]) => ({ slug, title: d.title, states: [...d.states] as string[] }))
+
+export type StateOf<K extends keyof typeof defs> = (typeof defs)[K]['states'][number]
+export const statesOf = <K extends keyof typeof defs>(slug: K): (typeof defs)[K]['states'] => defs[slug].states

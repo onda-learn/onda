@@ -1,1 +1,30 @@
 @import 'tailwindcss';
+
+@theme {
+  --color-ink: #172345;
+  --color-muted: #515f7e;
+  --color-brand: #5746d9;
+  --color-action: #5849dc;
+  --color-action-deep: #3930a7;
+  --color-line: #dfe4f1;
+  --color-wash: #f0efff;
+  --color-page: #eef1ff;
+}
+
+body {
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid #ff9532;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
