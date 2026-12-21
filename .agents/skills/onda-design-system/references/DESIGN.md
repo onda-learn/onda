@@ -94,6 +94,20 @@ Use the rounded scale above. Reserve pills for progress tracks and small badges.
 - Put feedback directly after the choices. Pair a result label with a concrete explanation and a next action. Announce changes in reading order.
 - Use a visible focus ring with separation from the control. Strengthen the prototype orange with a dark outer outline on light backgrounds. Keep focus distinct from selection.
 
+### shadcn components
+
+They live in `features/shared/components/ui/`, styled to the look above.
+
+| Component | Used by |
+| --- | --- |
+| `Button` | `PrimaryAction` and `QuietAction` (`actions.tsx`) |
+| `Dialog` | The course map's stage card on a phone |
+| `Progress` | The course progress bar and the keep-learning card. Both stay `aria-hidden`; the text count carries the meaning |
+| `Card` | `StageCard` and `KeepLearningCard` (`asChild` keeps the `<section>`) |
+| `Input`, `Label` | `TextField` |
+
+Not shadcn, on purpose: Avatar (a server-rendered local image that cannot fail, where Radix's loads on the client), the choice rows in the quiz, the language switch and the avatar picker (their button and native-radio roles are the tested contract), the lesson step bar (segments, not one bar), and linked cards (a card that is one link stays an `<a>`). Portalled content such as `Dialog` sits outside its screen: pass it any CSS variables the screen sets.
+
 ## Do's and Don'ts
 
 Prefer “Try another question” to a vague “Next” when the destination matters. Avoid nested card grids, punitive red screens and decorative motion during playback. Keep the space theme on the journey map.

@@ -1,3 +1,6 @@
+import { Input } from '@/features/shared/components/ui/input'
+import { Label } from '@/features/shared/components/ui/label'
+
 export function TextField({
   label,
   name,
@@ -25,10 +28,8 @@ export function TextField({
   const described = [error && errorId, hint && hintId].filter(Boolean).join(' ')
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-sm font-bold">
-        {label}
-      </label>
-      <input
+      <Label htmlFor={name}>{label}</Label>
+      <Input
         id={name}
         name={name}
         type={type}
@@ -37,7 +38,6 @@ export function TextField({
         disabled={disabled}
         aria-invalid={invalid || error ? true : undefined}
         aria-describedby={described || undefined}
-        className="min-h-12 w-full rounded-2xl border-2 border-line bg-surface px-3.5 text-base disabled:bg-page"
       />
       {error && (
         <p id={errorId} role="alert" className="rounded-md bg-error px-3 py-2 text-sm font-bold text-error-ink">
