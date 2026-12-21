@@ -136,6 +136,8 @@
   "profile": {
     "title": "Hồ sơ",
     "intro": "Cách mọi người thấy tên của bạn.",
+    "avatar": "Ảnh đại diện",
+    "avatarError": "Chưa lưu được ảnh đại diện. Hãy thử lại.",
     "displayName": "Tên hiển thị",
     "nickname": "Biệt danh",
     "save": "Lưu",
@@ -160,5 +162,15 @@
     "start": "Bắt đầu một bài học",
     "lessons": "Về danh sách bài học",
     "link": "Đại dương của tôi"
+  },
+  "avatars": {
+    "octopus": "Bạch tuộc",
+    "turtle": "Rùa biển",
+    "seal": "Hải cẩu",
+    "puffer": "Cá nóc",
+    "shark": "Cá mập",
+    "jelly": "Sứa",
+    "penguin": "Chim cánh cụt",
+    "otter": "Rái cá"
   }
 }

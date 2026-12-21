@@ -72,6 +72,28 @@ test('the profile mock shows the names, the language link and sign out', async (
   await expect(page.getByText(p.saved)).toBeVisible()
 })
 
+test('the profile mock offers the eight portraits, none chosen, and the placeholder initial', async ({ page }) => {
+  await page.goto('/studio/profile?state=form')
+  const names = messages('en').avatars
+  const group = page.getByRole('radiogroup', { name: messages('en').profile.avatar })
+  await expect(group.getByRole('radio')).toHaveCount(8)
+  for (const name of Object.values<string>(names)) await expect(group.getByRole('radio', { name })).not.toBeChecked()
+  await expect(page.locator('[data-avatar="none"]').first()).toHaveText('L')
+})
+
+test('the profile mock shows a chosen portrait selected, and the save error', async ({ page }) => {
+  await page.goto('/studio/profile?state=chosen')
+  await expect(page.getByRole('radio', { name: messages('en').avatars.turtle })).toBeChecked()
+  await expect(page.locator('img[data-avatar="turtle"]').first()).toBeVisible()
+  await page.goto('/studio/profile?state=avatar-error')
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').profile.avatarError })).toBeVisible()
+})
+
+test('the My Ocean mock shows the member avatar', async ({ page }) => {
+  await page.goto('/studio/ocean?state=small')
+  await expect(page.locator('main img[data-avatar="turtle"]')).toBeVisible()
+})
+
 test('the privacy notice follows the interface language', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101' })
   const page = await ctx.newPage()

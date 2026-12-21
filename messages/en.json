@@ -136,6 +136,8 @@
   "profile": {
     "title": "Profile",
     "intro": "How other people see your name.",
+    "avatar": "Avatar",
+    "avatarError": "Could not save your avatar. Try again.",
     "displayName": "Display name",
     "nickname": "Nickname",
     "save": "Save",
@@ -160,5 +162,15 @@
     "start": "Start a lesson",
     "lessons": "Back to lessons",
     "link": "My Ocean"
+  },
+  "avatars": {
+    "octopus": "Octopus",
+    "turtle": "Turtle",
+    "seal": "Seal",
+    "puffer": "Pufferfish",
+    "shark": "Shark",
+    "jelly": "Jellyfish",
+    "penguin": "Penguin",
+    "otter": "Otter"
   }
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { avatarIds } from '@/features/shared/avatars'
 import { locales } from '@/server/i18n/resolve-locale'
 
 // Zod strips keys it does not know, so a form can never carry status or is_admin through.
@@ -24,6 +25,7 @@ export const passwordSchema = firstRunSchema.pick({ password: true })
 export const emailLinkSchema = z.object({ token_hash: z.string().min(1), type: z.enum(['invite', 'recovery']) })
 export const namesSchema = z.object({ displayName, nickname })
 export const localeSchema = z.enum(locales)
+export const avatarSchema = z.enum(avatarIds)
 
 export type SignInInput = z.infer<typeof signInSchema>
 export type FirstRunInput = z.infer<typeof firstRunSchema>
