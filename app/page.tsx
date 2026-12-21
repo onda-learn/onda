@@ -1,5 +1,6 @@
-import { HomeView } from '@/features/home/components/home-view'
+import { redirect } from 'next/navigation'
 
+// The lesson page sends a signed-out visitor to sign-in.
 export default function HomePage() {
-  return <HomeView />
+  redirect('/lessons')
 }

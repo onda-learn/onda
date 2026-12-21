@@ -1,8 +1,4 @@
 {
-  "home": {
-    "title": "Chào mừng đến với Onda",
-    "subtitle": "Học ngắn, nhớ lâu cho tổ chức của bạn."
-  },
   "shell": {
     "brand": "onda",
     "lessons": "Bài học"
@@ -94,5 +90,21 @@
     "en": "English",
     "vi": "Tiếng Việt",
     "done": "Xong"
+  },
+  "unavailable": {
+    "title": "Hiện chưa kết nối được với Onda.",
+    "body": "Bạn vẫn đang đăng nhập. Hãy thử lại sau ít phút."
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "intro": "Cách mọi người thấy tên của bạn.",
+    "displayName": "Tên hiển thị",
+    "nickname": "Biệt danh",
+    "save": "Lưu",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu.",
+    "error": "Tên hiển thị cần dài từ 1 đến 80 ký tự.",
+    "language": "Ngôn ngữ",
+    "signOut": "Đăng xuất"
   }
 }

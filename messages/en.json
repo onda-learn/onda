@@ -1,8 +1,4 @@
 {
-  "home": {
-    "title": "Welcome to Onda",
-    "subtitle": "Microlearning for your organization."
-  },
   "shell": {
     "brand": "onda",
     "lessons": "Lessons"
@@ -94,5 +90,21 @@
     "en": "English",
     "vi": "Tiếng Việt",
     "done": "Done"
+  },
+  "unavailable": {
+    "title": "Onda can’t be reached right now.",
+    "body": "You are still signed in. Try again in a moment."
+  },
+  "profile": {
+    "title": "Profile",
+    "intro": "How other people see your name.",
+    "displayName": "Display name",
+    "nickname": "Nickname",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved.",
+    "error": "Use a display name of 1 to 80 characters.",
+    "language": "Language",
+    "signOut": "Sign out"
   }
 }

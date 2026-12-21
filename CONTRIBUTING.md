@@ -31,8 +31,19 @@ Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)
 1. Clone the repository and run `npm ci`.
 2. Start the local Supabase stack with `npm run db:start`. The first run pulls Docker images.
 3. Copy `.env.example` to `.env.local`. Fill in the keys that `npx supabase status -o env` prints: `ANON_KEY` and `SERVICE_ROLE_KEY`.
-4. Run `npm run dev` and open `http://localhost:3000`.
-5. Stop the stack with `npm run db:stop`.
+4. Run `npm run db:reset`. It applies the migrations and seeds the local accounts. Run `npm run db:seed` alone to reset the accounts to their seeded state.
+5. Run `npm run dev` and open `http://localhost:3000`.
+6. Stop the stack with `npm run db:stop`.
+
+### Local sign-in accounts
+
+The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through the Auth Admin API. All share one password, which is written in that file and works on the local stack only.
+
+| Email | Role | First sign-in |
+| --- | --- | --- |
+| `admin@example.test` | Admin | Lesson list |
+| `member@example.test` | Member with a display name | Lesson list |
+| `first-run@example.test` | Member with no display name | Set-password screen |
 
 For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 

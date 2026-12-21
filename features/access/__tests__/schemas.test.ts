@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+
+describe('access schemas', () => {
+  it('accepts a display name of 1 to 80 characters and trims it', () => {
+    expect(firstRunSchema.parse({ displayName: '  Lan  ', password: 'long-enough-1' }).displayName).toBe('Lan')
+    expect(firstRunSchema.safeParse({ displayName: 'a'.repeat(80), password: 'long-enough-1' }).success).toBe(true)
+  })
+
+  it('refuses a blank display name or one over 80 characters (E08-REQ-13.2)', () => {
+    expect(firstRunSchema.safeParse({ displayName: '   ', password: 'long-enough-1' }).success).toBe(false)
+    expect(firstRunSchema.safeParse({ displayName: 'a'.repeat(81), password: 'long-enough-1' }).success).toBe(false)
+  })
+
+  it('refuses a short password', () => {
+    expect(firstRunSchema.safeParse({ displayName: 'Lan', password: 'short' }).success).toBe(false)
+  })
+
+  it('turns a blank nickname into null', () => {
+    expect(namesSchema.parse({ displayName: 'Lan', nickname: ' ' })).toEqual({ displayName: 'Lan', nickname: null })
+  })
+
+  it('drops rights fields (E08-REQ-16.4)', () => {
+    const parsed = namesSchema.parse({ displayName: 'Lan', nickname: '', is_admin: true, status: 'active' })
+    expect(parsed).not.toHaveProperty('is_admin')
+    expect(parsed).not.toHaveProperty('status')
+  })
+
+  it('accepts only vi and en', () => {
+    expect(localeSchema.safeParse('vi').success).toBe(true)
+    expect(localeSchema.safeParse('fr').success).toBe(false)
+  })
+
+  it('needs a valid email and a password to sign in', () => {
+    expect(signInSchema.safeParse({ email: 'nope', password: 'x' }).success).toBe(false)
+    expect(signInSchema.safeParse({ email: 'a@b.test', password: '' }).success).toBe(false)
+    expect(signInSchema.safeParse({ email: 'a@b.test', password: 'x' }).success).toBe(true)
+  })
+})
