@@ -13,9 +13,9 @@ export function VideoSlot({ title, state, children }: { title: string; state: Vi
       className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-xl bg-player text-white"
     >
       {children && <div className="absolute inset-0">{children}</div>}
-      {state === 'ready' && !children && <span aria-hidden className="grid size-14 place-items-center rounded-full bg-surface/15 text-2xl">▶</span>}
+      {state === 'ready' && !children && <span aria-hidden className="grid size-14 place-items-center rounded-full bg-surface/15 text-xl">▶</span>}
       {state === 'loading' && <span aria-hidden className="pointer-events-none relative size-10 rounded-full border-4 border-white/30 border-t-white motion-safe:animate-spin" />}
-      {state === 'error' && <span aria-hidden className="relative grid size-full place-items-center bg-player text-3xl">!</span>}
+      {state === 'error' && <span aria-hidden className="relative grid size-full place-items-center bg-player text-xl">!</span>}
     </div>
   )
 }

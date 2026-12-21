@@ -25,9 +25,10 @@ colors:
   focus: '#FF9532'
 typography:
   body: {fontFamily: 'ui-rounded, system-ui, sans-serif', fontSize: 16px, lineHeight: 1.45}
-  title: {fontSize: 26px, lineHeight: 1.18, letterSpacing: '-0.9px'}
-  question: {fontSize: 21px, lineHeight: 1.3}
-  action: {fontSize: 17px, fontWeight: 700}
+  title: {fontSize: 20px, fontWeight: 800}
+  question: {fontSize: 18px}
+  action: {fontSize: 16px, fontWeight: 700}
+  support: {fontSize: 14px}
 rounded: {sm: 11px, md: 17px, lg: 18px, xl: 22px, full: 9999px}
 spacing: {compact: 15px, gutter: 21px, wide: 30px, section: 22px}
 components:
@@ -52,11 +53,20 @@ Use ink on white with a pale periwinkle surround. Violet signals action. Mint sh
 
 ## Typography
 
-Inherit the body family throughout. Use the title for the lesson, the question size for prompts and 14px for supporting text. Let Vietnamese accents and longer translations wrap naturally. Limit uppercase to short context labels.
+Inherit the body family throughout. Use only stock Tailwind sizes text-sm, text-base, text-lg and text-xl, as shadcn/ui does; no custom size tokens.
+
+| Role | Class | Size |
+| --- | --- | --- |
+| Screen title (h1) | `text-xl` | 20px |
+| Prompt, question, in-screen heading (h2) | `text-lg` | 18px |
+| Body, buttons, choice text, input text | `text-base` | 16px |
+| Supporting text, hints, chips, captions, uppercase context labels, bottom-bar labels | `text-sm` | 14px |
+
+Weight carries hierarchy where size no longer does: bold or extra-bold for titles and actions, semibold for labels. Inputs stay at 16px so iOS does not zoom on focus. Let Vietnamese accents and longer translations wrap naturally. Limit uppercase to short context labels. Keep copy short: titles of about five words, one-sentence captions, buttons of one to three words.
 
 ## Layout & Spacing
 
-Center one white column up to 530px including padding. Start with 21px side gutters. At 365px and below use 15px and a 23px title. From 600px use 30px gutters and rounded outer corners. Let the primary action settle near the bottom on short screens of content and follow the content when it grows. Reserve safe area and shadow space.
+Center one white column up to 530px including padding. Start with 21px side gutters. At 365px and below use 15px gutters. From 600px use 30px gutters and rounded outer corners. Let the primary action settle near the bottom on short screens of content and follow the content when it grows. Reserve safe area and shadow space.
 
 ## Elevation & Depth
 

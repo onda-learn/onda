@@ -45,7 +45,6 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
 const stop = (page: Page, title: string) => page.getByRole('link', { name: new RegExp(title) })
-const position = (n: number, total: number) => m('courseMap.position').replace('{current}', String(n)).replace('{total}', String(total))
 
 // Finishes the four activities of the first sample lesson from its resume point.
 async function finishFirstLesson(page: Page) {
@@ -74,7 +73,6 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopCurrent'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopUpcoming'))
-  await expect(page.getByText(position(1, 2))).toBeVisible()
   await page.getByRole('link', { name: m('courseMap.continue') }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   await finishFirstLesson(page)
@@ -86,7 +84,6 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await section.getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopCurrent'))
-  await expect(page.getByText(position(2, 2))).toBeVisible()
 })
 
 test('a member opens a later stop directly from the map (E05-REQ-03.2)', async ({ page }) => {
@@ -136,7 +133,6 @@ test('a long map opens scrolled to the current stop, and the continue action sta
   await expect(stop(page, 'Long stop 10')).toBeInViewport()
   await expect(stop(page, 'Long stop 1$')).not.toBeInViewport()
   await expect(page.getByRole('link', { name: m('courseMap.continue') })).toBeInViewport()
-  await expect(page.getByText(position(10, 12))).toBeInViewport()
 })
 
 test('a finished course shows the completed state and no continue action (E05-REQ-02.4)', async ({ page }) => {

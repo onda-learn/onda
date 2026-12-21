@@ -10,7 +10,7 @@ export function ActivityProgress({ current, total, completed, hrefs }: { current
         {Array.from({ length: total }, (_, i) => {
           const isCurrent = i === current - 1
           const filled = completed ? completed[i] === true || isCurrent : i < current
-          // Violet marks where the learner is, mint what is done, grey what is left. The count below says it in words too.
+          // Violet marks where the learner is, mint what is done, grey what is left.
           const bar = <span className={`block h-[7px] rounded-full ${isCurrent ? 'bg-primary' : filled ? 'bg-progress' : 'bg-track'}`} />
           const href = hrefs?.[i]
           return href ? (
@@ -22,7 +22,7 @@ export function ActivityProgress({ current, total, completed, hrefs }: { current
           )
         })}
       </div>
-      <p className="mt-2 text-support font-semibold text-muted">{t('progress', { current, total })}</p>
+      <p className="sr-only">{t('progress', { current, total })}</p>
     </div>
   )
 }

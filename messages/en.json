@@ -5,27 +5,24 @@
   },
   "signIn": {
     "title": "Sign in",
-    "intro": "Use the email and password for your Onda account.",
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in…",
     "error": "That email and password don’t match. Try again.",
-    "help": "Forgot your password? Ask the person who manages Onda for a new email."
+    "help": "Forgot your password? Ask your Onda manager for a new email."
   },
   "setPassword": {
     "title": "Set your password",
-    "intro": "Choose your display name and a password for next time.",
-    "introRecovery": "Choose a new password for next time.",
     "displayName": "Display name",
     "password": "Password",
     "passwordHint": "Pick one you don’t use anywhere else.",
     "submit": "Save and continue",
     "submitting": "Saving…",
-    "error": "Choose a password of at least {min} characters and try again.",
-    "errorDisplayName": "Enter a display name of 1 to 80 characters.",
+    "error": "Use at least {min} characters.",
+    "errorDisplayName": "Display name needs 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
-    "expiredBody": "Ask the person who manages Onda for a fresh email."
+    "expiredBody": "Ask your Onda manager for a new email."
   },
   "nav": {
     "label": "Main menu",
@@ -36,29 +33,25 @@
   },
   "home": {
     "keepLearning": "Keep learning",
-    "upNext": "Up next",
-    "allDone": "You have finished every lesson for now. Open any lesson to look back.",
-    "openLessons": "See all lessons",
+    "allDone": "You’ve finished every lesson.",
+    "openLessons": "See lessons",
     "greetingFirst": "Let's grow your first coral together.",
     "greetingToday": "Lovely work today.",
     "greetingPlain": "Good to see you again.",
     "greetingBack": "Welcome back, your reef is just as you left it.",
-    "streakChip": "{count, plural, one {# day in a row} other {# days in a row}}",
-    "progress": "{done} of {total} activities done",
+    "progress": "{done} of {total} steps done",
     "courses": "Courses"
   },
   "lessonList": {
     "title": "Lessons",
-    "activities": "{count, plural, one {# activity} other {# activities}}",
     "otherLessons": "Other lessons",
     "emptyTitle": "No lessons yet.",
-    "emptyBody": "Published lessons appear here.",
-    "openMap": "Open course map"
+    "emptyBody": "Lessons will show up here.",
+    "openMap": "Open map"
   },
   "courseMap": {
     "mapLabel": "Course map",
     "progress": "{done} of {total} stops done",
-    "position": "Stop {current} of {total}",
     "stopDone": "Done",
     "stopCurrent": "You are here",
     "stopUpcoming": "Not started",
@@ -67,31 +60,27 @@
     "lectureUpcoming": "Coming up",
     "continue": "Continue",
     "completeTitle": "Course complete",
-    "completeBody": "You finished every stop. Open any stop to look back.",
     "allLessons": "All lessons",
     "notFoundTitle": "This course is not available.",
-    "notFoundBody": "It may have been removed or is not published yet."
+    "notFoundBody": "It may have been removed."
   },
   "lesson": {
-    "progress": "Activity {current} of {total}",
+    "progress": "Step {current} of {total}",
     "videoLabel": "Video: {title}",
-    "hintTitle": "In this lesson",
-    "openActivity": "Open activity {n}",
-    "playNext": "Play the next video",
-    "ended": "That video is finished.",
+    "openActivity": "Open step {n}",
+    "playNext": "Next video",
     "preview": "Preview. Nothing you do here is saved.",
-    "afterVideo": "When the video ends, you’ll try a question.",
-    "startQuiz": "Take the quiz now",
+    "startQuiz": "Take the quiz",
     "loading": "Getting your video ready…",
     "error": "The video couldn’t load.",
-    "retry": "Retry playback",
+    "retry": "Try again",
     "leftVideo": "Finish this video to complete the lesson.",
     "leftQuiz": "Finish this quiz to complete the lesson."
   },
   "quiz": {
-    "tag": "Practice · Question {current} of {total}",
+    "tag": "Question {current} of {total}",
     "choices": "Answers",
-    "replay": "Watch the video again",
+    "replay": "Watch again",
     "check": "Check",
     "checking": "Checking your answer…",
     "tryAgain": "Try again",
@@ -101,17 +90,14 @@
     "rowWrong": "Not quite",
     "rowCorrect": "Correct",
     "rowEarlier": "Your earlier answer",
-    "offline": "Your answer hasn’t been sent yet.",
-    "offlineHint": "Your choice is kept. Try again when you’re back online.",
+    "offline": "Your answer wasn’t sent.",
+    "offlineHint": "Your choice is kept. Try again when you’re online.",
     "retry": "Retry",
-    "saveFailed": "Your progress hasn’t been saved yet.",
+    "saveFailed": "Couldn’t save. Try again.",
     "retrySave": "Retry saving"
   },
   "summary": {
-    "tag": "Lesson complete",
     "headline": "You finished “{title}”.",
-    "body": "Come back to review the questions whenever you like.",
-    "saved": "Your progress is saved.",
     "back": "Back to home",
     "review": "Review the question",
     "rewardsTitle": "Earned this time",
@@ -123,62 +109,57 @@
   },
   "review": {
     "tag": "Review",
-    "intro": "Try the question first. Your earlier answer comes after.",
     "reveal": "Show my earlier answer",
-    "earlierTitle": "Your earlier answer: {answer}",
-    "listIntro": "Pick a question to try again.",
+    "earlierTitle": "Last time you chose: {answer}",
     "done": "Done",
     "emptyTitle": "Nothing to review yet.",
     "emptyBody": "Finish a lesson and its questions will wait for you here.",
     "browse": "Browse lessons"
   },
   "accessLost": {
-    "title": "This lesson is no longer available to you.",
-    "body": "Nothing from it is shown here. Pick another lesson to carry on.",
+    "title": "This lesson is unavailable",
+    "body": "Pick another lesson to carry on.",
     "back": "Back to lessons"
   },
   "privacy": {
     "title": "Who can see your progress",
-    "body": "Your saved position, answers and results are visible to you only. Other members, including admins, cannot see them. The person who runs this Onda installation has database access and could read them.",
-    "back": "Back to lessons"
+    "mine": "Your position, answers, results and My Ocean are visible to you only.",
+    "others": "Other members, including admins, cannot see them.",
+    "operator": "The person who runs this Onda installation has database access and could read them.",
+    "back": "Back to profile"
   },
   "language": {
     "title": "Language",
-    "intro": "Choose the language you read Onda in.",
     "en": "English",
     "vi": "Tiếng Việt",
     "done": "Done"
   },
   "unavailable": {
-    "title": "Onda can’t be reached right now.",
-    "body": "You are still signed in. Try again in a moment."
+    "title": "Can’t reach Onda right now.",
+    "body": "Try again in a moment."
   },
   "profile": {
     "title": "Profile",
-    "intro": "How other people see your name.",
     "avatar": "Avatar",
-    "avatarError": "Could not save your avatar. Try again.",
+    "avatarError": "Couldn’t save. Try again.",
     "displayName": "Display name",
     "nickname": "Nickname",
     "save": "Save",
     "saving": "Saving…",
     "saved": "Saved.",
-    "error": "Use a display name of 1 to 80 characters.",
+    "error": "Use 1 to 80 characters.",
     "language": "Language",
     "signOut": "Sign out"
   },
   "ocean": {
     "title": "My Ocean",
-    "audience": "Only you can see My Ocean. Other members, including admins, cannot. The person who runs this Onda installation has database access and could read the records behind it.",
-    "changed": "A new coral for finishing “{title}”.",
-    "changedUntitled": "A new coral for finishing a lesson.",
+    "changed": "A new coral from “{title}”.",
+    "changedUntitled": "A new coral from a lesson.",
     "welcomeBack": "Welcome back. Your reef is just as you left it.",
-    "emptyTitle": "Your reef is waiting for its first coral.",
     "emptyBody": "Finish a lesson and a coral grows here.",
     "corals": "Corals",
     "stars": "Stars",
-    "streak": "Learning days in a row",
-    "days": "{count, plural, one {# day} other {# days}}",
+    "streak": "{count, plural, one {# day in a row} other {# days in a row}}",
     "start": "Start a lesson",
     "lessons": "Back to home",
     "link": "My Ocean"

@@ -30,7 +30,7 @@ export function StateNotice({
       aria-live={alert ? 'assertive' : 'polite'}
       className={`rounded-lg px-4 py-3.5 text-base leading-snug outline-none ${TONES[tone]}`}
     >
-      {title && <p className="text-action font-bold">{title}</p>}
+      {title && <p className="text-base font-bold">{title}</p>}
       {children && <div className={title ? 'mt-1' : ''}>{children}</div>}
     </div>
   )

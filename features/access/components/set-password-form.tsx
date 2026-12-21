@@ -30,7 +30,7 @@ export function SetPasswordForm({ status, recovery = false, onSubmit }: { status
         onSubmit?.(new FormData(e.currentTarget))
       }}
     >
-      <ScreenHeading title={t('title')} intro={t(recovery ? 'introRecovery' : 'intro')} />
+      <ScreenHeading title={t('title')} />
       <div className="flex flex-col gap-4">
         {status === 'unavailable' && (
           <StateNotice tone="warning" alert title={tu('title')}>

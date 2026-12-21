@@ -16,7 +16,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
   return (
     <ScreenShell nav={{ current: 'me', base: '/studio' }}>
-      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" />
+      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy" />
     </ScreenShell>
   )
 }

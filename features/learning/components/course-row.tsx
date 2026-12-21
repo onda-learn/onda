@@ -14,7 +14,7 @@ export function CourseRow({ courses }: { courses: Course[] }) {
   if (courses.length === 0) return null
   return (
     <section aria-labelledby="home-courses" className="mb-6">
-      <h2 id="home-courses" className="mb-3 text-xl font-extrabold tracking-[-0.5px]">
+      <h2 id="home-courses" className="sr-only">
         {t('courses')}
       </h2>
       <ul aria-labelledby="home-courses" className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3 pt-1">
@@ -25,7 +25,7 @@ export function CourseRow({ courses }: { courses: Course[] }) {
                 <Image src={`/journey/${ART[c.theme]}.svg`} alt="" width={56} height={56} unoptimized className="h-14 w-auto" />
               </span>
               <span className="break-words font-extrabold leading-tight">{c.title}</span>
-              <span className="mt-1 text-support text-muted">{map('progress', { done: c.done, total: c.total })}</span>
+              <span className="mt-1 text-sm text-muted">{map('progress', { done: c.done, total: c.total })}</span>
             </a>
           </li>
         ))}

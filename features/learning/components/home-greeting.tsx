@@ -11,8 +11,8 @@ export function HomeGreeting({ avatar, displayName, line }: { avatar: string | n
     <section data-greeting className="mb-3 flex items-center gap-3">
       <Avatar avatar={avatar} displayName={displayName} size={44} />
       <div className="min-w-0 flex-1">
-        <h1 className="break-words text-question font-extrabold leading-tight">{displayName}</h1>
-        <p className="mt-0.5 flex items-start gap-1.5 text-support text-muted">
+        <h1 className="break-words text-xl font-extrabold leading-tight">{displayName}</h1>
+        <p className="mt-0.5 flex items-start gap-1.5 text-sm text-muted">
           <Image src="/brand/may.svg" alt="" width={22} height={22} unoptimized className="mt-px shrink-0" />
           <span data-greeting-line>{t(line)}</span>
         </p>

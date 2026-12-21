@@ -76,16 +76,14 @@ test('the list shows the course, its lectures and lessons, then the other lesson
 
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
-  await expect(page.getByText(m('privacy.body'))).toBeVisible()
 })
 
-test('a member who resumes straight into a quiz sees the progress privacy notice (E01-REQ-02)', async ({ page }) => {
+test('a member who resumes straight into a quiz lands on its question (E01-REQ-02)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
   await signIn(page, who)
   await page.goto(`/lessons/${id}/2`)
   await expect(heading(page, 'Which one is an open question?')).toBeVisible()
-  await expect(page.getByText(m('privacy.body'))).toBeVisible()
 })
 
 test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', async ({ page }) => {
@@ -95,9 +93,8 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
 
-  // Activity 1: notice, position, then the video ends and the first question takes focus.
-  await expect(page.getByText(m('privacy.body'))).toBeVisible()
-  await expect(page.getByText('Activity 1 of 4')).toBeVisible()
+  // Activity 1: position, then the video ends and the first question takes focus.
+  await expect(page.getByText('Step 1 of 4')).toBeVisible()
   await player(page, 'ended')
   const first = heading(page, 'Which one is an open question?')
   await expect(first).toBeFocused()
@@ -127,13 +124,13 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
 
   // The first quiz led to the second video. Sign out, sign in, and resume there.
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
-  await expect(page.getByText('Activity 3 of 4')).toBeVisible()
+  await expect(page.getByText('Step 3 of 4')).toBeVisible()
   expect(await progressOf(who.id)).toHaveLength(2)
   await signOut(page)
   await signIn(page, who)
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
-  await expect(page.getByText('Activity 3 of 4')).toBeVisible()
+  await expect(page.getByText('Step 3 of 4')).toBeVisible()
 
   // Free order from the bar, and no summary while an activity is incomplete.
   await page.getByRole('link', { name: m('lesson.openActivity').replace('{n}', '4') }).click()
@@ -155,7 +152,6 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/summary$`))
   await expect(heading(page, `You finished “${SAMPLE}”.`)).toBeVisible()
-  await expect(page.getByText(m('summary.saved'))).toBeVisible()
 
   // Review: the question comes first, the earlier answer behind a reveal, replay available.
   await page.getByRole('link', { name: m('summary.review') }).click()
@@ -174,7 +170,6 @@ test('a video that ends before another video offers to play it (E01-REQ-06.1)', 
   await signIn(page, who)
   await page.goto(`/lessons/${id}/1`)
   await player(page, 'ended')
-  await expect(page.getByText(m('lesson.ended'))).toBeVisible()
   await page.getByRole('link', { name: m('lesson.playNext') }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
 })
@@ -286,7 +281,6 @@ test('the video loading state ends on ready and its mark never takes pointer eve
   await expect(slot.locator('span[aria-hidden]')).toHaveCSS('pointer-events', 'none')
   await player(page, 'ready')
   await expect(page.getByText(m('lesson.loading'))).toHaveCount(0)
-  await expect(page.getByText(m('lesson.afterVideo'))).toBeVisible()
   const box = (await slot.boundingBox())!
   const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])
   expect(top).not.toBe('SPAN')
@@ -347,16 +341,13 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
 })
 
-// Item 5: a preview saves nothing, so it does not talk about saved progress.
-test('a draft preview does not show the progress privacy notice (admin preview contradiction)', async ({ page }) => {
+test('a draft preview says nothing is saved (admin preview)', async ({ page }) => {
   const id = await lessonId('Listen before you ask (draft)')
   await signIn(page, seedAccounts.admin)
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-  await expect(page.getByText(m('privacy.body'))).toHaveCount(0)
   await page.goto(`/lessons/${id}/2`)
   await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-  await expect(page.getByText(m('privacy.body'))).toHaveCount(0)
 })
 
 // Item 6: current, completed and upcoming segments each have their own colour.

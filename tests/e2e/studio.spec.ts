@@ -33,20 +33,40 @@ for (const s of screens) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(overflow).toBeLessThanOrEqual(0)
+      // One narrow scale: every text node computes to a stock Tailwind size (text-sm, base, lg, xl).
+      const sizes = await page.evaluate(() => {
+        const found = new Set<number>()
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+          if (n.textContent?.trim() && n.parentElement) found.add(parseFloat(getComputedStyle(n.parentElement).fontSize))
+        }
+        return [...found]
+      })
+      expect(sizes.filter((px) => ![14, 16, 18, 20].includes(px))).toEqual([])
       expect(errors).toEqual([])
     })
   }
 }
 
-test('the video mock shows the progress privacy notice and the activity line', async ({ page }) => {
+test('the video mock carries no privacy block and keeps the activity count as text', async ({ page }) => {
   await page.goto('/studio/video?state=ready')
-  await expect(page.getByText(messages('en').privacy.body)).toBeVisible()
-  await expect(page.getByText('Activity 2 of 4')).toBeVisible()
+  await expect(page.getByText(messages('en').privacy.others)).toHaveCount(0)
+  await expect(page.getByText('Step 2 of 4')).toHaveClass(/sr-only/)
 })
 
-test('the quiz mock shows the progress privacy notice', async ({ page }) => {
+test('the quiz mock carries no privacy block', async ({ page }) => {
   await page.goto('/studio/quiz?state=question')
-  await expect(page.getByText(messages('en').privacy.body)).toBeVisible()
+  await expect(page.getByText(messages('en').privacy.others)).toHaveCount(0)
+})
+
+test('the profile links to the full privacy statement and back', async ({ page }) => {
+  const p = messages('en').privacy
+  await page.goto('/studio/profile?state=form')
+  await page.getByRole('link', { name: p.title }).click()
+  await expect(page).toHaveURL(/\/studio\/privacy/)
+  for (const line of [p.mine, p.others, p.operator]) await expect(page.getByText(line)).toBeVisible()
+  await page.getByRole('link', { name: p.back }).click()
+  await expect(page).toHaveURL(/\/studio\/profile/)
 })
 
 test('the set-password mock shows a message for the failing field', async ({ page }) => {
@@ -94,11 +114,11 @@ test('the My Ocean mock shows the member avatar', async ({ page }) => {
   await expect(page.locator('main img[data-avatar="turtle"]')).toBeVisible()
 })
 
-test('the privacy notice follows the interface language', async ({ browser }) => {
+test('the privacy statement follows the interface language', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101' })
   const page = await ctx.newPage()
-  await page.goto('/studio/video?state=ready')
-  await expect(page.getByText(messages('vi').privacy.body)).toBeVisible()
+  await page.goto('/studio/privacy?state=statement')
+  await expect(page.getByText(messages('vi').privacy.mine)).toBeVisible()
   await ctx.close()
 })
 
@@ -147,12 +167,13 @@ test('the ocean mock states: empty invites, small and large draw one coral per l
   const o = messages('en').ocean
   const corals = page.locator('main img[src^="/my-ocean/"]')
   await page.goto('/studio/ocean?state=empty')
-  await expect(page.getByText(o.emptyTitle)).toBeVisible()
+  await expect(page.getByText(o.emptyBody)).toBeVisible()
   await expect(corals).toHaveCount(0)
   await page.goto('/studio/ocean?state=small')
   await expect(corals).toHaveCount(4)
   await expect(page.getByText(o.changed.replace('{title}', 'Ask follow-up questions'))).toBeVisible()
-  await expect(page.getByText(o.audience)).toBeVisible()
+  await expect(page.locator('[data-chip="stars"]')).toContainText(o.stars)
+  await expect(page.locator('[data-chip="streak"]')).toHaveText('3 days in a row')
   await page.goto('/studio/ocean?state=large')
   await expect(corals).toHaveCount(120)
   await page.goto('/studio/ocean?state=returning')
@@ -190,7 +211,7 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
   await expect(page.locator('[data-chip="streak"]')).toHaveText('3 days in a row')
   await expect(keep).toHaveAttribute('href', '/studio/video')
   await expect(keep).toHaveAccessibleDescription('Follow up with care')
-  await expect(page.getByText('0 of 2 activities done')).toBeVisible()
+  await expect(page.getByText('0 of 2 steps done')).toBeVisible()
   await expect(courseRow.getByRole('listitem')).toHaveCount(2)
   await expect(courseRow.getByRole('link', { name: /Everyday conversations/ })).toHaveAttribute('href', '/studio/course-map')
   await expect(bar.getByRole('link', { name: en.nav.home, exact: true })).toHaveAttribute('aria-current', 'page')

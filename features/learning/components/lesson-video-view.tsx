@@ -3,13 +3,9 @@ import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { ActivityProgress } from './activity-progress'
-import { PrivacyNotice } from './privacy-notice'
 import { VideoSlot, type VideoSlotState } from './video-slot'
 
 export type VideoLesson = {
-  // A preview saves nothing, so it says nothing about saved progress.
-  preview?: boolean
-  lectureTitle?: string
   lessonTitle: string
   videoTitle: string
   hint?: string
@@ -48,20 +44,13 @@ export function LessonVideoView({
   return (
     <>
       <ActivityProgress current={lesson.activityIndex} total={lesson.activityCount} completed={lesson.completed} hrefs={lesson.activityHrefs} />
-      <ScreenHeading tag={lesson.lectureTitle} title={lesson.lessonTitle} />
+      <ScreenHeading title={lesson.lessonTitle} />
       <VideoSlot title={lesson.videoTitle} state={SLOT[state]}>{children}</VideoSlot>
       <div className="mt-5 flex flex-col gap-4">
         {state === 'loading' && <StateNotice>{t('loading')}</StateNotice>}
         {state === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
-        {state === 'ended' && <StateNotice tone="success">{t('ended')}</StateNotice>}
         {state === 'save-failed' && <StateNotice tone="error" alert>{tq('saveFailed')}</StateNotice>}
-        {state === 'ready' && (
-          <>
-            {lesson.hint && <StateNotice title={t('hintTitle')}>{lesson.hint}</StateNotice>}
-            <p className="text-support leading-relaxed text-muted">{t('afterVideo')}</p>
-          </>
-        )}
-        {!lesson.preview && <PrivacyNotice />}
+        {state === 'ready' && lesson.hint && <StateNotice>{lesson.hint}</StateNotice>}
       </div>
       <Footer pinned>
         {state === 'error' && (

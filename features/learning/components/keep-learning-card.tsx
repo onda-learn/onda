@@ -26,15 +26,13 @@ export function KeepLearningCard({ target, hasLessons, lessonsHref }: { target: 
   const percent = target.activityCount > 0 ? Math.min(100, Math.round((target.completed / target.activityCount) * 100)) : 0
   return (
     <section aria-labelledby="keep-learning-title" className="mb-6 rounded-xl border-2 border-line p-4 shadow-[0_3px_var(--color-lip)]">
-      <p className="text-label font-extrabold uppercase tracking-[1.35px] text-muted">{t('upNext')}</p>
-      <h2 id="keep-learning-title" className="mt-1 break-words text-xl font-extrabold leading-tight tracking-[-0.5px]">
+      <h2 id="keep-learning-title" className="break-words text-lg font-extrabold leading-tight">
         {target.title}
       </h2>
-      <p className="mt-1 text-support text-muted">{list('activities', { count: target.activityCount })}</p>
       <div data-progress-bar aria-hidden className="mt-3 h-[7px] rounded-full bg-track">
         <div className="h-full rounded-full bg-progress" style={{ width: `${percent}%` }} />
       </div>
-      <p className="mt-1.5 text-support font-semibold text-muted">{t('progress', { done: target.completed, total: target.activityCount })}</p>
+      <p className="mt-1.5 text-sm font-semibold text-muted">{t('progress', { done: target.completed, total: target.activityCount })}</p>
       <div className="mt-4">
         <PrimaryAction href={target.href} describedBy="keep-learning-title">
           {t('keepLearning')}

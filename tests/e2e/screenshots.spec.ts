@@ -106,7 +106,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await shot(page, 'summary')
 
   await page.getByRole('link', { name: m('summary.ocean') }).click()
-  await expect(page.getByText(m('ocean.audience'))).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   // The new coral grows in first; shoot the finished reef.
   await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
   await shot(page, 'my-ocean')

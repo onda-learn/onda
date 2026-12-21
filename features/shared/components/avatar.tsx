@@ -11,8 +11,8 @@ export function Avatar({ avatar, displayName, size = 40 }: { avatar: string | nu
     <span
       aria-hidden
       data-avatar="none"
-      style={{ width: size, height: size, fontSize: size * 0.45 }}
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-tile font-extrabold text-tile-ink"
+      style={{ width: size, height: size }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full bg-tile text-xl font-extrabold text-tile-ink"
     >
       {initialOf(displayName)}
     </span>

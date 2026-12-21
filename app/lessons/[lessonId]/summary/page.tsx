@@ -25,13 +25,12 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     return (
       <ScreenShell exitHref="/lessons">
         <LessonSummary
-          summary={{ headline: t('headline', { title }), body: t('body') }}
+          summary={{ headline: t('headline', { title }) }}
           homeHref="/"
           reviewHref="/review"
           // A completion that earned a coral lets My Ocean grow it in (E06-REQ-07.2).
           oceanHref={rewards?.success && rewards.data.lesson > 0 ? `/ocean?new=${lessonId}` : '/ocean'}
           rewards={rewards?.success ? rewards.data : null}
-          saved={!preview}
         />
       </ScreenShell>
     )

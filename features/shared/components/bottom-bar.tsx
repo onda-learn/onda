@@ -51,7 +51,7 @@ export function BottomBar({ current, base = '' }: Nav) {
             <a
               href={hrefs[item]}
               aria-current={item === current ? 'page' : undefined}
-              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-label ${item === current ? 'font-extrabold text-ink' : 'font-bold text-muted'}`}
+              className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-sm ${item === current ? 'font-extrabold text-ink' : 'font-bold text-muted'}`}
             >
               <span className={`flex h-7 w-12 items-center justify-center rounded-full ${item === current ? 'bg-selected' : ''}`}>
                 <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

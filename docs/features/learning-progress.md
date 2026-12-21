@@ -10,9 +10,9 @@ tags: [learning, feedback, progress]
 
 # Practice and progress
 
-Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md), for example “Activity 2 of 4”. Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. **Built.**
+Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md). Its count, for example “Step 2 of 4”, is text for assistive technology only. Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. **Built.**
 
-An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress, so it omits the progress privacy notice.
+An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress, so a draft opens with a short note that nothing is saved.
 
 ## What the learner sees next
 
@@ -49,7 +49,7 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 
 [Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered, in the order of the lesson list. A learner opens a question and tries it before replaying the video. The earlier answer waits behind a reveal. A correct retry alone does not establish that they can apply the idea in a new situation.
 
-Onda tells learners who can see their saved position, attempts and results. Other members, including admins, cannot view that history. The installation operator has database access and could read it. The notice shows on every video screen.
+Onda tells learners who can see their progress, answers, results and My Ocean. Other members, including admins, cannot view them. The installation operator has database access and could read them. The statement lives on its own privacy page, linked from the profile. No video, quiz or My Ocean screen repeats it.
 
 The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function that returns two counts: members with attempts on one day, and on two or more days. See the [member rights decision](../adr/0010-member-rights.md).
 

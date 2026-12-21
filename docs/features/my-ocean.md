@@ -36,10 +36,11 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 ## The My Ocean screen
 
 - One reef with one coral per completed lesson, oldest first. Each lesson always draws the same artwork.
-- One sentence says what changed, for example "A new coral for finishing <lesson>". If the lesson was removed, the sentence names no lesson.
-- The star total, the streak and the coral count show smaller than the reef, each with a text label.
-- A sentence says that only the learner sees My Ocean.
-- With no completed lesson, Onda invites the learner to a first lesson.
+- The reef is the screen. It gets most of the room.
+- One short sentence says what changed, for example "A new coral from <lesson>". After a break it is the welcome-back line. If the lesson was removed, the sentence names no lesson.
+- The star total and the streak sit on the reef as small chips. The streak chip waits for the first learning day. The coral count is text for assistive technology only, because the reef shows it. Every number carries a text label for assistive technology.
+- The screen holds no sentence about who can see it. That statement lives on the privacy page, linked from the profile.
+- With no completed lesson, one short line invites the learner to a first lesson.
 - The artwork is decorative. Every count and change is also text, in reading order.
 - The reef shows 3 corals per row up to 12 corals, then 5 per row. Nothing is hidden. A very large reef grows taller. The layout is checked to 120 corals.
 
@@ -57,8 +58,8 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
    | Two or more days without learning | Welcome back, your reef is just as you left it. |
 
    "Learned" means a learning day: a day with a completed activity or a submitted answer, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
-2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small labelled chips with a solid background. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
-3. **Keep-learning card.** The target lesson's title, its activity count, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
+2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
+3. **Keep-learning card.** The target lesson's title, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
 4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
 
 At 390 × 844 the greeting, the reef with its chips and the card with its action show without scrolling. At 360 × 640 the action still shows above the bottom bar.
@@ -97,7 +98,7 @@ The summary lists the rewards earned by that completion, one line each: daily st
 
 ## Who can see it
 
-Only the learner. No other member and no admin can read another learner's stars, streak or reef through the app ([ADR-0010](../adr/0010-member-rights.md)). The installation operator has database access and could read the underlying records.
+Only the learner. No other member and no admin can read another learner's stars, streak or reef through the app ([ADR-0010](../adr/0010-member-rights.md)). The installation operator has database access and could read the underlying records. The privacy page, linked from the profile, says so in plain words and covers My Ocean.
 
 ## Decisions and limits
 
