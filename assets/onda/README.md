@@ -4,7 +4,7 @@ Open [the gallery](index.html) locally to inspect the transparent SVGs. Select a
 
 - `journey/<theme>/` holds lecture landmarks and one current-position marker per theme (rocket, boat or pack). Keep lesson stops, path geometry, labels and focus states in the interface. Switching themes preserves progress. Reuse landmarks when needed.
 - `my-ocean/coral-1.svg` through `coral-4.svg` share a baseline. Swap them in the same square to show growth. These are visual samples. They do not set reward thresholds.
-- `companion/may.svg` is the chat avatar.
+- [May](companion/may.svg) is Onda’s official whale mascot. Use **Mây** in Vietnamese and **May** in English. The [lesson mockup](../../_bmad-output/initiative-onda-v1/ux-quick-onda/.working/video-quiz-companion.html) shows the whale in the video and as the AI companion avatar.
 
 Use SVGs as separate images to isolate gradient IDs. Provide localized text for meaning and empty alt text for purely decorative images. Keep filenames stable and update the gallery with new artwork.
 
@@ -15,3 +15,9 @@ The planets and rocket come from Onda's [Space V2 prototype](../../_bmad-output/
 Open the [avatar picker and reef studies](ocean.html). The picker previews eight circular portraits at full size and 32px. Selection lasts only while this page is open. Each filename under `avatars/` gives a stable identifier, such as `turtle`. Use a localized label for the choice. Keep Mây distinct from member avatars.
 
 The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
+
+## Brand artwork
+
+See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the proposed [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
+
+Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS page size, background graphics enabled and browser headers and footers disabled. Check all five pages after export.
