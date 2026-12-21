@@ -17,7 +17,7 @@ One lesson with one learning goal. **Designed, not yet built.**
 | `id` | `uuid` | Primary key. |
 | `title` | `text` | _Nullable._ The lesson title. |
 | `goal` | `text` | _Nullable._ The one learning goal. |
-| `content_language` | `text` | Language of the lesson content, as a language tag. |
+| `content_language` | `text` | Language of the lesson content, as a language tag. Set at creation. |
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`. Default `draft`. See [Publish a lesson](../../workflows/publish-lesson.md). |
 | `version` | `integer` | Default `1`. The system raises it by one on each save. |
 | `published_at`, `published_by` | Multiple | _Nullable._ The moment of publication and the admin who published. |

@@ -22,7 +22,7 @@ The operator has checked invitation support in the deployed Studio. Email delive
 
 1. The operator looks up the address in Studio and sends an invitation to the new member.
 2. The member opens the invitation email and follows the link to Onda.
-3. The member sets a password and signs in.
+3. The member sets a password, enters a display name and signs in.
 4. The member opens a permitted published lesson.
 
 ## Sequence

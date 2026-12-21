@@ -31,6 +31,8 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 
 Only Video and Quiz count in v0.1. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A document or note attached to the lesson adds no learner step.
 
+A lesson records the language of its content. A new draft takes the admin's interface language, and the admin can change it.
+
 Each choice of a question has its own explanation. The lesson form can let an admin enter one explanation and reuse it for several choices.
 
 A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.

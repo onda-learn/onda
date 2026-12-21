@@ -36,6 +36,6 @@ The operator can remove a member who has left. Removal blocks all access. Onda k
 
 ## Names
 
-Each member has a display name. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
+Each member has a display name. The member enters it when they first set a password. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
 
 The pilot has no member directory, group management or separate publisher role.
