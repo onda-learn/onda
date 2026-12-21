@@ -10,6 +10,8 @@ tags: [access, invitation]
 
 # Invite a member
 
+**Built.**
+
 ## Purpose
 
 Give a colleague [member access](../features/account-access.md) to the installation.

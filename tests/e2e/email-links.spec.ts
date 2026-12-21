@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
-import { service, setMember } from '@/tests/support/onda-db'
+import { service, update } from '@/tests/support/onda-db'
 import { createClient } from '@supabase/supabase-js'
 import { localStack } from '@/tests/support/stack'
 
@@ -53,7 +53,7 @@ test('an existing member opens a recovery link, sets a password and reaches the 
   const email = `e2e-${crypto.randomUUID()}@example.test`
   const created = await service.auth.admin.createUser({ email, password: `pw-${crypto.randomUUID()}`, email_confirm: true })
   if (created.error) throw new Error(created.error.message)
-  await setMember(created.data.user.id, { display_name: 'Lan' } as Parameters<typeof setMember>[1])
+  await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   const stack = localStack()
   const anon = createClient(stack.url, stack.anonKey, { auth: { persistSession: false } })
   const sent = await anon.auth.resetPasswordForEmail(email)

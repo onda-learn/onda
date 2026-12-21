@@ -24,7 +24,7 @@ Training staff can publish without access to Studio. An invitation alone grants 
 
 ## Account changes
 
-The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid link directs the member to the operator for a fresh email. Recovery preserves the account’s existing permissions.
+The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. An invited member enters a display name of 1 to 80 characters with the first password. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.** The remaining account changes are planned.
 
 The operator grants the first admin access during setup. The operator [grants and revokes admin rights](../workflows/change-admin-access.md) manually in Supabase Studio. Removing those rights leaves the member free to learn. [Suspending the account](../workflows/change-member-access.md) blocks all member access.
 

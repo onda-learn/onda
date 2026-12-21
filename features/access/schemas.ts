@@ -18,9 +18,14 @@ export function firstRunField(input: unknown): 'displayName' | 'password' {
   const r = firstRunSchema.safeParse(input)
   return !r.success && r.error.issues.some((i) => i.path[0] === 'displayName') ? 'displayName' : 'password'
 }
+// A recovering member already has a name, so only the password is new.
+export const passwordSchema = firstRunSchema.pick({ password: true })
+// The two email links Studio sends. Any other type is not ours to accept.
+export const emailLinkSchema = z.object({ token_hash: z.string().min(1), type: z.enum(['invite', 'recovery']) })
 export const namesSchema = z.object({ displayName, nickname })
 export const localeSchema = z.enum(locales)
 
 export type SignInInput = z.infer<typeof signInSchema>
 export type FirstRunInput = z.infer<typeof firstRunSchema>
+export type PasswordInput = z.infer<typeof passwordSchema>
 export type NamesInput = z.infer<typeof namesSchema>

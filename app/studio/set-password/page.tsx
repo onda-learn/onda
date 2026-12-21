@@ -5,6 +5,7 @@ import { statesOf, type StateOf } from '../screens'
 
 const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   form: 'idle',
+  recovery: 'idle',
   submitting: 'submitting',
   'name-error': 'name-error',
   'password-error': 'password-error',
@@ -15,7 +16,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('set-password'), (await searchParams).state)
   return (
     <ScreenShell>
-      <SetPasswordForm status={STATUS[state]} />
+      <SetPasswordForm status={STATUS[state]} recovery={state === 'recovery'} />
     </ScreenShell>
   )
 }

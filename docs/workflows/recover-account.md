@@ -10,6 +10,8 @@ tags: [access, recovery]
 
 # Recover an account
 
+**Built.**
+
 ## Purpose
 
 Restore sign-in while preserving [account permissions](../features/account-access.md).
