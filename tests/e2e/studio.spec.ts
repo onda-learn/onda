@@ -44,6 +44,34 @@ test('the video mock shows the progress privacy notice and the activity line', a
   await expect(page.getByText('Activity 2 of 4')).toBeVisible()
 })
 
+test('the quiz mock shows the progress privacy notice', async ({ page }) => {
+  await page.goto('/studio/quiz?state=question')
+  await expect(page.getByText(messages('en').privacy.body)).toBeVisible()
+})
+
+test('the set-password mock shows a message for the failing field', async ({ page }) => {
+  await page.goto('/studio/set-password?state=name-error')
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.errorDisplayName })).toBeVisible()
+  await page.goto('/studio/set-password?state=password-error')
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.error })).toBeVisible()
+})
+
+test('the sign-in mock shows the service-unavailable notice above the form', async ({ page }) => {
+  await page.goto('/studio/sign-in?state=unavailable')
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').unavailable.title })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: messages('en').signIn.title })).toBeVisible()
+})
+
+test('the profile mock shows the names, the language link and sign out', async ({ page }) => {
+  await page.goto('/studio/profile?state=saved')
+  const p = messages('en').profile
+  await expect(page.getByLabel(p.displayName)).toBeVisible()
+  await expect(page.getByLabel(p.nickname)).toBeVisible()
+  await expect(page.getByRole('link', { name: p.language })).toHaveAttribute('href', '/studio/language')
+  await expect(page.getByRole('button', { name: p.signOut })).toBeVisible()
+  await expect(page.getByText(p.saved)).toBeVisible()
+})
+
 test('the privacy notice follows the interface language', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101' })
   const page = await ctx.newPage()

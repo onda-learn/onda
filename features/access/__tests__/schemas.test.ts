@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+import { firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
 
 describe('access schemas', () => {
   it('accepts a display name of 1 to 80 characters and trims it', () => {
@@ -14,6 +14,12 @@ describe('access schemas', () => {
 
   it('refuses a short password', () => {
     expect(firstRunSchema.safeParse({ displayName: 'Lan', password: 'short' }).success).toBe(false)
+  })
+
+  it('names the field that fails first-run validation', () => {
+    expect(firstRunField({ displayName: '', password: 'long-enough-1' })).toBe('displayName')
+    expect(firstRunField({ displayName: 'a'.repeat(81), password: 'short' })).toBe('displayName')
+    expect(firstRunField({ displayName: 'Lan', password: 'short' })).toBe('password')
   })
 
   it('turns a blank nickname into null', () => {
