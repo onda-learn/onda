@@ -9,3 +9,9 @@ Open [the gallery](index.html) locally to inspect the transparent SVGs. Select a
 Use SVGs as separate images to isolate gradient IDs. Provide localized text for meaning and empty alt text for purely decorative images. Keep filenames stable and update the gallery with new artwork.
 
 The planets and rocket come from Onda's [Space V2 prototype](../../_bmad-output/initiative-onda-v1/ux-quick-onda/.working/course-journey-space-v2.html). Mây comes from the [chat prototype](../../_bmad-output/initiative-onda-v1/ux-quick-onda/.working/video-quiz-chat.html). The island, mountain and coral artwork was drawn in SVG for this collection. The prototypes retain their original inline drawings.
+
+## Ocean collection
+
+Open the [avatar picker and reef studies](ocean.html). The picker previews eight circular portraits at full size and 32px. Selection lasts only while this page is open. Each filename under `avatars/` gives a stable identifier, such as `turtle`. Use a localized label for the choice. Keep Mây distinct from member avatars.
+
+The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
