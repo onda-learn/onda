@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { cn } from '@/features/shared/utils'
+import { cn } from 'cn'
 
 // shadcn's Input in Onda's look: a tall field with a heavy border. Focus comes from the global :focus-visible rule.
 function Input({ className, type, ...props }: React.ComponentProps<'input'>) {

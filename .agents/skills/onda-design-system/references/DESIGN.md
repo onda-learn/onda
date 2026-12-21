@@ -98,6 +98,8 @@ Use the rounded scale above. Reserve pills for progress tracks and small badges.
 
 They live in `features/shared/components/ui/`, styled to the look above.
 
+Add one with `npx shadcn@latest add <name>`. It writes one file there and imports `cn` from the `cn` package and primitives from `radix-ui`. Never run `shadcn init` or `apply`: they overwrite the colours, radii and fonts in `app/globals.css`. Restyle the new file to Onda's tokens before use (`bg-tile` where it says `bg-muted`, an explicit border colour, no `ring-*` focus classes).
+
 | Component | Used by |
 | --- | --- |
 | `Button` | `PrimaryAction` and `QuietAction` (`actions.tsx`) |

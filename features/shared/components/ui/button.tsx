@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from '@radix-ui/react-slot'
+import { Slot } from 'radix-ui'
 
-import { cn } from '@/features/shared/utils'
+import { cn } from 'cn'
 
 // shadcn's Button, with Onda's look: the chunky violet primary, and the quiet text action. Focus comes from the global :focus-visible rule.
 const buttonVariants = cva('items-center justify-center font-bold', {
@@ -27,7 +27,7 @@ function Button({
   asChild = false,
   ...props
 }: React.ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : 'button'
+  const Comp = asChild ? Slot.Root : 'button'
   return <Comp data-slot="button" className={cn(buttonVariants({ variant, size }), className)} {...props} />
 }
 

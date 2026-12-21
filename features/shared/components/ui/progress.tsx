@@ -1,9 +1,9 @@
 import * as React from 'react'
 
-import { cn } from '@/features/shared/utils'
+import { cn } from 'cn'
 
 // shadcn's Progress shape without the Radix primitive: every bar in Onda is decorative (`aria-hidden`) with its count in text beside it,
-// so the primitive's role and values would only add client JavaScript. Use `@radix-ui/react-progress` if a bar ever carries meaning alone.
+// so the primitive's role and values would only add client JavaScript. Use the `Progress` primitive of `radix-ui` if a bar ever carries meaning alone.
 // The caller sets the track and fill colours: the learner screens and the course map use different ones.
 function Progress({ className, indicatorClassName, value, ...props }: React.ComponentProps<'div'> & { indicatorClassName?: string; value?: number }) {
   return (
