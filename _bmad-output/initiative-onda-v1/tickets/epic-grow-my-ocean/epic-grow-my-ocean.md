@@ -7,7 +7,7 @@ okrs: [OKR-1]
 invariants: [INV-1, INV-6]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -15,7 +15,7 @@ risk: medium
 
 ## Description
 
-Each learner sees a lasting private view of their activity and separate rewards for milestones. Stubbed: not sliced for v0.1.
+Each learner sees a lasting private view of their activity and separate rewards for milestones.
 
 ## Outcome
 
@@ -32,7 +32,7 @@ Each learner sees a lasting private view of their activity and separate rewards 
 
 ## Boundaries
 
-- Non-goal: any v0.1 build work.
+- Non-goal: reminders, leaderboards, a shared ocean, levels and streak freezes.
 
 
 ## References
