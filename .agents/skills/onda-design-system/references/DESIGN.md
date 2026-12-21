@@ -102,7 +102,7 @@ They live in `features/shared/components/ui/`, styled to the look above.
 | --- | --- |
 | `Button` | `PrimaryAction` and `QuietAction` (`actions.tsx`) |
 | `Dialog` | The course map's stage card on a phone |
-| `Progress` | The course progress bar and the keep-learning card. Both stay `aria-hidden`; the text count carries the meaning |
+| `Progress` | The course progress bar and the keep-learning card. Both stay `aria-hidden`; the text count carries the meaning. Plain markup in the shadcn shape, without the Radix primitive |
 | `Card` | `StageCard` and `KeepLearningCard` (`asChild` keeps the `<section>`) |
 | `Input`, `Label` | `TextField` |
 
