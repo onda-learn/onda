@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
 import type { KeepLearningTarget } from '@/features/learning/services/choose-keep-learning'
 import { PrimaryAction } from '@/features/shared/components/actions'
+import { Card } from '@/features/shared/components/ui/card'
+import { Progress } from '@/features/shared/components/ui/progress'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 // The one card that answers "what do I learn today?" (E06-REQ-08.5): the target lesson, its size, the member's
@@ -25,19 +27,19 @@ export function KeepLearningCard({ target, hasLessons, lessonsHref }: { target: 
   }
   const percent = target.activityCount > 0 ? Math.min(100, Math.round((target.completed / target.activityCount) * 100)) : 0
   return (
-    <section aria-labelledby="keep-learning-title" className="mb-6 rounded-xl border-2 border-line p-4 shadow-[0_3px_var(--color-lip)] wide:col-start-2">
-      <h2 id="keep-learning-title" className="break-words text-lg font-extrabold leading-tight">
-        {target.title}
-      </h2>
-      <div data-progress-bar aria-hidden className="mt-3 h-[7px] rounded-full bg-track">
-        <div className="h-full rounded-full bg-progress" style={{ width: `${percent}%` }} />
-      </div>
-      <p className="mt-1.5 text-sm font-semibold text-muted">{t('progress', { done: target.completed, total: target.activityCount })}</p>
-      <div className="mt-4">
-        <PrimaryAction href={target.href} describedBy="keep-learning-title">
-          {t('keepLearning')}
-        </PrimaryAction>
-      </div>
-    </section>
+    <Card asChild className="mb-6 border-2 border-line p-4 shadow-[0_3px_var(--color-lip)] wide:col-start-2">
+      <section aria-labelledby="keep-learning-title">
+        <h2 id="keep-learning-title" className="break-words text-lg font-extrabold leading-tight">
+          {target.title}
+        </h2>
+        <Progress data-progress-bar aria-hidden value={percent} className="mt-3 h-[7px] bg-track" indicatorClassName="bg-progress" />
+        <p className="mt-1.5 text-sm font-semibold text-muted">{t('progress', { done: target.completed, total: target.activityCount })}</p>
+        <div className="mt-4">
+          <PrimaryAction href={target.href} describedBy="keep-learning-title">
+            {t('keepLearning')}
+          </PrimaryAction>
+        </div>
+      </section>
+    </Card>
   )
 }

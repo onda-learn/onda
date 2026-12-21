@@ -227,7 +227,7 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
   // Focus stays inside while tabbing around.
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab')
-    expect(await page.evaluate(() => document.activeElement?.closest('dialog') != null)).toBe(true)
+    expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') != null)).toBe(true)
   }
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()

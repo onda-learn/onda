@@ -1,6 +1,8 @@
+import type { ElementType } from 'react'
 import { useTranslations } from 'next-intl'
 import { LESSON_STARS } from '@/features/ocean/services/derive-ocean'
 import { stageTarget, type MapLecture, type Stop } from '@/features/learning/services/build-course-map'
+import { Card } from '@/features/shared/components/ui/card'
 import { StarCount } from '@/features/shared/components/star-count'
 
 const BADGE = {
@@ -11,22 +13,20 @@ const BADGE = {
 
 // A stage on the map: its stops in order, each one a link to its lesson (INV-2), and one action. It sits on a light card in the theme's sky.
 // A done stop shows a check, any other its number: no lock. The state is also text for assistive technology.
-export function StageCard({ lecture, place, total, current, titleId }: { lecture: MapLecture; place: number; total: number; current: Stop | null; titleId: string }) {
+export function StageCard({ lecture, place, total, current, titleId, Title = 'h2' }: { lecture: MapLecture; place: number; total: number; current: Stop | null; titleId?: string; Title?: ElementType }) {
   const t = useTranslations('courseMap')
   const reward = useTranslations('summary')
   const { stop, continues } = stageTarget(lecture, current)
   const state = { done: t('stopDone'), current: t('stopCurrent'), upcoming: t('stopUpcoming') }
   return (
-    <div className="rounded-xl bg-surface p-5 text-ink shadow-[0_6px_var(--color-lip)]">
+    <Card className="p-5 shadow-[0_6px_var(--color-lip)]">
       <p className="text-sm font-bold text-primary">
         <span aria-hidden>
           {place}/{total}
         </span>
         <span className="sr-only">{t('stage', { n: place, total })}</span>
       </p>
-      <h2 id={titleId} className="mb-3 mt-1 text-xl font-bold leading-tight">
-        {lecture.title}
-      </h2>
+      <Title id={titleId} className="mb-3 mt-1 text-xl font-bold leading-tight">{lecture.title}</Title>
       <ul>
         {lecture.stops.map((s) => (
           <li key={s.lessonId}>
@@ -56,6 +56,6 @@ export function StageCard({ lecture, place, total, current, titleId }: { lecture
         <span>{continues ? t('continue', { n: stop.number }) : t('open', { n: stop.number })}</span>
         <span aria-hidden>→</span>
       </a>
-    </div>
+    </Card>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useId, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react'
 import { useTranslations } from 'next-intl'
 import { ScrollToHere } from '@/features/learning/components/scroll-to-here'
 import { StageCard } from '@/features/learning/components/stage-card'
@@ -12,6 +12,8 @@ import { BACKDROPS, gradient } from '@/features/learning/theme-sky'
 import { useMarkerTravel } from '@/features/learning/use-marker-travel'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
+import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
+import { Progress } from '@/features/shared/components/ui/progress'
 
 // The theme changes artwork and the sky only. Landmarks repeat when a course has more lectures than the theme has (E05-REQ-04.2).
 // `--sky` is the solid night colour, `--accent` colours the path, the finished stops and the action, `--edge` is the action's lip.
@@ -227,7 +229,6 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
   const stageAt = map.lectures.findIndex((l) => l.state === 'current')
   const [selected, setSelected] = useState(stageAt >= 0 ? stageAt : Math.max(0, map.lectures.length - 1))
   const [open, setOpen] = useState(showStage)
-  const dialog = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const list = useRef<HTMLOListElement>(null)
   const { marker: flying, traveling } = useMarkerTravel(points, travelFrom)
@@ -235,28 +236,32 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
   const originAt = travelFrom ? points.findIndex((p) => p.kind === 'stop' && p.stop.lessonId === travelFrom) : -1
 
   // A phone shows the stage as a dialog; a wide screen shows it in the left column, so there is nothing to open.
+  // A phone that turns wide while the dialog is open: the card is in the column now.
+  const wide = useSyncExternalStore(
+    (notify) => {
+      const query = matchMedia(WIDE)
+      const change = () => {
+        if (query.matches) setOpen(false)
+        notify()
+      }
+      query.addEventListener('change', change)
+      return () => query.removeEventListener('change', change)
+    },
+    () => matchMedia(WIDE).matches,
+    () => false,
+  )
   const choose = (index: number, from: HTMLElement) => {
     setSelected(index)
-    if (matchMedia(WIDE).matches) return
+    if (wide) return
     opener.current = from
     setOpen(true)
   }
-  useEffect(() => {
-    if (open && dialog.current && !dialog.current.open && !matchMedia(WIDE).matches) dialog.current.showModal()
-  }, [open])
-  // A phone that turns wide while the dialog is open: the card is in the column now.
-  useEffect(() => {
-    const wide = matchMedia(WIDE)
-    const close = () => wide.matches && dialog.current?.close()
-    wide.addEventListener('change', close)
-    return () => wide.removeEventListener('change', close)
-  }, [])
 
   const locate = () =>
     list.current?.querySelector('[data-here]')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
 
-  const card = (titleId: string) =>
-    stage && <StageCard lecture={stage} place={selected + 1} total={map.lectures.length} current={map.current} titleId={titleId} />
+  const card = (props: Pick<ComponentProps<typeof StageCard>, 'titleId' | 'Title'>) =>
+    stage && <StageCard lecture={stage} place={selected + 1} total={map.lectures.length} current={map.current} {...props} />
 
   return (
     <main className="relative isolate flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden" style={{ ...sky, ...still }}>
@@ -283,12 +288,10 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
               </span>
               <span className="sr-only">{t('progress', { done: map.done, total: map.total })}</span>
             </p>
-            <div aria-hidden className="h-2 overflow-hidden rounded-full bg-white/20">
-              <div className="h-full rounded-full bg-(--accent)" style={{ width: `${percent}%` }} />
-            </div>
+            <Progress aria-hidden value={percent} className="h-2 bg-white/20" indicatorClassName="bg-(--accent)" />
             {stage && (
               <section aria-labelledby={`${ids}-card`} aria-live="polite" className="mt-5 hidden wide:block">
-                {card(`${ids}-card`)}
+                {card({ titleId: `${ids}-card` })}
               </section>
             )}
             {!map.complete && map.total > 0 && (
@@ -375,39 +378,26 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
           </div>
         </div>
       </div>
-      <dialog
-        ref={dialog}
-        aria-labelledby={`${ids}-dialog`}
-        onClose={() => {
-          setOpen(false)
-          opener.current?.focus()
-        }}
-        // A modal dialog keeps the page inert, but Tab would still leave for the browser's own controls. Wrap it instead.
-        onKeyDown={(e) => {
-          if (e.key !== 'Tab') return
-          const items = [...e.currentTarget.querySelectorAll<HTMLElement>('a[href], button')]
-          const end = e.shiftKey ? items[0] : items.at(-1)
-          if (document.activeElement === end) {
+      <Dialog open={open && !wide} onOpenChange={setOpen}>
+        <DialogContent
+          // Focus goes back to the landmark's title, also when the picture opened the stage.
+          onCloseAutoFocus={(e) => {
             e.preventDefault()
-            ;(e.shiftKey ? items.at(-1) : items[0])?.focus()
-          }
-        }}
-        className="m-auto max-h-[90dvh] w-[min(420px,94vw)] overflow-y-auto rounded-xl bg-transparent p-0 text-ink backdrop:bg-[#060627]/75 backdrop:backdrop-blur-sm"
-      >
-        {open && (
-          <div className="relative [&_h2]:pr-12">
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              aria-label={t('close')}
-              className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-tile text-xl font-bold text-tile-ink"
-            >
-              <span aria-hidden>×</span>
-            </button>
-            {card(`${ids}-dialog`)}
-          </div>
-        )}
-      </dialog>
+            opener.current?.focus()
+          }}
+          // The theme's colours are set on <main>; the dialog sits outside it.
+          style={sky}
+          className="[&_h2]:pr-12"
+        >
+          <DialogClose
+            aria-label={t('close')}
+            className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-tile text-xl font-bold text-tile-ink"
+          >
+            <span aria-hidden>×</span>
+          </DialogClose>
+          {card({ Title: DialogTitle })}
+        </DialogContent>
+      </Dialog>
     </main>
   )
 }
