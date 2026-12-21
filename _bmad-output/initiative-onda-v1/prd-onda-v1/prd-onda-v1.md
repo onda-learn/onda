@@ -68,19 +68,27 @@ The broader V1 targets remain open. Use the release checks below for v0.1. See p
 
 ### v0.1 — Learn
 
-The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Each lesson uses one linked or uploaded video. Text supports instructions, questions, explanations and review.
+The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Each lesson has one learning goal and an ordered sequence of learning activities. Text supports instructions, questions, explanations and review.
 
 | Who | Minimum experience |
 | --- | --- |
 | Installation operator | Invite members and send recovery emails from Supabase Studio. Grant the first Onda admin access during setup. |
-| Admin | Add a title, one learning goal and a video. Optionally attach documents or enter lesson notes. Supply a quiz, correct answers and feedback. Preview the draft and publish. |
-| Learner | Sign in on a phone, find a published lesson, watch the video and take the quiz. Read the explanation, see saved progress and return later for review. |
+| Admin | Enter a title and goal. Add and arrange videos and quizzes. Supply correct answers and feedback for each quiz. Optionally attach documents or enter notes. Preview the draft and publish. |
+| Learner | Sign in on a phone, find a published lesson and follow the activities in order. Read the explanation, see saved progress and return later for review. |
 
-[ASSUMPTION: Begin with one audience of invited members, one single-choice question per lesson at minimum and a personal list for review. No reminder scheduler is required.]
+[ASSUMPTION: Begin with one audience of invited members, at least one single-choice question per quiz and a personal list for review. No reminder scheduler is required.]
+
+### Learning activities
+
+Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order.
+
+For example, a lesson on asking open questions can show a short demonstration, ask learners to identify an open question, show a workplace conversation and ask how they would respond.
+
+Show the learner a compact progress bar and their position, such as “Activity 2 of 4”. Save progress by activity so learners can resume where they left off. After quiz feedback, offer a retry or let the learner continue. Show the lesson summary only after the final activity.
 
 ### Video sources
 
-An admin can paste a link or upload a file in the same lesson form. Show a learner preview for both paths.
+For each Video activity, an admin can paste a link or upload a file. Show a learner preview for both paths.
 
 | Input | Author experience | Playback and access |
 | --- | --- | --- |
@@ -93,11 +101,11 @@ Accept URLs only in the link field. Reject pasted embed code and unsupported sou
 
 Tell admins that a restricted lesson cannot make an external video private. Publishing a link may expose its URL to learners. Use private uploads for confidential recordings.
 
-When playback ends, show the first quiz question immediately. Keep a manual quiz action available. A playback error or pause must never count as completion.
+When a video ends and a Quiz follows, show its first question immediately. Keep a manual quiz action available for that transition. If another Video follows, offer to play it next. A playback error or pause must never count as completion.
 
 ### Lesson sources
 
-An admin can add supporting material directly to a lesson, including lessons that use external video links. Keep the optional **Lesson sources** section between the video and quiz fields. Both inputs can coexist.
+An admin can add supporting material directly to a lesson, including lessons that use external video links. Keep the optional **Lesson sources** section separate from the activity list. Adding a source creates no learner step and does not affect progress. Both inputs can coexist.
 
 | Input | Example | Admin action |
 | --- | --- | --- |
@@ -106,7 +114,7 @@ An admin can add supporting material directly to a lesson, including lessons tha
 
 For example, a trainer links a video about open questions and adds a note about confirming facts. A closed question can be useful when checking a date. That exception can inform both a quiz and a later explanation.
 
-[ASSUMPTION: v0.1 saves these sources for the admin. Publishing a lesson does not automatically share the original documents or notes with learners.] Allow admins to replace or remove sources without losing the video or manual quiz. A video URL alone does not supply a transcript.
+[ASSUMPTION: v0.1 saves these sources for the admin. Publishing a lesson does not automatically share the original documents or notes with learners.] Allow admins to replace or remove sources without losing any activities. A video URL alone does not supply a transcript.
 
 The pilot needs no AI provider, automatic transcription or search index. Keep manual quiz entry available even if a source fails to upload.
 
@@ -124,10 +132,11 @@ Follow the [document ingestion decision](../../../docs/adr/0007-document-ingesti
 Run these checks on the pilot installation with an admin and an invited member. The learning flow must work without Studio privileges, course enrollment or an AI provider.
 
 1. **Publish.** Test one recording per supported source, a blocked embed, an unsupported file and an interrupted upload. Verify preview, recovery and publication.
-2. **Access.** An invited member can sign in, recover access and play each source on a phone. Verify that playback ends at the quiz. Members cannot publish, read draft sources or request playback links for private draft files.
+2. **Access.** An invited member can sign in, recover access and play each source on a phone. Verify that a video opens the next quiz when playback ends. Members cannot publish, read draft sources or request playback links for private draft files.
 3. **Practice.** The server scores the answer. The learner sees why a choice was correct or incorrect and can retry.
-4. **Return.** After signing out and back in, the learner can find their saved progress and retry a previous question before replaying the video.
-5. **Lesson sources.** Save a document and a typed note together. Reopen the draft and verify both. Remove one and confirm the other stays. Verify publication with no sources and no AI.
+4. **Sequence.** Preview and publish Video → Quiz → Video → Quiz. Check that the first quiz leads to the second video after feedback. Resume at the third activity after signing back in. Verify that reordering a draft preserves each quiz’s questions and feedback.
+5. **Return.** After signing out and back in, the learner can find their saved progress and retry a previous question before replaying the video.
+6. **Lesson sources.** Save a document and a typed note together. Reopen the draft and verify both. Remove one and confirm the other stays. Verify publication with no sources and no AI.
 
 **Pilot question.** After one lesson, does the learner choose another? Observe this with at least two published lessons. Use the result to guide the next release. No adoption threshold blocks v0.1.
 
@@ -179,7 +188,8 @@ Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). M
 | Term | Meaning | States or changes | Record holder |
 | --- | --- | --- | --- |
 | Member | A person who can learn and contribute | Invited, active, suspended | Organization in Onda |
-| Lesson | A reusable unit with one purpose | Draft, proposed, published | Onda |
+| Lesson | A reusable unit with one goal and ordered activities | Draft, proposed, published | Onda |
+| Learning activity | One step in a lesson, either Video or Quiz in v0.1 | Added, reordered or removed in a draft | Onda |
 | Audience | Members allowed to see a lesson | Access granted or removed | Organization in Onda |
 | Course | An ordered journey through lectures | Member joins or leaves | Onda |
 | Lecture | A section of a course that groups lessons at one landmark | Upcoming, current, completed | Onda |
@@ -236,7 +246,7 @@ Deliver one lesson end to end using account access (E08), lesson creation (E02),
 
 ### E01: Watch, practice and review
 
-**Independent learning (CAP-1).** A learner watches a linked or uploaded video, attempts a quiz and receives server-scored feedback. Onda saves progress for later review.
+**Independent learning (CAP-1).** A learner follows the [learning activities](#learning-activities) in order and receives server-scored quiz feedback. Onda saves activity progress for resumption and review.
 Check that the learner can return to the lesson for review without course enrollment. Uses published lessons (E03).
 Supports voluntary return (OKR-1) and independent application (OKR-4).
 
@@ -244,7 +254,7 @@ Saved for this epic: The [public sample plan](../../plan-standalone-lesson.md) i
 
 ### E02: Submit a video lesson
 
-**Lesson creation (CAP-2).** An admin adds a video, optional [lesson sources](#lesson-sources) and a manual quiz in one form.
+**Lesson creation (CAP-2).** An admin arranges videos and manual quizzes in one form and can add [lesson sources](#lesson-sources).
 Check that the admin can preview and correct the lesson before publication. Uses account access (E08).
 Supports time to share (OKR-3). Later member authoring supports voluntary contribution (OKR-2).
 
@@ -264,7 +274,7 @@ Supports voluntary return (OKR-1) and independent application (OKR-4).
 
 ### E05: Find your place in a course
 
-**Course navigation (CAP-5).** A learner follows a themed map of lectures. A sample course uses standalone learning (E01). Live courses use course assembly (E07) and controlled publication (E03).
+**Course navigation (CAP-5).** Each lesson is one stop on the themed map, regardless of its activity count. Each lecture groups stops at one landmark. A sample course uses standalone learning (E01). Live courses use course assembly (E07) and controlled publication (E03).
 Check that completing a lecture advances the marker to the next landmark. After a break, learners can identify their lecture and resume without help.
 Supports voluntary return (OKR-1).
 
