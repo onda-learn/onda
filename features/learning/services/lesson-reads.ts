@@ -119,12 +119,20 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   const questions = await client.from('quiz_questions').select('id, lesson_id, activity_id, position, content').in('id', questionIds)
   if (questions.error) return failure('listReview questions', questions.error)
   const lessonIds = [...new Set(questions.data.map((q) => q.lesson_id))]
-  const [lessons, activities] = await Promise.all([
+  const [lessons, activities, list] = await Promise.all([
     client.from('lessons').select('id, title').in('id', lessonIds),
     client.from('lesson_activities').select('id, position').in('lesson_id', lessonIds),
+    listLessons(client),
   ])
   if (lessons.error) return failure('listReview lessons', lessons.error)
   if (activities.error) return failure('listReview activities', activities.error)
+  if (!list.success) return list
+  // The review follows the lesson list: courses, lectures and lessons in order, then the loose lessons.
+  const listed = [...list.data.courses.flatMap((c) => c.lectures.flatMap((l) => l.lessons)), ...list.data.otherLessons].map((l) => l.id)
+  const rank = (id: string) => {
+    const i = listed.indexOf(id)
+    return i < 0 ? listed.length : i
+  }
   const activityPosition = new Map(activities.data.map((a) => [a.id, a.position]))
 
   return ok(
@@ -138,7 +146,7 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
           .flatMap((q) => toQuestion(q).map((x) => ({ id: x.id, prompt: x.prompt }))),
       }))
       .filter((l) => l.questions.length > 0)
-      .sort((a, b) => a.title.localeCompare(b.title)),
+      .sort((a, b) => rank(a.lessonId) - rank(b.lessonId) || a.title.localeCompare(b.title)),
   )
 }
 

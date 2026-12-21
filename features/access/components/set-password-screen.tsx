@@ -18,7 +18,7 @@ export function SetPasswordScreen({ recovery = false }: { recovery?: boolean }) 
     const result = await (recovery ? setPasswordAction(form) : completeFirstRunAction(form))
     if (result.success) return router.replace('/lessons')
     if (redirectOnLoss(result.error)) return
-    setStatus(!recovery && firstRunField(Object.fromEntries(form)) === 'displayName' ? 'name-error' : 'password-error')
+    setStatus(result.error !== 'invalid' ? 'unavailable' : !recovery && firstRunField(Object.fromEntries(form)) === 'displayName' ? 'name-error' : 'password-error')
   }
 
   return <SetPasswordForm status={status} recovery={recovery} onSubmit={submit} />

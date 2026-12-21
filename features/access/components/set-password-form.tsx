@@ -7,11 +7,12 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
 
-export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'password-error' | 'expired-link'
+export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'password-error' | 'unavailable' | 'expired-link'
 
 // The display name comes first: the member enters it when they first set a password. A recovering member has one already.
 export function SetPasswordForm({ status, recovery = false, onSubmit }: { status: SetPasswordStatus; recovery?: boolean; onSubmit?: (form: FormData) => void }) {
   const t = useTranslations('setPassword')
+  const tu = useTranslations('unavailable')
   if (status === 'expired-link') {
     return (
       <>
@@ -31,9 +32,20 @@ export function SetPasswordForm({ status, recovery = false, onSubmit }: { status
     >
       <ScreenHeading title={t('title')} intro={t(recovery ? 'introRecovery' : 'intro')} />
       <div className="flex flex-col gap-4">
-        {status === 'name-error' && <StateNotice tone="error" alert>{t('errorDisplayName')}</StateNotice>}
-        {status === 'password-error' && <StateNotice tone="error" alert>{t('error', { min: PASSWORD_MIN })}</StateNotice>}
-        {!recovery && <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} invalid={status === 'name-error'} />}
+        {status === 'unavailable' && (
+          <StateNotice tone="warning" alert title={tu('title')}>
+            {tu('body')}
+          </StateNotice>
+        )}
+        {!recovery && (
+          <TextField
+            label={t('displayName')}
+            name="displayName"
+            autoComplete="name"
+            disabled={busy}
+            error={status === 'name-error' ? t('errorDisplayName') : undefined}
+          />
+        )}
         <TextField
           label={t('password')}
           name="password"
@@ -41,7 +53,7 @@ export function SetPasswordForm({ status, recovery = false, onSubmit }: { status
           autoComplete="new-password"
           hint={t('passwordHint')}
           disabled={busy}
-          invalid={status === 'password-error'}
+          error={status === 'password-error' ? t('error', { min: PASSWORD_MIN }) : undefined}
         />
       </div>
       <Footer>

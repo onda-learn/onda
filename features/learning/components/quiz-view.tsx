@@ -124,16 +124,16 @@ export function QuizView({
               aria-pressed={on}
               disabled={locked}
               onClick={() => pick(i)}
-              className={`flex min-h-14 w-full items-center gap-[13px] rounded-lg border-2 p-[13px] text-left font-semibold leading-snug disabled:opacity-100 ${tone}`}
+              className={`flex min-h-14 w-full items-start gap-[13px] rounded-lg border-2 p-[13px] text-left font-semibold leading-snug disabled:opacity-100 ${tone}`}
             >
               <span className={`grid size-[33px] shrink-0 place-items-center rounded-sm ${on ? 'bg-primary text-white' : 'bg-tile text-tile-ink'}`}>
                 {'ABCDEF'[i]}
               </span>
-              <span className="flex-1">
+              <span className="min-w-0 flex-1 break-words pt-[5px]">
                 {text}
                 {mark && <span className="mt-0.5 block text-support font-bold">{resultLabel[mark]}</span>}
               </span>
-              {on && !mark && <span aria-hidden className="text-action font-bold">✓</span>}
+              {on && !mark && <span aria-hidden className="pt-2 text-action font-bold leading-none">✓</span>}
             </button>
           )
         })}
@@ -161,7 +161,7 @@ export function QuizView({
         )}
       </div>
       {mode === 'practice' && !preview && <div className="mt-4"><PrivacyNotice /></div>}
-      <Footer>
+      <Footer pinned>
         {primary}
         {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}
       </Footer>
