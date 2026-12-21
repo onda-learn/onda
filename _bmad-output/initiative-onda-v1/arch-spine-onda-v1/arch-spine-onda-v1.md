@@ -198,6 +198,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** E02, E01
 - **Prevents:** A learner reading the correct answer from the question data. A retry storing two attempts.
 - **Rule:** Correct answers and feedback live in rows that only admins can read. Question and choice text live in rows that learners can read.
+- **Rule:** Kind-specific content is JSON beside relational keys ([ADR-0016](../../../docs/adr/0016-json-for-kind-content.md)).
 - **Rule:** The scoring action checks lesson access, reads the key, stores the attempt and returns the result.
 - **Rule:** The response carries feedback for the submitted choice only.
 - **Rule:** The browser creates one attempt id per submission. The server stores an attempt once per id and returns the stored result on a repeat.
@@ -371,14 +372,13 @@ One Next.js project sits at the repository root. The worker will share it later,
 
 ### Core entities
 
-Names and relationships only. The data-model design decides tables and columns.
+Names and relationships only. The [`public` schema page](../../../docs/data-models/public/README.md) holds the tables. The [model map](model-map-onda-v1.md) names the models of later releases.
 
 ```mermaid
 erDiagram
   MEMBER ||--o{ LESSON : creates
   LESSON ||--|{ ACTIVITY : orders
   ACTIVITY ||--o{ QUESTION : "quiz holds"
-  QUESTION ||--|{ CHOICE : offers
   QUESTION ||--|| ANSWER_KEY : "admin-only"
   ACTIVITY }o--o| FILE : "video plays"
   LESSON ||--o{ LESSON_SOURCE : "admin-only"
@@ -454,7 +454,7 @@ Build order: E08, then E02, E03 and E01.
 
 | Deferred | Owner | Revisit when |
 | --- | --- | --- |
-| Tables, columns and whether lesson parts are rows or one document | Data-model design for E02 and E01 | Before the first migration |
+| Fields of each table | Data-model design for E02 and E01 | Before the first migration |
 | Which Postgres functions exist and their arguments | Each epic's technical design | Per epic |
 | Unlinked file cleanup | The worker | The worker ships, or storage use troubles the pilot |
 | Worker, queue, Realtime, ingestion, agent runtime | E04 and later | Companion practice is planned |

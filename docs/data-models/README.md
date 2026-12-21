@@ -3,8 +3,8 @@ title: "Data Models — index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-20
-related: [../README.md, ../adr/0001-nextjs-and-supabase.md]
+updated: 2026-12-21
+related: [../README.md, ../adr/0001-nextjs-and-supabase.md, public/README.md]
 tags: [index, data-model, schema]
 ---
 
@@ -14,16 +14,17 @@ These pages hold the contract for Onda's Postgres tables. Migrations hold the SQ
 
 ## Schemas
 
-No schema is designed yet. Add a row here with the first one.
+Every Onda table lives in `public`. Helper functions live in `private`, which has no table and no page.
 
 | Schema | Reference | Status | Description |
 | --- | --- | --- | --- |
+| `public` | [`public/`](public/README.md) | Draft | Members, lessons, files and learning records |
 
 Status is `Draft`, `Designed` or `Built`. `Built` means a merged migration creates it.
 
 ## Layout
 
-- Use one folder per schema and one file per table, such as `learning/lesson-attempts.md` for `learning.lesson_attempts`.
+- Use one folder per schema and one file per table, such as `public/question-attempts.md` for `public.question_attempts`.
 - Keep SQL names unchanged in the text.
 - Skip schemas that Supabase owns, such as `auth`, `storage` and `realtime`.
 

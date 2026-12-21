@@ -18,6 +18,8 @@ tags: [lessons, publication, versioning, concurrency]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
 
+[ADR-0016](0016-json-for-kind-content.md) settles the open point about rows or one stored document.
+
 ## Context
 
 The [publication rules](../features/lesson-publication.md) make a published lesson read-only. They also reject an edit from a form that was open before publication.

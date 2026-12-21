@@ -30,4 +30,8 @@ The operator grants the first admin access during setup. The operator [grants an
 
 The server denies the revoked access at the next permission check, even in an existing session. An open session never needs to expire first. [Existing realtime subscriptions](../adr/0002-access-and-realtime.md) and [issued playback links](lesson-media.md) can remain valid until their next check or expiry.
 
+## Names
+
+Each member has a display name. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
+
 The pilot has no member directory, group management or separate publisher role.

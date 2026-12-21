@@ -17,8 +17,15 @@ No table has a tenant column ([ADR-0001](../../../../docs/adr/0001-nextjs-and-su
 
 ## Structure
 
-- **Naming.** Tables are `snake_case` plural. Columns are `snake_case`. Each domain has one
-  schema.
+- **Naming.** Tables are `snake_case` plural. Columns are `snake_case`.
+- **Schemas.** Every table lives in `public`. Helper functions live in `private`, which the
+  API does not expose.
+- **Kind-specific content.** A row whose fields depend on a `kind` column keeps them in one
+  `jsonb` column. A real column holds every value that another table references, a policy
+  checks, or a list filters or sorts
+  ([ADR-0016](../../../../docs/adr/0016-json-for-kind-content.md)).
+- **Owner on private rows.** A row that only one member may read carries that member's id,
+  so its read rule needs no join.
 - **Enum-like column.** Use `text` + `CHECK (...)` with the allowed values. Never use a
   native enum type.
 - **Embedding.** Store the name of the embedding model beside each vector. A vector from
@@ -31,6 +38,8 @@ No table has a tenant column ([ADR-0001](../../../../docs/adr/0001-nextjs-and-su
 | `member-read/server-write` | Signed-in members. | The server only. |
 | `self-read/server-write` | The member the row belongs to. | The server only. Use it for scores and progress. |
 | `self-read/self-write` | The member the row belongs to. | The same member. Never use it for a value the server must decide. |
+| `lesson-content` | Admins. Members, once the lesson is published. | Admins, while the lesson is a draft. |
+| `admin-only` | Admins. | Admins, while the lesson is a draft. |
 
 RLS enforces every read rule (ADR-0001). A document and its search chunks share one read
 rule, so a coach cannot find text that the learner may not open.
