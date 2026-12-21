@@ -17,3 +17,6 @@ next-env.d.ts
 /test-results/
 /blob-report/
 /coverage/
+
+# Agent worktrees
+.claude/worktrees/
