@@ -9,12 +9,20 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 | Touching | Read |
 | --- | --- |
 | Anything under `docs/` | `docs/README.md` |
-| Product behavior or rules | `docs/features/` |
-| A flow across people, screens or services | `docs/workflows/` |
+| Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. |
 | Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
 | Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |
+
+## Keep business documentation in sync
+
+These rules apply to every agent and workflow, including BMad. Onda maintains its business documentation separately from `_bmad-output/`.
+
+- Check both folders whenever you define, change, implement or review product behavior. This includes PRDs, UX designs, stories, acceptance criteria and bug fixes.
+- In the same change, update affected pages or create missing ones. Put behavior, permissions and business rules in `docs/features/`. Put end-to-end steps, handoffs and failure paths in `docs/workflows/`. Link each workflow to the features that own its rules.
+- Before finishing, check both indexes, links and diagrams. Keep `Planned` and `Built` accurate. Distinguish proposals from approved behavior. Leave unaffected pages unchanged.
+- In a read-only review, report missing or conflicting documentation with the affected paths.
 
 ## Architecture
 
