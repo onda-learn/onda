@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
+import { SCENE_LAYERS, shownSlots } from '@/tests/support/reef'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -73,16 +74,42 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
 
   await page.getByRole('link', { name: m('summary.ocean') }).click()
   // The summary link names the lesson, so its coral grows in (E06-REQ-07.2).
-  await expect(page).toHaveURL(/\/ocean(\?new=[0-9a-f-]{36})?$/)
+  await expect(page).toHaveURL(/\/ocean\?new=[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   await expect(page.getByText(m('ocean.changed').replace('{title}', SAMPLE))).toBeVisible()
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
-  await expect(page.locator('main img[src^="/my-ocean/"]').first()).toHaveAttribute('alt', '')
+  // One slot shows, and it is the first. The grow-in runs once, from that coral.
+  await expect(shownSlots(page)).toHaveCount(1)
+  await expect(shownSlots(page)).toHaveAttribute('data-slot', '1')
+  await expect(page.locator('[data-reef="full"] [data-slot][data-grow]')).toHaveAttribute('data-slot', '1')
+  await expect.poll(() => page.evaluate(() => document.querySelector('[data-reef]')!.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName === 'coral-grow').map((a) => a.effect!.getTiming().iterations))).toEqual([1])
+  // Finished islands appear only after a first island is full.
+  await expect(page.locator('[data-finished-island]')).toHaveCount(0)
   // The numbers are chips on the reef, each labelled in text.
   await expect(page.locator('[data-chip="corals"]')).toHaveText(`${m('ocean.corals')}: 1`)
-  await expect(page.locator('[data-chip="stars"]')).toContainText('4')
-  await expect(page.locator('[data-chip="streak"]')).toHaveText('1 day in a row')
+  await expect(page.locator('[data-chip="stars"] .sr-only')).toHaveText('4 stars')
+  await expect(page.locator('[data-chip="streak"] .sr-only')).toHaveText('1 learning day in a row')
   await expect(page.getByText(m('ocean.welcomeBack'))).toHaveCount(0)
+
+  // The same island, with the same single coral, is the home picture.
+  await page.goto('/')
+  await expect(page.locator('[data-reef="compact"]')).toBeVisible()
+  await expect(shownSlots(page)).toHaveCount(1)
+  await expect(shownSlots(page)).toHaveAttribute('data-slot', '1')
+  await expect(page.locator('[data-reef="compact"] [data-slot][data-grow]')).toHaveCount(0)
+})
+
+test('a new learner sees an island with rocks, fish, light and bubbles, and no coral yet (E06-REQ-03.4)', async ({ page }) => {
+  await signIn(page, await newMember())
+  for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
+    await page.goto(url)
+    const reef = page.locator(`[data-reef="${size}"]`)
+    await expect(reef).toBeVisible()
+    for (const layer of SCENE_LAYERS) await expect(reef.locator(`[data-layer="${layer}"]`), `${url} ${layer}`).toHaveCount(1)
+    await expect(reef.locator('[data-layer="rocks"] *').first()).toBeAttached()
+    await expect(reef.locator('[data-fish]')).toHaveCount(3)
+    await expect(shownSlots(page), url).toHaveCount(0)
+    await expect(reef).toHaveAttribute('data-scene', 'lagoon')
+  }
 })
 
 test('answering the lesson again earns nothing new: its summary lists no reward (E06-REQ-04.1)', async ({ page }) => {
@@ -103,7 +130,7 @@ test('no completed lesson: My Ocean invites the member to a first lesson (E06-RE
   await signIn(page, await newMember())
   await page.goto('/ocean')
   await expect(page.getByText(m('ocean.emptyBody'))).toBeVisible()
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
+  await expect(shownSlots(page)).toHaveCount(0)
   await page.getByRole('link', { name: m('ocean.start') }).click()
   await expect(page).toHaveURL(/\/$/)
 })
@@ -134,8 +161,8 @@ test('after a break the member is welcomed back with nothing taken away and no p
   await signIn(page, who)
   await page.goto('/ocean')
   await expect(page.getByText(m('ocean.welcomeBack'))).toBeVisible()
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
-  await expect(page.locator('[data-chip="stars"]')).toContainText('4')
+  await expect(shownSlots(page)).toHaveCount(1)
+  await expect(page.locator('[data-chip="stars"] .sr-only')).toHaveText('4 stars')
   // A zero streak shows no chip: nothing cold to read after a break.
   await expect(page.locator('[data-chip="streak"]')).toHaveCount(0)
   await expect(page.getByRole('main')).not.toContainText(/lost|broke|missed|hurry|expires|countdown/i)

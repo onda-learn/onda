@@ -158,10 +158,11 @@
     "welcomeBack": "Welcome back. Your reef is just as you left it.",
     "emptyBody": "Finish a lesson and a coral grows here.",
     "corals": "Corals",
-    "stars": "Stars",
-    "streak": "{count, plural, one {# day in a row} other {# days in a row}}",
+    "stars": "{count, plural, one {# star} other {# stars}}",
+    "streak": "{count, plural, one {# learning day in a row} other {# learning days in a row}}",
     "start": "Start a lesson",
     "lessons": "Back to home",
+    "islandDone": "Island {number}, complete",
     "link": "My Ocean"
   },
   "avatars": {

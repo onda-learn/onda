@@ -1,11 +1,16 @@
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { StarCount } from '@/features/shared/components/star-count'
 
 const CHIP = 'pointer-events-none inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-sm font-extrabold text-ink shadow-[0_2px_var(--color-lip)]'
 
-// The small solid chips that sit on a reef: stars, the learning streak and, with `corals`, the coral count as text for assistive technology only (the reef shows it).
-// Each number keeps its label as text for assistive technology. A zero streak says nothing useful and reads cold, so
-// its chip waits for the first learning day.
+function Icon({ src }: { src: string }) {
+  return <Image src={src} alt="" width={20} height={20} unoptimized className="shrink-0" />
+}
+
+// The small solid chips that sit on a reef: the learning streak (a flame), then the stars. The picture says what the
+// number is, so the chip shows no word; its meaning is text for assistive technology. A zero streak says nothing
+// useful and reads cold, so its chip waits for the first learning day. With `corals`, the coral count is text for
+// assistive technology only (the reef shows it).
 export function ReefChips({ stars, streak, corals }: { stars: number; streak: number; corals?: number }) {
   const t = useTranslations('ocean')
   return (
@@ -15,15 +20,18 @@ export function ReefChips({ stars, streak, corals }: { stars: number; streak: nu
           {t('corals')}: {corals}
         </li>
       )}
-      <li data-chip="stars" className={CHIP}>
-        <span className="sr-only">{t('stars')}</span>
-        <StarCount>{String(stars)}</StarCount>
-      </li>
       {streak > 0 && (
         <li data-chip="streak" className={CHIP}>
-          {t('streak', { count: streak })}
+          <Icon src="/rewards/streak.svg" />
+          <span aria-hidden>{streak}</span>
+          <span className="sr-only">{t('streak', { count: streak })}</span>
         </li>
       )}
+      <li data-chip="stars" className={CHIP}>
+        <Icon src="/rewards/star.svg" />
+        <span aria-hidden>{stars}</span>
+        <span className="sr-only">{t('stars', { count: stars })}</span>
+      </li>
     </ul>
   )
 }

@@ -35,6 +35,7 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "eslint .",
+    "build:scenes": "node scripts/build-scenes.ts",
     "check:messages": "node scripts/check-messages.ts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",

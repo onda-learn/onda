@@ -1,0 +1,65 @@
+---
+id: 4
+type: story
+title: "The reef grows as island scenes"
+parent: epic-grow-my-ocean
+covers: [E06-REQ-11]
+okrs: [OKR-1]
+invariants: [INV-1, INV-2]
+context:
+  - docs/features/my-ocean.md
+  - .agents/skills/onda-design-system/references/DESIGN.md
+  - .agents/skills/onda-design-system/references/patterns.md
+  - assets/onda/README.md
+  - docs/development-guide/implementation-rules.md
+after: [3]
+refined: true
+hitl: false
+risk: medium
+---
+
+# The reef grows as island scenes
+
+## Description
+
+The reef becomes a set of island scenes: a sand island with rocks, corals, fish, light and bubbles. Corals fill islands in order. Home shows the island being built as its main picture. My Ocean shows it large, with finished islands below.
+
+## Requirements
+
+- **E06-REQ-11.1 — Islands:** The corals of a member, oldest first, shall fill islands in the order lagoon (12), arch (13), peaks (13), then repeat. Coral k shall take the next free slot of the island that holds it. One pure function maps corals to islands.
+- **E06-REQ-11.2 — Home:** The home page shall show the island that holds the newest coral, or an empty lagoon with no coral (island, rocks, fish, light and bubbles, no coral), at full content width in the scene's 16:10 shape. The chips sit on it and the whole picture links to My Ocean. The first-screen rules of E06-REQ-08.1 still hold.
+- **E06-REQ-11.3 — My Ocean:** My Ocean shall show the island being built large at the top with the chips, the press-for-bubbles of E06-REQ-08.4 and the grow-in of E06-REQ-07.2. Finished islands shall follow in two columns, newest first, each a complete scene. The picture carries no visible caption. Assistive technology hears "Island N, complete".
+- **E06-REQ-11.4 — Rendering:** The scenes shall be inline SVG built from `assets/onda/my-ocean/scenes/`, which stay the only source. Slots above the filled count shall be hidden by attribute and never removed. A unit test shall fail when the generated module and the source files differ. No request value goes into the markup.
+- **E06-REQ-11.5 — Motion:** On the island being built, fish shall drift back and forth facing the way they swim and bob, bubbles shall rise, light rays shall drift, filled corals shall sway from their base and the coral just earned shall grow once from its base. Motion uses CSS transforms and opacity, no loop is shorter than 5 seconds, and none runs under reduced motion. Moving parts are decorative, hidden from assistive technology, take no pointer and never sit over text. Finished islands are still.
+- **E06-REQ-11.6 — Cleanup:** The flat reef drawing, the placeholder fish and the loose coral copies in `public/` shall be removed.
+- **E06-REQ-11.7 — Chips:** The chips shall show a flame and the streak, then a star and the stars, with no visible word. Their meaning is text for assistive technology.
+
+## Invariants & Boundaries
+
+- Must not change: reward rules, how corals are derived, the summary, the course map.
+- Nothing is taken away: a removed lesson keeps its coral.
+- Fonts stay in the stock `text-sm` to `text-xl` scale. No new visible sentence.
+
+## Verification
+
+| Case / ID | Input / Condition | Expected Observable Output | Check Method |
+| --- | --- | --- | --- |
+| E06-REQ-11.1 | 0, 1, 12, 13 and 40 corals | Island, filled count and grown slot as stated | Unit — `npm run test:unit` |
+| E06-REQ-11.4 | Slots hidden at 0, 1, 5 and all; two copies of one scene; changed asset | Paint order unchanged; unique ids; the module test fails when the files differ | Unit |
+| E06-REQ-11.2, 11.3 | New member; member with one lesson | Rocks and fish, zero slots; then exactly slot 1 on Home and on My Ocean | Browser — `npm run test:e2e` |
+| E06-REQ-11.2, 11.3 | Studio mocks: empty, one coral, a full island plus 3, 40 corals | Home shows the second island; My Ocean shows it large with finished islands below, newest first | Browser (studio) |
+| E06-REQ-11.5 | Summary link; then reduced motion | One coral-grow run; no animation running | Browser |
+| E06-REQ-11.7 | Home and My Ocean chips | Flame then star; numbers visible; labels as text for assistive technology | Browser |
+
+Verify: Finish a lesson, open My Ocean from the summary and watch the first coral grow. Open Home and see the same island. Check the fish turn and the bubbles rise.
+
+## References
+
+- parent — _bmad-output/initiative-onda-v1/tickets/epic-grow-my-ocean/epic-grow-my-ocean.md
+- previous — story 6.3 in the same folder
+- artwork — assets/onda/my-ocean/scenes/
+
+## Notes
+
+- Decision (2026-12-21): islands repeat after the third, so a long-term learner keeps growing without a cap.
+- Docs sync: `docs/features/my-ocean.md`, `assets/onda/README.md`.

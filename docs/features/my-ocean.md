@@ -10,7 +10,7 @@ tags: [rewards, streak, my-ocean, reef]
 
 # My Ocean and learning rewards
 
-Each learner has My Ocean: one private reef with a coral for every lesson they finish. A star total and a streak sit beside it. After a lesson, the summary lists what that lesson earned. **Built.**
+Each learner has My Ocean: one private reef, drawn as islands, with a coral for every lesson they finish. A star total and a streak sit on it. After a lesson, the summary lists what that lesson earned. **Built.**
 
 ## Rules
 
@@ -35,14 +35,15 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 ## The My Ocean screen
 
-- One reef with one coral per completed lesson, oldest first. Each lesson always draws the same artwork.
-- The reef is the screen. It gets most of the room.
+- The reef is a set of island scenes: a sand island with rocks, fish, light and bubbles. Each completed lesson adds one coral, oldest first, in the next free place on the island.
+- Islands fill in order: lagoon (12 corals), arch (13), peaks (13). Then the cycle repeats. A new learner sees an empty lagoon.
+- The island being built, the one with the newest coral, is large at the top. It gets most of the room.
+- Finished islands follow below as smaller still pictures in two columns, newest first. They carry no visible words. Each is named for assistive technology, for example "Island 1, complete".
 - One short sentence says what changed, for example "A new coral from <lesson>". After a break it is the welcome-back line. If the lesson was removed, the sentence names no lesson.
-- The star total and the streak sit on the reef as small chips. The streak chip waits for the first learning day. The coral count is text for assistive technology only, because the reef shows it. Every number carries a text label for assistive technology.
+- The streak and the star total sit on the reef as small chips: a flame and a number, then a star and a number. The pictures say what the numbers are, so the chips show no words. The streak chip waits for the first learning day. The coral count is text for assistive technology only, because the reef shows it. Each chip carries its meaning as text for assistive technology, for example "3 learning days in a row" and "17 stars".
 - The screen holds no sentence about who can see it. That statement lives on the privacy page, linked from the profile.
 - With no completed lesson, one short line invites the learner to a first lesson.
 - The artwork is decorative. Every count and change is also text, in reading order.
-- The reef shows 3 corals per row up to 12 corals, then 5 per row. Nothing is hidden. A very large reef grows taller. The layout is checked to 120 corals.
 
 ## The home page
 
@@ -58,7 +59,7 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
    | Two or more days without learning | Welcome back, your reef is just as you left it. |
 
    "Learned" means a learning day: a day with a completed activity or a submitted answer, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
-2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
+2. **Reef.** The island being built is the main picture, at full content width. The streak and the star total sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
 3. **Keep-learning card.** The target lesson's title, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
 4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
 
@@ -82,13 +83,12 @@ The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to les
 
 ## Motion
 
-The reef, compact and full, moves gently: rising bubbles, swaying corals, slow light rays and a few small fish crossing. Each loop lasts 6 seconds or more. Nothing flashes.
+The island being built, on the home page and on My Ocean, moves gently: fish drift back and forth, facing the way they swim, and bob a little; bubbles rise; light rays drift; the corals on the island sway. Each loop lasts 5 seconds or more. Nothing flashes. Finished islands are still.
 
 - The moving parts are decorative. They hide from assistive technology, take no pointer and hold no text. On My Ocean they sit apart from every word and control. On the home page only the two chips sit over the reef, each on a solid background.
 - Motion uses CSS transforms and opacity only. The video and quiz screens have none.
-- From a lesson summary that earned a coral, My Ocean grows that coral in once, over about 2.4 seconds. A link that names any other lesson grows nothing.
+- From a lesson summary that earned a coral, My Ocean grows that coral in once from its base, over about 2.4 seconds. A link that names any other lesson grows nothing.
 - With the reduced-motion preference set, the reef is still and the new coral appears at once.
-- The fish are placeholder drawings until the artwork set provides them.
 
 ## The lesson summary
 

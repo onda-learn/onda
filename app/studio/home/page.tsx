@@ -21,6 +21,7 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
   'no-courses': { ocean: oceans.small, list: { courses: [], otherLessons } },
   'reef-failed': { ocean: null, list: { courses, otherLessons } },
   'long-names': { ocean: oceans.small, list: { courses: longCourses, otherLessons: [] } },
+  'second-island': { ocean: oceans.second, list: { courses, otherLessons } },
 }
 
 export default async function Page({ searchParams }: StudioProps) {

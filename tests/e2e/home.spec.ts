@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
+import { shownSlots } from '@/tests/support/reef'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -135,9 +136,15 @@ test('the chips show stars and days in a row as text, and the card shows the nex
   await signIn(page, who)
 
   const chips = page.locator('[data-reef-overlay]')
-  await expect(chips.locator('[data-chip="stars"]')).toContainText(m('ocean.stars'))
-  await expect(chips.locator('[data-chip="stars"]')).toContainText('1')
-  await expect(chips.locator('[data-chip="streak"]')).toHaveText('1 day in a row')
+  // Each chip is a picture and a number. The words are text for assistive technology only.
+  await expect(chips.locator('[data-chip="stars"] > span[aria-hidden="true"]')).toHaveText('1')
+  await expect(chips.locator('[data-chip="stars"] .sr-only')).toHaveText('1 star')
+  await expect(chips.locator('[data-chip="streak"] > span[aria-hidden="true"]')).toHaveText('1')
+  await expect(chips.locator('[data-chip="streak"] .sr-only')).toHaveText('1 learning day in a row')
+  await expect(chips.locator('[data-chip="streak"] img[src="/rewards/streak.svg"]')).toHaveCount(1)
+  await expect(chips.locator('[data-chip="stars"] img[src="/rewards/star.svg"]')).toHaveCount(1)
+  // The flame comes first, then the star.
+  expect(await precedes(chips.locator('[data-chip="streak"]'), chips.locator('[data-chip="stars"]'))).toBe(true)
   // A solid background keeps the text readable over the artwork.
   for (const kind of ['stars', 'streak']) {
     const alpha = await page.locator(`[data-chip="${kind}"]`).evaluate((el) => getComputedStyle(el).backgroundColor)
@@ -358,7 +365,7 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
     const reef = page.locator(`[data-reef="${size}"]`)
     await expect(reef).toBeVisible()
     // Every kind of motion is there: bubbles, sway, light and a fish.
-    await expect.poll(async () => new Set((await motion(page, `[data-reef="${size}"]`)).map((a) => a.name))).toEqual(new Set(['bubble-rise', 'coral-sway', 'ray-drift', 'fish-swim']))
+    await expect.poll(async () => new Set((await motion(page, `[data-reef="${size}"]`)).map((a) => a.name))).toEqual(new Set(['bubble-rise', 'coral-sway', 'ray-drift', 'fish-swim', 'fish-bob']))
     // Nothing loops faster than a few seconds.
     for (const a of await motion(page, `[data-reef="${size}"]`)) if (a.iterations === Infinity) expect(a.duration, a.name).toBeGreaterThanOrEqual(4000)
 
@@ -397,7 +404,7 @@ test('from a summary that earned a coral, that coral grows in once; a tampered l
   await signIn(page, who)
 
   await page.goto(`/ocean?new=${who.lessonId}`)
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
+  await expect(shownSlots(page)).toHaveCount(1)
   const grows = async () => (await motion(page)).filter((a) => a.name === 'coral-grow')
   await expect.poll(async () => (await grows()).length).toBe(1)
   expect((await grows())[0]!.iterations).toBe(1)
@@ -405,7 +412,7 @@ test('from a summary that earned a coral, that coral grows in once; a tampered l
   for (const bad of ['nope', '<script>alert(1)</script>', `${who.lessonId}&new=x`, '../../etc']) {
     await page.goto(`/ocean?new=${encodeURIComponent(bad)}`)
     await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
-    await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
+    await expect(shownSlots(page)).toHaveCount(1)
     expect(await grows(), bad).toEqual([])
     // The value is compared with the member's own lesson ids and never printed into the page.
     expect(await page.locator('main').innerHTML(), bad).not.toContain('alert(1)')
@@ -426,9 +433,9 @@ test('with reduced motion the reef is still and the new coral appears at once', 
     await expect(page.locator('[data-reef]')).toBeVisible()
     expect(await motion(page), url).toEqual([])
   }
-  const coral = page.locator('[data-reef] img[src^="/my-ocean/"]').first()
-  await expect(coral).toBeVisible()
-  expect(await coral.evaluate((img) => getComputedStyle(img.parentElement!).opacity)).toBe('1')
+  const coral = shownSlots(page)
+  await expect(coral).toHaveCount(1)
+  expect(await coral.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
 })
 
 // E06-REQ-07.5
@@ -438,7 +445,7 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
   const reefMotion = () =>
     page.evaluate(() => ({
       reefs: document.querySelectorAll('[data-reef]').length,
-      running: document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter((n) => ['bubble-rise', 'coral-sway', 'ray-drift', 'fish-swim', 'coral-grow'].includes(n)),
+      running: document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter((n) => ['bubble-rise', 'coral-sway', 'ray-drift', 'fish-swim', 'fish-bob', 'coral-grow'].includes(n)),
     }))
 
   await page.goto(`/lessons/${id}/1`)
