@@ -93,7 +93,13 @@
     "body": "Bạn có thể quay lại ôn các câu hỏi bất cứ lúc nào.",
     "saved": "Tiến độ của bạn đã được lưu.",
     "back": "Về danh sách bài học",
-    "review": "Ôn lại câu hỏi"
+    "review": "Ôn lại câu hỏi",
+    "rewardsTitle": "Bạn nhận được lần này",
+    "rewardDaily": "Sao mỗi ngày",
+    "rewardLesson": "Thưởng hoàn thành bài",
+    "rewardBonus": "Thưởng chuỗi ngày học: {days} ngày liên tiếp",
+    "rewardStars": "+{count} sao",
+    "ocean": "Xem Đại dương của tôi"
   },
   "review": {
     "tag": "Ôn tập",
@@ -138,5 +144,21 @@
     "error": "Tên hiển thị cần dài từ 1 đến 80 ký tự.",
     "language": "Ngôn ngữ",
     "signOut": "Đăng xuất"
+  },
+  "ocean": {
+    "title": "Đại dương của tôi",
+    "audience": "Chỉ bạn nhìn thấy Đại dương của tôi. Không người học hay quản trị viên nào khác xem được.",
+    "changed": "Thêm một cụm san hô mới vì bạn đã hoàn thành “{title}”.",
+    "changedUntitled": "Thêm một cụm san hô mới vì bạn đã hoàn thành một bài học.",
+    "welcomeBack": "Chào mừng bạn quay lại. Rạn san hô vẫn như bạn đã để lại.",
+    "emptyTitle": "Rạn san hô của bạn đang chờ cụm san hô đầu tiên.",
+    "emptyBody": "Hoàn thành một bài học, một cụm san hô sẽ mọc ở đây.",
+    "corals": "San hô",
+    "stars": "Sao",
+    "streak": "Chuỗi ngày học",
+    "days": "{count} ngày",
+    "start": "Bắt đầu một bài học",
+    "lessons": "Về danh sách bài học",
+    "link": "Đại dương của tôi"
   }
 }

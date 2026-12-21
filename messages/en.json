@@ -93,7 +93,13 @@
     "body": "Come back to review the questions whenever you like.",
     "saved": "Your progress is saved.",
     "back": "Back to lessons",
-    "review": "Review the question"
+    "review": "Review the question",
+    "rewardsTitle": "Earned this time",
+    "rewardDaily": "Daily star",
+    "rewardLesson": "Lesson reward",
+    "rewardBonus": "Streak bonus: {days} days in a row",
+    "rewardStars": "+{count, plural, one {# star} other {# stars}}",
+    "ocean": "See My Ocean"
   },
   "review": {
     "tag": "Review",
@@ -138,5 +144,21 @@
     "error": "Use a display name of 1 to 80 characters.",
     "language": "Language",
     "signOut": "Sign out"
+  },
+  "ocean": {
+    "title": "My Ocean",
+    "audience": "Only you can see My Ocean. No other learner or admin can.",
+    "changed": "A new coral for finishing “{title}”.",
+    "changedUntitled": "A new coral for finishing a lesson.",
+    "welcomeBack": "Welcome back. Your reef is just as you left it.",
+    "emptyTitle": "Your reef is waiting for its first coral.",
+    "emptyBody": "Finish a lesson and a coral grows here.",
+    "corals": "Corals",
+    "stars": "Stars",
+    "streak": "Learning days in a row",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "start": "Start a lesson",
+    "lessons": "Back to lessons",
+    "link": "My Ocean"
   }
 }

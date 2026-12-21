@@ -1,0 +1,113 @@
+// My Ocean rules (E06-REQ-01 to 04) as one pure function over timestamps and a time zone.
+// Nothing is stored: stars and corals are derived from the member's own completions and answers.
+
+export type OceanInput = {
+  // One row per completed activity (`activity_progress`).
+  completions: { lessonId: string; activityId: string; at: string }[]
+  // One row per submitted answer (`question_attempts`).
+  attempts: { lessonId: string; at: string }[]
+  // Activities per lesson, removed lessons included. A lesson is complete when all of them are.
+  activityCounts: Record<string, number>
+  // IANA name of the organization's time zone.
+  timeZone: string
+  now: string
+}
+
+export type Stars = { daily: number; lesson: number; bonus: number; total: number }
+export type Ocean = { stars: Stars; streak: number; lessons: { lessonId: string; completedAt: string }[]; bonuses: Bonus[] }
+export type Bonus = { key: string; days: number; stars: number }
+export type Rewards = { daily: number; lesson: number; bonus: { stars: number; days: number } | null }
+
+export const DAILY_STAR = 1
+export const LESSON_STARS = 3
+// Consecutive learning days, and the stars each earns once per streak (E06-REQ-02.3).
+export const STREAK_BONUSES = [
+  [3, 3],
+  [7, 10],
+  [14, 30],
+  [30, 100],
+  [90, 300],
+  [365, 1200],
+] as const
+
+const DAY_MS = 86_400_000
+
+// The learning day as a whole number, so consecutive days differ by 1. `Intl` knows the zone's rules.
+function dayNumber(iso: string | number, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(iso))
+  const n = (type: string) => Number(parts.find((p) => p.type === type)!.value)
+  return Date.UTC(n('year'), n('month') - 1, n('day')) / DAY_MS
+}
+
+export function deriveOcean({ completions, attempts, activityCounts, timeZone, now }: OceanInput): Ocean {
+  const until = Date.parse(now)
+  const known = <T extends { at: string }>(rows: T[]) => rows.filter((r) => Date.parse(r.at) <= until)
+
+  // A day is a learning day when it holds a completed activity or a submitted answer.
+  const days = [...new Set([...known(completions), ...known(attempts)].map((e) => dayNumber(e.at, timeZone)))].sort((a, b) => a - b)
+
+  // Runs of consecutive days. Each run earns its bonuses once.
+  const runs: { start: number; length: number }[] = []
+  for (const d of days) {
+    const last = runs.at(-1)
+    if (last && last.start + last.length === d) last.length++
+    else runs.push({ start: d, length: 1 })
+  }
+  const bonuses = runs.flatMap((r) =>
+    STREAK_BONUSES.filter(([length]) => r.length >= length).map(([length, stars]): Bonus => ({ key: `${r.start}:${length}`, days: length, stars })),
+  )
+
+  // Streak: the run that ends today or yesterday.
+  const today = dayNumber(until, timeZone)
+  const lastRun = runs.at(-1)
+  const streak = lastRun && lastRun.start + lastRun.length - 1 >= today - 1 ? lastRun.length : 0
+
+  // A lesson is complete when each of its activities has a row; it completed when the last of them did.
+  const firstDone = new Map<string, Map<string, string>>()
+  for (const c of known(completions)) {
+    const byActivity = firstDone.get(c.lessonId) ?? new Map<string, string>()
+    const earlier = byActivity.get(c.activityId)
+    if (earlier === undefined || Date.parse(c.at) < Date.parse(earlier)) byActivity.set(c.activityId, c.at)
+    firstDone.set(c.lessonId, byActivity)
+  }
+  const lessons = [...firstDone]
+    .filter(([id, byActivity]) => (activityCounts[id] ?? 0) > 0 && byActivity.size >= activityCounts[id]!)
+    .map(([lessonId, byActivity]) => ({ lessonId, completedAt: [...byActivity.values()].sort((a, b) => Date.parse(b) - Date.parse(a))[0]! }))
+    .sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt) || a.lessonId.localeCompare(b.lessonId))
+
+  const daily = days.length * DAILY_STAR
+  const lesson = lessons.length * LESSON_STARS
+  const bonus = bonuses.reduce((sum, b) => sum + b.stars, 0)
+  return { stars: { daily, lesson, bonus, total: daily + lesson + bonus }, streak, lessons, bonuses }
+}
+
+// What the learning of one lesson added, for its summary: the totals up to its last moment, minus the totals
+// before that visit began. The visit that ends a lesson is its moments on the day of the completing activity,
+// so an answer sent just before it belongs to it. A repeat is the moments after the completion, on their last
+// day: it earns the daily star when that day is new, and no lesson reward.
+export function rewardsOfCompletion(input: OceanInput, lessonId: string): Rewards {
+  const completed = deriveOcean(input).lessons.find((l) => l.lessonId === lessonId)
+  if (!completed) return { daily: 0, lesson: 0, bonus: null }
+
+  const finish = Date.parse(completed.completedAt)
+  const mine = [...input.completions, ...input.attempts].filter((e) => e.lessonId === lessonId && Date.parse(e.at) <= Date.parse(input.now))
+  const repeats = mine.filter((e) => Date.parse(e.at) > finish)
+  const visit = repeats.length > 0 ? repeats : mine.filter((e) => Date.parse(e.at) <= finish)
+  const end = Math.max(...visit.map((e) => Date.parse(e.at)))
+  const endDay = dayNumber(end, input.timeZone)
+  const start = Math.min(...visit.filter((e) => dayNumber(e.at, input.timeZone) === endDay).map((e) => Date.parse(e.at)))
+  const upTo = (limit: number, inclusive: boolean) => {
+    const keep = <T extends { at: string }>(rows: T[]) => rows.filter((r) => (inclusive ? Date.parse(r.at) <= limit : Date.parse(r.at) < limit))
+    return deriveOcean({ ...input, completions: keep(input.completions), attempts: keep(input.attempts), now: new Date(limit).toISOString() })
+  }
+  const after = upTo(end, true)
+  const before = upTo(start, false)
+
+  const earlier = new Set(before.bonuses.map((b) => b.key))
+  const gained = after.bonuses.filter((b) => !earlier.has(b.key)).at(-1)
+  return {
+    daily: after.stars.daily - before.stars.daily,
+    lesson: after.stars.lesson - before.stars.lesson,
+    bonus: gained ? { stars: gained.stars, days: gained.days } : null,
+  }
+}

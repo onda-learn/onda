@@ -105,6 +105,11 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await expect(page).toHaveURL(/\/summary$/)
   await shot(page, 'summary')
 
+  await page.getByRole('link', { name: m('summary.ocean') }).click()
+  await expect(page.getByText(m('ocean.audience'))).toBeVisible()
+  await shot(page, 'my-ocean')
+  await page.goBack()
+
   await page.getByRole('link', { name: m('summary.back') }).click()
   await page.getByRole('region', { name: 'Asking better questions' }).getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Asking better questions' })).toBeVisible()
