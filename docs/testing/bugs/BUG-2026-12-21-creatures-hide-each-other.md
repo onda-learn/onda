@@ -6,8 +6,10 @@ app: Onda web
 route: /studio/ocean?state=full-3&day=10
 date: 2026-12-21
 session: 2026-12-21-reef-visitors-session.md
-status: open
+status: fixed
 ---
+
+> Fixed: the daily draw skips a species that would hide more than a third of another at rest, or let a swimmer cover one that stands still; the draw reruns when it cannot be avoided.
 
 # BUG: Creatures swim through each other and one can be hidden behind another
 
