@@ -25,46 +25,8 @@ a:focus-visible{outline:3px solid #ff9532}
 <nav><a href="../index.html">← Gallery</a><p>52 SVGs · Select a drawing to open its file.</p></nav>
 <div id="library"></div>
 </main>
+<script src="compositions.js"></script>
 <script>
-// Each item is [filename, centre x, bottom y, width]. Negative widths mirror the art.
-const scenes = [
-  ['Turtle Bay', '5bece2','048dba','084375','sunlit', [
-    ['rock-twins',75,318,184],['rock-spire',566,326,170],['ribbon',131,311,154],['eelgrass',480,312,124],
-    ['antler',60,246,115],['shelves',126,271,93],['fingers',560,237,111],['blossom',492,282,96],
-    ['rock-shelf',96,338,213],['rock-steps',565,349,194],['fern',18,352,154],['trumpets',94,339,101],
-    ['rosebud',166,345,84],['sunburst',597,331,108],['cups',498,354,88],['antler',431,356,87],
-    ['rock-shelf',221,349,85],['eelgrass',217,337,60],['pebbles',35,368,75],['starfish',278,372,51],
-    ['scallop',350,344,34],['crab',556,377,81],['turtle',294,202,153],['fish-1',410,219,-78],
-    ['fish-1',459,178,-53],['fish-3',178,131,71],['fish-3',121,97,48],['fish-5',331,265,55]
-  ]],
-  ['Moonlit Passage','797dec','3450ae','141349','moon',[
-    ['grape',82,317,170],['paddle',545,317,167],['rock-arch',313,331,287],
-    ['lightning',303,126,91],['pearls',366,145,80],['trumpets',246,159,85],['anemone',417,241,83],
-    ['rock-spire',161,342,160],['rock-ridge',490,338,153],['ribbon',30,355,156],['grape',616,351,180],
-    ['blossom',147,249,83],['cups',493,237,89],['rock-shelf',115,371,172],['rock-shelf',546,369,182],
-    ['pearls',83,352,108],['anemone',178,358,99],['lightning',572,350,105],['rosebud',490,352,83],
-    ['urchin',222,370,55],['clam',386,364,65],['pearls-small',427,379,34],['jelly',503,145,115],
-    ['jelly',581,182,67],['ray',145,146,123],['fish-5',294,249,80],['fish-6',353,290,53],['fish-6',233,279,45]
-  ]],
-  ['Peach Cove','70e3f3','488ada','543886','rose',[
-    ['flame',91,307,191],['rock-ridge',42,337,171],['rock-cairn',515,325,218],['fern',600,354,182],
-    ['fingers',536,165,102],['shelves',449,236,99],['rosebud',69,238,113],['sunburst',592,256,93],
-    ['rock-boulder',170,338,156],['antler',168,252,119],['chimneys',224,306,92],['rock-steps',402,348,123],
-    ['flame',360,329,88],['blossom',418,310,90],['eelgrass',13,355,134],['trumpets',96,357,104],
-    ['shelves',160,352,85],['pebbles',235,368,84],['octopus',495,349,118],['antler',609,357,124],
-    ['conch',314,365,53],['sun-star',556,381,46],['seahorse',298,240,100],['fish-4',371,118,-86],
-    ['fish-4',429,76,-57],['fish-8',182,112,85],['fish-7',100,145,60]
-  ]],
-  ['Mint Gardens','7bffdd','16bcb5','07506e','mint',[
-    ['rock-spire',105,327,211],['rock-twins',538,333,192],['paddle',373,319,151],['rock-boulder',316,342,146],
-    ['grape',121,204,115],['ribbon',488,290,153],['fern',595,242,125],['eelgrass',35,335,193],
-    ['pearls',302,269,91],['shelves',531,269,118],['chimneys',160,288,103],['rock-steps',208,353,124],
-    ['rock-shelf',61,354,131],['rock-shelf',545,358,166],['sunburst',112,347,114],['cups',185,347,75],
-    ['fern',261,355,83],['ribbon',584,362,123],['fingers',495,351,93],['pebbles',350,361,71],
-    ['starfish',417,377,49],['scallop',55,373,45],['turtle',420,178,-121],['fish-2',218,154,100],
-    ['fish-2',160,94,61],['fish-7',340,95,-57],['fish-1',404,281,-68],['fish-5',561,98,-71]
-  ]]
-]
 function scene([name,top,mid,deep,sand,items], i) {
   const repeat = (count, draw) => Array.from({length:count}, (_,j)=>draw(j)).join('')
   const layers = items.map(([file,x,y,width])=>{

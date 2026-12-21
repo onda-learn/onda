@@ -81,10 +81,14 @@ async function aboveBar(page: Page, el: Locator) {
   expect(box.y + box.height).toBeLessThanOrEqual(barBox.y + 0.5)
 }
 
+// Every animation name the reef uses.
+const REEF_MOTION = ['bubble-rise', 'ray-drift', 'coral-sway', 'plant-sway', 'fish-swim', 'fish-bob', 'glide-bob', 'glide-tilt', 'jelly-rise', 'jelly-squash', 'seahorse-bob', 'floor-shuffle', 'coral-grow', 'friend-in']
+
 const motion = (page: Page, root = '[data-reef]') =>
   page.evaluate((selector) => {
     const reef = document.querySelector(selector)
-    return (reef?.getAnimations({ subtree: true }) ?? []).map((a) => {
+    // Pieces that have not grown yet sit in hidden slots; they do not count.
+    return (reef?.getAnimations({ subtree: true }) ?? []).filter((a) => !(a.effect as KeyframeEffect).target?.closest('[display="none"]')).map((a) => {
       const timing = a.effect!.getTiming()
       return { name: (a as CSSAnimation).animationName, duration: Number(timing.duration), iterations: timing.iterations }
     })
@@ -445,10 +449,10 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
   await signIn(page, await memberWithCoral())
   const id = await lessonId(SECOND)
   const reefMotion = () =>
-    page.evaluate(() => ({
+    page.evaluate((names) => ({
       reefs: document.querySelectorAll('[data-reef]').length,
-      running: document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter((n) => ['bubble-rise', 'coral-sway', 'ray-drift', 'fish-swim', 'fish-bob', 'coral-grow'].includes(n)),
-    }))
+      running: document.getAnimations().map((a) => (a as CSSAnimation).animationName).filter((n) => names.includes(n)),
+    }), REEF_MOTION)
 
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByRole('group', { name: /^Video:/ })).toBeVisible()

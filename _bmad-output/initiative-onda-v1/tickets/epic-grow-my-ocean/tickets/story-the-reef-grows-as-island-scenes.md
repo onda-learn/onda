@@ -3,7 +3,7 @@ id: 4
 type: story
 title: "The reef grows as island scenes"
 parent: epic-grow-my-ocean
-covers: [E06-REQ-11]
+covers: [E06-REQ-11, E06-REQ-12]
 okrs: [OKR-1]
 invariants: [INV-1, INV-2]
 context:
@@ -34,6 +34,11 @@ The reef becomes a set of island scenes: a sand island with rocks, corals, fish,
 - **E06-REQ-11.6 — Cleanup:** The flat reef drawing, the placeholder fish and the loose coral copies in `public/` shall be removed.
 - **E06-REQ-11.7 — Chips:** The chips shall show a flame and the streak, then a star and the stars, with no visible word. Their meaning is text for assistive technology.
 
+- **E06-REQ-12.1 — Pack scenes:** Four scenes from My Ocean Asset Pack v1 shall replace the lagoon, arch and peaks, in the order Turtle Bay, Moonlit Passage, Peach Cove, Mint Gardens, then repeat. A script shall draw each scene from `assets/onda/my-ocean/compositions.js` (also the source of `pack.html`) and the piece drawings. Each piece keeps its own ids, and a scene shown twice on a page shares none. The drawn scene shall match `pack.html`.
+- **E06-REQ-12.2 — Start and growth:** From lesson zero a reef shall show sea, light, seabed, rocks, pebbles, bubbles and two fish. Every other piece (coral, plant, seafloor detail, the remaining fish, sea friend) shall take one slot, one slot per finished lesson. Each scene fixes its own slot order: a coral first, a fish or sea friend every four or five slots, and the scene's signature friend around the middle, never first and never last. Slot counts come from the generated artwork.
+- **E06-REQ-12.3 — Motion by kind:** Fish shall swim slowly across their part of the water and back, facing the way they move. Turtle and ray shall glide on a long path with a slight tilt. Jelly shall rise and sink with a soft squash. Seahorse shall bob upright. Octopus and crab shall shift a few units sideways. Urchin, starfish and shells shall stay still. Corals shall sway about 3 degrees and plants about 5, staggered per slot. The piece just earned shall grow in once: a coral, plant or detail from its base, a fish or sea friend by fading and sliding in. No loop is shorter than 4 seconds, nothing runs under reduced motion, and finished islands are still.
+- **E06-REQ-12.4 — Words:** The one sentence on My Ocean shall hold for any kind of piece: "New from “{title}”." The count for assistive technology shall speak of reef pieces, not corals.
+
 ## Invariants & Boundaries
 
 - Must not change: reward rules, how corals are derived, the summary, the course map.
@@ -50,6 +55,9 @@ The reef becomes a set of island scenes: a sand island with rocks, corals, fish,
 | E06-REQ-11.2, 11.3 | Studio mocks: empty, one coral, a full island plus 3, 40 corals | Home shows the second island; My Ocean shows it large with finished islands below, newest first | Browser (studio) |
 | E06-REQ-11.5 | Summary link; then reduced motion | One coral-grow run; no animation running | Browser |
 | E06-REQ-11.7 | Home and My Ocean chips | Flame then star; numbers visible; labels as text for assistive technology | Browser |
+| E06-REQ-12.1 | Generated scenes against `pack.html` in a browser | Differing pixels stay at anti-aliasing noise; unit tests: module matches sources, ids unique across two copies | Unit; Playwright script |
+| E06-REQ-12.2 | The four compositions | Rocks, pebbles and two fish fixed; slots 1..n once each; coral first; arrivals every four or five slots; signature friend near the middle | Unit — `npm run test:unit`; contact sheets in `assets/onda/my-ocean/scenes/.preview/` |
+| E06-REQ-12.3 | Studio: each scene full | Each kind carries its own animations; every loop at least 4 s; none under reduced motion; a new fish fades in | Browser (studio) |
 
 Verify: Finish a lesson, open My Ocean from the summary and watch the first coral grow. Open Home and see the same island. Check the fish turn and the bubbles rise.
 
@@ -57,9 +65,10 @@ Verify: Finish a lesson, open My Ocean from the summary and watch the first cora
 
 - parent — _bmad-output/initiative-onda-v1/tickets/epic-grow-my-ocean/epic-grow-my-ocean.md
 - previous — story 6.3 in the same folder
-- artwork — assets/onda/my-ocean/scenes/
+- artwork — assets/onda/my-ocean/ (pack, compositions.js, scenes/.preview/)
 
 ## Notes
 
 - Decision (2026-12-21): islands repeat after the third, so a long-term learner keeps growing without a cap.
+- Decision (2026-12-21): E06-REQ-12 replaces the scene names, counts and motion of 11.1, 11.4 and 11.5 with the My Ocean pack.
 - Docs sync: `docs/features/my-ocean.md`, `assets/onda/README.md`.

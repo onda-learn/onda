@@ -63,7 +63,7 @@ async function finishSample(page: Page) {
 
 const rewardLine = (page: Page, label: string) => page.getByRole('listitem').filter({ hasText: label })
 
-test('a first lesson: separate reward lines, then one coral and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({ page }) => {
+test('a first lesson: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({ page }) => {
   await signIn(page, await newMember())
   await finishSample(page)
 
@@ -73,11 +73,11 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
   await expect(page.getByRole('listitem')).toHaveCount(2)
 
   await page.getByRole('link', { name: m('summary.ocean') }).click()
-  // The summary link names the lesson, so its coral grows in (E06-REQ-07.2).
+  // The summary link names the lesson, so its piece grows in (E06-REQ-07.2).
   await expect(page).toHaveURL(/\/ocean\?new=[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   await expect(page.getByText(m('ocean.changed').replace('{title}', SAMPLE))).toBeVisible()
-  // One slot shows, and it is the first. The grow-in runs once, from that coral.
+  // One slot shows, and it is the first, a coral. The grow-in runs once, from that piece.
   await expect(shownSlots(page)).toHaveCount(1)
   await expect(shownSlots(page)).toHaveAttribute('data-slot', '1')
   await expect(page.locator('[data-reef="full"] [data-slot][data-grow]')).toHaveAttribute('data-slot', '1')
@@ -85,12 +85,12 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
   // Finished islands appear only after a first island is full.
   await expect(page.locator('[data-finished-island]')).toHaveCount(0)
   // The numbers are chips on the reef, each labelled in text.
-  await expect(page.locator('[data-chip="corals"]')).toHaveText(`${m('ocean.corals')}: 1`)
+  await expect(page.locator('[data-chip="pieces"]')).toHaveText(`${m('ocean.pieces')}: 1`)
   await expect(page.locator('[data-chip="stars"] .sr-only')).toHaveText('4 stars')
   await expect(page.locator('[data-chip="streak"] .sr-only')).toHaveText('1 learning day in a row')
   await expect(page.getByText(m('ocean.welcomeBack'))).toHaveCount(0)
 
-  // The same island, with the same single coral, is the home picture.
+  // The same island, with the same single piece, is the home picture.
   await page.goto('/')
   await expect(page.locator('[data-reef="compact"]')).toBeVisible()
   await expect(shownSlots(page)).toHaveCount(1)
@@ -98,17 +98,19 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
   await expect(page.locator('[data-reef="compact"] [data-slot][data-grow]')).toHaveCount(0)
 })
 
-test('a new learner sees an island with rocks, fish, light and bubbles, and no coral yet (E06-REQ-03.4)', async ({ page }) => {
+test('a new learner sees an island with rocks, two fish, light and bubbles, and nothing grown yet (E06-REQ-03.4)', async ({ page }) => {
   await signIn(page, await newMember())
   for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
     await page.goto(url)
     const reef = page.locator(`[data-reef="${size}"]`)
     await expect(reef).toBeVisible()
     for (const layer of SCENE_LAYERS) await expect(reef.locator(`[data-layer="${layer}"]`), `${url} ${layer}`).toHaveCount(1)
-    await expect(reef.locator('[data-layer="rocks"] *').first()).toBeAttached()
-    await expect(reef.locator('[data-fish]')).toHaveCount(3)
+    await expect(reef.locator('[data-layer="reef"] [data-kind="rock"]').first()).toBeAttached()
+    await expect(reef.locator('[data-layer="reef"] [data-piece="pebbles"]')).toHaveCount(1)
+    // Two fish are there from the start; the others wait in hidden slots.
+    await expect(reef.locator('[data-kind="fish"]:not([data-slot])')).toHaveCount(2)
     await expect(shownSlots(page), url).toHaveCount(0)
-    await expect(reef).toHaveAttribute('data-scene', 'lagoon')
+    await expect(reef).toHaveAttribute('data-scene', 'turtle-bay')
   }
 })
 

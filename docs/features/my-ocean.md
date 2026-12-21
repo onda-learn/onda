@@ -10,7 +10,7 @@ tags: [rewards, streak, my-ocean, reef]
 
 # My Ocean and learning rewards
 
-Each learner has My Ocean: one private reef, drawn as islands, with a coral for every lesson they finish. A star total and a streak sit on it. After a lesson, the summary lists what that lesson earned. **Built.**
+Each learner has My Ocean: one private reef, drawn as islands, with one piece for every lesson they finish: a coral, plant, shell, fish or sea friend. A star total and a streak sit on it. After a lesson, the summary lists what that lesson earned. **Built.**
 
 ## Rules
 
@@ -29,18 +29,18 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 ## What never happens
 
-- Stars and corals never decrease. A break, a removed lesson or a rearranged course changes neither.
+- Stars and reef pieces never decrease. A break, a removed lesson or a rearranged course changes neither.
 - Onda sends no reminder and shows no countdown, leaderboard or shared ocean.
 - After a break, My Ocean welcomes the learner. It never says a streak was lost.
 
 ## The My Ocean screen
 
-- The reef is a set of island scenes: a sand island with rocks, fish, light and bubbles. Each completed lesson adds one coral, oldest first, in the next free place on the island.
-- Islands fill in order: lagoon (12 corals), arch (13), peaks (13). Then the cycle repeats. A new learner sees an empty lagoon.
-- The island being built, the one with the newest coral, is large at the top. It gets most of the room.
+- The reef is a set of island scenes: a seabed with rocks, two fish, light and bubbles. Each completed lesson adds one piece, oldest first, in the next free place on the reef: a coral, plant, shell, fish or sea friend.
+- Four reefs fill in order: Turtle Bay, Moonlit Passage, Peach Cove, Mint Gardens. Each holds 19 to 21 pieces. Then the cycle repeats. A new learner sees an empty Turtle Bay, already alive with rocks and two fish. A sea friend or a fish arrives every few lessons.
+- The island being built, the one with the newest piece, is large at the top. It gets most of the room.
 - Finished islands follow below as smaller still pictures in two columns, newest first. They carry no visible words. Each is named for assistive technology, for example "Island 1, complete".
-- One short sentence says what changed, for example "A new coral from <lesson>". After a break it is the welcome-back line. If the lesson was removed, the sentence names no lesson.
-- The streak and the star total sit on the reef as small chips: a flame and a number, then a star and a number. The pictures say what the numbers are, so the chips show no words. The streak chip waits for the first learning day. The coral count is text for assistive technology only, because the reef shows it. Each chip carries its meaning as text for assistive technology, for example "3 learning days in a row" and "17 stars".
+- One short sentence says what changed, for example "New from <lesson>". After a break it is the welcome-back line. If the lesson was removed, the sentence names no lesson.
+- The streak and the star total sit on the reef as small chips: a flame and a number, then a star and a number. The pictures say what the numbers are, so the chips show no words. The streak chip waits for the first learning day. The count of reef pieces is text for assistive technology only, because the reef shows it. Each chip carries its meaning as text for assistive technology, for example "3 learning days in a row" and "17 stars".
 - The screen holds no sentence about who can see it. That statement lives on the privacy page, linked from the profile.
 - With no completed lesson, one short line invites the learner to a first lesson.
 - The artwork is decorative. Every count and change is also text, in reading order.
@@ -83,12 +83,12 @@ The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to les
 
 ## Motion
 
-The island being built, on the home page and on My Ocean, moves gently: fish drift back and forth, facing the way they swim, and bob a little; bubbles rise; light rays drift; the corals on the island sway. Each loop lasts 5 seconds or more. Nothing flashes. Finished islands are still.
+The island being built, on the home page and on My Ocean, moves gently: fish swim slowly across and back, facing the way they move; the turtle and the ray glide with a slight tilt; jellyfish rise and sink; the seahorse bobs; the octopus and crab shift sideways; corals and plants sway from their base; bubbles rise; light rays drift. Urchins, starfish and shells stay still. Each loop lasts 4 seconds or more. Nothing flashes. Finished islands are still.
 
 - The moving parts are decorative. They hide from assistive technology, take no pointer and hold no text. On My Ocean they sit apart from every word and control. On the home page only the two chips sit over the reef, each on a solid background.
 - Motion uses CSS transforms and opacity only. The video and quiz screens have none.
-- From a lesson summary that earned a coral, My Ocean grows that coral in once from its base, over about 2.4 seconds. A link that names any other lesson grows nothing.
-- With the reduced-motion preference set, the reef is still and the new coral appears at once.
+- From a lesson summary that earned a piece, My Ocean grows it in once, over about 2.4 seconds: from its base, or for a fish and a sea friend by fading and sliding in. A link that names any other lesson grows nothing.
+- With the reduced-motion preference set, the reef is still and the new piece appears at once.
 
 ## The lesson summary
 
