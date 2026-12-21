@@ -10,7 +10,7 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   // The browser band runs at a phone viewport (ADR-0018).
   projects: [
-    { name: 'phone', testIgnore: /studio\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${prod}` } },
+    { name: 'phone', testIgnore: /studio\.spec|smoke\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${prod}` } },
     // The studio exists only under `next dev`.
     { name: 'studio', testMatch: /studio\.spec/, timeout: 90_000, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${dev}` } },
   ],

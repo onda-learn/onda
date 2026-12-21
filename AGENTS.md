@@ -19,6 +19,7 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run test:unit` | Vitest unit band |
 | `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
 | `npm run test:integration` | Vitest against the running local stack |
+| `BASE_URL=<url> npm run test:smoke` | Sign-in happy path against a deployed URL. No local stack |
 | `npm run test:e2e` | Build, then Playwright on the production build at a phone viewport |
 
 ## Read first
