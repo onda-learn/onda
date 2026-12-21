@@ -9,12 +9,12 @@ import { getLessonView } from '@/features/learning/services/lesson-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[] }> }
+type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[]; left?: string }> }
 
 // One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
 export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
-  const { q } = await searchParams
+  const { q, left } = await searchParams
   const t = await getTranslations('lesson')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
@@ -34,12 +34,15 @@ export default async function Page({ params, searchParams }: Props) {
       lessonTitle: view.title,
       videoTitle: view.title,
       hint: view.goal || undefined,
+      preview: view.preview,
       activityIndex: pos,
       activityCount: n,
       completed: view.activities.map((a) => done.has(a.id)),
       activityHrefs: view.activities.map((_, i) => at(i + 1)),
     }
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
+    // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
+    const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : 'leftQuiz')}</StateNotice>
 
     if (activity.kind === 'video') {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
@@ -47,6 +50,7 @@ export default async function Page({ params, searchParams }: Props) {
       return (
         <ScreenShell exitHref="/lessons">
           {preview}
+          {leftNotice}
           <LessonVideoActivity
             lesson={header}
             url={activity.video?.source === 'link' ? activity.video.url : null}
@@ -69,6 +73,7 @@ export default async function Page({ params, searchParams }: Props) {
     return (
       <ScreenShell exitHref="/lessons">
         {preview}
+        {leftNotice}
         <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
         <LessonQuizActivity
           key={question.id}
@@ -79,6 +84,7 @@ export default async function Page({ params, searchParams }: Props) {
           questionIndex={index + 1}
           questionCount={questions.length}
           activityId={activity.id}
+          preview={view.preview}
           replayHref={at(replay ? replay.position : 1)}
           nextHref={index + 1 < questions.length ? `${at(pos)}?q=${index + 2}` : nextHref}
         />

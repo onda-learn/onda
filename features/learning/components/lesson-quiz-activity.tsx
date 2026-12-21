@@ -20,6 +20,8 @@ type Props = {
   activityId?: string
   replayHref: string
   nextHref: string
+  // A preview of a draft saves nothing.
+  preview?: boolean
   // Review only: the member's last answer, shown behind a reveal.
   earlier?: EarlierAnswer
 }
@@ -33,13 +35,15 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
   }
 }
 
-export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier }: Props) {
+export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier: earlierNow, preview }: Props) {
   const router = useRouter()
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(quizReducer, initialQuizState)
   // Try again remounts the view so its local selection clears.
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
+  // Check refreshes the page, and the newest attempt becomes the "earlier" one. Keep the answer from when the question opened.
+  const [earlier] = useState(earlierNow)
 
   async function submit(attemptId: string, index: number) {
     const choice = choices[index]
@@ -68,6 +72,7 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
     } else if (state.phase === 'wrong') {
       dispatch({ type: 'tryAgain' })
       setRound((n) => n + 1)
+      setRevealed(false)
     } else if (state.phase === 'offline' && state.attemptId !== null && state.selected !== null) {
       dispatch({ type: 'retry' })
       void submit(state.attemptId, state.selected)
@@ -77,6 +82,7 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
   }
 
   const showEarlier = revealed && state.phase === 'question' && earlier !== undefined
+  const earlierBesideResult = revealed && (state.phase === 'wrong' || state.phase === 'correct')
   return (
     <QuizView
       key={round}
@@ -87,6 +93,8 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
       outcome={state.outcome ?? undefined}
       earlier={earlier}
       canReveal={earlier !== undefined}
+      earlierRevealed={earlierBesideResult}
+      preview={preview}
       replayHref={replayHref}
       nextHref={nextHref}
       onSelect={(index) => dispatch({ type: 'select', index })}

@@ -21,7 +21,7 @@
     "passwordHint": "Chọn mật khẩu bạn chưa dùng ở nơi khác.",
     "submit": "Lưu và tiếp tục",
     "submitting": "Đang lưu…",
-    "error": "Hãy chọn mật khẩu dài hơn rồi thử lại.",
+    "error": "Hãy chọn mật khẩu dài ít nhất {min} ký tự rồi thử lại.",
     "errorDisplayName": "Hãy nhập tên hiển thị dài từ 1 đến 80 ký tự.",
     "expiredTitle": "Liên kết này không còn dùng được",
     "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
@@ -45,7 +45,9 @@
     "startQuiz": "Làm quiz ngay",
     "loading": "Đang chuẩn bị video cho bạn…",
     "error": "Không tải được video.",
-    "retry": "Thử phát lại"
+    "retry": "Thử phát lại",
+    "leftVideo": "Hãy xem hết video này để hoàn thành bài học.",
+    "leftQuiz": "Hãy làm xong phần câu hỏi này để hoàn thành bài học."
   },
   "quiz": {
     "tag": "Thử sức · Câu {current}/{total}",
@@ -78,6 +80,7 @@
     "tag": "Ôn tập",
     "intro": "Thử trả lời trước. Câu trả lời cũ sẽ hiện sau.",
     "reveal": "Xem câu trả lời trước đây",
+    "earlierTitle": "Câu trả lời trước đây của bạn: {answer}",
     "listIntro": "Chọn một câu hỏi để thử lại.",
     "done": "Xong",
     "emptyTitle": "Chưa có gì để ôn.",

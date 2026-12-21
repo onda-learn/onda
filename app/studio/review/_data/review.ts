@@ -15,6 +15,9 @@ export const earlier: EarlierAnswer = {
   feedback: '“Time” is a cause you guessed first. Let your friend name what worries them.',
 }
 
+// The explanation after the learner checks the right choice (the "checked" state).
+export const checkedFeedback = 'It names the worry itself, so your friend can say more.'
+
 export const reviewLessons: ReviewListLesson[] = [
   {
     id: 'ask-without-leading',

@@ -6,7 +6,8 @@ app: web
 route: /review/{questionId}
 date: 2026-12-21
 session: 2026-12-21-mvp-learner-session.md
-status: open
+status: fixed
+guarded-by: 'tests/e2e/learner-flow.spec.ts "review keeps ""show my earlier answer"" after Check"'
 ---
 
 # BUG: Review offers no way to reveal the earlier answer after the learner presses Check

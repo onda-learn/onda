@@ -138,7 +138,8 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
   await expect(page.getByText('Question 1 of 1')).toBeVisible()
   await page.goto(`/lessons/${id}/summary`)
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?left=1$`))
+  await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.getByRole('link', { name: m('lesson.startQuiz'), exact: false }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
 

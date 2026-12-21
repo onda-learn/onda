@@ -7,6 +7,8 @@ import { PrivacyNotice } from './privacy-notice'
 import { VideoSlot, type VideoSlotState } from './video-slot'
 
 export type VideoLesson = {
+  // A preview saves nothing, so it says nothing about saved progress.
+  preview?: boolean
   lectureTitle?: string
   lessonTitle: string
   videoTitle: string
@@ -59,7 +61,7 @@ export function LessonVideoView({
             <p className="text-support leading-relaxed text-muted">{t('afterVideo')}</p>
           </>
         )}
-        <PrivacyNotice />
+        {!lesson.preview && <PrivacyNotice />}
       </div>
       <Footer>
         {state === 'error' && (

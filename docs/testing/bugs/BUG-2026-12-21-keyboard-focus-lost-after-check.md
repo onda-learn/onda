@@ -6,7 +6,8 @@ app: web
 route: /lessons/{id}/{n} (quiz activity)
 date: 2026-12-21
 session: 2026-12-21-mvp-learner-session.md
-status: open
+status: fixed
+guarded-by: 'tests/e2e/learner-flow.spec.ts "keyboard focus lands on the feedback after Check, then Tab reaches Try again, then Continue"'
 ---
 
 # BUG: Keyboard focus drops to the page body after Check, and the next Tab skips Try again

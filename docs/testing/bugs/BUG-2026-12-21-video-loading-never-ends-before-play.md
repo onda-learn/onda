@@ -6,7 +6,8 @@ app: web
 route: /lessons/{id}/{n} (video activity)
 date: 2026-12-21
 session: 2026-12-21-mvp-learner-session.md
-status: open
+status: fixed
+guarded-by: 'tests/e2e/learner-flow.spec.ts "the video loading state ends on ready and its mark never takes pointer events"'
 ---
 
 # BUG: Video loading state lasts until the learner presses play, and its spinner covers the centre of the play button

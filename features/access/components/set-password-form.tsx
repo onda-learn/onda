@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { PASSWORD_MIN } from '@/features/access/schemas'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -31,7 +32,7 @@ export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatu
       <ScreenHeading title={t('title')} intro={t('intro')} />
       <div className="flex flex-col gap-4">
         {status === 'name-error' && <StateNotice tone="error" alert>{t('errorDisplayName')}</StateNotice>}
-        {status === 'password-error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
+        {status === 'password-error' && <StateNotice tone="error" alert>{t('error', { min: PASSWORD_MIN })}</StateNotice>}
         <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} invalid={status === 'name-error'} />
         <TextField
           label={t('password')}

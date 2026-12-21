@@ -6,7 +6,7 @@ const defs = {
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
   summary: { title: 'Lesson summary', states: ['complete'] },
-  review: { title: 'Review', states: ['question', 'earlier', 'empty', 'list'] },
+  review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy notice', states: ['notice'] },
   profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error'] },

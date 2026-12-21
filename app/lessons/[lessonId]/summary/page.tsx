@@ -9,6 +9,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 // The summary exists only when every activity is complete in the database (E01-REQ-15.1, 15.2).
 // A preview stores nothing, so an admin may open it directly.
+// A learner sent back to an unfinished activity is told so there (`left`).
 export default async function Page({ params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params
   const t = await getTranslations('summary')
@@ -17,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     if (!found.success) return lessonFailure(found.error)
     const { activities, completed, preview, title } = found.data
     const target = resumeTarget(activities.map((a) => a.id), completed)
-    if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}`)
+    if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}?left=1`)
     return (
       <ScreenShell exitHref="/lessons">
         <LessonSummary summary={{ headline: t('headline', { title }), body: t('body') }} lessonsHref="/lessons" reviewHref="/review" saved={!preview} />
