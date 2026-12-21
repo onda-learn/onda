@@ -40,4 +40,12 @@ A member can change their interface language in Onda at any time.
 
 Each member has a display name. The member enters it when they first set a password. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
 
+## Avatar
+
+A member picks one of eight ocean portraits on their profile: octopus, turtle, seal, pufferfish, shark, jellyfish, penguin and otter. Each has a localized label. Onda saves the choice on the member's own row as soon as they pick it, and they can change it at any time. **Built.**
+
+Until a member picks one, Onda shows a neutral circle with the first letter of their display name. Onda never picks for them and never requires a choice. The avatar shows on the profile, on My Ocean and on the profile link of the lesson list. The pilot has no avatar upload, and other members never see it. The mascot Mây stays distinct from member avatars.
+
+The picker is one radio group. Arrow keys move the selection, each option names its animal, the selected option shows a check mark besides its outline, and every target is at least 44 px. The database accepts only the eight identifiers or no value. See [`public.members`](../data-models/public/members.md).
+
 The pilot has no member directory, group management or separate publisher role.

@@ -197,14 +197,14 @@ isOneToOne: false
                   ]
                 },"members": {
                   Row: {
-                    "created_at": string,"deleted_at": string | null,"deleted_by": string | null,"display_name": string | null,"id": string,"is_admin": boolean,"is_deleted": boolean,"locale": string | null,"nickname": string | null,"status": string,"updated_at": string,"updated_by": string | null
+                    "avatar": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"display_name": string | null,"id": string,"is_admin": boolean,"is_deleted": boolean,"locale": string | null,"nickname": string | null,"status": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"display_name"?: string | null,"id": string,"is_admin"?: boolean,"is_deleted"?: boolean,"locale"?: string | null,"nickname"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "avatar"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"display_name"?: string | null,"id": string,"is_admin"?: boolean,"is_deleted"?: boolean,"locale"?: string | null,"nickname"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"display_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_deleted"?: boolean,"locale"?: string | null,"nickname"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "avatar"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"display_name"?: string | null,"id"?: string,"is_admin"?: boolean,"is_deleted"?: boolean,"locale"?: string | null,"nickname"?: string | null,"status"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     

@@ -26,7 +26,7 @@ describe('members: create', () => {
   it('adds an active, non-admin row when Supabase Auth creates a user', async () => {
     const created = await service.auth.admin.createUser({ email: `it-${crypto.randomUUID()}@example.test`, email_confirm: true })
     const id = created.data.user!.id
-    expect(await stored('members', { id })).toMatchObject({ id, status: 'active', is_admin: false, is_deleted: false, deleted_at: null, display_name: null, nickname: null, locale: null })
+    expect(await stored('members', { id })).toMatchObject({ id, status: 'active', is_admin: false, is_deleted: false, deleted_at: null, display_name: null, nickname: null, locale: null, avatar: null })
   })
 
   it('refuses the deletion of an Auth user who has a row', async () => {
@@ -62,6 +62,19 @@ describe('members: update', () => {
     expect(await canUpdate(m, 'members', { id: m.id }, { display_name: 'Lan', nickname: 'L', locale: 'vi' })).toBe(true)
     expect(await canUpdate(m, 'members', { id: m.id }, { locale: 'en-GB' })).toBe(true)
     expect(await canUpdate(m, 'members', { id: m.id }, { display_name: null })).toBe(true)
+  })
+
+  it('lets a member pick and clear their own avatar (E08-REQ-24.2)', async () => {
+    const m = await newCaller()
+    expect(await canUpdate(m, 'members', { id: m.id }, { avatar: 'turtle' })).toBe(true)
+    expect(await canUpdate(m, 'members', { id: m.id }, { avatar: null })).toBe(true)
+  })
+
+  it("refuses every caller changing another member's avatar (E08-REQ-24.7)", async () => {
+    for (const name of ['admin', 'other', 'suspended', 'removed', 'anon'] as const) {
+      expect(await canUpdate(c[name], 'members', { id: c.member.id }, { avatar: 'shark' })).toBe(false)
+    }
+    expect((await stored('members', { id: c.member.id }))?.avatar).toBeNull()
   })
 
   it('refuses a member changing status, is_admin or the soft-delete trio on their own row', async () => {
@@ -108,6 +121,17 @@ describe('members: constraints', () => {
       expect(await errorCode(m.client.from('members').update({ locale: bad }).eq('id', m.id))).toBe('23514')
     }
     expect(await canUpdate(m, 'members', { id: m.id }, { locale: 'zh-Hant-TW' })).toBe(true)
+  })
+
+  it('accepts only the eight avatar identifiers or no value (E08-REQ-24.5)', async () => {
+    const m = await newCaller()
+    for (const ok of ['octopus', 'turtle', 'seal', 'puffer', 'shark', 'jelly', 'penguin', 'otter']) {
+      expect(await canUpdate(m, 'members', { id: m.id }, { avatar: ok })).toBe(true)
+    }
+    for (const bad of ['', 'dragon', 'Turtle', 'turtle.svg']) {
+      expect(await errorCode(m.client.from('members').update({ avatar: bad }).eq('id', m.id))).toBe('23514')
+    }
+    expect((await stored('members', { id: m.id }))?.avatar).toBe('otter')
   })
 
   it('accepts only active or suspended as status', async () => {

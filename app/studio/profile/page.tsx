@@ -8,13 +8,15 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   saving: 'saving',
   saved: 'saved',
   error: 'error',
+  chosen: 'idle',
+  'avatar-error': 'idle',
 }
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
   return (
     <ScreenShell exitHref="/studio/lessons">
-      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} languageHref="/studio/language" />
+      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" />
     </ScreenShell>
   )
 }

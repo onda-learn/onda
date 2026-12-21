@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { completeFirstRun, getMember, saveLocale, signIn, updateNames } from '@/features/access/services/member-service'
+import { completeFirstRun, getMember, saveAvatar, saveLocale, signIn, updateNames } from '@/features/access/services/member-service'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
@@ -91,7 +91,7 @@ describe('names and language', () => {
     const client = await signedIn(a)
     expect((await updateNames(client, a.id, { displayName: 'Lan Anh', nickname: 'Lanny' })).success).toBe(true)
     expect((await saveLocale(client, a.id, 'en')).success).toBe(true)
-    expect(await getMember(client, a.id)).toEqual({ success: true, data: { display_name: 'Lan Anh', nickname: 'Lanny', locale: 'en' } })
+    expect(await getMember(client, a.id)).toEqual({ success: true, data: { display_name: 'Lan Anh', nickname: 'Lanny', locale: 'en', avatar: null } })
   })
 
   it('refuses a display name of 81 characters and leaves the row unchanged (E08-REQ-13.2)', async () => {
@@ -146,5 +146,22 @@ describe('seed accounts (E08-REQ-17.1, 17.2)', () => {
     expect(firstRun).toEqual({ success: true, data: { needsSetup: true } })
     expect(await stored('members', { id: ids.admin })).toMatchObject({ is_admin: true, display_name: seedAccounts.admin.displayName })
     expect(await stored('members', { id: ids.member })).toMatchObject({ is_admin: false })
+  })
+})
+
+describe('saveAvatar', () => {
+  it('saves a portrait on the own row and reads it back (E08-REQ-24.2)', async () => {
+    const a = await account({ display_name: 'Lan' })
+    const client = await signedIn(a)
+    expect(await getMember(client, a.id)).toMatchObject({ success: true, data: { avatar: null } })
+    expect(await saveAvatar(client, a.id, 'turtle')).toEqual({ success: true, data: null })
+    expect(await getMember(client, a.id)).toMatchObject({ success: true, data: { avatar: 'turtle' } })
+  })
+
+  it("changes nothing on another member's row (E08-REQ-24.7)", async () => {
+    const a = await account({ display_name: 'Lan' })
+    const b = await account({ display_name: 'Mai' })
+    expect(await saveAvatar(await signedIn(a), b.id, 'shark')).toEqual({ success: false, error: 'forbidden' })
+    expect((await stored('members', { id: b.id }))?.avatar).toBeNull()
   })
 })

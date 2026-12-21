@@ -1,6 +1,9 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { AvatarPicker } from '@/features/access/components/avatar-picker'
+import type { AvatarId } from '@/features/shared/avatars'
+import { Avatar } from '@/features/shared/components/avatar'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -8,19 +11,25 @@ import { TextField } from '@/features/shared/components/text-field'
 
 export type ProfileStatus = 'idle' | 'saving' | 'saved' | 'error'
 
-// Names only: a member has no status or admin field here (E08-REQ-16.4).
+// Names and an avatar only: a member has no status or admin field here (E08-REQ-16.4).
 export function ProfileForm({
   status,
   displayName,
   nickname,
+  avatar,
+  avatarError = false,
   languageHref = '/language',
   onSubmit,
+  onPickAvatar,
   onSignOut,
 }: {
   status: ProfileStatus
   displayName: string
   nickname: string | null
+  avatar: string | null
+  avatarError?: boolean
   languageHref?: string
+  onPickAvatar?: (id: AvatarId) => void
   onSubmit?: (form: FormData) => void
   onSignOut?: () => void
 }) {
@@ -37,6 +46,9 @@ export function ProfileForm({
       <div className="flex flex-col gap-4">
         {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
         {status === 'saved' && <StateNotice tone="success">{t('saved')}</StateNotice>}
+        {avatarError && <StateNotice tone="error" alert>{t('avatarError')}</StateNotice>}
+        <Avatar avatar={avatar} displayName={displayName} size={72} />
+        <AvatarPicker value={avatar} onPick={onPickAvatar} />
         <TextField label={t('displayName')} name="displayName" autoComplete="name" defaultValue={displayName} disabled={status === 'saving'} invalid={status === 'error'} />
         <TextField label={t('nickname')} name="nickname" defaultValue={nickname ?? ''} disabled={status === 'saving'} />
       </div>

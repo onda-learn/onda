@@ -20,6 +20,7 @@ One person with an account in the installation. **Built.**
 | `display_name` | `text` | _Nullable._ The member's name. `NULL` until the member enters it. |
 | `nickname` | `text` | _Nullable._ A second, informal name. |
 | `locale` | `text` | _Nullable._ Interface language as a language tag. `NULL` means no saved choice. |
+| `avatar` | `text` | _Nullable._ The portrait the member picked. `NULL` means no choice yet. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
 | `created_at`, `updated_at`, `updated_by` | Multiple | Audit fields. `updated_by` is `NULL` for a change made in Studio. |
 
@@ -27,6 +28,7 @@ One person with an account in the installation. **Built.**
 
 - The database refuses the deletion of an Auth user who has a row here.
 - `display_name` and `nickname` are each 1 to 80 characters when set.
+- `avatar` is one of `octopus`, `turtle`, `seal`, `puffer`, `shark`, `jelly`, `penguin`, `otter`, or `NULL`. The names are the filenames under `assets/onda/avatars/`.
 - `locale` matches a language tag such as `vi` or `en`. The table holds no list of supported languages.
 
 ## CRUD permissions
@@ -35,7 +37,7 @@ One person with an account in the installation. **Built.**
 | :--- | :--- | :--- |
 | **Create** | Server | The system adds the row when Supabase Auth creates the user. |
 | **Read** | Member | The member's own row, while the member is active. |
-| **Update** | Member, Installation operator | A member changes `display_name`, `nickname` and `locale` on their own row. The operator changes `status` and `is_admin` in Studio. |
+| **Update** | Member, Installation operator | A member changes `display_name`, `nickname`, `locale` and `avatar` on their own row. The operator changes `status` and `is_admin` in Studio. |
 | **Delete** | Installation operator | Soft delete only, in Studio. |
 
 ## Notes

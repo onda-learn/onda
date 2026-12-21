@@ -1,11 +1,12 @@
 import { isAuthRetryableFetchError, type AuthError, type SupabaseClient } from '@supabase/supabase-js'
+import type { AvatarId } from '@/features/shared/avatars'
 import type { FirstRunInput, NamesInput, PasswordInput, SignInInput } from '@/features/access/schemas'
 import type { Locale } from '@/server/i18n/resolve-locale'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
-export type MemberProfile = Pick<Database['public']['Tables']['members']['Row'], 'display_name' | 'nickname' | 'locale'>
+export type MemberProfile = Pick<Database['public']['Tables']['members']['Row'], 'display_name' | 'nickname' | 'locale' | 'avatar'>
 
 const CHECK_VIOLATION = '23514'
 
@@ -23,7 +24,7 @@ function authFailure(error: AuthError): ErrorCode {
 
 // RLS lets a member read their own row only while active (ADR-0010, ADR-0017), so no row means no access.
 export async function getMember(client: Client, memberId: string): Promise<Result<MemberProfile>> {
-  const { data, error } = await client.from('members').select('display_name, nickname, locale').eq('id', memberId).maybeSingle()
+  const { data, error } = await client.from('members').select('display_name, nickname, locale, avatar').eq('id', memberId).maybeSingle()
   if (error) return dbFailure('getMember', error)
   return data ? ok(data) : fail('forbidden')
 }
@@ -87,3 +88,5 @@ export const updateNames = (client: Client, memberId: string, { displayName, nic
   updateOwnRow(client, memberId, { display_name: displayName, nickname })
 
 export const saveLocale = (client: Client, memberId: string, locale: Locale) => updateOwnRow(client, memberId, { locale })
+
+export const saveAvatar = (client: Client, memberId: string, avatar: AvatarId) => updateOwnRow(client, memberId, { avatar })

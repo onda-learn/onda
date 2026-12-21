@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PASSWORD_MIN, emailLinkSchema, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+import { PASSWORD_MIN, avatarSchema, emailLinkSchema, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
 
 describe('access schemas', () => {
   it('accepts a display name of 1 to 80 characters and trims it', () => {
@@ -54,5 +54,14 @@ describe('access schemas', () => {
     expect(signInSchema.safeParse({ email: 'nope', password: 'x' }).success).toBe(false)
     expect(signInSchema.safeParse({ email: 'a@b.test', password: '' }).success).toBe(false)
     expect(signInSchema.safeParse({ email: 'a@b.test', password: 'x' }).success).toBe(true)
+  })
+})
+
+describe('avatarSchema', () => {
+  it('accepts the eight portraits and nothing else (E08-REQ-24.5)', () => {
+    for (const id of ['octopus', 'turtle', 'seal', 'puffer', 'shark', 'jelly', 'penguin', 'otter']) {
+      expect(avatarSchema.safeParse(id).success).toBe(true)
+    }
+    for (const bad of ['', 'dragon', 'Turtle', null, undefined]) expect(avatarSchema.safeParse(bad).success).toBe(false)
   })
 })

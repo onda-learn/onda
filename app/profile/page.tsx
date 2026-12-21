@@ -5,7 +5,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 export default function Page() {
   return memberPage(({ profile }) => (
     <ScreenShell exitHref="/lessons">
-      <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} />
+      <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar} />
     </ScreenShell>
   ))
 }
