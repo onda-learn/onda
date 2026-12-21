@@ -71,7 +71,7 @@ This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app
 
 1. Create a Supabase Cloud project. Note its project ref, API URL, `anon` key, `service_role` key and database password.
 2. In the project, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
-3. In Authentication, then URL Configuration, set Site URL to your public URL. Add the same URL to Redirect URLs.
+3. In Authentication, then URL Configuration, set Site URL to your public URL. Add `<your-url>/auth/confirm` to Redirect URLs, and set the email templates and SMTP as [Email links](#email-links) describes.
 4. Run `npx supabase login`, then `npx supabase link --project-ref <ref>`.
 5. Run `npx supabase db push`. It applies every migration in `supabase/migrations/`.
 6. On your host, set these variables. The names are in [.env.example](.env.example).
@@ -79,7 +79,7 @@ This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the `anon` key.
    - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key. Server only. Never give it a `NEXT_PUBLIC_` name.
    - `ONDA_DEFAULT_LOCALE`: `vi` or `en`.
-7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build`, with the two `NEXT_PUBLIC_` values as build args or env, then `docker run -p 3000:3000`), or your host's Next.js build (`npm run build`, then `npx next start`). The `NEXT_PUBLIC_` values are fixed at build time.
+7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build --build-arg NEXT_PUBLIC_SUPABASE_URL=... --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=...`, then `docker run -p 3000:3000` with `SUPABASE_SERVICE_ROLE_KEY` and `ONDA_DEFAULT_LOCALE` set), or your host's Next.js build (`npm run build`, then `npx next start`). The `NEXT_PUBLIC_` values are fixed at build time.
 8. Put HTTPS in front of the process, on the URL from step 3.
 9. Seed test accounts from your machine. Export the three Supabase variables from step 6 plus `DATABASE_URL` (any value, the seed does not use it), then run `npm run db:seed`. The accounts and their shared password are in [supabase/seed.ts](supabase/seed.ts).
 10. Run the smoke test: `BASE_URL=https://<your-url> npm run test:smoke`. It signs in at a phone viewport. It uses `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
