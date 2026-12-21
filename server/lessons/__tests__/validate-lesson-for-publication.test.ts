@@ -9,7 +9,7 @@ const question = () => ({
   content: { prompt: 'Which?', choices: [{ id: a, text: 'One' }, { id: b, text: 'Two' }] },
   key: { correct_choice_id: a, explanations: { [a]: 'Right.', [b]: 'Wrong.' } },
 })
-const quiz = (questions = [question()]) => ({ kind: 'quiz', content: {}, questions }) as const
+const quiz = (questions: { content: unknown; key: unknown }[] = [question()]) => ({ kind: 'quiz', content: {}, questions }) as const
 const lesson = (over: Partial<LessonForPublication> = {}): LessonForPublication => ({
   title: 'Ask open questions',
   goal: 'Ask a question that starts a conversation.',
@@ -69,7 +69,7 @@ describe('validateLessonForPublication', () => {
     expect(rules(withQuestion({ ...q, key: { correct_choice_id: a, explanations: { [a]: 'Right.', [b]: ' ' } } }))).toEqual(['question_choice_explanations'])
   })
   it('names content that fails its schema', () => {
-    const bad = { kind: 'quiz', content: { extra: 1 }, questions: [question()] } as const
+    const bad = { ...quiz(), content: { extra: 1 } }
     expect(rules(lesson({ activities: [video, bad] }))).toEqual(['content_shape'])
     expect(rules(withQuestion({ content: { prompt: 'Q' }, key: question().key }))).toEqual(['content_shape'])
     expect(rules(withQuestion({ content: question().content, key: { explanations: {} } }))).toEqual(['content_shape'])
