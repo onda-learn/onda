@@ -7,7 +7,7 @@ import { useAccessRedirect } from '@/features/access/components/use-access-redir
 
 const LOCALES: readonly LocaleCode[] = ['en', 'vi']
 
-export function LanguageScreen({ current }: { current: LocaleCode }) {
+export function LanguageScreen({ current, doneHref }: { current: LocaleCode; doneHref: string }) {
   const router = useRouter()
   const redirectOnLoss = useAccessRedirect()
 
@@ -17,5 +17,5 @@ export function LanguageScreen({ current }: { current: LocaleCode }) {
     else redirectOnLoss(result.error)
   }
 
-  return <LanguageSwitch current={current} locales={LOCALES} doneHref="/lessons" onChange={save} />
+  return <LanguageSwitch current={current} locales={LOCALES} doneHref={doneHref} onChange={save} />
 }

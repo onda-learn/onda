@@ -96,6 +96,8 @@ describe('a member’s own records (E01-REQ-20.1)', () => {
 
     const q = await getReviewQuestion(c.member.client, c.member.id, questionId)
     expect(q).toMatchObject({ success: true, data: { lessonId, earlierChoiceId: wrong } })
-    expect(await getReviewQuestion(c.other.client, c.other.id, questionId)).toEqual({ success: false, error: 'not_found' })
+    // Someone who never answered it gets the lesson to open, and no earlier answer.
+    expect(await getReviewQuestion(c.other.client, c.other.id, questionId)).toMatchObject({ success: true, data: { lessonId, earlierChoiceId: null } })
+    expect(await getReviewQuestion(c.member.client, c.member.id, crypto.randomUUID())).toEqual({ success: false, error: 'not_found' })
   })
 })

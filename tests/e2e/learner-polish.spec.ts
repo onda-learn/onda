@@ -93,3 +93,30 @@ test('long answer options wrap, the letter stays on the first line', async ({ pa
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
+
+test('Done on the language screen returns to the profile, or home when nothing says otherwise', async ({ page }) => {
+  await signedIn(page)
+  await page.goto('/profile')
+  await page.getByRole('link', { name: m('profile.language') }).click()
+  await expect(page).toHaveURL(/\/language/)
+  await page.getByRole('link', { name: m('language.done') }).click()
+  await expect(page).toHaveURL(/\/profile$/)
+  // The screen opened by itself, or with a target Onda does not know, goes home.
+  for (const url of ['/language', '/language?next=https://evil.test', '/language?next=//evil.test']) {
+    await page.goto(url)
+    await expect(page.getByRole('link', { name: m('language.done') })).toHaveAttribute('href', '/')
+  }
+})
+
+test('a review question the member never answered says so and opens its lesson', async ({ page }) => {
+  await signedIn(page)
+  const lesson = await lessonId('Open and closed questions')
+  const { data } = await service.from('quiz_questions').select('id').eq('lesson_id', lesson).limit(1).single()
+  await page.goto(`/review/${data!.id}`)
+  await expect(page.getByText(m('review.notAnswered'))).toBeVisible()
+  await expect(page.getByText(m('accessLost.title'))).toHaveCount(0)
+  await expect(page.getByRole('link', { name: m('review.openLesson') })).toHaveAttribute('href', `/lessons/${lesson}`)
+  // A question that does not exist keeps the unavailable message.
+  await page.goto(`/review/${crypto.randomUUID()}`)
+  await expect(page.getByText(m('accessLost.title'))).toBeVisible()
+})

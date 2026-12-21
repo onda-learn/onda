@@ -158,7 +158,8 @@ export type ReviewQuestion = {
   lessonTitle: string
   activityId: string
   question: LessonQuestion
-  earlierChoiceId: string
+  // null: the member has not answered it.
+  earlierChoiceId: string | null
   replayPosition: number
 }
 
@@ -177,7 +178,7 @@ export async function getReviewQuestion(client: Client, memberId: string, questi
   const earlier = attempt.data?.response
   const earlierChoiceId = typeof earlier === 'object' && earlier !== null && 'choice_id' in earlier && typeof earlier.choice_id === 'string' ? earlier.choice_id : null
   const [parsed] = question.data ? toQuestion(question.data) : []
-  if (!question.data || !parsed || !earlierChoiceId) return fail('not_found')
+  if (!question.data || !parsed) return fail('not_found')
 
   const [lesson, activities] = await Promise.all([
     client.from('lessons').select('title').eq('id', question.data.lesson_id).maybeSingle(),

@@ -549,6 +549,37 @@ test('the lessons-tab mock shows the grouped list and the bar, and no reef or ke
   await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
 })
 
+// A lesson card shows its state: a check when finished, a count while started, nothing before.
+test('the lessons-tab mock marks finished and started lessons', async ({ page }) => {
+  const en = messages('en')
+  await page.goto('/studio/lessons?state=courses')
+  const card = (name: string) => page.getByRole('link', { name: new RegExp(name) })
+  await expect(card('Ask without leading')).toContainText(en.lessonList.done)
+  await expect(card('Give a pause room')).toContainText(en.lessonList.progress.replace('{done}', '1').replace('{total}', '2'))
+  await expect(card('Give a pause room')).not.toContainText(en.lessonList.done)
+  await expect(card('Be specific')).not.toContainText(en.lessonList.done)
+  await expect(card('Be specific')).not.toContainText('0')
+})
+
+test('the profile mock keeps every control in place when the saved notice shows', async ({ page }) => {
+  const tops = async (state: string) => {
+    await page.goto(`/studio/profile?state=${state}`)
+    return page.locator('main').evaluate((main) => [...main.querySelectorAll('input, button, a, label')].map((e) => Math.round(e.getBoundingClientRect().top + window.scrollY)))
+  }
+  const idle = await tops('form')
+  const saved = await tops('saved')
+  await expect(page.getByText(messages('en').profile.saved)).toBeVisible()
+  expect(saved).toEqual(idle)
+})
+
+test('the review mock for a question never answered says so and opens its lesson', async ({ page }) => {
+  const en = messages('en')
+  await page.goto('/studio/review?state=not-answered')
+  await expect(page.getByText(en.review.notAnswered)).toBeVisible()
+  await expect(page.getByRole('link', { name: en.review.openLesson })).toBeVisible()
+  await expect(page.getByText(en.accessLost.title)).toHaveCount(0)
+})
+
 
 // E08-REQ-25: from 761 px the bottom bar becomes a left rail; below it nothing changes.
 for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review'], ['profile', 'Me']] as const) {

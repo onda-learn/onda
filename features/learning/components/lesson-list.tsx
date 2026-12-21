@@ -10,13 +10,34 @@ export type Lecture = { id: string; title: string; lessons: LessonListItem[] }
 // `done` and `total` count the course's stops; `href` opens its map.
 export type Course = { id: string; title: string; theme: Theme; lectures: Lecture[]; done: number; total: number; href: string }
 
+// Finished: a check. Started: how far. Not started: nothing.
+function LessonState({ l }: { l: LessonListItem }) {
+  const t = useTranslations('lessonList')
+  if (l.done) {
+    return (
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-sm text-white">
+        <span aria-hidden>✓</span>
+        <span className="sr-only">{t('done')}</span>
+      </span>
+    )
+  }
+  if (l.completed === 0) return null
+  return (
+    <span className="shrink-0 text-sm font-bold text-muted">
+      <span aria-hidden>{l.completed}/{l.activityCount}</span>
+      <span className="sr-only">{t('progress', { done: l.completed, total: l.activityCount })}</span>
+    </span>
+  )
+}
+
 function Lessons({ items }: { items: LessonListItem[] }) {
   return (
     <ul className="flex flex-col gap-2 wide:grid wide:grid-cols-2 wide:gap-3 min-[1100px]:grid-cols-3">
       {items.map((l) => (
         <li key={l.id}>
-          <a href={l.href} className="flex min-h-14 flex-col justify-center rounded-lg border-2 border-line px-4 py-2 shadow-[0_3px_var(--color-lip)]">
+          <a href={l.href} className="flex min-h-14 items-center justify-between gap-3 rounded-lg border-2 border-line px-4 py-2 shadow-[0_3px_var(--color-lip)]">
             <span className="font-semibold">{l.title}</span>
+            <LessonState l={l} />
           </a>
         </li>
       ))}

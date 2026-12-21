@@ -105,3 +105,10 @@ Default scope: manual conditions only. Automated tests (273 unit, 225 integratio
 1. After the two bugs are fixed: repeat the sweep on the four scenes at 390, 360 and 320 px (verification).
 2. Assessment of the motion on a real phone with a recording, including the turn.
 3. Verification with a controlled clock: a second day and the streak bonus on the real app.
+
+## Resolved (earlier observations)
+
+- **Finished lesson looks unstarted in Lessons.** Each card now shows a check mark (read as "Done"), or "N/M" with a text alternative while some activities are done. Not started: unchanged.
+- **"Saved" notice shifts the avatar tiles.** The notice sits beside the avatar preview, in a row the avatar already makes tall enough. No tile or control moves.
+- **Never-attempted review question says "unavailable".** It now says the member has not answered it yet and offers "Open the lesson". A question whose lesson is gone keeps the unavailable message.
+- **Language Done leads to Lessons.** The profile opens `/language?next=profile`, and Done returns to the profile. Any other entry goes home. Unknown `next` values are ignored.
