@@ -45,13 +45,7 @@
   --spacing-section: 22px;
   --container-column: 530px;
 
-  /* The reef (E06-REQ-07): transform and opacity only, slow, never flashing. The reduced-motion rule below stops all of it. */
-  --animate-bubble-rise: bubble-rise 10s linear infinite;
-  --animate-coral-sway: coral-sway 6s ease-in-out infinite alternate;
-  --animate-ray-drift: ray-drift 14s ease-in-out infinite alternate;
-  --animate-fish-swim: fish-swim 36s linear infinite;
-  --animate-coral-grow: coral-grow 2.4s ease-out;
-  /* One short burst when the learner presses the home reef (E06-REQ-08.4). */
+  /* One short burst when the learner presses the My Ocean reef (E06-REQ-08.4). */
   --animate-bubble-burst: bubble-burst 1.4s ease-out both;
 
   @keyframes bubble-burst {
@@ -64,56 +58,116 @@
       opacity: 0;
     }
   }
+}
 
-  @keyframes bubble-rise {
-    0% {
-      transform: translateY(0);
-      opacity: 0;
-    }
-    15% {
-      opacity: 0.8;
-    }
-    100% {
-      transform: translateY(-160px);
-      opacity: 0;
-    }
+/* The island scenes (E06-REQ-07): transform, translate, rotate and opacity only, slow, never flashing. Each loop lasts
+   5 seconds or more. Only `.island-live` moves; finished islands stay still. Units are the scene's 640 x 400 space.
+   `transform` carries a swim or a grow, `translate` a bob and `rotate` a sway, so they add up on one element.
+   The reduced-motion rule below stops all of it. */
+.island-live [data-layer='rays'] {
+  animation: ray-drift 14s ease-in-out infinite alternate;
+}
+.island-live [data-fish] {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    fish-swim 34s ease-in-out infinite,
+    fish-bob 5s ease-in-out infinite alternate;
+}
+.island-live [data-fish='2'] {
+  animation-duration: 42s, 6s;
+  animation-delay: -15s, -2s;
+}
+.island-live [data-fish='3'] {
+  animation-duration: 50s, 7s;
+  animation-delay: -31s, -4s;
+}
+.island-live [data-layer='bubbles'] > g {
+  animation: bubble-rise 10s ease-in infinite;
+}
+.island-live [data-layer='bubbles'] > g:nth-child(3n + 2) {
+  animation-duration: 13s;
+  animation-delay: -5s;
+}
+.island-live [data-layer='bubbles'] > g:nth-child(3n) {
+  animation-duration: 8s;
+  animation-delay: -3s;
+}
+.island-live [data-slot] {
+  animation: coral-sway calc(5s + var(--s) * 0.3s) ease-in-out calc(var(--s) * -1.1s) infinite alternate;
+}
+.island-live [data-slot][data-grow] {
+  animation-name: coral-grow, coral-sway;
+  animation-duration: 2.4s, calc(5s + var(--s) * 0.3s);
+  animation-delay: 0s, 0s;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+  animation-timing-function: ease-out, ease-in-out;
+}
+
+@keyframes ray-drift {
+  from {
+    translate: -16px 0;
+    opacity: 0.5;
   }
-  @keyframes coral-sway {
-    from {
-      transform: rotate(-1.5deg);
-    }
-    to {
-      transform: rotate(1.5deg);
-    }
+  to {
+    translate: 16px 0;
+    opacity: 1;
   }
-  @keyframes ray-drift {
-    from {
-      transform: translateX(-8px);
-      opacity: 0.25;
-    }
-    to {
-      transform: translateX(8px);
-      opacity: 0.55;
-    }
+}
+/* A fish swims out, turns, and swims back, always facing the way it moves. */
+@keyframes fish-swim {
+  0%,
+  100% {
+    transform: translateX(-70px) scaleX(1);
   }
-  /* Starts just off the left edge and ends past the right edge of the reef. */
-  @keyframes fish-swim {
-    from {
-      transform: translateX(-48px);
-    }
-    to {
-      transform: translateX(100cqw);
-    }
+  44% {
+    transform: translateX(70px) scaleX(1);
   }
-  @keyframes coral-grow {
-    from {
-      transform: scale(0.1);
-      opacity: 0;
-    }
-    to {
-      transform: scale(1);
-      opacity: 1;
-    }
+  50% {
+    transform: translateX(70px) scaleX(-1);
+  }
+  94% {
+    transform: translateX(-70px) scaleX(-1);
+  }
+}
+@keyframes fish-bob {
+  from {
+    translate: 0 -4px;
+  }
+  to {
+    translate: 0 4px;
+  }
+}
+@keyframes bubble-rise {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.68;
+  }
+  100% {
+    translate: 0 -60px;
+    opacity: 0;
+  }
+}
+@keyframes coral-sway {
+  from {
+    rotate: -1.5deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+@keyframes coral-grow {
+  from {
+    transform: scale(0.1);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 

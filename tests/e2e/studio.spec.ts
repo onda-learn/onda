@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { screens } from '../../app/studio/screens'
+import { shownSlots } from '../support/reef'
 
 // Runs against `next dev`: the studio is absent from the production build.
 const messages = (lang: string) => JSON.parse(readFileSync(`messages/${lang}.json`, 'utf8'))
@@ -163,19 +164,46 @@ for (const [state, lines] of Object.entries(rewardLines)) {
   })
 }
 
-test('the ocean mock states: empty invites, small and large draw one coral per lesson, returning welcomes', async ({ page }) => {
+test('the ocean mock states: empty island, one coral, a full island plus three, forty corals; returning welcomes', async ({ page }) => {
   const o = messages('en').ocean
-  const corals = page.locator('main img[src^="/my-ocean/"]')
+  const big = '[data-reef="full"]'
+  const finished = page.locator('[data-finished-island]')
   await page.goto('/studio/ocean?state=empty')
   await expect(page.getByText(o.emptyBody)).toBeVisible()
-  await expect(corals).toHaveCount(0)
+  await expect(page.locator(`${big}[data-island="1"][data-scene="lagoon"]`)).toBeVisible()
+  await expect(shownSlots(page, big)).toHaveCount(0)
+  await expect(finished).toHaveCount(0)
+
   await page.goto('/studio/ocean?state=small')
-  await expect(corals).toHaveCount(4)
+  await expect(shownSlots(page, big)).toHaveCount(4)
   await expect(page.getByText(o.changed.replace('{title}', 'Ask follow-up questions'))).toBeVisible()
-  await expect(page.locator('[data-chip="stars"]')).toContainText(o.stars)
-  await expect(page.locator('[data-chip="streak"]')).toHaveText('3 days in a row')
+  await expect(page.locator('[data-chip="stars"] .sr-only')).toHaveText('17 stars')
+  await expect(page.locator('[data-chip="streak"] .sr-only')).toHaveText('3 learning days in a row')
+  await expect(page.locator('[data-chip="streak"] > span[aria-hidden="true"]')).toHaveText('3')
+  await expect(finished).toHaveCount(0)
+
+  // A full first island and three corals on the second: the second is large, the first is a finished picture below.
+  await page.goto('/studio/ocean?state=second')
+  await expect(page.locator(`${big}[data-island="2"][data-scene="arch"]`)).toBeVisible()
+  await expect(shownSlots(page, big)).toHaveCount(3)
+  await expect(finished).toHaveCount(1)
+  await expect(finished.locator('[data-scene="lagoon"]')).toHaveCount(1)
+  await expect(shownSlots(page, '[data-finished-island]')).toHaveCount(12)
+  await expect(finished.locator('.sr-only')).toHaveText('Island 1, complete')
+  await expect(finished.locator('.island-live')).toHaveCount(0)
+
+  // Forty corals: three full islands, then the lagoon again with two. Finished islands list newest first.
   await page.goto('/studio/ocean?state=large')
-  await expect(corals).toHaveCount(120)
+  await expect(page.locator(`${big}[data-island="4"][data-scene="lagoon"]`)).toBeVisible()
+  await expect(shownSlots(page, big)).toHaveCount(2)
+  await expect(finished).toHaveCount(3)
+  await expect(finished.locator('.sr-only')).toHaveText(['Island 3, complete', 'Island 2, complete', 'Island 1, complete'])
+  await expect(page.locator('[data-reef="thumb"]')).toHaveCount(3)
+  await expect(page.locator('[data-chip="corals"]')).toHaveText(`${o.corals}: 40`)
+  // Every island has its own gradient id, so two copies of one scene never share it.
+  const ids = await page.evaluate(() => [...document.querySelectorAll('main svg linearGradient')].map((el) => el.id))
+  expect(new Set(ids).size).toBe(ids.length)
+
   await page.goto('/studio/ocean?state=returning')
   await expect(page.getByText(o.welcomeBack)).toBeVisible()
 })
@@ -207,8 +235,8 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
   await expect(line).toHaveText(en.home.greetingToday)
   await expect(reef).toBeVisible()
   await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(4)
-  await expect(page.locator('[data-chip="streak"]')).toHaveText('3 days in a row')
+  await expect(shownSlots(page)).toHaveCount(4)
+  await expect(page.locator('[data-chip="streak"] .sr-only')).toHaveText('3 learning days in a row')
   await expect(keep).toHaveAttribute('href', '/studio/video')
   await expect(keep).toHaveAccessibleDescription('Follow up with care')
   await expect(page.getByText('0 of 2 steps done')).toBeVisible()
@@ -222,7 +250,13 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
     await expect(line, state).toHaveText(text)
     await expect(keep, state).toBeVisible()
   }
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
+  await expect(shownSlots(page)).toHaveCount(0)
+
+  // The island being built is the one on the home page: here the second, with three corals.
+  await page.goto('/studio/home?state=second-island')
+  await expect(page.locator('[data-reef="compact"][data-island="2"][data-scene="arch"]')).toBeVisible()
+  await expect(shownSlots(page)).toHaveCount(3)
+  await expect(page.locator('[data-finished-island]')).toHaveCount(0)
 
   // E06-REQ-08.5: nothing left to learn. The card says so and offers the Lessons tab.
   await page.goto('/studio/home?state=all-done')

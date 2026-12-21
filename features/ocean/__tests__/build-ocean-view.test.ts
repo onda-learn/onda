@@ -48,11 +48,4 @@ describe('buildOceanView', () => {
     expect(view(f, day(10)).corals).toEqual(view(f, day(11)).corals)
     expect(view(f, day(10)).corals.map((c) => c.lessonId)).toEqual(Array.from({ length: 10 }, (_, i) => `lesson-${i}`))
   })
-
-  it('draws only artwork that exists', () => {
-    const f = facts(Array.from({ length: 30 }, (_, i) => ({ id: crypto.randomUUID(), day: (i % 28) + 1, title: 'x' })))
-    const arts = new Set(view(f, day(28)).corals.map((c) => c.art))
-    for (const art of arts) expect(art).toMatch(/^\/my-ocean\/(coral-[1-4]|branch|plate|fan|kelp|tube)\.svg$/)
-    expect(arts.size).toBeGreaterThan(3)
-  })
 })

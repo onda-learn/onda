@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="fire" x1="24" y1="3" x2="24" y2="45" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB13B"/>
+      <stop offset=".5" stop-color="#FF7A2B"/>
+      <stop offset="1" stop-color="#F24A2A"/>
+    </linearGradient>
+    <linearGradient id="core" x1="24" y1="24" x2="24" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF08A"/>
+      <stop offset="1" stop-color="#FFC430"/>
+    </linearGradient>
+    <path id="flame" d="M24 3C26 12 38 17 38 30C38 39 31 45 24 45C17 45 10 39 10 30C10 24 13 20 16 17C16 22 18 24 20 25C19 16 21 9 24 3Z"/>
+  </defs>
+  <use href="#flame" y="2" fill="#C73A1B" stroke="#A92D12" stroke-width="2"/>
+  <use href="#flame" fill="url(#fire)" stroke="#E0501E" stroke-width="2"/>
+  <path d="M24 25C24 30 31 32 31 37C31 41 28 43 24 43C20 43 17 41 17 37C17 32 24 30 24 25Z" fill="url(#core)"/>
+  <path d="M14 31q.4-5 3.4-8.4" stroke="#FFE2B8" stroke-width="3" stroke-linecap="round"/>
+</svg>

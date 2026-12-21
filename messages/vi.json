@@ -158,10 +158,11 @@
     "welcomeBack": "Chào mừng bạn quay lại. Rạn vẫn như cũ.",
     "emptyBody": "Hoàn thành một bài học, san hô sẽ mọc ở đây.",
     "corals": "San hô",
-    "stars": "Sao",
-    "streak": "{count} ngày liên tiếp",
+    "stars": "{count} sao",
+    "streak": "{count} ngày học liên tiếp",
     "start": "Bắt đầu một bài học",
     "lessons": "Về trang chủ",
+    "islandDone": "Đảo {number}, hoàn thành",
     "link": "Đại dương của tôi"
   },
   "avatars": {
