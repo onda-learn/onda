@@ -147,7 +147,7 @@
   },
   "ocean": {
     "title": "Đại dương của tôi",
-    "audience": "Chỉ bạn nhìn thấy Đại dương của tôi. Không người học hay quản trị viên nào khác xem được.",
+    "audience": "Chỉ bạn nhìn thấy Đại dương của tôi. Thành viên khác, kể cả quản trị viên, không xem được. Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu và có thể đọc dữ liệu gốc.",
     "changed": "Thêm một cụm san hô mới vì bạn đã hoàn thành “{title}”.",
     "changedUntitled": "Thêm một cụm san hô mới vì bạn đã hoàn thành một bài học.",
     "welcomeBack": "Chào mừng bạn quay lại. Rạn san hô vẫn như bạn đã để lại.",

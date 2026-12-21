@@ -147,7 +147,7 @@
   },
   "ocean": {
     "title": "My Ocean",
-    "audience": "Only you can see My Ocean. No other learner or admin can.",
+    "audience": "Only you can see My Ocean. Other members, including admins, cannot. The person who runs this Onda installation has database access and could read the records behind it.",
     "changed": "A new coral for finishing “{title}”.",
     "changedUntitled": "A new coral for finishing a lesson.",
     "welcomeBack": "Welcome back. Your reef is just as you left it.",
