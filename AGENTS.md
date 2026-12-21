@@ -69,7 +69,7 @@ These rules hold across all parts:
 ## BMad
 
 - BMad installs `_bmad/` and its skills. Do not hand-edit them. Put overrides in `_bmad/custom/`.
-- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` and `onda-design-system` belong to this repository, so edit them directly.
+- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` and `onda-design-system` belong to this repository, so edit them directly. `_project/testing/` holds the environment facts that the `manual-tester` skill reads.
 - Run BMad scripts with `uv run`, not `python`.
 - BMad writes to `_bmad-output/` by default. Save decision records in `docs/adr/` instead, and follow `docs/adr/README.md`.
 

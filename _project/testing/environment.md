@@ -1,0 +1,78 @@
+---
+title: "Testing — Environment Knowledge for Onda's Local Dev Stack"
+type: reference
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related:
+  - environment.toml
+  - verification-queries.md
+tags: [testing, environment, local-dev, seed-data]
+---
+
+# Environment Knowledge
+
+This file is the context and knowledge layer over `environment.toml`. The TOML holds every
+machine-shaped fact — ports, URLs, credentials, account list, preflight commands; this file
+never repeats a number the TOML already holds. What lives here instead: what's currently
+true about the running app that a config file can't express, the durable how-tos, and the
+judgment calls a testing session needs before it can trust what it sees.
+
+## Current state (snapshot — rewrite, don't append)
+
+_Last verified: 2026-12-21_
+
+- Built: sign-in, first-run password and display name, language switch, profile, sign-out.
+- Built: lesson list by course and lecture, video and quiz activities, server scoring, progress, resume, summary, review, admin preview of a draft by its link.
+- Not built: admin forms, email invitation and recovery, uploaded video, Course Journey, My Ocean, avatars, AI companion. A screen for any of these is a finding.
+- Content comes from the seed only: one course, three published lessons, one draft. Lesson ids change at every `db:reset`; find them by title.
+- Videos are YouTube embeds. Playback needs internet access. Each video screen has a manual action that opens the next quiz.
+- `/studio` holds dev-only mocks of every screen. It is not the product; never test it as the app.
+- `next dev` may append a block to `AGENTS.md`. Revert it; never commit it.
+
+**Update rule:** whoever lands a change that makes any bullet above stale rewrites this
+section in place (don't append a new dated block) and bumps this date + `[project].updated`
+in `environment.toml`.
+
+## Authentication — how to get an authenticated state
+
+1. Open `/sign-in` on the web app.
+2. Enter an account email from `environment.toml` and the local password named by `[auth].password_source`.
+3. A member with a display name lands on `/lessons`. The first-run account lands on `/set-password`.
+
+Sign out from `/profile`. A session is a cookie; a new browser context starts signed out.
+
+## Project conventions a session must judge by
+
+- One organization per installation. There are no tenants.
+- A member's attempts and progress are readable by that member only. An admin reading them is a Critical finding.
+- The server scores answers. The key, or another choice's explanation, in any response or page source before Check is a Critical finding.
+- An attempt is stored per Check, including retries. Progress is stored once per completed activity.
+- A draft preview by an admin stores no attempt and no progress.
+- Lessons and courses are soft-deleted (`deleted_at`). Members and files too.
+- The language comes from the member's saved choice, never from the URL.
+- Oracles, strongest first: `docs/features/`, `docs/workflows/`, the ticket under `_bmad-output/initiative-onda-v1/tickets/`, then the design system skill and `docs/brand/`. Current behavior is never an oracle.
+
+## Reporting & evidence
+
+The `[outputs]` dirs in the TOML say *where*; this section says *how* this project stores
+and consumes test artifacts — every project does this differently, so a session must not
+assume.
+
+- Session notes, bug reports and screenshots are committed to git under `docs/testing/`.
+- No tracker. The maintainer reads the markdown in the repository.
+- Write reports in English. Never name private projects, clients or companies: the repository is public.
+- Keep every session's notes. Remove screenshots that no report links to.
+
+## Ground rules
+
+- **Local dev only.** Never point a session at anything but the hosts in `environment.toml`.
+- **Database is read-only from a testing session.** Verify state with `SELECT` via `psql`
+  (see `verification-queries.md`) — never `INSERT`/`UPDATE`/`DELETE` directly. A session
+  that mutates the DB outside the app under test invalidates its own findings for anyone who
+  reruns the same steps.
+- **If seed state is too dirty to trust, ask the user to run the project's database reset command** rather than
+  hand-cleaning rows — a manual cleanup can silently leave the DB in a state the seed script
+  itself would never produce.
+- **Never start services without user confirmation.** `db:reset` in particular is
+  destructive — it resets and reseeds data a human may be mid-way through inspecting.

@@ -1,0 +1,63 @@
+# Project adapter for the manual-tester skill (and other testing skills).
+# Values live HERE only — environment.md references them, never repeats them.
+# Every value below is read from a repo file; the source is named beside it.
+
+[project]
+name = "Onda"            # package.json
+updated = "2026-12-21"   # bump whenever any value here changes
+locales = ["vi", "en"]   # messages/vi.json, messages/en.json; installation default from ONDA_DEFAULT_LOCALE
+
+[apps.web]               # package.json script "dev"
+port = 3000
+url = "http://localhost:3000"
+
+[services]               # supabase/config.jsonc; `npx supabase status -o env`
+supabase_api = "http://127.0.0.1:54321"
+supabase_studio = "http://127.0.0.1:54323"
+mailpit = "http://127.0.0.1:54324"
+
+[database]
+psql_url = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"   # .env.example DATABASE_URL
+readonly = true          # the skill treats this as law
+
+[auth]
+method = "password"      # features/access/actions/session-mutation-actions.ts
+password_source = "supabase/seed.ts, constant LOCAL_PASSWORD (also CONTRIBUTING.md, Local sign-in accounts)"
+
+[[accounts]]             # supabase/seed.ts
+email = "admin@example.test"
+tenant = ""              # one organization per installation, no tenants
+level = "admin"
+note = "Admin with a display name. Use for draft preview and to prove an admin reads no learner record."
+
+[[accounts]]
+email = "member@example.test"
+tenant = ""
+level = "member"
+note = "Learner with a display name. The main actor for lesson, resume and review."
+
+[[accounts]]
+email = "first-run@example.test"
+tenant = ""
+level = "member"
+note = "Learner with no display name. Use only for the first-run screen; completing it changes the account until db:reset."
+
+[outputs]
+session_notes_dir = "docs/testing/manual-sessions"
+bug_reports_dir = "docs/testing/bugs"
+screenshots_dir = "docs/testing/screenshots"
+
+[[preflight]]            # ordered; sessions stop at first failure
+name = "Supabase API answers"
+command = "curl -sf -o /dev/null http://127.0.0.1:54321/auth/v1/health"
+fix = "Run `npm run db:start`, then `npm run db:reset`."
+
+[[preflight]]
+name = "Database answers and holds the seed"
+command = "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -tAc \"select 1 from public.lessons where status = 'published' limit 1\" | grep -q 1"
+fix = "Run `npm run db:reset` to load migrations and the seed."
+
+[[preflight]]
+name = "Web app answers"
+command = "curl -sf -o /dev/null http://localhost:3000/sign-in"
+fix = "Copy `.env.example` to `.env.local`, then run `npm run dev`."

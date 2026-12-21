@@ -307,6 +307,13 @@
       "skillPath": "skills/diataxis-writer/SKILL.md",
       "source": "tronghieu/agent-skills",
       "sourceType": "github"
+    },
+    "manual-tester": {
+      "commit": "eda8654d2d313680d9ea4b27e595f7d49b0f749b",
+      "computedHash": "0286a8eedef066be993263b4d309d8a6237df6f42eabaeba2e152b6222f9d40d",
+      "skillPath": "skills/manual-tester/SKILL.md",
+      "source": "tronghieu/agent-skills",
+      "sourceType": "github"
     }
   },
   "version": 2
