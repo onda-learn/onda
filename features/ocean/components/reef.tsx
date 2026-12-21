@@ -5,9 +5,11 @@ import type { Island } from '@/features/ocean/services/islands'
 // `compact` is the home picture and `full` the large My Ocean picture: both move. `thumb` is a finished island: still.
 // Decorative: the text beside the reef states every count and change (E06-REQ-05.2). Nothing here takes a pointer,
 // holds text or a control. The piece at `island.grownSlot` grows in once, when the page opens (E06-REQ-07.2).
-export function Reef({ island, size = 'full' }: { island: Island; size?: 'compact' | 'full' | 'thumb' }) {
+// `visitorKey` (member and day) draws the visitors that take the creature spots: the same on every screen, all day.
+export function Reef({ island, visitorKey, size = 'full' }: { island: Island; visitorKey: string; size?: 'compact' | 'full' | 'thumb' }) {
   const live = size !== 'thumb'
-  const html = sceneMarkup(island.scene, { filled: island.filled, grownSlot: live ? island.grownSlot : null, uid: `${size}-${island.number}` })
+  const seed = `${visitorKey}|${island.number}`
+  const html = sceneMarkup(island.scene, { filled: island.filled, grownSlot: live ? island.grownSlot : null, uid: `${size}-${island.number}`, seed })
   return (
     <div
       aria-hidden

@@ -16,7 +16,7 @@ describe('scene artwork', () => {
   })
 
   it.each(SCENE_ORDER)('%s holds the slot count the island rules assume, in order, and every layer', (name) => {
-    expect(slotOrder(SCENE_SVG[name]).toSorted((a, b) => a - b)).toEqual(Array.from({ length: SLOTS[name] }, (_, i) => i + 1))
+    expect(slotOrder(sceneMarkup(name, { filled: SLOTS[name], uid: 'x', seed: 's' })).toSorted((a, b) => a - b)).toEqual(Array.from({ length: SLOTS[name] }, (_, i) => i + 1))
     expect([...SCENE_SVG[name].matchAll(/data-layer="(\w+)"/g)].map((m) => m[1])).toEqual(['sea', 'rays', 'distance', 'particles', 'island', 'reef', 'bubbles'])
   })
 
@@ -29,29 +29,29 @@ describe('scene artwork', () => {
 
 describe('sceneMarkup', () => {
   it.each(SCENE_ORDER)('hides the slots above the filled count by attribute and keeps the paint order (%s)', (name) => {
-    const plain = slotOrder(SCENE_SVG[name])
+    const plain = slotOrder(sceneMarkup(name, { filled: SLOTS[name], uid: 'x', seed: 's' }))
     for (const filled of [0, 1, 5, SLOTS[name]]) {
-      const svg = sceneMarkup(name, { filled, uid: 'x' })
+      const svg = sceneMarkup(name, { filled, uid: 'x', seed: 's' })
       expect(slotOrder(svg)).toEqual(plain)
       expect(hidden(svg).toSorted((a, b) => a - b)).toEqual(Array.from({ length: SLOTS[name] - filled }, (_, i) => filled + i + 1))
     }
   })
 
   it('leaves the rest of the scene untouched when every slot shows', () => {
-    const svg = sceneMarkup('turtle-bay', { filled: SLOTS['turtle-bay'], uid: 'x' })
+    const svg = sceneMarkup('turtle-bay', { filled: SLOTS['turtle-bay'], uid: 'x', seed: 's' })
     expect(svg).not.toContain('display="none"')
     expect(svg.match(/data-layer="/g)).toHaveLength(7)
   })
 
   it('marks only the grown slot', () => {
-    const svg = sceneMarkup('peach-cove', { filled: 3, uid: 'x', grownSlot: 3 })
+    const svg = sceneMarkup('peach-cove', { filled: 3, uid: 'x', seed: 's', grownSlot: 3 })
     expect(svg.match(/data-grow/g)).toHaveLength(1)
     expect(svg).toMatch(/<g data-slot="3" data-grow data-kind="\w+" data-piece="[\w-]+" data-anchor="\d+ \d+"/)
   })
 
   it.each(SCENE_ORDER)('shares no id between two copies of %s on one page, and each copy still resolves its own references', (name) => {
-    const a = sceneMarkup(name, { filled: 1, uid: 'hero' })
-    const b = sceneMarkup(name, { filled: 1, uid: 'island-1' })
+    const a = sceneMarkup(name, { filled: SLOTS[name], uid: 'hero', seed: 's' })
+    const b = sceneMarkup(name, { filled: SLOTS[name], uid: 'island-1', seed: 's' })
     const all = [...ids(a), ...ids(b)]
     expect(all.length).toBeGreaterThan(2)
     expect(new Set(all).size).toBe(all.length)
@@ -62,6 +62,6 @@ describe('sceneMarkup', () => {
   })
 
   it('refuses a uid that could break out of an attribute', () => {
-    expect(() => sceneMarkup('peach-cove', { filled: 1, uid: 'a"><script>' })).toThrow()
+    expect(() => sceneMarkup('peach-cove', { filled: 1, uid: 'a"><script>', seed: 's' })).toThrow()
   })
 })

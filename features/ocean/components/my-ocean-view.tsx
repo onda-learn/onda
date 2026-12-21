@@ -37,7 +37,7 @@ export function MyOceanView({
       <p className="mb-4 font-bold">{line}</p>
       {/* A press lifts bubbles (E06-REQ-08.4). On the home page the same picture is a link instead. */}
       <ReefPress>
-        <Reef island={islands.at(-1)!} />
+        <Reef island={islands.at(-1)!} visitorKey={view.visitorKey} />
         <div data-reef-overlay className="pointer-events-none absolute left-2 top-2">
           <ReefChips stars={view.stars} streak={view.streak} pieces={view.corals.length} />
         </div>
@@ -46,7 +46,7 @@ export function MyOceanView({
         <ul className="mt-4 grid grid-cols-2 gap-3">
           {finished.map((island) => (
             <li key={island.number} data-finished-island>
-              <Reef island={island} size="thumb" />
+              <Reef island={island} visitorKey={view.visitorKey} size="thumb" />
               <span className="sr-only">{t('islandDone', { number: island.number })}</span>
             </li>
           ))}

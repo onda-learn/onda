@@ -9,7 +9,7 @@ const facts = (lessons: { id: string; day: number; title: string | null }[]): Oc
   activityCounts: Object.fromEntries(lessons.map((l) => [l.id, 1])),
   titles: Object.fromEntries(lessons.map((l) => [l.id, l.title])),
 })
-const view = (f: OceanFacts, now: string) => buildOceanView(f, 'UTC', now)
+const view = (f: OceanFacts, now: string) => buildOceanView(f, 'UTC', now, 'lan')
 
 describe('buildOceanView', () => {
   it('is empty with no completed lesson (E06-REQ-03.4)', () => {
@@ -41,6 +41,17 @@ describe('buildOceanView', () => {
     const v = view(facts([{ id: 'a', day: 1, title: 'First' }]), day(3))
     expect(v.today - v.lastDay!).toBe(2)
     expect(view(facts([]), day(3)).lastDay).toBeNull()
+  })
+
+  // E06-REQ-13.3
+  it('keys the visitors by member and organization day: the same all day, new at midnight, not shared', () => {
+    const f = facts([{ id: 'a', day: 1, title: 'First' }])
+    const at = (iso: string, tz = 'UTC', member = 'lan') => buildOceanView(f, tz, iso, member).visitorKey
+    expect(at('2026-01-05T01:00:00Z')).toBe(at('2026-01-05T23:59:00Z'))
+    expect(at('2026-01-05T23:59:00Z')).not.toBe(at('2026-01-06T00:01:00Z'))
+    expect(at('2026-01-05T23:59:00Z')).not.toBe(at('2026-01-05T23:59:00Z', 'UTC', 'minh'))
+    // Ho Chi Minh is 7 hours ahead: 18:00 UTC is already the next day there.
+    expect(at('2026-01-05T18:00:00Z', 'Asia/Ho_Chi_Minh')).not.toBe(at('2026-01-05T18:00:00Z'))
   })
 
   it('gives the same lessons the same reef (E06-REQ-03.1)', () => {

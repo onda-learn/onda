@@ -2,7 +2,7 @@ import { HomeView } from '@/features/learning/components/home-view'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
-import { oceans } from '../ocean/_data/oceans'
+import { oceans, onDay } from '../ocean/_data/oceans'
 import { statesOf, type StateOf } from '../screens'
 import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
 import { longCourses, longName } from './_data/long-names'
@@ -25,12 +25,13 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
 }
 
 export default async function Page({ searchParams }: StudioProps) {
-  const state = pickState(statesOf('home'), (await searchParams).state)
+  const { state: raw, day } = await searchParams
+  const state = pickState(statesOf('home'), raw)
   const { ocean, list } = SHOWS[state]
   return (
     <ScreenShell nav={{ current: 'home', base: '/studio' }}>
       <HomeView
-        ocean={ocean}
+        ocean={ocean && onDay(ocean, day)}
         avatar="turtle"
         displayName={state === 'long-names' ? longName : 'Lan'}
         target={chooseKeepLearning(list, null)}

@@ -4,4 +4,4 @@ export function pickState<S extends string>(states: readonly S[], raw: string | 
   return states.find((s) => s === value) ?? (states[0] as S)
 }
 
-export type StudioProps = { searchParams: Promise<{ state?: string | string[] }> }
+export type StudioProps = { searchParams: Promise<{ state?: string | string[]; day?: string | string[] }> }
