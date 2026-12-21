@@ -275,7 +275,7 @@ test('the ocean mock states: empty reef, a few pieces, a full reef plus three, m
   await expect(finished.locator('.island-live')).toHaveCount(0)
 
   // More than one cycle: four full islands, then the first scene again with five pieces. Finished islands list newest first.
-  await page.goto('/studio/ocean?state=full-2')
+  await page.goto('/studio/ocean?state=large')
   await expect(page.locator(`${big}[data-island="5"][data-scene="${FIRST}"]`)).toBeVisible()
   await expect(shownSlots(page, big)).toHaveCount(5)
   await expect(finished).toHaveCount(4)
@@ -555,7 +555,7 @@ for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['revie
     const en = messages('en')
     const nav = page.getByRole('navigation', { name: en.nav.label })
     await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto(`/studio/${slug}`)
+    await page.goto(`/studio/${slug}${slug === 'review' ? '?state=list' : ''}`)
     const box = (await nav.boundingBox())!
     expect(box.x).toBe(0)
     expect(box.height).toBeGreaterThanOrEqual(790)
@@ -588,10 +588,12 @@ test('the home mock puts the reef and the keep-learning card in view at 1280 x 8
 test('the lesson flow and the reading screens have no rail and sit in a readable column (E08-REQ-25)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/studio/video')
-  await expect(page.getByRole('navigation')).toHaveCount(0)
-  const video = (await page.getByRole('group', { name: /./ }).or(page.getByRole('img', { name: /./ })).first().boundingBox())!
-  expect(video.width).toBeGreaterThan(900)
+  await expect(page.getByRole('navigation', { name: messages('en').nav.label })).toHaveCount(0)
+  const video = (await page.locator('main [role=img].aspect-video').boundingBox())!
+  expect(video.width).toBeGreaterThan(760)
   expect(video.width).toBeLessThanOrEqual(960)
+  const action = (await page.getByRole('main').getByRole('link').last().boundingBox())!
+  expect(action.y + action.height).toBeLessThanOrEqual(800)
   for (const slug of ['quiz', 'summary', 'privacy', 'sign-in']) {
     await page.goto(`/studio/${slug}`)
     const main = (await page.getByRole('main').boundingBox())!
@@ -607,7 +609,7 @@ test('the lessons mock lists lessons in a grid and the ocean mock puts the islan
   const a = (await cards.nth(0).boundingBox())!
   const b = (await cards.nth(1).boundingBox())!
   expect(b.y).toBe(a.y)
-  await page.goto('/studio/ocean?state=full-2')
+  await page.goto('/studio/ocean?state=large')
   const reef = (await page.locator('[data-reef=full]').boundingBox())!
   const done = (await page.locator('[data-finished-island]').first().boundingBox())!
   expect(reef.width).toBeGreaterThanOrEqual(540)

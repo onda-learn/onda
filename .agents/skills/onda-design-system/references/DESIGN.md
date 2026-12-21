@@ -73,7 +73,7 @@ Center one white column up to 530px including padding. This is the phone layout;
 One rule from 761px, the `wide:` variant in `app/globals.css`. Below it nothing changes.
 
 - **Rail.** The bottom bar becomes a left rail of 112px: the Onda mark, then the same four links with icon and label. Screens with no bar on a phone get no rail.
-- **Width.** `ScreenShell` takes `width`: `column` (default, 640px) for reading and form screens, `media` (1040px, so a 960px video) for the lesson video, `wide` (1190px) for home, Lessons and My Ocean. The course map has its own layout.
+- **Width.** `ScreenShell` takes `width`: `column` (default, 640px) for reading and form screens, `media` (900px, so an 820px video and the action in view at 800px tall) for the lesson video, `wide` (1190px) for home, Lessons and My Ocean. The course map has its own layout.
 - **Two columns.** Home and My Ocean put the reef on the left (58%) and the rest on the right. Lessons use a grid of two columns, three from 1100px.
 - **Actions.** A footer action is at most 28rem wide and centred.
 - **Same rules.** Stock sizes only, no new copy, no sideways scroll at 761, 1024, 1280, 1440 and 1920px.

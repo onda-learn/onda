@@ -5,8 +5,8 @@ import { BottomBar, type Nav } from '@/features/shared/components/bottom-bar'
 // One white reading column on a pale surround. The exit stays visible in the header.
 // `nav` adds the bottom bar and the room beneath the content for it (E06-REQ-10.1). From 761 px the bar is a left rail
 // and the page keeps its room beside it (E08-REQ-25). `width` is how far the column grows from 761 px: a reading
-// `column` (640 px), the `media` width of a lesson video (960 px) or the `wide` container (1190 px).
-const WIDTH = { column: 'wide:max-w-[640px]', media: 'wide:max-w-[1040px]', wide: 'wide:max-w-[1190px]' }
+// `column` (640 px), the `media` width of a lesson video (820 px, so the action stays in view at 800 px tall) or the `wide` container (1190 px).
+const WIDTH = { column: 'wide:max-w-[640px]', media: 'wide:max-w-[900px]', wide: 'wide:max-w-[1190px]' }
 
 export function ScreenShell({ children, exitHref, nav, width = 'column' }: { children: React.ReactNode; exitHref?: string; nav?: Nav; width?: keyof typeof WIDTH }) {
   const t = useTranslations('shell')

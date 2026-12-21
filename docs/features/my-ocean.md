@@ -89,7 +89,7 @@ From 761 px content sits in a container of at most 1190 px beside the rail. Read
 - **Home.** Two columns. The reef is the left column, large, with its chips. The greeting, the keep-learning card and the courses stand on the right, and the courses wrap instead of scrolling sideways. At 1280 × 800 the reef and the keep-learning action show without scrolling.
 - **My Ocean.** The island being built is the left column. The finished islands sit in a grid beside it.
 - **Lessons.** The cards form a grid of two or three columns.
-- **Lesson video.** Centred, up to 960 px wide, with the step action below it. The quiz and the summary use the reading column.
+- **Lesson video.** Centred, up to 820 px wide, with the step action below it. The quiz and the summary use the reading column.
 
 The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
 
