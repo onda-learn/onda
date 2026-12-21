@@ -90,3 +90,4 @@ Verify: Paste the second sample into the Studio SQL editor as the function's arg
 - Assumption: Sample lessons use YouTube links first, per the maintainer's MVP video rule.
 - Docs sync: mark the drafting parts of `docs/features/lesson-activities.md` and `docs/workflows/prepare-lesson.md` `Built`, noting Studio authoring.
 - Release checks: integration parts of check 1 (blocked embed), check 4 (reorder keeps quizzes) and check 9 (revoked admin draft write).
+- Dropped: 2026-12-21. ADR-0019 is rejected; the seed story 3.3 replaces this work for the MVP.

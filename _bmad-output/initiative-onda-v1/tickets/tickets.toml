@@ -13,7 +13,7 @@ okrs = ["OKR-5"]
 id = 2
 slug = "epic-submit-video-lesson"
 title = "Submit a video lesson"
-description = "An admin or the operator loads a whole lesson draft from one JSON document through a Postgres function, with no Onda form in v0.1."
+description = "An admin prepares a lesson draft in one form. In v0.1 only private uploads are sliced; the form is later work."
 covers = ["CAP-2", "E02"]
 okrs = ["OKR-3"]
 after = [{ epic = 8, needs = "the schema, database rules and seed accounts" }]
@@ -22,10 +22,10 @@ after = [{ epic = 8, needs = "the schema, database rules and seed accounts" }]
 id = 3
 slug = "epic-publish-lesson"
 title = "Publish a lesson"
-description = "An admin or the operator publishes or removes a lesson by calling a Postgres function from the Studio SQL editor, and published lessons are locked for every role."
+description = "An admin previews and publishes a checked lesson, which then locks. In v0.1 a seed script loads valid sample lessons and a course through a small publication validator."
 covers = ["CAP-3", "E03"]
 okrs = ["OKR-3"]
-after = [{ epic = 2, needs = "the import function and sample lesson documents" }]
+after = [{ epic = 8, needs = "the tables, RLS and seed accounts" }]
 
 [[epic]]
 id = 1

@@ -1,4 +1,4 @@
-# Build order. Story 1 lies inside the MVP boundary "Onda runs". Story 2 is after it and stays thin.
+# Build order. Story 1 is dropped. Story 2 is after the MVP boundary and stays thin.
 
 [[entry]]
 id = 1
@@ -9,7 +9,7 @@ verify = "npm run test:integration passes; supabase db reset loads both sample d
 covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10"]
 okrs = ["OKR-3"]
 invariants = ["INV-4"]
-context = ["docs/adr/0016-json-for-kind-content.md", "docs/adr/0019-studio-authoring.md"]
+context = ["docs/adr/0016-json-for-kind-content.md"]
 after = ["8.4", "8.5"]
 hitl = false
 risk = "high"
@@ -24,8 +24,8 @@ verify = "An interrupted upload resumes and plays in a draft; integration tests 
 covers = ["E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
 invariants = ["INV-4"]
 context = ["docs/adr/0003-file-storage.md", "docs/data-models/public/files.md"]
-after = [1, "8.3"]
+after = ["8.4", "8.3"]
 hitl = false
 risk = "high"
-unknown = "Which admin control starts an upload in v0.1, given ADR-0019 cuts every admin screen?"
+unknown = "Which admin control starts an upload before the lesson form exists?"
 refine = true

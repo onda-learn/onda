@@ -69,3 +69,4 @@ Verify: A person who did not write the guide completes every task in it on the l
 - hitl: a person who did not write the guide runs it.
 - Assumption: A docs link check is a unit-band script; if none exists, the builder adds the smallest one.
 - Release checks: supports the manual Studio pass of the pre-ship gates.
+- Dropped: 2026-12-21. ADR-0019 is rejected; the seed story 3.3 replaces this work for the MVP.

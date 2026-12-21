@@ -18,7 +18,7 @@ context:
   - docs/data-models/public/lectures.md
   - docs/data-models/public/lecture-lessons.md
   - docs/development-guide/implementation-rules.md
-after: ["2.1"]
+after: []
 refined: true
 hitl: false
 risk: high
@@ -95,3 +95,4 @@ Verify: After `npx supabase db reset`, call the publish function on a broken dra
 - Decision (2026-12-21): Publication and deletion are Postgres functions callable from the Studio SQL editor (scope change).
 - Docs sync: mark `docs/features/lesson-publication.md` and `docs/workflows/publish-lesson.md` `Built` for the function path, noting the cut screens.
 - Release checks: integration parts of checks 2 (publish refusal), 4 (publish), 6 (no sources), 7 (keys and notes) and 8 (lock).
+- Dropped: 2026-12-21. ADR-0019 is rejected; the seed story 3.3 replaces this work for the MVP.

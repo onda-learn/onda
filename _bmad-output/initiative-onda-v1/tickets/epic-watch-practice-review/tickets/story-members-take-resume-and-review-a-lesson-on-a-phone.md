@@ -22,7 +22,7 @@ context:
   - docs/data-models/public/question-attempts.md
   - docs/data-models/public/activity-progress.md
   - docs/development-guide/implementation-rules.md
-after: ["8.2", "8.5", "3.1"]
+after: ["8.2", "8.5", "3.3"]
 refined: true
 hitl: false
 risk: high
@@ -71,7 +71,7 @@ risk: high
 - **E01-REQ-19.1 — Access lost:** IF the lesson is deleted or the member is suspended, THEN Onda shall show the access-lost state with no lesson content.
 - **E01-REQ-20.1 — Own records:** The server shall read a member's attempts and progress through the member client only.
 - **E01-REQ-21.1 (OKR-1) — Counts:** The telemetry function shall return two counts, members with attempts on exactly one day and on two or more days, and no member id.
-- **E01-REQ-21.2 — Counts caller:** IF a member or admin session calls the telemetry function, THEN the database shall refuse; only the Studio database role runs it.
+- **E01-REQ-21.2 — Counts caller:** IF a member or admin session calls the telemetry function, THEN the database shall refuse; only the operator's database role runs it.
 - **E01-REQ-25.1 (OKR-4) — Kept attempts:** The server shall keep every attempt of a member, including retries, with its time.
 - **E01-REQ-22.1 — Admin preview:** WHEN an admin opens a draft lesson by its link, Onda shall show it in the learner screens.
 - **E01-REQ-22.2 — Preview stores nothing:** WHEN an admin answers in a draft, the server shall score with the key and store no attempt or progress.
@@ -79,7 +79,7 @@ risk: high
 ## Invariants & Boundaries
 
 - Binding invariants: `INV-1` (no overdue state or forced replay), `INV-2` (no enrollment), `INV-6` (notice), `INV-8` (server scoring).
-- Must not change: the database rules of 8.4, the functions of 2.1 and 3.1.
+- Must not change: the tables and RLS of 8.4, or the seed of 3.3.
 - Must not add: maps, enrollment, course quizzes, rewards or reminders. Uploaded-video playback waits for 2.2.
 - Each screen matches its `/studio` mock from 8.2. Production code never imports from `app/studio/`.
 
@@ -126,7 +126,6 @@ Verify: On a real phone against the local stack, sign in as the seeded member, t
 - workflow — docs/workflows/review-lesson.md
 - adr — docs/adr/0011-database-clients.md, section Scoring
 - adr — docs/adr/0013-video-playback.md
-- adr — docs/adr/0019-studio-authoring.md
 - architecture — _bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md, section Invariants and decisions (AD-5, AD-7, AD-9, AD-10)
 - convention — docs/development-guide/implementation-rules.md
 
@@ -136,7 +135,7 @@ Verify: On a real phone against the local stack, sign in as the seeded member, t
 - Assumption: Browser tests stub the player's `ended` event; the real event per source on phones is the spike's job (8.3).
 - Assumption: The telemetry function runs with its owner's rights and checks its caller in its own body (ADR-0011, rule 16); the operator calls it from the Studio SQL editor.
 - Assumption: Browser tests use the named seeded member; the first-run member is for 8.5 only.
-- Assumption: An admin reaches a draft preview by its URL; no draft list screen ships, since admin screens are cut.
+- Assumption: An admin reaches a draft preview by its URL; the admin draft list belongs to later E03 work.
 - Docs sync: mark `docs/features/learning-progress.md`, `docs/workflows/take-lesson.md`, `docs/workflows/review-lesson.md` and the learner part of `docs/features/courses.md` `Built`.
 - Release checks: fully satisfies checks 3 and 5; adds the video-to-quiz part of check 2, the sequence and resume parts of check 4, the progress part of check 7 and the learning part of check 9.
 - High risk check beyond criteria: the maintainer runs the Verify line on one iPhone and one Android phone.

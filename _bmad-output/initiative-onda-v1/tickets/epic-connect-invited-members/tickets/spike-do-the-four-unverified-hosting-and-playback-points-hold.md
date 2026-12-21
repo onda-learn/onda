@@ -8,7 +8,6 @@ context:
   - docs/adr/0013-video-playback.md
   - docs/adr/0015-cloud-and-self-hosted.md
   - docs/adr/0003-file-storage.md
-  - docs/adr/0019-studio-authoring.md
 after: [1]
 refined: true
 hitl: true
@@ -19,7 +18,7 @@ risk: high
 
 ## Description
 
-Four points that v0.1 relies on are unverified: (1) applying Onda migrations to a self-hosted Supabase stack; (2) self-hosted Studio sending an invitation and editing a table row, as ADR-0019 authoring needs; (3) a resumable upload with a signed upload token; (4) the video `ended` event per source (YouTube, Vimeo, direct MP4, on-demand HLS) on real phones. Uploads (2.2) and the release gate wait on the answers. A person runs parts 2 and 4 on real hardware.
+Four points that v0.1 relies on are unverified: (1) applying Onda migrations to a self-hosted Supabase stack; (2) self-hosted Studio sending an invitation and editing a table row, as the operator's account tasks need; (3) a resumable upload with a signed upload token; (4) the video `ended` event per source (YouTube, Vimeo, direct MP4, on-demand HLS) on real phones. Uploads (2.2) and the release gate wait on the answers. A person runs parts 2 and 4 on real hardware.
 
 ## Approach
 

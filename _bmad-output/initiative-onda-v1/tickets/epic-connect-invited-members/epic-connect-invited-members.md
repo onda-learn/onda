@@ -46,8 +46,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 - **E08-REQ-07 — Rights from rows:** The access helpers shall read member status, soft delete and admin flag from current rows on every check (ADR-0010).
 - **E08-REQ-08 — Member row:** WHEN Supabase Auth creates a user, the database shall add that user's `members` row.
 - **E08-REQ-09 — Buckets:** Migrations shall create every private bucket that Onda uses, with no storage policy (ADR-0015, AD-8).
-- **E08-REQ-10 — Rules for every role:** The database shall enforce the ADR-0019 lock, status and record rules for every role, the Studio role included.
-- **E08-REQ-11 — Access tests:** Each CRUD permission row shall have an integration test for the six ADR-0018 callers and a privileged connection.
+- **E08-REQ-11 — Access tests:** Each CRUD permission row shall have an integration test for the six ADR-0018 callers.
 - **E08-REQ-12 — Sign-in:** WHEN an active member submits a valid email and password, Onda shall sign the member in and show the lesson list.
 - **E08-REQ-13 — First password and name:** WHEN a member without a display name signs in, Onda shall require a new password and a display name first.
 - **E08-REQ-14 — Inactive sign-in:** IF a suspended or removed member signs in, THEN Onda shall sign that member out.
@@ -68,7 +67,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 | **1** | Project runs locally and in CI | E08-REQ-01, E08-REQ-02, E08-REQ-03 | None | None |
 | **2** | Mock studio for every learner screen | E08-REQ-04, E08-REQ-05 | INV-6 | None |
 | **3** | Spike on four unverified points | None (feeds 2.2, 1.2 and the release gate) | None | None |
-| **4** | Schema, access helpers and access tests | E08-REQ-06 to E08-REQ-11 | INV-6 | None |
+| **4** | Schema, access helpers and access tests | E08-REQ-06 to E08-REQ-09, E08-REQ-11 | INV-6 | None |
 | **5** | Sign-in, first password, names and language | E08-REQ-12 to E08-REQ-20 | INV-1 | OKR-5 |
 | **6** | Email invitation and recovery (after MVP) | E08-REQ-21, E08-REQ-22, E08-REQ-23 | None | OKR-5 |
 
@@ -76,7 +75,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 
 - `npm run lint`, `npm run typecheck`, `npm run test:unit`, `npm run test:integration` and `npm run test:e2e` pass locally and in CI.
 - A fresh local stack reaches a seeded, signed-in lesson list through migrations, the seed and environment variables only.
-- Integration tests prove each CRUD permission row and each ADR-0019 database rule, including suspension and removal in an open session.
+- Integration tests prove each CRUD permission row, including suspension and removal in an open session.
 - The spike's findings file answers its four questions, and any ADR-0013 or ADR-0015 amendment is written.
 - A learner outside the project team completes invitation, sign-in and recovery on the deployed installation (OKR-5).
 
@@ -92,7 +91,6 @@ A member signs in and keeps their rights, while the operator manages every accou
 - parent — _bmad-output/initiative-onda-v1/initiative-onda-v1.md, section Capabilities
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Account boundary
 - architecture — _bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md, section Structural seed and operations
-- adr — docs/adr/0019-studio-authoring.md
 - convention — docs/development-guide/implementation-rules.md
 - feature — docs/features/account-access.md
 - workflow — docs/workflows/invite-member.md
@@ -108,3 +106,4 @@ A member signs in and keeps their rights, while the operator manages every accou
 - Decision (2026-12-21): The spike (3) waits only on the scaffold. Uploads (2.2) and deploy (1.2) wait on it. The MVP stories do not, because MVP video is link only and the manual quiz action keeps lessons usable without `ended` (ADR-0013).
 - Decision (2026-12-21): The schema story builds all twelve tables at once, because every access helper and test spans them.
 - Decision (2026-12-21): Email invitation and recovery (6) sit after the MVP boundary. MVP accounts come from the seed or from Studio.
+- Dropped: E08-REQ-10 (database rules for every role, 2026-12-21). ADR-0019 is rejected; RLS and server code enforce the rules.

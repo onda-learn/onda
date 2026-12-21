@@ -95,7 +95,6 @@ A member practices a lesson at their own pace and returns on another day to revi
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Learning activities
 - design — _bmad-output/initiative-onda-v1/ux-quick-onda/EXPERIENCE.md, section Key flows
 - architecture — _bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md, section Invariants and decisions (AD-5, AD-7, AD-9)
-- adr — docs/adr/0019-studio-authoring.md
 - convention — docs/development-guide/implementation-rules.md
 - feature — docs/features/learning-progress.md
 - feature — docs/features/courses.md
