@@ -32,7 +32,25 @@
     "activities": "{count} hoạt động",
     "otherLessons": "Bài học khác",
     "emptyTitle": "Chưa có bài học nào.",
-    "emptyBody": "Các bài học đã xuất bản sẽ hiện ở đây."
+    "emptyBody": "Các bài học đã xuất bản sẽ hiện ở đây.",
+    "openMap": "Mở bản đồ khóa học"
+  },
+  "courseMap": {
+    "mapLabel": "Bản đồ khóa học",
+    "progress": "Đã xong {done}/{total} chặng",
+    "position": "Chặng {current}/{total}",
+    "stopDone": "Đã xong",
+    "stopCurrent": "Bạn đang ở đây",
+    "stopUpcoming": "Chưa học",
+    "lectureCompleted": "Đã hoàn thành",
+    "lectureCurrent": "Đang học",
+    "lectureUpcoming": "Sắp tới",
+    "continue": "Tiếp tục",
+    "completeTitle": "Đã hoàn thành khóa học",
+    "completeBody": "Bạn đã đi hết mọi chặng. Mở bất kỳ chặng nào để xem lại.",
+    "allLessons": "Tất cả bài học",
+    "notFoundTitle": "Khóa học này không có sẵn.",
+    "notFoundBody": "Khóa học có thể đã bị gỡ hoặc chưa được xuất bản."
   },
   "lesson": {
     "progress": "Hoạt động {current}/{total}",

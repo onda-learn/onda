@@ -163,6 +163,7 @@ export const lessons: SeedLesson[] = [
 export const courses: SeedCourse[] = [
   {
     title: 'Asking better questions',
+    theme: 'space',
     description: 'Two short lessons on open questions and follow-ups for everyday work talks.',
     lectures: [
       { title: 'Open questions', lessons: ['open-questions-basics'] },

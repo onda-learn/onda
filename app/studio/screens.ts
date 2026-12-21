@@ -3,6 +3,7 @@ const defs = {
   'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error', 'unavailable'] },
   'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link'] },
   lessons: { title: 'Lesson list', states: ['courses', 'empty'] },
+  'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'complete', 'not-found'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
   summary: { title: 'Lesson summary', states: ['complete'] },

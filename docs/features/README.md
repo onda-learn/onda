@@ -22,7 +22,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Lessons and learning activities](lesson-activities.md) | E02 · One goal and an ordered sequence of videos and quizzes | Planned |
 | [Video and lesson sources](lesson-media.md) | E02 · Playback, uploads and optional source material | Planned |
 | [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
-| [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view), Planned |
+| [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
 
 Status is `Planned` or `Built`. A page may cover both. Mark each planned part in the text.
