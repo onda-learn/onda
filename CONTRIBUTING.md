@@ -55,6 +55,26 @@ For browser tests, run `npx playwright install chromium` once, then `npm run tes
 
 In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.
 
+## Deploy
+
+This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app process. There is no worker ([ADR-0014](docs/adr/0014-no-worker-in-v0-1.md)). The deploy differs from local only in environment variables. Tested with Supabase CLI 3.7.0, the version in `package-lock.json`. Self-hosted Supabase is not verified yet ([ADR-0015](docs/adr/0015-cloud-and-self-hosted.md)).
+
+1. Create a Supabase Cloud project. Note its project ref, API URL, `anon` key, `service_role` key and database password.
+2. In the project, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
+3. In Authentication, then URL Configuration, set Site URL to your public URL. Add the same URL to Redirect URLs.
+4. Run `npx supabase login`, then `npx supabase link --project-ref <ref>`.
+5. Run `npx supabase db push`. It applies every migration in `supabase/migrations/`.
+6. On your host, set these variables. The names are in [.env.example](.env.example).
+   - `NEXT_PUBLIC_SUPABASE_URL`: the API URL.
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the `anon` key.
+   - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key. Server only. Never give it a `NEXT_PUBLIC_` name.
+   - `ONDA_DEFAULT_LOCALE`: `vi` or `en`.
+7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build`, with the two `NEXT_PUBLIC_` values as build args or env, then `docker run -p 3000:3000`), or your host's Next.js build (`npm run build`, then `npx next start`). The `NEXT_PUBLIC_` values are fixed at build time.
+8. Put HTTPS in front of the process, on the URL from step 3.
+9. Seed test accounts from your machine. Export the three Supabase variables from step 6 plus `DATABASE_URL` (any value, the seed does not use it), then run `npm run db:seed`. The accounts and their shared password are in [supabase/seed.ts](supabase/seed.ts).
+10. Run the smoke test: `BASE_URL=https://<your-url> npm run test:smoke`. It signs in at a phone viewport. It uses `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
+11. The seed password is public. In Supabase Studio, change the password of each seeded account or delete the accounts. Add real members in Studio.
+
 ## Conduct
 
 Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
