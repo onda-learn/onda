@@ -1,1 +1,19 @@
 /.research-library/
+
+# Node and Next.js
+/node_modules/
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Test output
+/playwright-report/
+/test-results/
+/blob-report/
+/coverage/
