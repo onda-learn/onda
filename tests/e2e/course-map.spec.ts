@@ -51,7 +51,7 @@ const proceed = (page: Page, n: number) => page.getByRole('link', { name: m('cou
 const proceedAny = (page: Page) => page.getByRole('link', { name: m('courseMap.continue').split(' ')[0]! })
 // The numbers in the header chips, as on the home page: the stars, and whether the streak shows.
 const counters = async (page: Page) => ({
-  stars: (await page.locator('[data-chip="stars"]').first().textContent())!.match(/\d+/)![0],
+  stars: (await page.locator('[data-chip="stars"] [aria-hidden]').first().textContent())!.trim(),
   streak: await page.locator('[data-chip="streak"]').count(),
 })
 

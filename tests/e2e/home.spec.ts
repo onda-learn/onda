@@ -243,7 +243,9 @@ test('home lists each course as a card that opens its map; the Lessons tab holds
 
   await card.getByRole('link').click()
   await expect(page).toHaveURL(new RegExp(`/courses/[0-9a-f-]{36}$`))
-  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
+  // The map's Onda mark leads home; the Lessons tab is on the bar there.
+  await page.getByRole('link', { name: m('shell.home') }).click()
+  await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
   await expect(page).toHaveURL(/\/lessons$/)
 
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()

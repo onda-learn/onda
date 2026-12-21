@@ -165,9 +165,7 @@ function Counters({ stars, streak }: { stars: number; streak: number }) {
       <li data-chip="stars" className={item}>
         <Image src="/rewards/star.svg" alt="" width={24} height={24} unoptimized />
         <span aria-hidden>{stars}</span>
-        <span className="sr-only">
-          {t('stars')}: {stars}
-        </span>
+        <span className="sr-only">{t('stars', { count: stars })}</span>
       </li>
     </ul>
   )
