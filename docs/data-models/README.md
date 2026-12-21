@@ -18,7 +18,7 @@ Every Onda table lives in `public`. Helper functions live in `private`, which ha
 
 | Schema | Reference | Status | Description |
 | --- | --- | --- | --- |
-| `public` | [`public/`](public/README.md) | Draft | Members, lessons, files and learning records |
+| `public` | [`public/`](public/README.md) | Designed | Members, lessons, files and learning records |
 
 Status is `Draft`, `Designed` or `Built`. `Built` means a merged migration creates it.
 

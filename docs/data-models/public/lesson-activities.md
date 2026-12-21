@@ -1,0 +1,58 @@
+---
+title: "public.lesson_activities"
+type: data-model
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [README.md, lessons.md, files.md, quiz-questions.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
+tags: [data-model, lessons, activities, video]
+---
+
+# `public.lesson_activities`
+
+One step of a lesson, a Video or a Quiz. **Designed, not yet built.**
+
+| Field | Type | Description |
+| :---- | :--- | :---------- |
+| `id` | `uuid` | Primary key. |
+| `lesson_id` | `uuid` | FK to `public.lessons`. |
+| `kind` | `text` | `text` + `CHECK`: `video`, `quiz`. |
+| `position` | `integer` | Order within the lesson, lowest first. |
+| `file_id` | `uuid` | _Nullable._ FK to `public.files`. The uploaded video. |
+| `content` | `jsonb` | Kind-specific content. Default `{}`. Shape below. |
+| `created_at`, `updated_at` | Multiple | Audit fields. |
+
+## `content` shape
+
+| `kind` | Field | Value |
+| :--- | :--- | :--- |
+| `video` | `source` | `link` or `upload`. |
+| `video` | `url` | The HTTPS URL. Present only when `source` is `link`. |
+| `video` | `provider` | `youtube`, `vimeo`, `mp4` or `hls`. Present only when `source` is `link`. |
+| `quiz` | None | The object is empty. |
+
+## Constraints
+
+- `unique (lesson_id, position)`, checked at the end of the write.
+- `position` is at least 1.
+- `kind` never changes after creation.
+- `file_id` is set only when `kind` is `video`.
+- `content` is a JSON object of at most 16 KiB.
+
+## CRUD permissions
+
+Profile `lesson-content`.
+
+| Operation | Who can access | Conditions |
+| :--- | :--- | :--- |
+| **Create** | Admin | Per profile. |
+| **Read** | Admin, Member | Per profile. |
+| **Update** | Admin | Per profile. |
+| **Delete** | Admin | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
+
+## Notes
+
+- The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
+- A reorder changes `position` only. The `id` stays ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
+- The questions of a Quiz are rows of [`quiz_questions`](quiz-questions.md).
+- The allowed link sources are in [ADR-0013](../../adr/0013-video-playback.md).

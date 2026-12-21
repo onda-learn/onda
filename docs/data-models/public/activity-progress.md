@@ -1,0 +1,45 @@
+---
+title: "public.activity_progress"
+type: data-model
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [README.md, lesson-activities.md, members.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0013-video-playback.md, ../../features/learning-progress.md]
+tags: [data-model, learning, progress]
+---
+
+# `public.activity_progress`
+
+One activity that a member completed. **Designed, not yet built.**
+
+| Field | Type | Description |
+| :---- | :--- | :---------- |
+| `id` | `uuid` | Primary key. |
+| `member_id` | `uuid` | FK to `public.members`. The member who completed the activity. |
+| `activity_id` | `uuid` | FK to `public.lesson_activities`. |
+| `lesson_id` | `uuid` | FK to `public.lessons`. The lesson of that activity. |
+| `created_at` | `timestamptz` | When the member completed the activity. |
+
+## Constraints
+
+- `unique (member_id, activity_id)`.
+- `(activity_id, lesson_id)` references one row of `public.lesson_activities`.
+
+## CRUD permissions
+
+Profile `self-read/server-write`.
+
+| Operation | Who can access | Conditions |
+| :--- | :--- | :--- |
+| **Create** | Server | Per profile. |
+| **Read** | Member | Per profile. |
+| **Update** | Never | Append-only. |
+| **Delete** | Never | Append-only. |
+
+## Notes
+
+- A row exists only for a completed activity. A second completion stores nothing.
+- The [progress rules](../../features/learning-progress.md#when-an-activity-counts-as-complete) say when an activity is complete.
+- The saved position of a member in a lesson is the first activity without a row.
+- A lesson is complete for a member when each of its activities has a row.
+- The browser reports a finished video. The server stores it as progress, never as a score ([ADR-0013](../../adr/0013-video-playback.md)).

@@ -53,6 +53,11 @@ rule, so a coach cannot find text that the learner may not open.
   person's request requires erasure. Name the second case in the Hand-over.
 - **Archive or delete.** Archive hides real data. Delete removes what should not exist.
   Default reads exclude deleted rows always, and archived rows unless asked.
+- **Soft delete first.** A record that a person can remove takes the soft-delete trio. Hard
+  delete is for a part of a draft that no record points at yet.
+- **Milestone pair.** A moment that a screen shows or sorts by gets `<event>_at` and
+  `<event>_by`, such as `published_at` and `published_by`. A constraint ties the pair to
+  the lifecycle value.
 - **Opt-in.** Add a trio or `metadata` only where the domain needs it.
 - **Opaque columns.** No logic or report reads `metadata`. A value that they need gets a
   real column.

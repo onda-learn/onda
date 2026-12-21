@@ -14,19 +14,17 @@ The `public` schema holds every Onda table: members, lessons, files and learning
 
 ## Tables
 
-A table gets its own page when its fields are designed.
-
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
-| `members` | Draft | One person with an account. | That member | That member, for their own names and language. The operator, for status and admin right. |
-| `lessons` | Draft | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft |
-| `lesson_activities` | Draft | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
-| `quiz_questions` | Draft | One question of a Quiz activity. | As its lesson | As its lesson |
-| `quiz_question_keys` | Draft | The answer key of one question. | Admins | As its lesson |
-| `lesson_sources` | Draft | One document or note kept with a lesson. | Admins | As its lesson |
-| `files` | Draft | One object in storage. | Admins | Server |
-| `question_attempts` | Draft | One answer that a member submitted to a question. | That member | Server |
-| `activity_progress` | Draft | One activity that a member completed. | That member | Server |
+| [`members`](members.md) | Designed | One person with an account. | That member | That member, for their own names and language. The operator, for status and admin right. |
+| [`lessons`](lessons.md) | Designed | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft |
+| [`lesson_activities`](lesson-activities.md) | Designed | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
+| [`quiz_questions`](quiz-questions.md) | Designed | One question of a Quiz activity. | As its lesson | As its lesson |
+| [`quiz_question_keys`](quiz-question-keys.md) | Designed | The answer key of one question. | Admins | As its lesson |
+| [`lesson_sources`](lesson-sources.md) | Designed | One document or note kept with a lesson. | Admins | As its lesson |
+| [`files`](files.md) | Designed | One object in storage. | Admins | Server |
+| [`question_attempts`](question-attempts.md) | Designed | One answer that a member submitted to a question. | That member | Server |
+| [`activity_progress`](activity-progress.md) | Designed | One activity that a member completed. | That member | Server |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
 
@@ -55,4 +53,6 @@ erDiagram
 - A row whose fields depend on its `kind` keeps them in one `jsonb` column ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - A row that only one member may read carries that member's id.
 - Only the server writes `question_attempts`, `activity_progress` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
+- `members`, `lessons` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet.
+- A moment that a screen shows or sorts by has its own `<event>_at` and `<event>_by` columns, such as `published_at`.
 - The system stores no saved position, lesson completion or review list. Each one is read from `activity_progress` and `question_attempts`.

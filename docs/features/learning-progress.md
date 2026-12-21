@@ -23,6 +23,22 @@ Members choose a published lesson and can stop at any time. Leaving creates no o
 | The learner reads quiz feedback | Offer a retry or continuation in the planned order. |
 | The final activity ends | Show the lesson summary. Earlier quizzes do not end the lesson. |
 
+## When an activity counts as complete
+
+| Item | Complete when |
+| --- | --- |
+| Video | Playback reaches the end. |
+| Quiz | The learner has answered every question at least once, correctly or not. |
+| Lesson | Every activity is complete. |
+
+A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.
+
+Complete does not mean correct. Onda shows the result of each attempt and makes no claim of mastery.
+
+A learner can open any activity of a lesson in any order. A learner who opens a Quiz before the video ends leaves that Video incomplete.
+
+These rules follow the usual practice for ungraded quizzes in other learning products. Onda has not tested them with learners. A pass mark for a quiz is a common later option.
+
 ## Resuming and reviewing
 
 Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached. [Review](../workflows/review-lesson.md) lets them try a previous question before replaying the video. A correct retry alone does not establish that they can apply the idea in a new situation.
