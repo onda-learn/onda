@@ -3,7 +3,7 @@ title: "Workflows Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 related: [../README.md, ../features/README.md, ../adr/README.md]
 tags: [index, workflows]
 ---
@@ -14,10 +14,17 @@ Each page follows one process from start to finish, across people, screens and s
 
 ## Pages
 
-No workflow is documented yet. Add a row here with the first one.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). All workflows are planned. The pilot works without courses, rewards or AI.
 
 | Page | Flow | Status |
 | --- | --- | --- |
+| [Invite a member](invite-member.md) | E08 · First sign-in | Planned |
+| [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Planned |
+| [Suspend or reactivate a member](change-member-access.md) | E08 · Change account access | Planned |
+| [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
+| [Publish a lesson](publish-lesson.md) | E03 · Check the preview and release a lesson to members | Planned |
+| [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Planned |
+| [Review a previous question](review-lesson.md) | E01 · Practice again before replaying the video | Planned |
 
 Status is `Planned` or `Built`.
 

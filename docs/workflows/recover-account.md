@@ -1,0 +1,45 @@
+---
+title: Recover an account
+type: workflow
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [README.md, ../features/account-access.md, change-member-access.md]
+tags: [access, recovery]
+---
+
+# Recover an account
+
+## Purpose
+
+Restore sign-in while preserving [account permissions](../features/account-access.md).
+
+## Prerequisites
+
+The member has an existing account and access to its mailbox. The operator has verified recovery email delivery and the return link.
+
+## Flow
+
+1. The member contacts the operator about a forgotten password.
+2. The operator finds the existing account in Studio and requests a recovery email.
+3. The member opens the link in Onda and sets a new password.
+4. The member signs in and checks access to a previously available lesson.
+
+## Sequence
+
+```mermaid
+sequenceDiagram
+    Member->>Operator: Request recovery
+    Operator->>Studio: Locate account and request recovery email
+    Studio->>Member: Send recovery link
+    Member->>Onda: Set new password and sign in
+    Onda-->>Member: Show permitted lessons
+```
+
+## Result
+
+The same account retains its previous permissions.
+
+## Failures
+
+If the link fails, request a new email through the operator. If the account is suspended, the operator handles [reactivation](change-member-access.md) separately.

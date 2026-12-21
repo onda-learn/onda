@@ -1,0 +1,34 @@
+---
+title: Lessons and learning activities
+type: feature
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [README.md, ../workflows/prepare-lesson.md, lesson-media.md, learning-progress.md]
+tags: [lessons, activities, authoring]
+---
+
+# Lessons and learning activities
+
+An admin builds a short lesson around one learning goal. Each learning activity gives the learner one step toward that goal.
+
+## One lesson can include several rounds of practice
+
+A new draft starts with a Video followed by a Quiz. The admin can add, remove and reorder activities in the [lesson form](../workflows/prepare-lesson.md). Each Video has one [media source](lesson-media.md). Each Quiz keeps its questions, correct answers and feedback when moved.
+
+For example, a lesson on asking open questions could use four activities.
+
+| Position | Activity | Learner task |
+| --- | --- | --- |
+| 1 | Video | Watch a colleague open a conversation. |
+| 2 | Quiz | Identify which question invites a longer answer. |
+| 3 | Video | Watch a second conversation stall after a yes or no answer. |
+| 4 | Quiz | Choose a follow-up that lets the speaker explain. |
+
+The learner can leave after the first exchange and [resume](learning-progress.md) at the second. Both exchanges belong to the same lesson.
+
+## What counts as an activity
+
+Only Video and Quiz count in v0.1. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A document or note attached to the lesson adds no learner step.
+
+A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.

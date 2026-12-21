@@ -1,0 +1,45 @@
+---
+title: Invite a member
+type: workflow
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [README.md, ../features/account-access.md, recover-account.md]
+tags: [access, invitation]
+---
+
+# Invite a member
+
+## Purpose
+
+Give a colleague [member access](../features/account-access.md) to the installation.
+
+## Prerequisites
+
+The operator has checked invitation support in the deployed Studio. Email delivery and redirects back to Onda are configured.
+
+## Flow
+
+1. The operator looks up the address in Studio and sends an invitation to the new member.
+2. The member opens the invitation email and follows the link to Onda.
+3. The member sets a password and signs in.
+4. The member opens a permitted published lesson.
+
+## Sequence
+
+```mermaid
+sequenceDiagram
+    Operator->>Studio: Invite member
+    Studio->>Member: Send invitation email
+    Member->>Onda: Follow link and set password
+    Member->>Onda: Sign in
+    Onda-->>Member: Show permitted lessons
+```
+
+## Result
+
+The member can learn without Studio access. Verify that the account cannot publish or open a draft.
+
+## Failures
+
+If the email never arrives, the operator checks the address and mail delivery. If the link is invalid, Onda directs the member to request a fresh email from the operator. For an existing account with a forgotten password, use [recovery](recover-account.md).

@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -14,10 +14,15 @@ Each page explains one product area: what it does, and the rules behind it. The 
 
 ## Pages
 
-No feature is documented yet. Add a row here with the first one.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). All features are planned. The pilot works without courses, rewards or AI.
 
 | Page | Covers | Status |
 | --- | --- | --- |
+| [Account access](account-access.md) | E08 · Operator, admin and member permissions | Planned |
+| [Lessons and learning activities](lesson-activities.md) | E02 · One goal and an ordered sequence of videos and quizzes | Planned |
+| [Video and lesson sources](lesson-media.md) | E02 · Playback, uploads and optional source material | Planned |
+| [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
+| [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Mark each planned part in the text.
 
