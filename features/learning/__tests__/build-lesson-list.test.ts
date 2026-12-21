@@ -34,6 +34,12 @@ describe('buildLessonList', () => {
     expect(courses[0]!.lectures[0]!.lessons[0]).toMatchObject({ id: 'l1', activityCount: 4, href: '/lessons/l1' })
   })
 
+  // E06-REQ-06.3
+  it('marks each lesson done or not from the member progress', () => {
+    const lessons = buildLessonList(input).courses[0]!.lectures[0]!.lessons
+    expect(lessons.map((l) => [l.id, l.done])).toEqual([['l1', true], ['l2', false]])
+  })
+
   // E05-REQ-01.3
   it('counts the stops done in each course and links its map', () => {
     expect(buildLessonList(input).courses[0]).toMatchObject({ done: 1, total: 2, href: '/courses/c1' })

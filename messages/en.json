@@ -27,6 +27,11 @@
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the person who manages Onda for a fresh email."
   },
+  "home": {
+    "keepLearning": "Keep learning",
+    "upNext": "Up next:",
+    "allDone": "You have finished every lesson for now. Open any lesson to look back."
+  },
   "lessonList": {
     "title": "Lessons",
     "activities": "{count, plural, one {# activity} other {# activities}}",

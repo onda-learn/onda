@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl'
+import { Figure } from '@/features/ocean/components/figure'
 import { Reef } from '@/features/ocean/components/reef'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { Avatar } from '@/features/shared/components/avatar'
@@ -6,18 +7,22 @@ import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg bg-tile px-3 py-2">
-      <dt className="text-label font-bold text-tile-ink">{label}</dt>
-      <dd className="text-action font-extrabold">{value}</dd>
-    </div>
-  )
-}
-
 // The reef is the picture; the sentence and the labelled numbers are the same facts as text.
 // No countdown, no warning, nothing taken away after a break (INV-1).
-export function MyOceanView({ view, lessonsHref, avatar, displayName }: { view: OceanView; lessonsHref: string; avatar: string | null; displayName: string }) {
+// `growLessonId` is the lesson whose coral just grew, from the summary link. Any other value grows nothing.
+export function MyOceanView({
+  view,
+  lessonsHref,
+  avatar,
+  displayName,
+  growLessonId,
+}: {
+  view: OceanView
+  lessonsHref: string
+  avatar: string | null
+  displayName: string
+  growLessonId?: string
+}) {
   const t = useTranslations('ocean')
   return (
     <>
@@ -34,7 +39,7 @@ export function MyOceanView({ view, lessonsHref, avatar, displayName }: { view: 
         </div>
       )}
       <div className="mt-4">
-        <Reef corals={view.corals} />
+        <Reef corals={view.corals} growLessonId={growLessonId} />
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2">
         <Figure label={t('corals')} value={String(view.corals.length)} />

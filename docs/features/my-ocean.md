@@ -43,6 +43,34 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 - The artwork is decorative. Every count and change is also text, in reading order.
 - The reef shows 3 corals per row up to 12 corals, then 5 per row. Nothing is hidden. A very large reef grows taller. The layout is checked to 120 corals.
 
+## The home page
+
+The learner's first screen, at `/lessons`. Sign-in, the end of first run, the root address, "Back to lessons" and the header link all lead to it. It shows, in this order:
+
+1. The compact reef: the newest four corals, the learner's avatar, the star total and the streak, each with a text label. With no coral, a sentence invites the learner. The whole card opens My Ocean.
+2. One keep-learning action that names its target and opens it at the saved position.
+3. The [courses and lessons list](courses.md). Every lesson stays one tap away. The reef never stands between the learner and a lesson. Review and Profile stay linked below.
+
+The keep-learning target is the first rule that fits:
+
+1. The lesson the learner last worked on, if it is unfinished. "Last worked on" is the newest completed activity or submitted answer.
+2. The first unfinished lesson of the course that lesson belongs to, which is that course's current stop.
+3. The first unfinished published lesson in list order.
+
+With nothing left to learn, the action is absent and a sentence says so. A lesson that is no longer published counts as no last lesson.
+
+If the reef cannot be read, the home page shows no reef and keeps the action and the list. A My Ocean link replaces the reef link.
+
+## Motion
+
+The reef, compact and full, moves gently: rising bubbles, swaying corals, slow light rays and a few small fish crossing. Each loop lasts 6 seconds or more. Nothing flashes.
+
+- The moving parts are decorative. They hide from assistive technology, take no pointer, hold no text and sit apart from every word and control.
+- Motion uses CSS transforms and opacity only. The video and quiz screens have none.
+- From a lesson summary that earned a coral, My Ocean grows that coral in once, over about 2.4 seconds. A link that names any other lesson grows nothing.
+- With the reduced-motion preference set, the reef is still and the new coral appears at once.
+- The fish are placeholder drawings until the artwork set provides them.
+
 ## The lesson summary
 
 The summary lists the rewards earned by that completion, one line each: daily star, lesson reward, streak bonus. A line appears only when it was earned. A repeat with no reward lists none.

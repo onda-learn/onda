@@ -16,7 +16,16 @@ export function buildLessonList({ courses, lectures, placements, lessons, activi
   const published = new Map(
     lessons
       .filter((l) => l.status === 'published')
-      .map((l): [string, LessonListItem] => [l.id, { id: l.id, title: l.title, activityCount: activityCounts[l.id] ?? 0, href: `/lessons/${l.id}` }]),
+      .map((l): [string, LessonListItem] => [
+        l.id,
+        {
+          id: l.id,
+          title: l.title,
+          activityCount: activityCounts[l.id] ?? 0,
+          href: `/lessons/${l.id}`,
+          done: isLessonDone(activityCounts[l.id] ?? 0, completedCounts[l.id] ?? 0),
+        },
+      ]),
   )
   const placed = new Set<string>()
 

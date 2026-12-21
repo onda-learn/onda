@@ -1,10 +1,11 @@
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 
-const lesson = (id: string, title: string, activityCount: number): LessonListItem => ({
+const lesson = (id: string, title: string, activityCount: number, done = false): LessonListItem => ({
   id,
   title,
   activityCount,
   href: '/studio/video',
+  done,
 })
 
 export const courses: Course[] = [
@@ -18,7 +19,7 @@ export const courses: Course[] = [
       {
         id: 'asking',
         title: 'Asking questions',
-        lessons: [lesson('open-questions', 'Ask without leading', 4), lesson('follow-up', 'Follow up with care', 2)],
+        lessons: [lesson('open-questions', 'Ask without leading', 4, true), lesson('follow-up', 'Follow up with care', 2)],
       },
       { id: 'listening', title: 'Listening', lessons: [lesson('pauses', 'Give a pause room', 2)] },
     ],
@@ -34,3 +35,12 @@ export const courses: Course[] = [
 ]
 
 export const otherLessons: LessonListItem[] = [lesson('welcome', 'Welcome to Onda', 1), lesson('short-breaks', 'Take a short break', 2)]
+
+// Every lesson finished: nothing is left to keep learning.
+const finished = (l: LessonListItem): LessonListItem => ({ ...l, done: true })
+export const finishedCourses: Course[] = courses.map((c) => ({
+  ...c,
+  done: c.total,
+  lectures: c.lectures.map((lec) => ({ ...lec, lessons: lec.lessons.map(finished) })),
+}))
+export const finishedOtherLessons: LessonListItem[] = otherLessons.map(finished)

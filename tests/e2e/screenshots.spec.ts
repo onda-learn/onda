@@ -66,7 +66,6 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await shot(page, 'sign-in')
   const who = await member()
   await signIn(page, who)
-  await shot(page, 'lesson-list')
 
   // Empty review, before any attempt exists.
   await page.goto('/review')
@@ -107,10 +106,15 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
 
   await page.getByRole('link', { name: m('summary.ocean') }).click()
   await expect(page.getByText(m('ocean.audience'))).toBeVisible()
+  // The new coral grows in first; shoot the finished reef.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
   await shot(page, 'my-ocean')
   await page.goBack()
 
   await page.getByRole('link', { name: m('summary.back') }).click()
+  // The home page, with the coral this member just earned and the action naming the next lesson.
+  await expect(page.getByRole('link', { name: m('home.keepLearning'), exact: true })).toBeVisible()
+  await shot(page, 'lesson-list')
   await page.getByRole('region', { name: 'Asking better questions' }).getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Asking better questions' })).toBeVisible()
   await shot(page, 'course-map')

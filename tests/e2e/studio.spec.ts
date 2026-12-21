@@ -170,3 +170,39 @@ test('touch targets are at least 44 CSS px', async ({ page }) => {
     expect(small, url).toEqual([])
   }
 })
+
+// E06-REQ-06.1, 06.3, 06.6
+test('the home mock states: reef, keep-learning action and list; an empty reef; nothing left to learn; a failed reef read', async ({ page }) => {
+  const en = messages('en')
+  const reef = page.locator('[data-reef="compact"]')
+  const keep = page.getByRole('link', { name: en.home.keepLearning, exact: true })
+  const reefLink = page.getByRole('link', { name: en.ocean.link, exact: true })
+  const lesson = page.getByRole('link', { name: /Ask without leading/ })
+
+  await page.goto('/studio/lessons?state=courses')
+  await expect(reef).toBeVisible()
+  await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
+  await expect(keep).toHaveAttribute('href', '/studio/video')
+  await expect(keep).toHaveAccessibleDescription('Follow up with care')
+  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(4)
+  await expect(lesson).toBeVisible()
+
+  await page.goto('/studio/lessons?state=empty-reef')
+  await expect(reef).toBeVisible()
+  await expect(page.getByText(en.ocean.emptyTitle)).toBeVisible()
+  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
+  await expect(keep).toBeVisible()
+
+  await page.goto('/studio/lessons?state=all-done')
+  await expect(reef).toBeVisible()
+  await expect(keep).toHaveCount(0)
+  await expect(page.getByText(en.home.allDone)).toBeVisible()
+  await expect(lesson).toBeVisible()
+
+  // E06-REQ-06.6: no reef, and the action and the list still stand. My Ocean stays one link away.
+  await page.goto('/studio/lessons?state=reef-failed')
+  await expect(reef).toHaveCount(0)
+  await expect(keep).toBeVisible()
+  await expect(lesson).toBeVisible()
+  await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
+})

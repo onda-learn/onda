@@ -71,7 +71,8 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
   await expect(page.getByRole('listitem')).toHaveCount(2)
 
   await page.getByRole('link', { name: m('summary.ocean') }).click()
-  await expect(page).toHaveURL(/\/ocean$/)
+  // The summary link names the lesson, so its coral grows in (E06-REQ-07.2).
+  await expect(page).toHaveURL(/\/ocean(\?new=[0-9a-f-]{36})?$/)
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   await expect(page.getByText(m('ocean.audience'))).toBeVisible()
   await expect(page.getByText(m('ocean.changed').replace('{title}', SAMPLE))).toBeVisible()
