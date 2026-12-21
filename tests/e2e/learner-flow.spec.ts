@@ -150,10 +150,10 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page).toHaveURL(/\/review$/)
   await page.getByRole('link', { name: /Which one is an open question/ }).click()
   await expect(heading(page, 'Which one is an open question?')).toBeVisible()
-  await expect(page.getByText(m('quiz.rowEarlier'))).toHaveCount(0)
+  await expect(page.getByText(m('quiz.rowEarlier'), { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: m('quiz.replay'), exact: false })).toBeVisible()
   await page.getByRole('button', { name: m('review.reveal') }).click()
-  await expect(page.getByText(m('quiz.rowEarlier'))).toBeVisible()
+  await expect(page.getByText(m('quiz.rowEarlier'), { exact: true })).toBeVisible()
 })
 
 test('a video that ends before another video offers to play it (E01-REQ-06.1)', async ({ page }) => {

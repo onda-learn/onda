@@ -39,7 +39,7 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:e2e": "node scripts/with-stack-env.ts \"npm run build && cp -r .next/static .next/standalone/.next/ && playwright test\"",
+    "test:e2e": "node scripts/with-stack-env.ts \"NEXT_PUBLIC_ONDA_E2E=1 npm run build && cp -r .next/static .next/standalone/.next/ && playwright test\"",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run db:seed",

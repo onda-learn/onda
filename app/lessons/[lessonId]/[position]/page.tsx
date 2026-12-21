@@ -1,0 +1,88 @@
+import { getTranslations } from 'next-intl/server'
+import { memberPage } from '@/features/access/components/member-page'
+import { ActivityProgress } from '@/features/learning/components/activity-progress'
+import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
+import { LessonVideoActivity } from '@/features/learning/components/lesson-video-activity'
+import { lessonFailure } from '@/features/learning/components/lesson-failure'
+import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
+import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { StateNotice } from '@/features/shared/components/state-notice'
+
+type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[] }> }
+
+// One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
+export default async function Page({ params, searchParams }: Props) {
+  const { lessonId, position } = await params
+  const { q } = await searchParams
+  const t = await getTranslations('lesson')
+  return memberPage(async ({ client, memberId }) => {
+    const found = await getLessonView(client, memberId, lessonId)
+    if (!found.success) return lessonFailure(found.error)
+    const view = found.data
+
+    const n = view.activities.length
+    const pos = /^\d+$/.test(position) ? Number(position) : 0
+    const activity = view.activities[pos - 1]
+    if (!activity) return lessonFailure('not_found')
+
+    const at = (i: number) => `/lessons/${lessonId}/${i}`
+    const nextHref = pos < n ? at(pos + 1) : `/lessons/${lessonId}/summary`
+    const done = new Set(view.completed)
+    const header: VideoLesson = {
+      lectureTitle: view.lectureTitle ?? undefined,
+      lessonTitle: view.title,
+      videoTitle: view.title,
+      hint: view.goal || undefined,
+      activityIndex: pos,
+      activityCount: n,
+      completed: view.activities.map((a) => done.has(a.id)),
+      activityHrefs: view.activities.map((_, i) => at(i + 1)),
+    }
+    const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
+
+    if (activity.kind === 'video') {
+      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
+      const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
+      return (
+        <ScreenShell exitHref="/lessons">
+          {preview}
+          <LessonVideoActivity
+            lesson={header}
+            url={activity.video?.source === 'link' ? activity.video.url : null}
+            activityId={activity.id}
+            quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
+            nextHref={nextHref}
+            nextIsVideo={view.activities[pos]?.kind === 'video'}
+          />
+        </ScreenShell>
+      )
+    }
+
+    const questions = activity.questions
+    if (questions.length === 0) return lessonFailure('not_found')
+    // The question comes from the URL, not from the attempts: a refresh after Check must not move the learner on.
+    const asked = Number(Array.isArray(q) ? q[0] : q)
+    const index = Number.isInteger(asked) && asked >= 1 && asked <= questions.length ? asked - 1 : 0
+    const question = questions[index]!
+    const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind === 'video')
+    return (
+      <ScreenShell exitHref="/lessons">
+        {preview}
+        <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
+        <LessonQuizActivity
+          key={question.id}
+          mode="practice"
+          questionId={question.id}
+          prompt={question.prompt}
+          choices={question.choices}
+          questionIndex={index + 1}
+          questionCount={questions.length}
+          activityId={activity.id}
+          replayHref={at(replay ? replay.position : 1)}
+          nextHref={index + 1 < questions.length ? `${at(pos)}?q=${index + 2}` : nextHref}
+        />
+      </ScreenShell>
+    )
+  })
+}

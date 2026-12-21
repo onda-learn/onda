@@ -20,11 +20,11 @@ export function Unavailable() {
 
 // Every protected page checks the member itself: a layout does not re-run on client navigation.
 // A member with no display name goes to first run. An Auth outage keeps the session (AD-10).
-export async function memberPage(render: (member: Member) => ReactNode): Promise<ReactNode> {
+export async function memberPage(render: (member: Member) => ReactNode | Promise<ReactNode>): Promise<ReactNode> {
   const result = await currentMember()
   if (result.success) {
     if (result.data.profile.display_name === null) redirect('/set-password')
-    return render(result.data)
+    return await render(result.data)
   }
   if (result.error === 'unauthenticated') redirect('/sign-in')
   if (result.error === 'forbidden') redirect('/access-lost')

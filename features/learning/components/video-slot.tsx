@@ -2,18 +2,20 @@ import { useTranslations } from 'next-intl'
 
 export type VideoSlotState = 'ready' | 'loading' | 'error'
 
-// A static stand-in with the layout of the real player, which arrives with the one video component.
-export function VideoSlot({ title, state }: { title: string; state: VideoSlotState }) {
+// The frame of the video. With the real player as `children`, the player fills it and the loading and error
+// marks cover it. Without one, it is a static stand-in with the same layout (the studio mock).
+export function VideoSlot({ title, state, children }: { title: string; state: VideoSlotState; children?: React.ReactNode }) {
   const t = useTranslations('lesson')
   return (
     <div
-      role="img"
+      role={children ? 'group' : 'img'}
       aria-label={t('videoLabel', { title })}
-      className="grid aspect-video w-full place-items-center overflow-hidden rounded-[22px] bg-[#151e48] text-white"
+      className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-[22px] bg-[#151e48] text-white"
     >
-      {state === 'ready' && <span aria-hidden className="grid size-14 place-items-center rounded-full bg-white/15 text-2xl">▶</span>}
-      {state === 'loading' && <span aria-hidden className="size-10 rounded-full border-4 border-white/30 border-t-white motion-safe:animate-spin" />}
-      {state === 'error' && <span aria-hidden className="text-3xl">!</span>}
+      {children && <div className="absolute inset-0">{children}</div>}
+      {state === 'ready' && !children && <span aria-hidden className="grid size-14 place-items-center rounded-full bg-white/15 text-2xl">▶</span>}
+      {state === 'loading' && <span aria-hidden className="relative size-10 rounded-full border-4 border-white/30 border-t-white motion-safe:animate-spin" />}
+      {state === 'error' && <span aria-hidden className="relative grid size-full place-items-center bg-[#151e48] text-3xl">!</span>}
     </div>
   )
 }

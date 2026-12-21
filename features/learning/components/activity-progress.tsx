@@ -1,14 +1,24 @@
 import { useTranslations } from 'next-intl'
 
-// One segment per activity, plus the same fact in words.
-export function ActivityProgress({ current, total }: { current: number; total: number }) {
+// One segment per activity, plus the same fact in words. With `hrefs` each segment opens its activity in any order.
+// With `completed` a segment is filled when the server confirmed that activity, or when it is the current one.
+export function ActivityProgress({ current, total, completed, hrefs }: { current: number; total: number; completed?: boolean[]; hrefs?: string[] }) {
   const t = useTranslations('lesson')
   return (
     <div className="mb-5">
-      <div aria-hidden className="flex gap-1.5">
-        {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={`h-[7px] flex-1 rounded-full ${i < current ? 'bg-[#1bc3a9]' : 'bg-[#e9eaf7]'}`} />
-        ))}
+      <div className="flex gap-1.5">
+        {Array.from({ length: total }, (_, i) => {
+          const filled = completed ? completed[i] === true || i === current - 1 : i < current
+          const bar = <span className={`block h-[7px] rounded-full ${filled ? 'bg-[#1bc3a9]' : 'bg-[#e9eaf7]'}`} />
+          const href = hrefs?.[i]
+          return href ? (
+            <a key={i} href={href} aria-label={t('openActivity', { n: i + 1 })} aria-current={i === current - 1 ? 'step' : undefined} className="flex min-h-11 flex-1 items-center">
+              <span className="w-full">{bar}</span>
+            </a>
+          ) : (
+            <span key={i} aria-hidden className="flex-1">{bar}</span>
+          )
+        })}
       </div>
       <p className="mt-2 text-sm font-semibold text-muted">{t('progress', { current, total })}</p>
     </div>
