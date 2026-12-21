@@ -45,6 +45,10 @@ The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through t
 | `member@example.test` | Member with a display name | Lesson list |
 | `first-run@example.test` | Member with no display name | Set-password screen |
 
+### Sample content
+
+Content for the first runnable version comes from the seed. It loads sample lessons and one course from [supabase/seed-data/](supabase/seed-data/content.ts), and stops if a lesson breaks a publication rule. You can also edit rows by hand in Supabase Studio.
+
 For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 
 In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.

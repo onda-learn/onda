@@ -1,0 +1,120 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { seed, seedAccounts } from '../seed.ts'
+import { seedContent } from '../seed-content.ts'
+import { courses, lessons } from '../seed-data/content.ts'
+import { service } from '@/tests/support/onda-db'
+import { localStack } from '@/tests/support/stack'
+
+const stack = localStack()
+const signIn = async (a: { email: string; password: string }): Promise<SupabaseClient> => {
+  const client = createClient(stack.url, stack.anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const { error } = await client.auth.signInWithPassword(a)
+  if (error) throw new Error(`signIn ${a.email}: ${error.message}`)
+  return client
+}
+
+type Activity = { kind: string; position: number; content: Record<string, unknown>; quiz_questions: { position: number; content: { choices: unknown[] } }[] }
+type LessonRow = { id: string; title: string; status: string; content_language: string; published_at: string | null; published_by: string | null; lesson_activities: Activity[] }
+
+let member: SupabaseClient
+let admin: SupabaseClient
+let adminId: string
+const titleOf = (status: 'published' | 'draft', inCourse?: boolean) =>
+  lessons.filter((l) => l.status === status && (inCourse === undefined || courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse)).map((l) => l.title)
+
+const readLessons = (client: SupabaseClient, titles: string[]) =>
+  client
+    .from('lessons')
+    .select('id, title, status, content_language, published_at, published_by, lesson_activities(kind, position, content, quiz_questions(position, content))')
+    .in('title', titles)
+    .then((r) => {
+      if (r.error) throw new Error(r.error.message)
+      return r.data as unknown as LessonRow[]
+    })
+
+beforeAll(async () => {
+  const ids = await seed()
+  adminId = ids.admin
+  ;[member, admin] = await Promise.all([signIn(seedAccounts.member), signIn(seedAccounts.admin)])
+})
+
+describe('seeded lessons', () => {
+  it('shows a member the published lessons as Video, Quiz, Video, Quiz', async () => {
+    const rows = await readLessons(member, titleOf('published'))
+    expect(rows).toHaveLength(3)
+    for (const l of rows) {
+      expect(l.status).toBe('published')
+      expect(l.content_language).toBe('en')
+      expect(l.published_at).not.toBeNull()
+      expect(l.published_by).toBe(adminId)
+    }
+    const inCourse = rows.filter((l) => titleOf('published', true).includes(l.title))
+    expect(inCourse).toHaveLength(2)
+    for (const l of inCourse) {
+      const acts = [...l.lesson_activities].sort((x, y) => x.position - y.position)
+      expect(acts.map((a) => a.kind)).toEqual(['video', 'quiz', 'video', 'quiz'])
+      expect(acts[0]?.content).toMatchObject({ source: 'link', provider: 'youtube' })
+      expect(acts[1]?.quiz_questions.length).toBeGreaterThan(0)
+      expect(acts[1]?.quiz_questions[0]?.content.choices.length).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('keeps the answer keys from a member and shows them to an admin', async () => {
+    const ids = (await readLessons(member, titleOf('published'))).map((l) => l.id)
+    const asMember = await member.from('quiz_question_keys').select().in('lesson_id', ids)
+    expect(asMember.data ?? []).toEqual([])
+    const asAdmin = await admin.from('quiz_question_keys').select().in('lesson_id', ids)
+    expect(asAdmin.data?.length).toBeGreaterThan(0)
+  })
+
+  it('hides the draft from a member and shows it to an admin', async () => {
+    const draft = titleOf('draft')
+    expect(draft).toHaveLength(1)
+    expect(await readLessons(member, draft)).toEqual([])
+    const rows = await readLessons(admin, draft)
+    expect(rows).toHaveLength(1)
+    expect(rows[0]).toMatchObject({ status: 'draft', published_at: null, published_by: null })
+  })
+})
+
+describe('seeded course', () => {
+  it('shows a member the published course with its lectures and placements in order', async () => {
+    const { data, error } = await member
+      .from('courses')
+      .select('title, status, published_at, lectures(position, title, lecture_lessons(position, lessons(title)))')
+      .eq('title', courses[0]!.title)
+      .single()
+    expect(error).toBeNull()
+    const course = data as unknown as {
+      status: string
+      published_at: string | null
+      lectures: { position: number; title: string; lecture_lessons: { position: number; lessons: { title: string } }[] }[]
+    }
+    expect(course.status).toBe('published')
+    expect(course.published_at).not.toBeNull()
+    const lectures = [...course.lectures].sort((a, b) => a.position - b.position)
+    const expected = courses[0]!.lectures.map((lec) => lec.lessons.map((k) => lessons.find((l) => l.key === k)!.title))
+    expect(lectures.map((l) => l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons.title))).toEqual(expected)
+    expect(expected).toHaveLength(2)
+  })
+})
+
+describe('seedContent', () => {
+  it('stops on a lesson that breaks a rule, names the rule and inserts no lesson', async () => {
+    const tag = crypto.randomUUID()
+    const good = { ...lessons[0]!, key: `good-${tag}`, title: `Good ${tag}` }
+    const broken = { ...lessons[0]!, key: `broken-${tag}`, title: `Broken ${tag}`, goal: '' }
+    await expect(seedContent(service, adminId, { lessons: [good, broken], courses: [] })).rejects.toThrow(/lesson_goal/)
+    const { data } = await service.from('lessons').select('id').in('title', [good.title, broken.title])
+    expect(data).toEqual([])
+  })
+
+  it('does not load twice', async () => {
+    const count = () => service.from('lessons').select('id', { count: 'exact', head: true }).in('title', lessons.map((l) => l.title))
+    const before = await count()
+    await seedContent(service, adminId, { lessons, courses })
+    expect((await count()).count).toBe(before.count)
+    expect(before.count).toBe(lessons.length)
+  })
+})

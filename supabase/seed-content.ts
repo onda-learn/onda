@@ -1,0 +1,94 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { classifyVideoUrl } from '../server/lessons/video-url.ts'
+import { validateLessonForPublication, type LessonForPublication } from '../server/lessons/validate-lesson-for-publication.ts'
+import type { SeedContent, SeedLesson } from './seed-data/types.ts'
+
+type Row = Record<string, unknown>
+
+// A lesson as the tables hold it: parts with ids, and keys apart from questions.
+function build(lesson: SeedLesson, adminId: string) {
+  const id = crypto.randomUUID()
+  const activities: Row[] = []
+  const questions: Row[] = []
+  const keys: Row[] = []
+  const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [] }
+
+  lesson.activities.forEach((a, i) => {
+    const activityId = crypto.randomUUID()
+    const check: LessonForPublication['activities'][number] = { kind: a.kind, content: {}, questions: [] }
+    if (a.kind === 'video') {
+      const found = classifyVideoUrl(a.url)
+      // A rejected link still goes to the validator, which names the rule.
+      check.content = { source: 'link', url: a.url, provider: found.ok ? found.provider : 'youtube' }
+    } else {
+      a.questions.forEach((q, j) => {
+        const choices = q.choices.map((c) => ({ id: crypto.randomUUID(), text: c.text, explanation: c.explanation, correct: c.correct === true }))
+        const questionId = crypto.randomUUID()
+        const content = { prompt: q.prompt, choices: choices.map(({ id: cid, text }) => ({ id: cid, text })) }
+        const key = {
+          correct_choice_id: choices.find((c) => c.correct)?.id ?? '',
+          explanations: Object.fromEntries(choices.map((c) => [c.id, c.explanation])),
+        }
+        check.questions?.push({ content, key })
+        questions.push({ id: questionId, activity_id: activityId, lesson_id: id, kind: 'single_choice', position: j + 1, content })
+        keys.push({ question_id: questionId, lesson_id: id, key })
+      })
+    }
+    forValidation.activities.push(check)
+    activities.push({ id: activityId, lesson_id: id, kind: a.kind, position: i + 1, content: check.content })
+  })
+
+  const row = { id, title: lesson.title, goal: lesson.goal, content_language: lesson.contentLanguage, created_by: adminId }
+  return { lesson, row, activities, questions, keys, forValidation }
+}
+
+const must = ({ error }: { error: { message: string } | null }, what: string) => {
+  if (error) throw new Error(`seed ${what}: ${error.message}`)
+}
+
+// Validates every lesson first, then loads lessons, parts and courses in batches.
+export async function seedContent(client: SupabaseClient, adminId: string, content: SeedContent): Promise<void> {
+  const built = content.lessons.map((l) => build(l, adminId))
+
+  const broken = built.flatMap((b) =>
+    validateLessonForPublication(b.forValidation).map((u) => `  "${b.lesson.title}": ${u.rule} at ${u.at}`),
+  )
+  if (broken.length > 0) throw new Error(`seed lessons break publication rules:\n${broken.join('\n')}`)
+
+  const existing = await client.from('lessons').select('id').in('title', content.lessons.map((l) => l.title)).limit(1)
+  must(existing, 'lookup')
+  if (existing.data?.length) {
+    console.log('Lessons already loaded; skipping content.')
+    return
+  }
+
+  must(await client.from('lessons').insert(built.map((b) => b.row)), 'lessons')
+  must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
+  must(await client.from('quiz_questions').insert(built.flatMap((b) => b.questions)), 'questions')
+  must(await client.from('quiz_question_keys').insert(built.flatMap((b) => b.keys)), 'keys')
+
+  // A published lesson refuses new parts, so it is published after its parts exist.
+  const published = built.filter((b) => b.lesson.status === 'published').map((b) => b.row.id)
+  must(
+    await client.from('lessons').update({ status: 'published', published_at: new Date().toISOString(), published_by: adminId }).in('id', published),
+    'publish',
+  )
+
+  const idOf = new Map(built.map((b) => [b.lesson.key, b.row.id as string]))
+  const courseRows = content.courses.map((c) => ({ id: crypto.randomUUID(), title: c.title, description: c.description, status: 'published', created_by: adminId }))
+  must(await client.from('courses').insert(courseRows), 'courses')
+
+  const lectureRows = content.courses.flatMap((c, ci) =>
+    c.lectures.map((l, li) => ({ row: { id: crypto.randomUUID(), course_id: courseRows[ci]!.id, title: l.title, position: li + 1 }, keys: l.lessons })),
+  )
+  must(await client.from('lectures').insert(lectureRows.map((l) => l.row)), 'lectures')
+
+  const placements = lectureRows.flatMap(({ row: l, keys }) =>
+    keys.map((key, i) => {
+      const lessonId = idOf.get(key)
+      if (!lessonId) throw new Error(`seed lecture "${l.title}": no lesson with key ${key}`)
+      return { lecture_id: l.id, course_id: l.course_id, lesson_id: lessonId, position: i + 1 }
+    }),
+  )
+  must(await client.from('lecture_lessons').insert(placements), 'placements')
+}
