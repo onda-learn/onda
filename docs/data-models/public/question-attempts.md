@@ -53,3 +53,12 @@ Profile `self-read/server-write`.
 - No admin reads this table ([ADR-0010](../../adr/0010-member-rights.md)).
 - The server checks that `response` names a choice of its question ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - `lesson_id` lets one read list the lessons that a member has practiced.
+
+## Return counts
+
+`public.learning_return_counts()` measures how many members come back. **Built.**
+
+- It returns one row with two counts: members with attempts on exactly one day, and members with attempts on two or more days. Days are UTC dates.
+- It returns no member id.
+- It runs with its owner's rights. The operator calls it from Studio's SQL editor.
+- No API role may execute it. If a session still reaches the body, it raises SQLSTATE `ON001`. The list of custom values is `server/sqlstates.ts`.

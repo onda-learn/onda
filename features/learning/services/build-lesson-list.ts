@@ -1,0 +1,38 @@
+import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+
+type Input = {
+  courses: { id: string; title: string }[]
+  lectures: { id: string; course_id: string; title: string; position: number }[]
+  placements: { lecture_id: string; lesson_id: string; position: number }[]
+  lessons: { id: string; title: string; status: string }[]
+  activityCounts: Record<string, number>
+}
+
+// Pure grouping, so the order rules (E01-REQ-01.1, 01.2) are testable. Only published lessons appear.
+// A lesson placed only in a course the member cannot see counts as loose.
+export function buildLessonList({ courses, lectures, placements, lessons, activityCounts }: Input): { courses: Course[]; otherLessons: LessonListItem[] } {
+  const published = new Map(
+    lessons
+      .filter((l) => l.status === 'published')
+      .map((l): [string, LessonListItem] => [l.id, { id: l.id, title: l.title, activityCount: activityCounts[l.id] ?? 0, href: `/lessons/${l.id}` }]),
+  )
+  const placed = new Set<string>()
+
+  const built = courses.flatMap((c) => {
+    const lecs = lectures
+      .filter((l) => l.course_id === c.id)
+      .sort((a, b) => a.position - b.position)
+      .flatMap((l) => {
+        const items = placements
+          .filter((p) => p.lecture_id === l.id && published.has(p.lesson_id))
+          .sort((a, b) => a.position - b.position)
+          .map((p) => published.get(p.lesson_id)!)
+        items.forEach((i) => placed.add(i.id))
+        return items.length > 0 ? [{ id: l.id, title: l.title, lessons: items }] : []
+      })
+    return lecs.length > 0 ? [{ id: c.id, title: c.title, lectures: lecs }] : []
+  })
+
+  const otherLessons = [...published.values()].filter((l) => !placed.has(l.id)).sort((a, b) => a.title.localeCompare(b.title))
+  return { courses: built, otherLessons }
+}

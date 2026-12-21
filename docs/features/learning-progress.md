@@ -10,7 +10,9 @@ tags: [learning, feedback, progress]
 
 # Practice and progress
 
-Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md), for example “Activity 2 of 4”.
+Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md), for example “Activity 2 of 4”. Each segment opens its activity. **Built.**
+
+An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress.
 
 ## What the learner sees next
 
@@ -18,9 +20,11 @@ Members choose a published lesson and can stop at any time. Leaving creates no o
 | --- | --- |
 | A video ends just before a quiz | Open the first question immediately. Keep a manual action to open that quiz. |
 | A video ends before another video | Offer to play the next video. |
-| Playback pauses or fails | Keep the activity incomplete. |
-| The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. |
-| The learner reads quiz feedback | Offer a retry or continuation in the planned order. |
+| Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
+| The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |
+| The learner reads quiz feedback | Offer Try again and Continue after a wrong answer. Offer Continue after a right one. |
+| The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
+| A progress save fails | Say so. Retry saving, with no new attempt. |
 | The final activity ends | Show the lesson summary. Earlier quizzes do not end the lesson. |
 
 ## When an activity counts as complete
@@ -41,10 +45,12 @@ These rules follow the usual practice for ungraded quizzes in other learning pro
 
 ## Resuming and reviewing
 
-Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached: the activity after the furthest one they completed. A learner with no completed activity starts at the first. [Review](../workflows/review-lesson.md) lets them try a previous question before replaying the video. A correct retry alone does not establish that they can apply the idea in a new situation.
+Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached: the activity after the furthest one they completed. A learner with no completed activity starts at the first. If only later activities are complete, resuming opens the first incomplete one. The summary appears only when every activity is complete. A saved mark appears only after the server confirms it.
 
-Onda tells learners who can see their saved position, attempts and results. Other members, including admins, cannot view that history. The installation operator has database access and could read it. The notice says so.
+[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. A learner opens a question and tries it before replaying the video. The earlier answer waits behind a reveal. A correct retry alone does not establish that they can apply the idea in a new situation.
 
-The pilot measures how many learners return from counts only, never from one learner's records. See the [member rights decision](../adr/0010-member-rights.md).
+Onda tells learners who can see their saved position, attempts and results. Other members, including admins, cannot view that history. The installation operator has database access and could read it. The notice shows on every video screen.
+
+The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function that returns two counts: members with attempts on one day, and on two or more days. See the [member rights decision](../adr/0010-member-rights.md).
 
 The pilot assumes a personal review list and needs no scheduled reminders.

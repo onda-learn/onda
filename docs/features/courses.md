@@ -18,7 +18,7 @@ A course has ordered lectures. A lecture has ordered lessons. A course places a 
 
 ## What members see
 
-Members see each published course with its lectures and lessons in order. Lessons that belong to no course appear in their own list. A lesson that is still a draft stays hidden, even inside a published course.
+**Built.** The lesson list shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
 
 A member opens any published lesson directly. A course never locks a lesson, and joining a course is not required.
 

@@ -1,0 +1,101 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import { getLessonView, getReviewQuestion, listLessons, listReview } from '@/features/learning/services/lesson-reads'
+import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
+import { seed } from '@/supabase/seed'
+import { callers, draftLesson, insert, lessonTree, service, update, videoContent, type Callers } from '@/tests/support/onda-db'
+
+let c: Callers
+beforeAll(async () => {
+  await seed()
+  c = await callers()
+})
+
+const titles = (items: { title: string }[]) => items.map((i) => i.title)
+
+async function idOf(title: string) {
+  return (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
+}
+
+describe('listLessons (E01-REQ-01.1, 01.2)', () => {
+  it('lists the seeded course, its lectures and lessons in order, then the loose lessons', async () => {
+    const r = await listLessons(c.member.client)
+    expect(r.success).toBe(true)
+    if (!r.success) return
+    const course = r.data.courses.find((x) => x.title === 'Asking better questions')!
+    expect(titles(course.lectures)).toEqual(['Open questions', 'Follow-up questions'])
+    expect(titles(course.lectures[0]!.lessons)).toEqual(['Open and closed questions'])
+    expect(course.lectures[0]!.lessons[0]!.activityCount).toBe(4)
+    expect(titles(r.data.otherLessons)).toContain('Questions that open a one-on-one')
+  })
+
+  it('hides a draft lesson from a member', async () => {
+    const r = await listLessons(c.member.client)
+    const all = r.success ? [...r.data.otherLessons, ...r.data.courses.flatMap((x) => x.lectures.flatMap((l) => l.lessons))] : []
+    expect(titles(all)).not.toContain('Listen before you ask (draft)')
+  })
+})
+
+describe('getLessonView', () => {
+  it('shows a draft to an admin as a preview and to no member (E01-REQ-22.1)', async () => {
+    const id = await idOf('Listen before you ask (draft)')
+    const asAdmin = await getLessonView(c.admin.client, c.admin.id, id)
+    expect(asAdmin).toMatchObject({ success: true, data: { preview: true } })
+    expect(await getLessonView(c.member.client, c.member.id, id)).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it('returns the activities in order with questions and no key', async () => {
+    const id = await idOf('Open and closed questions')
+    const r = await getLessonView(c.member.client, c.member.id, id)
+    if (!r.success) throw new Error('lesson expected')
+    expect(r.data.preview).toBe(false)
+    expect(r.data.lectureTitle).toBe('Open questions')
+    expect(r.data.activities.map((a) => a.kind)).toEqual(['video', 'quiz', 'video', 'quiz'])
+    expect(r.data.activities[1]!.questions).toHaveLength(2)
+    expect(JSON.stringify(r.data)).not.toContain('correct_choice_id')
+  })
+
+  it('refuses a deleted lesson and a suspended member with no content (E01-REQ-19.1)', async () => {
+    const t = await lessonTree({ publishedBy: c.admin.id })
+    expect((await getLessonView(c.member.client, c.member.id, t.lessonId)).success).toBe(true)
+    expect(await getLessonView(c.suspended.client, c.suspended.id, t.lessonId)).toEqual({ success: false, error: 'forbidden' })
+    await update('lessons', { id: t.lessonId }, { is_deleted: true })
+    expect(await getLessonView(c.member.client, c.member.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
+  })
+})
+
+describe('a member’s own records (E01-REQ-20.1)', () => {
+  it('reads progress and attempts for the owner only', async () => {
+    const lessonId = await draftLesson()
+    const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
+    const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
+    const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
+    const content = { prompt: 'Pick one', choices: [{ id: right, text: 'R' }, { id: wrong, text: 'W' }] }
+    const questionId = (await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content })).id as string
+    await insert('quiz_question_keys', { question_id: questionId, lesson_id: lessonId, key: { correct_choice_id: right, explanations: { [right]: 'yes', [wrong]: 'no' } } })
+    await update('lessons', { id: lessonId }, { status: 'published', published_at: new Date().toISOString(), published_by: c.admin.id })
+
+    const deps = { member: c.member.client, service }
+    await completeActivity(deps, c.member.id, { activityId: videoId })
+    await scoreAnswer(deps, c.member.id, { attemptId: crypto.randomUUID(), questionId, choiceId: wrong })
+
+    const own = await getLessonView(c.member.client, c.member.id, lessonId)
+    expect(own).toMatchObject({ success: true, data: { completed: [videoId, quizId].sort(), attemptedQuestionIds: [questionId] } })
+    for (const who of [c.other, c.admin]) {
+      // Asking for the owner's records with another session returns none of them.
+      expect(await getLessonView(who.client, c.member.id, lessonId)).toEqual({ success: false, error: 'forbidden' })
+      expect(await listReview(who.client, c.member.id)).toEqual({ success: false, error: 'forbidden' })
+      // Their own view of the same lesson holds nothing of the member's.
+      expect(await getLessonView(who.client, who.id, lessonId)).toMatchObject({ success: true, data: { completed: [], attemptedQuestionIds: [] } })
+      expect(await listReview(who.client, who.id)).toMatchObject({ success: true })
+      const rows = await who.client.from('question_attempts').select('id').eq('member_id', c.member.id)
+      const progress = await who.client.from('activity_progress').select('id').eq('member_id', c.member.id)
+      expect([rows.data, progress.data]).toEqual([[], []])
+    }
+    const review = await listReview(c.member.client, c.member.id)
+    expect(review.success && review.data.some((l) => l.lessonId === lessonId && l.questions[0]?.id === questionId)).toBe(true)
+
+    const q = await getReviewQuestion(c.member.client, c.member.id, questionId)
+    expect(q).toMatchObject({ success: true, data: { lessonId, earlierChoiceId: wrong } })
+    expect(await getReviewQuestion(c.other.client, c.other.id, questionId)).toEqual({ success: false, error: 'not_found' })
+  })
+})

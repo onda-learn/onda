@@ -35,7 +35,11 @@
   "lesson": {
     "progress": "Hoạt động {current}/{total}",
     "videoLabel": "Video: {title}",
-    "hintTitle": "Thử để ý nhé",
+    "hintTitle": "Trong bài học này",
+    "openActivity": "Mở hoạt động {n}",
+    "playNext": "Phát video tiếp theo",
+    "ended": "Video này đã xem xong.",
+    "preview": "Xem trước. Những gì bạn làm ở đây không được lưu.",
     "afterVideo": "Hết video, bạn sẽ thử một câu hỏi.",
     "startQuiz": "Làm quiz ngay",
     "loading": "Đang chuẩn bị video cho bạn…",
@@ -63,6 +67,8 @@
   },
   "summary": {
     "tag": "Hoàn thành bài học",
+    "headline": "Bạn đã hoàn thành “{title}”.",
+    "body": "Bạn có thể quay lại ôn các câu hỏi bất cứ lúc nào.",
     "saved": "Tiến độ của bạn đã được lưu.",
     "back": "Về danh sách bài học",
     "review": "Ôn lại câu hỏi"
@@ -70,6 +76,8 @@
   "review": {
     "tag": "Ôn tập",
     "intro": "Thử trả lời trước. Câu trả lời cũ sẽ hiện sau.",
+    "reveal": "Xem câu trả lời trước đây",
+    "listIntro": "Chọn một câu hỏi để thử lại.",
     "done": "Xong",
     "emptyTitle": "Chưa có gì để ôn.",
     "browse": "Xem các bài học"

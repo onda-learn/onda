@@ -35,7 +35,11 @@
   "lesson": {
     "progress": "Activity {current} of {total}",
     "videoLabel": "Video: {title}",
-    "hintTitle": "Try to notice",
+    "hintTitle": "In this lesson",
+    "openActivity": "Open activity {n}",
+    "playNext": "Play the next video",
+    "ended": "That video is finished.",
+    "preview": "Preview. Nothing you do here is saved.",
     "afterVideo": "When the video ends, you’ll try a question.",
     "startQuiz": "Take the quiz now",
     "loading": "Getting your video ready…",
@@ -63,6 +67,8 @@
   },
   "summary": {
     "tag": "Lesson complete",
+    "headline": "You finished “{title}”.",
+    "body": "Come back to review the questions whenever you like.",
     "saved": "Your progress is saved.",
     "back": "Back to lessons",
     "review": "Review the question"
@@ -70,6 +76,8 @@
   "review": {
     "tag": "Review",
     "intro": "Try the question first. Your earlier answer comes after.",
+    "reveal": "Show my earlier answer",
+    "listIntro": "Pick a question to try again.",
     "done": "Done",
     "emptyTitle": "Nothing to review yet.",
     "browse": "Browse lessons"

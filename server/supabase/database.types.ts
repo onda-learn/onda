@@ -299,7 +299,11 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "learning_return_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "members_multi_day": number,"members_one_day": number
+            }[]
+                           }
           }
           Enums: {
             [_ in never]: never

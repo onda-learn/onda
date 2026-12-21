@@ -1,0 +1,39 @@
+'use client'
+
+import { useEffect } from 'react'
+import ReactPlayer from 'react-player'
+import { classifyVideoUrl } from '@/server/lessons/video-url'
+
+// The one video component (AD-9). It plays only links the classifier accepts and reports three events:
+// the player is ready (so the loading state can end), the video ended, or playback failed.
+// Under NEXT_PUBLIC_ONDA_E2E the browser tests drive those events by hand: no frame loads and no network is needed.
+const TEST_HOOK = process.env.NEXT_PUBLIC_ONDA_E2E === '1'
+
+export function VideoPlayer({
+  url,
+  onReady,
+  onEnded,
+  onError,
+}: {
+  url: string | null
+  onReady: () => void
+  onEnded: () => void
+  onError: () => void
+}) {
+  const playable = url !== null && classifyVideoUrl(url).ok
+
+  useEffect(() => {
+    if (!playable) onError()
+  }, [playable, onError])
+
+  useEffect(() => {
+    if (!TEST_HOOK) return
+    Reflect.set(window, '__ondaPlayer', { ready: onReady, ended: onEnded, error: onError })
+    return () => {
+      Reflect.deleteProperty(window, '__ondaPlayer')
+    }
+  }, [onReady, onEnded, onError])
+
+  if (!playable || TEST_HOOK || url === null) return null
+  return <ReactPlayer src={url} controls width="100%" height="100%" onReady={onReady} onEnded={onEnded} onError={onError} />
+}

@@ -14,7 +14,7 @@ Each page follows one process from start to finish, across people, screens and s
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). All workflows are planned. The pilot works without courses, rewards or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming and reviewing a lesson are built. The rest are planned. The pilot works without courses, rewards or AI.
 
 | Page | Flow | Status |
 | --- | --- | --- |
@@ -25,8 +25,8 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Grant or revoke admin rights](change-admin-access.md) | E08 · Manage Onda admin rights in Supabase Studio | Planned |
 | [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and release a lesson to members | Planned |
-| [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Planned |
-| [Review a previous question](review-lesson.md) | E01 · Practice again before replaying the video | Planned |
+| [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |
+| [Review a previous question](review-lesson.md) | E01 · Practice again before replaying the video | Built |
 
 Status is `Planned` or `Built`.
 

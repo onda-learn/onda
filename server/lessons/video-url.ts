@@ -6,6 +6,10 @@ const youtubeHosts = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com']
 const vimeoHosts = new Set(['vimeo.com', 'www.vimeo.com'])
 const no = (reason: VideoUrlRejection): VideoUrlResult => ({ ok: false, reason })
 
+// The hosts whose frames a provider's player loads. mp4 and hls play in a <video> element and need no frame.
+// ADR-0013 decision 8: the Content Security Policy is built from this list, so a new provider changes both.
+export const videoFrameHosts = ['https://www.youtube.com', 'https://player.vimeo.com'] as const
+
 // ADR-0013: the one place that decides which links a Video accepts. It only reads the text; it never fetches the URL.
 export function classifyVideoUrl(input: string): VideoUrlResult {
   const text = input.trim()
