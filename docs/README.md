@@ -14,7 +14,7 @@ Start here when you need project context. The [project README](../README.md) exp
 
 | Folder | Holds | Page type | Read it before you change |
 | --- | --- | --- | --- |
-| [`brand/`](brand/onda-brand-guide.pdf) | Visual identity proposal, official mascot and voice samples | Reference | Brand artwork or copy |
+| [`brand/`](brand/onda-brand-guide.pdf) | Visual identity, official mascot and voice samples | Reference | Brand artwork or copy |
 | [`features/`](features/README.md) | What each product area does, and its rules | Explanation | Product behavior |
 | [`workflows/`](workflows/README.md) | End-to-end flows across people, screens and services | How-to guide | A step in a flow |
 | [`adr/`](adr/README.md) | Technical decisions, their reasons and their costs | Explanation | Architecture, platform choices or cross-cutting rules |

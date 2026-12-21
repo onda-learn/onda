@@ -40,7 +40,7 @@ components:
 
 ## Brand & Style
 
-See the [brand guide](../../../../docs/brand/onda-brand-guide.pdf) for proposed wordmark variants and voice examples. The browser icon uses the simplified whale from `assets/onda/brand/may-icon.svg`.
+See the [brand guide](../../../../docs/brand/onda-brand-guide.pdf) for wordmark variants and voice examples. The browser icon uses the simplified whale from `assets/onda/brand/may-icon.svg`.
 
 Use the video and quiz prototype as the visual baseline. Keep the lowercase onda wordmark compact and bold. Give the learner's material the most room. Onda’s official mascot is **Mây** in Vietnamese and **May** in English. Use the whale from the lesson mockups. The reference avatar is `assets/onda/companion/may.svg`. Keep the turquoise body, pale belly, navy outline, pink cheeks and twin water droplets recognizable across poses.
 

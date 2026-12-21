@@ -18,6 +18,8 @@ The three scenes in `my-ocean/reefs/` explore different rock formations. The ind
 
 ## Brand artwork
 
-See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the proposed [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
+See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
 
 Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS page size, background graphics enabled and browser headers and footers disabled. Check all five pages after export.
+
+Use the [logo export guide](brand/README.md) to choose a web image or a print file.
