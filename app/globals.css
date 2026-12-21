@@ -45,8 +45,16 @@
   --spacing-section: 22px;
   --container-column: 530px;
 
+  /* The course-map marker floats a little (E05). The reduced-motion rule below stops it. */
+  --animate-marker-float: marker-float 3s ease-in-out infinite;
   /* One short burst when the learner presses the My Ocean reef (E06-REQ-08.4). */
   --animate-bubble-burst: bubble-burst 1.4s ease-out both;
+
+  @keyframes marker-float {
+    50% {
+      transform: translateY(-3px) rotate(4deg);
+    }
+  }
 
   @keyframes bubble-burst {
     from {

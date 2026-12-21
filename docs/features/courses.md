@@ -31,11 +31,12 @@ A member opens any published lesson directly. A course never locks a lesson. A c
 - Each lecture is a landmark, in order. Each published lesson is one stop on the path, in course order. A draft lesson and a lecture with no published lesson stay hidden.
 - A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
 - The marker stands on the first stop in course order that is not done. It moves after each completed lesson, also inside one lecture. A member can finish a later stop first, and that stop stays done.
-- A landmark is completed when every stop of its lecture is done, current when it holds the marker, and upcoming otherwise. Members explore ahead freely.
+- A landmark is completed when every stop of its lecture is done, current when it holds the marker, and upcoming otherwise. It shows its lecture title and how many of its stops are done. Members explore ahead freely.
 - When every stop is done, the map shows a completed state and no action that implies more work.
-- The map names the current lesson, gives its position, for example "Stop 3 of 7", and offers one action to continue at the member's [resume point](learning-progress.md#resuming-and-reviewing). A member opens any stop at any time.
-- The theme is `islands`, `mountains` or `space`. It changes the artwork only. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
-- Reading and keyboard order follow course order. Each stop states its lesson title and its state in text. On a phone the map opens scrolled to the current stop.
+- One pinned action names the current lesson by its position, for example "Continue · Lesson 4", and opens it at the member's [resume point](learning-progress.md#resuming-and-reviewing). A member opens any stop at any time.
+- The map fills the screen with the theme's sky. Its header holds the Onda mark, which leads Home, and the member's streak and star total, the same numbers as on [Home](my-ocean.md#the-home-page). The streak waits for the first learning day. A bar and a count show how many stops are done.
+- The theme is `islands`, `mountains` or `space`. It changes the artwork and the sky only. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
+- Reading and keyboard order follow course order. Each stop shows its lesson title and its position. An icon shows its state: a check, the marker or a play button. The state is also text for assistive technology. On a phone the map opens scrolled to the current stop.
 
 The map adds no progress record. It reads the member's lesson progress ([learning progress](learning-progress.md)).
 

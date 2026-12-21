@@ -1,6 +1,7 @@
 {
   "shell": {
     "brand": "Onda",
+    "home": "Trang chủ",
     "lessons": "Bài học"
   },
   "signIn": {
@@ -55,10 +56,9 @@
     "stopDone": "Đã xong",
     "stopCurrent": "Bạn đang ở đây",
     "stopUpcoming": "Chưa học",
-    "lectureCompleted": "Đã hoàn thành",
-    "lectureCurrent": "Đang học",
-    "lectureUpcoming": "Sắp tới",
-    "continue": "Tiếp tục",
+    "lectureCount": "Đã xong {done}/{total} bài",
+    "lesson": "Bài {n}",
+    "continue": "Tiếp tục · Bài {n}",
     "completeTitle": "Đã hoàn thành khóa học",
     "allLessons": "Tất cả bài học",
     "notFoundTitle": "Khóa học này không có sẵn.",
