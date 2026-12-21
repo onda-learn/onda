@@ -1,0 +1,104 @@
+import postgres from 'postgres'
+import { afterAll, describe, expect, it } from 'vitest'
+import { localStack } from '@/tests/support/stack'
+
+// Catalog checks for the rules every table shares (ADR-0010, ADR-0017, AGENTS.md architecture rules).
+const sql = postgres(localStack().dbUrl, { max: 1 })
+afterAll(() => sql.end())
+
+const tables = [
+  'members',
+  'lessons',
+  'lesson_activities',
+  'quiz_questions',
+  'quiz_question_keys',
+  'lesson_sources',
+  'files',
+  'courses',
+  'lectures',
+  'lecture_lessons',
+  'question_attempts',
+  'activity_progress',
+]
+
+describe('public schema', () => {
+  it('holds exactly the twelve tables, each with RLS enabled and forced', async () => {
+    const rows = await sql`
+      select c.relname, c.relrowsecurity, c.relforcerowsecurity
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public' and c.relkind = 'r' order by c.relname`
+    expect(rows.map((r) => r.relname).sort()).toEqual([...tables].sort())
+    for (const r of rows) expect([r.relname, r.relrowsecurity, r.relforcerowsecurity]).toEqual([r.relname, true, true])
+  })
+
+  it('gives anon no right on any table, column or function in public', async () => {
+    const tableGrants = await sql`select table_name, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
+    const columnGrants = await sql`select table_name, column_name from information_schema.column_privileges where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
+    const functionGrants = await sql`select routine_name from information_schema.role_routine_grants where routine_schema in ('public', 'private') and grantee in ('anon', 'PUBLIC')`
+    expect([...tableGrants, ...columnGrants, ...functionGrants]).toEqual([])
+  })
+
+  it('has no policy for anon or for public', async () => {
+    const rows = await sql`select tablename, policyname, roles from pg_policies where schemaname = 'public' and not (roles = '{authenticated}')`
+    expect(rows).toEqual([])
+  })
+
+  it('keeps the access helpers in private: security definer, empty search_path, executable by authenticated only', async () => {
+    const rows = await sql`
+      select p.proname, p.prosecdef, p.proconfig, p.pronargs,
+        has_function_privilege('authenticated', p.oid, 'execute') as authenticated,
+        has_function_privilege('anon', p.oid, 'execute') as anon
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'private' and p.proname in ('is_active_member', 'is_admin') order by p.proname`
+    expect(rows.map((r) => ({ ...r }))).toEqual([
+      { proname: 'is_active_member', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
+      { proname: 'is_admin', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
+    ])
+  })
+
+  it('sets an empty search_path on every function in private', async () => {
+    const rows = await sql`
+      select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'private' and (p.proconfig is null or not ('search_path=""' = any (p.proconfig)))`
+    expect(rows).toEqual([])
+  })
+
+  it('does not expose the private schema through the API', async () => {
+    const [row] = await sql`select has_schema_privilege('anon', 'private', 'usage') as anon`
+    expect(row?.anon).toBe(false)
+  })
+
+  it('makes every policy call the active check through select, and no helper takes an argument', async () => {
+    const rows = await sql`select tablename, policyname, coalesce(qual, '') || ' ' || coalesce(with_check, '') as expr from pg_policies where schemaname = 'public'`
+    expect(rows.length).toBeGreaterThan(0)
+    for (const r of rows) {
+      const expr = r.expr as string
+      expect({ policy: r.policyname, active: expr.includes('( SELECT private.is_active_member() AS is_active_member)') }).toEqual({ policy: r.policyname, active: true })
+      // Every helper call is the whole select list of a sub-select, and has empty parentheses.
+      const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
+      for (const call of calls) expect(call).toMatch(/^private\.(is_active_member|is_admin)\(\)$/)
+      const bare = expr.replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
+      expect({ policy: r.policyname, bare: bare.includes('private.') }).toEqual({ policy: r.policyname, bare: false })
+    }
+  })
+
+  it('gives every table at least one policy', async () => {
+    const rows = await sql`select distinct tablename from pg_policies where schemaname = 'public'`
+    expect(rows.map((r) => r.tablename).sort()).toEqual([...tables].sort())
+  })
+})
+
+describe('storage', () => {
+  it('creates the two private buckets', async () => {
+    const rows = await sql`select id, public from storage.buckets where id in ('lesson-videos', 'lesson-sources') order by id`
+    expect(rows.map((r) => ({ ...r }))).toEqual([
+      { id: 'lesson-sources', public: false },
+      { id: 'lesson-videos', public: false },
+    ])
+  })
+
+  it('adds no storage policy', async () => {
+    const rows = await sql`select policyname from pg_policies where schemaname = 'storage'`
+    expect(rows).toEqual([])
+  })
+})
