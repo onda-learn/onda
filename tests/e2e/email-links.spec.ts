@@ -45,8 +45,8 @@ test('an invited member opens the link, sets a name and a password, and reaches 
   await page.getByLabel(en.setPassword!.displayName!).fill('Minh')
   await page.getByLabel(en.setPassword!.password!).fill(password)
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
-  await heading(page, en.lessonList!.title!)
+  await expect(page).toHaveURL(/\/$/)
+  await heading(page, 'Minh')
 })
 
 test('an existing member opens a recovery link, sets a password and reaches the lessons', async ({ page }) => {
@@ -65,8 +65,8 @@ test('an existing member opens a recovery link, sets a password and reaches the 
   await expect(page.getByLabel(en.setPassword!.displayName!)).toHaveCount(0)
   await page.getByLabel(en.setPassword!.password!).fill(password)
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
-  await heading(page, en.lessonList!.title!)
+  await expect(page).toHaveURL(/\/$/)
+  await heading(page, 'Lan')
 })
 
 test('a link that does not work asks for a fresh email and starts no session', async ({ page }) => {

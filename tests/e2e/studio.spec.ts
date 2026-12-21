@@ -160,10 +160,10 @@ test('the ocean mock states: empty invites, small and large draw one coral per l
 })
 
 test('touch targets are at least 44 CSS px', async ({ page }) => {
-  for (const url of ['/studio/quiz?state=wrong', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
+  for (const url of ['/studio/quiz?state=wrong', '/studio/home?state=courses', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
     await page.goto(url)
     const small = await page.evaluate(() =>
-      [...document.querySelectorAll('main a, main button, main input')]
+      [...document.querySelectorAll('main a, main button, main input, nav[aria-label] a')]
         .map((el) => ({ el: el.textContent?.trim() || el.getAttribute('name'), h: el.getBoundingClientRect().height }))
         .filter((x) => x.h > 0 && x.h < 43.5),
     )
@@ -171,38 +171,95 @@ test('touch targets are at least 44 CSS px', async ({ page }) => {
   }
 })
 
-// E06-REQ-06.1, 06.3, 06.6
-test('the home mock states: reef, keep-learning action and list; an empty reef; nothing left to learn; a failed reef read', async ({ page }) => {
+// E06-REQ-08.1 to 08.5, 09.1, 10.1, 10.3
+test('the home mock states: greeting, reef, card and courses; the three other greetings; nothing left to learn; no courses; no lessons; a failed reef read', async ({ page }) => {
   const en = messages('en')
   const reef = page.locator('[data-reef="compact"]')
   const keep = page.getByRole('link', { name: en.home.keepLearning, exact: true })
   const reefLink = page.getByRole('link', { name: en.ocean.link, exact: true })
-  const lesson = page.getByRole('link', { name: /Ask without leading/ })
+  const line = page.locator('[data-greeting-line]')
+  const courseRow = page.getByRole('list', { name: en.home.courses })
+  const bar = page.getByRole('navigation', { name: en.nav.label })
 
-  await page.goto('/studio/lessons?state=courses')
+  await page.goto('/studio/home?state=courses')
+  await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeVisible()
+  await expect(line).toHaveText(en.home.greetingToday)
   await expect(reef).toBeVisible()
   await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
+  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(4)
+  await expect(page.locator('[data-chip="streak"]')).toHaveText('3 days in a row')
   await expect(keep).toHaveAttribute('href', '/studio/video')
   await expect(keep).toHaveAccessibleDescription('Follow up with care')
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(4)
-  await expect(lesson).toBeVisible()
+  await expect(page.getByText('0 of 2 activities done')).toBeVisible()
+  await expect(courseRow.getByRole('listitem')).toHaveCount(2)
+  await expect(courseRow.getByRole('link', { name: /Everyday conversations/ })).toHaveAttribute('href', '/studio/course-map')
+  await expect(bar.getByRole('link', { name: en.nav.home, exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(bar.getByRole('link', { name: en.nav.lessons, exact: true })).toHaveAttribute('href', '/studio/lessons')
 
-  await page.goto('/studio/lessons?state=empty-reef')
-  await expect(reef).toBeVisible()
-  await expect(page.getByText(en.ocean.emptyTitle)).toBeVisible()
+  for (const [state, text] of [['plain', en.home.greetingPlain], ['back', en.home.greetingBack], ['first', en.home.greetingFirst]] as const) {
+    await page.goto(`/studio/home?state=${state}`)
+    await expect(line, state).toHaveText(text)
+    await expect(keep, state).toBeVisible()
+  }
   await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
-  await expect(keep).toBeVisible()
 
-  await page.goto('/studio/lessons?state=all-done')
-  await expect(reef).toBeVisible()
+  // E06-REQ-08.5: nothing left to learn. The card says so and offers the Lessons tab.
+  await page.goto('/studio/home?state=all-done')
   await expect(keep).toHaveCount(0)
   await expect(page.getByText(en.home.allDone)).toBeVisible()
-  await expect(lesson).toBeVisible()
+  await expect(page.getByRole('link', { name: en.home.openLessons, exact: true })).toHaveAttribute('href', '/studio/lessons')
+  await expect(courseRow).toBeVisible()
 
-  // E06-REQ-06.6: no reef, and the action and the list still stand. My Ocean stays one link away.
-  await page.goto('/studio/lessons?state=reef-failed')
-  await expect(reef).toHaveCount(0)
+  // E06-REQ-09.1: with no course, the row is absent.
+  await page.goto('/studio/home?state=no-courses')
   await expect(keep).toBeVisible()
-  await expect(lesson).toBeVisible()
+  await expect(courseRow).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 2, name: en.home.courses })).toHaveCount(0)
+
+  await page.goto('/studio/home?state=empty')
+  await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
+  await expect(keep).toHaveCount(0)
+  await expect(courseRow).toHaveCount(0)
+
+  // E06-REQ-10.3: no reef, and the greeting, the card and the courses still stand. My Ocean stays one link away.
+  await page.goto('/studio/home?state=reef-failed')
+  await expect(reef).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeVisible()
+  await expect(line).toHaveText(en.home.greetingPlain)
+  await expect(keep).toBeVisible()
+  await expect(courseRow.getByRole('listitem')).toHaveCount(2)
   await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
 })
+
+// E06-REQ-08.5, 09.1, 10.3: long Vietnamese names at the narrowest phone.
+test('the home mock with long Vietnamese names fits 320 px with no overlap and no sideways page scroll', async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101', viewport: { width: 320, height: 640 } })
+  const page = await ctx.newPage()
+  await page.goto('/studio/home?state=long-names')
+  await expect(page.getByRole('link', { name: messages('vi').home.keepLearning, exact: true })).toBeVisible()
+  const facts = await page.evaluate(() => {
+    const clipped = [...document.querySelectorAll('main h1, main h2, main p, main a, main span, nav[aria-label] a')]
+      .filter((el) => !el.closest('.sr-only') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+      .map((el) => el.textContent?.trim().slice(0, 30))
+    const parts = [...document.querySelectorAll('[data-reef-overlay] > *')].map((el) => el.getBoundingClientRect())
+    const overlaps = parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1).map(() => i))
+    return { clipped, overlaps, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }
+  })
+  expect(facts).toEqual({ clipped: [], overlaps: [], wide: 0 })
+  await ctx.close()
+})
+
+// E06-REQ-09.2: the Lessons tab is the grouped list alone.
+test('the lessons-tab mock shows the grouped list and the bar, and no reef or keep-learning action', async ({ page }) => {
+  const en = messages('en')
+  await page.goto('/studio/lessons?state=courses')
+  await expect(page.getByRole('heading', { level: 1, name: en.lessonList.title })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Ask without leading/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 2, name: en.lessonList.otherLessons })).toBeVisible()
+  await expect(page.locator('[data-reef]')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: en.home.keepLearning, exact: true })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.lessons, exact: true })).toHaveAttribute('aria-current', 'page')
+  await page.goto('/studio/lessons?state=empty')
+  await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
+})
+

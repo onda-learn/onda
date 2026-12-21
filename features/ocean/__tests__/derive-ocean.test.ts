@@ -167,3 +167,25 @@ describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)
     expect(rewardsOfCompletion(input({}), 'A')).toEqual(none)
   })
 })
+
+// E06-REQ-08.2: the greeting reads the last learning day and today, as day numbers in the organization's zone.
+describe('deriveOcean learning days', () => {
+  const dayOf = (iso: string) => Math.floor(Date.parse(iso) / 86_400_000)
+
+  it('reports no last day before any learning', () => {
+    expect(deriveOcean(input({ now: at(5) }))).toMatchObject({ lastDay: null, today: dayOf(at(5)) })
+  })
+
+  it('reports the newest learning day, from an answer or a completed activity', () => {
+    const o = deriveOcean(input({ completions: [done('A', 2)], attempts: [{ lessonId: 'A', at: at(4) }], activityCounts: { A: 1 }, now: at(6) }))
+    expect(o.lastDay).toBe(dayOf(at(4)))
+    expect(o.today).toBe(dayOf(at(6)))
+  })
+
+  it('counts the day in the zone, not in UTC', () => {
+    // 20:00 UTC on the 3rd is already the 4th in Ho Chi Minh City.
+    const o = deriveOcean(input({ completions: [done('A', 3, '20:00:00')], activityCounts: { A: 1 }, timeZone: 'Asia/Ho_Chi_Minh', now: at(4, '01:00:00') }))
+    expect(o.lastDay).toBe(dayOf(at(4)))
+    expect(o.lastDay).toBe(o.today)
+  })
+})

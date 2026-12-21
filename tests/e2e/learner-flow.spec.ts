@@ -32,7 +32,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 async function signOut(page: Page) {
@@ -62,6 +62,7 @@ const attemptsOf = async (memberId: string) => (await service.from('question_att
 
 test('the list shows the course, its lectures and lessons, then the other lessons; one tap opens a lesson (E01-REQ-01)', async ({ page }) => {
   await signIn(page, seedAccounts.member)
+  await page.goto('/lessons')
   const names = await page.locator('h2, h3, a[href^="/lessons/"]').evaluateAll((els) => els.map((e) => e.querySelector('span')?.textContent ?? e.textContent ?? ''))
   const at = (text: string) => names.findIndex((n) => n.startsWith(text))
   expect(at('Asking better questions')).toBeGreaterThanOrEqual(0)
@@ -91,6 +92,7 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   const who = await newMember()
   const id = await lessonId(SAMPLE)
   await signIn(page, who)
+  await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
 
   // Activity 1: notice, position, then the video ends and the first question takes focus.

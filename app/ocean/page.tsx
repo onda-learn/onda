@@ -11,10 +11,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     const ocean = await getOcean(client, memberId)
     if (!ocean.success) return <Unavailable />
     return (
-      <ScreenShell exitHref="/lessons">
+      <ScreenShell nav={{ current: 'home' }}>
         <MyOceanView
           view={ocean.data}
-          lessonsHref="/lessons"
+          homeHref="/"
           avatar={profile.avatar}
           displayName={profile.display_name ?? ''}
           growLessonId={typeof grown === 'string' ? grown : undefined}

@@ -32,7 +32,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const player = async (page: Page, event: 'ready' | 'ended') => {
@@ -44,6 +44,7 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 
 // Finishes the four activities of the sample lesson from the first one.
 async function finishSample(page: Page) {
+  await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await player(page, 'ended')
   await choice(page, 'What went well in the release').click()
@@ -105,7 +106,7 @@ test('no completed lesson: My Ocean invites the member to a first lesson (E06-RE
   await expect(page.getByText(m('ocean.emptyTitle'))).toBeVisible()
   await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
   await page.getByRole('link', { name: m('ocean.start') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 })
 
 test('lessons to My Ocean and back works by keyboard (E06-REQ-05.1)', async ({ page }) => {
@@ -118,7 +119,7 @@ test('lessons to My Ocean and back works by keyboard (E06-REQ-05.1)', async ({ p
   const back = page.getByRole('link', { name: m('ocean.start') })
   await back.focus()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
   await link.click()
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
 })

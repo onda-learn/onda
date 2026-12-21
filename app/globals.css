@@ -63,6 +63,19 @@
   --animate-ray-drift: ray-drift 14s ease-in-out infinite alternate;
   --animate-fish-swim: fish-swim 36s linear infinite;
   --animate-coral-grow: coral-grow 2.4s ease-out;
+  /* One short burst when the learner presses the home reef (E06-REQ-08.4). */
+  --animate-bubble-burst: bubble-burst 1.4s ease-out both;
+
+  @keyframes bubble-burst {
+    from {
+      transform: translate(0, 0) scale(0.6);
+      opacity: 0.9;
+    }
+    to {
+      transform: translate(var(--drift, 0px), -80px) scale(1);
+      opacity: 0;
+    }
+  }
 
   @keyframes bubble-rise {
     0% {

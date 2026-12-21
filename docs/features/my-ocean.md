@@ -45,11 +45,23 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 ## The home page
 
-The learner's first screen, at `/lessons`. Sign-in, the end of first run, the root address, "Back to lessons" and the header link all lead to it. It shows, in this order:
+The learner's first screen, at `/`. It answers one question: what do I learn today? Sign-in, the end of first run, the end of a lesson (the summary) and My Ocean all lead to it. Three blocks fit one phone screen, then the courses follow.
 
-1. The compact reef: the newest four corals, the learner's avatar, the star total and the streak, each with a text label. With no coral, a sentence invites the learner. The whole card opens My Ocean.
-2. One keep-learning action that names its target and opens it at the saved position.
-3. The [courses and lessons list](courses.md). Every lesson stays one tap away. The reef never stands between the learner and a lesson. Review and Profile stay linked below.
+1. **Greeting.** The learner's avatar and display name, and one short line spoken by Mây. The line depends on the state:
+
+   | State | Line (English) |
+   | --- | --- |
+   | Nothing learned yet | Let's grow your first coral together. |
+   | Learned today | Lovely work today. |
+   | Last learned yesterday | Good to see you again. |
+   | Two or more days without learning | Welcome back, your reef is just as you left it. |
+
+   "Learned" means a learning day: a day with a completed activity or a submitted answer, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
+2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small labelled chips with a solid background. A link named My Ocean opens the full screen. A press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
+3. **Keep-learning card.** The target lesson's title, its activity count, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
+4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
+
+At 390 × 844 the greeting, the reef with its chips and the card with its action show without scrolling. At 360 × 640 the action still shows above the bottom bar.
 
 The keep-learning target is the first rule that fits:
 
@@ -57,15 +69,21 @@ The keep-learning target is the first rule that fits:
 2. The first unfinished lesson of the course that lesson belongs to, which is that course's current stop.
 3. The first unfinished published lesson in list order.
 
-With nothing left to learn, the action is absent and a sentence says so. A lesson that is no longer published counts as no last lesson.
+With nothing left to learn, the card says so and offers the Lessons tab. With no published lesson, it says there are none. A lesson that is no longer published counts as no last lesson.
 
-If the reef cannot be read, the home page shows no reef and keeps the action and the list. A My Ocean link replaces the reef link.
+If the reef cannot be read, the home page shows no reef and keeps the greeting, the card and the courses. A My Ocean link replaces the reef.
+
+### The bottom bar
+
+A bar fixed to the bottom edge offers Home, Lessons, Review and Me, each with a small icon and a text label. Assistive technology hears the current item marked. It shows on those four screens and on My Ocean, where Home is current. It never shows inside a lesson, a review question, first run or sign-in. It shows no count and no badge.
+
+The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
 
 ## Motion
 
 The reef, compact and full, moves gently: rising bubbles, swaying corals, slow light rays and a few small fish crossing. Each loop lasts 6 seconds or more. Nothing flashes.
 
-- The moving parts are decorative. They hide from assistive technology, take no pointer, hold no text and sit apart from every word and control.
+- The moving parts are decorative. They hide from assistive technology, take no pointer and hold no text. On My Ocean they sit apart from every word and control. On the home page only the two chips and the My Ocean link sit over the reef, each on a solid background.
 - Motion uses CSS transforms and opacity only. The video and quiz screens have none.
 - From a lesson summary that earned a coral, My Ocean grows that coral in once, over about 2.4 seconds. A link that names any other lesson grows nothing.
 - With the reduced-motion preference set, the reef is still and the new coral appears at once.

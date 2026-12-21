@@ -34,7 +34,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const courseId = async () => (await service.from('courses').select('id').eq('title', COURSE).single()).data!.id as string
@@ -65,6 +65,7 @@ async function finishFirstLesson(page: Page) {
 
 test('list, map, continue, finish a lesson, return: the marker moves and the count grows (E05-REQ-01, 02.2, 03.1)', async ({ page }) => {
   await signIn(page, await newMember())
+  await page.goto('/lessons')
   const section = page.getByRole('region', { name: COURSE })
   await expect(section.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
   await section.getByRole('link', { name: m('lessonList.openMap') }).click()
@@ -79,6 +80,8 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await finishFirstLesson(page)
 
   await page.getByRole('link', { name: m('summary.back') }).click()
+  await expect(page).toHaveURL(/\/$/)
+  await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
   await expect(section.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await section.getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))

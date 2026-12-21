@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 
-const lesson = (id: string, done = false): LessonListItem => ({ id, title: `Title ${id}`, activityCount: 2, href: `/lessons/${id}`, done })
+const lesson = (id: string, done = false, completed = done ? 2 : 0): LessonListItem => ({ id, title: `Title ${id}`, activityCount: 2, completed, href: `/lessons/${id}`, done })
 const course = (id: string, lessons: LessonListItem[]): Course => ({
   id,
   title: id,
+  theme: 'space',
   lectures: [{ id: `${id}-lec`, title: 'Lecture', lessons }],
   done: lessons.filter((l) => l.done).length,
   total: lessons.length,
@@ -20,7 +21,7 @@ describe('chooseKeepLearning', () => {
   }
 
   it('picks the lesson last worked on when it is unfinished', () => {
-    expect(chooseKeepLearning(list, 'e')).toEqual({ id: 'e', title: 'Title e', href: '/lessons/e' })
+    expect(chooseKeepLearning(list, 'e')).toEqual({ id: 'e', title: 'Title e', href: '/lessons/e', activityCount: 2, completed: 0 })
     expect(chooseKeepLearning(list, 'x')?.id).toBe('x')
   })
 

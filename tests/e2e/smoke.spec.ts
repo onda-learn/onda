@@ -9,15 +9,16 @@ const password = process.env.ONDA_SMOKE_PASSWORD ?? seedAccounts.member.password
 
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
 
-test('smoke: a member signs in, reaches the lessons page and signs out', async ({ page }) => {
+test('smoke: a member signs in, reaches the home page and signs out', async ({ page }) => {
   await page.goto('/sign-in')
   await page.getByLabel(en.signIn!.email!).fill(email)
   await page.getByLabel(en.signIn!.password!).fill(password)
   await page.getByRole('button', { name: en.signIn!.submit! }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
-  await expect(page.getByRole('heading', { level: 1, name: en.lessonList!.title! })).toBeVisible()
+  await expect(page).toHaveURL(/\/$/)
+  const bar = page.getByRole('navigation', { name: en.nav!.label! })
+  await expect(bar).toBeVisible()
 
-  await page.getByRole('link', { name: en.profile!.title! }).click()
+  await bar.getByRole('link', { name: en.nav!.me!, exact: true }).click()
   await page.getByRole('button', { name: en.profile!.signOut! }).click()
   await expect(page).toHaveURL(/\/sign-in$/)
 })

@@ -1,13 +1,14 @@
 import { useTranslations } from 'next-intl'
+import type { Theme } from '@/features/learning/theme'
 import { QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-// `done`: the member completed every activity (E05-REQ-02.1).
-export type LessonListItem = { id: string; title: string; activityCount: number; href: string; done: boolean }
+// `completed` counts the member's completed activities; `done`: they completed every one (E05-REQ-02.1).
+export type LessonListItem = { id: string; title: string; activityCount: number; completed: number; href: string; done: boolean }
 export type Lecture = { id: string; title: string; lessons: LessonListItem[] }
 // `done` and `total` count the course's stops; `href` opens its map.
-export type Course = { id: string; title: string; lectures: Lecture[]; done: number; total: number; href: string }
+export type Course = { id: string; title: string; theme: Theme; lectures: Lecture[]; done: number; total: number; href: string }
 
 function Lessons({ items }: { items: LessonListItem[] }) {
   const t = useTranslations('lessonList')

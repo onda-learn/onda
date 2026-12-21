@@ -8,7 +8,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('summary'), (await searchParams).state)
   return (
     <ScreenShell exitHref="/studio/lessons">
-      <LessonSummary summary={summary} lessonsHref="/studio/lessons" reviewHref="/studio/review" oceanHref="/studio/ocean" rewards={rewards[state]} />
+      <LessonSummary summary={summary} homeHref="/studio/home" reviewHref="/studio/review" oceanHref="/studio/ocean" rewards={rewards[state]} />
     </ScreenShell>
   )
 }

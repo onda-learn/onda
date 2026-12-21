@@ -13,13 +13,13 @@ import { StateNotice } from '@/features/shared/components/state-notice'
 // `growLessonId` is the lesson whose coral just grew, from the summary link. Any other value grows nothing.
 export function MyOceanView({
   view,
-  lessonsHref,
+  homeHref,
   avatar,
   displayName,
   growLessonId,
 }: {
   view: OceanView
-  lessonsHref: string
+  homeHref: string
   avatar: string | null
   displayName: string
   growLessonId?: string
@@ -48,7 +48,7 @@ export function MyOceanView({
         <Figure label={t('streak')} value={t('days', { count: view.streak })} />
       </dl>
       <Footer>
-        <PrimaryAction href={lessonsHref}>{view.state === 'empty' ? t('start') : t('lessons')}</PrimaryAction>
+        <PrimaryAction href={homeHref}>{view.state === 'empty' ? t('start') : t('lessons')}</PrimaryAction>
       </Footer>
     </>
   )

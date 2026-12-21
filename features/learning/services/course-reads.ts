@@ -1,13 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { buildCourseMap, countCompleted, type CourseMap } from '@/features/learning/services/build-course-map'
+import { toTheme, type Theme } from '@/features/learning/theme'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
-export const themes = ['islands', 'mountains', 'space'] as const
-export type Theme = (typeof themes)[number]
-const toTheme = (value: string): Theme => themes.find((t) => t === value) ?? 'space'
 
 export type CourseMapView = { course: { id: string; title: string; description: string | null; theme: Theme }; map: CourseMap }
 

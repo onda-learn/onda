@@ -10,7 +10,7 @@ export default async function Page() {
     const review = await listReview(client, memberId)
     if (!review.success) return <Unavailable />
     return (
-      <ScreenShell exitHref="/lessons">
+      <ScreenShell nav={{ current: 'review' }}>
         {review.data.length === 0 ? (
           <ReviewEmptyView lessonsHref="/lessons" />
         ) : (

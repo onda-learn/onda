@@ -30,7 +30,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const radio = (page: Page, key: string) => page.getByRole('radio', { name: m(key) })
@@ -38,8 +38,8 @@ const radio = (page: Page, key: string) => page.getByRole('radio', { name: m(key
 test('a new member sees the placeholder with their initial and nothing selected (E08-REQ-24.3)', async ({ page }) => {
   const who = await newMember()
   await signIn(page, who)
-  // Home shows the placeholder twice: in the compact reef and in the Profile link.
-  await expect(page.locator('main [data-avatar="none"]')).toHaveCount(2)
+  // Home shows the placeholder once, in the greeting.
+  await expect(page.locator('main [data-avatar="none"]')).toHaveCount(1)
   await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
   await page.goto('/profile')
   await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
@@ -60,8 +60,8 @@ test('the turtle is saved, selected after a reload and shown on the profile, les
   await expect(radio(page, 'avatars.turtle')).toBeChecked()
   await expect(page.locator('main img[data-avatar="turtle"]').first()).toHaveAttribute('src', /\/avatars\/turtle\.svg$/)
 
-  await page.goto('/lessons')
-  await expect(page.getByRole('link', { name: m('profile.title') }).locator('img[data-avatar="turtle"]')).toBeVisible()
+  await page.goto('/')
+  await expect(page.locator('main img[data-avatar="turtle"]')).toBeVisible()
   await page.goto('/ocean')
   await expect(page.locator('main img[data-avatar="turtle"]')).toBeVisible()
 

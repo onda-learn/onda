@@ -33,7 +33,7 @@ async function signIn(page: Page, who: { email: string; password: string }) {
   await page.getByLabel(m('signIn.email')).fill(who.email)
   await page.getByLabel(m('signIn.password')).fill(who.password)
   await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
 }
 
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
@@ -52,7 +52,8 @@ async function visit(browser: Browser, baseURL: string, locale: 'en' | 'vi', wid
   await page.getByLabel(locale === 'en' ? m('signIn.email') : 'Email').fill(who.email)
   await page.getByLabel(locale === 'en' ? m('signIn.password') : 'Mật khẩu').fill(who.password)
   await page.locator('form button[type=submit]').click()
-  await expect(page).toHaveURL(/\/lessons$/)
+  await expect(page).toHaveURL(/\/$/)
+  if (locale === 'vi' && width === 320) await shot(page, 'home-vi-320')
   const id = (await service.from('lessons').select('id').eq('title', 'Open and closed questions').single()).data!.id as string
   await page.goto(`/lessons/${id}/2`)
   await page.locator('[role=group] button').first().click()
@@ -114,6 +115,9 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await page.getByRole('link', { name: m('summary.back') }).click()
   // The home page, with the coral this member just earned and the action naming the next lesson.
   await expect(page.getByRole('link', { name: m('home.keepLearning'), exact: true })).toBeVisible()
+  await shot(page, 'home')
+  await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
+  await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
   await shot(page, 'lesson-list')
   await page.getByRole('region', { name: 'Asking better questions' }).getByRole('link', { name: m('lessonList.openMap') }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Asking better questions' })).toBeVisible()

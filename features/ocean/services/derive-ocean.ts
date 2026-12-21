@@ -14,7 +14,8 @@ export type OceanInput = {
 }
 
 export type Stars = { daily: number; lesson: number; bonus: number; total: number }
-export type Ocean = { stars: Stars; streak: number; lessons: { lessonId: string; completedAt: string }[]; bonuses: Bonus[] }
+// `lastDay` and `today` are learning-day numbers in the organization's zone. `lastDay` is null before any learning.
+export type Ocean = { stars: Stars; streak: number; lessons: { lessonId: string; completedAt: string }[]; bonuses: Bonus[]; lastDay: number | null; today: number }
 export type Bonus = { key: string; days: number; stars: number }
 export type Rewards = { daily: number; lesson: number; bonus: { stars: number; days: number } | null }
 
@@ -78,7 +79,7 @@ export function deriveOcean({ completions, attempts, activityCounts, timeZone, n
   const daily = days.length * DAILY_STAR
   const lesson = lessons.length * LESSON_STARS
   const bonus = bonuses.reduce((sum, b) => sum + b.stars, 0)
-  return { stars: { daily, lesson, bonus, total: daily + lesson + bonus }, streak, lessons, bonuses }
+  return { stars: { daily, lesson, bonus, total: daily + lesson + bonus }, streak, lessons, bonuses, lastDay: days.at(-1) ?? null, today }
 }
 
 // What the learning of one lesson added, for its summary: the totals up to its last moment, minus the totals

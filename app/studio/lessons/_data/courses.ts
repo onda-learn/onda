@@ -4,6 +4,7 @@ const lesson = (id: string, title: string, activityCount: number, done = false):
   id,
   title,
   activityCount,
+  completed: done ? activityCount : 0,
   href: '/studio/video',
   done,
 })
@@ -12,6 +13,7 @@ export const courses: Course[] = [
   {
     id: 'conversations',
     title: 'Everyday conversations',
+    theme: 'space',
     done: 1,
     total: 3,
     href: '/studio/course-map',
@@ -27,6 +29,7 @@ export const courses: Course[] = [
   {
     id: 'feedback',
     title: 'Giving feedback',
+    theme: 'islands',
     done: 0,
     total: 1,
     href: '/studio/course-map?state=islands',
@@ -37,7 +40,7 @@ export const courses: Course[] = [
 export const otherLessons: LessonListItem[] = [lesson('welcome', 'Welcome to Onda', 1), lesson('short-breaks', 'Take a short break', 2)]
 
 // Every lesson finished: nothing is left to keep learning.
-const finished = (l: LessonListItem): LessonListItem => ({ ...l, done: true })
+const finished = (l: LessonListItem): LessonListItem => ({ ...l, done: true, completed: l.activityCount })
 export const finishedCourses: Course[] = courses.map((c) => ({
   ...c,
   done: c.total,
