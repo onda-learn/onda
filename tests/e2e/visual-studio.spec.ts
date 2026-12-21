@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { screens } from '../../app/studio/screens'
 
 // Opt-in look check: every studio screen and state at a phone and a wide size, against macOS-rendered baselines.
-// Run: ONDA_VISUAL=1 npx playwright test visual-studio --project=studio   (add --update-snapshots to rebase)
+// `threshold` is tight on purpose: the default (0.2) lets a small colour change through.
 test.skip(!process.env.ONDA_VISUAL, 'set ONDA_VISUAL=1')
 
 const SIZES = [
@@ -26,7 +26,7 @@ for (const size of SIZES) {
         await page.goto(`/studio/${s.slug}?state=${state}`)
         await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
-        await expect(page).toHaveScreenshot(`${s.slug}-${state}-${size.name}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001 })
+        await expect(page).toHaveScreenshot(`${s.slug}-${state}-${size.name}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001, threshold: 0.02 })
       })
     }
   }
