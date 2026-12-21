@@ -10,7 +10,7 @@ tags: [data-model, quiz, answer-key]
 
 # `public.quiz_question_keys`
 
-The answer key of one question. **Designed, not yet built.**
+The answer key of one question. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

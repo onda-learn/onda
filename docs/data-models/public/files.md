@@ -10,7 +10,7 @@ tags: [data-model, files, storage]
 
 # `public.files`
 
-One object in private storage. **Designed, not yet built.**
+One object in private storage. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -22,7 +22,7 @@ One object in private storage. **Designed, not yet built.**
 | `status` | `text` | `text` + `CHECK`: `pending`, `verified`. Default `pending`. |
 | `verified_at` | `timestamptz` | _Nullable._ When the server verified the object. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. `deleted_by` is `NULL` for the cleanup job. |
-| `created_at`, `created_by`, `updated_at` | Multiple | Audit fields. `created_by` is the admin who uploaded the file. |
+| `created_at`, `created_by`, `updated_at` | Multiple | Audit fields. `created_by` is the admin who uploaded the file. The server sets it. |
 
 ## Constraints
 

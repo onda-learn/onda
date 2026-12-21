@@ -10,24 +10,24 @@ tags: [index, data-model, schema, public]
 
 # `public` schema
 
-The `public` schema holds every Onda table: members, lessons, courses, files and learning records. **Designed, not yet built.**
+The `public` schema holds every Onda table: members, lessons, courses, files and learning records. **Built.**
 
 ## Tables
 
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
-| [`members`](members.md) | Designed | One person with an account. | That member | That member, for their own names and language. The operator, for status and admin right. |
-| [`lessons`](lessons.md) | Designed | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft. An admin can delete it at any time. |
-| [`lesson_activities`](lesson-activities.md) | Designed | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
-| [`quiz_questions`](quiz-questions.md) | Designed | One question of a Quiz activity. | As its lesson | As its lesson |
-| [`quiz_question_keys`](quiz-question-keys.md) | Designed | The answer key of one question. | Admins | As its lesson |
-| [`lesson_sources`](lesson-sources.md) | Designed | One document or note kept with a lesson. | Admins | As its lesson |
-| [`files`](files.md) | Designed | One object in storage. | Admins | Server |
-| [`courses`](courses.md) | Designed | One ordered path through existing lessons. | Admins. Members, once it is published. | Admins |
-| [`lectures`](lectures.md) | Designed | One ordered section of a course. | As its course | Admins |
-| [`lecture_lessons`](lecture-lessons.md) | Designed | One lesson placed in a lecture. | As its course | Admins |
-| [`question_attempts`](question-attempts.md) | Designed | One answer that a member submitted to a question. | That member | Server |
-| [`activity_progress`](activity-progress.md) | Designed | One activity that a member completed. | That member | Server |
+| [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names and language. The operator, for status and admin right. |
+| [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft. An admin can delete it at any time. |
+| [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
+| [`quiz_questions`](quiz-questions.md) | Built | One question of a Quiz activity. | As its lesson | As its lesson |
+| [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Admins | As its lesson |
+| [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
+| [`files`](files.md) | Built | One object in storage. | Admins | Server |
+| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published. | Admins |
+| [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | Admins |
+| [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
+| [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
+| [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
 

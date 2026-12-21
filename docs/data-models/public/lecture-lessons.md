@@ -10,7 +10,7 @@ tags: [data-model, courses, lectures, lessons]
 
 # `public.lecture_lessons`
 
-One lesson placed in a lecture. **Designed, not yet built.**
+One lesson placed in a lecture. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -33,7 +33,7 @@ One lesson placed in a lecture. **Designed, not yet built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Admin | Any admin. |
-| **Read** | Admin, Member | Whoever may read the course. |
+| **Read** | Admin, Member | Whoever may read the course. A member reads a placement only when its lesson is published and not deleted. |
 | **Update** | Admin | At any time. |
 | **Delete** | Admin | Hard delete. The lesson stays. |
 

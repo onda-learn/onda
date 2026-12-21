@@ -10,7 +10,7 @@ tags: [data-model, lessons, sources, notes]
 
 # `public.lesson_sources`
 
-One document or note kept with a lesson. **Designed, not yet built.**
+One document or note kept with a lesson. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

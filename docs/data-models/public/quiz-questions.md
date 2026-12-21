@@ -10,7 +10,7 @@ tags: [data-model, quiz, questions]
 
 # `public.quiz_questions`
 
-One question of a Quiz activity. **Designed, not yet built.**
+One question of a Quiz activity. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

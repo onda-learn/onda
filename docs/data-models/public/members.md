@@ -10,7 +10,7 @@ tags: [data-model, members, access]
 
 # `public.members`
 
-One person with an account in the installation. **Designed, not yet built.**
+One person with an account in the installation. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

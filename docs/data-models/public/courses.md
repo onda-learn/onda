@@ -10,7 +10,7 @@ tags: [data-model, courses]
 
 # `public.courses`
 
-One ordered path through existing lessons. **Designed, not yet built.**
+One ordered path through existing lessons. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -40,4 +40,5 @@ One ordered path through existing lessons. **Designed, not yet built.**
 
 - A course holds no lesson content. Its lectures reference lessons ([courses](../../features/courses.md)).
 - A published course has no lock. Only lessons are locked.
+- The write that deletes a course is the last one that can see it.
 - The system sets `published_at` when `status` becomes `published`.

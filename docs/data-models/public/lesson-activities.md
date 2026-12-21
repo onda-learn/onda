@@ -10,7 +10,7 @@ tags: [data-model, lessons, activities, video]
 
 # `public.lesson_activities`
 
-One step of a lesson, a Video or a Quiz. **Designed, not yet built.**
+One step of a lesson, a Video or a Quiz. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

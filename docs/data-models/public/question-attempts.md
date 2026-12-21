@@ -10,7 +10,7 @@ tags: [data-model, learning, attempts]
 
 # `public.question_attempts`
 
-One answer that a member submitted to a question. **Designed, not yet built.**
+One answer that a member submitted to a question. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

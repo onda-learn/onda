@@ -18,5 +18,8 @@ next-env.d.ts
 /blob-report/
 /coverage/
 
+# Vitest cache
+.vitest/
+
 # Agent worktrees
 .claude/worktrees/

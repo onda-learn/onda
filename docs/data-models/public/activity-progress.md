@@ -10,7 +10,7 @@ tags: [data-model, learning, progress]
 
 # `public.activity_progress`
 
-One activity that a member completed. **Designed, not yet built.**
+One activity that a member completed. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

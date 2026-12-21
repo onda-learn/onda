@@ -10,7 +10,7 @@ tags: [data-model, courses, lectures]
 
 # `public.lectures`
 
-One ordered section of a course. **Designed, not yet built.**
+One ordered section of a course. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
