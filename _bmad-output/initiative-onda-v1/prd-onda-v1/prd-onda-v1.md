@@ -68,24 +68,66 @@ The broader V1 targets remain open. Use the release checks below for v0.1. See p
 
 ### v0.1 — Learn
 
-The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Uploaded video is the primary material. Text supports instructions, questions, explanations and review.
+The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Each lesson uses one linked or uploaded video. Text supports instructions, questions, explanations and review.
 
 | Who | Minimum experience |
 | --- | --- |
 | Installation operator | Invite members and send recovery emails from Supabase Studio. Grant the first Onda admin access during setup. |
-| Admin | Submit a lesson form with a title, one learning goal, a ready video, a quiz, correct answers and feedback. Save a draft, preview it and publish directly. |
+| Admin | Add a title, one learning goal and a video. Optionally attach documents or enter lesson notes. Supply a quiz, correct answers and feedback. Preview the draft and publish. |
 | Learner | Sign in on a phone, find a published lesson, watch the video and take the quiz. Read the explanation, see saved progress and return later for review. |
 
 [ASSUMPTION: Begin with one audience of invited members, one single-choice question per lesson at minimum and a personal list for review. No reminder scheduler is required.]
+
+### Video sources
+
+An admin can paste a link or upload a file in the same lesson form. Show a learner preview for both paths.
+
+| Input | Author experience | Playback and access |
+| --- | --- | --- |
+| Paste a link | Paste one HTTPS URL. Onda identifies the source and shows the player. | Play from the original host. The host controls embedding and access. Onda does not copy the video. |
+| Upload a file | Choose a video from the device. Show progress and allow interrupted uploads to resume. | Upload directly to private Supabase Storage. Follow the [file storage decision](../../../docs/adr/0003-file-storage.md) for access checks and short-lived playback links. |
+
+[ASSUMPTION: Start with embeddable YouTube and Vimeo recordings, direct MP4 links and on-demand HLS streams. Evaluate DASH, Mux and Wistia against pilot needs. Live broadcasts are outside this pilot.]
+
+Accept URLs only in the link field. Reject pasted embed code and unsupported sources. If preview fails, keep the draft and offer to replace the link or upload a file.
+
+Tell admins that a restricted lesson cannot make an external video private. Publishing a link may expose its URL to learners. Use private uploads for confidential recordings.
+
+When playback ends, show the first quiz question immediately. Keep a manual quiz action available. A playback error or pause must never count as completion.
+
+### Lesson sources
+
+An admin can add supporting material directly to a lesson, including lessons that use external video links. Keep the optional **Lesson sources** section between the video and quiz fields. Both inputs can coexist.
+
+| Input | Example | Admin action |
+| --- | --- | --- |
+| Documents | A handbook or training guide | Upload one or more text-based PDFs, DOCX files or Markdown files to [private storage](../../../docs/adr/0003-file-storage.md). |
+| Notes | A transcript, key points, examples or exceptions | Type or paste text, save it with the lesson and edit it later. |
+
+For example, a trainer links a video about open questions and adds a note about confirming facts. A closed question can be useful when checking a date. That exception can inform both a quiz and a later explanation.
+
+[ASSUMPTION: v0.1 saves these sources for the admin. Publishing a lesson does not automatically share the original documents or notes with learners.] Allow admins to replace or remove sources without losing the video or manual quiz. A video URL alone does not supply a transcript.
+
+The pilot needs no AI provider, automatic transcription or search index. Keep manual quiz entry available even if a source fails to upload.
+
+### Later use of lesson sources
+
+| Use | Expected behavior |
+| --- | --- |
+| Draft a quiz | The admin selects sources. AI proposes questions, answers and explanations with references to the relevant page, heading or note. The admin checks and edits each item before publication. |
+| Answer a learner's question | The companion retrieves passages from the current lesson that the learner may read. Cite the relevant passage. If the sources lack an answer, say so. |
+
+Follow the [document ingestion decision](../../../docs/adr/0007-document-ingestion.md) for retrieval. Exclude removed and unauthorized sources from answers and citations. Keep quiz answer keys and private author notes out of learner retrieval. Test both paths with a private note and a learner-visible source.
 
 ### v0.1 release checks
 
 Run these checks on the pilot installation with an admin and an invited member. The learning flow must work without Studio privileges, course enrollment or an AI provider.
 
-1. **Publish.** The admin can upload an existing video, resume an interrupted upload, preview the quiz and publish. Unsupported video formats produce a clear error.
-2. **Access.** The member can accept an invitation, sign in, recover access and play the published video on a phone. They cannot publish or obtain a draft video link.
+1. **Publish.** Test one recording per supported source, a blocked embed, an unsupported file and an interrupted upload. Verify preview, recovery and publication.
+2. **Access.** An invited member can sign in, recover access and play each source on a phone. Verify that playback ends at the quiz. Members cannot publish, read draft sources or request playback links for private draft files.
 3. **Practice.** The server scores the answer. The learner sees why a choice was correct or incorrect and can retry.
 4. **Return.** After signing out and back in, the learner can find their saved progress and retry a previous question before replaying the video.
+5. **Lesson sources.** Save a document and a typed note together. Reopen the draft and verify both. Remove one and confirm the other stays. Verify publication with no sources and no AI.
 
 **Pilot question.** After one lesson, does the learner choose another? Observe this with at least two published lessons. Use the result to guide the next release. No adoption threshold blocks v0.1.
 
@@ -97,8 +139,8 @@ The following sequence is provisional. Revisit it after observing learners. None
 | --- | --- | --- |
 | v0.2 | Return | Streaks, stars and the first version of My Ocean |
 | v0.3 | Journey | Assemble existing lessons into lectures and courses. Show each lecture as a landmark on a themed map. |
-| v0.4 | Personalize | AI companion and personalized practice |
-| v0.5 | Create | AI assistance with quiz questions and text, document import and course assembly |
+| v0.4 | Personalize | AI companion, personalized practice and retrieval from permitted lesson sources |
+| v0.5 | Create | Draft quizzes and explanations from selected lesson sources. Explore course assembly from documents. |
 | v0.6 | Share | Member contributions, publication review and expanded permissions |
 
 V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
@@ -166,7 +208,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 ### First release setup
 
-**UJ-6 — Publish a ready lesson.** An admin uploads a prepared video, enters a quiz and checks the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
+**UJ-6 — Publish a ready lesson.** An admin links or uploads a video. They can add notes and documents before entering a quiz and checking the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
 
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda.
 
@@ -194,7 +236,7 @@ Deliver one lesson end to end using account access (E08), lesson creation (E02),
 
 ### E01: Watch, practice and review
 
-**Independent learning (CAP-1).** A learner watches a private video, attempts a quiz and receives server-scored feedback. Onda saves progress for later review.
+**Independent learning (CAP-1).** A learner watches a linked or uploaded video, attempts a quiz and receives server-scored feedback. Onda saves progress for later review.
 Check that the learner can return to the lesson for review without course enrollment. Uses published lessons (E03).
 Supports voluntary return (OKR-1) and independent application (OKR-4).
 
@@ -202,11 +244,11 @@ Saved for this epic: The [public sample plan](../../plan-standalone-lesson.md) i
 
 ### E02: Submit a video lesson
 
-**Lesson creation (CAP-2).** An admin uses a form to add a ready video and enter quiz content without AI.
+**Lesson creation (CAP-2).** An admin adds a video, optional [lesson sources](#lesson-sources) and a manual quiz in one form.
 Check that the admin can preview and correct the lesson before publication. Uses account access (E08).
 Supports time to share (OKR-3). Later member authoring supports voluntary contribution (OKR-2).
 
-Saved for this epic: Follow [private file storage](../../../docs/adr/0003-file-storage.md). Show supported formats, resume interrupted uploads and play the original file without transcoding.
+Saved for this epic: Use the [video source rules](#video-sources). Play uploads without transcoding. [ReactPlayer](https://github.com/cookpete/react-player) is the preferred player for provider detection and playback events. Verify playback and the transition to the quiz on pilot phones. URL recognition alone cannot verify embedding rights. See [signed resumable uploads](https://supabase.com/docs/guides/storage/uploads/resumable-uploads) for interrupted transfers.
 
 ### E03: Publish a lesson
 
@@ -277,7 +319,7 @@ Supports account access (OKR-5). No prior epic.
 | --- | --- | --- |
 | OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
 | OQ-2 | **Progress visibility** — Who besides the learner can see progress? Which history may the companion use? | Product owner before storing learner activity in E01 |
-| OQ-3 | **Video readiness** — Which supplied video files play on pilot phones? | E02 before the first upload trial |
+| OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
 | OQ-4 | **Lesson changes** — What happens to earlier attempts and course references when an author corrects a published lesson? | E03 before enabling edits to published lessons |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |
 | OQ-6 | **Private context** — What leaves the installation, what persists and how can members find out? | E02 and E04 before sending member content to a provider |
@@ -286,5 +328,6 @@ Supports account access (OKR-5). No prior epic.
 | OQ-9 | **Import depth** — Which source formats need direct import without AI? Should the agent preserve source text by default or adapt it for practice? | E07 before import design |
 | OQ-10 | **Admin setup** — How does the operator grant and revoke the first Onda admin permission without a management screen? | E08 before onboarding |
 | OQ-11 | **Revocation timing** — How quickly must existing sessions and live updates lose access after suspension? | E08 before inviting pilot members |
+| OQ-12 | **Source visibility** — Which sources may learners read and cite? How does an admin preview that access before publication? | E02 and E04 before enabling learner retrieval |
 
 For later authoring, an AI draft can move effort from writing to checking. Measure both costs. A manager's suggestion can feel compulsory. Ask members privately why they returned. A correct assisted answer can hide a gap in understanding. Use a fresh case later.
