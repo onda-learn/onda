@@ -9,6 +9,7 @@ const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   submitting: 'submitting',
   'name-error': 'name-error',
   'password-error': 'password-error',
+  unavailable: 'unavailable',
   'expired-link': 'expired-link',
 }
 

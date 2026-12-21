@@ -63,7 +63,7 @@ export function LessonVideoView({
         )}
         {!lesson.preview && <PrivacyNotice />}
       </div>
-      <Footer>
+      <Footer pinned>
         {state === 'error' && (
           <>
             <PrimaryAction onClick={onRetry}>{t('retry')}</PrimaryAction>

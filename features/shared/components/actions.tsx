@@ -31,7 +31,11 @@ export const PrimaryAction = (p: ActionProps) => <Action {...p} className={PRIMA
 // The quieter exit or side action.
 export const QuietAction = (p: ActionProps) => <Action {...p} className={QUIET} />
 
-// Pins the actions to the bottom of the column.
-export function Footer({ children }: { children: React.ReactNode }) {
-  return <div className="mt-auto flex flex-col items-stretch gap-1 pt-5">{children}</div>
+// The shell pads its bottom edge by this much (screen-shell.tsx). A pinned footer takes that padding over.
+const PIN =
+  'sticky bottom-0 z-10 -mb-[max(1.25rem,env(safe-area-inset-bottom))] bg-surface pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_8px_-4px_var(--color-surface)]'
+
+// Settles the actions at the bottom of the column. `pinned` also keeps them on screen while long content scrolls beneath.
+export function Footer({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean }) {
+  return <div className={`mt-auto flex flex-col items-stretch gap-1 ${pinned ? PIN : 'pt-5'}`}>{children}</div>
 }
