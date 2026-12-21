@@ -15,6 +15,7 @@ export type HomeLinks = { ocean: string; lessons: string }
 // the reef and one keep-learning card, then the courses. The full lesson list lives on its own tab (E06-REQ-09.2).
 // `ocean` is null when the reef could not be read: the greeting, the card and the courses stand, and My Ocean
 // stays a link away (E06-REQ-10.3). No overdue work, no countdown, no reminder (INV-1).
+// From 761 px the reef is the left column and the rest stands beside it, all in view (E08-REQ-25).
 export function HomeView({
   ocean,
   avatar,
@@ -34,17 +35,17 @@ export function HomeView({
 }) {
   const oceanText = useTranslations('ocean')
   return (
-    <>
+    <div className="wide:grid wide:grid-cols-[58fr_42fr] wide:items-start wide:gap-x-10">
       <HomeGreeting avatar={avatar} displayName={displayName} line={ocean ? greetingKey(ocean) : 'greetingPlain'} />
       {ocean ? (
         <HomeReef view={ocean} oceanHref={links.ocean} />
       ) : (
-        <div className="mb-2">
+        <div className="mb-2 wide:col-start-2">
           <QuietAction href={links.ocean}>{oceanText('link')}</QuietAction>
         </div>
       )}
       <KeepLearningCard target={target} hasLessons={hasLessons} lessonsHref={links.lessons} />
       <CourseRow courses={courses} />
-    </>
+    </div>
   )
 }

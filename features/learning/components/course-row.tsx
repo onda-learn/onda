@@ -13,13 +13,13 @@ export function CourseRow({ courses }: { courses: Course[] }) {
   const map = useTranslations('courseMap')
   if (courses.length === 0) return null
   return (
-    <section aria-labelledby="home-courses" className="mb-6">
+    <section aria-labelledby="home-courses" className="mb-6 wide:col-start-2">
       <h2 id="home-courses" className="sr-only">
         {t('courses')}
       </h2>
-      <ul aria-labelledby="home-courses" className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3 pt-1">
+      <ul aria-labelledby="home-courses" className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3 pt-1 wide:snap-none wide:flex-wrap wide:overflow-visible">
         {courses.map((c) => (
-          <li key={c.id} className="w-40 shrink-0 snap-start">
+          <li key={c.id} className="w-40 shrink-0 snap-start wide:w-[calc(50%-0.375rem)]">
             <a href={c.href} className="flex h-full flex-col rounded-lg border-2 border-line p-3 shadow-[0_3px_var(--color-lip)]">
               <span className="mb-2 flex h-16 items-center justify-center rounded-md bg-tile">
                 <Image src={`/journey/${ART[c.theme]}.svg`} alt="" width={56} height={56} unoptimized className="h-14 w-auto" />

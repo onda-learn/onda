@@ -80,6 +80,17 @@ If the reef cannot be read, the home page shows no reef and keeps the greeting, 
 
 A bar fixed to the bottom edge offers Home, Lessons, Review and Me, each with a small icon and a text label. Assistive technology hears the current item marked. It shows on those four screens and on My Ocean, where Home is current. It never shows inside a lesson, a review question, first run or sign-in. It shows no count and no badge.
 
+**Built.** From 761 px the bar becomes a left rail: the Onda mark, then the same four links in the same order, each with icon and label, the current one marked. There is no bottom bar on those widths. The screens that never show the bar get no rail.
+
+### Wide screens
+
+From 761 px content sits in a container of at most 1190 px beside the rail. Reading and form screens use a centred column of at most 640 px.
+
+- **Home.** Two columns. The reef is the left column, large, with its chips. The greeting, the keep-learning card and the courses stand on the right, and the courses wrap instead of scrolling sideways. At 1280 × 800 the reef and the keep-learning action show without scrolling.
+- **My Ocean.** The island being built is the left column. The finished islands sit in a grid beside it.
+- **Lessons.** The cards form a grid of two or three columns.
+- **Lesson video.** Centred, up to 820 px wide, with the step action below it. The quiz and the summary use the reading column.
+
 The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
 
 ## Motion

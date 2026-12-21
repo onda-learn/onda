@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     const ocean = await getOcean(client, memberId)
     if (!ocean.success) return <Unavailable />
     return (
-      <ScreenShell nav={{ current: 'home' }}>
+      <ScreenShell nav={{ current: 'home' }} width="wide">
         <MyOceanView
           view={ocean.data}
           homeHref="/"

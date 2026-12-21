@@ -8,7 +8,7 @@ import { courses, otherLessons } from './_data/courses'
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('lessons'), (await searchParams).state)
   return (
-    <ScreenShell nav={{ current: 'lessons', base: '/studio' }}>
+    <ScreenShell nav={{ current: 'lessons', base: '/studio' }} width="wide">
       {state === 'empty' ? <LessonList courses={[]} otherLessons={[]} /> : <LessonList courses={courses} otherLessons={otherLessons} />}
     </ScreenShell>
   )
