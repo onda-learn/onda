@@ -1,0 +1,84 @@
+# Build order. Stories 1-5 lie inside the MVP boundary "Onda runs" (ends at 1.1). Story 6 is after it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Contributors run Onda locally and in CI"
+description = "A contributor starts the Next.js app and the local Supabase stack with recorded commands, sees a localized page, and CI runs all five check bands."
+verify = "On a clean clone, the commands in AGENTS.md start the app at a phone viewport in vi and en, and a pull request runs lint, typecheck, unit, integration and browser jobs green."
+covers = ["E08-REQ-01", "E08-REQ-02", "E08-REQ-03"]
+context = ["_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md", "docs/adr/0018-integration-tests.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Learner screens have mocks in a dev-only studio"
+description = "A contributor opens /studio in development and sees every learner screen and state as a whole-screen mock built from real components and typed fixtures; production builds have no /studio."
+verify = "In next dev, /studio lists each learner screen mock, each EXPERIENCE.md state is reachable by ?state=, and a production build returns 404 for /studio."
+covers = ["E08-REQ-04", "E08-REQ-05"]
+invariants = ["INV-6"]
+context = ["_bmad-output/initiative-onda-v1/ux-quick-onda/EXPERIENCE.md", "_bmad-output/initiative-onda-v1/ux-quick-onda/ux-quick-onda.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "spike"
+title = "Do the four unverified hosting and playback points hold"
+description = "A person verifies migrations on self-hosted Supabase, Studio invite and row edits on self-hosted, a resumable upload with a signed token, and the video ended event per source on real phones. Findings may amend ADR-0013 or ADR-0015."
+verify = "The findings file answers each of the four questions with evidence, and any ADR amendment is written."
+covers = []
+context = ["docs/adr/0013-video-playback.md", "docs/adr/0015-cloud-and-self-hosted.md"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The database holds the v0.1 tables with every access rule"
+description = "Migrations create the twelve tables, access helpers, Auth-user trigger, buckets and ADR-0019 database rules, and an integration test proves every access row for every caller."
+verify = "npm run test:integration passes on a fresh supabase db reset, with a test per CRUD permission row and per ADR-0019 rule."
+covers = ["E08-REQ-06", "E08-REQ-07", "E08-REQ-08", "E08-REQ-09", "E08-REQ-10", "E08-REQ-11"]
+invariants = ["INV-6"]
+context = ["docs/data-models/public/README.md", "docs/adr/0019-studio-authoring.md"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Members sign in, set a password and choose a language"
+description = "A seeded or Studio-created member signs in on a phone, sets their own password and display name on first sign-in, switches language and signs out; suspension or removal ends access at the next request."
+verify = "At a phone viewport, the seeded member signs in, sets a password and display name, switches to English and signs out; integration tests show a suspended member's next request fails."
+covers = ["E08-REQ-12", "E08-REQ-13", "E08-REQ-14", "E08-REQ-15", "E08-REQ-16", "E08-REQ-17", "E08-REQ-18", "E08-REQ-19", "E08-REQ-20"]
+okrs = ["OKR-5"]
+invariants = ["INV-1"]
+context = ["docs/features/account-access.md", "_bmad-output/initiative-onda-v1/ux-quick-onda/EXPERIENCE.md"]
+after = [2, 4]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Invited members join and recover access by email"
+description = "After the MVP boundary: an invitation or recovery link from Studio returns to Onda, where the member sets a password and keeps their rights; an invalid link points to the operator."
+verify = "With the local mail catcher, an invitation link and a recovery link each lead to the set-password screen and then the lesson list; an expired link shows the fresh-email message."
+covers = ["E08-REQ-21", "E08-REQ-22", "E08-REQ-23"]
+okrs = ["OKR-5"]
+context = ["docs/workflows/invite-member.md", "docs/workflows/recover-account.md"]
+after = [5]
+hitl = false
+risk = "medium"
+refine = true

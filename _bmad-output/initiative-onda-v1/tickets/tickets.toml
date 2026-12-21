@@ -1,0 +1,73 @@
+# Onda V1 epics in build order (walking skeleton). Epic ids reuse the PRD epic number.
+# MVP boundary "Onda runs" ends at story 1.1. Post-MVP entries are marked in each epic's tickets.toml.
+
+[[epic]]
+id = 8
+slug = "epic-connect-invited-members"
+title = "Connect invited members"
+description = "A member signs in on a phone, sets a password and display name, and loses access at the next check when suspended or removed. The project, mock studio, schema and CI that every later epic builds on exist."
+covers = ["CAP-9", "E08"]
+okrs = ["OKR-5"]
+
+[[epic]]
+id = 2
+slug = "epic-submit-video-lesson"
+title = "Submit a video lesson"
+description = "An admin or the operator loads a whole lesson draft from one JSON document through a Postgres function, with no Onda form in v0.1."
+covers = ["CAP-2", "E02"]
+okrs = ["OKR-3"]
+after = [{ epic = 8, needs = "the schema, database rules and seed accounts" }]
+
+[[epic]]
+id = 3
+slug = "epic-publish-lesson"
+title = "Publish a lesson"
+description = "An admin or the operator publishes or removes a lesson by calling a Postgres function from the Studio SQL editor, and published lessons are locked for every role."
+covers = ["CAP-3", "E03"]
+okrs = ["OKR-3"]
+after = [{ epic = 2, needs = "the import function and sample lesson documents" }]
+
+[[epic]]
+id = 1
+slug = "epic-watch-practice-review"
+title = "Watch, practice and review"
+description = "A member follows a published lesson's videos and quizzes in order on a phone, gets server-scored feedback, resumes where they stopped and reviews earlier questions; then Onda runs at a URL."
+covers = ["CAP-1", "E01"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 8, needs = "member sign-in and the screen mocks" }, { epic = 3, needs = "published sample lessons" }]
+
+[[epic]]
+id = 6
+slug = "epic-grow-my-ocean"
+title = "Grow My Ocean"
+description = "Each learner sees a lasting private view of their activity and separate rewards for milestones. Stub until v0.2."
+covers = ["CAP-6", "CAP-7", "E06"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "attempts and progress records" }]
+
+[[epic]]
+id = 7
+slug = "epic-assemble-lessons"
+title = "Assemble existing lessons later"
+description = "An admin orders saved lessons within lectures in Onda without changing the lessons. Stub until v0.3."
+covers = ["CAP-8", "E07"]
+okrs = ["OKR-3"]
+after = [{ epic = 3, needs = "published lessons and the course tables" }]
+
+[[epic]]
+id = 5
+slug = "epic-find-place-in-course"
+title = "Find your place in a course"
+description = "A member sees their current lecture as a landmark on a themed map and resumes without help. Stub until v0.3."
+covers = ["CAP-5", "E05"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "standalone learning and the grouped lesson list" }, { epic = 7, needs = "assembled courses" }]
+
+[[epic]]
+id = 4
+slug = "epic-practice-with-companion"
+title = "Practice with a companion"
+description = "A member gets a different example based on a previous difficulty, within their own permissions. Stub until v0.4."
+covers = ["CAP-4", "E04"]
+okrs = ["OKR-1", "OKR-4"]
+after = [{ epic = 1, needs = "the member's practice history" }, { epic = 3, needs = "lesson access" }]

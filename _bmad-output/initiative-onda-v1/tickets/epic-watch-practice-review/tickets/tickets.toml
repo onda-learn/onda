@@ -1,0 +1,29 @@
+# Build order. Story 1 is the MVP boundary "Onda runs". Story 2 is after it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Members take, resume and review a lesson on a phone"
+description = "A member picks a published lesson from a course-grouped list, watches, answers with server scoring and explanations, retries, leaves, resumes at the right activity and reviews. This is the MVP boundary: Onda runs."
+verify = "At a phone viewport, the seeded member opens the sample Video, Quiz, Video, Quiz lesson, answers wrong then right, signs out at activity 3, signs back in, resumes at activity 3, and reviews the first question before replaying the video."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08", "E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12", "E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16", "E01-REQ-17", "E01-REQ-18", "E01-REQ-19", "E01-REQ-20", "E01-REQ-21", "E01-REQ-22", "E01-REQ-25"]
+okrs = ["OKR-1", "OKR-4"]
+invariants = ["INV-1", "INV-2", "INV-6", "INV-8"]
+context = ["_bmad-output/initiative-onda-v1/ux-quick-onda/EXPERIENCE.md", "docs/features/learning-progress.md"]
+after = ["8.2", "8.5", "3.1"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Onda runs at a public URL"
+description = "After the MVP boundary: Onda serves the learner journey at a public HTTPS URL from one Supabase Cloud project and one host for the Next.js app, with no worker."
+verify = "A person opens the public URL on a real phone, signs in as a seeded member and completes a sample lesson."
+covers = ["E01-REQ-23", "E01-REQ-24"]
+context = ["docs/adr/0015-cloud-and-self-hosted.md", "_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true

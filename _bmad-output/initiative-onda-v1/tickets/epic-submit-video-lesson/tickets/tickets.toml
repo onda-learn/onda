@@ -1,0 +1,31 @@
+# Build order. Story 1 lies inside the MVP boundary "Onda runs". Story 2 is after it and stays thin.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Operators load a lesson from one JSON document"
+description = "An admin or the operator passes one lesson document to a Postgres function, from the seed or the Studio SQL editor, and gets one complete draft or a named refusal."
+verify = "npm run test:integration passes; supabase db reset loads both sample documents as drafts; a document with embed code is refused with the failing part named."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10"]
+okrs = ["OKR-3"]
+invariants = ["INV-4"]
+context = ["docs/adr/0016-json-for-kind-content.md", "docs/adr/0019-studio-authoring.md"]
+after = ["8.4", "8.5"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Admins upload videos and source documents to private storage"
+description = "After the MVP boundary: an admin uploads a video or a source document with resumable transfer, the server verifies and links it, and plays uploads from signed one-hour URLs to permitted readers only. Uses the spike's findings."
+verify = "An interrupted upload resumes and plays in a draft; integration tests refuse a member's playback request for a draft file and any non-admin source request."
+covers = ["E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+invariants = ["INV-4"]
+context = ["docs/adr/0003-file-storage.md", "docs/data-models/public/files.md"]
+after = [1, "8.3"]
+hitl = false
+risk = "high"
+unknown = "Which admin control starts an upload in v0.1, given ADR-0019 cuts every admin screen?"
+refine = true

@@ -1,0 +1,30 @@
+# Build order. Story 1 lies inside the MVP boundary "Onda runs". Story 2 is after it.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Operators publish and remove lessons from the SQL editor"
+description = "A publish function checks every publication rule and names each unmet one, a delete function soft-deletes a lesson, and the seed publishes the two sample lessons with one placed in a course."
+verify = "npm run test:integration passes; after supabase db reset, select from the Studio SQL editor shows two published sample lessons; publishing a broken draft returns each unmet rule."
+covers = ["E03-REQ-01", "E03-REQ-02", "E03-REQ-03", "E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07", "E03-REQ-08", "E03-REQ-09", "E03-REQ-10", "E03-REQ-11", "E03-REQ-12"]
+okrs = ["OKR-3"]
+invariants = ["INV-2", "INV-4"]
+context = ["docs/features/lesson-publication.md", "docs/adr/0019-studio-authoring.md"]
+after = ["2.1"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Operators follow a Studio guide for lessons and members"
+description = "After the MVP boundary: an operator guide gives tested Studio steps to add, publish and remove a lesson, organize a course, grant or revoke admin rights, and suspend or remove a member."
+verify = "A person who did not write the guide follows it on the local stack and completes each task, and the effect shows in Onda."
+covers = ["E03-REQ-13", "E03-REQ-14"]
+invariants = ["INV-4"]
+context = ["docs/workflows/publish-lesson.md", "docs/workflows/change-admin-access.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
