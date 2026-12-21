@@ -36,7 +36,7 @@ The operator can [remove a member](../workflows/remove-member.md) who has left. 
 
 ## Names
 
-A member can change their interface language in Onda at any time.
+A member can change their interface language in Onda at any time. The profile opens the Language screen, and Done returns to the profile. The screen opened any other way leads home on Done. **Built.**
 
 Each member has a display name. The member enters it when they first set a password. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
 
@@ -44,7 +44,7 @@ Each member has a display name. The member enters it when they first set a passw
 
 A member picks one of eight ocean portraits on their profile: octopus, turtle, seal, pufferfish, shark, jellyfish, penguin and otter. Each has a localized label. Onda saves the choice on the member's own row as soon as they pick it, and they can change it at any time. **Built.**
 
-Until a member picks one, Onda shows a neutral circle with the first letter of their display name. Onda never picks for them and never requires a choice. The avatar shows on the profile, on My Ocean and in the greeting on the home page. The pilot has no avatar upload, and other members never see it. The mascot Mây stays distinct from member avatars.
+Until a member picks one, Onda shows a neutral circle with the first letter of their display name. Onda never picks for them and never requires a choice. The avatar shows on the profile, on My Ocean and in the greeting on the home page. The pilot has no avatar upload, and other members never see it. The mascot Mây stays distinct from member avatars. The "saved" notice sits beside the avatar and never moves a tile or a control.
 
 The profile also links to the privacy page at `/privacy`, which says who can see a member's progress and My Ocean ([progress](learning-progress.md)). **Built.**
 

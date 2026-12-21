@@ -48,7 +48,9 @@
     "otherLessons": "Other lessons",
     "emptyTitle": "No lessons yet.",
     "emptyBody": "Lessons will show up here.",
-    "openMap": "Open map"
+    "openMap": "Open map",
+    "done": "Done",
+    "progress": "{done} of {total} steps done"
   },
   "courseMap": {
     "mapLabel": "Course map",
@@ -118,7 +120,9 @@
     "done": "Done",
     "emptyTitle": "Nothing to review yet.",
     "emptyBody": "Finish a lesson and its questions will wait for you here.",
-    "browse": "Browse lessons"
+    "browse": "Browse lessons",
+    "notAnswered": "You haven’t answered this question yet.",
+    "openLesson": "Open the lesson"
   },
   "accessLost": {
     "title": "This lesson is unavailable",

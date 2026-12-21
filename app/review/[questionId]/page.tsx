@@ -1,6 +1,7 @@
 import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
+import { ReviewNotAnsweredView } from '@/features/learning/components/review-not-answered-view'
 import type { EarlierAnswer } from '@/features/learning/components/quiz-view'
 import { getReviewQuestion } from '@/features/learning/services/lesson-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -13,6 +14,14 @@ export default async function Page({ params }: { params: Promise<{ questionId: s
     const found = await getReviewQuestion(client, memberId, questionId)
     if (!found.success) return lessonFailure(found.error)
     const { question, earlierChoiceId, lessonId, activityId, replayPosition } = found.data
+
+    if (!earlierChoiceId) {
+      return (
+        <ScreenShell exitHref="/lessons">
+          <ReviewNotAnsweredView lessonHref={`/lessons/${lessonId}`} />
+        </ScreenShell>
+      )
+    }
 
     const explained = await explainEarlier(client, memberId, questionId)
     const index = question.choices.findIndex((c) => c.id === earlierChoiceId)

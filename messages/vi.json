@@ -48,7 +48,9 @@
     "otherLessons": "Bài học khác",
     "emptyTitle": "Chưa có bài học nào.",
     "emptyBody": "Bài học sẽ hiện ở đây.",
-    "openMap": "Mở bản đồ"
+    "openMap": "Mở bản đồ",
+    "done": "Đã xong",
+    "progress": "Đã xong {done}/{total} bước"
   },
   "courseMap": {
     "mapLabel": "Bản đồ khóa học",
@@ -118,7 +120,9 @@
     "done": "Xong",
     "emptyTitle": "Chưa có gì để ôn.",
     "emptyBody": "Học xong một bài, các câu hỏi sẽ chờ bạn ở đây.",
-    "browse": "Xem các bài học"
+    "browse": "Xem các bài học",
+    "notAnswered": "Bạn chưa trả lời câu hỏi này.",
+    "openLesson": "Mở bài học"
   },
   "accessLost": {
     "title": "Bạn không còn xem được bài này",

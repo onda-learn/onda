@@ -1,5 +1,6 @@
 import { QuizView } from '@/features/learning/components/quiz-view'
 import { ReviewEmptyView } from '@/features/learning/components/review-empty-view'
+import { ReviewNotAnsweredView } from '@/features/learning/components/review-not-answered-view'
 import { ReviewListView } from '@/features/learning/components/review-list-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
@@ -13,6 +14,7 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell {...(state === 'empty' || state === 'list' ? { nav: { current: 'review' as const, base: '/studio' } } : { exitHref: '/studio/lessons' })}>
       {state === 'empty' && <ReviewEmptyView lessonsHref="/studio/lessons" />}
       {state === 'list' && <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" />}
+      {state === 'not-answered' && <ReviewNotAnsweredView lessonHref="/studio/video" />}
       {(state === 'question' || state === 'earlier' || state === 'checked') && (
         <QuizView
           key={state}

@@ -18,7 +18,7 @@ A course has ordered lectures. A lecture has ordered lessons. A course places a 
 
 ## What members see
 
-**Built.** The lesson list has its own screen, the Lessons tab of the bottom bar. It shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
+**Built.** The lesson list has its own screen, the Lessons tab of the bottom bar. It shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Each lesson card shows its state: a check mark when every activity is done, "N/M" while some are, nothing before. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
 
 The [home page](my-ocean.md#the-home-page) shows each published course as one card in a sideways row, below the first screen: theme artwork, title, "N of M stops done" and a link to its map. With no published course the row is absent. The lesson being learned stays one tap from Home through the keep-learning card. Any other lesson is two taps away, through the Lessons tab.
 

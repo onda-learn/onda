@@ -99,3 +99,14 @@ test('the picker works by keyboard: arrows move the selection, each option names
   await expect(page.getByText(m('profile.saved'))).toBeVisible()
   await expect.poll(async () => (await stored('members', { id: who.id }))?.avatar).toBe('turtle')
 })
+
+test('choosing an avatar and saving moves no control (E08-REQ-24)', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await page.goto('/profile')
+  const tops = () => page.locator('main').evaluate((main) => [...main.querySelectorAll('input, button, a, label')].map((e) => Math.round(e.getBoundingClientRect().top + window.scrollY)))
+  const before = await tops()
+  await radio(page, 'avatars.turtle').check()
+  await expect(page.getByText(m('profile.saved'))).toBeVisible()
+  expect(await tops()).toEqual(before)
+})

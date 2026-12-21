@@ -45,4 +45,4 @@ The learner receives feedback on the new attempt without having to watch the vid
 
 ## Failures
 
-If the lesson is deleted, its questions leave the review list. If a direct link points to one, Onda shows that the lesson is no longer available. Check the signed-in account and confirm access with the admin.
+If the lesson is deleted, its questions leave the review list. If a direct link points to one, Onda shows that the lesson is no longer available. If the member never answered the question, Onda says so and offers one action that opens its lesson. Check the signed-in account and confirm access with the admin.
