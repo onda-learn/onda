@@ -285,3 +285,13 @@ body {
     transition: none !important;
   }
 }
+
+/* Course map: the drifting layer of the islands and mountains sky slides by one tile (--drift), so the loop has no seam. Reduced motion stops it above. */
+@keyframes sky-drift {
+  to {
+    background-position: var(--drift);
+  }
+}
+.sky-drift {
+  animation: sky-drift 80s linear infinite;
+}

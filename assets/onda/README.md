@@ -2,7 +2,7 @@
 
 Open [the gallery](index.html) locally to inspect the transparent SVGs. Select a landmark, marker or coral to open its file. This is a design library for future releases.
 
-- `journey/<theme>/` holds lecture landmarks and one current-position marker per theme (rocket, boat or pack). Keep lesson stops, path geometry, labels and focus states in the interface. Switching themes preserves progress. Reuse landmarks when needed.
+- `journey/<theme>/` holds lecture landmarks and one current-position marker per theme (rocket, boat or pack). Keep lesson stops, path geometry, labels and focus states in the interface. Switching themes preserves progress. Reuse landmarks when needed. The sky of the islands and mountains maps is two seamless tiles per theme: `islands/waves.svg` and `glints.svg` (a sea surface), `mountains/ridges.svg` and `mist.svg` (pine ridges and mist). The still tile repeats on the page, the other drifts over it. Their sizes and colours are in `features/learning/theme-sky.ts`. Copy them to `public/journey/<theme>/` after edits.
 - `my-ocean/coral-1.svg` through `coral-4.svg` share a baseline. Swap them in the same square to show growth. These are visual samples. They do not set reward thresholds.
 - [Star](rewards/star.svg) marks the total in My Ocean and rewards in the lesson summary. Use `StarCount` with visible text. Copy the SVG to `public/rewards/star.svg` after edits.
 - [Streak flame](rewards/streak.svg) marks the learning days in a row beside the star on the reef chips. Copy the SVG to `public/rewards/streak.svg` after edits.
