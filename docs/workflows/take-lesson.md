@@ -10,9 +10,11 @@ tags: [learning, quiz, progress]
 
 # Take or resume a lesson
 
+**Built.**
+
 ## Purpose
 
-Work through a standalone lesson and [keep your place](../features/learning-progress.md).
+Work through a lesson and [keep your place](../features/learning-progress.md).
 
 ## Prerequisites
 
@@ -20,7 +22,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 
 ## Flow
 
-1. The learner opens a lesson. Onda shows the first activity or the saved position and tells the learner who can see their progress.
+1. The learner picks a lesson from the lesson list. A lesson needs no enrollment. Onda shows the first activity or the saved position and tells the learner who can see their progress.
 2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.
@@ -47,4 +49,4 @@ In a four-step lesson, leave at activity three and sign back in. Check that Onda
 
 ## Failures
 
-If a video pauses or fails, it stays incomplete. If the next quiz does not appear automatically, use the manual quiz action. If sign-in fails because of a forgotten password, [recover the account](recover-account.md).
+If a video pauses or fails, it stays incomplete. Use Retry to load it again. If the next quiz does not appear automatically, use the manual quiz action. If an answer does not reach the server, Onda keeps the choice. Use Retry to send it again. If a progress save fails, use Retry saving. If the lesson is deleted or your account is suspended, Onda shows that the lesson is no longer available and no lesson content. If sign-in fails because of a forgotten password, [recover the account](recover-account.md).
