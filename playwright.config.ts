@@ -11,7 +11,9 @@ export default defineConfig({
   // The browser band runs at a phone viewport (ADR-0018).
   projects: [{ name: 'phone', use: { ...devices['Pixel 7'] } }],
   webServer: {
-    command: `npm run start -- --port ${port}`,
+    // The production build runs as the Docker image does.
+    command: 'node .next/standalone/server.js',
+    env: { PORT: String(port), HOSTNAME: 'localhost' },
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
   },

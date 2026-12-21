@@ -2,7 +2,24 @@
 
 Source-available, AI-native microlearning LMS. Each organization hosts its own installation. The first client is a mobile web app.
 
-The repository holds documentation and BMad tooling only. There is no application code, build, lint or test command yet. Add the commands here, and setup steps to `CONTRIBUTING.md`, with the first code.
+The repository holds one Next.js project at its root, documentation and BMad tooling. Setup steps are in `CONTRIBUTING.md`.
+
+## Commands
+
+Run the narrow command for what you changed. CI runs them all.
+
+| Command | Does |
+| --- | --- |
+| `npm ci` | Install from the lockfile |
+| `npm run dev` | Start the app at `http://localhost:3000` |
+| `npm run build` | Production build, no credentials needed |
+| `npm run lint` | ESLint with the import-boundary rules |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
+| `npm run test:unit` | Vitest unit band |
+| `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
+| `npm run test:integration` | Vitest against the running local stack |
+| `npm run test:e2e` | Build, then Playwright on the production build at a phone viewport |
 
 ## Read first
 

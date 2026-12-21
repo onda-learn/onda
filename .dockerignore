@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+_bmad
+_bmad-output
+.agents
+.claude
+docs
+playwright-report
+test-results
+supabase/.temp
