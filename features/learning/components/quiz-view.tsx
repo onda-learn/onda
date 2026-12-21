@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { Outcome, QuizPhase } from '@/features/learning/quiz-state'
+import { PrivacyNotice } from '@/features/learning/components/privacy-notice'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -137,6 +138,7 @@ export function QuizView({
         {phase === 'save-failed' && <StateNotice tone="error" alert>{t('saveFailed')}</StateNotice>}
         {mode === 'review' && phase === 'question' && canReveal && <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>}
       </div>
+      {mode === 'practice' && <div className="mt-4"><PrivacyNotice /></div>}
       <Footer>
         {primary}
         {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}

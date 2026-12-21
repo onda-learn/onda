@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { completeFirstRunAction } from '@/features/access/actions/member-mutation-actions'
+import { firstRunField } from '@/features/access/schemas'
 import { SetPasswordForm, type SetPasswordStatus } from '@/features/access/components/set-password-form'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 
@@ -16,7 +17,7 @@ export function SetPasswordScreen() {
     setStatus('submitting')
     const result = await completeFirstRunAction(form)
     if (result.success) return router.replace('/lessons')
-    if (!redirectOnLoss(result.error)) setStatus('error')
+    if (!redirectOnLoss(result.error)) setStatus(firstRunField(Object.fromEntries(form)) === 'displayName' ? 'name-error' : 'password-error')
   }
 
   return <SetPasswordForm status={status} onSubmit={submit} />

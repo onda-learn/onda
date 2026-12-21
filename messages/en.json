@@ -22,6 +22,7 @@
     "submit": "Save and continue",
     "submitting": "Saving…",
     "error": "Choose a longer password and try again.",
+    "errorDisplayName": "Enter a display name of 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask the person who manages Onda for a fresh email."
   },
