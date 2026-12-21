@@ -1,4 +1,18 @@
-# Onda
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/onda/brand/onda-reverse.svg">
+    <img src="assets/onda/brand/onda.svg" width="217" alt="Onda">
+  </picture>
+</h1>
+
+<p align="center"><strong>A few minutes to learn. Something to try today.</strong></p>
+
+<p align="center">
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="docs/brand/onda-brand-guide.pdf">Brand guide</a> ·
+  <a href="LICENSE.md">License</a>
+</p>
 
 > *"An education is not so much about making a living as making a person."*  
 > — Tara Westover
