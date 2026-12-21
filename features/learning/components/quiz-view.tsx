@@ -21,9 +21,9 @@ type Result = 'wrong' | 'correct' | 'earlier'
 
 const LOCKED: QuizPhase[] = ['checking', 'wrong', 'correct', 'offline', 'save-failed', 'earlier']
 const ROW_TONE: Record<Result, string> = {
-  wrong: 'border-[#e89936] bg-[#fff5e4] shadow-[0_3px_#ffdfb0]',
-  correct: 'border-[#1bb79a] bg-[#e3faf3] shadow-[0_3px_#ace7d8]',
-  earlier: 'border-[#e89936] bg-[#fff5e4] shadow-[0_3px_#ffdfb0]',
+  wrong: 'border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
+  correct: 'border-success-line bg-success shadow-[0_3px_var(--color-success-lip)]',
+  earlier: 'border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
 }
 
 // Used for practice and for review. The learner can change the choice until it is checked.
@@ -88,19 +88,19 @@ export function QuizView({
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-extrabold uppercase tracking-[1.35px] text-brand">
+        <p className="text-label font-extrabold uppercase tracking-[1.35px] text-primary">
           {mode === 'review' ? tr('tag') : t('tag', { current: quiz.questionIndex, total: quiz.questionCount })}
         </p>
         <QuietAction href={replayHref}>↺ {t('replay')}</QuietAction>
       </div>
-      <h1 ref={heading} tabIndex={-1} className="mt-1 text-xl font-extrabold leading-snug tracking-[-0.5px] outline-none min-[366px]:text-[21px]">{quiz.prompt}</h1>
+      <h1 ref={heading} tabIndex={-1} className="mt-1 text-xl font-extrabold leading-[1.3] outline-none min-[366px]:text-question">{quiz.prompt}</h1>
       {mode === 'review' && phase === 'question' && <p className="mt-2 text-muted">{tr('intro')}</p>}
 
       <div role="group" aria-label={t('choices')} className="mt-4 flex flex-col gap-3">
         {quiz.choices.map((text, i) => {
           const on = shown === i
           const mark = on ? result : undefined
-          const tone = mark ? ROW_TONE[mark] : on ? 'border-[#7061ee] bg-wash shadow-[0_3px_#b8adff]' : 'border-line bg-white shadow-[0_3px_#e9edf5]'
+          const tone = mark ? ROW_TONE[mark] : on ? 'border-selected-line bg-selected shadow-[0_3px_var(--color-selected-lip)]' : 'border-line bg-surface shadow-[0_3px_var(--color-lip)]'
           return (
             <button
               key={i}
@@ -108,15 +108,16 @@ export function QuizView({
               aria-pressed={on}
               disabled={locked}
               onClick={() => pick(i)}
-              className={`flex min-h-14 w-full items-center gap-3 rounded-[18px] border-2 p-3 text-left font-semibold leading-snug disabled:opacity-100 ${tone}`}
+              className={`flex min-h-14 w-full items-center gap-[13px] rounded-lg border-2 p-[13px] text-left font-semibold leading-snug disabled:opacity-100 ${tone}`}
             >
-              <span className={`grid size-8 shrink-0 place-items-center rounded-[11px] ${on ? 'bg-action text-white' : 'bg-[#f1f3fc] text-[#586184]'}`}>
+              <span className={`grid size-[33px] shrink-0 place-items-center rounded-sm ${on ? 'bg-primary text-white' : 'bg-tile text-tile-ink'}`}>
                 {'ABCDEF'[i]}
               </span>
               <span className="flex-1">
                 {text}
-                {mark && <span className="mt-0.5 block text-sm font-bold">{resultLabel[mark]}</span>}
+                {mark && <span className="mt-0.5 block text-support font-bold">{resultLabel[mark]}</span>}
               </span>
+              {on && !mark && <span aria-hidden className="text-action font-bold">✓</span>}
             </button>
           )
         })}

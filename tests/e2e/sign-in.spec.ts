@@ -112,3 +112,17 @@ test('a member suspended during a session sees the access-lost view on the next 
   await expect(page).toHaveURL(/\/access-lost$/)
   await heading(page, en.accessLost!.title!)
 })
+
+test('the header shows the Onda wordmark', async ({ page }) => {
+  await page.goto('/sign-in')
+  const mark = page.getByRole('img', { name: 'Onda', exact: true })
+  await expect(mark).toBeVisible()
+  expect((await mark.boundingBox())!.width).toBeGreaterThanOrEqual(72)
+})
+
+test('the sign-in screen shows May', async ({ page }) => {
+  await page.goto('/sign-in')
+  const may = page.locator('main img[src*="may.svg"]')
+  await expect(may).toBeVisible()
+  await expect(may).toHaveAttribute('alt', '')
+})

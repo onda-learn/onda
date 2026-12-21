@@ -36,9 +36,9 @@ export function LanguageSwitch({
                 setSelected(code)
                 onChange?.(code)
               }}
-              className={`flex min-h-14 w-full items-center gap-3 rounded-[18px] border-2 px-4 text-left font-semibold ${on ? 'border-[#7061ee] bg-wash shadow-[0_3px_#b8adff]' : 'border-line bg-white shadow-[0_3px_#e9edf5]'}`}
+              className={`flex min-h-14 w-full items-center gap-3 rounded-lg border-2 px-4 text-left font-semibold ${on ? 'border-selected-line bg-selected shadow-[0_3px_var(--color-selected-lip)]' : 'border-line bg-surface shadow-[0_3px_var(--color-lip)]'}`}
             >
-              <span aria-hidden className={`grid size-6 place-items-center rounded-full border-2 ${on ? 'border-action bg-action text-white' : 'border-line'}`}>
+              <span aria-hidden className={`grid size-6 place-items-center rounded-full border-2 ${on ? 'border-primary bg-primary text-white' : 'border-line'}`}>
                 {on && '✓'}
               </span>
               {t(code)}
