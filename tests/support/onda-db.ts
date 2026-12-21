@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { localStack } from '@/tests/support/stack'
 
@@ -86,7 +87,7 @@ export async function canInsert(caller: Caller, table: string, row: Row, key: Ro
 export async function canUpdate(caller: Caller, table: string, key: Row, patch: Row) {
   await caller.client.from(table).update(patch).match(key)
   const row = await stored(table, key)
-  return row !== null && Object.entries(patch).every(([k, v]) => JSON.stringify(row[k]) === JSON.stringify(v))
+  return row !== null && Object.entries(patch).every(([k, v]) => isDeepStrictEqual(row[k], v))
 }
 
 export async function canDelete(caller: Caller, table: string, key: Row) {

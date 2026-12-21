@@ -147,10 +147,13 @@ describe('lessons: constraints', () => {
   })
 
   it('refuses publishing without a non-blank title and goal', async () => {
-    expect(await adminUpdate(await draftLesson({ title: null }), publishPatch())).toBe('23514')
     expect(await adminUpdate(await draftLesson({ title: '  ' }), publishPatch())).toBe('23514')
-    expect(await adminUpdate(await draftLesson({ goal: null }), publishPatch())).toBe('23514')
     expect(await adminUpdate(await draftLesson({ goal: '' }), publishPatch())).toBe('23514')
+    // A NULL title or goal never matches the stored draft in lessons_update, so RLS refuses first.
+    expect(await adminUpdate(await draftLesson({ title: null }), publishPatch())).toBe('42501')
+    const serviceCode = async (id: string) => (await service.from('lessons').update(publishPatch()).eq('id', id)).error?.code
+    expect(await serviceCode(await draftLesson({ title: null }))).toBe('23514')
+    expect(await serviceCode(await draftLesson({ goal: null }))).toBe('23514')
   })
 
   it('sets published_at and published_by exactly when published', async () => {

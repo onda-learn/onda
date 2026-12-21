@@ -38,6 +38,15 @@ describe('public schema', () => {
     expect([...tableGrants, ...columnGrants, ...functionGrants]).toEqual([])
   })
 
+  it('gives members no write on server-only tables and no hard delete on soft-delete tables', async () => {
+    const rows = await sql`
+      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses']}::text[]) t(name)
+      cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) p(priv)
+      where case when p.priv = 'DELETE' then has_table_privilege('authenticated', 'public.' || t.name, p.priv)
+        else has_any_column_privilege('authenticated', 'public.' || t.name, p.priv) end`
+    expect(rows.map((r) => `${r.name}.${r.priv}`).sort()).toEqual(['courses.INSERT', 'courses.UPDATE', 'lessons.INSERT', 'lessons.UPDATE', 'members.UPDATE'])
+  })
+
   it('has no policy for anon or for public', async () => {
     const rows = await sql`select tablename, policyname, roles from pg_policies where schemaname = 'public' and not (roles = '{authenticated}')`
     expect(rows).toEqual([])
@@ -49,10 +58,11 @@ describe('public schema', () => {
         has_function_privilege('authenticated', p.oid, 'execute') as authenticated,
         has_function_privilege('anon', p.oid, 'execute') as anon
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-      where n.nspname = 'private' and p.proname in ('is_active_member', 'is_admin') order by p.proname`
+      where n.nspname = 'private' and p.proname in ('is_active_member', 'is_admin', 'lesson_states') order by p.proname`
     expect(rows.map((r) => ({ ...r }))).toEqual([
       { proname: 'is_active_member', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
       { proname: 'is_admin', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
+      { proname: 'lesson_states', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
     ])
   })
 
@@ -76,8 +86,11 @@ describe('public schema', () => {
       expect({ policy: r.policyname, active: expr.includes('( SELECT private.is_active_member() AS is_active_member)') }).toEqual({ policy: r.policyname, active: true })
       // Every helper call is the whole select list of a sub-select, and has empty parentheses.
       const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
-      for (const call of calls) expect(call).toMatch(/^private\.(is_active_member|is_admin)\(\)$/)
-      const bare = expr.replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
+      for (const call of calls) expect(call).toMatch(/^private\.(is_active_member|is_admin|lesson_states)\(\)$/)
+      // lesson_states() is a set to filter by, read in a FROM clause.
+      const bare = expr
+        .replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
+        .replace(/FROM private\.lesson_states\(\) s\(/g, '')
       expect({ policy: r.policyname, bare: bare.includes('private.') }).toEqual({ policy: r.policyname, bare: false })
     }
   })
