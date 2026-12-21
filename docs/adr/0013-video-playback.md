@@ -49,7 +49,7 @@ We will play every video through one component, and one server function will dec
 1. A Video activity holds either an external HTTPS URL or one uploaded file.
 2. One server function classifies a URL: YouTube, Vimeo, direct MP4 or on-demand HLS. It rejects every other input.
 3. The server never fetches the URL.
-4. One client component plays every source, in the preview and in lessons. It wraps react-player and reports `ended` and `error` only.
+4. One client component plays every source, in the preview and in lessons. It wraps react-player and reports `ready`, `ended` and `error` only. `ready` ends the loading state.
 5. No other code imports the player library.
 6. The browser reports a finished video. The server records it as progress, never as a score.
 7. The manual quiz action stays visible on every video. No flow depends on `ended` alone.
