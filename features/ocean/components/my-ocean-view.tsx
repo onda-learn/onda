@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { Figure } from '@/features/ocean/components/figure'
 import { Reef } from '@/features/ocean/components/reef'
+import { ReefPress } from '@/features/ocean/components/reef-press'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { Avatar } from '@/features/shared/components/avatar'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
@@ -40,7 +41,10 @@ export function MyOceanView({
         </div>
       )}
       <div className="mt-4">
-        <Reef corals={view.corals} growLessonId={growLessonId} />
+        {/* A press lifts bubbles (E06-REQ-08.4). On the home page the same picture is a link instead. */}
+        <ReefPress>
+          <Reef corals={view.corals} growLessonId={growLessonId} />
+        </ReefPress>
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2">
         <Figure label={t('corals')} value={String(view.corals.length)} />

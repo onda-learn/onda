@@ -1,22 +1,22 @@
 import { useTranslations } from 'next-intl'
 import { Reef } from '@/features/ocean/components/reef'
-import { ReefPress } from '@/features/ocean/components/reef-press'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { StarCount } from '@/features/shared/components/star-count'
 
 const CHIP = 'pointer-events-none inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-support font-extrabold text-ink shadow-[0_2px_var(--color-lip)]'
 
 // The reef is the main picture of the home page (E06-REQ-08.3). The star total and the streak sit on it as two small
-// chips, each on a solid background so the text holds over the artwork. The link opens My Ocean. A press on the
-// picture lifts bubbles (E06-REQ-08.4); the picture itself holds no text and no control.
+// chips, each on a solid background so the text holds over the artwork. The whole picture is the link to My Ocean;
+// its name is text for assistive technology, so no label covers the reef.
 export function HomeReef({ view, oceanHref }: { view: OceanView; oceanHref: string }) {
   const t = useTranslations('ocean')
   const home = useTranslations('home')
   return (
     <div data-home-reef className="relative mb-4 overflow-hidden rounded-xl border-2 border-line shadow-[0_3px_var(--color-lip)]">
-      <ReefPress>
-        <Reef corals={view.corals} size="compact" />
-      </ReefPress>
+      <Reef corals={view.corals} size="compact" />
+      <a href={oceanHref} className="absolute inset-0 rounded-xl focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary">
+        <span className="sr-only">{t('link')}</span>
+      </a>
       <div data-reef-overlay className="pointer-events-none absolute inset-2 flex flex-col items-start justify-between">
         <ul className="flex flex-wrap gap-2">
           <li data-chip="stars" className={CHIP}>
@@ -30,12 +30,6 @@ export function HomeReef({ view, oceanHref }: { view: OceanView; oceanHref: stri
             </li>
           )}
         </ul>
-        <a
-          href={oceanHref}
-          className="pointer-events-auto inline-flex min-h-11 items-center self-end rounded-full bg-surface px-4 text-support font-extrabold text-ink shadow-[0_2px_var(--color-lip)]"
-        >
-          {t('link')}
-        </a>
       </div>
     </div>
   )

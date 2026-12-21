@@ -184,8 +184,9 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
 })
 
 // E06-REQ-08.4
-test('pressing the reef lifts bubbles that no keyboard or screen reader can reach', async ({ page }) => {
+test('pressing the My Ocean reef lifts bubbles that no keyboard or screen reader can reach', async ({ page }) => {
   await signIn(page, await memberWithCoral())
+  await page.goto('/ocean')
   const press = page.locator('[data-reef-press]')
   const focusable = () => page.evaluate(() => document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length)
   const before = await focusable()
@@ -208,13 +209,14 @@ test('pressing the reef lifts bubbles that no keyboard or screen reader can reac
   for (const f of facts) expect(f).toEqual({ hidden: true, tabindex: null, role: null, pointer: 'none', text: '', anims: ['bubble-burst'] })
   expect(await focusable()).toBe(before)
   // Pressing the picture opens nothing; the burst clears itself.
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/ocean$/)
   await expect(page.locator('[data-burst]')).toHaveCount(0, { timeout: 5000 })
 })
 
 test('with reduced motion a press on the reef lifts no bubbles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await signIn(page, await memberWithCoral())
+  await page.goto('/ocean')
   const box = (await page.locator('[data-reef-press]').boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await page.waitForTimeout(400)
@@ -368,10 +370,11 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
       const text = (root as HTMLElement).innerText.trim()
       const controls = root.querySelectorAll('a, button, input, select, textarea, [tabindex]').length
       const box = root.getBoundingClientRect()
-      // Text and controls elsewhere on the screen must not share a pixel with the reef. The two chips and the link
-      // that sit on the home reef are the exception: each has its own solid background.
+      // Text and controls elsewhere on the screen must not share a pixel with the reef. The two chips on the home
+      // reef are the exception, each on its own solid background, and so is the unlabelled link that makes the
+      // whole home reef open My Ocean.
       const overlaps = [...document.querySelectorAll('main h1, main h2, main p, main dt, main dd, main li, main a, main button')]
-        .filter((el) => !el.contains(root) && !root.contains(el) && !el.closest('[data-reef-overlay]') && !el.contains(document.querySelector('[data-reef-overlay]')))
+        .filter((el) => !el.contains(root) && !root.contains(el) && !el.matches('[data-home-reef] > a') && !el.closest('[data-reef-overlay]') && !el.contains(document.querySelector('[data-reef-overlay]')))
         .filter((el) => {
           const r = el.getBoundingClientRect()
           return r.width > 0 && r.height > 0 && r.left < box.right - 1 && r.right > box.left + 1 && r.top < box.bottom - 1 && r.bottom > box.top + 1
@@ -447,4 +450,13 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
   await expect(page.getByRole('button', { name: m('quiz.check'), exact: true })).toBeVisible()
   expect(await reefMotion()).toEqual({ reefs: 0, running: [] })
+})
+
+test('the home reef carries no label over the picture and opens My Ocean when pressed', async ({ page }) => {
+  await signIn(page, await memberWithCoral())
+  const reef = page.locator('[data-home-reef]')
+  await expect(reef.getByText(m('ocean.link'), { exact: true })).toHaveClass(/sr-only/)
+  const box = (await reef.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page).toHaveURL(/\/ocean$/)
 })
