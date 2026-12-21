@@ -7,7 +7,7 @@ okrs: [OKR-1]
 invariants: [INV-2, INV-10]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -15,7 +15,7 @@ risk: medium
 
 ## Description
 
-A member sees their current lecture as a landmark on a themed map and resumes without help. Stubbed: not sliced for v0.1.
+A member sees their current lecture as a landmark on a themed map and resumes without help.
 
 ## Outcome
 
@@ -32,8 +32,9 @@ A member sees their current lecture as a landmark on a themed map and resumes wi
 
 ## Boundaries
 
-- Non-goal: any v0.1 build work.
-- Touch point: course tables and the plain grouped list ship in v0.1 (8.4, 1.1); this epic adds the map and enrollment.
+- Non-goal: enrollment, locked stops, course quizzes and a shared journey.
+- Courses are arranged in Supabase Studio until the assembly epic (E07).
+- Touch point: course tables and the plain grouped list ship in v0.1 (8.4, 1.1); this epic adds the map.
 
 ## References
 
