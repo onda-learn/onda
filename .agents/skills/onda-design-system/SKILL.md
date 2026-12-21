@@ -15,6 +15,8 @@ Help one person take one useful step in a few spare minutes. A small wave can le
 
 ## Choose the closest example
 
+For artwork, open `assets/onda/index.html` from the repository root. Reuse the SVGs listed in `assets/onda/README.md` for Journey, My Ocean and Mây. Keep progress and labels separate from artwork.
+
 Resolve the paths below under `_bmad-output/initiative-onda-v1/ux-quick-onda/`. Inspect the relevant screenshot or HTML before inventing a pattern. Read `EXPERIENCE.md` for state copy and interaction details.
 
 | Task | Visual anchor | What transfers |
