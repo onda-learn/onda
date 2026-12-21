@@ -1,5 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { localStack } from '../tests/support/stack.ts'
+import { seedContent } from './seed-content.ts'
+import { courses, lessons } from './seed-data/content.ts'
 
 // Local development accounts. This password is for the local stack only; never reuse it anywhere else.
 const LOCAL_PASSWORD = 'onda-local-only-1'
@@ -36,6 +38,7 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
     if (row.error) throw new Error(`seed ${a.email}: ${row.error.message}`)
     ids[key] = user.id
   }
+  await seedContent(admin, ids.admin, { lessons, courses })
   return ids
 }
 

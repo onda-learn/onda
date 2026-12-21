@@ -111,9 +111,10 @@ describe('seedContent', () => {
   })
 
   it('does not load twice', async () => {
-    const before = await service.from('lessons').select('id', { count: 'exact', head: true })
+    const count = () => service.from('lessons').select('id', { count: 'exact', head: true }).in('title', lessons.map((l) => l.title))
+    const before = await count()
     await seedContent(service, adminId, { lessons, courses })
-    const after = await service.from('lessons').select('id', { count: 'exact', head: true })
-    expect(after.count).toBe(before.count)
+    expect((await count()).count).toBe(before.count)
+    expect(before.count).toBe(lessons.length)
   })
 })
