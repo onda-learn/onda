@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, 0009-agent-workspace.md, 0010-member-rights.md, 0011-database-clients.md, 0016-json-for-kind-content.md, 0017-soft-delete.md, ../features/lesson-publication.md, ../features/lesson-activities.md, ../workflows/publish-lesson.md]
+related: [README.md, 0009-agent-workspace.md, 0010-member-rights.md, 0011-database-clients.md, 0016-json-for-kind-content.md, 0017-soft-delete.md, 0019-studio-authoring.md, ../features/lesson-publication.md, ../features/lesson-activities.md, ../workflows/publish-lesson.md]
 tags: [lessons, publication, versioning, concurrency]
 ---
 
@@ -21,6 +21,8 @@ tags: [lessons, publication, versioning, concurrency]
 [ADR-0016](0016-json-for-kind-content.md) settles the open point about rows or one stored document.
 
 [ADR-0017](0017-soft-delete.md) permits one write on a published lesson: its deletion, which changes no content.
+
+[ADR-0019](0019-studio-authoring.md) moves the publication checks and the lock into the database, so they also bind an edit made in Studio.
 
 ## Context
 

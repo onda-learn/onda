@@ -11,6 +11,7 @@ The repository holds documentation and BMad tooling only. There is no applicatio
 | Anything under `docs/` | `docs/README.md` |
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
+| Code or tests | `docs/development-guide/implementation-rules.md` |
 | Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
 | Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |
@@ -36,6 +37,7 @@ These rules hold across all parts:
 
 - RLS decides who can read data. An agent's tools act as the member, never with the service role.
 - The server scores answers. The browser never does.
+- Write a failing test before you change behavior.
 - Community serves one organization per installation. Do not add a tenant identifier.
 - Code gives each kind of work a model class, and settings map the class to a model. Agents never name a model.
 - AI calls must work with the organization's own key and with OpenAI-compatible local models.

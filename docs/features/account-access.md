@@ -18,9 +18,9 @@ An installation operator manages accounts for one organization. Members use Onda
 | --- | --- | --- |
 | Installation operator | Supabase Studio | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage Onda admin rights |
 | Member | Onda | Sign in and out, follow email links, set a password and open permitted published lessons |
-| Onda admin | Onda | Create drafts, preview them and [publish lessons](lesson-publication.md) |
+| Onda admin | Supabase Studio and Onda | Enter, [publish](lesson-publication.md) and remove lessons and courses in Studio. Preview drafts in Onda. |
 
-Training staff can publish without access to Studio. An invitation alone grants no publishing rights. Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.
+In the first release, managing content needs Studio access. A lesson form in Onda comes later, and training staff will then publish without Studio. An invitation alone grants no publishing rights. Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.
 
 ## Account changes
 

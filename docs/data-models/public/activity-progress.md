@@ -34,8 +34,8 @@ Profile `self-read/server-write`.
 | :--- | :--- | :--- |
 | **Create** | Server | Per profile. |
 | **Read** | Member | Per profile. |
-| **Update** | Never | Append-only. |
-| **Delete** | Never | Append-only. |
+| **Update** | Never | Append-only. The database refuses it for every role. |
+| **Delete** | Never | Append-only. The database refuses it for every role. |
 
 ## Notes
 

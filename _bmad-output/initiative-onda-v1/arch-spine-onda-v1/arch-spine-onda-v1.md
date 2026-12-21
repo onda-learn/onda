@@ -2,7 +2,7 @@
 title: Onda V1 architecture spine
 template: arch-spine
 label: Architecture Spine
-version: 1.1.0
+version: 1.2.0
 status: final
 created: 2026-12-21
 updated: 2026-12-21
@@ -77,6 +77,7 @@ Each decision that carries a trade-off has a record in [`docs/adr/`](../../../do
 | [ADR-0016](../../../docs/adr/0016-json-for-kind-content.md) — Store kind-specific content as JSON beside relational keys | AD-5, AD-6 |
 | [ADR-0017](../../../docs/adr/0017-soft-delete.md) — Remove members, lessons and files by soft delete | AD-2, AD-6, AD-8 |
 | [ADR-0018](../../../docs/adr/0018-integration-tests.md) — Test access rules with integration tests on a real database | AD-11 |
+| [ADR-0019](../../../docs/adr/0019-studio-authoring.md) — Manage content in Supabase Studio until Onda has admin screens | AD-1, AD-5, AD-6 |
 
 ## Coupling radar
 
@@ -153,6 +154,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** all
 - **Prevents:** An epic adding a queue, a channel or a worker job that the pilot cannot host.
 - **Rule:** v0.1 deploys the Next.js application and one Supabase project. No worker, pg-boss, Realtime channel, pgvector index or AI call ships.
+- **Rule:** The first release ships no admin screen. Admins manage lessons and courses in Supabase Studio, and the database enforces every content rule for every role (ADR-0019).
 - **Rule:** A file is linked when an activity or a source references its row, so the cleanup job of ADR-0003 can run when the worker ships.
 - **Why:** No v0.1 feature needs a long job. Unlinked uploads stay in storage until then.
 
@@ -220,7 +222,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** Status moves from `draft` to `published` once. No path moves it back.
 - **Rule:** Deleting a lesson is the one write permitted after publication. It sets the soft-delete trio only.
 - **Rule:** RLS permits changes to a lesson and its parts only while the lesson is a draft and the caller is an admin.
-- **Rule:** The server validates the publication rules. The publish write carries the version that the server validated.
+- **Rule:** One Postgres function validates the publication rules and publishes. No other path sets the status to `published`.
 - **Rule:** Each activity and each question keeps a stable id. A reorder changes positions only.
 - **Why:** Meets release checks 4 and 8 and publication authority (INV-4). ADR-0009 needs the same version rule for agent edits later.
 
@@ -347,6 +349,7 @@ Versions are the latest stable releases on npm on 2026-12-21. Every license is M
 | react-player | 3.4 | Pulls in hls.js (Apache-2.0). Version 3 is a rewrite. |
 | tus-js-client | 4.3 | Resumable uploads |
 | Zod | 4.6 | |
+| Implementation rules | — | [`docs/development-guide/implementation-rules.md`](../../../docs/development-guide/implementation-rules.md) binds all code. |
 | Tailwind CSS | 4.3 | No component library until the UX work names one. shadcn primitives are the lean. |
 | Vitest | 5.1 | Unit and integration tests |
 | Playwright | 1.66 | Apache-2.0. Browser tests at a phone viewport. |
@@ -366,11 +369,12 @@ features/
 server/
   supabase/           member client
   privileged/         service client: storage.ts, scoring, learning records
+app/studio/           dev-only whole-screen mocks with fixtures
   access.ts           requireMember, requireAdmin
   result.ts           the action result shape and the error code registry
 messages/             en.json, vi.json
 supabase/             config.toml, migrations/, seed
-tests/integration/    Vitest against the local stack, one file per table
+__integration_tests__/  Vitest against the local stack, beside the code they test
 tests/e2e/            Playwright, one file per release check
 ```
 

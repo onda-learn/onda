@@ -27,10 +27,10 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 | v0.1 | `quiz_questions`, `quiz_question_keys` | One question. Its answer key. | ADR-0016 |
 | v0.1 | `lesson_sources`, `files` | One document or note of a lesson. One stored object. | ADR-0003 |
 | v0.1 | `question_attempts`, `activity_progress` | One submitted answer. One completed activity. | ADR-0011 |
+| v0.1 | `courses`, `lectures`, `lecture_lessons` | One course. One lecture. One lesson placed in a lecture. Managed in Studio. | ADR-0019 |
 | v0.2 | `organization_settings` | The organization's time zone and default language | ADR-0005 |
 | v0.2 | `star_awards` | One award of stars, append-only | PRD |
 | v0.2 | `learning_days` | One day on which a member learned | Maintainer |
-| v0.3 | `courses`, `lectures`, `lecture_lessons` | One course. One lecture. One lesson placed in a lecture. | PRD |
 | v0.3 | `course_enrollments` | One member who joined a course | PRD |
 | v0.3 | `course_quizzes`, `course_quiz_questions` | One quiz of a lecture or a course. One lesson question selected into it. | Maintainer |
 | v0.4 | `conversations`, `messages` | One companion conversation. One turn, append-only. | ADR-0006 |

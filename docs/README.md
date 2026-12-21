@@ -18,6 +18,7 @@ Start here when you need project context. The [project README](../README.md) exp
 | [`workflows/`](workflows/README.md) | End-to-end flows across people, screens and services | How-to guide | A step in a flow |
 | [`adr/`](adr/README.md) | Technical decisions, their reasons and their costs | Explanation | Architecture, platform choices or cross-cutting rules |
 | [`data-models/`](data-models/README.md) | Fields, constraints and access rules of each table | Reference | A migration, a column or an RLS policy |
+| [`development-guide/`](development-guide/implementation-rules.md) | Rules for writing Onda code and tests | Reference | Any code or test |
 | [`research/`](research/README.md) | What studies found, and how sure we are | Explanation, with evidence tables | A learning or product default |
 
 BMad drafts and planning files stay in `_bmad-output/` at the repository root.

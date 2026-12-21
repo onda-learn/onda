@@ -10,7 +10,7 @@ tags: [video, documents, notes]
 
 # Video and lesson sources
 
-An admin chooses what learners watch for each Video. The admin can also keep documents and notes with the whole lesson.
+An admin chooses what learners watch for each Video. The first release supports links only. Uploads and lesson sources arrive with the lesson form. The admin can also keep documents and notes with the whole lesson.
 
 ## Playback choices
 

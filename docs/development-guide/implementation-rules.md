@@ -1,0 +1,106 @@
+---
+title: "Implementation rules"
+type: reference
+status: draft
+created: 2026-12-21
+updated: 2026-12-21
+related: [../README.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../adr/0019-studio-authoring.md, ../data-models/README.md]
+tags: [development-guide, implementation, conventions, testing]
+---
+
+# Implementation rules
+
+These rules bind every person and agent that writes Onda code. The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) and the [ADRs](../adr/README.md) hold the reasons.
+
+## Test first
+
+- Write a failing test before you change behavior.
+- Prove each behavior in the cheapest band that can verify it ([ADR-0018](../adr/0018-integration-tests.md)).
+- Logic that needs no database gets a unit test. A policy, a grant, a constraint or a Postgres function gets an integration test on real Postgres.
+- Before you change untested logic, add a test for its current behavior.
+- Docs, configuration and generated code are exempt.
+
+## Names and files
+
+| Item | Rule |
+| --- | --- |
+| Files | `kebab-case` |
+| Components | `PascalCase` |
+| Functions and variables | `camelCase` |
+| Hooks | `use-*.ts` |
+| Database data | Stays `snake_case` in server code. Convert only at a UI boundary. |
+| Route-local folders under `app/` | `_components/`, `_hooks/`, `_lib/` |
+| Server Actions | `features/<area>/actions/<entity>-fetch-actions.ts` and `<entity>-mutation-actions.ts` |
+| Unit tests | `__tests__/*.test.ts`, beside the code |
+| Integration tests | `__integration_tests__/*.integration.test.ts` |
+| Barrel files | None. Import a module directly. |
+
+- Use `proxy.ts`, never `middleware.ts`.
+- Use no broad `any` and no unsafe cast.
+- Create an empty file for symmetry never.
+
+## Server Actions and services
+
+- A Server Action is a boundary. It checks the session, validates input and calls one service function. It holds no business logic.
+- A service function holds the business rule and the database calls.
+- A Server Component reads through a service function directly. It makes no HTTP call to its own server.
+- A Route Handler exists only for a caller that cannot use a Server Action, such as the email-link callback.
+- Only `server/privileged/` imports the service client ([ADR-0011](../adr/0011-database-clients.md)).
+- After a write, call `router.refresh()`. Keep interface state in the component. Add no store library.
+
+## Results and errors
+
+- Every action and service function returns `{ success: true, data }` or `{ success: false, error }`. `error` is a code from the one registry file.
+- Return a failure as a value. Throw only where the framework demands a throw.
+- Keep a raw database error on the server. Log it there, and send only its code to the browser.
+- A Postgres function refuses with a custom SQLSTATE. One module maps each SQLSTATE to a code.
+- Keep one list of custom SQLSTATE values in the repository. Take the next free value from it.
+
+## Database and migrations
+
+- Create a migration only with `supabase migration new <name>`. Name it by feature.
+- A migration on `main` is frozen. Correct it with a new migration.
+- Before a branch merges, keep one migration file per feature and amend it in place.
+- Regenerate the database types after every schema change.
+- Write seeds in TypeScript. Create an Auth user through the Admin API, never with raw SQL.
+- Never query inside a loop over the rows of another query. Fetch related rows in one batch.
+- Read the [data-model pages](../data-models/README.md) before you change a table, a policy or a function. Change the page in the same pull request.
+
+## Commands
+
+- Check the `scripts` of `package.json` before you type a raw CLI command.
+- Run only the narrow command for what you changed. CI runs the full set.
+
+## Interface text
+
+- Add every new message key to every locale file, in `camelCase`, grouped by feature.
+- A parity element in a test or a mock names a message key, never a literal string.
+- In `vi.json`, write "xóa", "hóa" and "khóa", with the tone mark on the `o`.
+- One concept has one Vietnamese term in every screen.
+
+## Comments
+
+- A comment says why this, why here, or why not the obvious alternative.
+- A comment never narrates history, restates the code or restates a library's behavior.
+- Keep a file comment under 150 words, a function comment under 100, and a line comment under 15. Move longer text to a doc and link it.
+- Never cite a dependency's internal file or line. Cite its contract: an environment variable, a config key, a CLI command.
+
+## Studio mocks
+
+The mock studio is a dev-only area at `/studio`. It shows whole screens with fixed data, before any data is wired.
+
+- A story that adds or changes a screen first adds or updates its mock.
+- One mock is one whole screen: one folder and one `page.tsx`, built from the real app components.
+- A mock uses typed fixtures in its own `_data/` folder. It makes no network call and runs no Server Action.
+- A mock renders each state of its screen, selected by `?state=`: empty, loading, error and success.
+- `app/studio/screens.ts` lists every mock. The studio's start page reads that list.
+- The studio does not exist in a production build.
+- Production code never imports from `app/studio/`. The studio can import production components.
+- The production screen matches its mock in four things: the fields and their order, the states, the message keys and the main component structure.
+- A builder who thinks the mock is wrong stops and reports it. The mock changes first, then the screen.
+- Naming, action and test-location rules above do not apply inside `app/studio/`.
+
+## Documents
+
+- A rule has one home: meaning in `docs/features/`, steps in `docs/workflows/`, decisions in `docs/adr/`, table contracts in `docs/data-models/`. Other pages link to it.
+- Feature, workflow, ADR and data-model pages name no other product. Research pages can.
