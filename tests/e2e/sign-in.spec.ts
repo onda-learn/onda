@@ -52,7 +52,7 @@ test('the seeded member signs in, reaches the lessons page and signs out', async
 
 test('a wrong password shows one message', async ({ page }) => {
   await signIn(page, { email: seedAccounts.member.email, password: 'wrong-password' })
-  await expect(page.getByRole('alert')).toHaveText(en.signIn!.error!)
+  await expect(page.getByRole('alert').filter({ hasText: en.signIn!.error! })).toBeVisible()
   await expect(page).toHaveURL(/\/sign-in$/)
 })
 
@@ -67,7 +67,7 @@ test('a first-run member sets a display name and a password before any lesson', 
   await page.getByLabel(en.setPassword!.displayName!).fill('x'.repeat(81))
   await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error! })).toBeVisible()
   await expect(page.getByLabel(en.setPassword!.displayName!)).toHaveValue('x'.repeat(81))
 
   await page.getByLabel(en.setPassword!.displayName!).fill('Minh')
@@ -79,6 +79,7 @@ test('a first-run member sets a display name and a password before any lesson', 
 test('the language choice persists after a reload', async ({ page }) => {
   const who = await newMember({ display_name: 'Lan' })
   await signIn(page, who)
+  await expect(page).toHaveURL(/\/lessons$/)
   await page.goto('/language')
   await heading(page, en.language!.title!)
   await page.getByRole('button', { name: vi.language!.vi! }).click()

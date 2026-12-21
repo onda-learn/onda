@@ -1,0 +1,69 @@
+import { isAuthRetryableFetchError, type AuthError, type SupabaseClient } from '@supabase/supabase-js'
+import type { FirstRunInput, NamesInput, SignInInput } from '@/features/access/schemas'
+import type { Locale } from '@/server/i18n/resolve-locale'
+import { fail, ok, type ErrorCode, type Result } from '@/server/result'
+import type { Database } from '@/server/supabase/database.types'
+
+type Client = SupabaseClient<Database>
+export type MemberProfile = Pick<Database['public']['Tables']['members']['Row'], 'display_name' | 'nickname' | 'locale'>
+
+const CHECK_VIOLATION = '23514'
+
+// The raw error stays in the server log. The caller gets a registry code only.
+function dbFailure(where: string, error: { code?: string; message: string }): Result<never> {
+  if (error.code === CHECK_VIOLATION) return fail('invalid')
+  console.error(`member-service ${where}: ${error.code ?? 'error'}: ${error.message}`)
+  return fail('unavailable')
+}
+
+function authFailure(error: AuthError): ErrorCode {
+  if (isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500) return 'unavailable'
+  return error.status === 422 ? 'invalid' : 'unauthenticated'
+}
+
+// RLS lets a member read their own row only while active (ADR-0010, ADR-0017), so no row means no access.
+export async function getMember(client: Client, memberId: string): Promise<Result<MemberProfile>> {
+  const { data, error } = await client.from('members').select('display_name, nickname, locale').eq('id', memberId).maybeSingle()
+  if (error) return dbFailure('getMember', error)
+  return data ? ok(data) : fail('forbidden')
+}
+
+async function updateOwnRow(client: Client, memberId: string, patch: Database['public']['Tables']['members']['Update']): Promise<Result<null>> {
+  const { data, error } = await client.from('members').update(patch).eq('id', memberId).select('id')
+  if (error) return dbFailure('updateOwnRow', error)
+  return data.length > 0 ? ok(null) : fail('forbidden')
+}
+
+// Wrong email and wrong password give the same code, so the form names neither field.
+export async function signIn(client: Client, { email, password }: SignInInput): Promise<Result<{ needsSetup: boolean }>> {
+  const { data, error } = await client.auth.signInWithPassword({ email, password })
+  if (error) {
+    const code = authFailure(error)
+    return fail(code === 'unavailable' ? code : 'unauthenticated')
+  }
+  const member = await getMember(client, data.user.id)
+  if (!member.success) {
+    await client.auth.signOut({ scope: 'local' })
+    return member
+  }
+  return ok({ needsSetup: member.data.display_name === null })
+}
+
+export async function signOut(client: Client): Promise<Result<null>> {
+  const { error } = await client.auth.signOut({ scope: 'local' })
+  return error && authFailure(error) === 'unavailable' ? fail('unavailable') : ok(null)
+}
+
+// The password goes first: the missing display name is the first-run signal, so it stays until the password is set.
+export async function completeFirstRun(client: Client, memberId: string, { displayName, password }: FirstRunInput): Promise<Result<null>> {
+  const access = await getMember(client, memberId)
+  if (!access.success) return access
+  const { error } = await client.auth.updateUser({ password })
+  if (error) return fail(authFailure(error))
+  return updateOwnRow(client, memberId, { display_name: displayName })
+}
+
+export const updateNames = (client: Client, memberId: string, { displayName, nickname }: NamesInput) =>
+  updateOwnRow(client, memberId, { display_name: displayName, nickname })
+
+export const saveLocale = (client: Client, memberId: string, locale: Locale) => updateOwnRow(client, memberId, { locale })

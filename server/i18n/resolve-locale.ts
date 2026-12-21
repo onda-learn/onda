@@ -1,10 +1,11 @@
 export const locales = ['vi', 'en'] as const
 export type Locale = (typeof locales)[number]
 
-const isLocale = (v: string | undefined): v is Locale => locales.includes(v as Locale)
+export const isLocale = (v: string | null | undefined): v is Locale => locales.includes(v as Locale)
 
-// Order of ADR-0005 without a saved member choice: browser language, then installation default.
-export function resolveLocale(acceptLanguage: string | null, installationDefault: string | undefined): Locale {
+// Order of ADR-0005: the member's saved choice, the browser language, then the installation default.
+export function resolveLocale(saved: string | null, acceptLanguage: string | null, installationDefault: string | undefined): Locale {
+  if (isLocale(saved)) return saved
   const ranked = (acceptLanguage ?? '')
     .split(',')
     .map((part) => {
