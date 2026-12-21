@@ -20,6 +20,8 @@ tags: [lessons, publication, versioning, concurrency]
 
 [ADR-0016](0016-json-for-kind-content.md) settles the open point about rows or one stored document.
 
+An admin can delete a published lesson. The deletion hides the lesson and changes no content ([lessons data model](../data-models/public/lessons.md)).
+
 ## Context
 
 The [publication rules](../features/lesson-publication.md) make a published lesson read-only. They also reject an edit from a form that was open before publication.

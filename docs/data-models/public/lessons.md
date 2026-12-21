@@ -41,11 +41,12 @@ Profile `lesson-content`.
 | **Create** | Admin | Per profile. |
 | **Read** | Admin, Member | Per profile. No read returns a deleted lesson. |
 | **Update** | Admin | Per profile. The write names the `version` it read. Publication per workflow. |
-| **Delete** | Admin | Soft delete only. A draft: per profile. A published lesson: undecided. |
+| **Delete** | Admin | Soft delete only, for a draft or a published lesson. |
 
 ## Notes
 
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - A published lesson never changes, except for its soft-delete trio.
 - The parts of a deleted lesson stay as rows. The lesson's flag hides them.
+- The attempts and progress of a deleted lesson stay.
 - `content_language` is separate from a member's interface language ([ADR-0005](../../adr/0005-language-and-time.md)).

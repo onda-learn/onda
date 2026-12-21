@@ -20,10 +20,10 @@ A publishable lesson has a title, one goal and at least one Video and one Quiz. 
 
 Onda checks publication permission when the admin publishes. The pilot has no separate approval queue. Members with access can then open the lesson directly without joining a course.
 
-An admin can delete a draft. Onda hides a deleted draft and keeps its record.
+An admin can delete a draft or a published lesson. Onda hides a deleted lesson from admins and members, and keeps its record. Learners keep their attempts and progress for it.
 
 ## Changes after publication
 
 In v0.1, admins can edit drafts only. Publication locks the title, goal, activities and supporting material. Onda rejects later edits, even from a draft form that was already open.
 
-How future revisions affect past attempts and course references remains open. Whether an admin can delete a published lesson is also open. Member proposals belong to a later release. If an agent publishes content in the future, an authorized person must approve it first.
+How future revisions affect past attempts and course references remains open. Member proposals belong to a later release. If an agent publishes content in the future, an authorized person must approve it first.
