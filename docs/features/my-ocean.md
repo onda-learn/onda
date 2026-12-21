@@ -57,7 +57,7 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
    | Two or more days without learning | Welcome back, your reef is just as you left it. |
 
    "Learned" means a learning day: a day with a completed activity or a submitted answer, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
-2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small labelled chips with a solid background. A link named My Ocean opens the full screen. A press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
+2. **Reef.** The reef is the main picture. The star total and the streak sit on it as two small labelled chips with a solid background. The streak chip waits until the streak is at least one day. A link named My Ocean opens the full screen. A press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
 3. **Keep-learning card.** The target lesson's title, its activity count, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
 4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
 

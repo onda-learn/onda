@@ -23,9 +23,12 @@ export function HomeReef({ view, oceanHref }: { view: OceanView; oceanHref: stri
             <span className="sr-only">{t('stars')}</span>
             <StarCount>{String(view.stars)}</StarCount>
           </li>
-          <li data-chip="streak" className={CHIP}>
-            {home('streakChip', { count: view.streak })}
-          </li>
+          {/* A zero streak says nothing useful and reads cold, so the chip waits for the first learning day. */}
+          {view.streak > 0 && (
+            <li data-chip="streak" className={CHIP}>
+              {home('streakChip', { count: view.streak })}
+            </li>
+          )}
         </ul>
         <a
           href={oceanHref}

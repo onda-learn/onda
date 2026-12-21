@@ -101,7 +101,8 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
       await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeInViewport({ ratio: 1 })
       await expect(page.locator('[data-reef="compact"]')).toBeInViewport({ ratio: 1 })
       await expect(page.locator('[data-chip="stars"]')).toBeInViewport({ ratio: 1 })
-      await expect(page.locator('[data-chip="streak"]')).toBeInViewport({ ratio: 1 })
+      // Nothing learned yet: the streak chip waits for the first learning day.
+      await expect(page.locator('[data-chip="streak"]')).toHaveCount(0)
     }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(wide).toBeLessThanOrEqual(0)
