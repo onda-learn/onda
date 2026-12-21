@@ -20,7 +20,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 
 ## Flow
 
-1. The learner opens a lesson. Onda shows the first activity or the saved position and tells the learner that only they can see their progress.
+1. The learner opens a lesson. Onda shows the first activity or the saved position and tells the learner who can see their progress.
 2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.

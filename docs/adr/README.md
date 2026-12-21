@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-21
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -25,6 +25,14 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0007](0007-document-ingestion.md) | Ingest documents in the worker and search them with hybrid search | Accepted |
 | [0008](0008-model-classes.md) | Match each kind of work to a model class | Accepted |
 | [0009](0009-agent-workspace.md) | Let agents open app views in a workspace beside the chat | Accepted |
+| [0010](0010-member-rights.md) | Read member rights from Postgres on every check | Accepted |
+| [0011](0011-database-clients.md) | Give each database client one job | Accepted |
+| [0012](0012-lesson-version-and-lock.md) | Version the lesson as one aggregate and lock it on publication | Accepted |
+| [0013](0013-video-playback.md) | Play video through one component and a source allow-list | Accepted |
+| [0014](0014-no-worker-in-v0-1.md) | Ship v0.1 without the worker | Accepted |
+| [0015](0015-cloud-and-self-hosted.md) | Support Supabase Cloud and self-hosted Supabase equally | Accepted |
+
+The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
 ## Authoring rules
 

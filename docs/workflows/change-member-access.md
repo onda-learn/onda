@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../features/account-access.md]
+related: [README.md, ../features/account-access.md, ../adr/0010-member-rights.md]
 tags: [access, suspension]
 ---
 
@@ -20,8 +20,8 @@ The operator can look up the member in the deployed Studio and has checked which
 
 ## Flow
 
-1. The operator opens the account in Studio and checks its current state.
-2. The operator selects suspension to block access or reactivation to restore it.
+1. The operator opens the member's row in the Studio table editor and checks its current status.
+2. The operator sets the status to suspended to block access, or to active to restore it.
 3. The operator checks the resulting state. During the pilot, test a protected action in an existing session and try a fresh sign-in.
 
 ## Sequence
@@ -40,7 +40,7 @@ sequenceDiagram
 
 ## Result
 
-After suspension, the next server permission check denies access even in an existing session. A suspended member cannot start a new session. A reactivated member can sign in and open permitted lessons.
+After suspension, the next server permission check denies access even in an existing session. Onda signs a suspended member out at sign-in. The [member rights decision](../adr/0010-member-rights.md) explains why Onda keeps this status itself. A reactivated member can sign in and open permitted lessons.
 
 ## Failures
 

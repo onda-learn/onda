@@ -82,7 +82,7 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 | Decision | Rule |
 | --- | --- |
-| Progress (OQ-2) | Only the learner can see their saved position, attempts and results. Tell learners this when they open a lesson. |
+| Progress (OQ-2) | Only the learner can see their saved position, attempts and results. Tell learners this when they open a lesson. The notice also states that the installation operator has database access. |
 | Publication (OQ-4) | Admins can edit drafts only. Once published, the lesson and its activities and sources are read-only. |
 | Admin rights (OQ-10) | The operator grants the first admin access during setup and manages all Onda admin rights manually in Supabase Studio. |
 | Revocation (OQ-11) | The server denies the revoked access on the next permission check, even in an existing session. Suspension blocks member access. Removing admin rights alone leaves member access intact. |

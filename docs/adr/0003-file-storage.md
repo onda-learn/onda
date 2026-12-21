@@ -18,6 +18,8 @@ tags: [files, storage, video]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
+[ADR-0014](0014-no-worker-in-v0-1.md) delays decision 5 until the worker ships.
+
 ## Context
 
 Onda stores lesson videos, slide images and the organization's source documents. Some of these documents are confidential.
