@@ -44,4 +44,20 @@ describe('import boundaries (AD-3, AD-9)', () => {
   it('allows a player import in the video component', async () => {
     expect(await messages('features/learning/components/video-player.tsx', player)).toEqual([])
   })
+
+  const studioImport = "import { screens } from '@/app/studio/screens'\nexport const x = screens\n"
+
+  it('rejects an import from app/studio/ in production code', async () => {
+    expect((await messages('features/learning/bad.ts', studioImport)).join('\n')).toContain('studio-boundary')
+    expect((await messages('app/page.tsx', studioImport)).join('\n')).toContain('studio-boundary')
+  })
+
+  it('rejects a relative import from app/studio/', async () => {
+    const code = "import { screens } from '../../app/studio/screens'\nexport const x = screens\n"
+    expect((await messages('features/a/bad.ts', code)).join('\n')).toContain('studio-boundary')
+  })
+
+  it('allows the studio to import itself and production components', async () => {
+    expect(await messages('app/studio/quiz/page.tsx', studioImport)).toEqual([])
+  })
 })
