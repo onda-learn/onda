@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
 updated: 2026-12-20
-related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0004-agent-runtime.md]
+related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0004-agent-runtime.md, 0014-no-worker-in-v0-1.md, 0017-soft-delete.md]
 tags: [files, storage, video]
 ---
 
@@ -18,7 +18,7 @@ tags: [files, storage, video]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
-[ADR-0014](0014-no-worker-in-v0-1.md) delays decision 5 until the worker ships.
+[ADR-0014](0014-no-worker-in-v0-1.md) delays decision 5 until the worker ships. [ADR-0017](0017-soft-delete.md) makes that deletion a soft delete. v0.1 has no groups, so the first confirmation test reads "a member without the admin right".
 
 ## Context
 

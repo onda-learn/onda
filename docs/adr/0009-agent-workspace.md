@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
 updated: 2026-12-20
-related: [README.md, 0002-access-and-realtime.md, 0004-agent-runtime.md, 0006-agent-runs.md]
+related: [README.md, 0002-access-and-realtime.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0012-lesson-version-and-lock.md]
 tags: [ai, agents, workspace, authoring, realtime]
 ---
 
@@ -17,6 +17,8 @@ tags: [ai, agents, workspace, authoring, realtime]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0012](0012-lesson-version-and-lock.md) refines decision 12: a lesson and its parts share one version number.
 
 ## Context
 

@@ -32,6 +32,8 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0014](0014-no-worker-in-v0-1.md) | Ship v0.1 without the worker | Accepted |
 | [0015](0015-cloud-and-self-hosted.md) | Support Supabase Cloud and self-hosted Supabase equally | Accepted |
 | [0016](0016-json-for-kind-content.md) | Store kind-specific content as JSON beside relational keys | Accepted |
+| [0017](0017-soft-delete.md) | Remove members, lessons and files by soft delete | Accepted |
+| [0018](0018-integration-tests.md) | Test access rules with integration tests on a real database | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

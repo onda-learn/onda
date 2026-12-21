@@ -24,6 +24,7 @@ One activity that a member completed. **Designed, not yet built.**
 
 - `unique (member_id, activity_id)`.
 - `(activity_id, lesson_id)` references one row of `public.lesson_activities`.
+- The lesson is published when the server stores the row.
 
 ## CRUD permissions
 
@@ -40,6 +41,6 @@ Profile `self-read/server-write`.
 
 - A row exists only for a completed activity. A second completion stores nothing.
 - The [progress rules](../../features/learning-progress.md#when-an-activity-counts-as-complete) say when an activity is complete.
-- The saved position of a member in a lesson is the first activity without a row.
+- The saved position of a member in a lesson is the activity after the furthest completed one.
 - A lesson is complete for a member when each of its activities has a row.
 - The browser reports a finished video. The server stores it as progress, never as a score ([ADR-0013](../../adr/0013-video-playback.md)).

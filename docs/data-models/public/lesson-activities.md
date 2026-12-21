@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lessons.md, files.md, quiz-questions.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
+related: [README.md, lessons.md, files.md, quiz-questions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
 
@@ -53,6 +53,7 @@ Profile `lesson-content`.
 ## Notes
 
 - The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
+- The server sets `file_id` exactly when `source` is `upload`. The file is verified and has the purpose `video`.
 - A reorder changes `position` only. The `id` stays ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - The questions of a Quiz are rows of [`quiz_questions`](quiz-questions.md).
 - The allowed link sources are in [ADR-0013](../../adr/0013-video-playback.md).

@@ -4,7 +4,7 @@ type: index
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md]
+related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
 
@@ -17,7 +17,7 @@ The `public` schema holds every Onda table: members, lessons, files and learning
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
 | [`members`](members.md) | Designed | One person with an account. | That member | That member, for their own names and language. The operator, for status and admin right. |
-| [`lessons`](lessons.md) | Designed | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft |
+| [`lessons`](lessons.md) | Designed | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft. An admin can delete it at any time. |
 | [`lesson_activities`](lesson-activities.md) | Designed | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
 | [`quiz_questions`](quiz-questions.md) | Designed | One question of a Quiz activity. | As its lesson | As its lesson |
 | [`quiz_question_keys`](quiz-question-keys.md) | Designed | The answer key of one question. | Admins | As its lesson |
@@ -53,6 +53,7 @@ erDiagram
 - A row whose fields depend on its `kind` keeps them in one `jsonb` column ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - A row that only one member may read carries that member's id.
 - Only the server writes `question_attempts`, `activity_progress` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
-- `members`, `lessons` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet.
+- `members`, `lessons` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet ([ADR-0017](../../adr/0017-soft-delete.md)).
+- The server stores an attempt or progress only for a published lesson ([ADR-0011](../../adr/0011-database-clients.md)).
 - A moment that a screen shows or sorts by has its own `<event>_at` and `<event>_by` columns, such as `published_at`.
 - The system stores no saved position, lesson completion or review list. Each one is read from `activity_progress` and `question_attempts`.

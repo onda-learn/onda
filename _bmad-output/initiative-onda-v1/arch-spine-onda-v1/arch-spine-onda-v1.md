@@ -2,7 +2,7 @@
 title: Onda V1 architecture spine
 template: arch-spine
 label: Architecture Spine
-version: 1.0.0
+version: 1.1.0
 status: final
 created: 2026-12-21
 updated: 2026-12-21
@@ -74,6 +74,9 @@ Each decision that carries a trade-off has a record in [`docs/adr/`](../../../do
 | [ADR-0013](../../../docs/adr/0013-video-playback.md) — Play video through one component and a source allow-list | AD-9 |
 | [ADR-0014](../../../docs/adr/0014-no-worker-in-v0-1.md) — Ship v0.1 without the worker | AD-1 |
 | [ADR-0015](../../../docs/adr/0015-cloud-and-self-hosted.md) — Support Supabase Cloud and self-hosted Supabase equally | AD-13, AD-8 |
+| [ADR-0016](../../../docs/adr/0016-json-for-kind-content.md) — Store kind-specific content as JSON beside relational keys | AD-5, AD-6 |
+| [ADR-0017](../../../docs/adr/0017-soft-delete.md) — Remove members, lessons and files by soft delete | AD-2, AD-6, AD-8 |
+| [ADR-0018](../../../docs/adr/0018-integration-tests.md) — Test access rules with integration tests on a real database | AD-11 |
 
 ## Coupling radar
 
@@ -150,7 +153,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** all
 - **Prevents:** An epic adding a queue, a channel or a worker job that the pilot cannot host.
 - **Rule:** v0.1 deploys the Next.js application and one Supabase project. No worker, pg-boss, Realtime channel, pgvector index or AI call ships.
-- **Rule:** Each file row keeps its link state, so the cleanup job of ADR-0003 can run when the worker ships.
+- **Rule:** A file is linked when an activity or a source references its row, so the cleanup job of ADR-0003 can run when the worker ships.
 - **Why:** No v0.1 feature needs a long job. Unlinked uploads stay in storage until then.
 
 ### AD-2 — Postgres reads member rights on every check
@@ -160,10 +163,11 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** A `members` row, keyed by the Auth user id, holds the member status and the admin flag. The operator edits both in Studio.
 - **Rule:** Suspension sets the member status. Onda does not depend on the Supabase Auth ban.
 - **Rule:** A migration creates the trigger that adds a `members` row for each new Auth user. A test covers the trigger.
+- **Rule:** A member is active when the status is `active` and the row is not deleted.
 - **Rule:** Two helper functions answer "is the caller active" and "is the caller an admin". Each reads current rows, never a token claim.
 - **Rule:** Every RLS policy on an Onda table calls the active check through `(select …)`. Every draft policy also calls the admin check.
 - **Rule:** A helper call in a policy takes no column of the row. A policy on a child row filters by the set of allowed parent ids.
-- **Rule:** The sign-in action signs out a member whose status is not active.
+- **Rule:** The sign-in action signs out a member who is not active.
 - **Rule:** All active members form the one audience. They read every published lesson.
 - **Why:** PostgREST accepts a token until it expires, by default for one hour, even after an Auth ban. Only a database check meets release check 9.
 - **Why:** Proven in production: a live status lookup ends access at the next request. A helper that takes a row column runs once per row.
@@ -173,7 +177,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** all
 - **Prevents:** One epic querying from the browser, a second using the service role for reads, and a third opening its own Postgres connection.
 - **Rule:** The member client carries the member's session. The server uses it for every read and every draft write, so RLS applies.
-- **Rule:** The service client performs three steps only: sign a storage URL, score an answer, and write a learning record.
+- **Rule:** The service client performs four steps only: sign a storage URL, keep the file row of that object, score an answer, and write a learning record.
 - **Rule:** Before each service-client step, the server reads the governing row through the member client. A missing row ends the request.
 - **Rule:** The member id for a service-client write comes from the verified session, never from request data.
 - **Rule:** Only `server/privileged/` imports the service client. A lint rule enforces the import boundary.
@@ -203,6 +207,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** The response carries feedback for the submitted choice only.
 - **Rule:** The browser creates one attempt id per submission. The server stores an attempt once per id and returns the stored result on a repeat.
 - **Rule:** Members hold no insert, update or delete right on attempts or progress.
+- **Rule:** The server stores an attempt or progress only for a published lesson. A preview stores nothing.
 - **Why:** Meets answer scoring (INV-8), release check 3 and the "retry without another attempt" state in the UX.
 
 ### AD-6 — The lesson is one aggregate with one version and a one-way lock
@@ -213,6 +218,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** Each lesson carries one version number. Every draft save sends the version it read and raises it by one.
 - **Rule:** A save with an old version changes nothing and returns `conflict`.
 - **Rule:** Status moves from `draft` to `published` once. No path moves it back.
+- **Rule:** Deleting a lesson is the one write permitted after publication. It sets the soft-delete trio only.
 - **Rule:** RLS permits changes to a lesson and its parts only while the lesson is a draft and the caller is an admin.
 - **Rule:** The server validates the publication rules. The publish write carries the version that the server validated.
 - **Rule:** Each activity and each question keeps a stable id. A reorder changes positions only.
@@ -231,7 +237,7 @@ AD-3 keeps the service client out of every future agent tool.
 
 - **Binds:** E02, E03, E01
 - **Prevents:** A playback link for a draft file reaching a member. A second access rule in storage policies.
-- **Rule:** One `files` row records each object, its owner, type, size and link state. Buckets carry no storage policy.
+- **Rule:** One `files` row records each object, its owner, type, size and status. Buckets carry no storage policy.
 - **Rule:** A migration creates each private bucket, so Cloud and self-hosted installations match.
 - **Rule:** Only `server/privileged/storage.ts` calls the Storage API. An S3 adapter would replace that one module.
 - **Rule:** The server checks a file type by extension and MIME type together. It rejects SVG.
@@ -278,7 +284,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** A migration on `main` never changes. A new migration corrects it.
 - **Rule:** A migration enables and forces RLS on every table it creates, and states each grant. The `anon` role holds no right on any Onda table.
 - **Rule:** Each policy ships with an integration test in the same pull request. The test runs in Vitest against the local Supabase stack.
-- **Rule:** The test acts as an admin, a member, another member, a suspended member and a signed-out caller.
+- **Rule:** The test acts as an admin, a member, another member, a suspended member, a removed member and a signed-out caller.
 - **Rule:** Unit tests cover logic. Integration tests cover access and database rules. Browser tests cover the happy path of each release check only.
 - **Rule:** The data-model page under `docs/data-models/` changes in that pull request too.
 - **Why:** Proven in production: one test runner covers RLS on a real database. Browser tests for denials were slow and unstable.
@@ -428,14 +434,14 @@ Self-hosted Storage can keep its objects in S3 with no change to Onda.
 
 ## Contract index
 
-No contract file exists yet. Each owner creates its page with the first migration.
+The table pages are designed. No migration exists yet.
 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
-| Member rights helpers | Planned | E08 | `docs/data-models/` |
-| Published lesson read model | Planned | E03 | `docs/data-models/` |
-| Answer key and attempt | Planned | E01 | `docs/data-models/` |
-| File row and signing | Planned | E02 | `docs/data-models/` |
+| Member rights | Designed | E08 | [`members`](../../../docs/data-models/public/members.md) |
+| Lesson and its parts | Designed | E02, E03 | [`lessons`](../../../docs/data-models/public/lessons.md), [`lesson_activities`](../../../docs/data-models/public/lesson-activities.md), [`quiz_questions`](../../../docs/data-models/public/quiz-questions.md) |
+| Answer key, attempt and progress | Designed | E02, E01 | [`quiz_question_keys`](../../../docs/data-models/public/quiz-question-keys.md), [`question_attempts`](../../../docs/data-models/public/question-attempts.md), [`activity_progress`](../../../docs/data-models/public/activity-progress.md) |
+| File row and sources | Designed | E02 | [`files`](../../../docs/data-models/public/files.md), [`lesson_sources`](../../../docs/data-models/public/lesson-sources.md) |
 | Action result shape | Planned | E08, as the first epic built | `server/result.ts` |
 
 ## Capability map
@@ -454,7 +460,6 @@ Build order: E08, then E02, E03 and E01.
 
 | Deferred | Owner | Revisit when |
 | --- | --- | --- |
-| Fields of each table | Data-model design for E02 and E01 | Before the first migration |
 | Which Postgres functions exist and their arguments | Each epic's technical design | Per epic |
 | Unlinked file cleanup | The worker | The worker ships, or storage use troubles the pilot |
 | Worker, queue, Realtime, ingestion, agent runtime | E04 and later | Companion practice is planned |

@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../../adr/0010-member-rights.md, ../../adr/0005-language-and-time.md, ../../features/account-access.md]
+related: [README.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../workflows/remove-member.md, ../../adr/0005-language-and-time.md, ../../features/account-access.md]
 tags: [data-model, members, access]
 ---
 
@@ -14,7 +14,7 @@ One person with an account in the installation. **Designed, not yet built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
-| `id` | `uuid` | Primary key. The id of the Supabase Auth user. |
+| `id` | `uuid` | Primary key. FK to the Supabase Auth user. |
 | `status` | `text` | `text` + `CHECK`: `active`, `suspended`. Default `active`. |
 | `is_admin` | `boolean` | The Onda admin right. Default `false`. |
 | `display_name` | `text` | _Nullable._ The member's name. `NULL` until the member enters it. |
@@ -25,6 +25,7 @@ One person with an account in the installation. **Designed, not yet built.**
 
 ## Constraints
 
+- The database refuses the deletion of an Auth user who has a row here.
 - `display_name` and `nickname` are each 1 to 80 characters when set.
 - `locale` matches a language tag such as `vi` or `en`. The table holds no list of supported languages.
 
@@ -40,7 +41,9 @@ One person with an account in the installation. **Designed, not yet built.**
 ## Notes
 
 - Every access check reads `status` and `is_admin` from this table ([ADR-0010](../../adr/0010-member-rights.md)).
-- A deleted member has no access. The row and the member's learning records stay.
+- A member is active when `status` is `active` and the row is not deleted ([ADR-0017](../../adr/0017-soft-delete.md)).
+- The system sets `deleted_at` when the operator sets `is_deleted` in Studio.
+- The row and the learning records of a deleted member stay.
 - `status` and the soft-delete trio are independent. Suspension is reversible and marks no removal.
 - An invited person who has not yet signed in already has a row. Supabase Auth holds the invitation state.
 - The language order is the saved `locale`, the browser language, then the installation default ([ADR-0005](../../adr/0005-language-and-time.md)).

@@ -3,7 +3,8 @@ title: Practice asking an open question on a phone
 type: feature
 ticket: ''
 created: '2026-12-20'
-status: draft
+status: superseded
+superseded_by: initiative-onda-v1/prd-onda-v1/prd-onda-v1.md
 baseline_revision: '37c5dc0cb02f63738b9db2480c99d8285fd9b218'
 route: full
 route_source: auto

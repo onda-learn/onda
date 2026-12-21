@@ -33,7 +33,7 @@ The system writes each log row from the parent's old and new row. The parent nee
 - A reason column, such as `rejection_reason`, for each transition that takes a reason.
 
 Do not add a `<status>_at` and `<status>_by` pair for each status. The log owns the
-timeline. Add one milestone column only when a documented list filters or sorts on it.
+timeline. Add a milestone pair only as the "Milestone pair" convention allows.
 
 ## Doc template
 

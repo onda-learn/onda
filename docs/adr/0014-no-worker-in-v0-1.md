@@ -46,7 +46,7 @@ We will deploy v0.1 as the Next.js application and one Supabase project.
 
 1. No worker, pg-boss queue, Realtime channel, vector index or AI call ships in v0.1.
 2. No v0.1 module imports an AI SDK. The release runs with no AI provider configured.
-3. Each file row keeps its link state from the first release. The cleanup job can then find every unlinked file.
+3. From the first release, a file is linked when an activity or a source references its row. The cleanup job can then find every unlinked file.
 4. The worker ships with the first feature that needs a long job.
 
 ## Consequences
@@ -64,7 +64,7 @@ We will deploy v0.1 as the Next.js application and one Supabase project.
 ## Confirmation
 
 - A fresh installation serves a lesson with one application container and no AI key.
-- A test abandons an upload and finds its file row marked as unlinked.
+- A test abandons an upload and finds its file row with no reference.
 
 ## Links
 

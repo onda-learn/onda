@@ -38,7 +38,7 @@ No table has a tenant column ([ADR-0001](../../../../docs/adr/0001-nextjs-and-su
 | `member-read/server-write` | Signed-in members. | The server only. |
 | `self-read/server-write` | The member the row belongs to. | The server only. Use it for scores and progress. |
 | `self-read/self-write` | The member the row belongs to. | The same member. Never use it for a value the server must decide. |
-| `lesson-content` | Admins. Members, once the lesson is published. | Admins, while the lesson is a draft. |
+| `lesson-content` | Admins. Members, once the lesson is published. | Admins, while the lesson is a draft. An admin can soft-delete the lesson at any time. |
 | `admin-only` | Admins. | Admins, while the lesson is a draft. |
 
 RLS enforces every read rule (ADR-0001). A document and its search chunks share one read

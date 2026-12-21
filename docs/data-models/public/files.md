@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lesson-activities.md, lesson-sources.md, ../../adr/0003-file-storage.md, ../../adr/0014-no-worker-in-v0-1.md, ../../adr/0015-cloud-and-self-hosted.md, ../../features/lesson-media.md]
+related: [README.md, lesson-activities.md, lesson-sources.md, ../../adr/0003-file-storage.md, ../../adr/0011-database-clients.md, ../../adr/0017-soft-delete.md, ../../adr/0014-no-worker-in-v0-1.md, ../../adr/0015-cloud-and-self-hosted.md, ../../features/lesson-media.md]
 tags: [data-model, files, storage]
 ---
 
@@ -35,7 +35,7 @@ One object in private storage. **Designed, not yet built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Server | When the server signs an upload for an admin. |
+| **Create** | Server | When the server signs an upload for an admin ([ADR-0011](../../adr/0011-database-clients.md)). |
 | **Read** | Admin | Every row that is not deleted. |
 | **Update** | Server | The server sets `verified` after it finds the object and checks its type and size. |
 | **Delete** | Server | Soft delete only, by the cleanup job. No job runs in v0.1 ([ADR-0014](../../adr/0014-no-worker-in-v0-1.md)). |

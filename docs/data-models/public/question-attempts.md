@@ -34,6 +34,7 @@ The shape follows the `kind` of the question.
 
 - `(question_id, lesson_id)` references one row of `public.quiz_questions`.
 - `response` is a JSON object of at most 4 KiB.
+- The lesson is published when the server stores the attempt.
 
 ## CRUD permissions
 

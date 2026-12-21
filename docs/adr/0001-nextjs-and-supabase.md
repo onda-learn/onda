@@ -19,6 +19,8 @@ tags: [stack, nextjs, supabase, realtime, rag]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
+The Context lists realtime, groups and RAG as first-version scope. v0.1 ships none of them ([ADR-0014](0014-no-worker-in-v0-1.md)). The browser sends no table query, so the "reads" arrow of the diagram no longer applies ([ADR-0011](0011-database-clients.md)).
+
 [ADR-0006](0006-agent-runs.md) replaces one clause: the worker, not the Next.js server, calls AI providers for live requests.
 
 ## Context

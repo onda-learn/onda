@@ -41,7 +41,7 @@ These rules follow the usual practice for ungraded quizzes in other learning pro
 
 ## Resuming and reviewing
 
-Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached. [Review](../workflows/review-lesson.md) lets them try a previous question before replaying the video. A correct retry alone does not establish that they can apply the idea in a new situation.
+Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached: the activity after the furthest one they completed. A learner with no completed activity starts at the first. [Review](../workflows/review-lesson.md) lets them try a previous question before replaying the video. A correct retry alone does not establish that they can apply the idea in a new situation.
 
 Onda tells learners who can see their saved position, attempts and results. Other members, including admins, cannot view that history. The installation operator has database access and could read it. The notice says so.
 

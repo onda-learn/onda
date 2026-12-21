@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, 0002-access-and-realtime.md, 0011-database-clients.md, ../features/account-access.md, ../features/learning-progress.md, ../workflows/change-member-access.md, ../workflows/change-admin-access.md]
+related: [README.md, 0002-access-and-realtime.md, 0011-database-clients.md, 0017-soft-delete.md, ../workflows/remove-member.md, ../features/account-access.md, ../features/learning-progress.md, ../workflows/change-member-access.md, ../workflows/change-admin-access.md]
 tags: [access, rls, roles, suspension, privacy]
 ---
 
@@ -17,6 +17,8 @@ tags: [access, rls, roles, suspension, privacy]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+
+[ADR-0017](0017-soft-delete.md) extends the meaning of active: the status is `active` and the row is not deleted.
 
 ## Context
 

@@ -21,6 +21,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Invite a member](invite-member.md) | E08 · First sign-in | Planned |
 | [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Planned |
 | [Suspend or reactivate a member](change-member-access.md) | E08 · Change account access | Planned |
+| [Remove a member](remove-member.md) | E08 · Remove a member who has left | Planned |
 | [Grant or revoke admin rights](change-admin-access.md) | E08 · Manage Onda admin rights in Supabase Studio | Planned |
 | [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and release a lesson to members | Planned |

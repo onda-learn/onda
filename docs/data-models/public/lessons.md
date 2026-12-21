@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
+related: [README.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
 
@@ -46,7 +46,7 @@ Profile `lesson-content`.
 ## Notes
 
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
-- A published lesson never changes, except for its soft-delete trio.
+- A published lesson never changes, except for its soft-delete trio ([ADR-0017](../../adr/0017-soft-delete.md)).
 - The parts of a deleted lesson stay as rows. The lesson's flag hides them.
 - The attempts and progress of a deleted lesson stay.
 - `content_language` is separate from a member's interface language ([ADR-0005](../../adr/0005-language-and-time.md)).

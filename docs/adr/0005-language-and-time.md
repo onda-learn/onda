@@ -18,6 +18,8 @@ tags: [i18n, language, time-zone]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
+The first release ships Vietnamese and English, through next-intl without locale routing. The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md#invariants-and-decisions) records this as AD-12.
+
 ## Context
 
 Onda targets organizations in more than one country. A team can mix people who read different languages.

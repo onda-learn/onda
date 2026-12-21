@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
 updated: 2026-12-20
-related: [README.md, 0001-nextjs-and-supabase.md, 0003-file-storage.md, 0004-agent-runtime.md]
+related: [README.md, 0001-nextjs-and-supabase.md, 0003-file-storage.md, 0004-agent-runtime.md, 0010-member-rights.md, 0018-integration-tests.md]
 tags: [access, rls, roles, realtime]
 ---
 
@@ -17,6 +17,8 @@ tags: [access, rls, roles, realtime]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0010](0010-member-rights.md) stores the roles and sets one audience for v0.1. Groups and channels wait for a later release. [ADR-0018](0018-integration-tests.md) names the test tool.
 
 ## Context
 

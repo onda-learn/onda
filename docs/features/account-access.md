@@ -4,7 +4,7 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md]
+related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
 tags: [access, invitations, recovery]
 ---
 
@@ -16,7 +16,7 @@ An installation operator manages accounts for one organization. Members use Onda
 
 | Person | Where | Actions |
 | --- | --- | --- |
-| Installation operator | Supabase Studio | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts and manage Onda admin rights |
+| Installation operator | Supabase Studio | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage Onda admin rights |
 | Member | Onda | Sign in and out, follow email links, set a password and open permitted published lessons |
 | Onda admin | Onda | Create drafts, preview them and [publish lessons](lesson-publication.md) |
 
@@ -28,13 +28,15 @@ The pilot assumes email and password sign-in with public signup disabled. [Invit
 
 The operator grants the first admin access during setup. The operator [grants and revokes admin rights](../workflows/change-admin-access.md) manually in Supabase Studio. Removing those rights leaves the member free to learn. [Suspending the account](../workflows/change-member-access.md) blocks all member access.
 
-The server denies the revoked access at the next permission check, even in an existing session. An open session never needs to expire first. [Existing realtime subscriptions](../adr/0002-access-and-realtime.md) and [issued playback links](lesson-media.md) can remain valid until their next check or expiry.
+The server denies the revoked access at the next permission check, even in an existing session. An open session never needs to expire first. [Issued playback links](lesson-media.md) can remain valid until they expire.
 
 ## Removing a member
 
-The operator can remove a member who has left. Removal blocks all access. Onda keeps the row and the member's learning records. Suspension is the reversible choice.
+The operator can [remove a member](../workflows/remove-member.md) who has left. Removal blocks all access. Onda keeps the row and the member's learning records. Suspension is the reversible choice.
 
 ## Names
+
+A member can change their interface language in Onda at any time.
 
 Each member has a display name. The member enters it when they first set a password. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
 

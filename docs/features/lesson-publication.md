@@ -16,7 +16,15 @@ An Onda admin can [publish a reviewed draft](../workflows/publish-lesson.md) dir
 
 A draft lets an admin check a lesson on a phone before anyone learns from it. The preview scores answers and saves no attempt and no progress. An ordinary member cannot open a draft, obtain playback links for its private files or publish it.
 
-A publishable lesson has a title, one goal and at least one Video and one Quiz. The admin supplies the correct answers and feedback. The preview follows the [activity order](lesson-activities.md) learners will see. [Supporting material](lesson-media.md) is optional.
+A publishable lesson meets every rule below. Onda names each unmet rule when it rejects publication.
+
+| Part | Rule |
+| --- | --- |
+| Lesson | Has a title and one goal. Has at least one Video and one Quiz. |
+| Video | Has one source: an accepted link, or an uploaded file that Onda has verified. |
+| Quiz | Has at least one question. |
+| Question | Has at least two choices and exactly one correct choice. Every choice has an explanation. |
+ The preview follows the [activity order](lesson-activities.md) learners will see. [Supporting material](lesson-media.md) is optional.
 
 Onda checks publication permission when the admin publishes. The pilot has no separate approval queue. Members with access can then open the lesson directly without joining a course.
 
