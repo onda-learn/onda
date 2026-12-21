@@ -151,6 +151,7 @@ function render(fly=false){
 window.addEventListener('resize',()=>render())
 function pop(body){modal.innerHTML='<button class="close" aria-label="Đóng" onclick="modal.close()">×</button>'+body;if(!modal.open)modal.showModal();modal.scrollTop=0;modal.querySelector('button').focus()}
 function lesson(j){
+ if(j===3 && progress>=3){location.href='video-quiz.html'+(progress>3?'#review':'');return}
  const l=lessons[j],preview=j>progress
  pop('<div class="kicker">'+worlds[group(j)]+' · '+(preview?'Xem trước':j<progress?'Ôn lại':'Bài '+(j+1))+'</div><h2>'+l[0]+'</h2><p>'+l[1]+'</p>'+[0,1].map(k=>'<button class="answer" onclick="checkAnswer('+j+','+k+',this)">'+l[k+2]+'</button>').join('')+'<div id="note" aria-live="polite"></div>'+(preview?'<p class="muted">Bài xem trước không tính sao. Bạn có thể quay lại chặng hiện tại bất cứ lúc nào.</p>':''))
 }
@@ -166,4 +167,8 @@ modal.addEventListener('close',()=>{if(displayed!==index())render(true)})
 function finish(move){modal.close();if(move){let t=$('toast');t.textContent=progress===12?'Bạn đã hoàn thành cả 5 chặng!':'Đã chinh phục '+worlds[group(progress-1)]+'! +3 ★';t.hidden=false;clearTimeout(timer);timer=setTimeout(()=>t.hidden=true,2600)}}
 function options(){ $('toast').hidden=true;pop('<div class="kicker">Onda · Space V2</div><h2>Mỗi bài, một bước</h2><p>Chọn một trạm để thử bài. Chọn hành tinh để xem cả chặng. Cuộn lên để khám phá tiếp.</p><p class="muted">Mỗi trạm dùng một câu hỏi minh họa. Tiến độ lưu trên trình duyệt này. Chuỗi 7 ngày và số sao ban đầu là dữ liệu mẫu.</p>'+[0,3,5,12].map((n,i)=>'<button class="row" onclick="progress='+n+';save();render();modal.close()">'+['Bắt đầu từ bài đầu tiên','Về bản mẫu ban đầu · 3/12','Thử đến hành tinh Aqua · 5/12','Xem khi đã hoàn thành'][i]+'</button>').join('')+'<a class="row" href="course-journey-space.html">So sánh với phiên bản 1 ↗</a>')}
 render()
+if(location.hash==='#lesson-4-done'){
+ history.replaceState(null,'',location.pathname)
+ if(progress===3){progress++;save();requestAnimationFrame(()=>render(true))}
+}
 </script></body></html>

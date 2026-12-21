@@ -12,11 +12,25 @@ A phone user should know what to do next and feel free to leave. Follow the [beh
 
 ## Key flows
 
-**First attempt.** Mai opens a published lesson. Show the title, purpose and video controls. Start playback on request. Keep practice within reach without making Mai watch to the end.
+**First attempt.** Mai opens a published lesson. Show the title, purpose and video controls. Start playback on request. When playback ends, show the first quiz question immediately and move focus to it. Skip the intermediate start screen. Mai can also enter practice early or replay the video.
 
-**A useful mistake.** Mai picks a leading question. The sketch checks each tap immediately. For the pilot, let Mai confirm her choice before submitting. Explain which words suggest an answer. Leave time to read before she decides to retry. A wrong answer never forces a replay.
+**A useful mistake.** Mai picks a leading question. Mai can change her selection before pressing Check. Explain which words suggest an answer. Leave time to read before she decides to retry. A wrong answer never forces a replay.
 
 **Review.** Mai returns after a break. Offer the question before revealing the earlier answer. Keep replay available. Show saved progress only after the server confirms it. Let her finish without starting another lesson.
+
+[Try the video and quiz](.working/video-quiz.html) · [Video](screenshots/01-video.png) · [Question](screenshots/02-quiz.png) · [Try again](screenshots/03-retry.png) · [Correct answer](screenshots/04-correct.png)
+
+The example uses a silent, captioned animation and local scoring. The app will score on the server.
+
+## Companion exploration
+
+[Try the full-screen conversation](.working/video-quiz-chat.html) · [Compare reading and typing](screenshots/chat-flow.png)
+
+This prototype explores a later release. Responses are scripted. The keyboard in the comparison is simulated.
+
+On phones, keep one invitation in the lesson. Open the conversation full screen on request. Show the lesson and playback time or quiz context in the header. Keep the composer above the keyboard and let messages scroll independently.
+
+Pause playback while chatting. Return to the same position and resume only if the video was playing. Preserve the selected answer, conversation and unsent text while the lesson stays open.
 
 ## Component patterns
 

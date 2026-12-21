@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="vi"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onda · Trò chuyện cùng Mây</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1ff;color:#172345;font:16px/1.45 ui-rounded,system-ui,sans-serif}main{max-width:530px;margin:0 auto;background:white;padding:0 21px 20px;min-height:100dvh;display:flex;flex-direction:column}header,.line,button,.controls,a{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between}header{height:68px}.brand{font-weight:900;color:#5746d9;letter-spacing:-2px;font-size:31px}a{color:#535982;text-decoration:none;font-weight:650;font-size:14px;min-height:44px}a svg{width:20px}
+.track{display:flex;gap:7px;margin-bottom:22px}.track i{height:7px;background:#e9eaf7;border-radius:12px;flex:1;overflow:hidden}.track b{display:block;height:100%;background:#1bc3a9;border-radius:12px;width:0}
+.tag{color:#6252d4;text-transform:uppercase;font-size:12px;letter-spacing:1.35px;font-weight:800}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.9px;line-height:1.18;margin:7px 0 18px}h2{font-size:21px;letter-spacing:-.5px;line-height:1.3;margin:8px 0 16px}p{color:#515f7e}button{cursor:pointer;justify-content:center;color:inherit;font:inherit;font-weight:700;border:none;background:none;padding:0;min-height:44px}button:focus-visible,a:focus-visible{outline:3px solid #ff9532;outline-offset:2px}button:active{transform:translateY(2px)}.purple{color:#5848cc;font-size:14px}
+.player{background:#151e48;border-radius:22px;overflow:hidden}video{width:100%;display:block;aspect-ratio:16/9;cursor:pointer}.controls{padding:1px 10px;color:white;font-size:12px;font-variant-numeric:tabular-nums;gap:6px}.controls button{width:44px;font-size:19px}.controls input{width:0;flex:1;accent-color:#52e6c8;min-height:35px;cursor:pointer}.hint{padding:16px 17px;background:#f0efff;border-radius:19px;margin:22px 0 12px}.hint b{color:#5344b8;display:block;margin-bottom:5px}.hint p{color:#393b71}.sub{font-size:14px;line-height:1.55;color:#637090}.push{margin-top:auto;padding-top:18px}
+.primary{background:#5849dc;color:white;border-radius:17px;box-shadow:0 5px #3930a7;min-height:54px;width:100%;margin-bottom:6px;font-size:17px}.primary:disabled{background:#e8ebf7;color:#5c6486;box-shadow:0 4px #d4d9eb;cursor:default}
+.answer{width:100%;text-align:left;justify-content:flex-start;padding:13px;gap:13px;margin:0 0 13px;border:2px solid #dfe4f1;box-shadow:0 3px #e9edf5;border-radius:18px;line-height:1.36;font-weight:600}
+.answer b{border-radius:11px;flex:0 0 33px;height:33px;display:grid;place-items:center;background:#f1f3fc;color:#586184}
+.answer[aria-pressed=true]{border-color:#7061ee;background:#f2f0ff;box-shadow:0 3px #b8adff}
+.answer[aria-pressed=true] b{background:#5949db;color:white}
+.answer.ok{background:#e3faf3;border-color:#1bb79a;box-shadow:0 3px #ace7d8}.answer.ok b{background:#0c8873}.answer.wrong{background:#fff5e4;border-color:#e89936;box-shadow:0 3px #ffdfb0}.answer.wrong b{background:#a95c0e}
+#feedback{font-size:15px;padding:14px 17px;border-radius:18px;background:#fff3d9;color:#784413;margin-top:16px}
+#feedback.good{background:#ddf9f0;color:#07594e}
+#feedback b{display:block;font-size:17px;margin-bottom:4px}
+#done{text-align:center;padding-top:20px}#done video{border-radius:25px;cursor:auto}#done h2{font-size:27px;margin-top:24px}
+[hidden]{display:none!important}
+@media(min-width:600px){main{margin:25px auto;border-radius:30px;min-height:min(790px,94dvh);padding:0 30px 28px}}
+@media(max-width:365px){main{padding-inline:15px}h1{font-size:23px}.answer{font-size:15px;padding:10px}.tag{font-size:11px}}
+
+.whale{width:44px;height:44px;flex:none}
+#ask{margin:16px 0 0;justify-content:flex-start;text-align:left;background:linear-gradient(110deg,#dff9f7,#f1efff);border-radius:18px;color:#27385f;padding:9px 13px;gap:11px}
+#ask span{flex:1;font-size:15px}#ask small{display:block;color:#505f82;font-weight:500}#ask b{font-size:24px;color:#5746d9}
+html:has(dialog[open]){overflow:hidden}
+dialog{background:white;color:#172345;position:fixed;inset:auto;left:50%;translate:-50% 0;top:var(--top,0);height:var(--vh,100dvh);width:min(100%,580px);margin:0;max-width:none;max-height:none;border:0;padding:0}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#14234d88}
+#chatHead{display:flex;align-items:center;gap:9px;padding:9px 14px;padding-top:max(9px,env(safe-area-inset-top));border-bottom:1px solid #e7e8fa;flex:none}
+#chatHead strong{font-size:17px}#chatHead small{display:block;color:#586581;font-size:12px}
+#chatHead em{font:700 11px system-ui;color:#5849bb;background:#edeaff;padding:2px 6px;border-radius:7px;vertical-align:2px}
+#back{width:44px;background:#f2f3fb;border-radius:50%}
+#back svg,#send svg,#latest svg{width:22px;height:22px}
+#return{font-size:14px;color:#5644c9;margin-left:auto;padding:0 4px}
+#thread{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1;padding:14px 16px 6px;background:linear-gradient(#fafbff,#fff);scrollbar-width:thin}
+.bubble{width:fit-content;max-width:88%;margin:0 0 15px;padding:12px 15px;background:#eff1fb;border-radius:19px 19px 19px 4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#1f3053;font-size:16px}
+.mine{background:#5a49d7;color:#fff;margin-left:auto;border-radius:19px 19px 4px 19px}
+.topic{font-size:12px;text-align:center;font-weight:650;color:#60698a;margin:5px 0 17px}
+#composer{position:relative;flex:none;padding:10px 13px max(12px,env(safe-area-inset-bottom));border-top:1px solid #e8eaf5}
+#composer form{display:flex;align-items:flex-end;background:#f5f6fc;border:1px solid #dfe3f5;padding:5px;border-radius:24px;gap:6px}
+#composer form:focus-within{border-color:#7867ec;box-shadow:0 0 0 2px #edeaff}
+textarea{font:inherit;resize:none;flex:1;min-width:0;border:0;outline:none;padding:10px;background:none;color:inherit;min-height:44px;max-height:min(98px,22vh)}
+#send{border-radius:50%;width:44px;height:44px;background:#5947dc;color:white}
+#send:disabled{background:#d2d5eb}
+#latest{position:absolute;bottom:calc(100% + 6px);right:16px;width:44px;background:white;border-radius:50%;box-shadow:0 2px 12px #25337033;color:#5548ce}
+#prompts{display:flex;gap:8px;flex-wrap:wrap}
+#prompts button{color:#5344c2;border:1px solid #d8d4fa;border-radius:20px;padding:7px 13px;font-size:14px}
+#chat.short #prompts{display:none}
+#chat.short #chatHead{padding-block:4px}
+#chat.short #composer{padding-block:6px}
+@media(min-width:760px){dialog{border-radius:24px;max-height:850px;top:max(var(--top),calc((var(--vh) - 850px)/2))}}
+</style>
+<main>
+<header><div class="brand">onda</div><a href="course-journey-space-v2.html"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16"/></svg>Lộ trình</a></header>
+<div class="track"><i><b id="p1"></b></i><i><b id="p2"></b></i></div>
+<div class="tag">Đặt câu hỏi · Bài 04</div><h1>Hỏi mà không dẫn dắt</h1>
+<section id="watch">
+<div class="player"><video playsinline muted preload="auto" aria-label="Ví dụ về cách hỏi một người bạn đến muộn" src="open-question.mp4" id="clip"></video>
+<div class="controls"><button id="play" aria-label="Phát">▶</button><span id="time">0:00</span><input type="range" aria-label="Tua video" id="seek" min="0" max="20" step=".01" value="0"><span>0:20</span><button id="full" aria-label="Toàn màn hình">⛶</button></div></div>
+<div class="hint"><b>Thử để ý nhé</b><p>Hai câu hỏi cùng nói về việc đến muộn. Câu nào cho người bạn nhiều cơ hội kể chuyện hơn?</p></div>
+<p class="sub">Hết video, bạn sẽ thử một câu hỏi trong tình huống mới.</p>
+</section>
+<section id="quiz" hidden>
+<div class="line"><div class="tag">Thử sức · 1/1</div><button class="purple" onclick="replay()">↺ &nbsp; Xem lại video</button></div>
+<h2 tabindex="-1" id="question">Bạn mình đang lo về dự án mới. Bạn sẽ hỏi gì để bạn ấy kể thêm?</h2>
+<div id="answers"></div><div id="feedback" role="status" hidden></div>
+</section>
+<section id="done" hidden><div class="tag">Hoàn thành bài học</div><h2>Bạn đã để người kia tự kể!</h2><p>Trong cuộc trò chuyện tiếp theo, thử hỏi một câu mở rồi dành vài giây để lắng nghe.</p><div class="hint" id="status"></div><button style="margin:auto" class="purple" onclick="showQuiz(true)">Ôn lại câu hỏi</button></section>
+<button id="ask" aria-haspopup="dialog"><svg viewBox="0 0 82 82" class="whale" aria-hidden="true"><circle cx="41" cy="41" r="38" fill="#c2efee"/><path d="M32 42Q17 46 15 33Q4 24 6 39L1 39Q1 51 16 49Q24 72 52 64C83 57 76 21 52 22Q34 21 32 42Z" fill="#21c9c8" stroke="#183969" stroke-width="3" stroke-linejoin="round"/><path d="M29 59Q42 59 47 52Q56 44 70 48Q63 70 29 59" fill="#f4ffff"/><path d="M29 49Q20 59 34 56L40 51" fill="#13aebd" stroke="#183969" stroke-width="2.5" stroke-linecap="round"/><g fill="#183969"><ellipse cx="45" cy="39" rx="2.5" ry="3.6"/><ellipse cx="63" cy="38" rx="2.5" ry="3.6"/></g><path d="M51 41q3 5 6 0" fill="none" stroke="#183969" stroke-width="2.4" stroke-linecap="round"/><path d="M42 45h3m19-1h3" stroke="#ff9191" stroke-width="4" stroke-linecap="round"/><path fill="#fff" d="M43 20Q25 19 31 11Q39 9 43 20M46 18Q45 5 53 7Q58 11 46 18"/><path fill="#ffbc3b" d="M69 7L72 14L79 17L72 19L69 27L66 19L59 17L66 14Z"/></svg><span>Hỏi Mây <small id="label">Giải thích đoạn đang xem</small></span><b>›</b></button><div class="push"><button class="primary" id="action">Xem video &nbsp; ▶</button></div>
+</main>
+<dialog aria-label="Trò chuyện với Mây" id="chat">
+<div id="chatHead"><button id="back" aria-label="Về bài học" autofocus><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M15 5L8 12L15 19"/></svg></button><svg viewBox="0 0 82 82" class="whale" aria-hidden="true"><circle cx="41" cy="41" r="38" fill="#c2efee"/><path d="M32 42Q17 46 15 33Q4 24 6 39L1 39Q1 51 16 49Q24 72 52 64C83 57 76 21 52 22Q34 21 32 42Z" fill="#21c9c8" stroke="#183969" stroke-width="3" stroke-linejoin="round"/><path d="M29 59Q42 59 47 52Q56 44 70 48Q63 70 29 59" fill="#f4ffff"/><path d="M29 49Q20 59 34 56L40 51" fill="#13aebd" stroke="#183969" stroke-width="2.5" stroke-linecap="round"/><g fill="#183969"><ellipse cx="45" cy="39" rx="2.5" ry="3.6"/><ellipse cx="63" cy="38" rx="2.5" ry="3.6"/></g><path d="M51 41q3 5 6 0" fill="none" stroke="#183969" stroke-width="2.4" stroke-linecap="round"/><path d="M42 45h3m19-1h3" stroke="#ff9191" stroke-width="4" stroke-linecap="round"/><path fill="#fff" d="M43 20Q25 19 31 11Q39 9 43 20M46 18Q45 5 53 7Q58 11 46 18"/><path fill="#ffbc3b" d="M69 7L72 14L79 17L72 19L69 27L66 19L59 17L66 14Z"/></svg><div><strong>Mây</strong> <em>AI</em><small id="where"></small></div><button id="return">Về bài học</button></div>
+<div id="thread" tabindex="0" aria-label="Lịch sử trò chuyện"><div id="history" role="log"></div><div id="prompts"></div></div>
+<div id="composer"><button aria-label="Tin mới nhất" id="latest" hidden><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 4V20M5 13L12 20L19 13"/></svg></button>
+<form><textarea id="input" rows="1" aria-label="Nhắn Mây" placeholder="Nhắn Mây…" enterkeyhint="send"></textarea><button id="send" disabled aria-label="Gửi"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M12 20V4M5 11L12 4L19 11"/></svg></button></form></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id),v=$('clip'),action=$('action'),fb=$('feedback')
+const answers=['Bạn lo vì thiếu thời gian à?','Điều gì khiến bạn lo nhất về dự án này?','Bạn thử lập kế hoạch chưa?']
+const explain=['“Thiếu thời gian” là lý do mình đoán trước. Thử để bạn ấy tự nói điều đang lo nhé.','Bạn đã hỏi về nỗi lo mà không đoán nguyên nhân. Giờ hãy dừng một chút để lắng nghe.','Câu này gợi ý cách giải quyết hơi sớm. Thử tìm hiểu nỗi lo của bạn ấy trước nhé.']
+let selected=-1, checked=false, phase='watch'
+function view(name){phase=name;$('label').textContent={watch:'Giải thích đoạn đang xem',quiz:'Xin gợi ý cho câu hỏi này',done:'Thử đóng vai cùng Mây'}[name]; for(const s of ['watch','quiz','done'])$(s).hidden=s!==name;window.scrollTo(0,0)}
+function toggle(){if(v.paused)v.play().catch(failed);else v.pause()}
+$('clip').onclick=$('play').onclick=toggle
+$('seek').oninput=e=>v.currentTime=Number(e.target.value)
+$('full').onclick=()=>{if(v.requestFullscreen)v.requestFullscreen();else v.webkitEnterFullscreen?.()}
+function failed(){if(phase==='watch'){action.innerText='Tải lại video';action.onclick=()=>{v.load();toggle()}}}
+v.onerror=failed
+function playback(){
+ if(phase!=='watch')return
+ $('play').textContent=v.paused?'▶':'Ⅱ'
+ $('play').ariaLabel=v.paused?'Phát':'Tạm dừng'
+ action.innerText=v.paused&&v.currentTime===0?'Xem video  ▶':'Làm quiz ngay  →'
+ action.onclick=v.paused&&v.currentTime===0?toggle:()=>showQuiz(false)
+}
+v.onpause=v.onplay=playback
+v.ontimeupdate=()=>{if(phase==='watch'){$('seek').value=v.currentTime;$('time').textContent='0:'+String(Math.floor(v.currentTime)).padStart(2,'0');$('p1').style.width=v.currentTime*5+'%'}}
+v.onended=async()=>{if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});showQuiz(true)}
+function replay(){view('watch');v.currentTime=0;v.play().catch(failed)}
+function showQuiz(reset){
+ v.pause();view('quiz');$('p1').style.width='100%'
+ if(reset||!$('answers').children.length){
+ selected=-1;checked=false;fb.hidden=true;$('p2').style.width=0
+ $('answers').innerHTML=answers.map((a,i)=>'<button class="answer" aria-pressed="false" onclick="choose('+i+')"><b>'+('ABC'[i])+'</b>'+a+'</button>').join('')
+ }
+ update();$('question').focus({preventScroll:true})
+}
+function choose(i){selected=i;[...$('answers').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));update()}
+function update(){
+ action.disabled=selected<0
+ action.textContent=!checked?'Kiểm tra':selected===1?'Hoàn thành bài học':'Thử lại'
+ action.onclick=!checked?grade:selected===1?finish:()=>showQuiz(true)
+}
+function grade(){
+ if(selected<0||checked)return
+ checked=true;$('label').textContent='Trao đổi về câu trả lời'
+ const right=selected===1
+ for(const b of $('answers').children)b.disabled=true
+ $('answers').children[selected].classList.add(right?'ok':'wrong')
+ fb.className=right?'good':'';fb.hidden=false;fb.innerHTML='<b>'+(right?'✓ Đúng rồi!':'Thử một góc khác nhé')+'</b>'+explain[selected]
+ $('p2').style.width=right?'100%':'50%';update();action.scrollIntoView({block:'nearest'})
+}
+function finish(){
+ view('done')
+ let msg='Bạn có thể quay lại ôn bài bất cứ lúc nào.'
+ try{localStorage.setItem('onda-companion-demo-04','done');msg='Đã lưu tiến độ trên trình duyệt này.'}catch{}
+ $('status').textContent=msg
+ action.textContent='Về lộ trình →';action.onclick=()=>location.href='course-journey-space-v2.html'
+}
+const chat=$('chat'),thread=$('thread'),draft=$('input'),vv=window.visualViewport
+let playing=false,lastStage='',follow=true,readAt=0
+const nearEnd=()=>thread.scrollHeight-thread.clientHeight-thread.scrollTop<36
+function bottom(){thread.scrollTop=thread.scrollHeight;follow=true;$('latest').hidden=true}
+function fit(){
+ if(!chat.open)return
+ const h=vv?.height||innerHeight
+ chat.style.setProperty('--vh',h+'px')
+ chat.style.setProperty('--top',(vv?.offsetTop||0)+'px')
+ chat.classList.toggle('short',h<550)
+ if(follow)bottom()
+}
+vv?.addEventListener('resize',fit)
+vv?.addEventListener('scroll',fit)
+window.addEventListener('resize',fit)
+thread.onscroll=()=>{follow=nearEnd();$('latest').hidden=follow}
+$('latest').onclick=bottom
+function msg(text,kind='bubble'){
+ const p=document.createElement('div');p.className=kind;p.textContent=text;$('history').append(p)
+}
+function reply(text){
+ const q=text.toLowerCase()
+ if(phase==='quiz'&&!checked)return q.includes('thêm')?'Thử bỏ những từ đoán trước lý do. Câu nào vẫn mời người bạn kể tiếp?':'Thử đọc từng câu như thể bạn là người được hỏi. Câu nào cho bạn nhiều cách trả lời hơn “có” hoặc “không”?'
+ if(phase==='done'||(phase==='quiz'&&checked&&selected===1))return q.includes('vai')?'Mình là đồng nghiệp của bạn nhé. “Mình vừa trình bày xong mà vẫn thấy không ổn…” Bạn sẽ hỏi mình điều gì?':q.includes('gì')||q.includes('nào')?'Mình chưa rõ mọi người có hiểu ví dụ cuối không. Bạn đã cho mình cơ hội tự nói ra điều đó.':'Thử bắt đầu bằng “Điều gì…” để mình có thể tự kể nhé.'
+ if(phase==='quiz')return selected===0?'Bạn đã đoán rằng người kia thiếu thời gian. Nếu bỏ dự đoán này, bạn sẽ hỏi thế nào?':'Bạn đã đề nghị lập kế hoạch. Trước khi khuyên, bạn có thể hỏi về điều khiến người kia lo.'
+ if(q.includes('ví dụ')||q.includes('công việc'))return 'Thay vì “Bạn mệt vì buổi họp dài à?”, thử hỏi “Bạn thấy buổi họp hôm nay thế nào?” rồi để người kia tự kể.'
+ if(q.includes('tự nhiên')||q.includes('thân mật'))return 'Thử nói “Kể mình nghe xem hôm nay thế nào?” rồi chờ một chút. Người kia có thể tự chọn điều muốn kể.'
+ if(q.includes('im lặng')||q.includes('chờ'))return 'Hãy cho họ vài giây. Nếu họ vẫn chưa muốn kể, bạn có thể nói “Khi nào muốn nói, mình sẵn sàng nghe nhé.”'
+ return v.currentTime<12?'“Vì kẹt xe” gợi sẵn một nguyên nhân. Thử hỏi “Trên đường có chuyện gì vậy?” để bạn ấy tự kể.':'Câu hỏi mở cho người kia tự chọn điều muốn kể. Dừng một chút sau khi hỏi để họ có thời gian suy nghĩ.'
+}
+function send(text){
+ if(!text.trim())return
+ $('prompts').replaceChildren();msg(text.trim(),'bubble mine');msg(reply(text));bottom()
+}
+function sizeInput(){
+ draft.style.height='auto';draft.style.height=draft.scrollHeight+'px';$('send').disabled=!draft.value.trim();if(follow)bottom()
+}
+draft.oninput=sizeInput
+$('composer').querySelector('form').onsubmit=e=>{e.preventDefault();send(draft.value);draft.value='';sizeInput();draft.focus({preventScroll:true})}
+draft.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();draft.form.requestSubmit()}}
+$('ask').onclick=()=>{
+ playing=phase==='watch'&&!v.paused;v.pause()
+ const locationLabel=phase==='watch'?'Video · '+$('time').textContent:phase==='done'?'Thực hành':'Quiz · 1/1'
+ $('where').textContent='Bài 04 · '+locationLabel
+ $('return').textContent=phase==='watch'?'Về video':phase==='quiz'?'Về quiz':'Về bài học'
+ const stage=phase+(phase==='quiz'&&checked?selected:'')
+ if(stage!==lastStage){
+  lastStage=stage;msg('Hỏi mà không dẫn dắt · '+locationLabel,'topic')
+  let intro=phase==='watch'?'Mình đã dừng video ở đây. Bạn muốn hỏi gì về cách đặt câu hỏi?':phase==='done'?'Thử đóng vai đồng nghiệp với mình nhé?':checked?'Bạn muốn cùng xem lại cách hỏi vừa rồi không?':'Mình có thể gợi ý một chút để bạn tự chọn câu trả lời.'
+  msg(intro)
+  $('prompts').replaceChildren()
+  for(const t of phase==='watch'?['Giải thích đoạn này','Ví dụ khác']:phase==='done'||(checked&&selected===1)?['Thử đóng vai']:['Gợi ý cho mình','Gợi ý thêm']){
+   let b=document.createElement('button');b.textContent=t;b.onclick=()=>send(t);$('prompts').append(b)
+  }
+  follow=true
+ }
+ chat.showModal();fit();sizeInput();if(follow)bottom();else thread.scrollTop=readAt
+}
+function closeChat(){readAt=thread.scrollTop;chat.close()}
+$('back').onclick=$('return').onclick=closeChat
+chat.oncancel=e=>{e.preventDefault();closeChat()}
+chat.onclose=()=>{if(playing&&phase==='watch')v.play().catch(failed)}
+playback()
+if(location.hash==='#review')showQuiz(true)
+</script></body></html>
