@@ -75,14 +75,13 @@ test('a first lesson: separate reward lines, then one coral and the sentence tha
   // The summary link names the lesson, so its coral grows in (E06-REQ-07.2).
   await expect(page).toHaveURL(/\/ocean(\?new=[0-9a-f-]{36})?$/)
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
-  await expect(page.getByText(m('ocean.audience'))).toBeVisible()
   await expect(page.getByText(m('ocean.changed').replace('{title}', SAMPLE))).toBeVisible()
   await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
   await expect(page.locator('main img[src^="/my-ocean/"]').first()).toHaveAttribute('alt', '')
-  // The numbers are secondary and labelled in text.
-  await expect(page.locator('dt', { hasText: m('ocean.corals') }).locator('xpath=following-sibling::dd')).toHaveText('1')
-  await expect(page.locator('dt', { hasText: m('ocean.stars') }).locator('xpath=following-sibling::dd')).toHaveText('4')
-  await expect(page.locator('dt', { hasText: m('ocean.streak') }).locator('xpath=following-sibling::dd')).toHaveText('1 day')
+  // The numbers are chips on the reef, each labelled in text.
+  await expect(page.locator('[data-chip="corals"]')).toHaveText(`${m('ocean.corals')}: 1`)
+  await expect(page.locator('[data-chip="stars"]')).toContainText('4')
+  await expect(page.locator('[data-chip="streak"]')).toHaveText('1 day in a row')
   await expect(page.getByText(m('ocean.welcomeBack'))).toHaveCount(0)
 })
 
@@ -103,7 +102,7 @@ test('answering the lesson again earns nothing new: its summary lists no reward 
 test('no completed lesson: My Ocean invites the member to a first lesson (E06-REQ-03.4)', async ({ page }) => {
   await signIn(page, await newMember())
   await page.goto('/ocean')
-  await expect(page.getByText(m('ocean.emptyTitle'))).toBeVisible()
+  await expect(page.getByText(m('ocean.emptyBody'))).toBeVisible()
   await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(0)
   await page.getByRole('link', { name: m('ocean.start') }).click()
   await expect(page).toHaveURL(/\/$/)
@@ -136,7 +135,8 @@ test('after a break the member is welcomed back with nothing taken away and no p
   await page.goto('/ocean')
   await expect(page.getByText(m('ocean.welcomeBack'))).toBeVisible()
   await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
-  await expect(page.locator('dt', { hasText: m('ocean.stars') }).locator('xpath=following-sibling::dd')).toHaveText('4')
-  await expect(page.locator('dt', { hasText: m('ocean.streak') }).locator('xpath=following-sibling::dd')).toHaveText('0 days')
+  await expect(page.locator('[data-chip="stars"]')).toContainText('4')
+  // A zero streak shows no chip: nothing cold to read after a break.
+  await expect(page.locator('[data-chip="streak"]')).toHaveCount(0)
   await expect(page.getByRole('main')).not.toContainText(/lost|broke|missed|hurry|expires|countdown/i)
 })

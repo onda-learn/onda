@@ -67,7 +67,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }]) {
   })
 }
 
-test('long answer options wrap, the letter stays on the first line, the privacy notice is quiet', async ({ page }) => {
+test('long answer options wrap, the letter stays on the first line', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 })
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
   const id = await draftLesson({ title: `Long options ${crypto.randomUUID().slice(0, 6)}` })
@@ -92,10 +92,4 @@ test('long answer options wrap, the letter stays on the first line, the privacy 
     expect(await row.evaluate((e) => e.scrollWidth - e.clientWidth), `option ${i} does not overflow`).toBeLessThanOrEqual(0)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-
-  const aside = page.locator('aside').filter({ hasText: m('privacy.body') })
-  await expect(aside).toBeVisible()
-  expect((await aside.boundingBox())!.height).toBeLessThanOrEqual(110)
-  expect(await aside.evaluate((e) => getComputedStyle(e).borderTopWidth)).toBe('0px')
-  expect(await aside.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeLessThanOrEqual(13)
 })

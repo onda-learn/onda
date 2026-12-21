@@ -23,7 +23,7 @@ export function LanguageSwitch({
   const [selected, setSelected] = useState(current)
   return (
     <>
-      <ScreenHeading title={t('title')} intro={t('intro')} />
+      <ScreenHeading title={t('title')} />
       <div role="group" aria-label={t('title')} className="flex flex-col gap-3">
         {locales.map((code) => {
           const on = code === selected

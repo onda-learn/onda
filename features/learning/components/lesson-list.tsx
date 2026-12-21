@@ -11,14 +11,12 @@ export type Lecture = { id: string; title: string; lessons: LessonListItem[] }
 export type Course = { id: string; title: string; theme: Theme; lectures: Lecture[]; done: number; total: number; href: string }
 
 function Lessons({ items }: { items: LessonListItem[] }) {
-  const t = useTranslations('lessonList')
   return (
     <ul className="flex flex-col gap-2">
       {items.map((l) => (
         <li key={l.id}>
           <a href={l.href} className="flex min-h-14 flex-col justify-center rounded-lg border-2 border-line px-4 py-2 shadow-[0_3px_var(--color-lip)]">
             <span className="font-semibold">{l.title}</span>
-            <span className="text-support text-muted">{t('activities', { count: l.activityCount })}</span>
           </a>
         </li>
       ))}
@@ -44,15 +42,15 @@ export function LessonList({ courses, otherLessons }: { courses: Course[]; other
       <div className="flex flex-col gap-7">
         {courses.map((c) => (
           <section key={c.id} aria-labelledby={`course-${c.id}`}>
-            <h2 id={`course-${c.id}`} className="text-xl font-extrabold tracking-[-0.5px]">{c.title}</h2>
+            <h2 id={`course-${c.id}`} className="text-lg font-extrabold">{c.title}</h2>
             <div className="mb-3 flex items-center justify-between gap-2">
-              <p className="text-support font-bold text-muted">{map('progress', { done: c.done, total: c.total })}</p>
+              <p className="text-sm font-bold text-muted">{map('progress', { done: c.done, total: c.total })}</p>
               <QuietAction href={c.href}>{t('openMap')}</QuietAction>
             </div>
             <div className="flex flex-col gap-5">
               {c.lectures.map((lec) => (
                 <div key={lec.id}>
-                  <h3 className="mb-2 text-label font-extrabold uppercase tracking-[1.35px] text-primary">{lec.title}</h3>
+                  <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-primary">{lec.title}</h3>
                   <Lessons items={lec.lessons} />
                 </div>
               ))}
@@ -61,7 +59,7 @@ export function LessonList({ courses, otherLessons }: { courses: Course[]; other
         ))}
         {otherLessons.length > 0 && (
           <section aria-labelledby="other-lessons">
-            <h2 id="other-lessons" className="mb-3 text-xl font-extrabold tracking-[-0.5px]">{t('otherLessons')}</h2>
+            <h2 id="other-lessons" className="mb-3 text-lg font-extrabold">{t('otherLessons')}</h2>
             <Lessons items={otherLessons} />
           </section>
         )}

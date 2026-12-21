@@ -20,8 +20,6 @@ type Props = {
   activityId?: string
   replayHref: string
   nextHref: string
-  // A preview of a draft saves nothing.
-  preview?: boolean
   // Review only: the member's last answer, shown behind a reveal.
   earlier?: EarlierAnswer
 }
@@ -35,7 +33,7 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
   }
 }
 
-export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier: earlierNow, preview }: Props) {
+export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier: earlierNow }: Props) {
   const router = useRouter()
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(quizReducer, initialQuizState)
@@ -94,7 +92,6 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
       earlier={earlier}
       canReveal={earlier !== undefined}
       earlierRevealed={earlierBesideResult}
-      preview={preview}
       replayHref={replayHref}
       nextHref={nextHref}
       onSelect={(index) => dispatch({ type: 'select', index })}

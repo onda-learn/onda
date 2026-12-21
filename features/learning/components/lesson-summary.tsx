@@ -4,9 +4,8 @@ import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components
 import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StarCount } from '@/features/shared/components/star-count'
-import { StateNotice } from '@/features/shared/components/state-notice'
 
-export type SummaryData = { headline: string; body: string }
+export type SummaryData = { headline: string }
 
 // One line for each reward this completion earned. A repeat with no reward shows none (E06-REQ-04.1).
 function RewardLines({ rewards }: { rewards: Rewards }) {
@@ -19,7 +18,7 @@ function RewardLines({ rewards }: { rewards: Rewards }) {
   if (lines.length === 0) return null
   return (
     <section aria-labelledby="rewards-title" className="mt-4">
-      <h2 id="rewards-title" className="text-label font-extrabold uppercase tracking-[1.35px] text-primary">
+      <h2 id="rewards-title" className="sr-only">
         {t('rewardsTitle')}
       </h2>
       <ul className="mt-2 flex flex-col gap-2">
@@ -35,28 +34,24 @@ function RewardLines({ rewards }: { rewards: Rewards }) {
 }
 
 // Shown only after every activity is complete, and after the server confirmed the save.
-// A preview of a draft saves nothing, so it makes no such claim.
 export function LessonSummary({
   summary,
   homeHref,
   reviewHref,
   oceanHref,
   rewards = null,
-  saved = true,
 }: {
   summary: SummaryData
   homeHref: string
   reviewHref: string
   oceanHref: string
   rewards?: Rewards | null
-  saved?: boolean
 }) {
   const t = useTranslations('summary')
   return (
     <>
       <Mascot size={88} />
-      <ScreenHeading tag={t('tag')} title={summary.headline} intro={summary.body} />
-      {saved && <StateNotice tone="success">{t('saved')}</StateNotice>}
+      <ScreenHeading title={summary.headline} />
       {rewards && <RewardLines rewards={rewards} />}
       <Footer>
         <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>

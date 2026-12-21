@@ -57,7 +57,7 @@ export function Reef({ corals, size = 'full', growLessonId }: { corals: Coral[];
           <span className={`block h-5 w-9 bg-contain bg-no-repeat ${f.back ? '-scale-x-100' : ''}`} style={{ backgroundImage: `url(/my-ocean/${f.src}.svg)` }} />
         </span>
       ))}
-      <div className={`relative flex content-end items-end justify-center px-[6%] pt-6 ${compact ? 'h-36' : 'min-h-44 flex-wrap'}`}>
+      <div className={`relative flex content-end items-end justify-center px-[6%] pt-6 ${compact ? 'h-36' : 'min-h-72 flex-wrap'}`}>
         {shown.map((c, i) => (
           <span key={c.lessonId} className={`block origin-bottom ${!compact && i >= columns ? '-mt-4' : ''} ${c.lessonId === growLessonId ? 'animate-coral-grow' : ''}`} style={{ width: `${100 / columns}%` }}>
             <Image

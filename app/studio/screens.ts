@@ -11,7 +11,7 @@ const defs = {
   ocean: { title: 'My Ocean', states: ['empty', 'small', 'large', 'returning', 'new-coral'] },
   review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
-  privacy: { title: 'Progress privacy notice', states: ['notice'] },
+  privacy: { title: 'Progress privacy statement', states: ['statement'] },
   profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error'] },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const

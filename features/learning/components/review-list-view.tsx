@@ -13,7 +13,7 @@ export function ReviewListView({ lessons, lessonsHref }: { lessons: ReviewListLe
       <div className="flex flex-col gap-6">
         {lessons.map((l) => (
           <section key={l.id} aria-labelledby={`review-${l.id}`}>
-            <h2 id={`review-${l.id}`} className="mb-2 text-label font-extrabold uppercase tracking-[1.35px] text-primary">{l.title}</h2>
+            <h2 id={`review-${l.id}`} className="mb-2 text-sm font-extrabold uppercase tracking-wide text-primary">{l.title}</h2>
             <ul className="flex flex-col gap-2">
               {l.questions.map((q) => (
                 <li key={q.id}>

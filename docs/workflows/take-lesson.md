@@ -33,7 +33,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 ```mermaid
 sequenceDiagram
     Learner->>Onda: Open lesson
-    Onda-->>Learner: Show current activity, position and privacy notice
+    Onda-->>Learner: Show current activity and position
     Onda-->>Learner: Show quiz when preceding video ends
     Learner->>Onda: Submit answer
     Onda->>Server: Score answer

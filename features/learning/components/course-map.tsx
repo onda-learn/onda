@@ -53,8 +53,8 @@ function Landmark({ lecture, art }: { lecture: MapLecture; art: string }) {
     <div className="flex flex-col items-center">
       <Image src={art} alt="" width={80} height={80} unoptimized className={lecture.state === 'upcoming' ? 'opacity-70' : ''} />
       <div className="mt-1 w-36 rounded-md bg-(--sky) px-1 py-0.5 text-center">
-        <h2 className="text-support font-extrabold leading-tight text-white">{lecture.title}</h2>
-        <p className="text-label font-bold uppercase tracking-[1.35px] text-(--accent)">{state}</p>
+        <h2 className="text-sm font-extrabold leading-tight text-white">{lecture.title}</h2>
+        <p className="text-sm font-bold uppercase tracking-wide text-(--accent)">{state}</p>
       </div>
     </div>
   )
@@ -74,13 +74,13 @@ function StopLink({ stop, x, marker }: { stop: Stop; x: number; marker: string }
   return (
     <a
       href={stop.href}
-      className={`absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-action font-extrabold ${CIRCLE[stop.state]}`}
+      className={`absolute top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-base font-extrabold ${CIRCLE[stop.state]}`}
       style={{ left: `${x}%` }}
     >
       <span aria-hidden>{stop.state === 'done' ? '✓' : stop.number}</span>
       <span className={`absolute top-1/2 w-max max-w-[8.5rem] -translate-y-1/2 rounded-md bg-(--sky) px-2 py-1 ${toLeft ? 'right-full mr-2 text-right' : 'left-full ml-2'}`}>
-        <span className="block text-label font-bold uppercase tracking-[1.35px] text-(--accent)">{state}</span>
-        <span className="block text-support font-bold leading-tight text-white">{stop.title}</span>
+        <span className="block text-sm font-bold uppercase tracking-wide text-(--accent)">{state}</span>
+        <span className="block text-sm font-bold leading-tight text-white">{stop.title}</span>
       </span>
       {stop.state === 'current' && <Image src={`/journey/${marker}`} alt="" width={52} height={52} unoptimized className="absolute -top-10 left-1/2 -translate-x-1/2" />}
     </a>
@@ -98,8 +98,8 @@ export function CourseMapView({ title, description, theme, map }: CourseMapViewP
 
   return (
     <>
-      <ScreenHeading tag={t('mapLabel')} title={title} intro={description ?? undefined} />
-      <p className="mb-3 text-support font-bold text-muted">{t('progress', { done: map.done, total: map.total })}</p>
+      <ScreenHeading title={title} intro={description ?? undefined} />
+      <p className="mb-3 text-sm font-bold text-muted">{t('progress', { done: map.done, total: map.total })}</p>
       <div className={`overflow-hidden rounded-xl px-2 py-4 ${sky}`}>
         <ol role="list" aria-label={t('mapLabel')}>
           {points.map((p, n) => {
@@ -127,13 +127,12 @@ export function CourseMapView({ title, description, theme, map }: CourseMapViewP
       <Footer pinned>
         {map.current ? (
           <div className="rounded-lg border-2 border-line bg-hint p-3">
-            <p className="text-label font-extrabold uppercase tracking-[1.35px] text-primary">{t('position', { current: map.current.number, total: map.total })}</p>
-            <p className="mb-2 mt-0.5 text-action font-bold leading-snug">{map.current.title}</p>
+            <p className="mb-2 text-base font-bold leading-snug">{map.current.title}</p>
             <PrimaryAction href={map.current.href}>{t('continue')}</PrimaryAction>
           </div>
         ) : (
           <>
-            {map.complete && <StateNotice tone="success" title={t('completeTitle')}>{t('completeBody')}</StateNotice>}
+            {map.complete && <StateNotice tone="success">{t('completeTitle')}</StateNotice>}
             <QuietAction href="/lessons">{t('allLessons')}</QuietAction>
           </>
         )}

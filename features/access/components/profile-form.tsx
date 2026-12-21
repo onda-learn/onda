@@ -19,6 +19,7 @@ export function ProfileForm({
   avatar,
   avatarError = false,
   languageHref = '/language',
+  privacyHref = '/privacy',
   onSubmit,
   onPickAvatar,
   onSignOut,
@@ -29,11 +30,13 @@ export function ProfileForm({
   avatar: string | null
   avatarError?: boolean
   languageHref?: string
+  privacyHref?: string
   onPickAvatar?: (id: AvatarId) => void
   onSubmit?: (form: FormData) => void
   onSignOut?: () => void
 }) {
   const t = useTranslations('profile')
+  const tp = useTranslations('privacy')
   return (
     <form
       className="flex flex-1 flex-col"
@@ -42,7 +45,7 @@ export function ProfileForm({
         onSubmit?.(new FormData(e.currentTarget))
       }}
     >
-      <ScreenHeading title={t('title')} intro={t('intro')} />
+      <ScreenHeading title={t('title')} />
       <div className="flex flex-col gap-4">
         {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
         {status === 'saved' && <StateNotice tone="success">{t('saved')}</StateNotice>}
@@ -57,6 +60,7 @@ export function ProfileForm({
           {status === 'saving' ? t('saving') : t('save')}
         </PrimaryAction>
         <QuietAction href={languageHref}>{t('language')}</QuietAction>
+        <QuietAction href={privacyHref}>{tp('title')}</QuietAction>
         <QuietAction onClick={onSignOut}>{t('signOut')}</QuietAction>
       </Footer>
     </form>

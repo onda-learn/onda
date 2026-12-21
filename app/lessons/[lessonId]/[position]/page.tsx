@@ -30,11 +30,9 @@ export default async function Page({ params, searchParams }: Props) {
     const nextHref = pos < n ? at(pos + 1) : `/lessons/${lessonId}/summary`
     const done = new Set(view.completed)
     const header: VideoLesson = {
-      lectureTitle: view.lectureTitle ?? undefined,
       lessonTitle: view.title,
       videoTitle: view.title,
       hint: view.goal || undefined,
-      preview: view.preview,
       activityIndex: pos,
       activityCount: n,
       completed: view.activities.map((a) => done.has(a.id)),
@@ -84,7 +82,6 @@ export default async function Page({ params, searchParams }: Props) {
           questionIndex={index + 1}
           questionCount={questions.length}
           activityId={activity.id}
-          preview={view.preview}
           replayHref={at(replay ? replay.position : 1)}
           nextHref={index + 1 < questions.length ? `${at(pos)}?q=${index + 2}` : nextHref}
         />

@@ -146,7 +146,6 @@ test('the chips show stars and days in a row as text, and the card shows the nex
 
   const card = page.getByRole('region', { name: SECOND })
   await expect(card.getByRole('heading', { level: 2, name: SECOND })).toBeVisible()
-  await expect(card.getByText(`${who.activities} activities`, { exact: true })).toBeVisible()
   await expect(card.getByText(m('home.progress').replace('{done}', '1').replace('{total}', String(who.activities)), { exact: true })).toBeVisible()
   await expect(card.locator('[data-progress-bar]')).toBeVisible()
   await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)

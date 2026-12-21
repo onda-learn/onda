@@ -15,7 +15,7 @@ export function ScreenShell({ children, exitHref, nav }: { children: React.React
           {/* The wordmark stays at least 72px wide (brand guide). */}
           <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
           {exitHref && (
-            <a href={exitHref} className="inline-flex min-h-11 items-center px-1 text-support font-bold text-muted">
+            <a href={exitHref} className="inline-flex min-h-11 items-center px-1 text-sm font-bold text-muted">
               {t('lessons')}
             </a>
           )}

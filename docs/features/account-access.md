@@ -46,6 +46,8 @@ A member picks one of eight ocean portraits on their profile: octopus, turtle, s
 
 Until a member picks one, Onda shows a neutral circle with the first letter of their display name. Onda never picks for them and never requires a choice. The avatar shows on the profile, on My Ocean and in the greeting on the home page. The pilot has no avatar upload, and other members never see it. The mascot Mây stays distinct from member avatars.
 
+The profile also links to the privacy page at `/privacy`, which says who can see a member's progress and My Ocean ([progress](learning-progress.md)). **Built.**
+
 The picker is one radio group. Arrow keys move the selection, each option names its animal, the selected option shows a check mark besides its outline, and every target is at least 44 px. The database accepts only the eight identifiers or no value. See [`public.members`](../data-models/public/members.md).
 
 The pilot has no member directory, group management or separate publisher role.

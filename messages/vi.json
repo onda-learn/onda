@@ -5,27 +5,24 @@
   },
   "signIn": {
     "title": "Đăng nhập",
-    "intro": "Dùng email và mật khẩu của tài khoản Onda.",
     "email": "Email",
     "password": "Mật khẩu",
     "submit": "Đăng nhập",
     "submitting": "Đang đăng nhập…",
     "error": "Email và mật khẩu chưa khớp. Bạn thử lại nhé.",
-    "help": "Quên mật khẩu? Hãy nhờ người quản lý Onda gửi email mới cho bạn."
+    "help": "Quên mật khẩu? Nhờ người quản lý Onda gửi email mới."
   },
   "setPassword": {
     "title": "Đặt mật khẩu",
-    "intro": "Chọn tên hiển thị và mật khẩu cho những lần đăng nhập sau.",
-    "introRecovery": "Chọn mật khẩu mới cho những lần đăng nhập sau.",
     "displayName": "Tên hiển thị",
     "password": "Mật khẩu",
     "passwordHint": "Chọn mật khẩu bạn chưa dùng ở nơi khác.",
     "submit": "Lưu và tiếp tục",
     "submitting": "Đang lưu…",
-    "error": "Hãy chọn mật khẩu dài ít nhất {min} ký tự rồi thử lại.",
-    "errorDisplayName": "Hãy nhập tên hiển thị dài từ 1 đến 80 ký tự.",
-    "expiredTitle": "Liên kết này không còn dùng được",
-    "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
+    "error": "Mật khẩu cần ít nhất {min} ký tự.",
+    "errorDisplayName": "Tên hiển thị cần 1 đến 80 ký tự.",
+    "expiredTitle": "Liên kết đã hết hạn",
+    "expiredBody": "Nhờ người quản lý Onda gửi email mới."
   },
   "nav": {
     "label": "Điều hướng chính",
@@ -36,29 +33,25 @@
   },
   "home": {
     "keepLearning": "Học tiếp",
-    "upNext": "Tiếp theo",
-    "allDone": "Bạn đã học hết các bài hiện có. Mở bất kỳ bài nào để xem lại.",
-    "openLessons": "Xem tất cả bài học",
+    "allDone": "Bạn đã học hết các bài.",
+    "openLessons": "Xem bài học",
     "greetingFirst": "Mình cùng trồng cụm san hô đầu tiên nhé.",
     "greetingToday": "Hôm nay bạn học tốt lắm.",
     "greetingPlain": "Rất vui được gặp lại bạn.",
-    "greetingBack": "Chào mừng bạn quay lại, rạn san hô vẫn như bạn đã để lại.",
-    "streakChip": "{count} ngày học liên tiếp",
-    "progress": "Đã xong {done}/{total} hoạt động",
+    "greetingBack": "Chào bạn quay lại, rạn san hô vẫn như cũ.",
+    "progress": "Đã xong {done}/{total} bước",
     "courses": "Khóa học"
   },
   "lessonList": {
     "title": "Bài học",
-    "activities": "{count} hoạt động",
     "otherLessons": "Bài học khác",
     "emptyTitle": "Chưa có bài học nào.",
-    "emptyBody": "Các bài học đã xuất bản sẽ hiện ở đây.",
-    "openMap": "Mở bản đồ khóa học"
+    "emptyBody": "Bài học sẽ hiện ở đây.",
+    "openMap": "Mở bản đồ"
   },
   "courseMap": {
     "mapLabel": "Bản đồ khóa học",
     "progress": "Đã xong {done}/{total} chặng",
-    "position": "Chặng {current}/{total}",
     "stopDone": "Đã xong",
     "stopCurrent": "Bạn đang ở đây",
     "stopUpcoming": "Chưa học",
@@ -67,29 +60,25 @@
     "lectureUpcoming": "Sắp tới",
     "continue": "Tiếp tục",
     "completeTitle": "Đã hoàn thành khóa học",
-    "completeBody": "Bạn đã đi hết mọi chặng. Mở bất kỳ chặng nào để xem lại.",
     "allLessons": "Tất cả bài học",
     "notFoundTitle": "Khóa học này không có sẵn.",
-    "notFoundBody": "Khóa học có thể đã bị gỡ hoặc chưa được xuất bản."
+    "notFoundBody": "Khóa học có thể đã bị gỡ."
   },
   "lesson": {
-    "progress": "Hoạt động {current}/{total}",
+    "progress": "Bước {current}/{total}",
     "videoLabel": "Video: {title}",
-    "hintTitle": "Trong bài học này",
-    "openActivity": "Mở hoạt động {n}",
-    "playNext": "Phát video tiếp theo",
-    "ended": "Video này đã xem xong.",
+    "openActivity": "Mở bước {n}",
+    "playNext": "Video tiếp theo",
     "preview": "Xem trước. Những gì bạn làm ở đây không được lưu.",
-    "afterVideo": "Hết video, bạn sẽ thử một câu hỏi.",
-    "startQuiz": "Làm quiz ngay",
+    "startQuiz": "Làm quiz",
     "loading": "Đang chuẩn bị video cho bạn…",
     "error": "Không tải được video.",
     "retry": "Thử phát lại",
     "leftVideo": "Hãy xem hết video này để hoàn thành bài học.",
-    "leftQuiz": "Hãy làm xong phần câu hỏi này để hoàn thành bài học."
+    "leftQuiz": "Hãy làm xong câu hỏi để hoàn thành bài học."
   },
   "quiz": {
-    "tag": "Thử sức · Câu {current}/{total}",
+    "tag": "Câu {current}/{total}",
     "choices": "Các lựa chọn",
     "replay": "Xem lại video",
     "check": "Kiểm tra",
@@ -100,85 +89,77 @@
     "correctTitle": "Đúng rồi!",
     "rowWrong": "Chưa đúng",
     "rowCorrect": "Đúng",
-    "rowEarlier": "Câu trả lời trước đây của bạn",
-    "offline": "Câu trả lời của bạn chưa được gửi.",
-    "offlineHint": "Lựa chọn của bạn vẫn được giữ. Khi có mạng, bạn thử gửi lại nhé.",
+    "rowEarlier": "Câu trả lời trước của bạn",
+    "offline": "Chưa gửi được câu trả lời.",
+    "offlineHint": "Lựa chọn vẫn được giữ. Có mạng thì bạn gửi lại nhé.",
     "retry": "Gửi lại",
-    "saveFailed": "Tiến độ của bạn chưa được lưu.",
+    "saveFailed": "Chưa lưu được. Bạn thử lại nhé.",
     "retrySave": "Lưu lại"
   },
   "summary": {
-    "tag": "Hoàn thành bài học",
     "headline": "Bạn đã hoàn thành “{title}”.",
-    "body": "Bạn có thể quay lại ôn các câu hỏi bất cứ lúc nào.",
-    "saved": "Tiến độ của bạn đã được lưu.",
     "back": "Về trang chủ",
     "review": "Ôn lại câu hỏi",
     "rewardsTitle": "Bạn nhận được lần này",
     "rewardDaily": "Sao mỗi ngày",
     "rewardLesson": "Thưởng hoàn thành bài",
-    "rewardBonus": "Thưởng chuỗi ngày học: {days} ngày liên tiếp",
+    "rewardBonus": "Thưởng {days} ngày liên tiếp",
     "rewardStars": "+{count} sao",
     "ocean": "Xem Đại dương của tôi"
   },
   "review": {
     "tag": "Ôn tập",
-    "intro": "Thử trả lời trước. Câu trả lời cũ sẽ hiện sau.",
-    "reveal": "Xem câu trả lời trước đây",
-    "earlierTitle": "Câu trả lời trước đây của bạn: {answer}",
-    "listIntro": "Chọn một câu hỏi để thử lại.",
+    "reveal": "Xem câu trả lời trước",
+    "earlierTitle": "Lần trước bạn chọn: {answer}",
     "done": "Xong",
     "emptyTitle": "Chưa có gì để ôn.",
     "emptyBody": "Học xong một bài, các câu hỏi sẽ chờ bạn ở đây.",
     "browse": "Xem các bài học"
   },
   "accessLost": {
-    "title": "Bài học này không còn dành cho bạn.",
-    "body": "Nội dung bài học không hiện ở đây. Bạn chọn bài khác để học tiếp nhé.",
-    "back": "Về danh sách bài học"
+    "title": "Bạn không còn xem được bài này",
+    "body": "Bạn chọn bài khác để học tiếp nhé.",
+    "back": "Về bài học"
   },
   "privacy": {
     "title": "Ai xem được tiến độ của bạn",
-    "body": "Vị trí đã lưu, câu trả lời và kết quả của bạn chỉ mình bạn xem được. Các thành viên khác, kể cả quản trị viên, không xem được. Người vận hành bản cài đặt Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc chúng.",
-    "back": "Về danh sách bài học"
+    "mine": "Vị trí, câu trả lời, kết quả và Đại dương của tôi chỉ mình bạn xem được.",
+    "others": "Thành viên khác, kể cả quản trị viên, không xem được.",
+    "operator": "Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc.",
+    "back": "Về hồ sơ"
   },
   "language": {
     "title": "Ngôn ngữ",
-    "intro": "Chọn ngôn ngữ bạn dùng trong Onda.",
     "en": "English",
     "vi": "Tiếng Việt",
     "done": "Xong"
   },
   "unavailable": {
-    "title": "Hiện chưa kết nối được với Onda.",
-    "body": "Bạn vẫn đang đăng nhập. Hãy thử lại sau ít phút."
+    "title": "Chưa kết nối được với Onda.",
+    "body": "Bạn thử lại sau ít phút nhé."
   },
   "profile": {
     "title": "Hồ sơ",
-    "intro": "Cách mọi người thấy tên của bạn.",
     "avatar": "Ảnh đại diện",
-    "avatarError": "Chưa lưu được ảnh đại diện. Hãy thử lại.",
+    "avatarError": "Chưa lưu được ảnh. Bạn thử lại nhé.",
     "displayName": "Tên hiển thị",
     "nickname": "Biệt danh",
     "save": "Lưu",
     "saving": "Đang lưu…",
     "saved": "Đã lưu.",
-    "error": "Tên hiển thị cần dài từ 1 đến 80 ký tự.",
+    "error": "Tên hiển thị cần 1 đến 80 ký tự.",
     "language": "Ngôn ngữ",
     "signOut": "Đăng xuất"
   },
   "ocean": {
     "title": "Đại dương của tôi",
-    "audience": "Chỉ bạn nhìn thấy Đại dương của tôi. Thành viên khác, kể cả quản trị viên, không xem được. Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu và có thể đọc dữ liệu gốc.",
-    "changed": "Thêm một cụm san hô mới vì bạn đã hoàn thành “{title}”.",
-    "changedUntitled": "Thêm một cụm san hô mới vì bạn đã hoàn thành một bài học.",
-    "welcomeBack": "Chào mừng bạn quay lại. Rạn san hô vẫn như bạn đã để lại.",
-    "emptyTitle": "Rạn san hô của bạn đang chờ cụm san hô đầu tiên.",
-    "emptyBody": "Hoàn thành một bài học, một cụm san hô sẽ mọc ở đây.",
+    "changed": "San hô mới từ bài “{title}”.",
+    "changedUntitled": "San hô mới từ một bài học.",
+    "welcomeBack": "Chào mừng bạn quay lại. Rạn vẫn như cũ.",
+    "emptyBody": "Hoàn thành một bài học, san hô sẽ mọc ở đây.",
     "corals": "San hô",
     "stars": "Sao",
-    "streak": "Chuỗi ngày học",
-    "days": "{count} ngày",
+    "streak": "{count} ngày liên tiếp",
     "start": "Bắt đầu một bài học",
     "lessons": "Về trang chủ",
     "link": "Đại dương của tôi"

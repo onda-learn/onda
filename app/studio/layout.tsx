@@ -8,7 +8,7 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   if (!studioEnabled(process.env.NODE_ENV)) notFound()
   return (
     <>
-      <nav className="bg-ink px-4 py-1 text-xs text-white">
+      <nav className="bg-ink px-4 py-1 text-sm text-white">
         <a href="/studio" className="inline-flex min-h-8 items-center font-bold">← Studio</a>
       </nav>
       {children}

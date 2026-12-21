@@ -25,7 +25,7 @@ export function TextField({
   const described = [error && errorId, hint && hintId].filter(Boolean).join(' ')
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={name} className="text-support font-bold">
+      <label htmlFor={name} className="text-sm font-bold">
         {label}
       </label>
       <input
@@ -40,12 +40,12 @@ export function TextField({
         className="min-h-12 w-full rounded-2xl border-2 border-line bg-surface px-3.5 text-base disabled:bg-page"
       />
       {error && (
-        <p id={errorId} role="alert" className="rounded-md bg-error px-3 py-2 text-support font-bold text-error-ink">
+        <p id={errorId} role="alert" className="rounded-md bg-error px-3 py-2 text-sm font-bold text-error-ink">
           {error}
         </p>
       )}
       {hint && (
-        <p id={hintId} className="text-support text-muted">
+        <p id={hintId} className="text-sm text-muted">
           {hint}
         </p>
       )}
