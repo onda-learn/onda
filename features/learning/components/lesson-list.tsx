@@ -12,9 +12,9 @@ function Lessons({ items }: { items: LessonListItem[] }) {
     <ul className="flex flex-col gap-2">
       {items.map((l) => (
         <li key={l.id}>
-          <a href={l.href} className="flex min-h-14 flex-col justify-center rounded-[18px] border-2 border-line px-4 py-2 shadow-[0_3px_#e9edf5]">
+          <a href={l.href} className="flex min-h-14 flex-col justify-center rounded-lg border-2 border-line px-4 py-2 shadow-[0_3px_var(--color-lip)]">
             <span className="font-semibold">{l.title}</span>
-            <span className="text-sm text-muted">{t('activities', { count: l.activityCount })}</span>
+            <span className="text-support text-muted">{t('activities', { count: l.activityCount })}</span>
           </a>
         </li>
       ))}
@@ -43,7 +43,7 @@ export function LessonList({ courses, otherLessons }: { courses: Course[]; other
             <div className="flex flex-col gap-5">
               {c.lectures.map((lec) => (
                 <div key={lec.id}>
-                  <h3 className="mb-2 text-xs font-extrabold uppercase tracking-[1.35px] text-brand">{lec.title}</h3>
+                  <h3 className="mb-2 text-label font-extrabold uppercase tracking-[1.35px] text-primary">{lec.title}</h3>
                   <Lessons items={lec.lessons} />
                 </div>
               ))}

@@ -7,8 +7,8 @@ type ActionProps = {
 }
 
 const PRIMARY =
-  'flex min-h-[54px] w-full items-center justify-center rounded-2xl bg-action px-4 text-[17px] font-bold text-white shadow-[0_5px_var(--color-action-deep)] disabled:bg-[#e8ebf7] disabled:text-[#5c6486] disabled:shadow-[0_4px_#d4d9eb] motion-safe:active:translate-y-0.5'
-const QUIET = 'inline-flex min-h-11 items-center justify-center px-2 text-sm font-bold text-action'
+  'flex min-h-[54px] w-full items-center justify-center rounded-md bg-primary px-4 text-action font-bold text-white shadow-[0_5px_var(--color-primary-edge)] disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-[0_4px_var(--color-disabled-lip)] motion-safe:active:translate-y-0.5'
+const QUIET = 'inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-support font-bold text-primary'
 
 function Action({ className, href, children, disabled, onClick, submit }: ActionProps & { className: string }) {
   if (href) {

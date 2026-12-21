@@ -1,6 +1,6 @@
 {
   "shell": {
-    "brand": "onda",
+    "brand": "Onda",
     "lessons": "Bài học"
   },
   "signIn": {
@@ -61,7 +61,7 @@
     "rowCorrect": "Đúng",
     "rowEarlier": "Câu trả lời trước đây của bạn",
     "offline": "Câu trả lời của bạn chưa được gửi.",
-    "offlineHint": "Lựa chọn của bạn vẫn được giữ.",
+    "offlineHint": "Lựa chọn của bạn vẫn được giữ. Khi có mạng, bạn thử gửi lại nhé.",
     "retry": "Gửi lại",
     "saveFailed": "Tiến độ của bạn chưa được lưu.",
     "retrySave": "Lưu lại"
@@ -81,11 +81,12 @@
     "listIntro": "Chọn một câu hỏi để thử lại.",
     "done": "Xong",
     "emptyTitle": "Chưa có gì để ôn.",
+    "emptyBody": "Học xong một bài, các câu hỏi sẽ chờ bạn ở đây.",
     "browse": "Xem các bài học"
   },
   "accessLost": {
     "title": "Bài học này không còn dành cho bạn.",
-    "body": "Nội dung bài học không được hiển thị ở đây.",
+    "body": "Nội dung bài học không hiện ở đây. Bạn chọn bài khác để học tiếp nhé.",
     "back": "Về danh sách bài học"
   },
   "privacy": {

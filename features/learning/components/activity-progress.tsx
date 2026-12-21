@@ -9,7 +9,7 @@ export function ActivityProgress({ current, total, completed, hrefs }: { current
       <div className="flex gap-1.5">
         {Array.from({ length: total }, (_, i) => {
           const filled = completed ? completed[i] === true || i === current - 1 : i < current
-          const bar = <span className={`block h-[7px] rounded-full ${filled ? 'bg-[#1bc3a9]' : 'bg-[#e9eaf7]'}`} />
+          const bar = <span className={`block h-[7px] rounded-full ${filled ? 'bg-progress' : 'bg-track'}`} />
           const href = hrefs?.[i]
           return href ? (
             <a key={i} href={href} aria-label={t('openActivity', { n: i + 1 })} aria-current={i === current - 1 ? 'step' : undefined} className="flex min-h-11 flex-1 items-center">
@@ -20,7 +20,7 @@ export function ActivityProgress({ current, total, completed, hrefs }: { current
           )
         })}
       </div>
-      <p className="mt-2 text-sm font-semibold text-muted">{t('progress', { current, total })}</p>
+      <p className="mt-2 text-support font-semibold text-muted">{t('progress', { current, total })}</p>
     </div>
   )
 }

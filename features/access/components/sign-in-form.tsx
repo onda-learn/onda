@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
+import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
@@ -26,12 +27,13 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
           onSubmit?.(new FormData(e.currentTarget))
         }}
       >
+        <Mascot size={88} />
         <ScreenHeading title={t('title')} intro={t('intro')} />
         <div className="flex flex-col gap-4">
           {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
           <TextField label={t('email')} name="email" type="email" autoComplete="email" disabled={busy} invalid={status === 'error'} />
           <TextField label={t('password')} name="password" type="password" autoComplete="current-password" disabled={busy} invalid={status === 'error'} />
-          <p className="text-sm text-muted">{t('help')}</p>
+          <p className="text-support text-muted">{t('help')}</p>
         </div>
         <Footer>
           <PrimaryAction submit disabled={busy}>

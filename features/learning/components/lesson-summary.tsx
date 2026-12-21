@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
+import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -11,6 +12,7 @@ export function LessonSummary({ summary, lessonsHref, reviewHref, saved = true }
   const t = useTranslations('summary')
   return (
     <>
+      <Mascot size={88} />
       <ScreenHeading tag={t('tag')} title={summary.headline} intro={summary.body} />
       {saved && <StateNotice tone="success">{t('saved')}</StateNotice>}
       <Footer>

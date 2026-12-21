@@ -1,10 +1,10 @@
 type Tone = 'info' | 'success' | 'warning' | 'error'
 
 const TONES: Record<Tone, string> = {
-  info: 'bg-wash text-[#393b71]',
-  success: 'bg-[#ddf9f0] text-[#07594e]',
-  warning: 'bg-[#fff3d9] text-[#784413]',
-  error: 'bg-[#fdecec] text-[#7a1f1f]',
+  info: 'bg-hint text-ink',
+  success: 'bg-success text-success-ink',
+  warning: 'bg-retry text-retry-ink',
+  error: 'bg-error text-error-ink',
 }
 
 // Words carry the meaning; color only supports them. Changes are announced.
@@ -23,9 +23,9 @@ export function StateNotice({
     <div
       role={alert ? 'alert' : 'status'}
       aria-live={alert ? 'assertive' : 'polite'}
-      className={`rounded-[18px] px-4 py-3.5 text-[15px] leading-snug ${TONES[tone]}`}
+      className={`rounded-lg px-4 py-3.5 text-base leading-snug ${TONES[tone]}`}
     >
-      {title && <p className="text-[17px] font-bold">{title}</p>}
+      {title && <p className="text-action font-bold">{title}</p>}
       {children && <div className={title ? 'mt-1' : ''}>{children}</div>}
     </div>
   )

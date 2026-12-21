@@ -56,7 +56,7 @@ export function LessonVideoView({
         {state === 'ready' && (
           <>
             {lesson.hint && <StateNotice title={t('hintTitle')}>{lesson.hint}</StateNotice>}
-            <p className="text-sm leading-relaxed text-muted">{t('afterVideo')}</p>
+            <p className="text-support leading-relaxed text-muted">{t('afterVideo')}</p>
           </>
         )}
         <PrivacyNotice />

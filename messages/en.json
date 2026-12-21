@@ -1,6 +1,6 @@
 {
   "shell": {
-    "brand": "onda",
+    "brand": "Onda",
     "lessons": "Lessons"
   },
   "signIn": {
@@ -61,7 +61,7 @@
     "rowCorrect": "Correct",
     "rowEarlier": "Your earlier answer",
     "offline": "Your answer hasn’t been sent yet.",
-    "offlineHint": "Your choice is kept.",
+    "offlineHint": "Your choice is kept. Try again when you’re back online.",
     "retry": "Retry",
     "saveFailed": "Your progress hasn’t been saved yet.",
     "retrySave": "Retry saving"
@@ -81,11 +81,12 @@
     "listIntro": "Pick a question to try again.",
     "done": "Done",
     "emptyTitle": "Nothing to review yet.",
+    "emptyBody": "Finish a lesson and its questions will wait for you here.",
     "browse": "Browse lessons"
   },
   "accessLost": {
     "title": "This lesson is no longer available to you.",
-    "body": "Nothing from it is shown here.",
+    "body": "Nothing from it is shown here. Pick another lesson to carry on.",
     "back": "Back to lessons"
   },
   "privacy": {
