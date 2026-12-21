@@ -17,7 +17,17 @@ Open the [avatar picker and reef studies](ocean.html). The picker previews eight
 
 The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
 
-`my-ocean/fish-1.svg` to `fish-3.svg` are **placeholders**: three small fish in the Onda palette that swim across the reef. They are original shapes, not part of the gallery. Replace them when the artwork set provides fish. Keep the filenames and draw them facing right.
+### [My Ocean Asset Pack v1](my-ocean/pack.html)
+
+![Turtle Bay, Moonlit Passage, Peach Cove and Mint Gardens](my-ocean/preview.png)
+
+Open the page locally to see four reef studies and select any of the 52 original, transparent SVGs. Each scene uses the individual files. To try a layout, edit its list in `pack.html`. Each entry gives the filename without the extension, centre x, bottom y and width on a 640 × 400 canvas. A negative width flips the drawing horizontally.
+
+- Start with one of four 640 × 160 sand beds. Align its bottom with the canvas.
+- Layer eight rocks, twelve corals and six plants from back to front. Add six sea creatures and eight small decorations. These files use 120 × 120 squares.
+- Place the eight fish in open water. Each faces right in a 120 × 70 frame.
+
+The app uses `fish-1.svg` through `fish-3.svg` in the existing swim paths. The other drawings and four compositions are design samples. They do not change what learners earn.
 
 ## Brand artwork
 
@@ -27,4 +37,4 @@ Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS
 
 Use the [logo export guide](brand/README.md) to choose a web image or a print file.
 
-`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/my-ocean/` holds copies of the nine coral SVGs (`coral-1` to `coral-4`, `branch`, `plate`, `fan`, `kelp`, `tube`) and the three placeholder fish for My Ocean and the home page. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.
+`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/my-ocean/` holds copies of the nine coral SVGs (`coral-1` to `coral-4`, `branch`, `plate`, `fan`, `kelp`, `tube`) and the first three fish for My Ocean and the home page. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.

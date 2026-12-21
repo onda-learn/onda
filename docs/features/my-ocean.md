@@ -87,7 +87,7 @@ The reef, compact and full, moves gently: rising bubbles, swaying corals, slow l
 - Motion uses CSS transforms and opacity only. The video and quiz screens have none.
 - From a lesson summary that earned a coral, My Ocean grows that coral in once, over about 2.4 seconds. A link that names any other lesson grows nothing.
 - With the reduced-motion preference set, the reef is still and the new coral appears at once.
-- The fish are placeholder drawings until the artwork set provides them.
+- The home page shows two fish and My Ocean shows three. They come from [My Ocean Asset Pack v1](../../assets/onda/my-ocean/pack.html).
 
 ## The lesson summary
 

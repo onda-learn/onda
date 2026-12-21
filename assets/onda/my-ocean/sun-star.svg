@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(12 10) scale(.8)">
+<g transform="translate(60 62) rotate(14) scale(1)">
+<g transform="translate(0 0) rotate(0) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<g transform="translate(0 0) rotate(60) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<g transform="translate(0 0) rotate(120) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<g transform="translate(0 0) rotate(180) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<g transform="translate(0 0) rotate(240) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<g transform="translate(0 0) rotate(300) scale(1)">
+<path fill="#ffd254" d="M-24 0Q0 -108 24 0Z"/>
+<ellipse fill="#fff4a5" cx="0" cy="-36" rx="4" ry="4"/>
+<ellipse fill="#fff4a5" cx="0" cy="-23" rx="3" ry="3"/>
+</g>
+<ellipse fill="#ffd254" cx="0" cy="0" rx="21" ry="21"/>
+<ellipse fill="#172955" cx="-12" cy="-3" rx="5" ry="5.75"/>
+<ellipse fill="#fff" cx="-13.2" cy="-5.15" rx="1.7" ry="1.7"/>
+<ellipse fill="#172955" cx="12" cy="-3" rx="5" ry="5.75"/>
+<ellipse fill="#fff" cx="10.8" cy="-5.15" rx="1.7" ry="1.7"/>
+<ellipse fill="#ff8791" cx="-18" cy="5" rx="5" ry="2.5"/>
+<ellipse fill="#ff8791" cx="18" cy="5" rx="5" ry="2.5"/>
+<g transform="translate(0 -3) rotate(0) scale(1)">
+<path fill="none" d="M-5 4q5 7 10 0" stroke="#172955" stroke-width="2.7"/>
+</g>
+</g>
+</g>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(60 104) rotate(-55) scale(0.7)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(-37) scale(0.85)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(-19) scale(0.96)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(-1) scale(1)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(17) scale(0.96)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(35) scale(0.85)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<g transform="translate(60 104) rotate(53) scale(0.7)">
+<ellipse fill="#ff917d" cx="0" cy="-39" rx="14" ry="46"/>
+<ellipse fill="#ffe7bd" cx="0" cy="-44" rx="9" ry="39"/>
+</g>
+<ellipse fill="#ee6158" cx="60" cy="100" rx="27" ry="10"/>
+</svg>
