@@ -1,0 +1,75 @@
+---
+name: Onda
+description: A light reading surface with tactile controls and small moments of play.
+colors:
+  background: '#EEF1FF'
+  surface: '#FFFFFF'
+  foreground: '#172345'
+  muted-foreground: '#515F7E'
+  primary: '#5849DC'
+  primary-foreground: '#FFFFFF'
+  primary-edge: '#3930A7'
+  disabled: '#E8EBF7'
+  disabled-foreground: '#5C6486'
+  border: '#DFE4F1'
+  selected: '#F2F0FF'
+  selected-border: '#7061EE'
+  progress: '#1BC3A9'
+  track: '#E9EAF7'
+  player: '#151E48'
+  hint: '#F0EFFF'
+  success: '#DDF9F0'
+  success-foreground: '#07594E'
+  retry: '#FFF3D9'
+  retry-foreground: '#784413'
+  focus: '#FF9532'
+typography:
+  body: {fontFamily: 'ui-rounded, system-ui, sans-serif', fontSize: 16px, lineHeight: 1.45}
+  title: {fontSize: 26px, lineHeight: 1.18, letterSpacing: '-0.9px'}
+  question: {fontSize: 21px, lineHeight: 1.3}
+  action: {fontSize: 17px, fontWeight: 700}
+rounded: {sm: 11px, md: 17px, lg: 18px, xl: 22px, full: 9999px}
+spacing: {compact: 15px, gutter: 21px, wide: 30px, section: 22px}
+components:
+  primary-button: {background: '{colors.primary}', radius: '{rounded.md}', minHeight: 54px}
+  choice: {radius: '{rounded.lg}', padding: 13px, gap: 13px}
+  video: {background: '{colors.player}', radius: '{rounded.xl}'}
+---
+
+# Onda
+
+## Brand & Style
+
+Use the video and quiz prototype as the visual baseline. Keep the lowercase onda wordmark compact and bold. Give the learner's material the most room. A whale or wave can welcome someone or mark a milestone. Leave it out when it competes with a question.
+
+## Colors
+
+Use ink on white with a pale periwinkle surround. Violet signals action. Mint shows progress alongside a text count. Reserve amber for a useful retry and green for success. If using shadcn/ui, map roles to the local theme. Scope the outer background separately from the white reading surface. Keep selected, correct and incorrect distinct.
+
+## Typography
+
+Inherit the body family throughout. Use the title for the lesson, the question size for prompts and 14px for supporting text. Let Vietnamese accents and longer translations wrap naturally. Limit uppercase to short context labels.
+
+## Layout & Spacing
+
+Center one white column up to 530px including padding. Start with 21px side gutters. At 365px and below use 15px and a 23px title. From 600px use 30px gutters and rounded outer corners. Let the primary action settle near the bottom on short screens of content and follow the content when it grows. Reserve safe area and shadow space.
+
+## Elevation & Depth
+
+Use a solid 5px lower edge in primary-edge on the main button and a subtle 3px lip on choices. Move an enabled control down 2px on press when motion is welcome. Keep reading areas flat.
+
+## Shapes
+
+Use the rounded scale above. Reserve pills for progress tracks and small badges. Keep the video at 16:9 with controls on a dark strip.
+
+## Components
+
+- Give one full-width primary action a clear verb. Use quiet text for replay and exit. Keep interactive targets at least 44 × 44px. Explain unavailable actions.
+- Make the whole answer row a single control. Use a 2px border, a 33px letter tile, left-aligned wrapping text and a visible selection mark. Expose selected state to assistive technology.
+- Pair a 7px segmented track with a localized activity count. For long sequences use a continuous bar if segments no longer fit.
+- Put feedback directly after the choices. Pair a result label with a concrete explanation and a next action. Announce changes in reading order.
+- Use a visible focus ring with separation from the control. Strengthen the prototype orange with a dark outer outline on light backgrounds. Keep focus distinct from selection.
+
+## Do's and Don'ts
+
+Prefer “Try another question” to a vague “Next” when the destination matters. Avoid nested card grids, punitive red screens and decorative motion during playback. Keep the space theme on the journey map.

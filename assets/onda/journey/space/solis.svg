@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 110 110">
+<defs>
+<radialGradient id="g3" cx=".28" cy=".18" r=".9">
+<stop stop-color="#ffda90"/>
+<stop offset=".61" stop-color="#ff7367"/>
+<stop offset="1" stop-color="#bb3577"/>
+</radialGradient>
+<clipPath id="c3">
+<circle cx="50" cy="50" r="36"/>
+</clipPath>
+</defs>
+<circle cx="50" cy="50" r="36" fill="url(#g3)"/>
+<g clip-path="url(#c3)">
+<g opacity=".56">
+<circle cx="29" cy="47" r="9" fill="#ffda90"/>
+<circle cx="29" cy="45" r="9" fill="#bb3577"/>
+<circle cx="55" cy="25" r="6" fill="#ffda90"/>
+<circle cx="55" cy="23" r="6" fill="#bb3577"/>
+<circle cx="69" cy="65" r="13" fill="#ffda90"/>
+<circle cx="69" cy="63" r="13" fill="#bb3577"/>
+<circle cx="34" cy="74" r="5" fill="#ffda90"/>
+<circle cx="34" cy="72" r="5" fill="#bb3577"/>
+<circle cx="78" cy="40" r="4" fill="#ffda90"/>
+<circle cx="78" cy="38" r="4" fill="#bb3577"/>
+<circle cx="42" cy="57" r="3" fill="#ffda90"/>
+<circle cx="42" cy="55" r="3" fill="#bb3577"/>
+</g>
+<path fill="#252268" opacity=".20" d="M18 67Q73 90 82 26L95 77L48 97Z"/>
+<path d="M25 35Q30 25 43 23" fill="none" stroke="white" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+</g>
+</svg>

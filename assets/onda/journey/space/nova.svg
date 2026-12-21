@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 110 110">
+<defs>
+<radialGradient id="g2" cx=".28" cy=".18" r=".9">
+<stop stop-color="#ffd0fc"/>
+<stop offset=".61" stop-color="#be80ff"/>
+<stop offset="1" stop-color="#6c43d9"/>
+</radialGradient>
+<clipPath id="c2">
+<circle cx="50" cy="50" r="36"/>
+</clipPath>
+</defs>
+<ellipse cx="50" cy="50" rx="53" ry="13" transform="rotate(-20 50 50)" stroke="#be80ff" stroke-width="7" fill="none"/>
+<circle cx="50" cy="50" r="36" fill="url(#g2)"/>
+<g clip-path="url(#c2)">
+<g transform="rotate(-16 50 50)" stroke-linecap="round" fill="none">
+<path stroke="#ffd0fc" stroke-width="8" d="M0 30Q30 37 87 30M51 65H85M15 58H35" opacity=".46"/>
+<path stroke="#6c43d9" stroke-width="6" d="M0 42H54M27 74Q38 70 65 74M68 42H95" opacity=".48"/>
+<path stroke="white" stroke-width="3" d="M31 23H48M16 51H60" opacity=".32"/>
+</g>
+<path fill="#252268" opacity=".20" d="M18 67Q73 90 82 26L95 77L48 97Z"/>
+<path d="M25 35Q30 25 43 23" fill="none" stroke="white" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+</g>
+<path transform="rotate(-20 50 50)" d="M-3 50A53 13 0 0 0 103 50" stroke="#ffd0fc" stroke-width="7" fill="none" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Onda · Ocean collection</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1120px;background:#eef1ff;color:#172345;font:16px/1.45 ui-rounded,system-ui,sans-serif;padding:26px}
+header,section{display:flex;align-items:center;gap:16px}
+header{margin-bottom:18px}
+header b{color:#5849dc;font-size:36px;font-weight:900;letter-spacing:-2px}
+header a{margin-left:auto;color:#515f7e}
+h1,h2{font-size:23px;margin:0;letter-spacing:-.5px}
+main{padding:24px;background:white;border-radius:28px}
+fieldset,article{display:grid;gap:14px;margin:18px 0 0;min-width:0;padding:0;border:0}
+fieldset{grid-template-columns:repeat(8,1fr)}
+label{position:relative;cursor:pointer;text-align:center;font-size:14px;font-weight:700}
+input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+img{display:block;width:100%}
+label img{border-radius:50%;border:4px solid white;margin-bottom:8px}
+input:checked+img{outline:3px solid #5849dc}
+input:focus-visible+img{outline:3px solid #172345}
+label:has(:checked)::after{content:'✓';position:absolute;top:0;right:0;color:white;background:#5849dc;border-radius:50%;width:24px;line-height:24px}
+output{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:700;color:#5849dc}
+output img{width:32px}
+h2{margin:28px 0 0}
+article{grid-template-columns:repeat(3,1fr)}
+article a{display:block;padding-bottom:14px;border-radius:22px;background:white;overflow:hidden;color:inherit;font-weight:750;text-decoration:none;text-align:center}
+article img{margin-bottom:12px}
+@media(max-width:900px){fieldset{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:660px){article{grid-template-columns:1fr}body,main{padding:14px}h1,h2{font-size:19px}fieldset{gap:14px 4px}label{font-size:12px}output{font-size:0}label:has(:checked)::after{width:17px;line-height:17px}}
+</style>
+<header><b>onda</b><a href="index.html">Artwork gallery</a></header>
+<main>
+<section><h1 id="pick">Choose your avatar</h1><output></output></section>
+<fieldset aria-labelledby="pick"></fieldset>
+</main>
+<h2>My Ocean · Reef studies</h2>
+<article>
+<a href="my-ocean/reefs/lagoon.svg"><img src="my-ocean/reefs/lagoon.svg" alt="">Sunlit Lagoon</a>
+<a href="my-ocean/reefs/arch.svg"><img src="my-ocean/reefs/arch.svg" alt="">Twilight Arch</a>
+<a href="my-ocean/reefs/peaks.svg"><img src="my-ocean/reefs/peaks.svg" alt="">Twin Peaks</a>
+</article>
+<script>
+const choices = document.querySelector('fieldset')
+for (const id of ['octopus','turtle','seal','puffer','shark','jelly','penguin','otter']) {
+  const name = ({jelly:'Jellyfish',puffer:'Pufferfish'})[id] || id[0].toUpperCase()+id.slice(1)
+  const picture = '<img src="avatars/'+id+'.svg" alt="">'
+  const item = document.createElement('label')
+  item.innerHTML = '<input type="radio" name="avatar" value="'+id+'">'+picture+name
+  item.onchange = () => document.querySelector('output').innerHTML = picture+name
+  choices.append(item)
+}
+choices.querySelector('input').click()
+</script>
+</html>
