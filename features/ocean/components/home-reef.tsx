@@ -1,5 +1,6 @@
 import { useTranslations } from 'next-intl'
 import { Figure } from '@/features/ocean/components/figure'
+import { StarCount } from '@/features/shared/components/star-count'
 import { Reef } from '@/features/ocean/components/reef'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { Avatar } from '@/features/shared/components/avatar'
@@ -21,7 +22,7 @@ export function HomeReef({ view, oceanHref, avatar, displayName }: { view: Ocean
           </a>
           {view.state === 'empty' && <p className="mb-2 text-support text-muted">{t('emptyTitle')}</p>}
           <dl className="grid grid-cols-2 gap-2">
-            <Figure label={t('stars')} value={String(view.stars)} />
+            <Figure label={t('stars')} value={<StarCount>{String(view.stars)}</StarCount>} />
             <Figure label={t('streak')} value={t('days', { count: view.streak })} />
           </dl>
         </div>
