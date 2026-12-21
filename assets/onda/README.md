@@ -17,6 +17,8 @@ Open the [avatar picker and reef studies](ocean.html). The picker previews eight
 
 The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
 
+`my-ocean/scenes/` holds the same three scenes split into addressable layers: `data-layer` names `sea`, `rays`, `particles`, `island`, `rocks`, `growth`, `fish` and `bubbles`, each `data-slot="N"` (with `data-kind` and `data-anchor="x y"`) is one coral in growth order, and each `data-fish="N"` is one fish. `my-ocean/reefs/` keeps the untouched studies, and [the scene preview](my-ocean/scenes/preview.html) shows slots 1 to n with a slider.
+
 `my-ocean/fish-1.svg` to `fish-3.svg` are **placeholders**: three small fish in the Onda palette that swim across the reef. They are original shapes, not part of the gallery. Replace them when the artwork set provides fish. Keep the filenames and draw them facing right.
 
 ## Brand artwork
