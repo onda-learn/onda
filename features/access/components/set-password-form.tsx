@@ -1,0 +1,52 @@
+'use client'
+
+import { useTranslations } from 'next-intl'
+import { Footer, PrimaryAction } from '@/features/shared/components/actions'
+import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StateNotice } from '@/features/shared/components/state-notice'
+import { TextField } from '@/features/shared/components/text-field'
+
+export type SetPasswordStatus = 'idle' | 'submitting' | 'error' | 'expired-link'
+
+// The display name comes first: the member enters it when they first set a password.
+export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatus; onSubmit?: (form: FormData) => void }) {
+  const t = useTranslations('setPassword')
+  if (status === 'expired-link') {
+    return (
+      <>
+        <ScreenHeading title={t('expiredTitle')} />
+        <StateNotice tone="warning" alert>{t('expiredBody')}</StateNotice>
+      </>
+    )
+  }
+  const busy = status === 'submitting'
+  return (
+    <form
+      className="flex flex-1 flex-col"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSubmit?.(new FormData(e.currentTarget))
+      }}
+    >
+      <ScreenHeading title={t('title')} intro={t('intro')} />
+      <div className="flex flex-col gap-4">
+        {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
+        <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} />
+        <TextField
+          label={t('password')}
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          hint={t('passwordHint')}
+          disabled={busy}
+          invalid={status === 'error'}
+        />
+      </div>
+      <Footer>
+        <PrimaryAction submit disabled={busy}>
+          {busy ? t('submitting') : t('submit')}
+        </PrimaryAction>
+      </Footer>
+    </form>
+  )
+}

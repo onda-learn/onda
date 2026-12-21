@@ -15,18 +15,18 @@ const PLAYERS = ['react-player', 'hls.js', '@vimeo/player', 'youtube-player'].ma
 }))
 
 const SERVICE_HOME = 'server/privileged/**'
-const STUDIO_HOME = 'app/studio/**'
+const STUDIO_HOME = ['app/studio/**', 'tests/**'] // the studio and its browser tests
 const PLAYER_HOME = 'features/learning/components/video-player.tsx'
 const files = ['**/*.{ts,tsx,mjs}']
 
 const imports = (opts) => ({ 'no-restricted-imports': ['error', opts] })
 
 const boundaries = [
-  { name: 'import-boundaries/default', files, ignores: [SERVICE_HOME, PLAYER_HOME, STUDIO_HOME], rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }) },
+  { name: 'import-boundaries/default', files, ignores: [SERVICE_HOME, PLAYER_HOME, ...STUDIO_HOME], rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }) },
   { name: 'import-boundaries/privileged', files: [SERVICE_HOME], ignores: [PLAYER_HOME], rules: imports({ patterns: [STUDIO], paths: PLAYERS }) },
   { name: 'import-boundaries/player', files: [PLAYER_HOME], rules: imports({ patterns: [SERVICE, STUDIO] }) },
-  // The studio may import itself and production code.
-  { name: 'import-boundaries/studio', files: [STUDIO_HOME], rules: imports({ patterns: [SERVICE], paths: PLAYERS }) },
+  // The studio and its tests may import the studio.
+  { name: 'import-boundaries/studio', files: STUDIO_HOME, rules: imports({ patterns: [SERVICE], paths: PLAYERS }) },
   {
     name: 'storage-boundary',
     files,

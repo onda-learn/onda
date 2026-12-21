@@ -2,5 +2,97 @@
   "home": {
     "title": "Chào mừng đến với Onda",
     "subtitle": "Học ngắn, nhớ lâu cho tổ chức của bạn."
+  },
+  "shell": {
+    "brand": "onda",
+    "lessons": "Bài học"
+  },
+  "signIn": {
+    "title": "Đăng nhập",
+    "intro": "Dùng email và mật khẩu của tài khoản Onda.",
+    "email": "Email",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập…",
+    "error": "Email và mật khẩu chưa khớp. Bạn thử lại nhé.",
+    "help": "Quên mật khẩu? Hãy nhờ người quản lý Onda gửi email mới cho bạn."
+  },
+  "setPassword": {
+    "title": "Đặt mật khẩu",
+    "intro": "Chọn tên hiển thị và mật khẩu cho những lần đăng nhập sau.",
+    "displayName": "Tên hiển thị",
+    "password": "Mật khẩu",
+    "passwordHint": "Chọn mật khẩu bạn chưa dùng ở nơi khác.",
+    "submit": "Lưu và tiếp tục",
+    "submitting": "Đang lưu…",
+    "error": "Hãy chọn mật khẩu dài hơn rồi thử lại.",
+    "expiredTitle": "Liên kết này không còn dùng được",
+    "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
+  },
+  "lessonList": {
+    "title": "Bài học",
+    "activities": "{count} hoạt động",
+    "otherLessons": "Bài học khác",
+    "emptyTitle": "Chưa có bài học nào.",
+    "emptyBody": "Các bài học đã xuất bản sẽ hiện ở đây."
+  },
+  "lesson": {
+    "progress": "Hoạt động {current}/{total}",
+    "videoLabel": "Video: {title}",
+    "hintTitle": "Thử để ý nhé",
+    "afterVideo": "Hết video, bạn sẽ thử một câu hỏi.",
+    "startQuiz": "Làm quiz ngay",
+    "loading": "Đang chuẩn bị video cho bạn…",
+    "error": "Không tải được video.",
+    "retry": "Thử phát lại"
+  },
+  "quiz": {
+    "tag": "Thử sức · Câu {current}/{total}",
+    "choices": "Các lựa chọn",
+    "replay": "Xem lại video",
+    "check": "Kiểm tra",
+    "checking": "Đang kiểm tra câu trả lời…",
+    "tryAgain": "Thử lại",
+    "continue": "Tiếp tục",
+    "wrongTitle": "Thử một góc khác nhé",
+    "correctTitle": "Đúng rồi!",
+    "rowWrong": "Chưa đúng",
+    "rowCorrect": "Đúng",
+    "rowEarlier": "Câu trả lời trước đây của bạn",
+    "offline": "Câu trả lời của bạn chưa được gửi.",
+    "offlineHint": "Lựa chọn của bạn vẫn được giữ.",
+    "retry": "Gửi lại",
+    "saveFailed": "Tiến độ của bạn chưa được lưu.",
+    "retrySave": "Lưu lại"
+  },
+  "summary": {
+    "tag": "Hoàn thành bài học",
+    "saved": "Tiến độ của bạn đã được lưu.",
+    "back": "Về danh sách bài học",
+    "review": "Ôn lại câu hỏi"
+  },
+  "review": {
+    "tag": "Ôn tập",
+    "intro": "Thử trả lời trước. Câu trả lời cũ sẽ hiện sau.",
+    "done": "Xong",
+    "emptyTitle": "Chưa có gì để ôn.",
+    "browse": "Xem các bài học"
+  },
+  "accessLost": {
+    "title": "Bài học này không còn dành cho bạn.",
+    "body": "Nội dung bài học không được hiển thị ở đây.",
+    "back": "Về danh sách bài học"
+  },
+  "privacy": {
+    "title": "Ai xem được tiến độ của bạn",
+    "body": "Vị trí đã lưu, câu trả lời và kết quả của bạn chỉ mình bạn xem được. Các thành viên khác, kể cả quản trị viên, không xem được. Người vận hành bản cài đặt Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc chúng.",
+    "back": "Về danh sách bài học"
+  },
+  "language": {
+    "title": "Ngôn ngữ",
+    "intro": "Chọn ngôn ngữ bạn dùng trong Onda.",
+    "en": "English",
+    "vi": "Tiếng Việt",
+    "done": "Xong"
   }
 }
