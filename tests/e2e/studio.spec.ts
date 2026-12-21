@@ -53,7 +53,7 @@ test('the set-password mock shows a message for the failing field', async ({ pag
   await page.goto('/studio/set-password?state=name-error')
   await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.errorDisplayName })).toBeVisible()
   await page.goto('/studio/set-password?state=password-error')
-  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.error })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.error.replace('{min}', '8') })).toBeVisible()
 })
 
 test('the sign-in mock shows the service-unavailable notice above the form', async ({ page }) => {
