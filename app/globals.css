@@ -56,6 +56,64 @@
   --spacing-wide: 30px;
   --spacing-section: 22px;
   --container-column: 530px;
+
+  /* The reef (E06-REQ-07): transform and opacity only, slow, never flashing. The reduced-motion rule below stops all of it. */
+  --animate-bubble-rise: bubble-rise 10s linear infinite;
+  --animate-coral-sway: coral-sway 6s ease-in-out infinite alternate;
+  --animate-ray-drift: ray-drift 14s ease-in-out infinite alternate;
+  --animate-fish-swim: fish-swim 36s linear infinite;
+  --animate-coral-grow: coral-grow 2.4s ease-out;
+
+  @keyframes bubble-rise {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(-160px);
+      opacity: 0;
+    }
+  }
+  @keyframes coral-sway {
+    from {
+      transform: rotate(-1.5deg);
+    }
+    to {
+      transform: rotate(1.5deg);
+    }
+  }
+  @keyframes ray-drift {
+    from {
+      transform: translateX(-8px);
+      opacity: 0.25;
+    }
+    to {
+      transform: translateX(8px);
+      opacity: 0.55;
+    }
+  }
+  /* Starts just off the left edge and ends past the right edge of the reef. */
+  @keyframes fish-swim {
+    from {
+      transform: translateX(-48px);
+    }
+    to {
+      transform: translateX(100cqw);
+    }
+  }
+  @keyframes coral-grow {
+    from {
+      transform: scale(0.1);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
 }
 
 body {

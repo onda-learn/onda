@@ -3,7 +3,8 @@ import { QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-export type LessonListItem = { id: string; title: string; activityCount: number; href: string }
+// `done`: the member completed every activity (E05-REQ-02.1).
+export type LessonListItem = { id: string; title: string; activityCount: number; href: string; done: boolean }
 export type Lecture = { id: string; title: string; lessons: LessonListItem[] }
 // `done` and `total` count the course's stops; `href` opens its map.
 export type Course = { id: string; title: string; lectures: Lecture[]; done: number; total: number; href: string }

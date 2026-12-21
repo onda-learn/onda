@@ -38,7 +38,9 @@ const radio = (page: Page, key: string) => page.getByRole('radio', { name: m(key
 test('a new member sees the placeholder with their initial and nothing selected (E08-REQ-24.3)', async ({ page }) => {
   const who = await newMember()
   await signIn(page, who)
-  await expect(page.locator('main [data-avatar="none"]')).toHaveText('L')
+  // Home shows the placeholder twice: in the compact reef and in the Profile link.
+  await expect(page.locator('main [data-avatar="none"]')).toHaveCount(2)
+  await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
   await page.goto('/profile')
   await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
   await expect(page.getByRole('radio')).toHaveCount(8)

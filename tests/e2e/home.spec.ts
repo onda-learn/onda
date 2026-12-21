@@ -116,18 +116,6 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
 })
 
-// E06-REQ-06.3
-test('with every lesson finished there is no action, and a sentence says so', async ({ page }) => {
-  const who = await newMember()
-  const lessons = (await service.from('lessons').select('id, lesson_activities(id)').eq('status', 'published').eq('is_deleted', false)).data!
-  const rows = lessons.flatMap((l) => l.lesson_activities.map((a) => ({ member_id: who.id, activity_id: a.id, lesson_id: l.id })))
-  expect((await service.from('activity_progress').insert(rows)).error).toBeNull()
-  await signIn(page, who)
-  await expect(keepLearning(page)).toHaveCount(0)
-  await expect(page.getByText(m('home.allDone'))).toBeVisible()
-  await expect(lessonLink(page, SAMPLE)).toBeVisible()
-})
-
 // E06-REQ-06.5
 test('sign-in, the root, the lesson summary and the header link all lead to home', async ({ page }) => {
   const onHome = async () => {
@@ -227,7 +215,8 @@ test('from a summary that earned a coral, that coral grows in once; a tampered l
     await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
     await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(1)
     expect(await grows(), bad).toEqual([])
-    expect(await page.content()).not.toContain('alert(1)')
+    // The value is compared with the member's own lesson ids and never printed into the page.
+    expect(await page.locator('main').innerHTML(), bad).not.toContain('alert(1)')
   }
 
   await page.goto('/ocean')

@@ -184,7 +184,7 @@ test('the home mock states: reef, keep-learning action and list; an empty reef; 
   await expect(reefLink).toHaveAttribute('href', '/studio/ocean')
   await expect(keep).toHaveAttribute('href', '/studio/video')
   await expect(keep).toHaveAccessibleDescription('Follow up with care')
-  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(5)
+  await expect(page.locator('main img[src^="/my-ocean/"]')).toHaveCount(4)
   await expect(lesson).toBeVisible()
 
   await page.goto('/studio/lessons?state=empty-reef')

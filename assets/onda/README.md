@@ -16,6 +16,8 @@ Open the [avatar picker and reef studies](ocean.html). The picker previews eight
 
 The three scenes in `my-ocean/reefs/` explore different rock formations. The individual `branch`, `plate`, `fan`, `kelp` and `tube` SVGs in `my-ocean/` use a shared bottom anchor. Layer them over rocks at different sizes. These are alternative compositions, not successive levels. All portraits and scenes are original vector drawings for Onda.
 
+`my-ocean/fish-1.svg` to `fish-3.svg` are **placeholders**: three small fish in the Onda palette that swim across the reef. They are original shapes, not part of the gallery. Replace them when the artwork set provides fish. Keep the filenames and draw them facing right.
+
 ## Brand artwork
 
 See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
@@ -24,4 +26,4 @@ Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS
 
 Use the [logo export guide](brand/README.md) to choose a web image or a print file.
 
-`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/my-ocean/` holds copies of the nine coral SVGs (`coral-1` to `coral-4`, `branch`, `plate`, `fan`, `kelp`, `tube`) for My Ocean. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.
+`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/my-ocean/` holds copies of the nine coral SVGs (`coral-1` to `coral-4`, `branch`, `plate`, `fan`, `kelp`, `tube`) and the three placeholder fish for My Ocean and the home page. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.

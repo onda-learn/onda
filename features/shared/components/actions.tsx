@@ -4,22 +4,24 @@ type ActionProps = {
   disabled?: boolean
   onClick?: () => void
   submit?: boolean
+  // The id of text that adds to the action's name, such as the lesson it opens.
+  describedBy?: string
 }
 
 const PRIMARY =
   'flex min-h-[54px] w-full items-center justify-center rounded-md bg-primary px-4 text-action font-bold text-white shadow-[0_5px_var(--color-primary-edge)] disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-[0_4px_var(--color-disabled-lip)] motion-safe:active:translate-y-0.5'
 const QUIET = 'inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-support font-bold text-primary'
 
-function Action({ className, href, children, disabled, onClick, submit }: ActionProps & { className: string }) {
+function Action({ className, href, children, disabled, onClick, submit, describedBy }: ActionProps & { className: string }) {
   if (href) {
     return (
-      <a href={href} className={className}>
+      <a href={href} className={className} aria-describedby={describedBy}>
         {children}
       </a>
     )
   }
   return (
-    <button type={submit ? 'submit' : 'button'} className={className} disabled={disabled} onClick={onClick}>
+    <button type={submit ? 'submit' : 'button'} className={className} disabled={disabled} onClick={onClick} aria-describedby={describedBy}>
       {children}
     </button>
   )

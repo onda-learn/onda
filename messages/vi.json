@@ -27,6 +27,11 @@
     "expiredTitle": "Liên kết này không còn dùng được",
     "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
   },
+  "home": {
+    "keepLearning": "Học tiếp",
+    "upNext": "Tiếp theo:",
+    "allDone": "Bạn đã học hết các bài hiện có. Mở bất kỳ bài nào để xem lại."
+  },
   "lessonList": {
     "title": "Bài học",
     "activities": "{count} hoạt động",
