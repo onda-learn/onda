@@ -11,7 +11,7 @@ export function KeepLearningCard({ target, hasLessons, lessonsHref }: { target: 
   const list = useTranslations('lessonList')
   if (!target) {
     return (
-      <section className="mb-6 flex flex-col gap-3">
+      <section className="mb-6 flex flex-col gap-3 wide:col-start-2">
         {hasLessons ? (
           <>
             <StateNotice tone="success">{t('allDone')}</StateNotice>
@@ -25,7 +25,7 @@ export function KeepLearningCard({ target, hasLessons, lessonsHref }: { target: 
   }
   const percent = target.activityCount > 0 ? Math.min(100, Math.round((target.completed / target.activityCount) * 100)) : 0
   return (
-    <section aria-labelledby="keep-learning-title" className="mb-6 rounded-xl border-2 border-line p-4 shadow-[0_3px_var(--color-lip)]">
+    <section aria-labelledby="keep-learning-title" className="mb-6 rounded-xl border-2 border-line p-4 shadow-[0_3px_var(--color-lip)] wide:col-start-2">
       <h2 id="keep-learning-title" className="break-words text-lg font-extrabold leading-tight">
         {target.title}
       </h2>

@@ -472,3 +472,32 @@ test('the home reef carries no label over the picture and opens My Ocean when pr
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect(page).toHaveURL(/\/ocean$/)
 })
+
+// E08-REQ-25: the real screens fit wide displays; below 761 px the bottom bar stays.
+test('every real screen fits wide displays: a rail, no sideways scroll, stock sizes (E08-REQ-25)', async ({ page }) => {
+  const who = await memberWithCoral()
+  await signIn(page, who)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: m('nav.label') })
+  expect((await nav.boundingBox())!.x).toBe(0)
+  await expect(nav.getByRole('link', { name: m('nav.home'), exact: true })).toHaveAttribute('aria-current', 'page')
+  const reef = (await page.locator('[data-home-reef]').boundingBox())!
+  const card = (await page.getByRole('link', { name: m('home.keepLearning'), exact: true }).boundingBox())!
+  expect(reef.y + reef.height).toBeLessThanOrEqual(800)
+  expect(card.y + card.height).toBeLessThanOrEqual(800)
+  for (const path of ['/', '/lessons', '/review', '/ocean', '/profile', '/language', '/privacy']) {
+    for (const width of [761, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(path)
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} ${width}`).toBeLessThanOrEqual(0)
+      const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))])
+      for (const size of sizes) expect(['14px', '16px', '18px', '20px'], `${path} ${width}`).toContain(size)
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const bar = (await nav.boundingBox())!
+  expect(bar.y + bar.height).toBeGreaterThanOrEqual(843)
+})

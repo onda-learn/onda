@@ -9,7 +9,7 @@ let nextId = 0
 // Wraps the reef picture. A press lifts a few bubbles from the pressed spot (E06-REQ-08.4). Purely decorative:
 // no role, no focus, no announcement. The picture beneath takes no pointer, so only this wrapper hears the press.
 // Under reduced motion nothing is drawn.
-export function ReefPress({ children }: { children: React.ReactNode }) {
+export function ReefPress({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   const [bubbles, setBubbles] = useState<Bubble[]>([])
 
   function burst(e: React.PointerEvent<HTMLDivElement>) {
@@ -28,7 +28,7 @@ export function ReefPress({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div data-reef-press onPointerDown={burst} className="relative select-none">
+    <div data-reef-press onPointerDown={burst} className={`relative select-none ${className}`}>
       {children}
       <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         {bubbles.map((b) => (

@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
 export type NavItem = 'home' | 'lessons' | 'review' | 'me'
@@ -40,14 +41,17 @@ const ICONS: Record<NavItem, React.ReactNode> = {
 const ORDER: NavItem[] = ['home', 'lessons', 'review', 'me']
 
 // The four places a learner returns to (E06-REQ-10.1). Fixed to the bottom edge. The screen shell keeps its content clear of it.
+// From 761 px the same links stand in a left rail under the Onda mark (E08-REQ-25).
 export function BottomBar({ current, base = '' }: Nav) {
   const t = useTranslations('nav')
+  const brand = useTranslations('shell')
   const hrefs: Record<NavItem, string> = { home: base ? `${base}/home` : '/', lessons: `${base}/lessons`, review: `${base}/review`, me: `${base}/profile` }
   return (
-    <nav aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-20">
-      <ul className="mx-auto flex max-w-column border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+    <nav aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-20 wide:inset-y-0 wide:right-auto wide:flex wide:w-28 wide:flex-col wide:border-r-2 wide:border-line wide:bg-surface">
+      <Image src="/brand/onda.svg" alt={brand('brand')} width={93} height={31} unoptimized className="mx-auto mb-6 mt-5 hidden wide:block" />
+      <ul className="mx-auto flex max-w-column border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)] wide:mx-0 wide:max-w-none wide:flex-col wide:gap-1 wide:border-t-0 wide:pb-0">
         {ORDER.map((item) => (
-          <li key={item} className="flex-1">
+          <li key={item} className="flex-1 wide:flex-none">
             <a
               href={hrefs[item]}
               aria-current={item === current ? 'page' : undefined}

@@ -12,7 +12,7 @@ export type Course = { id: string; title: string; theme: Theme; lectures: Lectur
 
 function Lessons({ items }: { items: LessonListItem[] }) {
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-2 wide:grid wide:grid-cols-2 wide:gap-3 min-[1100px]:grid-cols-3">
       {items.map((l) => (
         <li key={l.id}>
           <a href={l.href} className="flex min-h-14 flex-col justify-center rounded-lg border-2 border-line px-4 py-2 shadow-[0_3px_var(--color-lip)]">
@@ -47,7 +47,7 @@ export function LessonList({ courses, otherLessons }: { courses: Course[]; other
               <p className="text-sm font-bold text-muted">{map('progress', { done: c.done, total: c.total })}</p>
               <QuietAction href={c.href}>{t('openMap')}</QuietAction>
             </div>
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-5 wide:gap-6">
               {c.lectures.map((lec) => (
                 <div key={lec.id}>
                   <h3 className="mb-2 text-sm font-extrabold uppercase tracking-wide text-primary">{lec.title}</h3>

@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('home'), raw)
   const { ocean, list } = SHOWS[state]
   return (
-    <ScreenShell nav={{ current: 'home', base: '/studio' }}>
+    <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
       <HomeView
         ocean={ocean && onDay(ocean, day)}
         avatar="turtle"

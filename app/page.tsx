@@ -11,7 +11,7 @@ export default async function HomePage() {
     const [home, ocean] = await Promise.all([getHome(client, memberId), getOcean(client, memberId)])
     if (!home.success) return <Unavailable />
     return (
-      <ScreenShell nav={{ current: 'home' }}>
+      <ScreenShell nav={{ current: 'home' }} width="wide">
         <HomeView
           ocean={ocean.success ? ocean.data : null}
           avatar={profile.avatar}

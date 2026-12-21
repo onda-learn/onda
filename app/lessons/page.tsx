@@ -9,7 +9,7 @@ export default async function Page() {
     const list = await listLessons(client, memberId)
     if (!list.success) return <Unavailable />
     return (
-      <ScreenShell nav={{ current: 'lessons' }}>
+      <ScreenShell nav={{ current: 'lessons' }} width="wide">
         <LessonList courses={list.data.courses} otherLessons={list.data.otherLessons} />
       </ScreenShell>
     )

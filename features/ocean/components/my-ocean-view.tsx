@@ -8,6 +8,7 @@ import { Avatar } from '@/features/shared/components/avatar'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 
 // The reef being built is the screen, with the finished islands below as small pictures, newest first. The numbers sit on it as chips and carry their labels as text for assistive technology.
+// From 761 px the island is the left column, the rest beside it (E08-REQ-25).
 // One line says what changed. No countdown, no warning, nothing taken away after a break (INV-1).
 // `growLessonId` is the lesson whose piece just grew, from the summary link. Any other value grows nothing.
 export function MyOceanView({
@@ -29,21 +30,21 @@ export function MyOceanView({
   const islands = islandsFor(view.corals.map((c) => c.lessonId), growLessonId)
   const finished = islands.slice(0, -1).reverse()
   return (
-    <>
-      <div className="mb-3 flex items-center gap-3">
+    <div className="flex flex-1 flex-col wide:grid wide:grid-cols-[58fr_42fr] wide:content-start wide:items-start wide:gap-x-10">
+      <div className="mb-3 flex items-center gap-3 wide:col-start-2">
         <Avatar avatar={avatar} displayName={displayName} size={40} />
         <h1 className="text-xl font-extrabold">{t('title')}</h1>
       </div>
-      <p className="mb-4 font-bold">{line}</p>
+      <p className="mb-4 font-bold wide:col-start-2">{line}</p>
       {/* A press lifts bubbles (E06-REQ-08.4). On the home page the same picture is a link instead. */}
-      <ReefPress>
+      <ReefPress className="wide:col-start-1 wide:row-span-4 wide:row-start-1">
         <Reef island={islands.at(-1)!} visitorKey={view.visitorKey} />
         <div data-reef-overlay className="pointer-events-none absolute left-2 top-2">
           <ReefChips stars={view.stars} streak={view.streak} pieces={view.corals.length} />
         </div>
       </ReefPress>
       {finished.length > 0 && (
-        <ul className="mt-4 grid grid-cols-2 gap-3">
+        <ul className="mt-4 grid grid-cols-2 gap-3 wide:col-start-2 wide:mt-0">
           {finished.map((island) => (
             <li key={island.number} data-finished-island>
               <Reef island={island} visitorKey={view.visitorKey} size="thumb" />
@@ -52,9 +53,11 @@ export function MyOceanView({
           ))}
         </ul>
       )}
-      <Footer>
-        <PrimaryAction href={homeHref}>{view.state === 'empty' ? t('start') : t('lessons')}</PrimaryAction>
-      </Footer>
-    </>
+      <div className="mt-auto flex flex-col wide:col-start-2 wide:mt-6">
+        <Footer>
+          <PrimaryAction href={homeHref}>{view.state === 'empty' ? t('start') : t('lessons')}</PrimaryAction>
+        </Footer>
+      </div>
+    </div>
   )
 }

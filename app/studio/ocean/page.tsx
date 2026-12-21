@@ -8,7 +8,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const { state: raw, day } = await searchParams
   const state = pickState(statesOf('ocean'), raw)
   return (
-    <ScreenShell nav={{ current: 'home', base: '/studio' }}>
+    <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
       <MyOceanView
         view={onDay(state === 'new-coral' ? oceans.small : oceans[state], day)}
         homeHref="/studio/home"

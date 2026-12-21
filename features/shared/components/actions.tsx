@@ -39,5 +39,5 @@ const PIN =
 
 // Settles the actions at the bottom of the column. `pinned` also keeps them on screen while long content scrolls beneath.
 export function Footer({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean }) {
-  return <div className={`mt-auto flex flex-col items-stretch gap-1 ${pinned ? PIN : 'pt-5'}`}>{children}</div>
+  return <div className={`mt-auto flex flex-col items-stretch gap-1 wide:*:mx-auto wide:*:w-full wide:*:max-w-md ${pinned ? PIN : 'pt-5'}`}>{children}</div>
 }

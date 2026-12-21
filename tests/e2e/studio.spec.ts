@@ -24,6 +24,8 @@ test('the hub lists every mock and each of its states', async ({ page }) => {
   }
 })
 
+const WIDE_WIDTHS = [761, 1024, 1280, 1440, 1920]
+
 for (const s of screens) {
   for (const state of s.states) {
     test(`${s.slug} ?state=${state} renders without errors or horizontal scroll`, async ({ page }) => {
@@ -46,6 +48,12 @@ for (const s of screens) {
         return [...found]
       })
       expect(sizes.filter((px) => ![14, 16, 18, 20].includes(px))).toEqual([])
+      // The wide layout (E08-REQ-25): no sideways scroll and only stock sizes at every width from 761 px.
+      for (const width of WIDE_WIDTHS) {
+        await page.setViewportSize({ width, height: 800 })
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBeLessThanOrEqual(0)
+        expect(await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))].filter((px) => !['14px', '16px', '18px', '20px'].includes(px))), `${width}px`).toEqual([])
+      }
       expect(errors).toEqual([])
     })
   }
@@ -267,7 +275,7 @@ test('the ocean mock states: empty reef, a few pieces, a full reef plus three, m
   await expect(finished.locator('.island-live')).toHaveCount(0)
 
   // More than one cycle: four full islands, then the first scene again with five pieces. Finished islands list newest first.
-  await page.goto('/studio/ocean?state=large')
+  await page.goto('/studio/ocean?state=full-2')
   await expect(page.locator(`${big}[data-island="5"][data-scene="${FIRST}"]`)).toBeVisible()
   await expect(shownSlots(page, big)).toHaveCount(5)
   await expect(finished).toHaveCount(4)
@@ -540,3 +548,68 @@ test('the lessons-tab mock shows the grouped list and the bar, and no reef or ke
   await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
 })
 
+
+// E08-REQ-25: from 761 px the bottom bar becomes a left rail; below it nothing changes.
+for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review'], ['profile', 'Me']] as const) {
+  test(`the ${slug} mock shows the rail on a wide screen and the bottom bar on a phone (E08-REQ-25)`, async ({ page }) => {
+    const en = messages('en')
+    const nav = page.getByRole('navigation', { name: en.nav.label })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(`/studio/${slug}`)
+    const box = (await nav.boundingBox())!
+    expect(box.x).toBe(0)
+    expect(box.height).toBeGreaterThanOrEqual(790)
+    expect(box.width).toBeLessThan(200)
+    await expect(nav.getByRole('link', { name: current, exact: true })).toHaveAttribute('aria-current', 'page')
+    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.lessons, en.nav.review, en.nav.me])
+    await expect(nav.getByRole('img', { name: en.shell.brand })).toBeVisible()
+    await page.setViewportSize({ width: 390, height: 844 })
+    const bar = (await nav.boundingBox())!
+    expect(bar.y + bar.height).toBeGreaterThanOrEqual(843)
+    expect(bar.width).toBeGreaterThanOrEqual(390)
+    await expect(nav.getByRole('img')).toBeHidden()
+  })
+}
+
+test('the home mock puts the reef and the keep-learning card in view at 1280 x 800 (E08-REQ-25)', async ({ page }) => {
+  const en = messages('en')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/studio/home')
+  const reef = (await page.locator('[data-home-reef]').boundingBox())!
+  const card = (await page.getByRole('link', { name: en.home.keepLearning, exact: true }).boundingBox())!
+  expect(reef.width).toBeGreaterThanOrEqual(540)
+  expect(reef.y + reef.height).toBeLessThanOrEqual(800)
+  expect(card.y + card.height).toBeLessThanOrEqual(800)
+  expect(card.x).toBeGreaterThanOrEqual(reef.x + reef.width)
+  const first = (await page.locator('main li a').first().boundingBox())!
+  expect(first.y + first.height).toBeLessThanOrEqual(800)
+})
+
+test('the lesson flow and the reading screens have no rail and sit in a readable column (E08-REQ-25)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/studio/video')
+  await expect(page.getByRole('navigation')).toHaveCount(0)
+  const video = (await page.getByRole('group', { name: /./ }).or(page.getByRole('img', { name: /./ })).first().boundingBox())!
+  expect(video.width).toBeGreaterThan(900)
+  expect(video.width).toBeLessThanOrEqual(960)
+  for (const slug of ['quiz', 'summary', 'privacy', 'sign-in']) {
+    await page.goto(`/studio/${slug}`)
+    const main = (await page.getByRole('main').boundingBox())!
+    expect(main.width, slug).toBeLessThanOrEqual(640)
+    expect(main.width, slug).toBeGreaterThanOrEqual(560)
+  }
+})
+
+test('the lessons mock lists lessons in a grid and the ocean mock puts the island beside the finished ones (E08-REQ-25)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/studio/lessons')
+  const cards = page.locator('main ul a')
+  const a = (await cards.nth(0).boundingBox())!
+  const b = (await cards.nth(1).boundingBox())!
+  expect(b.y).toBe(a.y)
+  await page.goto('/studio/ocean?state=full-2')
+  const reef = (await page.locator('[data-reef=full]').boundingBox())!
+  const done = (await page.locator('[data-finished-island]').first().boundingBox())!
+  expect(reef.width).toBeGreaterThanOrEqual(540)
+  expect(done.x).toBeGreaterThanOrEqual(reef.x + reef.width)
+})

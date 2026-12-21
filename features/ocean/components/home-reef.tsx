@@ -10,7 +10,7 @@ import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 export function HomeReef({ view, oceanHref }: { view: OceanView; oceanHref: string }) {
   const t = useTranslations('ocean')
   return (
-    <div data-home-reef className="relative mb-4 overflow-hidden rounded-xl border-2 border-line shadow-[0_3px_var(--color-lip)]">
+    <div data-home-reef className="relative mb-4 overflow-hidden rounded-xl border-2 border-line shadow-[0_3px_var(--color-lip)] wide:col-start-1 wide:row-span-3 wide:row-start-1">
       <Reef island={islandsFor(view.corals.map((c) => c.lessonId)).at(-1)!} visitorKey={view.visitorKey} size="compact" />
       <a href={oceanHref} className="absolute inset-0 rounded-xl focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-primary">
         <span className="sr-only">{t('link')}</span>

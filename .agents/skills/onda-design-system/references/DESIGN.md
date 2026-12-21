@@ -66,7 +66,17 @@ Weight carries hierarchy where size no longer does: bold or extra-bold for title
 
 ## Layout & Spacing
 
-Center one white column up to 530px including padding. Start with 21px side gutters. At 365px and below use 15px gutters. From 600px use 30px gutters and rounded outer corners. Let the primary action settle near the bottom on short screens of content and follow the content when it grows. Reserve safe area and shadow space.
+Center one white column up to 530px including padding. This is the phone layout; from 761px (`wide:`) see Wide screens below. Start with 21px side gutters. At 365px and below use 15px gutters. From 600px use 30px gutters and rounded outer corners. Let the primary action settle near the bottom on short screens of content and follow the content when it grows. Reserve safe area and shadow space.
+
+## Wide screens
+
+One rule from 761px, the `wide:` variant in `app/globals.css`. Below it nothing changes.
+
+- **Rail.** The bottom bar becomes a left rail of 112px: the Onda mark, then the same four links with icon and label. Screens with no bar on a phone get no rail.
+- **Width.** `ScreenShell` takes `width`: `column` (default, 640px) for reading and form screens, `media` (1040px, so a 960px video) for the lesson video, `wide` (1190px) for home, Lessons and My Ocean. The course map has its own layout.
+- **Two columns.** Home and My Ocean put the reef on the left (58%) and the rest on the right. Lessons use a grid of two columns, three from 1100px.
+- **Actions.** A footer action is at most 28rem wide and centred.
+- **Same rules.** Stock sizes only, no new copy, no sideways scroll at 761, 1024, 1280, 1440 and 1920px.
 
 ## Elevation & Depth
 

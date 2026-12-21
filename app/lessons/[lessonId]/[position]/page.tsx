@@ -46,7 +46,7 @@ export default async function Page({ params, searchParams }: Props) {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
       return (
-        <ScreenShell exitHref="/lessons">
+        <ScreenShell exitHref="/lessons" width="media">
           {preview}
           {leftNotice}
           <LessonVideoActivity

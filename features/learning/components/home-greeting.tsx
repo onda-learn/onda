@@ -8,7 +8,7 @@ import type { GreetingKey } from '@/features/ocean/services/greeting-key'
 export function HomeGreeting({ avatar, displayName, line }: { avatar: string | null; displayName: string; line: GreetingKey }) {
   const t = useTranslations('home')
   return (
-    <section data-greeting className="mb-3 flex items-center gap-3">
+    <section data-greeting className="mb-3 flex items-center gap-3 wide:col-start-2">
       <Avatar avatar={avatar} displayName={displayName} size={44} />
       <div className="min-w-0 flex-1">
         <h1 className="break-words text-xl font-extrabold leading-tight">{displayName}</h1>
