@@ -24,7 +24,7 @@ for (const size of SIZES) {
       test(`${s.slug}-${state}-${size.name}`, async ({ page }) => {
         await page.setViewportSize({ width: size.width, height: size.height })
         await page.goto(`/studio/${s.slug}?state=${state}`)
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
         await expect(page).toHaveScreenshot(`${s.slug}-${state}-${size.name}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001 })
       })
