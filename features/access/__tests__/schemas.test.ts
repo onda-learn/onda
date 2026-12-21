@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PASSWORD_MIN, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+import { PASSWORD_MIN, emailLinkSchema, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
 
 describe('access schemas', () => {
   it('accepts a display name of 1 to 80 characters and trims it', () => {
@@ -40,6 +40,14 @@ describe('access schemas', () => {
   it('accepts only vi and en', () => {
     expect(localeSchema.safeParse('vi').success).toBe(true)
     expect(localeSchema.safeParse('fr').success).toBe(false)
+  })
+
+  it('accepts only an invitation or recovery link with a token', () => {
+    expect(emailLinkSchema.safeParse({ token_hash: 'abc', type: 'invite' }).success).toBe(true)
+    expect(emailLinkSchema.safeParse({ token_hash: 'abc', type: 'recovery' }).success).toBe(true)
+    expect(emailLinkSchema.safeParse({ token_hash: 'abc', type: 'magiclink' }).success).toBe(false)
+    expect(emailLinkSchema.safeParse({ token_hash: '', type: 'invite' }).success).toBe(false)
+    expect(emailLinkSchema.safeParse({ type: 'invite' }).success).toBe(false)
   })
 
   it('needs a valid email and a password to sign in', () => {

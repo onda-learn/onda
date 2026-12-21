@@ -16,6 +16,7 @@
   "setPassword": {
     "title": "Set your password",
     "intro": "Choose your display name and a password for next time.",
+    "introRecovery": "Choose a new password for next time.",
     "displayName": "Display name",
     "password": "Password",
     "passwordHint": "Pick one you don’t use anywhere else.",

@@ -45,6 +45,16 @@ The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through t
 | `member@example.test` | Member with a display name | Lesson list |
 | `first-run@example.test` | Member with no display name | Set-password screen |
 
+### Email links
+
+Invitation and recovery emails open `/auth/confirm` on Onda, which starts the session and shows the set-password screen. The links need three settings.
+
+- **Redirect URL.** Set the Auth Site URL to the address members use, for example `https://learn.example.org`. Add `https://learn.example.org/auth/confirm` to the redirect allow-list. Locally, `supabase/config.jsonc` holds both.
+- **Email templates.** The links carry a token hash, not Supabase's default link. Set the Invite and Reset Password templates to the ones in [supabase/templates/](supabase/templates/). Locally, `supabase/config.jsonc` points at them. On Supabase Cloud, paste them in Authentication, Email Templates. Self-hosted, set the same templates through Auth's `GOTRUE_MAILER_TEMPLATES_INVITE` and `GOTRUE_MAILER_TEMPLATES_RECOVERY`.
+- **SMTP.** The built-in mailer of Supabase Cloud sends to team members only and is rate-limited. Set your own SMTP host, port, user, password and sender address (Authentication, SMTP Settings; `[auth.email.smtp]` in `supabase/config.jsonc`; `GOTRUE_SMTP_*` self-hosted).
+
+Locally, no mail leaves the machine. Read the emails in the mail catcher at `http://127.0.0.1:54324`.
+
 ### Sample content
 
 Content for the first runnable version comes from the seed. It loads sample lessons and one course from [supabase/seed-data/](supabase/seed-data/content.ts), and stops if a lesson breaks a publication rule. You can also edit rows by hand in Supabase Studio.

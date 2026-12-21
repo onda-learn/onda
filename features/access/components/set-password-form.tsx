@@ -9,8 +9,8 @@ import { TextField } from '@/features/shared/components/text-field'
 
 export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'password-error' | 'expired-link'
 
-// The display name comes first: the member enters it when they first set a password.
-export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatus; onSubmit?: (form: FormData) => void }) {
+// The display name comes first: the member enters it when they first set a password. A recovering member has one already.
+export function SetPasswordForm({ status, recovery = false, onSubmit }: { status: SetPasswordStatus; recovery?: boolean; onSubmit?: (form: FormData) => void }) {
   const t = useTranslations('setPassword')
   if (status === 'expired-link') {
     return (
@@ -29,11 +29,11 @@ export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatu
         onSubmit?.(new FormData(e.currentTarget))
       }}
     >
-      <ScreenHeading title={t('title')} intro={t('intro')} />
+      <ScreenHeading title={t('title')} intro={t(recovery ? 'introRecovery' : 'intro')} />
       <div className="flex flex-col gap-4">
         {status === 'name-error' && <StateNotice tone="error" alert>{t('errorDisplayName')}</StateNotice>}
         {status === 'password-error' && <StateNotice tone="error" alert>{t('error', { min: PASSWORD_MIN })}</StateNotice>}
-        <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} invalid={status === 'name-error'} />
+        {!recovery && <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} invalid={status === 'name-error'} />}
         <TextField
           label={t('password')}
           name="password"

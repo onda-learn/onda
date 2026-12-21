@@ -16,6 +16,7 @@
   "setPassword": {
     "title": "Đặt mật khẩu",
     "intro": "Chọn tên hiển thị và mật khẩu cho những lần đăng nhập sau.",
+    "introRecovery": "Chọn mật khẩu mới cho những lần đăng nhập sau.",
     "displayName": "Tên hiển thị",
     "password": "Mật khẩu",
     "passwordHint": "Chọn mật khẩu bạn chưa dùng ở nơi khác.",

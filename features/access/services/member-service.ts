@@ -1,5 +1,5 @@
 import { isAuthRetryableFetchError, type AuthError, type SupabaseClient } from '@supabase/supabase-js'
-import type { FirstRunInput, NamesInput, SignInInput } from '@/features/access/schemas'
+import type { FirstRunInput, NamesInput, PasswordInput, SignInInput } from '@/features/access/schemas'
 import type { Locale } from '@/server/i18n/resolve-locale'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
@@ -47,6 +47,26 @@ export async function signIn(client: Client, { email, password }: SignInInput): 
     return member
   }
   return ok({ needsSetup: member.data.display_name === null })
+}
+
+// Turns an invitation or recovery link into a session. A link that is invalid, used or expired gives 'invalid' and no session.
+export async function confirmEmailLink(client: Client, { tokenHash, type }: { tokenHash: string; type: 'invite' | 'recovery' }): Promise<Result<null>> {
+  const { data, error } = await client.auth.verifyOtp({ token_hash: tokenHash, type })
+  if (error || !data.user) return fail(error && authFailure(error) === 'unavailable' ? 'unavailable' : 'invalid')
+  const member = await getMember(client, data.user.id)
+  if (!member.success) {
+    await client.auth.signOut({ scope: 'local' })
+    return member
+  }
+  return ok(null)
+}
+
+// Recovery changes the password only: the members row, and so status and is_admin, is never written.
+export async function setPassword(client: Client, memberId: string, { password }: PasswordInput): Promise<Result<null>> {
+  const access = await getMember(client, memberId)
+  if (!access.success) return access
+  const { error } = await client.auth.updateUser({ password })
+  return error ? fail(authFailure(error)) : ok(null)
 }
 
 export async function signOut(client: Client): Promise<Result<null>> {
