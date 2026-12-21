@@ -83,6 +83,33 @@ test('a first-run member sets a display name and a password before any lesson', 
   await heading(page, en.lessonList!.title!)
 })
 
+test('first-run errors sit beside their field and name it for assistive technology', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await expect(page).toHaveURL(/\/set-password$/)
+  const name = page.getByLabel(en.setPassword!.displayName!)
+  const password = page.getByLabel(en.setPassword!.password!)
+  const submit = page.getByRole('button', { name: en.setPassword!.submit! })
+
+  await name.fill('x'.repeat(81))
+  await password.fill('a-new-password-1')
+  await submit.click()
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  await expect(name).toHaveAccessibleDescription(en.setPassword!.errorDisplayName!)
+  await expect(password).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert')).toHaveCount(1)
+  await expect(page.locator('div:has(> #displayName)').getByRole('alert')).toBeVisible()
+
+  await name.fill('Minh')
+  await password.fill('short')
+  await submit.click()
+  await expect(password).toHaveAttribute('aria-invalid', 'true')
+  await expect(password).toHaveAccessibleDescription(new RegExp(`${en.setPassword!.passwordHint!}.*at least 8 characters`))
+  await expect(name).not.toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByRole('alert')).toHaveCount(1)
+  await expect(page.locator('div:has(> #password)').getByRole('alert')).toBeVisible()
+})
+
 test('the language choice persists after a reload', async ({ page }) => {
   const who = await newMember({ display_name: 'Lan' })
   await signIn(page, who)
