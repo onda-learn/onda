@@ -63,6 +63,8 @@ Sample videos are YouTube links published under Creative Commons Attribution. Th
 
 For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 
+To check that a change did not alter the look, compare every studio screen at 390 and 1280 px before and after. On the code before your change, run `ONDA_VISUAL=1 npm run test:e2e -- visual-studio --update-snapshots`. On your change, run it again without `--update-snapshots`. The baselines are local and not committed.
+
 In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.
 
 ## Deploy
