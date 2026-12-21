@@ -6,8 +6,10 @@ app: Onda web
 route: /studio/ocean?state=full-2&day=5 (the same scene markup serves /ocean and the home reef)
 date: 2026-12-21
 session: 2026-12-21-reef-visitors-session.md
-status: open
+status: fixed
 ---
+
+> Fixed: each swimmer keeps its whole travel inside the frame and, where it could reach the chips, below the chip box (sized for the narrowest picture); turns take 0.4% of the loop.
 
 # BUG: Fish swim out of the reef frame and under the star and flame chips
 

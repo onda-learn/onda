@@ -288,6 +288,59 @@ test('every kind of piece moves its own way on the live island, and nothing move
   }
 })
 
+// Bug 2026-12-21: swimmers left the frame and passed under the chips. Animations are frozen at many times; every creature's
+// box stays inside the picture and off the chips, on the narrowest and a wide phone.
+test('no creature leaves the reef frame or passes under the chips, at any moment', async ({ page }) => {
+  const urls = [...[FIRST, SECOND, THIRD, FOURTH].flatMap((_, i) => [1, 5, 10].map((day) => `/studio/ocean?state=${i === 0 ? 'full' : `full-${i + 1}`}&day=${day}`)), '/studio/home?state=courses&day=4', '/studio/home?state=courses&day=9']
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 })
+    for (const url of urls) {
+      await page.goto(url)
+      await expect(page.locator('[data-layer="reef"]').first()).toBeVisible()
+      const trouble = await page.evaluate(() => {
+        const reef = document.querySelector('[data-layer="reef"]')!.closest('[data-reef]')!
+        const frame = reef.querySelector('svg')!.getBoundingClientRect()
+        const chips = [...document.querySelectorAll('[data-chip]:not(.sr-only)')].map((c) => c.getBoundingClientRect())
+        const bodies = [...reef.querySelectorAll('[data-layer="reef"] > g:is([data-kind="fish"], [data-kind="friend"]):not([display]) [data-move] > g > svg')]
+        const found: string[] = []
+        for (let t = 0; t < 60_000; t += 1_700) {
+          document.getAnimations().forEach((a) => {
+            a.pause()
+            a.currentTime = t
+          })
+          for (const el of bodies) {
+            const r = el.getBoundingClientRect()
+            const name = el.closest('[data-piece]')!.getAttribute('data-piece')
+            if (r.left < frame.left - 0.5 || r.right > frame.right + 0.5 || r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) found.push(`${name} outside the frame at ${t} ms`)
+            for (const c of chips) if (r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top) found.push(`${name} under a chip at ${t} ms`)
+          }
+        }
+        return found
+      })
+      expect(trouble, `${url} at ${width} px`).toEqual([])
+    }
+  }
+})
+
+// Bug 2026-12-21: a turn was a slow scaleX through zero, so a creature hung as a line for seconds.
+test('a swimmer turns in well under half a second, so it is never seen as a line', async ({ page }) => {
+  await page.goto('/studio/ocean?state=full')
+  const turns = await page.evaluate(() => {
+    const rule = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r instanceof CSSKeyframesRule && r.name === 'fish-swim') as CSSKeyframesRule
+    const stops = [...rule.cssRules]
+      .flatMap((r) => (r as CSSKeyframeRule).keyText.split(',').map((k) => ({ at: parseFloat(k), flipped: (r as CSSKeyframeRule).style.transform.includes('scaleX(-1)') })))
+      .toSorted((x, y) => x.at - y.at)
+    // The longest loop of a swimmer, from its own animation.
+    const longest = Math.max(...[...document.querySelectorAll('[data-layer="reef"] [data-move]')].flatMap((el) => el.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'fish-swim').map((a) => Number(a.effect!.getTiming().duration))))
+    // Each turn is the gap between two neighbouring stops that face opposite ways, as a share of the loop.
+    const spans = stops.slice(1).flatMap((stop, i) => (stop.flipped !== stops[i]!.flipped ? [stop.at - stops[i]!.at] : []))
+    return { longest, spans }
+  })
+  expect(turns.longest).toBeGreaterThan(40_000)
+  expect(turns.spans).toHaveLength(2)
+  for (const span of turns.spans) expect((span / 100) * turns.longest).toBeLessThan(500)
+})
+
 test('a creature just earned fades and slides in', async ({ page }) => {
   // The fourth piece of the first scene is a creature spot: today's visitor is a fish or a sea friend.
   await page.goto('/studio/ocean?state=new-coral')

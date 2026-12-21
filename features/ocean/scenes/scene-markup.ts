@@ -1,6 +1,6 @@
 import { CREATURES, SCENE_SPOTS, SCENE_SVG } from '@/features/ocean/scenes/scene-svg.generated'
 import type { SceneName } from '@/features/ocean/services/islands'
-import { visitorsFor, type Visitor } from '@/features/ocean/services/visitors'
+import { place, visitorsFor, type Visitor } from '@/features/ocean/services/visitors'
 
 const SLOT = /<g data-slot="(\d+)"/g
 const SPOT = /<!--spot:(\d+)-->/g
@@ -8,20 +8,14 @@ const SPOT = /<!--spot:(\d+)-->/g
 const IDS = / id="([^"]+)"| href="#([^"]+)"|url\(#([^)]+)\)/g
 
 type Spot = (typeof SCENE_SPOTS)[SceneName][number]
-const between = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
-const MARGIN = 4
-// The chips sit over the top left of the picture: a swimmer that would reach under them swims just below.
-const CHIPS = { right: 256, bottom: 86 }
 
 // One visitor at its spot, at the creature's own size. A swimmer's spot is its centre, a floor spot its bottom.
 // A swimmer or glider faces the way it moves, so `--dir` follows the way it faces.
 function visitorMarkup(spot: Spot, k: number, { piece, dir }: Visitor): string {
   const c = CREATURES[piece]
-  const x = between(spot.x, c.w / 2 + MARGIN, 640 - c.w / 2 - MARGIN)
+  const { x, bottom, swim } = place(spot, piece)
   const floor = spot.cls === 'floor'
-  const top = x - c.w / 2 < CHIPS.right ? CHIPS.bottom : MARGIN
-  const bottom = floor ? spot.y : between(spot.y, top + c.h / 2, 400 - c.h / 2 - MARGIN) + c.h / 2
-  const origin = `${x}px ${floor ? bottom : bottom - c.h / 2}px${c.swim ? `;--dir:${dir};--swim:${c.swim}px` : ''}`
+  const origin = `${x}px ${floor ? bottom : bottom - c.h / 2}px${c.swim ? `;--dir:${dir};--swim:${swim}px` : ''}`
   const shadow = floor ? `<ellipse cx="${x}" cy="${+(bottom - c.w * 0.05).toFixed(2)}" rx="${+(c.w * 0.43).toFixed(2)}" ry="${+(c.w * 0.07).toFixed(2)}" fill="#422265" opacity=".17"/>` : ''
   // Each spot gives its drawing ids of their own, so two spots never share one.
   const body = c.body.replace(/( id="|href="#|url\(#)/g, `$1v${k}-`)

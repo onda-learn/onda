@@ -84,7 +84,7 @@ The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to les
 
 ## Motion
 
-The island being built, on the home page and on My Ocean, moves gently: fish swim slowly across and back, facing the way they move; the turtle and the ray glide with a slight tilt; jellyfish rise and sink; the seahorse bobs; the octopus and crab shift sideways; corals and plants sway from their base; bubbles rise; light rays drift. Urchins, starfish and shells stay still. Each loop lasts 4 seconds or more. Nothing flashes. Finished islands are still.
+The island being built, on the home page and on My Ocean, moves gently: fish swim slowly across and back, facing the way they move; the turtle and the ray glide with a slight tilt; jellyfish rise and sink; the seahorse bobs; the octopus and crab shift sideways; corals and plants sway from their base; bubbles rise; light rays drift. Urchins, starfish and shells stay still. Each loop lasts 4 seconds or more. A turn takes well under half a second. A creature's whole swim stays inside the picture and below the chips, and a creature never hides more than a third of another at rest or swims over one that stands still. Nothing flashes. Finished islands are still.
 
 - The moving parts are decorative. They hide from assistive technology, take no pointer and hold no text. On My Ocean they sit apart from every word and control. On the home page only the two chips sit over the reef, each on a solid background.
 - Motion uses CSS transforms and opacity only. The video and quiz screens have none.

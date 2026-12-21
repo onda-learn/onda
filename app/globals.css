@@ -137,18 +137,19 @@
     opacity: 1;
   }
 }
+/* The turn is quick, 0.4% of the loop (at most 0.3 s for a fish, 0.4 s for a turtle or ray), so nothing lingers as a line. */
 @keyframes fish-swim {
   0%,
   100% {
     transform: translateX(calc(var(--swim) * var(--dir) * -1)) scaleX(1);
   }
-  44% {
+  49.8% {
     transform: translateX(calc(var(--swim) * var(--dir))) scaleX(1);
   }
-  50% {
+  50.2% {
     transform: translateX(calc(var(--swim) * var(--dir))) scaleX(-1);
   }
-  94% {
+  99.6% {
     transform: translateX(calc(var(--swim) * var(--dir) * -1)) scaleX(-1);
   }
 }
