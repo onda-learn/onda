@@ -81,6 +81,8 @@ test('a first-run member sets a display name and a password before any lesson', 
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page).toHaveURL(/\/lessons$/)
   await heading(page, en.lessonList!.title!)
+  // E06-REQ-06.5: the end of first run lands on the home page.
+  await expect(page.getByRole('link', { name: en.home!.keepLearning!, exact: true })).toBeVisible()
 })
 
 test('first-run errors sit beside their field and name it for assistive technology', async ({ page }) => {
