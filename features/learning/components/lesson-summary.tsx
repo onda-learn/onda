@@ -26,7 +26,7 @@ function RewardLines({ rewards }: { rewards: Rewards }) {
         {lines.map((l) => (
           <li key={l.id} className="flex items-center justify-between gap-3 rounded-lg bg-tile px-4 py-2.5">
             <span className="font-semibold">{l.label}</span>
-            <StarCount>{t('rewardStars', { count: l.stars })}</StarCount>
+            <StarCount label={t('rewardStars', { count: l.stars })}>{`+${l.stars}`}</StarCount>
           </li>
         ))}
       </ul>
