@@ -1,0 +1,47 @@
+import { ESLint } from 'eslint'
+import { describe, expect, it } from 'vitest'
+
+const eslint = new ESLint({ overrideConfigFile: 'eslint.config.mjs' })
+
+async function messages(filePath: string, code: string) {
+  const [result] = await eslint.lintText(code, { filePath })
+  return result?.messages.map((m) => `${m.ruleId}: ${m.message}`) ?? []
+}
+
+const serviceImport = "import { serviceClient } from '@/server/privileged/service-client'\nexport const x = serviceClient\n"
+
+describe('import boundaries (AD-3, AD-9)', () => {
+  it('rejects the service client outside server/privileged/', async () => {
+    const found = await messages('features/learning/bad.ts', serviceImport)
+    expect(found.join('\n')).toContain('service-client-boundary')
+  })
+
+  it('allows the service client inside server/privileged/', async () => {
+    expect(await messages('server/privileged/scoring.ts', serviceImport)).toEqual([])
+  })
+
+  it('rejects a relative import of the service client', async () => {
+    const code = "import { serviceClient } from '../../server/privileged/service-client'\nexport const x = serviceClient\n"
+    expect((await messages('features/a/bad.ts', code)).join('\n')).toContain('service-client-boundary')
+  })
+
+  const storageCall = 'export const x = (c: { storage: { from(b: string): unknown } }) => c.storage.from("b")\n'
+
+  it('rejects a Storage API call outside its module', async () => {
+    expect((await messages('features/authoring/bad.ts', storageCall)).join('\n')).toContain('storage-boundary')
+  })
+
+  it('allows a Storage API call in server/privileged/storage.ts', async () => {
+    expect(await messages('server/privileged/storage.ts', storageCall)).toEqual([])
+  })
+
+  const player = "import ReactPlayer from 'react-player'\nexport const x = ReactPlayer\n"
+
+  it('rejects a player import outside the video component', async () => {
+    expect((await messages('features/learning/bad.tsx', player)).join('\n')).toContain('player-boundary')
+  })
+
+  it('allows a player import in the video component', async () => {
+    expect(await messages('features/learning/components/video-player.tsx', player)).toEqual([])
+  })
+})

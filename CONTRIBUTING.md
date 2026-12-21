@@ -24,7 +24,19 @@ Do not copy code from GPL or AGPL projects, such as Moodle or Canvas. Those lice
 3. Update the documentation your change affects. Follow the [docs rules](docs/README.md).
 4. Fill in the pull request template, including how you checked the change.
 
-Onda will use Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). Setup and test commands will be added here with the first application code.
+## Set up
+
+Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). You need Node.js 24, npm and Docker.
+
+1. Clone the repository and run `npm ci`.
+2. Start the local Supabase stack with `npm run db:start`. The first run pulls Docker images.
+3. Copy `.env.example` to `.env.local`. Fill in the keys that `npx supabase status -o env` prints: `ANON_KEY` and `SERVICE_ROLE_KEY`.
+4. Run `npm run dev` and open `http://localhost:3000`.
+5. Stop the stack with `npm run db:stop`.
+
+For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
+
+In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.
 
 ## Conduct
 
