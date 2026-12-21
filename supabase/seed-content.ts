@@ -75,7 +75,7 @@ export async function seedContent(client: SupabaseClient, adminId: string, conte
   )
 
   const idOf = new Map(built.map((b) => [b.lesson.key, b.row.id as string]))
-  const courseRows = content.courses.map((c) => ({ id: crypto.randomUUID(), title: c.title, description: c.description, status: 'published', created_by: adminId }))
+  const courseRows = content.courses.map((c) => ({ id: crypto.randomUUID(), title: c.title, theme: c.theme, description: c.description, status: 'published', created_by: adminId }))
   must(await client.from('courses').insert(courseRows), 'courses')
 
   const lectureRows = content.courses.flatMap((c, ci) =>

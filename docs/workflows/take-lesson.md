@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
+related: [README.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
 tags: [learning, quiz, progress]
 ---
 
@@ -22,7 +22,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 
 ## Flow
 
-1. The learner picks a lesson from the lesson list. A lesson needs no enrollment. Onda shows the first activity or the saved position and tells the learner who can see their progress.
+1. The learner picks a lesson from the lesson list, or opens a [course map](../features/courses.md#course-map) and continues from the current stop. A lesson needs no enrollment. Onda shows the first activity or the saved position and tells the learner who can see their progress.
 2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## Result
 
-In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three. Finish the last step to see the summary.
+In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three. Finish the last step to see the summary. Open the course map of a course that places the lesson, and check that the marker moved to the next stop.
 
 ## Failures
 

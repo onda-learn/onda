@@ -18,6 +18,7 @@ One ordered path through existing lessons. **Built.**
 | `title` | `text` | The course title. |
 | `description` | `text` | _Nullable._ A short text about the course. |
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`. Default `draft`. |
+| `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
 | `published_at` | `timestamptz` | _Nullable._ When the course was published. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
 | `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. |
@@ -25,6 +26,7 @@ One ordered path through existing lessons. **Built.**
 ## Constraints
 
 - `title` is 1 to 120 characters. `description` is at most 500 characters.
+- `theme` changes artwork only. It never changes order or progress.
 - `published_at` is set exactly when `status` is `published`.
 
 ## CRUD permissions

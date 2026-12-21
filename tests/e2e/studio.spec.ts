@@ -91,8 +91,28 @@ test('the quiz selection can change before Check', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^A/ })).toHaveAttribute('aria-pressed', 'false')
 })
 
+// E05-REQ-04.2: five lectures, so a theme with fewer landmarks reuses them.
+const artwork = {
+  islands: { landmarks: ['beacon', 'falls', 'palm'], marker: 'boat' },
+  mountains: { landmarks: ['camp', 'lodge', 'summit'], marker: 'pack' },
+  space: { landmarks: ['aqua', 'luna', 'nova', 'solis', 'vega'], marker: 'rocket' },
+} as const
+for (const [theme, { landmarks, marker }] of Object.entries(artwork)) {
+  test(`the course-map mock draws the ${theme} landmarks and marker`, async ({ page }) => {
+    await page.goto(`/studio/course-map?state=${theme}`)
+    const files = await page.locator('main img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
+    const drawn = files.filter((f) => f.startsWith('/journey/')).map((f) => f.replace('/journey/', '').replace('.svg', ''))
+    expect(drawn.filter((f) => f.endsWith(`/${marker}`))).toEqual([`${theme}/${marker}`])
+    const used = drawn.filter((f) => !f.endsWith(`/${marker}`))
+    expect(used).toHaveLength(5)
+    for (const f of used) expect(landmarks.map((l) => `${theme}/${l}`)).toContain(f)
+    expect(new Set(used).size).toBe(Math.min(5, landmarks.length))
+    for (const img of await page.locator('main img[src^="/journey/"]').all()) await expect(img).toHaveAttribute('alt', '')
+  })
+}
+
 test('touch targets are at least 44 CSS px', async ({ page }) => {
-  for (const url of ['/studio/quiz?state=wrong', '/studio/lessons?state=courses', '/studio/sign-in?state=form']) {
+  for (const url of ['/studio/quiz?state=wrong', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form']) {
     await page.goto(url)
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('main a, main button, main input')]

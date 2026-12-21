@@ -1,10 +1,12 @@
 import { useTranslations } from 'next-intl'
+import { QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 export type LessonListItem = { id: string; title: string; activityCount: number; href: string }
 export type Lecture = { id: string; title: string; lessons: LessonListItem[] }
-export type Course = { id: string; title: string; lectures: Lecture[] }
+// `done` and `total` count the course's stops; `href` opens its map.
+export type Course = { id: string; title: string; lectures: Lecture[]; done: number; total: number; href: string }
 
 function Lessons({ items }: { items: LessonListItem[] }) {
   const t = useTranslations('lessonList')
@@ -25,6 +27,7 @@ function Lessons({ items }: { items: LessonListItem[] }) {
 // Published courses in order, then the lessons that belong to no course. A course never locks a lesson.
 export function LessonList({ courses, otherLessons }: { courses: Course[]; otherLessons: LessonListItem[] }) {
   const t = useTranslations('lessonList')
+  const map = useTranslations('courseMap')
   if (courses.length === 0 && otherLessons.length === 0) {
     return (
       <>
@@ -39,7 +42,11 @@ export function LessonList({ courses, otherLessons }: { courses: Course[]; other
       <div className="flex flex-col gap-7">
         {courses.map((c) => (
           <section key={c.id} aria-labelledby={`course-${c.id}`}>
-            <h2 id={`course-${c.id}`} className="mb-3 text-xl font-extrabold tracking-[-0.5px]">{c.title}</h2>
+            <h2 id={`course-${c.id}`} className="text-xl font-extrabold tracking-[-0.5px]">{c.title}</h2>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="text-support font-bold text-muted">{map('progress', { done: c.done, total: c.total })}</p>
+              <QuietAction href={c.href}>{t('openMap')}</QuietAction>
+            </div>
             <div className="flex flex-col gap-5">
               {c.lectures.map((lec) => (
                 <div key={lec.id}>

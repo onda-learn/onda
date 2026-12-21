@@ -4,13 +4,13 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../data-models/public/courses.md]
+related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
 # Courses
 
-A course arranges existing lessons into an ordered path. An admin builds it, and members follow it when they choose.
+A course arranges existing lessons into an ordered path. An admin builds it, and members follow it when they choose. Members see where they stand on a map.
 
 ## How a course is built
 
@@ -20,7 +20,22 @@ A course has ordered lectures. A lecture has ordered lessons. A course places a 
 
 **Built.** The lesson list shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
 
-A member opens any published lesson directly. A course never locks a lesson, and joining a course is not required.
+A member opens any published lesson directly. A course never locks a lesson. A course needs no joining.
+
+### Course map
+
+**Built.** Each published course opens as a themed map. The lesson list shows each course with its count of done stops and a link to its map. A course that is a draft, deleted or unknown shows a not-found state.
+
+- Each lecture is a landmark, in order. Each published lesson is one stop on the path, in course order. A draft lesson and a lecture with no published lesson stay hidden.
+- A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
+- The marker stands on the first stop in course order that is not done. It moves after each completed lesson, also inside one lecture. A member can finish a later stop first, and that stop stays done.
+- A landmark is completed when every stop of its lecture is done, current when it holds the marker, and upcoming otherwise. Members explore ahead freely.
+- When every stop is done, the map shows a completed state and no action that implies more work.
+- The map names the current lesson, gives its position, for example "Stop 3 of 7", and offers one action to continue at the member's [resume point](learning-progress.md#resuming-and-reviewing). A member opens any stop at any time.
+- The theme is `islands`, `mountains` or `space`. It changes the artwork only. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
+- Reading and keyboard order follow course order. Each stop states its lesson title and its state in text. On a phone the map opens scrolled to the current stop.
+
+The map adds no progress record. It reads the member's lesson progress ([learning progress](learning-progress.md)).
 
 ## Publication and removal
 
@@ -30,6 +45,4 @@ An admin can delete a course. Onda hides a deleted course and keeps its lessons.
 
 ## Planned
 
-- A themed map that shows each lecture as a landmark.
-- Joining and leaving a course, and progress through its lectures.
 - A [quiz for a lecture or a course](lesson-activities.md#planned-quizzes-for-a-lecture-or-a-course).

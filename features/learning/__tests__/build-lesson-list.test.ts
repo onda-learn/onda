@@ -23,6 +23,7 @@ describe('buildLessonList', () => {
     ],
     lessons,
     activityCounts: { l1: 4, l2: 2, l3: 1 },
+    completedCounts: { l1: 4, l2: 1 },
   }
 
   it('orders lectures and lessons and hides a draft lesson inside a course', () => {
@@ -31,6 +32,11 @@ describe('buildLessonList', () => {
     expect(courses[0]!.lectures.map((l) => l.title)).toEqual(['First'])
     expect(courses[0]!.lectures[0]!.lessons.map((l) => l.title)).toEqual(['One', 'Two'])
     expect(courses[0]!.lectures[0]!.lessons[0]).toMatchObject({ id: 'l1', activityCount: 4, href: '/lessons/l1' })
+  })
+
+  // E05-REQ-01.3
+  it('counts the stops done in each course and links its map', () => {
+    expect(buildLessonList(input).courses[0]).toMatchObject({ done: 1, total: 2, href: '/courses/c1' })
   })
 
   it('lists published lessons of no course after the courses, never a draft', () => {

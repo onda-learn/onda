@@ -25,7 +25,7 @@ describe('studio registry', () => {
   it('keeps the message groups that mocks use in both locale files', () => {
     for (const lang of ['en', 'vi']) {
       const m = JSON.parse(readFileSync(`messages/${lang}.json`, 'utf8'))
-      for (const ns of ['signIn', 'setPassword', 'lessonList', 'lesson', 'quiz', 'review', 'summary', 'accessLost', 'privacy', 'language'])
+      for (const ns of ['signIn', 'setPassword', 'lessonList', 'courseMap', 'lesson', 'quiz', 'review', 'summary', 'accessLost', 'privacy', 'language'])
         expect(Object.keys(m[ns] ?? {}).length, `${lang}.${ns}`).toBeGreaterThan(0)
     }
   })

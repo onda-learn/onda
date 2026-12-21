@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 110 110">
+<defs>
+<radialGradient id="g1" cx=".28" cy=".18" r=".9">
+<stop stop-color="#92fff2"/>
+<stop offset=".61" stop-color="#29c5d0"/>
+<stop offset="1" stop-color="#296cdc"/>
+</radialGradient>
+<clipPath id="c1">
+<circle cx="50" cy="50" r="36"/>
+</clipPath>
+</defs>
+<circle cx="50" cy="50" r="36" fill="url(#g1)"/>
+<g clip-path="url(#c1)">
+<path fill="#8df1a0" d="M18 19L39 16Q48 23 38 31L27 35Q18 44 35 49L45 56L33 71L33 85L5 56ZM59 9L83 24L78 34L65 40L67 50L51 52Q45 44 56 36L63 32L55 26ZM94 57L80 54L66 64L68 75L58 82L76 89Z"/>
+<path fill="#252268" opacity=".20" d="M18 67Q73 90 82 26L95 77L48 97Z"/>
+<path d="M25 35Q30 25 43 23" fill="none" stroke="white" stroke-width="4" opacity=".65" stroke-linecap="round"/>
+</g>
+</svg>

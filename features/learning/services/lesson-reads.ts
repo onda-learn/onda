@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+import { countCompleted } from '@/features/learning/services/build-course-map'
 import { buildLessonList } from '@/features/learning/services/build-lesson-list'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceQuestionSchema, videoContentSchema, type VideoContent } from '@/server/lessons/lesson-content'
@@ -36,14 +37,15 @@ const toQuestion = (row: { id: string; position: number; content: unknown }): Le
   return parsed.success ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }] : []
 }
 
-export async function listLessons(client: Client): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
-  const [courses, lectures, placements, lessons] = await Promise.all([
+export async function listLessons(client: Client, memberId: string): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
+  const [courses, lectures, placements, lessons, progress] = await Promise.all([
     client.from('courses').select('id, title').eq('status', 'published').order('published_at').order('title'),
     client.from('lectures').select('id, course_id, title, position'),
     client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
     client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),
+    client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId),
   ])
-  for (const r of [courses, lectures, placements, lessons]) if (r.error) return failure('listLessons', r.error)
+  for (const r of [courses, lectures, placements, lessons, progress]) if (r.error) return failure('listLessons', r.error)
 
   const activityCounts = Object.fromEntries(lessons.data!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
   return ok(
@@ -53,6 +55,7 @@ export async function listLessons(client: Client): Promise<Result<{ courses: Cou
       placements: placements.data!,
       lessons: lessons.data!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts,
+      completedCounts: countCompleted(progress.data!),
     }),
   )
 }
@@ -122,7 +125,7 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   const [lessons, activities, list] = await Promise.all([
     client.from('lessons').select('id, title').in('id', lessonIds),
     client.from('lesson_activities').select('id, position').in('lesson_id', lessonIds),
-    listLessons(client),
+    listLessons(client, memberId),
   ])
   if (lessons.error) return failure('listReview lessons', lessons.error)
   if (activities.error) return failure('listReview activities', activities.error)

@@ -14,6 +14,7 @@ export type SeedLesson = {
 
 export type SeedCourse = {
   title: string
+  theme: 'islands' | 'mountains' | 'space'
   description: string
   // Each lecture places lessons by key, in order.
   lectures: { title: string; lessons: string[] }[]

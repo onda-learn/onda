@@ -82,16 +82,18 @@ describe('seeded course', () => {
   it('shows a member the published course with its lectures and placements in order', async () => {
     const { data, error } = await member
       .from('courses')
-      .select('title, status, published_at, lectures(position, title, lecture_lessons(position, lessons(title)))')
+      .select('title, theme, status, published_at, lectures(position, title, lecture_lessons(position, lessons(title)))')
       .eq('title', courses[0]!.title)
       .single()
     expect(error).toBeNull()
     const course = data as unknown as {
+      theme: string
       status: string
       published_at: string | null
       lectures: { position: number; title: string; lecture_lessons: { position: number; lessons: { title: string } }[] }[]
     }
     expect(course.status).toBe('published')
+    expect(course.theme).toBe(courses[0]!.theme)
     expect(course.published_at).not.toBeNull()
     const lectures = [...course.lectures].sort((a, b) => a.position - b.position)
     const expected = courses[0]!.lectures.map((lec) => lec.lessons.map((k) => lessons.find((l) => l.key === k)!.title))

@@ -18,7 +18,7 @@ async function idOf(title: string) {
 
 describe('listLessons (E01-REQ-01.1, 01.2)', () => {
   it('lists the seeded course, its lectures and lessons in order, then the loose lessons', async () => {
-    const r = await listLessons(c.member.client)
+    const r = await listLessons(c.member.client, c.member.id)
     expect(r.success).toBe(true)
     if (!r.success) return
     const course = r.data.courses.find((x) => x.title === 'Asking better questions')!
@@ -29,7 +29,7 @@ describe('listLessons (E01-REQ-01.1, 01.2)', () => {
   })
 
   it('hides a draft lesson from a member', async () => {
-    const r = await listLessons(c.member.client)
+    const r = await listLessons(c.member.client, c.member.id)
     const all = r.success ? [...r.data.otherLessons, ...r.data.courses.flatMap((x) => x.lectures.flatMap((l) => l.lessons))] : []
     expect(titles(all)).not.toContain('Listen before you ask (draft)')
   })

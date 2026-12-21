@@ -11,6 +11,9 @@ export const courses: Course[] = [
   {
     id: 'conversations',
     title: 'Everyday conversations',
+    done: 1,
+    total: 3,
+    href: '/studio/course-map',
     lectures: [
       {
         id: 'asking',
@@ -23,6 +26,9 @@ export const courses: Course[] = [
   {
     id: 'feedback',
     title: 'Giving feedback',
+    done: 0,
+    total: 1,
+    href: '/studio/course-map?state=islands',
     lectures: [{ id: 'first-steps', title: 'First steps', lessons: [lesson('specific', 'Be specific', 3)] }],
   },
 ]

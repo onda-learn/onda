@@ -24,4 +24,4 @@ Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS
 
 Use the [logo export guide](brand/README.md) to choose a web image or a print file.
 
-`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. Edit the originals here, then copy them again.
+`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. Edit the originals here, then copy them again.

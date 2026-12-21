@@ -8,8 +8,8 @@ import { getTranslations } from 'next-intl/server'
 // Shows no overdue work or reminder (INV-1). A member opens any listed lesson directly (INV-2).
 export default async function Page() {
   const t = await getTranslations()
-  return memberPage(async ({ client }) => {
-    const lessons = await listLessons(client)
+  return memberPage(async ({ client, memberId }) => {
+    const lessons = await listLessons(client, memberId)
     if (!lessons.success) return <Unavailable />
     return (
       <ScreenShell>

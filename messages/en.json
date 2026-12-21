@@ -32,7 +32,25 @@
     "activities": "{count, plural, one {# activity} other {# activities}}",
     "otherLessons": "Other lessons",
     "emptyTitle": "No lessons yet.",
-    "emptyBody": "Published lessons appear here."
+    "emptyBody": "Published lessons appear here.",
+    "openMap": "Open course map"
+  },
+  "courseMap": {
+    "mapLabel": "Course map",
+    "progress": "{done} of {total} stops done",
+    "position": "Stop {current} of {total}",
+    "stopDone": "Done",
+    "stopCurrent": "You are here",
+    "stopUpcoming": "Not started",
+    "lectureCompleted": "Completed",
+    "lectureCurrent": "In progress",
+    "lectureUpcoming": "Coming up",
+    "continue": "Continue",
+    "completeTitle": "Course complete",
+    "completeBody": "You finished every stop. Open any stop to look back.",
+    "allLessons": "All lessons",
+    "notFoundTitle": "This course is not available.",
+    "notFoundBody": "It may have been removed or is not published yet."
   },
   "lesson": {
     "progress": "Activity {current} of {total}",

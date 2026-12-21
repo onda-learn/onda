@@ -103,6 +103,22 @@ describe('courses: constraints', () => {
     expect(await code({ title: 'C', status: 'hidden' })).toBe('23514')
   })
 
+  // E05-REQ-04.1
+  it('accepts islands, mountains or space as theme, defaults to space and refuses any other', async () => {
+    expect(await code({ title: 'C', theme: 'jungle' })).toBe('23514')
+    expect(await code({ title: 'C', theme: null })).toBe('23502')
+    for (const theme of ['islands', 'mountains', 'space']) expect(await code({ title: 'C', theme })).toBeNull()
+    expect((await insert(table, { title: 'C' })).theme).toBe('space')
+  })
+
+  it('lets an admin change the theme and refuses an unknown one', async () => {
+    const id = await newCourse()
+    expect(await canUpdate(c.admin, table, { id }, { theme: 'islands' })).toBe(true)
+    expect(await stored(table, { id })).toMatchObject({ theme: 'islands' })
+    expect(await errorCode(c.admin.client.from(table).update({ theme: 'jungle' }).eq('id', id))).toBe('23514')
+    expect(await canUpdate(c.member, table, { id }, { theme: 'space' })).toBe(false)
+  })
+
   it('refuses a caller setting published_at by hand', async () => {
     expect(await code({ title: 'C', published_at: new Date().toISOString() })).toBe('42501')
   })
