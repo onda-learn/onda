@@ -1,0 +1,108 @@
+import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { seed, seedAccounts } from '@/supabase/seed'
+import { service, setMember } from '@/tests/support/onda-db'
+
+type Messages = Record<string, Record<string, string>>
+const load = (name: string) => JSON.parse(readFileSync(`messages/${name}.json`, 'utf8')) as Messages
+const en = load('en')
+const vi = load('vi')
+
+test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
+test.beforeAll(async () => {
+  await seed()
+})
+
+async function newMember(state: Parameters<typeof setMember>[1] & { display_name?: string } = {}) {
+  const email = `e2e-${crypto.randomUUID()}@example.test`
+  const password = `pw-${crypto.randomUUID()}`
+  const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+  if (created.error) throw new Error(created.error.message)
+  if (Object.keys(state).length > 0) await setMember(created.data.user.id, state)
+  return { id: created.data.user.id, email, password }
+}
+
+async function signIn(page: Page, who: { email: string; password: string }) {
+  await page.goto('/sign-in')
+  await page.getByLabel(en.signIn!.email!).fill(who.email)
+  await page.getByLabel(en.signIn!.password!).fill(who.password)
+  await page.getByRole('button', { name: en.signIn!.submit! }).click()
+}
+
+const heading = (page: Page, text: string) => expect(page.getByRole('heading', { level: 1, name: text })).toBeVisible()
+
+test('a signed-out visitor is sent to sign-in', async ({ page }) => {
+  await page.goto('/lessons')
+  await expect(page).toHaveURL(/\/sign-in$/)
+  await heading(page, en.signIn!.title!)
+})
+
+test('the seeded member signs in, reaches the lessons page and signs out', async ({ page }) => {
+  await signIn(page, seedAccounts.member)
+  await expect(page).toHaveURL(/\/lessons$/)
+  await heading(page, en.lessonList!.title!)
+
+  await page.getByRole('link', { name: en.profile!.title! }).click()
+  await page.getByRole('button', { name: en.profile!.signOut! }).click()
+  await expect(page).toHaveURL(/\/sign-in$/)
+  await heading(page, en.signIn!.title!)
+  await page.goto('/lessons')
+  await expect(page).toHaveURL(/\/sign-in$/)
+})
+
+test('a wrong password shows one message', async ({ page }) => {
+  await signIn(page, { email: seedAccounts.member.email, password: 'wrong-password' })
+  await expect(page.getByRole('alert')).toHaveText(en.signIn!.error!)
+  await expect(page).toHaveURL(/\/sign-in$/)
+})
+
+test('a first-run member sets a display name and a password before any lesson', async ({ page }) => {
+  const who = await newMember()
+  await signIn(page, who)
+  await expect(page).toHaveURL(/\/set-password$/)
+  await heading(page, en.setPassword!.title!)
+  await page.goto('/lessons')
+  await expect(page).toHaveURL(/\/set-password$/)
+
+  await page.getByLabel(en.setPassword!.displayName!).fill('x'.repeat(81))
+  await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
+  await page.getByRole('button', { name: en.setPassword!.submit! }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByLabel(en.setPassword!.displayName!)).toHaveValue('x'.repeat(81))
+
+  await page.getByLabel(en.setPassword!.displayName!).fill('Minh')
+  await page.getByRole('button', { name: en.setPassword!.submit! }).click()
+  await expect(page).toHaveURL(/\/lessons$/)
+  await heading(page, en.lessonList!.title!)
+})
+
+test('the language choice persists after a reload', async ({ page }) => {
+  const who = await newMember({ display_name: 'Lan' })
+  await signIn(page, who)
+  await page.goto('/language')
+  await heading(page, en.language!.title!)
+  await page.getByRole('button', { name: vi.language!.vi! }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
+  await heading(page, vi.language!.title!)
+})
+
+test('a suspended member is refused at sign-in', async ({ page }) => {
+  const who = await newMember({ status: 'suspended' })
+  await signIn(page, who)
+  await expect(page).toHaveURL(/\/access-lost$/)
+  await heading(page, en.accessLost!.title!)
+  await page.goto('/lessons')
+  await expect(page).toHaveURL(/\/sign-in$/)
+})
+
+test('a member suspended during a session sees the access-lost view on the next request', async ({ page }) => {
+  const who = await newMember({ display_name: 'Lan' })
+  await signIn(page, who)
+  await expect(page).toHaveURL(/\/lessons$/)
+  await setMember(who.id, { status: 'suspended' })
+  await page.reload()
+  await expect(page).toHaveURL(/\/access-lost$/)
+  await heading(page, en.accessLost!.title!)
+})
