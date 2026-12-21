@@ -14,7 +14,7 @@ Each page explains one product area: what it does, and the rules behind it. The 
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Practice and progress, and the learner part of Courses, are built. The rest is planned. The pilot works without rewards or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Practice and progress, My Ocean, and the learner part of Courses are built. The rest is planned. The pilot works without AI.
 
 | Page | Covers | Status |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
+| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef and summary rewards | Built |
 
 Status is `Planned` or `Built`. A page may cover both. Mark each planned part in the text.
 

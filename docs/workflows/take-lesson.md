@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
+related: [README.md, ../features/my-ocean.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
 tags: [learning, quiz, progress]
 ---
 
@@ -26,7 +26,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.
-5. The learner can stop, sign out and return later. After the final activity, Onda shows the summary.
+5. The learner can stop, sign out and return later. After the final activity, Onda shows the summary. It lists the [rewards](../features/my-ocean.md#the-lesson-summary) that finishing earned, one line each, and none for a repeat that earned nothing. The learner can open [My Ocean](../features/my-ocean.md) from the summary or the lesson list.
 
 ## Sequence
 
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## Result
 
-In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three. Finish the last step to see the summary. Open the course map of a course that places the lesson, and check that the marker moved to the next stop.
+In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three. Finish the last step to see the summary with its reward lines. Open My Ocean and check that the reef has one coral and a sentence that names the lesson. Open the course map of a course that places the lesson, and check that the marker moved to the next stop.
 
 ## Failures
 

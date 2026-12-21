@@ -1,0 +1,169 @@
+import { describe, expect, it } from 'vitest'
+import { deriveOcean, rewardsOfCompletion, type OceanInput } from '@/features/ocean/services/derive-ocean'
+
+// Day n of January 2026 at a clock time, in UTC.
+const at = (day: number, time = '10:00:00') => `2026-01-${String(day).padStart(2, '0')}T${time}Z`
+const done = (lessonId: string, day: number, time?: string, activityId = `${lessonId}-1`) => ({ lessonId, activityId, at: at(day, time) })
+const input = (over: Partial<OceanInput>): OceanInput => ({ completions: [], attempts: [], activityCounts: {}, timeZone: 'UTC', now: at(1, '23:00:00'), ...over })
+
+// One one-activity lesson per learning day. Day numbers run past 31 into the next months through Date.
+const lessonPerDay = (days: number[]) => ({
+  completions: days.map((d) => ({ lessonId: `L${d}`, activityId: `L${d}-1`, at: new Date(Date.UTC(2026, 0, d, 10)).toISOString() })),
+  activityCounts: Object.fromEntries(days.map((d) => [`L${d}`, 1])),
+})
+const dayAt = (d: number, hour: number) => new Date(Date.UTC(2026, 0, d, hour)).toISOString()
+
+describe('deriveOcean stars and streak (E06-REQ-02.1 to 02.4)', () => {
+  it('one new lesson a day for seven days: 41 stars, streak 7', () => {
+    const o = deriveOcean(input({ ...lessonPerDay([1, 2, 3, 4, 5, 6, 7]), now: at(7, '20:00:00') }))
+    expect(o.stars).toEqual({ daily: 7, lesson: 21, bonus: 13, total: 41 })
+    expect(o.streak).toBe(7)
+    expect(o.lessons).toHaveLength(7)
+  })
+
+  it('a lesson done again on a later day earns the daily star only (02.2)', () => {
+    const o = deriveOcean(
+      input({
+        completions: [done('A', 1, '10:00:00', 'a1'), done('A', 1, '10:05:00', 'a2')],
+        attempts: [{ lessonId: 'A', at: at(2) }],
+        activityCounts: { A: 2 },
+        now: at(2, '20:00:00'),
+      }),
+    )
+    expect(o.stars).toEqual({ daily: 2, lesson: 3, bonus: 0, total: 5 })
+    expect(o.lessons).toHaveLength(1)
+  })
+
+  it('three days, a missed day, three days: two 3-day bonuses, streak 3, the first streak keeps its stars (02.3, 02.4)', () => {
+    const o = deriveOcean(input({ ...lessonPerDay([1, 2, 3, 5, 6, 7]), now: at(7, '20:00:00') }))
+    expect(o.stars.bonus).toBe(6)
+    expect(o.stars.total).toBe(6 + 18 + 6)
+    expect(o.streak).toBe(3)
+  })
+
+  it('a streak counts while its last day is today or yesterday, and is 0 after a longer break (02.4)', () => {
+    const base = lessonPerDay([1, 2, 3])
+    expect(deriveOcean(input({ ...base, now: at(3, '23:59:00') })).streak).toBe(3)
+    expect(deriveOcean(input({ ...base, now: at(4, '08:00:00') })).streak).toBe(3)
+    const after = deriveOcean(input({ ...base, now: at(5, '08:00:00') }))
+    expect(after.streak).toBe(0)
+    expect(after.stars.total).toBe(3 + 9 + 3)
+  })
+
+  it('pays each streak bonus once per streak: 3, 7, 14, 30, 90, 365 days (02.3)', () => {
+    const bonusAfter = (n: number) => {
+      const days = Array.from({ length: n }, (_, i) => i + 1)
+      return deriveOcean(input({ ...lessonPerDay(days), now: dayAt(n, 20) })).stars.bonus
+    }
+    expect([2, 3, 6, 7, 13, 14, 29, 30, 89, 90, 364, 365].map(bonusAfter)).toEqual([0, 3, 3, 13, 13, 43, 43, 143, 143, 443, 443, 1643])
+  })
+
+  it('counts a day with only an answer, and a day with only a completed activity (01.1)', () => {
+    const o = deriveOcean(
+      input({
+        completions: [done('A', 1)],
+        attempts: [{ lessonId: 'B', at: at(2) }],
+        activityCounts: { A: 2, B: 1 },
+        now: at(2, '20:00:00'),
+      }),
+    )
+    expect(o.stars).toEqual({ daily: 2, lesson: 0, bonus: 0, total: 2 })
+    expect(o.streak).toBe(2)
+  })
+
+  it('earns no lesson reward and grows no coral until every activity is done (02.2, 03.1)', () => {
+    const o = deriveOcean(input({ completions: [done('A', 1)], activityCounts: { A: 2 } }))
+    expect(o.stars.lesson).toBe(0)
+    expect(o.lessons).toEqual([])
+  })
+
+  it('lists corals in completion order and ignores moments after now', () => {
+    const o = deriveOcean(
+      input({
+        completions: [done('B', 2), done('A', 3), done('C', 9)],
+        activityCounts: { A: 1, B: 1, C: 1 },
+        now: at(4),
+      }),
+    )
+    expect(o.lessons.map((l) => l.lessonId)).toEqual(['B', 'A'])
+  })
+})
+
+describe('learning day in the organization time zone (E06-REQ-01.1)', () => {
+  // 23:30 and 00:30 local in Ho Chi Minh City (UTC+7) are 16:30 and 17:30 UTC on one UTC day.
+  const events = {
+    attempts: [
+      { lessonId: 'A', at: '2026-01-01T16:30:00Z' },
+      { lessonId: 'A', at: '2026-01-01T17:30:00Z' },
+    ],
+    now: '2026-01-02T05:00:00Z',
+  }
+
+  it('splits them into two learning days in a non-UTC zone', () => {
+    const o = deriveOcean(input({ ...events, timeZone: 'Asia/Ho_Chi_Minh' }))
+    expect(o.stars.daily).toBe(2)
+    expect(o.streak).toBe(2)
+  })
+
+  it('keeps them on one day in UTC', () => {
+    expect(deriveOcean(input({ ...events, timeZone: 'UTC' })).stars.daily).toBe(1)
+  })
+
+  it('two zones see different days for the same moments (ADR-0005)', () => {
+    const same = { attempts: [{ lessonId: 'A', at: '2026-01-01T20:00:00Z' }], completions: [done('B', 2, '00:30:00')], now: '2026-01-02T01:00:00Z' }
+    expect(deriveOcean(input({ ...same, timeZone: 'UTC' })).stars.daily).toBe(2)
+    expect(deriveOcean(input({ ...same, timeZone: 'Asia/Ho_Chi_Minh' })).stars.daily).toBe(1)
+  })
+})
+
+describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)', () => {
+  const none = { daily: 0, lesson: 0, bonus: null }
+
+  it('a first lesson on a new day: daily star and lesson reward', () => {
+    expect(rewardsOfCompletion(input({ ...lessonPerDay([1]) }), 'L1')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('a second lesson the same day: lesson reward only', () => {
+    const i = input({ completions: [done('A', 1, '09:00:00'), done('B', 1, '11:00:00')], activityCounts: { A: 1, B: 1 } })
+    expect(rewardsOfCompletion(i, 'B')).toEqual({ daily: 0, lesson: 3, bonus: null })
+    expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('the answer just before the last activity does not take the daily star away', () => {
+    const i = input({
+      completions: [done('A', 1, '10:00:01')],
+      attempts: [{ lessonId: 'A', at: at(1, '10:00:00') }],
+      activityCounts: { A: 1 },
+    })
+    expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('the third day in a row adds the streak bonus line', () => {
+    const i = input({ ...lessonPerDay([1, 2, 3]), now: at(3, '20:00:00') })
+    expect(rewardsOfCompletion(i, 'L3')).toEqual({ daily: 1, lesson: 3, bonus: { stars: 3, days: 3 } })
+    expect(rewardsOfCompletion(i, 'L2')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('a repeat on a later day shows the daily star only; a repeat on a day already counted shows none', () => {
+    const base = { completions: [done('A', 1)], activityCounts: { A: 1 } }
+    const next = input({ ...base, attempts: [{ lessonId: 'A', at: at(2) }], now: at(2, '20:00:00') })
+    expect(rewardsOfCompletion(next, 'A')).toEqual({ daily: 1, lesson: 0, bonus: null })
+    const same = input({ ...base, attempts: [{ lessonId: 'A', at: at(1, '15:00:00') }], now: at(1, '20:00:00') })
+    expect(rewardsOfCompletion(same, 'A')).toEqual(none)
+  })
+
+  it('does not change when the member learns more afterwards', () => {
+    const early = input({ ...lessonPerDay([1]) })
+    const later = input({ ...lessonPerDay([1, 2, 3]), now: at(3, '20:00:00') })
+    expect(rewardsOfCompletion(later, 'L1')).toEqual(rewardsOfCompletion(early, 'L1'))
+  })
+
+  it('a lesson finished across two days earns its reward on the second', () => {
+    const i = input({ completions: [done('A', 1, '10:00:00', 'a1'), done('A', 2, '10:00:00', 'a2')], activityCounts: { A: 2 }, now: at(2, '20:00:00') })
+    expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('a lesson with no events earns nothing', () => {
+    expect(rewardsOfCompletion(input({}), 'A')).toEqual(none)
+  })
+})

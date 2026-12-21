@@ -111,8 +111,34 @@ for (const [theme, { landmarks, marker }] of Object.entries(artwork)) {
   })
 }
 
+const rewardLines = { complete: [], 'daily-and-lesson': ['Daily star', 'Lesson reward'], 'lesson-only': ['Lesson reward'], 'streak-bonus': ['Daily star', 'Lesson reward', 'Streak bonus'] }
+for (const [state, lines] of Object.entries(rewardLines)) {
+  test(`the summary mock lists ${lines.length} reward line(s) in the ${state} state`, async ({ page }) => {
+    await page.goto(`/studio/summary?state=${state}`)
+    const items = page.getByRole('listitem')
+    await expect(items).toHaveCount(lines.length)
+    for (const [i, line] of lines.entries()) await expect(items.nth(i)).toContainText(line)
+  })
+}
+
+test('the ocean mock states: empty invites, small and large draw one coral per lesson, returning welcomes', async ({ page }) => {
+  const o = messages('en').ocean
+  const corals = page.locator('main img[src^="/my-ocean/"]')
+  await page.goto('/studio/ocean?state=empty')
+  await expect(page.getByText(o.emptyTitle)).toBeVisible()
+  await expect(corals).toHaveCount(0)
+  await page.goto('/studio/ocean?state=small')
+  await expect(corals).toHaveCount(4)
+  await expect(page.getByText(o.changed.replace('{title}', 'Ask follow-up questions'))).toBeVisible()
+  await expect(page.getByText(o.audience)).toBeVisible()
+  await page.goto('/studio/ocean?state=large')
+  await expect(corals).toHaveCount(120)
+  await page.goto('/studio/ocean?state=returning')
+  await expect(page.getByText(o.welcomeBack)).toBeVisible()
+})
+
 test('touch targets are at least 44 CSS px', async ({ page }) => {
-  for (const url of ['/studio/quiz?state=wrong', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form']) {
+  for (const url of ['/studio/quiz?state=wrong', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
     await page.goto(url)
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('main a, main button, main input')]

@@ -14,7 +14,7 @@ Each page follows one process from start to finish, across people, screens and s
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming and reviewing a lesson are built. The rest are planned. The pilot works without courses, rewards or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming and reviewing a lesson are built. The rest are planned. The pilot works without courses or AI.
 
 | Page | Flow | Status |
 | --- | --- | --- |

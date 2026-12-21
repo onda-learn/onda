@@ -52,6 +52,7 @@ Profile `self-read/server-write`.
 - A second submission with the same `id` stores nothing. The server returns the stored result ([ADR-0011](../../adr/0011-database-clients.md)).
 - No admin reads this table ([ADR-0010](../../adr/0010-member-rights.md)).
 - The server checks that `response` names a choice of its question ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
+- [My Ocean](../../features/my-ocean.md) counts the day of each attempt as a learning day.
 - `lesson_id` lets one read list the lessons that a member has practiced.
 
 ## Return counts

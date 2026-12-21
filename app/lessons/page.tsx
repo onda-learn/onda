@@ -14,7 +14,8 @@ export default async function Page() {
     return (
       <ScreenShell>
         <LessonList courses={lessons.data.courses} otherLessons={lessons.data.otherLessons} />
-        <div className="mt-6 flex gap-2">
+        <div className="mt-6 flex flex-wrap gap-2">
+          <QuietAction href="/ocean">{t('ocean.link')}</QuietAction>
           <QuietAction href="/review">{t('review.tag')}</QuietAction>
           <QuietAction href="/profile">{t('profile.title')}</QuietAction>
         </div>
