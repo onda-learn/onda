@@ -8,13 +8,14 @@ import { StageCard } from '@/features/learning/components/stage-card'
 import { rowHeight, segmentHeight, toPoints, xOf, pointAlong } from '@/features/learning/map-layout'
 import type { CourseMap, MapLecture, Stop } from '@/features/learning/services/build-course-map'
 import type { Theme } from '@/features/learning/theme'
+import { BACKDROPS, gradient } from '@/features/learning/theme-sky'
 import { useMarkerTravel } from '@/features/learning/use-marker-travel'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 
 // The theme changes artwork and the sky only. Landmarks repeat when a course has more lectures than the theme has (E05-REQ-04.2).
 // `--sky` is the solid night colour, `--accent` colours the path, the finished stops and the action, `--edge` is the action's lip.
-// Text on the accent is always dark (#101537). The speckles are the stars.
+// Text on the accent is always dark (#101537). Space has stars (the speckles); islands and mountains draw their own sky in `BACKDROPS`.
 const SPECKS = [
   'radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent)',
   'radial-gradient(1px 1px at 90px 120px,#fffc,transparent)',
@@ -25,6 +26,8 @@ const SPECKS = [
   'radial-gradient(1px 1px at 190px 250px,#fffb,transparent)',
 ].join(',')
 
+const SPECK_TILE = '300px 300px'
+
 const THEMES: Record<Theme, { sky: CSSProperties; landmarks: string[]; marker: string }> = {
   space: {
     sky: {
@@ -32,6 +35,7 @@ const THEMES: Record<Theme, { sky: CSSProperties; landmarks: string[]; marker: s
       '--accent': '#63f0d2',
       '--edge': '#27adab',
       backgroundImage: `${SPECKS},radial-gradient(ellipse at 72% 52%,#282169,transparent 55%),linear-gradient(130deg,#101537,#0b1030 66%,#141446)`,
+      backgroundSize: `${Array(7).fill(SPECK_TILE).join(',')},auto,auto`,
     } as CSSProperties,
     landmarks: ['luna', 'aqua', 'nova', 'solis', 'vega'],
     marker: 'rocket',
@@ -41,7 +45,6 @@ const THEMES: Record<Theme, { sky: CSSProperties; landmarks: string[]; marker: s
       '--sky': '#064467',
       '--accent': '#79f3ed',
       '--edge': '#2aa9b3',
-      backgroundImage: `${SPECKS},linear-gradient(115deg,#064467,#066a80,#073a60)`,
     } as CSSProperties,
     landmarks: ['palm', 'falls', 'beacon'],
     marker: 'boat',
@@ -51,14 +54,12 @@ const THEMES: Record<Theme, { sky: CSSProperties; landmarks: string[]; marker: s
       '--sky': '#373370',
       '--accent': '#ffd38a',
       '--edge': '#c9923f',
-      backgroundImage: `${SPECKS},linear-gradient(115deg,#373370,#6052ad,#483779)`,
     } as CSSProperties,
     landmarks: ['camp', 'lodge', 'summit'],
     marker: 'pack',
   },
 }
 
-const SPECK_TILE = '300px 300px'
 const WIDE = '(min-width: 761px)'
 const TEXT = '[text-shadow:0_1px_8px_rgb(0_0_0/0.7)]'
 
@@ -216,6 +217,8 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
   const t = useTranslations('courseMap')
   const shell = useTranslations('shell')
   const { sky, landmarks, marker } = THEMES[theme]
+  const backdrop = BACKDROPS[theme]
+  const still = backdrop && { backgroundImage: `url(/journey/${theme}/${backdrop.still.file}),${gradient(backdrop.stops)}`, backgroundSize: `${backdrop.still.size.join('px ')}px,auto` }
   const points = toPoints(map.lectures)
   const hereAt = points.findIndex((p) => p.kind === 'stop' && p.stop.state === 'current')
   const percent = map.total === 0 ? 0 : Math.round((map.done / map.total) * 100)
@@ -256,7 +259,14 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
     stage && <StageCard lecture={stage} place={selected + 1} total={map.lectures.length} current={map.current} titleId={titleId} />
 
   return (
-    <main className="flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden" style={{ ...sky, backgroundSize: `${Array(7).fill(SPECK_TILE).join(',')},auto,auto` }}>
+    <main className="relative isolate flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden" style={{ ...sky, ...still }}>
+      {backdrop && (
+        <div
+          aria-hidden
+          className="sky-drift pointer-events-none absolute inset-0 -z-10"
+          style={{ backgroundImage: `url(/journey/${theme}/${backdrop.drift.file})`, backgroundSize: `${backdrop.drift.size.join('px ')}px`, '--drift': `${backdrop.drift.size[0]}px 0` } as CSSProperties}
+        />
+      )}
       <div className="flex flex-1 flex-col wide:mx-auto wide:grid wide:min-h-0 wide:w-full wide:max-w-[1190px] wide:grid-cols-[38%_1fr] wide:grid-rows-[4rem_minmax(0,1fr)_auto] wide:gap-x-[5%] wide:px-9">
         <div className="sticky top-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:contents">
           <header className="mx-auto flex h-16 w-full max-w-column items-center justify-between gap-3 px-compact min-[366px]:px-gutter wide:col-span-2 wide:max-w-none wide:border-b wide:border-white/15 wide:px-0">
