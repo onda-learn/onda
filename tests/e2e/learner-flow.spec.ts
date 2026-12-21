@@ -78,6 +78,15 @@ test('the list shows the course, its lectures and lessons, then the other lesson
   await expect(page.getByText(m('privacy.body'))).toBeVisible()
 })
 
+test('a member who resumes straight into a quiz sees the progress privacy notice (E01-REQ-02)', async ({ page }) => {
+  const who = await newMember()
+  const id = await lessonId(SAMPLE)
+  await signIn(page, who)
+  await page.goto(`/lessons/${id}/2`)
+  await expect(heading(page, 'Which one is an open question?')).toBeVisible()
+  await expect(page.getByText(m('privacy.body'))).toBeVisible()
+})
+
 test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)

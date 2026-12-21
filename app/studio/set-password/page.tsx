@@ -6,7 +6,8 @@ import { statesOf, type StateOf } from '../screens'
 const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   form: 'idle',
   submitting: 'submitting',
-  error: 'error',
+  'name-error': 'name-error',
+  'password-error': 'password-error',
   'expired-link': 'expired-link',
 }
 

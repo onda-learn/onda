@@ -67,10 +67,15 @@ test('a first-run member sets a display name and a password before any lesson', 
   await page.getByLabel(en.setPassword!.displayName!).fill('x'.repeat(81))
   await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
-  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error! })).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.errorDisplayName! })).toBeVisible()
   await expect(page.getByLabel(en.setPassword!.displayName!)).toHaveValue('x'.repeat(81))
 
   await page.getByLabel(en.setPassword!.displayName!).fill('Minh')
+  await page.getByLabel(en.setPassword!.password!).fill('short')
+  await page.getByRole('button', { name: en.setPassword!.submit! }).click()
+  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error! })).toBeVisible()
+
+  await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page).toHaveURL(/\/lessons$/)
   await heading(page, en.lessonList!.title!)

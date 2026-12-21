@@ -6,7 +6,7 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
 
-export type SetPasswordStatus = 'idle' | 'submitting' | 'error' | 'expired-link'
+export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'password-error' | 'expired-link'
 
 // The display name comes first: the member enters it when they first set a password.
 export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatus; onSubmit?: (form: FormData) => void }) {
@@ -30,8 +30,9 @@ export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatu
     >
       <ScreenHeading title={t('title')} intro={t('intro')} />
       <div className="flex flex-col gap-4">
-        {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
-        <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} />
+        {status === 'name-error' && <StateNotice tone="error" alert>{t('errorDisplayName')}</StateNotice>}
+        {status === 'password-error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
+        <TextField label={t('displayName')} name="displayName" autoComplete="name" disabled={busy} invalid={status === 'name-error'} />
         <TextField
           label={t('password')}
           name="password"
@@ -39,7 +40,7 @@ export function SetPasswordForm({ status, onSubmit }: { status: SetPasswordStatu
           autoComplete="new-password"
           hint={t('passwordHint')}
           disabled={busy}
-          invalid={status === 'error'}
+          invalid={status === 'password-error'}
         />
       </div>
       <Footer>

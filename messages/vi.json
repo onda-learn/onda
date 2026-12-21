@@ -22,6 +22,7 @@
     "submit": "Lưu và tiếp tục",
     "submitting": "Đang lưu…",
     "error": "Hãy chọn mật khẩu dài hơn rồi thử lại.",
+    "errorDisplayName": "Hãy nhập tên hiển thị dài từ 1 đến 80 ký tự.",
     "expiredTitle": "Liên kết này không còn dùng được",
     "expiredBody": "Hãy nhờ người quản lý Onda gửi cho bạn email mới."
   },

@@ -7,6 +7,7 @@ const STATUS: Record<StateOf<'sign-in'>, SignInStatus> = {
   form: 'idle',
   submitting: 'submitting',
   error: 'error',
+  unavailable: 'unavailable',
 }
 
 export default async function Page({ searchParams }: StudioProps) {

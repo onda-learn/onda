@@ -1,7 +1,7 @@
 // Every mock, with its states. The first state is the default. The hub and the tests read this list.
 const defs = {
-  'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error'] },
-  'set-password': { title: 'Set password with display name', states: ['form', 'submitting', 'error', 'expired-link'] },
+  'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error', 'unavailable'] },
+  'set-password': { title: 'Set password with display name', states: ['form', 'submitting', 'name-error', 'password-error', 'expired-link'] },
   lessons: { title: 'Lesson list', states: ['courses', 'empty'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
@@ -9,6 +9,7 @@ const defs = {
   review: { title: 'Review', states: ['question', 'earlier', 'empty', 'list'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy notice', states: ['notice'] },
+  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error'] },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const
 
