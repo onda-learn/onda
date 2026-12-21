@@ -39,7 +39,7 @@ A member opens any published lesson directly. A course never locks a lesson. A c
 - When every stop is done, the map shows a completed state and no action that implies more work.
 - One pinned action names the current lesson by its position, for example "Continue · Lesson 4", and opens it at the member's [resume point](learning-progress.md#resuming-and-reviewing). A member opens any stop at any time.
 - The map fills the screen with the theme's sky. Its header holds the Onda mark, which leads Home, and the member's streak and star total, the same numbers as on [Home](my-ocean.md#the-home-page). The streak waits for the first learning day. A bar and a count show how many stops are done.
-- The theme is `islands`, `mountains` or `space`. It changes the artwork and the sky only. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
+- The theme is `islands`, `mountains` or `space`. It changes the artwork and the sky only: `space` is a starry night, `islands` a sea surface with waves and drifting glints, `mountains` layered pine ridges in drifting mist. The sky moves slowly and stops under reduced motion. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
 - Reading and keyboard order follow course order. Each stop shows its lesson title and its position. An icon shows its state: a check, the marker or a play button. The state is also text for assistive technology. On a phone the map opens scrolled to the current stop.
 
 The map adds no progress record. It reads the member's lesson progress ([learning progress](learning-progress.md)).
