@@ -8,7 +8,7 @@ export type Backdrop = { stops: [number, string][]; still: Tile; drift: Tile }
 
 export const BACKDROPS: Partial<Record<Theme, Backdrop>> = {
   islands: {
-    stops: [[0, '#07647b'], [0.5, '#065a73'], [1, '#053f60']],
+    stops: [[0, '#05526a'], [0.5, '#044a62'], [1, '#04395a']],
     still: { file: 'waves.svg', size: [520, 680] },
     drift: { file: 'glints.svg', size: [400, 560] },
   },
