@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Ocean · Asset Pack v1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px;max-width:1280px;font:16px ui-rounded,system-ui,sans-serif;color:#172345;background:#eef1ff}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header img{width:102px}a{color:#5849dc;font-weight:700}h1,h2{letter-spacing:-.04em;margin:0}h1{font-size:27px}
+#reefs{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:20px 0}
+figure{margin:0;border-radius:22px;background:white;overflow:hidden;box-shadow:0 4px #dfe4f1}
+figcaption{padding:11px 18px;font-size:18px;font-weight:750}
+svg{display:block;width:100%}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:10px;margin:12px 0 24px}
+section a{background:white;text-align:center;font-size:14px;text-decoration:none;padding:8px;border-radius:16px}
+section img{width:100%;height:100px;display:block;object-fit:contain;margin-bottom:6px;background:#135985;border-radius:11px}
+section:first-of-type{grid-template-columns:repeat(2,1fr)}
+a:focus-visible{outline:3px solid #ff9532}
+@media(max-width:760px){body{padding:14px}#reefs,section:first-of-type{grid-template-columns:1fr}h1{font-size:20px}header img{width:74px}figcaption{font-size:16px}}
+</style>
+<header><img src="../brand/onda.svg" alt="Onda"><h1>My Ocean · Asset Pack v1</h1></header>
+<main>
+<div id="reefs"></div>
+<nav><a href="../index.html">← Gallery</a><p>52 SVGs · Select a drawing to open its file.</p></nav>
+<div id="library"></div>
+</main>
+<script>
+// Each item is [filename, centre x, bottom y, width]. Negative widths mirror the art.
+const scenes = [
+  ['Turtle Bay', '5bece2','048dba','084375','sunlit', [
+    ['rock-twins',75,318,184],['rock-spire',566,326,170],['ribbon',131,311,154],['eelgrass',480,312,124],
+    ['antler',60,246,115],['shelves',126,271,93],['fingers',560,237,111],['blossom',492,282,96],
+    ['rock-shelf',96,338,213],['rock-steps',565,349,194],['fern',18,352,154],['trumpets',94,339,101],
+    ['rosebud',166,345,84],['sunburst',597,331,108],['cups',498,354,88],['antler',431,356,87],
+    ['rock-shelf',221,349,85],['eelgrass',217,337,60],['pebbles',35,368,75],['starfish',278,372,51],
+    ['scallop',350,344,34],['crab',556,377,81],['turtle',294,202,153],['fish-1',410,219,-78],
+    ['fish-1',459,178,-53],['fish-3',178,131,71],['fish-3',121,97,48],['fish-5',331,265,55]
+  ]],
+  ['Moonlit Passage','797dec','3450ae','141349','moon',[
+    ['grape',82,317,170],['paddle',545,317,167],['rock-arch',313,331,287],
+    ['lightning',303,126,91],['pearls',366,145,80],['trumpets',246,159,85],['anemone',417,241,83],
+    ['rock-spire',161,342,160],['rock-ridge',490,338,153],['ribbon',30,355,156],['grape',616,351,180],
+    ['blossom',147,249,83],['cups',493,237,89],['rock-shelf',115,371,172],['rock-shelf',546,369,182],
+    ['pearls',83,352,108],['anemone',178,358,99],['lightning',572,350,105],['rosebud',490,352,83],
+    ['urchin',222,370,55],['clam',386,364,65],['pearls-small',427,379,34],['jelly',503,145,115],
+    ['jelly',581,182,67],['ray',145,146,123],['fish-5',294,249,80],['fish-6',353,290,53],['fish-6',233,279,45]
+  ]],
+  ['Peach Cove','70e3f3','488ada','543886','rose',[
+    ['flame',91,307,191],['rock-ridge',42,337,171],['rock-cairn',515,325,218],['fern',600,354,182],
+    ['fingers',536,165,102],['shelves',449,236,99],['rosebud',69,238,113],['sunburst',592,256,93],
+    ['rock-boulder',170,338,156],['antler',168,252,119],['chimneys',224,306,92],['rock-steps',402,348,123],
+    ['flame',360,329,88],['blossom',418,310,90],['eelgrass',13,355,134],['trumpets',96,357,104],
+    ['shelves',160,352,85],['pebbles',235,368,84],['octopus',495,349,118],['antler',609,357,124],
+    ['conch',314,365,53],['sun-star',556,381,46],['seahorse',298,240,100],['fish-4',371,118,-86],
+    ['fish-4',429,76,-57],['fish-8',182,112,85],['fish-7',100,145,60]
+  ]],
+  ['Mint Gardens','7bffdd','16bcb5','07506e','mint',[
+    ['rock-spire',105,327,211],['rock-twins',538,333,192],['paddle',373,319,151],['rock-boulder',316,342,146],
+    ['grape',121,204,115],['ribbon',488,290,153],['fern',595,242,125],['eelgrass',35,335,193],
+    ['pearls',302,269,91],['shelves',531,269,118],['chimneys',160,288,103],['rock-steps',208,353,124],
+    ['rock-shelf',61,354,131],['rock-shelf',545,358,166],['sunburst',112,347,114],['cups',185,347,75],
+    ['fern',261,355,83],['ribbon',584,362,123],['fingers',495,351,93],['pebbles',350,361,71],
+    ['starfish',417,377,49],['scallop',55,373,45],['turtle',420,178,-121],['fish-2',218,154,100],
+    ['fish-2',160,94,61],['fish-7',340,95,-57],['fish-1',404,281,-68],['fish-5',561,98,-71]
+  ]]
+]
+function scene([name,top,mid,deep,sand,items], i) {
+  const repeat = (count, draw) => Array.from({length:count}, (_,j)=>draw(j)).join('')
+  const layers = items.map(([file,x,y,width])=>{
+    const w = Math.abs(width)
+    const h = file.startsWith('fish-') ? w*7/12 : w
+    const grounded = y >= 310 && !file.startsWith('fish-')
+    const shadow = grounded ? `<ellipse cx="${x}" cy="${y-w*.05}" rx="${w*.43}" ry="${w*.07}" fill="#422265" opacity=".17"/>` : ''
+    return `${shadow}<image href="${file}.svg" x="${-w/2}" y="${-h}" width="${w}" height="${h}" transform="translate(${x} ${y}) scale(${Math.sign(width)} 1)"/>`
+  })
+  return `<figure><svg viewBox="0 0 640 400" aria-hidden="true">
+    <defs>
+      <linearGradient id="water${i}" x2="0" y2="1">
+        <stop stop-color="#${top}"/><stop offset=".5" stop-color="#${mid}"/><stop offset="1" stop-color="#${deep}"/>
+      </linearGradient>
+      <linearGradient id="light${i}" x2="0" y2="1">
+        <stop stop-color="white" stop-opacity=".24"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="400" fill="url(#water${i})"/>
+    <g transform="skewX(-24)" fill="url(#light${i})">
+      ${[94,166,230,360,394,611,704].map((x,j)=>`<rect x="${x}" width="${[57,12,29,13,89,62,26][j]}" height="318"/>`).join('')}
+    </g>
+    <g fill="#${deep}" opacity=".32">
+      ${repeat(15,j=>`<ellipse cx="${j*47}" cy="350" rx="62" ry="${64+j*79%107}"/>`)}
+    </g>
+    <g fill="white" opacity=".45">
+      ${repeat(55,j=>`<circle cx="${(j*163+i*57)%640}" cy="${j*103%280}" r="${1+j%3*.5}"/>`)}
+    </g>
+    <image href="sand-${sand}.svg" width="640" height="160" y="240"/>
+    ${layers.join('')}
+    <g stroke="white" fill="white" fill-opacity=".15" stroke-opacity=".7" stroke-width="2">
+      ${repeat(3,j=>repeat(4,k=>`<circle cx="${81+j*220+13*Math.sin(k*2+i)}" cy="${85+j*61-k*19}" r="${[7,3,5,2][k]}"/>`))}
+    </g>
+  </svg><figcaption>${name}</figcaption></figure>`
+}
+document.querySelector('#reefs').innerHTML = scenes.map(scene).join('')
+const groups =
+{
+  "Seabeds": [
+    "sand-sunlit",
+    "sand-rose",
+    "sand-moon",
+    "sand-mint"
+  ],
+  "Rocks": [
+    "rock-boulder",
+    "rock-steps",
+    "rock-spire",
+    "rock-twins",
+    "rock-shelf",
+    "rock-cairn",
+    "rock-ridge",
+    "rock-arch"
+  ],
+  "Corals": [
+    "antler",
+    "lightning",
+    "fingers",
+    "blossom",
+    "pearls",
+    "sunburst",
+    "trumpets",
+    "chimneys",
+    "cups",
+    "shelves",
+    "rosebud",
+    "anemone"
+  ],
+  "Sea plants": [
+    "ribbon",
+    "eelgrass",
+    "paddle",
+    "fern",
+    "grape",
+    "flame"
+  ],
+  "Fish": [
+    "fish-1",
+    "fish-2",
+    "fish-3",
+    "fish-4",
+    "fish-5",
+    "fish-6",
+    "fish-7",
+    "fish-8"
+  ],
+  "Sea friends": [
+    "turtle",
+    "jelly",
+    "octopus",
+    "crab",
+    "ray",
+    "seahorse"
+  ],
+  "Seafloor details": [
+    "starfish",
+    "sun-star",
+    "scallop",
+    "clam",
+    "conch",
+    "pebbles",
+    "pearls-small",
+    "urchin"
+  ]
+}
+for (const [group, files] of Object.entries(groups)) {
+  const cards = files.map(file=>`<a href="${file}.svg"><img src="${file}.svg" alt="">${file.replaceAll('-', ' ')}</a>`)
+  document.querySelector('#library').insertAdjacentHTML('beforeend', `<h2>${group}</h2><section>${cards.join('')}</section>`)
+}
+</script>
+</html>

@@ -22,6 +22,18 @@ The three scenes in `my-ocean/reefs/` explore different rock formations. The ind
 
 The app draws these scenes inline. Run `npm run build:scenes` after editing a scene: it rewrites `features/ocean/scenes/scene-svg.generated.ts`, and a unit test fails when that module and the SVGs differ. Keep the `data-layer`, `data-slot`, `data-anchor` and `data-fish` markup and the paint order.
 
+### [My Ocean Asset Pack v1](my-ocean/pack.html)
+
+![Turtle Bay, Moonlit Passage, Peach Cove and Mint Gardens](my-ocean/preview.png)
+
+Open the page locally to see four reef studies and select any of the 52 original, transparent SVGs. Each scene uses the individual files. To try a layout, edit its list in `pack.html`. Each entry gives the filename without the extension, centre x, bottom y and width on a 640 × 400 canvas. A negative width flips the drawing horizontally.
+
+- Start with one of four 640 × 160 sand beds. Align its bottom with the canvas.
+- Layer eight rocks, twelve corals and six plants from back to front. Add six sea creatures and eight small decorations. These files use 120 × 120 squares.
+- Place the eight fish in open water. Each faces right in a 120 × 70 frame.
+
+The drawings and four compositions are the source for the next reef scenes in the app. They do not change what learners earn.
+
 ## Brand artwork
 
 See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
