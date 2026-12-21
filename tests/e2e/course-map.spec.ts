@@ -140,6 +140,9 @@ test('keyboard order follows course order and each stop names its lesson and sta
   await expect(list.getByRole('link').nth(1).locator('.sr-only')).toContainText(`${m('courseMap.stopUpcoming')}:`)
   await expect(list.getByRole('link').nth(1).locator('svg')).toHaveCount(1)
   await first.focus()
+  // The next landmark's title is a button between the two stops, in course order.
+  await page.keyboard.press('Tab')
+  await expect(landmark(page, 'Follow-up questions')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(list.getByRole('link').nth(1)).toBeFocused()
   const headings = await list.getByRole('heading').allTextContents()
@@ -196,4 +199,158 @@ test('a draft course, a deleted course and an unknown id show the not-found stat
     await expect(page.getByRole('heading', { level: 1, name: m('courseMap.notFoundTitle') })).toBeVisible()
     await expect(page.getByText('Hidden draft course')).toHaveCount(0)
   }
+})
+
+const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
+const landmark = (page: Page, title: string) => page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('button', { name: title })
+const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+test('a landmark opens its stage as a dialog that holds focus, closes with Escape and gives focus back (E05-REQ-06.1–06.5)', async ({ page }) => {
+  await signIn(page, await newMember())
+  await page.goto(`/courses/${await courseId()}`)
+  const first = landmark(page, 'Open questions')
+  await expect(page.getByRole('list', { name: m('courseMap.mapLabel') }).getByText('1/2').first()).toBeVisible()
+  await first.click()
+
+  const dialog = page.getByRole('dialog', { name: 'Open questions' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog).toContainText('1/2')
+  const rows = dialog.getByRole('link')
+  // One row, then the stage action.
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first()).toContainText(FIRST)
+  await expect(rows.first()).toContainText(m('courseMap.stopCurrent'))
+  await expect(rows.first()).toContainText('+3')
+  await expect(rows.first()).toHaveAttribute('href', (await stop(page, FIRST).getAttribute('href'))!)
+  await expect(dialog.getByRole('link', { name: m('courseMap.continue').replace('{n}', '1') })).toHaveAttribute('href', (await rows.first().getAttribute('href'))!)
+
+  // Focus stays inside while tabbing around.
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.closest('dialog') != null)).toBe(true)
+  }
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(first).toBeFocused()
+
+  await first.click()
+  await dialog.getByRole('button', { name: m('courseMap.close') }).click()
+  await expect(dialog).toBeHidden()
+  await expect(first).toBeFocused()
+})
+
+test('a stage that does not hold the current stop opens its first stop; a later row carries no lock (E05-REQ-06.3, 06.4)', async ({ page }) => {
+  await signIn(page, await newMember())
+  await page.goto(`/courses/${await courseId()}`)
+  await landmark(page, 'Follow-up questions').click()
+  const dialog = page.getByRole('dialog', { name: 'Follow-up questions' })
+  await expect(dialog.getByRole('link', { name: SECOND })).toContainText(m('courseMap.stopUpcoming'))
+  await expect(dialog.getByRole('link', { name: SECOND })).not.toContainText('+3')
+  const action = dialog.getByRole('link', { name: m('courseMap.open').replace('{n}', '2') })
+  await expect(action).toHaveAttribute('href', (await stop(page, SECOND).getAttribute('href'))!)
+  await action.click()
+  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
+})
+
+test('the position control brings the current stop back into view and is absent on a finished course (E05-REQ-07.1)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const who = await newMember()
+  const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
+  const id = (await insert('courses', { title: 'Position course', status: 'published' })).id as string
+  const lectureId = (await insert('lectures', { course_id: id, title: 'Position lecture', position: 1 })).id as string
+  const trees: Awaited<ReturnType<typeof lessonTree>>[] = []
+  for (let i = 1; i <= 12; i++) {
+    const t = await lessonTree({ publishedBy: admin })
+    await update('lessons', { id: t.lessonId }, { title: `Position stop ${i}` })
+    await insert('lecture_lessons', { lecture_id: lectureId, course_id: id, lesson_id: t.lessonId, position: i })
+    trees.push(t)
+  }
+  const complete = async (from: number, to: number) => {
+    for (const t of trees.slice(from, to)) for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
+  }
+  await complete(0, 2)
+  await signIn(page, who)
+  await page.goto(`/courses/${id}`)
+  await expect(stop(page, 'Position stop 3')).toBeInViewport()
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(stop(page, 'Position stop 3')).not.toBeInViewport()
+  await page.getByRole('button', { name: m('courseMap.here') }).click()
+  await expect(stop(page, 'Position stop 3')).toBeInViewport()
+
+  await complete(2, 12)
+  await page.reload()
+  await expect(page.getByText(m('courseMap.completeTitle'))).toBeVisible()
+  await expect(page.getByRole('button', { name: m('courseMap.here') })).toHaveCount(0)
+})
+
+test('the marker travels once after a finished lesson; a reload, a tampered link or reduced motion leaves it still (E05-REQ-08)', async ({ page }) => {
+  await signIn(page, await newMember())
+  const id = await courseId()
+  await page.goto(`/courses/${id}`)
+  await proceed(page, 1).click()
+  await finishFirstLesson(page)
+
+  await page.getByRole('link', { name: m('summary.map') }).click()
+  await expect(page.locator('[data-travel]')).toBeVisible()
+  await expect(page.locator('[data-travel]')).toHaveCount(0)
+  await expect(stop(page, SECOND).locator('img[src^="/journey/"]')).toHaveCount(1)
+  expect(page.url()).not.toContain('from=')
+
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
+  expect(await page.locator('[data-travel]').count()).toBe(0)
+
+  // Not a done stop before the current one: the link names nothing to travel from.
+  for (const from of [await lessonId(SECOND), `${await lessonId(FIRST)}-x`, 'nope']) {
+    await page.goto(`/courses/${id}?from=${from}`)
+    await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
+    expect(await page.locator('[data-travel]').count()).toBe(0)
+  }
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(`/courses/${id}?from=${await lessonId(FIRST)}`)
+  await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
+  await expect(page.locator('[data-travel]')).toHaveCount(0, { timeout: 700 })
+  await expect(stop(page, SECOND).locator('img[src^="/journey/"]')).toHaveCount(1)
+})
+
+test('a summary that earned nothing new links back to the map without a travel', async ({ page }) => {
+  const who = await newMember()
+  const id = await courseId()
+  const first = await lessonId(FIRST)
+  for (const a of (await service.from('lesson_activities').select('id').eq('lesson_id', first)).data!) await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id: first })
+  await signIn(page, who)
+  await page.goto(`/lessons/${first}/summary`)
+  await expect(page.getByRole('link', { name: m('summary.map') })).toHaveAttribute('href', new RegExp(`^/courses/${id}(\\?from=${first})?$`))
+})
+
+test('from 761 px the map shows two columns, no pinned action, and a landmark changes the left card (E05-REQ-09.1–09.3)', async ({ page }) => {
+  await signIn(page, await newMember())
+  await page.goto(`/courses/${await courseId()}`)
+  for (const width of [761, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    expect(await sideways(page)).toBeLessThanOrEqual(0)
+    const title = (await page.getByRole('heading', { level: 1, name: COURSE }).boundingBox())!
+    const list = (await page.getByRole('list', { name: m('courseMap.mapLabel') }).boundingBox())!
+    expect(title.x + title.width).toBeLessThanOrEqual(list.x)
+    expect(list.x).toBeGreaterThan(width * 0.3)
+    // The only continue action is the one in the left card.
+    const action = page.getByRole('link', { name: m('courseMap.continue').replace('{n}', '1') })
+    await expect(action).toHaveCount(1)
+    const box = (await action.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(list.x)
+  }
+
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByRole('region', { name: 'Open questions' }).getByRole('link', { name: FIRST })).toBeVisible()
+  await landmark(page, 'Follow-up questions').click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Follow-up questions' }).getByRole('link', { name: SECOND })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Open questions' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: m('courseMap.open').replace('{n}', '2') })).toBeVisible()
+
+  // Below 761 px the phone layout is back.
+  await page.setViewportSize({ width: 760, height: 800 })
+  await expect(page.getByRole('region', { name: 'Follow-up questions' })).toBeHidden()
+  await expect(proceed(page, 1)).toBeVisible()
 })

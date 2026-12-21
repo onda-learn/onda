@@ -45,6 +45,21 @@ export async function getCourseMap(client: SupabaseClient<Database>, memberId: s
   return ok({ course: { ...course.data, theme: toTheme(course.data.theme) }, map })
 }
 
+// The published course that places a lesson, for the way back from its summary. A lesson in several courses names the first by id.
+// Any failure, a draft or deleted course included, names none: the summary then offers no map link.
+export async function getLessonCourseId(client: SupabaseClient<Database>, lessonId: string): Promise<string | null> {
+  const r = await client
+    .from('lecture_lessons')
+    .select('course_id, courses!inner(status, is_deleted)')
+    .eq('lesson_id', lessonId)
+    .eq('courses.status', 'published')
+    .eq('courses.is_deleted', false)
+    .order('course_id')
+    .limit(1)
+    .maybeSingle()
+  return r.data?.course_id ?? null
+}
+
 function unavailable(where: string, error: { code?: string; message: string }): Result<never> {
   console.error(`course-reads ${where}: ${error.code ?? 'error'}: ${error.message}`)
   return fail('unavailable')

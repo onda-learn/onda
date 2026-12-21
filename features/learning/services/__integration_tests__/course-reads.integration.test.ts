@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { getCourseMap } from '@/features/learning/services/course-reads'
+import { getCourseMap, getLessonCourseId } from '@/features/learning/services/course-reads'
 import { listLessons } from '@/features/learning/services/lesson-reads'
 import { callers, insert, lessonTree, update, type Callers } from '@/tests/support/onda-db'
 
@@ -93,5 +93,21 @@ describe('course progress (E05-REQ-02.1, 01.3)', () => {
     await insert('activity_progress', { member_id: c.member.id, activity_id: published.videoId, lesson_id: published.lessonId })
     const r = await getCourseMap(c.member.client, c.member.id, courseId)
     expect(r.success && r.data.map.done).toBe(0)
+  })
+})
+
+describe('getLessonCourseId (E05-REQ-08.1)', () => {
+  it('names the published course that places the lesson, and nothing for a draft course or a free lesson', async () => {
+    const { courseId, published } = await course()
+    expect(await getLessonCourseId(c.member.client, published.lessonId)).toBe(courseId)
+    const draft = await course({ status: 'draft' })
+    expect(await getLessonCourseId(c.member.client, draft.published.lessonId)).toBeNull()
+    expect(await getLessonCourseId(c.member.client, (await lessonTree({ publishedBy: c.admin.id })).lessonId)).toBeNull()
+  })
+
+  it('names nothing for a course that was deleted', async () => {
+    const { courseId, second } = await course()
+    await update('courses', { id: courseId }, { is_deleted: true })
+    expect(await getLessonCourseId(c.member.client, second.lessonId)).toBeNull()
   })
 })

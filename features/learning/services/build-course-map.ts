@@ -60,3 +60,18 @@ export function buildCourseMap({ lectures, placements, lessons, activityCounts, 
     complete: all.length > 0 && currentId === undefined,
   }
 }
+
+// A stage has one action: continue at the current stop when the stage holds it, otherwise open its first stop (E05-REQ-06.4).
+export function stageTarget(lecture: MapLecture, current: Stop | null): { stop: Stop; continues: boolean } {
+  const here = lecture.stops.find((s) => s.lessonId === current?.lessonId)
+  return { stop: here ?? lecture.stops[0]!, continues: here !== undefined }
+}
+
+// The stop the marker travels from, or null. `from` comes from the URL, so it counts only when it is a done stop before the
+// current one: any other value, a tampered one included, leaves the marker still (E05-REQ-08).
+export function travelOrigin(map: CourseMap, from: string | undefined): string | null {
+  const stops = map.lectures.flatMap((l) => l.stops)
+  const here = stops.findIndex((s) => s.state === 'current')
+  const at = stops.findIndex((s) => s.lessonId === from)
+  return at >= 0 && at < here && stops[at]!.state === 'done' ? stops[at]!.lessonId : null
+}

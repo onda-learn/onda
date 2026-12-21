@@ -4,7 +4,7 @@ const defs = {
   'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link'] },
   home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island'] },
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
-  'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found'] },
+  'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus'] },

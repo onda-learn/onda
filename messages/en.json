@@ -56,7 +56,10 @@
     "stopDone": "Done",
     "stopCurrent": "You are here",
     "stopUpcoming": "Not started",
-    "lectureCount": "{done} of {total} lessons done",
+    "stage": "Stage {n} of {total}",
+    "open": "Open · Lesson {n}",
+    "close": "Close",
+    "here": "My position",
     "lesson": "Lesson {n}",
     "continue": "Continue · Lesson {n}",
     "completeTitle": "Course complete",
@@ -105,6 +108,7 @@
     "rewardLesson": "Lesson reward",
     "rewardBonus": "Streak bonus: {days} days in a row",
     "rewardStars": "+{count, plural, one {# star} other {# stars}}",
+    "map": "Course map",
     "ocean": "See My Ocean"
   },
   "review": {

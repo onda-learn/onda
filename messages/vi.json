@@ -52,11 +52,14 @@
   },
   "courseMap": {
     "mapLabel": "Bản đồ khóa học",
-    "progress": "Đã xong {done}/{total} chặng",
+    "progress": "Đã xong {done}/{total} bài",
     "stopDone": "Đã xong",
     "stopCurrent": "Bạn đang ở đây",
     "stopUpcoming": "Chưa học",
-    "lectureCount": "Đã xong {done}/{total} bài",
+    "stage": "Chặng {n}/{total}",
+    "open": "Mở · Bài {n}",
+    "close": "Đóng",
+    "here": "Vị trí của tôi",
     "lesson": "Bài {n}",
     "continue": "Tiếp tục · Bài {n}",
     "completeTitle": "Đã hoàn thành khóa học",
@@ -105,6 +108,7 @@
     "rewardLesson": "Thưởng hoàn thành bài",
     "rewardBonus": "Thưởng {days} ngày liên tiếp",
     "rewardStars": "+{count} sao",
+    "map": "Bản đồ khóa học",
     "ocean": "Xem Đại dương của tôi"
   },
   "review": {

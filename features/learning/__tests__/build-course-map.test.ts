@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCourseMap } from '@/features/learning/services/build-course-map'
+import { buildCourseMap, stageTarget, travelOrigin } from '@/features/learning/services/build-course-map'
 
 const lessons = ['a', 'b', 'c', 'd'].map((id) => ({ id, title: id.toUpperCase(), status: 'published' }))
 const lectures = [
@@ -94,5 +94,37 @@ describe('buildCourseMap order and hidden parts (E05-REQ-01.1, 01.2)', () => {
 
   it('returns an empty map for a course with no published lesson', () => {
     expect(build({}, { placements: [] })).toMatchObject({ lectures: [], total: 0, done: 0, current: null, complete: false })
+  })
+})
+
+describe('stageTarget (E05-REQ-06.4)', () => {
+  it('continues at the current stop when the stage holds it', () => {
+    const m = build({ a: 2 })
+    expect(stageTarget(m.lectures[0]!, m.current)).toMatchObject({ continues: true, stop: { lessonId: 'b' } })
+  })
+
+  it('opens the first stop of a stage that does not hold the current stop', () => {
+    const m = build({ a: 2 })
+    expect(stageTarget(m.lectures[1]!, m.current)).toMatchObject({ continues: false, stop: { lessonId: 'c' } })
+    const done = build({ a: 2, b: 1, c: 1, d: 3 })
+    expect(stageTarget(done.lectures[0]!, done.current)).toMatchObject({ continues: false, stop: { lessonId: 'a' } })
+  })
+})
+
+describe('travelOrigin (E05-REQ-08.1)', () => {
+  it('names a done stop before the current stop', () => {
+    expect(travelOrigin(build({ a: 2 }), 'a')).toBe('a')
+    expect(travelOrigin(build({ a: 2, b: 1 }), 'b')).toBe('b')
+  })
+
+  it('ignores a stop that is not done, is after the current stop, or is unknown', () => {
+    expect(travelOrigin(build({ a: 2 }), 'b')).toBeNull()
+    expect(travelOrigin(build({ a: 2, d: 3 }), 'd')).toBeNull()
+    expect(travelOrigin(build({ a: 2 }), 'nope')).toBeNull()
+    expect(travelOrigin(build({ a: 2 }), undefined)).toBeNull()
+  })
+
+  it('ignores any stop when the course is complete', () => {
+    expect(travelOrigin(build({ a: 2, b: 1, c: 1, d: 3 }), 'd')).toBeNull()
   })
 })

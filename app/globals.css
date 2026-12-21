@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* The course map is the one screen with a wide layout: summary beside the map from 761 px (E05-REQ-09). */
+@custom-variant wide (@media (min-width: 761px));
+
 /* Roles from .agents/skills/onda-design-system/references/DESIGN.md. */
 @theme {
   --color-page: #eef1ff;

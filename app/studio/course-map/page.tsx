@@ -4,15 +4,15 @@ import type { Theme } from '@/features/learning/theme'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { oceans } from '../ocean/_data/oceans'
 import { statesOf } from '../screens'
-import { finished, longMidway, midway } from './_data/maps'
+import { finished, longMidway, midway, midwayFrom } from './_data/maps'
 
 // The header counters are the home mock's numbers, so the two screens agree.
 const { stars, streak } = oceans.small
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('course-map'), (await searchParams).state)
-  const view = (theme: Theme, map: typeof midway) => (
-    <CourseMapView title="Everyday conversations" theme={theme} map={map} counters={{ stars, streak }} links={{ home: '/studio/home', lessons: '/studio/lessons' }} />
+  const view = (theme: Theme, map: typeof midway, more: { travelFrom?: string; showStage?: boolean } = {}) => (
+    <CourseMapView title="Everyday conversations" theme={theme} map={map} counters={{ stars, streak }} links={{ home: '/studio/home', lessons: '/studio/lessons' }} {...more} />
   )
   if (state === 'not-found') {
     return (
@@ -23,5 +23,8 @@ export default async function Page({ searchParams }: StudioProps) {
   }
   if (state === 'complete') return view('space', finished)
   if (state === 'long') return view('islands', longMidway)
+  // The stage card as a dialog on a phone (it is always in the left column on a wide screen), and the marker on its way from the last finished stop.
+  if (state === 'stage') return view('islands', midway, { showStage: true })
+  if (state === 'travel') return view('space', midway, { travelFrom: midwayFrom })
   return view(state, midway)
 }
