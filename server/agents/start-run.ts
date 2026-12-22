@@ -89,3 +89,16 @@ export async function startOpener(client: Client, timeZone: string): Promise<Res
   if (error) return refusal('opener', error)
   return ok(data ? { runId: data } : null)
 }
+
+// The skill that the first meeting's greeting loads. Its text holds the two questions.
+export const FIRST_MEETING_SKILL = 'first-meeting'
+
+// Asks for Mây's greeting to a learner who is new: one with no conversation outside lessons. The database creates that
+// conversation with the run, under its unique key, so two tabs start one run and a learner who skipped is never asked again.
+// It returns null when the meeting is not due. With no model configured, nothing starts and no conversation is created.
+export async function startFirstMeeting(client: Client): Promise<Result<{ runId: string } | null>> {
+  if (!isModelConfigured()) return fail('no_model')
+  const { data, error } = await client.rpc('start_first_meeting', { p_agent_key: 'may', p_definition_hash: definitionHash(agents.may!), p_entry_skill: FIRST_MEETING_SKILL })
+  if (error) return refusal('first meeting', error)
+  return ok(data ? { runId: data } : null)
+}

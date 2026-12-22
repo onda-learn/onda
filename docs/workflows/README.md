@@ -29,7 +29,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |
 | [Review a previous question](review-lesson.md) | E01 · Practice again before replaying the video | Built |
 | [Do the daily review](review-daily.md) | E09 · Recall a few due items each day | Built |
-| [Meet Mây](meet-may.md) | E10 · A new learner and Mây get to know each other | Planned |
+| [Meet Mây](meet-may.md) | E10 · A new learner and Mây get to know each other | Built |
 | [See or remove what Mây remembers](manage-may-memory.md) | E10 · Read and remove the companion's notes and journal | Built |
 
 Status is `Planned` or `Built`.

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { defaultCases, loadCases } from '../cases.ts'
 
 describe('loading the eval cases', () => {
-  it('holds cases 1 to 27, each with at least one check', () => {
+  it('holds cases 1 to 29, each with at least one check', () => {
     const cases = defaultCases()
-    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1))
+    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 29 }, (_, i) => i + 1))
     for (const c of cases) expect(c.checks.length, `case ${c.n}`).toBeGreaterThan(0)
   })
 
@@ -20,6 +20,12 @@ describe('loading the eval cases', () => {
     expect(loadCases([{ ...base, away: { days: 10, due: 8 } }])).toHaveLength(1)
     expect(() => loadCases([{ ...base, away: { days: 0, due: 8 } }])).toThrow()
     expect(() => loadCases([{ ...base, away: { days: 10, due: -1 } }])).toThrow()
+  })
+
+  it('takes a first-meeting turn, and refuses a turn with nothing to send', () => {
+    const base = { n: 1, name: 'x', lesson: 'none', checks: [{ kind: 'language', is: 'vi' }] }
+    expect(loadCases([{ ...base, turns: [{ step: 'home', language: 'vi', meeting: true }, { step: 'home', language: 'vi', text: 'Mình làm kế toán.' }] }])).toHaveLength(1)
+    expect(() => loadCases([{ ...base, turns: [{ step: 'home', language: 'vi' }] }])).toThrow()
   })
 
   it('refuses a check of an unknown kind', () => {

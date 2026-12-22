@@ -29,7 +29,7 @@ export default async function Page({ searchParams }: StudioProps) {
     const stored = storedMocks[state as keyof typeof storedMocks]
     const format = await getFormatter()
     const items = homeItems(stored.messages, { declined: () => '', timeZone: 'UTC', dayLine: dayLineWith({ t, format }, 'UTC'), earlier: stored.earlier, live: stored.live })
-    const dialog = <MayHomeDialog defaultOpen items={items} status={stored.status} returnTo={stored.returnTo} initialDraft={stored.draft} older={stored.earlier ? { hasMore: true, loading: !!stored.loading } : undefined} />
+    const dialog = stored.closed ? null : <MayHomeDialog defaultOpen skip={stored.skip} items={items} status={stored.status} returnTo={stored.returnTo} initialDraft={stored.draft} older={stored.earlier ? { hasMore: true, loading: !!stored.loading } : undefined} />
     if (stored.behind === 'ocean') {
       return (
         <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">

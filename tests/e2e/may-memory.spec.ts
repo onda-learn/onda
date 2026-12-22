@@ -26,6 +26,8 @@ async function newMember() {
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
+  // A learner who has met Mây: the first meeting does not open on their home page.
+  await service.from('agent_conversations').insert({ member_id: created.data.user.id, agent_key: 'may' })
   return { id: created.data.user.id, email, password }
 }
 

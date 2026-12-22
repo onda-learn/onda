@@ -24,7 +24,7 @@ export default async function HomePage() {
           hasLessons={home.data.courses.length + home.data.otherLessons.length > 0}
           // A failed read of today's session leaves out the offer; the rest of the page stands.
           links={{ ocean: '/ocean', lessons: '/lessons', review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined }}
-          may={may ? <HomeMay conversation={may} /> : undefined}
+          may={may ? <HomeMay conversation={may} meet={may.messages.length === 0 && !may.activeRunId && !may.failed} /> : undefined}
         />
       </ScreenShell>
     )

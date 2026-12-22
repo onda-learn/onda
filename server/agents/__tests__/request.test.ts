@@ -11,9 +11,9 @@ const user = (text: string, context: unknown = null) => ({ role: 'user', content
 const assistant = (text: string) => ({ role: 'assistant', content: [{ type: 'text', text }], context: null })
 
 describe('the agent declaration', () => {
-  it('holds the key, the prompt file, the twelve tools, the six skills, and two limits', () => {
+  it('holds the key, the prompt file, the twelve tools, the seven skills, and two limits', () => {
     expect(agents.may).toBe(may)
-    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation'] })
+    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'] })
     expect(may.maxSteps).toBeGreaterThan(0)
     expect(may.maxOutputTokens).toBeGreaterThan(0)
   })
@@ -25,14 +25,14 @@ describe('the agent declaration', () => {
     expect(systemText(may)).toContain('Mây')
   })
 
-  it('builds the system text as the shared rules, then the prompt, then one line for each of the six skills (E04-REQ-70)', () => {
+  it('builds the system text as the shared rules, then the prompt, then one line for each of the seven skills (E04-REQ-70)', () => {
     const text = systemText(may)
     const prompt = text.indexOf('<role>')
     const index = text.indexOf('Skills. ')
     expect(text.startsWith(safetyRules)).toBe(true)
     expect(safetyRules.length).toBeLessThan(prompt)
     expect(prompt).toBeLessThan(index)
-    expect(text.slice(index).split('\n').slice(1).map((l) => l.split(':')[0])).toEqual(['- explain-passage', '- guide-with-questions', '- role-play', '- about-onda', '- find-in-lessons', '- open-conversation'])
+    expect(text.slice(index).split('\n').slice(1).map((l) => l.split(':')[0])).toEqual(['- explain-passage', '- guide-with-questions', '- role-play', '- about-onda', '- find-in-lessons', '- open-conversation', '- first-meeting'])
   })
 
   it('hashes the definition, and the hash changes with any part of it', () => {

@@ -41,6 +41,8 @@ export type ConversationProps = {
   onSuggest: (text: string) => void
   onStop?: () => void
   onRetry?: () => void
+  // The first meeting: one control closes the conversation and returns to the screen behind it.
+  skip?: boolean
   // Older messages of the conversation outside lessons load as the learner scrolls up, or with the button at the top.
   older?: { hasMore: boolean; loading: boolean; onLoad?: () => void }
 }
@@ -62,7 +64,7 @@ export function MayConversation({ open, ...props }: ConversationProps & { open: 
   )
 }
 
-function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, older, short }: ConversationProps & { short: boolean }) {
+function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, skip, older, short }: ConversationProps & { short: boolean }) {
   const t = useTranslations('companion')
   const thread = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -199,6 +201,16 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
         )}
       </div>
       <p role="status" className="sr-only">{announced}</p>
+
+      {skip && (
+        <div className="flex flex-none justify-end px-3">
+          <DialogClose asChild>
+            <button type="button" className="inline-flex min-h-11 items-center px-2 text-sm font-bold text-primary">
+              {t('skip')}
+            </button>
+          </DialogClose>
+        </div>
+      )}
 
       <div className={`relative flex-none border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${short ? 'pt-1.5' : 'pt-2.5'}`}>
         {!follow && (

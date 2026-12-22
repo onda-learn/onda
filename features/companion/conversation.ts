@@ -111,11 +111,14 @@ export function threadItems(
 
 // The thread of the conversation outside lessons: Mây's opening, then every message in order, a line above each day's first.
 // `earlier`: older messages are still to load, so the opening, which sits before the first message of all, waits.
+// The first message of the whole conversation is `messages[0]` only when `earlier` is off.
 // `live`: Mây is writing a reply no learner message asked for or that is still open. Its text so far (`''` before any) comes last,
 // under today's line.
 export const homeItems = (messages: StoredMessage[], o: { declined: (topic: Topic, language?: string) => string; earlier?: boolean; live?: string; now?: Date } & DayOptions): ThreadItem[] => {
   const days = dayAware(o)
-  const items: ThreadItem[] = o.earlier ? [] : [{ id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } }]
+  // Mây spoke first, in the first meeting: her greeting is the opening, so the fixed line and its suggestion stay out.
+  const greeted = messages[0] ? messages[0].role === 'assistant' : o.live !== undefined
+  const items: ThreadItem[] = o.earlier || greeted ? [] : [{ id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } }]
   for (const m of withoutResent(messages)) items.push(...days.before(m), m.role === 'assistant' ? { id: m.id, kind: 'may', text: m.declined ? o.declined(m.declined, m.declinedLanguage) : m.text } : { id: m.id, kind: 'learner', text: m.text })
   if (o.live !== undefined) {
     items.push(...days.line(o.timeZone ? localDate(o.now ?? new Date(), o.timeZone) : null))
