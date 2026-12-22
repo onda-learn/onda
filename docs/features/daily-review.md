@@ -1,0 +1,82 @@
+---
+title: Daily review
+type: feature
+status: draft
+created: 2026-12-22
+updated: 2026-12-22
+description: "How Onda brings back a few questions and flashcards each day so a learner keeps what they learned."
+audience: [learner, admin]
+shipped: false
+related: [README.md, learning-progress.md, lesson-activities.md, my-ocean.md, ../workflows/review-daily.md, ../research/01-learning-science/ls3/findings.md, ../research/01-learning-science/ls4/findings.md, ../research/04-ai-in-education/aie5/findings.md]
+tags: [learning, review, spacing, flashcards]
+---
+
+# Daily review
+
+Each day Onda offers a learner a short review of what they practiced before. It takes about a minute and keeps earlier lessons from fading.
+
+## What comes back
+
+A review item is one of two things:
+
+| Item | Enters review when |
+| --- | --- |
+| A quiz question | The learner first answers it in a lesson. |
+| A flashcard | The learner finishes the lesson it belongs to. |
+
+Flashcards are optional. A lesson with flashcards is reviewed by its flashcards and its questions. A lesson without them is reviewed by its questions alone.
+
+An item of a lesson that is no longer available leaves review.
+
+## Flashcards
+
+A flashcard has a front and a back, both short text. The lesson's author writes them with the lesson, and they are published with it. Flashcards appear only in review, never among the lesson's videos and quizzes.
+
+## The daily session
+
+- A session holds at most three items.
+- Onda picks the items that are due, the longest-waiting first, and shows them in random order. Questions and flashcards mix.
+- With nothing due, Onda says so and offers a lesson.
+- The home page offers the session when one is waiting.
+- A learner can stop after any item. What they rated is kept.
+- The older [review list](learning-progress.md#resuming-and-reviewing) stays: a learner can still open any question they answered.
+
+## Answering and rating
+
+| Item | The learner | Counts as |
+| --- | --- | --- |
+| Question, wrong | Answers. The server scores it. Onda shows the feedback and offers the part of the video. | Again |
+| Question, correct | Answers, then says how it felt: Hard, Good or Easy. | Hard, Good or Easy |
+| Flashcard | Reads the front, recalls, turns the card, then rates Again, Hard, Good or Easy. | The rating |
+
+Onda does not ask a learner to rate a wrong answer. A learner who guessed right can say Hard.
+
+## When an item returns
+
+Onda schedules each item for each learner from that learner's own ratings. An item rated Again returns soonest. Each success moves the next return further away, and Easy moves it further than Hard. A new item first returns the next day.
+
+Onda uses the FSRS scheduler for this.
+
+## No overdue work
+
+Leaving creates no debt, as in the rest of Onda.
+
+- Onda shows no count of waiting items.
+- After a break the session still holds at most three. Onda does not mention the missed days.
+- Onda sends no reminder.
+
+## Rewards
+
+A rated item counts as learning that day for the [daily star and the streak](my-ocean.md). Review earns no other reward.
+
+## Who sees it
+
+Only the learner sees their review items, ratings and schedule. The rules of [practice and progress](learning-progress.md#resuming-and-reviewing) apply.
+
+## What the evidence supports
+
+- Recalling an answer and then seeing the correction helps people remember it later. [Retrieval practice findings](../research/01-learning-science/ls3/findings.md).
+- A later attempt beats repeating at once, and a gap of a day is a sound first step. [Spacing findings](../research/01-learning-science/ls4/findings.md).
+- Watching a video again is not recall. It serves as the correction after a wrong answer.
+- Untested: whether a personal schedule beats a simple rule for workplace skills. The evidence for it comes from narrow material such as vocabulary. [Adaptive review findings](../research/04-ai-in-education/aie5/findings.md).
+- Untested: three items a day, and the Hard, Good, Easy rating after a correct answer.

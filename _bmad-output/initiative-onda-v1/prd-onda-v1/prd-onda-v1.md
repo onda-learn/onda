@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.7.0
+version: 1.8.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-22
@@ -55,10 +55,10 @@ The first pilot measures voluntary return (OKR-1), preparation time for one vide
 
 | ID | Measure | How to check | Countercheck | Epics |
 | --- | --- | --- | --- | --- |
-| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06 |
+| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09 |
 | OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03 |
 | OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E02, E03, E07 |
-| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04 |
+| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
 | OKR-5 | **Account access** | Test invitation, sign-in and recovery with a learner outside the project team. | Confirm the learner cannot publish or open a draft. Test suspended access separately. | E08 |
 
 The broader V1 targets remain open. Use the release checks below for v0.1. See pilot criteria (OQ-1).
@@ -235,6 +235,8 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-6 — Publish a ready lesson.** An admin links or uploads a video. They can add notes and documents before entering a quiz and checking the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
 
+**UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
+
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda.
 
 ## Capabilities Matrix
@@ -253,6 +255,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-7 | **My Ocean** | E06 | OKR-1 |
 | CAP-8 | **Course assembly** | E07 | OKR-3 |
 | CAP-9 | **Account access** | E08 | OKR-5 |
+| CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
 
 ## Epic map
 <!-- open -->
@@ -346,6 +349,16 @@ Document import and the authoring agent can wait until a team needs them.
 **Account access (CAP-9).** Use the account boundary above. Test an invitation and recovery on the deployed installation.
 Check that both links return to Onda and that the recovered account keeps its previous access.
 Supports account access (OKR-5). No prior epic.
+
+### E09: Review every day
+
+**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: quiz questions they answered and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
+The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
+Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day (E06).
+Check that an item answered today is offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
+Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
+
+[ASSUMPTION: Three items a day and the rating after a correct answer are untested. The gain of a personal schedule over a simple rule is unproven for workplace skills ([adaptive review findings](../../../docs/research/04-ai-in-education/aie5/findings.md)). Compare both at equal practice time before tuning the schedule.]
 
 ## Deferred decisions and risks
 <!-- open -->
