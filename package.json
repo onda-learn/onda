@@ -13,6 +13,7 @@
     "ai": "^7.1.17",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "input-otp": "^1.5.0",
     "next": "16.5",
     "next-intl": "4.17",
     "pg-boss": "^12.43.0",

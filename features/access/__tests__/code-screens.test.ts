@@ -20,17 +20,28 @@ describe('code sign-in screens', () => {
 
   it('step two asks for the code in a field that offers the one-time code', () => {
     const html = render(createElement(SignInCodeForm, { step: 'code', email, status: 'idle' }))
-    expect(html).toMatch(/<input[^>]*name="code"[^>]*/)
-    expect(html).toContain('inputMode="numeric"')
-    expect(html).toContain('autoComplete="one-time-code"')
-    expect(html).toContain('autofocus=""')
+    const input = html.match(/<input[^>]*name="code"[^>]*>/)?.[0] ?? ''
+    expect(input).toContain('id="code"')
+    expect(input).toContain('maxLength="6"')
+    expect(input).toContain('inputMode="numeric"')
+    expect(input).toContain('autoComplete="one-time-code"')
+    expect(input).toContain('autofocus=""')
+    expect(input).not.toContain('aria-invalid')
+    expect(html).toContain('for="code"')
+    expect(html.match(/data-slot="input-otp-slot"/g)).toHaveLength(6)
     expect(html).toContain(email)
     expect(html).toContain(en.signIn.resend)
     expect(html).toContain(en.signIn.otherEmail)
   })
 
   it('one message covers a code that does not work', () => {
-    expect(render(createElement(SignInCodeForm, { step: 'code', email, status: 'error' }))).toContain(en.signIn.codeError)
+    const html = render(createElement(SignInCodeForm, { step: 'code', email, status: 'error' }))
+    expect(html).toContain(en.signIn.codeError)
+    expect(html.match(/<input[^>]*name="code"[^>]*>/)?.[0]).toContain('aria-invalid="true"')
+  })
+
+  it('the code field locks while the code is checked', () => {
+    expect(render(createElement(SignInCodeForm, { step: 'code', email, status: 'submitting' })).match(/<input[^>]*name="code"[^>]*>/)?.[0]).toContain('disabled=""')
   })
 
   it('never says OTP', () => {

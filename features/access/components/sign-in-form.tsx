@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { CodeField } from '@/features/shared/components/code-field'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
@@ -92,7 +93,7 @@ export function SignInCodeForm({
               <p className="text-sm text-muted">{t('codeHelp')}</p>
             </>
           ) : (
-            <TextField label={t('code')} name="code" autoComplete="one-time-code" inputMode="numeric" autoFocus disabled={busy} invalid={status === 'error'} />
+            <CodeField label={t('code')} name="code" disabled={busy} invalid={status === 'error'} />
           )}
         </div>
         <Footer>
