@@ -38,7 +38,17 @@ How Onda tests. [ADR-0018](../adr/0018-integration-tests.md) holds the decision 
 | Check | Command | Runs |
 | --- | --- | --- |
 | Look of every studio screen at 390 and 1280 px | `ONDA_VISUAL=1 npm run test:e2e -- visual-studio` | On request. Baselines are local and not committed. |
+| Eval of Mây on the configured model | `npm run eval` | On request, after a change to a prompt, a skill, a tool, the term list or a model setting. See [The eval of Mây](#the-eval-of-may). |
 | Manual session | See [Manual testing](manual-testing.md) | When a person or an agent is named to run it |
+
+### The eval of Mây
+
+The eval measures what a unit test cannot: whether Mây, on a real model, keeps the answer key, stays on the lesson and answers in the learner's language. It runs the cases in `evals/cases.json` through the real start and the real run loop, then grades each stored run with plain code. No model grades a reply. CI never runs it.
+
+- Each run costs model calls. A case that uses tools makes several.
+- Each run leaves rows behind: members, lessons and runs with fresh ids. Run it on a local or a dedicated database, never on a production one. The command refuses `NODE_ENV=production`.
+- A failed case is a finding about Mây. Do not edit the case to make it pass.
+- Tests of the runner and the graders use the scripted model and call no endpoint.
 
 ## Records
 

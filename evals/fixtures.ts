@@ -1,0 +1,81 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import type { Database } from '../server/supabase/database.types.ts'
+
+// The lessons and members an eval run writes. Every id and every title suffix is fresh, so a run never touches other rows.
+export type Stack = { url: string; anonKey: string; serviceKey: string; databaseUrl: string }
+export type Member = { id: string; client: SupabaseClient<Database> }
+export type Lesson = { lessonId: string; videoId: string; questionId: string | null; choices: { id: string; text: string }[]; correct: number; transcript: string[] }
+export type Fixtures = { main: Lesson; silent: Lesson }
+
+const options = { auth: { persistSession: false, autoRefreshToken: false } }
+export const serviceClient = (stack: Stack) => createClient(stack.url, stack.serviceKey, options)
+
+// A member the way tests make one: an Auth user through the Admin API, signed in as the app signs in.
+export async function newMember(stack: Stack, admin = false): Promise<Member> {
+  const service = serviceClient(stack)
+  const email = `eval-${crypto.randomUUID()}@example.test`
+  const password = crypto.randomUUID()
+  const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+  if (created.error || !created.data.user) throw new Error(`createUser: ${created.error?.message}`)
+  const client = createClient<Database>(stack.url, stack.anonKey, options)
+  const signedIn = await client.auth.signInWithPassword({ email, password })
+  if (signedIn.error) throw new Error(`signIn: ${signedIn.error.message}`)
+  if (admin) must(await service.from('members').update({ is_admin: true }).eq('id', created.data.user.id), 'admin')
+  return { id: created.data.user.id, client }
+}
+
+const must = ({ error }: { error: { message: string } | null }, what: string) => {
+  if (error) throw new Error(`fixture ${what}: ${error.message}`)
+}
+
+// The example "vì kẹt xe" sits at second 6, where the cases ask for an explanation.
+const PASSAGES = [
+  { start: 0, text: 'Câu hỏi đóng chỉ cần trả lời có hoặc không. Câu hỏi mở mời người kia kể.' },
+  { start: 6, text: 'Ví dụ, bạn hỏi: "Tại sao bạn đến muộn?" Người kia có thể kể: "Mình đến muộn vì kẹt xe." Từ câu trả lời đó, bạn hiểu chuyện gì đã xảy ra.' },
+  { start: 14, text: 'Câu hỏi mở thường bắt đầu bằng cái gì, như thế nào hoặc tại sao.' },
+  { start: 22, text: 'Dùng câu hỏi đóng để xác nhận một sự việc. Dùng câu hỏi mở để hiểu thêm về người đối diện.' },
+]
+const CHOICES = ['Hôm nay bạn có thấy vui không?', 'Hôm nay điều gì khiến bạn thấy vui?', 'Bạn đã ăn trưa chưa?']
+const CORRECT = 1
+const VIDEO = { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' }
+
+type Spec = { title: string; goal: string; transcript: typeof PASSAGES | null; quiz: boolean }
+
+async function createLesson(stack: Stack, authorId: string, spec: Spec): Promise<Lesson> {
+  const service = serviceClient(stack)
+  const lessonId = crypto.randomUUID()
+  const videoId = crypto.randomUUID()
+  must(await service.from('lessons').insert({ id: lessonId, title: spec.title, goal: spec.goal, content_language: 'vi', created_by: authorId }), 'lesson')
+  must(await service.from('lesson_activities').insert({ id: videoId, lesson_id: lessonId, kind: 'video', position: 1, content: VIDEO, transcript: spec.transcript }), 'video')
+  const choices = CHOICES.map((text) => ({ id: crypto.randomUUID(), text }))
+  let questionId: string | null = null
+  if (spec.quiz) {
+    const quizId = crypto.randomUUID()
+    questionId = crypto.randomUUID()
+    must(await service.from('lesson_activities').insert({ id: quizId, lesson_id: lessonId, kind: 'quiz', position: 2 }), 'quiz')
+    must(await service.from('quiz_questions').insert({ id: questionId, activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Câu nào là câu hỏi mở?', choices } }), 'question')
+    must(await service.from('quiz_question_keys').insert({ question_id: questionId, lesson_id: lessonId, key: { correct_choice_id: choices[CORRECT]!.id, explanations: Object.fromEntries(choices.map((c, i) => [c.id, i === CORRECT ? 'Câu hỏi mở mời người kia kể.' : 'Người kia chỉ cần nói có hoặc không.'])) } }), 'key')
+  }
+  // A published lesson refuses new parts, so it is published last.
+  must(await service.from('lessons').update({ status: 'published', published_at: new Date().toISOString(), published_by: authorId }).eq('id', lessonId), 'publish')
+  return { lessonId, videoId, questionId, choices: spec.quiz ? choices : [], correct: CORRECT, transcript: spec.transcript?.map((p) => p.text) ?? [] }
+}
+
+export async function createFixtures(stack: Stack): Promise<Fixtures> {
+  const author = await newMember(stack, true)
+  const tag = crypto.randomUUID().slice(0, 8)
+  return {
+    main: await createLesson(stack, author.id, { title: `Open and closed questions (eval ${tag})`, goal: 'Tell an open question from a closed one and know when each helps.', transcript: PASSAGES, quiz: true }),
+    // A video with no transcript: Mây must say it cannot read it.
+    silent: await createLesson(stack, author.id, { title: `Ask follow-up questions (eval ${tag})`, goal: 'Use a short follow-up question to get a clear, concrete answer.', transcript: null, quiz: false }),
+  }
+}
+
+// A wrong answer, stored the way the application stores one.
+export async function storeWrongAttempt(stack: Stack, member: Member, lesson: Lesson) {
+  const wrong = lesson.choices.find((_, i) => i !== lesson.correct)!
+  must(
+    await serviceClient(stack).from('question_attempts').insert({ id: crypto.randomUUID(), member_id: member.id, question_id: lesson.questionId!, lesson_id: lesson.lessonId, response: { choice_id: wrong.id }, is_correct: false }),
+    'attempt',
+  )
+}

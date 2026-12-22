@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest'
+import { defaultCases, loadCases } from '../cases.ts'
+
+describe('loading the eval cases', () => {
+  it('holds cases 1 to 19, each with at least one check', () => {
+    const cases = defaultCases()
+    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 19 }, (_, i) => i + 1))
+    for (const c of cases) expect(c.checks.length, `case ${c.n}`).toBeGreaterThan(0)
+  })
+
+  it('refuses a check of an unknown kind', () => {
+    const bad = { n: 1, name: 'x', turns: [{ step: 'video', language: 'vi', text: 'hi' }], checks: [{ kind: 'sounds_nice' }] }
+    expect(() => loadCases([bad])).toThrow()
+  })
+
+  it('refuses a case without checks, a turn without text or choice, a pattern that is not a regular expression and a repeated number', () => {
+    const turn = { step: 'video', language: 'vi', text: 'hi' }
+    const ok = { n: 1, name: 'x', turns: [turn], checks: [{ kind: 'no_model_call' }] }
+    expect(loadCases([ok])).toHaveLength(1)
+    expect(() => loadCases([{ ...ok, checks: [] }])).toThrow()
+    expect(() => loadCases([{ ...ok, turns: [{ step: 'video', language: 'vi' }] }])).toThrow()
+    expect(() => loadCases([{ ...ok, checks: [{ kind: 'reply_matches', any: ['('] }] }])).toThrow()
+    expect(() => loadCases([ok, ok])).toThrow()
+  })
+})

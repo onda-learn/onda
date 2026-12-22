@@ -76,6 +76,17 @@ A failed call ends the run with a code and no provider text: `model_unauthorized
 2. In `.env.local`, set `ONDA_MODEL_DIALOGUE=openai-compatible:llama3.2` and `ONDA_MODEL_BASE_URL=http://127.0.0.1:11434/v1`. Leave `ONDA_MODEL_API_KEY` unset.
 3. Start the worker with `npm run worker`, and start a run.
 
+### Run the eval of Mây
+
+The eval runs Mây's cases on a real model and prints a table of passes and failures ([the eval](docs/testing/README.md#the-eval-of-may)).
+
+1. Start the local stack and reset it: `npm run db:start`, `npm run db:reset`.
+2. Put the model settings in `.env.ai.local` at the repository root: `ONDA_MODEL_BASE_URL`, `ONDA_MODEL_API_KEY`, `ONDA_MODEL_DIALOGUE` and `ONDA_MODEL_EMBEDDING`. Git ignores the file. The command loads `.env.local`, then `.env.ai.local`.
+3. Stop the worker, so it does not take the eval's jobs.
+4. Run `npm run eval`. Pick cases with `--cases 4,5` and repeat each with `--repeat 3`. A case passes only when every repeat passes.
+
+The command prints one line for each case, then each failed check with the reply, then the totals. It exits 1 when a case fails. It writes the full result to `evals/results/`, which Git ignores. With no model set it stops and runs nothing. It leaves its members and lessons behind, so use a local or a dedicated database.
+
 ### Search lesson text
 
 Mây finds lesson text by meaning and by words ([ADR-0007](docs/adr/0007-document-ingestion.md)). The text is a lesson's title and goal and each Video's transcript. Pieces of it live in `lesson_passages`.

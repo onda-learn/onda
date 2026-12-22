@@ -48,6 +48,7 @@
     "check:messages": "node scripts/check-messages.ts",
     "check:docs": "node scripts/check-docs.ts",
     "check:agents": "node scripts/check-agents.ts",
+    "eval": "node scripts/with-stack-env.ts node --env-file-if-exists=.env.local --env-file-if-exists=.env.ai.local evals/main.ts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration --project integration-worker",

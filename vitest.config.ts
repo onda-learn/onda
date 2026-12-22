@@ -14,6 +14,7 @@ const workerTests = [
   'server/agents/__integration_tests__/guardrails.integration.test.ts',
   'server/lessons/__integration_tests__/index-lessons.integration.test.ts',
   'server/lessons/__integration_tests__/search-lessons.integration.test.ts',
+  'evals/__integration_tests__/eval.integration.test.ts',
 ]
 
 export default defineConfig({

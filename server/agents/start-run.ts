@@ -1,14 +1,14 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { agents, definitionHash } from '@/server/agents/definitions'
-import { isModelConfigured } from '@/server/agents/gateway'
-import { locales } from '@/server/i18n/resolve-locale'
-import { fail, ok, type ErrorCode, type Result } from '@/server/result'
-import { sqlstates } from '@/server/sqlstates'
-import type { Database } from '@/server/supabase/database.types'
+import { agents, definitionHash } from './definitions.ts'
+import { isModelConfigured } from './gateway.ts'
+import { locales } from '../i18n/resolve-locale.ts'
+import { fail, ok, type ErrorCode, type Result } from '../result.ts'
+import { sqlstates } from '../sqlstates.ts'
+import type { Database } from '../supabase/database.types.ts'
 
 // Starting and stopping a run as the signed-in member. The member id is never an argument: each
-// Postgres function reads it from the session (ADR-0011 decision 4).
+// Postgres function reads it from the session (ADR-0011 decision 4). Relative `.ts` imports only: the eval command runs this file under Node, which has no `@/` alias.
 type Client = SupabaseClient<Database>
 
 export const MAX_MESSAGE_CHARACTERS = 4000
