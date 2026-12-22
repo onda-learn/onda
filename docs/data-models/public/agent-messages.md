@@ -33,7 +33,9 @@ Set on a `user` message only.
 | `step` | `video`, `quiz`, `summary` or `home`. |
 | `position` | _Optional._ The playback time in seconds, on a video. |
 | `question_id` | _Optional._ The `id` of the open question, on a quiz. |
+| `activity_id` | _Optional._ The `id` of the Video the member is on, on a video step. A tool reads the transcript of that Video. |
 | `choice` | _Optional._ The quick choice the member took, such as `hint`. Absent for a typed message. |
+| `language` | _Optional._ The member's interface language, `vi` or `en`. The browser sends it with every message. |
 
 ## Constraints
 

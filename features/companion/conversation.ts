@@ -1,11 +1,12 @@
 import type { MayStatus, MayStep, Place, ThreadItem } from './chat-state.ts'
+import type { Locale } from '@/server/i18n/resolve-locale'
 import type { CardState } from './quick-choices.ts'
 
 // The stored conversation of one learner and one lesson, and what the screen derives from it.
 // The stored messages are the record: the thread, the card's choices and the hint count all come from them.
 
 // What a stored message says about where the learner was. The database holds the same shape (`agent_messages.context`).
-export type MessageContext = { step: MayStep | 'home'; position?: number; question_id?: string; choice?: string }
+export type MessageContext = { step: MayStep | 'home'; position?: number; question_id?: string; activity_id?: string; choice?: string; language?: Locale }
 export type StoredMessage = { id: string; role: 'user' | 'assistant'; text: string; context: MessageContext | null }
 export type LoadedConversation = { messages: StoredMessage[]; activeRunId: string | null; failed: boolean }
 
@@ -18,6 +19,16 @@ export function formatPosition(seconds: number): string {
   const two = (n: number) => String(n).padStart(2, '0')
   return h > 0 ? `${h}:${two(m)}:${two(r)}` : `${m}:${two(r)}`
 }
+
+// The context a message sends: where the learner is, the quick choice they took and the interface language.
+export const messageContext = (here: Here & { activityId?: string }, language: Locale, choice?: string): MessageContext => ({
+  step: here.step,
+  ...(here.position === undefined ? {} : { position: Math.floor(here.position) }),
+  ...(here.questionId ? { question_id: here.questionId } : {}),
+  ...(here.activityId ? { activity_id: here.activityId } : {}),
+  ...(choice ? { choice } : {}),
+  language,
+})
 
 const isStep = (step: MessageContext['step']): step is MayStep => step === 'video' || step === 'quiz' || step === 'summary'
 
@@ -73,15 +84,14 @@ export function threadItems(
 }
 
 // What the card offers, from the stored messages of this step.
-export function cardState(step: MayStep, messages: StoredMessage[], o: { questionId?: string; checked?: boolean }): CardState {
+export function cardState(step: MayStep, messages: StoredMessage[], o: { questionId?: string; checked?: boolean; transcript?: boolean }): CardState {
   const mine = messages.filter((m) => m.role === 'user' && m.context?.step === step)
   if (step === 'video') {
     const asked = mine.at(-1)?.context?.choice
-    return { step, asked: asked === 'explain' || asked === 'another' ? asked : null }
+    return { step, asked: asked === 'explain' || asked === 'another' ? asked : null, transcript: o.transcript ?? false }
   }
   if (step === 'quiz') return { step, hints: o.questionId ? hintsUsed(messages, o.questionId) : 0, checked: o.checked ?? false }
-  // Mây has no role-play replies to offer yet, so a started play shows no choice.
-  return { step, play: mine.some((m) => m.context?.choice === 'rolePlay') ? 'playing' : 'idle', replies: [] }
+  return { step, play: mine.some((m) => m.context?.choice === 'rolePlay') ? 'playing' : 'idle' }
 }
 
 export type ThreadState = { messages: StoredMessage[]; status: MayStatus; runId: string | null; partial: string }

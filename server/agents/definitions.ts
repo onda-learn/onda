@@ -25,7 +25,7 @@ const prompt = (file: string) => readFileSync(join(process.cwd(), 'server/agents
 
 export const safetyRules = prompt('safety-rules.md')
 
-export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson'], skills: ['self-check'], maxSteps: 4, maxOutputTokens: 1024, allow: () => true }
+export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question'], skills: ['explain-passage', 'guide-with-questions', 'role-play'], maxSteps: 8, maxOutputTokens: 1024, allow: () => true }
 
 export const agents: Record<string, AgentDefinition> = { may }
 

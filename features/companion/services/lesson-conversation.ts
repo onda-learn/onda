@@ -31,7 +31,10 @@ export async function getLessonConversation(client: Client, memberId: string, le
   if (runs.error) return unavailable('runs', runs.error)
   const latest = runs.data[0]
   return ok({
-    messages: messages.data.map((m): StoredMessage => ({ id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context) })),
+    // An assistant message with no text only holds a tool call, which the learner never reads.
+    messages: messages.data
+      .map((m): StoredMessage => ({ id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context) }))
+      .filter((m) => m.role === 'user' || m.text !== ''),
     activeRunId: latest && OPEN.includes(latest.status) ? latest.id : null,
     failed: latest?.status === 'failed',
   })

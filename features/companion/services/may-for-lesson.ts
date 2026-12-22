@@ -5,7 +5,8 @@ import type { LessonView } from '@/features/learning/services/lesson-reads'
 import { isModelConfigured } from '@/server/agents/gateway'
 import type { Database } from '@/server/supabase/database.types'
 
-export type MayInput = { lessonId: string; lessonTitle: string; conversation: LoadedConversation; questionLabels: Record<string, string> }
+// `transcribed`: the Videos Mây can read. The transcript itself never leaves the server.
+export type MayInput = { lessonId: string; lessonTitle: string; conversation: LoadedConversation; questionLabels: Record<string, string>; transcribed: string[] }
 
 // What a lesson screen needs to show Mây, or null where it shows nothing: no model is configured, or the conversation
 // cannot be read. A lesson then works as before.
@@ -13,6 +14,9 @@ export async function mayForLesson(client: SupabaseClient<Database>, memberId: s
   if (!isModelConfigured()) return null
   const read = await getLessonConversation(client, memberId, lesson.id)
   if (!read.success) return null
+  // A Video with no passage, or an empty list, is not here: Mây offers nothing on it.
+  const withText = await client.from('lesson_activities').select('id').eq('lesson_id', lesson.id).eq('kind', 'video').neq('transcript', '[]')
+  if (withText.error) return null
   const questionLabels = Object.fromEntries(lesson.activities.flatMap((a) => a.questions.map((q, i) => [q.id, `${i + 1}/${a.questions.length}`])))
-  return { lessonId: lesson.id, lessonTitle: lesson.title, conversation: read.data, questionLabels }
+  return { lessonId: lesson.id, lessonTitle: lesson.title, conversation: read.data, questionLabels, transcribed: withText.data.map((a) => a.id) }
 }

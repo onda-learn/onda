@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_HINTS, choiceMessage, nextHint, quickChoices } from '@/features/companion/quick-choices'
+import { MAX_HINTS, choiceMessage, entrySkill, nextHint, quickChoices } from '@/features/companion/quick-choices'
 
 const kinds = (cs: { kind: string }[]) => cs.map((c) => c.kind)
 
@@ -12,9 +12,9 @@ describe('nextHint (E04-REQ-20)', () => {
 
 describe('quickChoices', () => {
   it('offers an explanation and another example on the video, then a way back (E04-REQ-20)', () => {
-    expect(kinds(quickChoices({ step: 'video', asked: null }))).toEqual(['explain', 'another'])
-    expect(kinds(quickChoices({ step: 'video', asked: 'explain' }))).toEqual(['another', 'resume'])
-    expect(kinds(quickChoices({ step: 'video', asked: 'another' }))).toEqual(['explain', 'resume'])
+    expect(kinds(quickChoices({ step: 'video', asked: null, transcript: true }))).toEqual(['explain', 'another'])
+    expect(kinds(quickChoices({ step: 'video', asked: 'explain', transcript: true }))).toEqual(['another', 'resume'])
+    expect(kinds(quickChoices({ step: 'video', asked: 'another', transcript: true }))).toEqual(['explain', 'resume'])
   })
 
   it('offers a hint until two are used, and always a way to answer alone', () => {
@@ -27,20 +27,21 @@ describe('quickChoices', () => {
     expect(quickChoices({ step: 'quiz', hints: 0, checked: true })).toEqual([])
   })
 
-  it('starts a role play, lets the learner pick a reply, then ends it', () => {
+  it('offers neither explanation nor another example on a video without a transcript, so only writing is left (E04-REQ-75)', () => {
+    for (const asked of [null, 'explain', 'another'] as const) expect(quickChoices({ step: 'video', asked, transcript: false })).toEqual([])
+  })
+
+  it('offers the practice on the summary, and no reply buttons while it plays', () => {
     expect(kinds(quickChoices({ step: 'summary', play: 'idle' }))).toEqual(['rolePlay'])
-    expect(quickChoices({ step: 'summary', play: 'playing', replies: ['A', 'B', 'C'] })).toEqual([
-      { kind: 'reply', text: 'A' },
-      { kind: 'reply', text: 'B' },
-    ])
+    expect(quickChoices({ step: 'summary', play: 'playing' })).toEqual([])
     expect(kinds(quickChoices({ step: 'summary', play: 'done' }))).toEqual(['again', 'end'])
   })
 
   it('never offers more than two choices', () => {
     const all = [
-      quickChoices({ step: 'video', asked: null }),
+      quickChoices({ step: 'video', asked: null, transcript: true }),
       quickChoices({ step: 'quiz', hints: 0, checked: false }),
-      quickChoices({ step: 'summary', play: 'playing', replies: ['A', 'B', 'C'] }),
+      quickChoices({ step: 'summary', play: 'done' }),
     ]
     for (const cs of all) expect(cs.length).toBeLessThanOrEqual(2)
   })
@@ -50,10 +51,27 @@ describe('choiceMessage (E04-REQ-20)', () => {
   it('turns a quick choice into one fixed English message and the choice name', () => {
     expect(choiceMessage({ kind: 'explain' })).toEqual({ text: 'Explain this part.', choice: 'explain' })
     expect(choiceMessage({ kind: 'hint', n: 2 })).toEqual({ text: 'Give me a hint.', choice: 'hint' })
-    expect(choiceMessage({ kind: 'reply', text: 'Did you forget a point?' })).toEqual({ text: 'Did you forget a point?', choice: 'reply' })
   })
 
   it('sends nothing for a choice that only leaves Mây', () => {
     for (const kind of ['resume', 'alone', 'end'] as const) expect(choiceMessage({ kind })).toBeNull()
+  })
+})
+
+describe('entrySkill (E04-REQ-73)', () => {
+  it('starts each quick choice with its skill, from the name the message stores', () => {
+    const skills = (kinds: string[]) => kinds.map(entrySkill)
+    expect(skills(['explain', 'another'])).toEqual(['explain-passage', 'explain-passage'])
+    expect(skills(['hint'])).toEqual(['guide-with-questions'])
+    expect(skills(['rolePlay', 'again'])).toEqual(['role-play', 'role-play'])
+  })
+
+  it('names no skill for a typed message or a choice that only leaves Mây', () => {
+    for (const choice of [undefined, '', 'resume', 'alone', 'end']) expect(entrySkill(choice)).toBeUndefined()
+  })
+
+  it('gives a skill to every choice that sends a message', () => {
+    const sends = [{ kind: 'explain' }, { kind: 'another' }, { kind: 'hint', n: 1 }, { kind: 'rolePlay' }, { kind: 'again' }] as const
+    for (const c of sends) expect(entrySkill(choiceMessage(c)!.choice), c.kind).toBeDefined()
   })
 })

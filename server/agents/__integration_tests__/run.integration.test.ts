@@ -87,7 +87,8 @@ describe('a run in the worker', () => {
     const [b] = requestsAbout(idOf(second))
     expect(a!.system).toBe(b!.system)
     expect(a!.system.startsWith(safetyRules)).toBe(true)
-    expect(a!.system).not.toContain(UNTRUSTED_OPEN)
+    // The prompt names the marker; no member context sits in the system text.
+    expect(a!.system).not.toContain('"step"')
     expect(a!.messages.at(-1)!.content).not.toContain(UNTRUSTED_OPEN)
     expect(b!.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user'])
     expect(b!.messages.at(-1)!.content).toContain(`${UNTRUSTED_OPEN}{"step":"quiz","question_id"`)

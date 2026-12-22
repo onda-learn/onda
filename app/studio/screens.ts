@@ -5,7 +5,7 @@ const defs = {
   home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island'] },
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
-  video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'card', 'card-reply', 'card-waiting', 'card-failed'] },
+  video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed', 'card', 'hint', 'hint-last'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus', 'card', 'role-play'] },
   may: { title: 'Mây conversation', states: ['opening', 'conversation', 'typing', 'waiting', 'replying', 'failed', 'declined', 'long'] },

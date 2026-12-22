@@ -5,7 +5,7 @@ import type { LoadedConversation } from '@/features/companion/conversation'
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 
 type Thread = ReturnType<typeof useMayConversation>
-type May = { lessonTitle: string; questionLabels: Record<string, string>; thread: Thread }
+type May = { lessonTitle: string; questionLabels: Record<string, string>; transcribed: string[]; thread: Thread }
 
 const MayContext = createContext<May | null>(null)
 
@@ -16,6 +16,7 @@ export function MayProvider({
   lessonTitle,
   conversation,
   questionLabels = {},
+  transcribed = [],
   children,
 }: {
   lessonId: string
@@ -23,10 +24,12 @@ export function MayProvider({
   conversation: LoadedConversation
   // Where each question sits in its quiz, such as "2/3", for the divider of an earlier question.
   questionLabels?: Record<string, string>
+  // The Videos with a transcript.
+  transcribed?: string[]
   children: React.ReactNode
 }) {
   const thread = useMayConversation(lessonId, conversation)
-  return <MayContext value={{ lessonTitle, questionLabels, thread }}>{children}</MayContext>
+  return <MayContext value={{ lessonTitle, questionLabels, transcribed, thread }}>{children}</MayContext>
 }
 
 // Null where the screen has no Mây: no model configured, so the step shows nothing about her.

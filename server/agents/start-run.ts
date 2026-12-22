@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { agents, definitionHash } from '@/server/agents/definitions'
 import { isModelConfigured } from '@/server/agents/gateway'
+import { locales } from '@/server/i18n/resolve-locale'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
 import type { Database } from '@/server/supabase/database.types'
@@ -25,6 +26,9 @@ const startSchema = z.strictObject({
       step: z.enum(['video', 'quiz', 'summary', 'home']),
       position: z.number().nonnegative().optional(),
       question_id: z.uuid().optional(),
+      // The Video the learner is on, so a tool reads that one's transcript.
+      activity_id: z.uuid().optional(),
+      language: z.enum(locales).optional(),
       choice: z.string().max(100).optional(),
     })
     .nullable(),

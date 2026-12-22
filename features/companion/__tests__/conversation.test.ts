@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   cardState,
+  messageContext,
   formatPosition,
   hintsUsed,
   initialThread,
@@ -21,7 +22,7 @@ const q2: Here = { step: 'quiz', questionId: 'q2' }
 const options = {
   lesson: 'Lesson',
   where: (h: Here) => ({ step: h.step, position: h.step === 'video' ? formatPosition(h.position ?? 0) : h.questionId }),
-  label: (choice: string, n?: number) => (choice === 'hint' ? `Hint ${n}/2` : choice === 'reply' ? undefined : `label:${choice}`),
+  label: (choice: string, n?: number) => (choice === 'hint' ? `Hint ${n}/2` : `label:${choice}`),
 }
 const build = (messages: StoredMessage[], here: Here = { step: 'video', position: 6 }) => threadItems(messages, here, options)
 const kinds = (items: { kind: string }[]) => items.map((i) => i.kind)
@@ -52,16 +53,32 @@ describe('hintsUsed (E04-REQ-20)', () => {
   })
 })
 
+describe('messageContext (E04-REQ-74)', () => {
+  it('carries the interface language of every message, with where the learner is', () => {
+    expect(messageContext({ step: 'video', position: 6.9, activityId: 'a1' }, 'vi', 'explain')).toEqual({ step: 'video', position: 6, activity_id: 'a1', choice: 'explain', language: 'vi' })
+    expect(messageContext({ step: 'quiz', questionId: 'q1' }, 'en')).toEqual({ step: 'quiz', question_id: 'q1', language: 'en' })
+  })
+
+  it('stays well under the 1 KiB the database allows', () => {
+    const id = crypto.randomUUID()
+    expect(JSON.stringify(messageContext({ step: 'video', position: 99999, questionId: id, activityId: id }, 'vi', 'another')).length).toBeLessThan(300)
+  })
+})
+
 describe('cardState', () => {
+  it('takes the video transcript from the caller', () => {
+    expect(cardState('video', [], { transcript: true })).toEqual({ step: 'video', asked: null, transcript: true })
+  })
+
   it('remembers the last quick question on a video', () => {
-    expect(cardState('video', [], {})).toEqual({ step: 'video', asked: null })
-    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'another' })], {})).toEqual({ step: 'video', asked: 'another' })
-    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'explain' }), user('b', 'typed')], {})).toEqual({ step: 'video', asked: null })
+    expect(cardState('video', [], {})).toEqual({ step: 'video', asked: null, transcript: false })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'another' })], {})).toEqual({ step: 'video', asked: 'another', transcript: false })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'explain' }), user('b', 'typed')], {})).toEqual({ step: 'video', asked: null, transcript: false })
   })
 
   it('shows the role play as started once a learner began it', () => {
-    expect(cardState('summary', [], {})).toEqual({ step: 'summary', play: 'idle', replies: [] })
-    expect(cardState('summary', [user('a', 'x', { step: 'summary', choice: 'rolePlay' })], {})).toEqual({ step: 'summary', play: 'playing', replies: [] })
+    expect(cardState('summary', [], {})).toEqual({ step: 'summary', play: 'idle' })
+    expect(cardState('summary', [user('a', 'x', { step: 'summary', choice: 'rolePlay' })], {})).toEqual({ step: 'summary', play: 'playing' })
   })
 })
 
@@ -86,11 +103,6 @@ describe('threadItems (E04-REQ-22, 26)', () => {
     const hint = (id: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: 'q1', choice: 'hint' })
     const items = build([user('a', 'Explain this part', { step: 'video', choice: 'explain' }), may('b', 'r'), hint('c'), may('x', 'r'), hint('d'), user('e', 'my own words', { step: 'video' })])
     expect(items.flatMap((i) => (i.kind === 'learner' ? [i.text] : []))).toEqual(['label:explain', 'Hint 1/2', 'Hint 2/2', 'my own words'])
-  })
-
-  it('shows a role-play answer as written', () => {
-    const items = build([user('a', 'Did you forget a point?', { step: 'summary', choice: 'reply' })], { step: 'summary' })
-    expect(items.at(1)).toEqual({ id: 'a', kind: 'learner', text: 'Did you forget a point?' })
   })
 
   it('shows a message that was sent again once', () => {

@@ -17,7 +17,7 @@ export default async function Page({ searchParams }: StudioProps) {
         lesson={lesson}
         state="ready"
         quizHref="/studio/quiz"
-        companion={<MayChat key={state} defaultOpen choices={quickChoices({ step: 'video', asked: 'explain' })} lesson={LESSON} place={VIDEO_PLACE} items={items} status={status} initialDraft={draft} />}
+        companion={<MayChat key={state} defaultOpen choices={quickChoices({ step: 'video', asked: 'explain', transcript: true })} lesson={LESSON} place={VIDEO_PLACE} items={items} status={status} initialDraft={draft} />}
       />
     </ScreenShell>
   )

@@ -10,6 +10,8 @@ import { Dialog } from '@/features/shared/components/ui/dialog'
 
 // Choices that leave Mây and go back to the lesson: the card folds away.
 const LEAVES: Choice['kind'][] = ['resume', 'alone', 'end']
+// The role play runs in the full-screen conversation, so its choices open it.
+const OPENS: Choice['kind'][] = ['rolePlay', 'again']
 
 // Mây in a lesson step: the collapsed row, the expanded card and the full-screen conversation, over one thread.
 // A step renders this only when the installation has a model configured. The state of the card, the dialog and the unsent text
@@ -80,6 +82,10 @@ export function MayChat({
           onRetry={onRetry}
           onChoose={(c) => {
             onChoose?.(c)
+            if (OPENS.includes(c.kind)) {
+              onOpen?.()
+              dispatch({ type: 'open' })
+            }
             if (LEAVES.includes(c.kind)) {
               focusNext.current = 'row'
               dispatch({ type: 'collapse' })

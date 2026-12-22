@@ -5,7 +5,7 @@ import { ModelError, type ToolCall } from './model-types.ts'
 import { buildRequest, callsOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { hashBody, readSkill } from './skills.ts'
-import { modelTool, runTool, type Member, type ToolOutcome } from './tool.ts'
+import { modelTool, runTool, type Conversation, type Member, type ToolOutcome } from './tool.ts'
 import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
 
 // Runs one agent run on the worker and records it. The worker's Postgres connection writes the run
@@ -68,7 +68,7 @@ function gatesOf(agent: AgentDefinition) {
 }
 
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
-  const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status from public.agent_runs where id = ${runId}`
+  const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status, (select lesson_id from public.agent_conversations c where c.id = agent_runs.conversation_id) as lesson_id from public.agent_runs where id = ${runId}`
   // The queue delivers at least once, so a run that has ended can arrive again.
   if (!run || (run.status !== 'queued' && run.status !== 'running')) return
   const agent = (opts.agents ?? registry)[run.agent_key]
@@ -96,6 +96,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member))
   const modelTools = listed.map(modelTool)
   const gates = gatesOf(agent)
+  const conversation = (): Conversation => {
+    const context = messages.findLast((m) => m.role === 'user')?.context
+    return { lessonId: run.lesson_id, context: context && typeof context === 'object' ? (context as Record<string, unknown>) : null }
+  }
 
   let [{ next: position }] = (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [{ next: number }]
   const messages = (await sql`select run_id, role, content, context from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
@@ -120,7 +124,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     const tool = listed.find((t) => t.key === call.name)
     const calls = tool?.maxCalls === undefined ? 0 : ((await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${runId} and key = ${call.name}`) as unknown as [{ n: number }])[0].n
     const outcome: ToolOutcome = tool
-      ? await runTool(tool, call.input, { sql, member, agent, loaded: loadedSkills(messages), gates, calls })
+      ? await runTool(tool, call.input, { sql, member, agent, conversation: conversation(), loaded: loadedSkills(messages), gates, calls })
       : { ok: false, code: 'unknown_tool', message: 'No such tool.' }
     const loaded = call.name === LOAD_SKILL && outcome.ok ? (outcome.value as { skill: string; instructions: string }) : null
     const output = outcome.ok ? { type: 'json', value: outcome.value } : { type: 'error-json', value: { error: outcome.code, message: outcome.message } }

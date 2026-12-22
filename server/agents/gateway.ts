@@ -67,7 +67,12 @@ function toModelError(error: unknown): ModelError {
 // Onda's messages as the SDK's: a tool call is a part of the assistant message, a tool result a tool message.
 const sdkMessages = (messages: ModelMessage[]): SdkMessage[] =>
   messages.map((m): SdkMessage => {
-    if (m.role === 'tool') return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: { type: m.isError ? 'error-json' : 'json', value: JSON.parse(m.content) } }] }
+    if (m.role === 'tool') {
+      // A string result, such as a skill's body, goes out as plain text. Any other value goes out as JSON.
+      const value: unknown = JSON.parse(m.content)
+      const output = typeof value === 'string' ? { type: m.isError ? 'error-text' : 'text', value } : { type: m.isError ? 'error-json' : 'json', value }
+      return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: output as never }] }
+    }
     if (m.role === 'assistant' && m.toolCalls?.length) {
       return { role: 'assistant', content: [...(m.content ? [{ type: 'text' as const, text: m.content }] : []), ...m.toolCalls.map((c) => ({ type: 'tool-call' as const, toolCallId: c.id, toolName: c.name, input: c.input }))] }
     }
