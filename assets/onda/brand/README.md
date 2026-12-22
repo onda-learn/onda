@@ -16,6 +16,22 @@ Use the SVG for sharp edges at any size. For a PNG fallback, [web/](web/) contai
 
 The white variants need a dark background. Keep the wave opening transparent. Below 72 px wide, use the [May icon](may-icon.svg).
 
+## Mark and avatars
+
+The mark is the wave, the first letter of the wordmark. Use it alone only where the wordmark does not fit: a square account picture, or an icon beside the written name "Onda".
+
+| Use | File |
+| --- | --- |
+| Mark on white or pale | [Violet and mint](onda-mark.svg), [512 px PNG](web/onda-mark-512.png) |
+| Mark on violet or dark navy | [White and mint](onda-mark-reverse.svg), [512 px PNG](web/onda-mark-reverse-512.png) |
+| Square account picture | [On violet](avatar/onda-avatar.svg), as PNG at [512](avatar/onda-avatar-512.png) and [1024](avatar/onda-avatar-1024.png) px |
+| Square account picture on a site with a dark page | [On white](avatar/onda-avatar-light.svg), as PNG at [512](avatar/onda-avatar-light-512.png) and [1024](avatar/onda-avatar-light-1024.png) px |
+| Link preview, 1280 × 640 | [Wordmark on violet](social/onda-social.svg), as [PNG](social/onda-social-1280x640.png) |
+
+The account pictures fill the square, so a site may round the corners or cut a circle. The mark takes 56% of the width. Do not put the wordmark in a square: it is unreadable at 48 px.
+
+Inside the product, the small icon stays the [May icon](may-icon.svg).
+
 ## Print
 
 Place the vector PDF in the layout and scale proportionally. Each file has a transparent background, no fonts and no raster content.
