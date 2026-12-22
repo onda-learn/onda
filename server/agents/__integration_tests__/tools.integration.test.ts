@@ -11,6 +11,7 @@ import { runAgent } from '@/server/agents/run'
 import { hashBody, readSkill } from '@/server/agents/skills'
 import { defineTool, runTool, type Member } from '@/server/agents/tool'
 import { tools } from '@/server/agents/tools'
+import * as pagesModule from '@/server/agents/pages'
 import type { Script } from '@/server/agents/scripted-model'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
@@ -23,6 +24,13 @@ import { localStack } from '@/tests/support/stack'
 vi.mock('@/server/agents/gateway', async (original) => {
   const real = await original<typeof import('@/server/agents/gateway')>()
   return { ...real, callModel: vi.fn(real.callModel) }
+})
+
+// The pages the tools read: the real ones, unless a test sets others.
+let fixturePages: pagesModule.Page[] | null = null
+vi.mock('@/server/agents/pages', async (original) => {
+  const real = await original<typeof import('@/server/agents/pages')>()
+  return { ...real, pages: () => fixturePages ?? real.pages() }
 })
 
 const databaseUrl = localStack().dbUrl
@@ -426,5 +434,69 @@ describe('the loop, called directly', () => {
     await attempt(runId, agent)
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
     expect((await stepsOf(runId)).filter((s) => s.key === 'get_lesson').map((s) => s.error_code)).toEqual([null, null, null, 'tool_limit', 'invalid_arguments'])
+  })
+})
+
+describe('the page tools', () => {
+  const page = (key: string, audience: string[], shipped: boolean, body = `# ${key}\n\nBody of ${key}.`): pagesModule.Page => ({ key, title: `Title ${key}`, description: `About ${key}.`, audience, shipped, body })
+  const fixture = [page('features/learner', ['learner'], true), page('features/shared', ['learner', 'admin'], true), page('workflows/publish', ['admin'], true), page('workflows/studio', ['operator'], true), page('features/later', ['learner'], false)]
+  const call = (tool: 'list_pages' | 'read_page', input: unknown, who: Caller, isAdmin: boolean, loaded = new Set(['about-onda'])) =>
+    runTool(tools[tool]!, input, { sql, member: asRun(who, isAdmin), agent: may, conversation: noConversation, loaded, gates: new Map([['list_pages', ['about-onda']], ['read_page', ['about-onda']]]), calls: 0 })
+  const keys = (outcome: Awaited<ReturnType<typeof call>>) => (outcome.ok ? (outcome.value as { pages: { key: string }[] }).pages.map((p) => p.key) : outcome)
+  beforeEach(() => {
+    fixturePages = fixture
+  })
+  afterEach(() => {
+    fixturePages = null
+  })
+
+  it('lists the learner pages for a learner, and the admin pages too for an admin, never an operator page or a page that is not shipped', async () => {
+    const who = await newCaller()
+    expect(keys(await call('list_pages', {}, who, false))).toEqual(['features/learner', 'features/shared'])
+    expect(keys(await call('list_pages', {}, who, true))).toEqual(['features/learner', 'features/shared', 'workflows/publish'])
+    const listed = await call('list_pages', {}, who, false)
+    expect(JSON.stringify(listed)).not.toContain('Body of')
+    expect(listed).toMatchObject({ ok: true, value: { pages: [{ key: 'features/learner', title: 'Title features/learner', description: 'About features/learner.' }, expect.anything()] } })
+  })
+
+  it('reads a listed page, and refuses a page of another role, a page that is not shipped, an unlisted key and a path', async () => {
+    const who = await newCaller()
+    expect(await call('read_page', { page: 'features/learner' }, who, false)).toEqual({ ok: true, value: { page: 'features/learner', content: '# features/learner\n\nBody of features/learner.' } })
+    expect(await call('read_page', { page: 'workflows/publish' }, who, true)).toMatchObject({ ok: true })
+    for (const [key, isAdmin] of [['workflows/publish', false], ['workflows/studio', true], ['features/later', true], ['features/none', false], ['../README', false], ['/etc/passwd', false], ['features/README', false], ['docs/features/learner.md', false]] as const) {
+      expect(await call('read_page', { page: key }, who, isAdmin)).toMatchObject({ ok: false, code: 'not_found' })
+    }
+  })
+
+  it('refuses both tools until the skill about-onda is loaded, and allows them after', async () => {
+    const who = await newCaller()
+    for (const [tool, input] of [['list_pages', {}], ['read_page', { page: 'features/learner' }]] as const) {
+      const before = await call(tool, input, who, false, new Set())
+      expect(before).toMatchObject({ ok: false, code: 'skill_not_loaded' })
+      expect(before.ok === false && before.message).toContain('about-onda')
+      expect(await call(tool, input, who, false)).toMatchObject({ ok: true })
+    }
+  })
+
+  it('reads the real pages in a run: the page without front matter and without a Planned section, and refuses a path', async () => {
+    fixturePages = null
+    const member = await newCaller()
+    const agent = { ...may, maxSteps: 12 }
+    const { runId, conversationId } = await thread(member, {
+      tools: [{ name: 'list_pages', input: {} }, { name: 'load_skill', input: { name: 'about-onda' } }, { name: 'list_pages', input: {} }, { name: 'read_page', input: { page: 'features/companion' } }, { name: 'read_page', input: { page: '../README' } }],
+      reply: 'done',
+    }, { agent })
+    await attempt(runId, agent)
+
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
+    expect((await stepsOf(runId)).filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([['list_pages', 'skill_not_loaded'], ['list_pages', null], ['read_page', null], ['read_page', 'not_found']])
+    const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { value: Record<string, unknown> } }[])[0]!.output.value)
+    expect(results[0]).toMatchObject({ error: 'skill_not_loaded' })
+    expect(JSON.stringify(results[2])).toContain('features/my-ocean')
+    expect(JSON.stringify(results[2])).not.toMatch(/lesson-activities|features\/README/)
+    const content = (results[3] as { content: string }).content
+    expect(content).toContain('# Companion')
+    expect(content).not.toMatch(/^---$|Planned|sensitive topics/m)
+    expect(results[4]).toMatchObject({ error: 'not_found' })
   })
 })

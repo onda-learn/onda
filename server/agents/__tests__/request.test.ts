@@ -10,9 +10,9 @@ const user = (text: string, context: unknown = null) => ({ role: 'user', content
 const assistant = (text: string) => ({ role: 'assistant', content: [{ type: 'text', text }], context: null })
 
 describe('the agent declaration', () => {
-  it('holds the key, the prompt file, the three tools, the three skills, and two limits', () => {
+  it('holds the key, the prompt file, the five tools, the four skills, and two limits', () => {
     expect(agents.may).toBe(may)
-    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question'], skills: ['explain-passage', 'guide-with-questions', 'role-play'] })
+    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question', 'list_pages', 'read_page'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda'] })
     expect(may.maxSteps).toBeGreaterThan(0)
     expect(may.maxOutputTokens).toBeGreaterThan(0)
   })
@@ -24,14 +24,14 @@ describe('the agent declaration', () => {
     expect(systemText(may)).toContain('Mây')
   })
 
-  it('builds the system text as the shared rules, then the prompt, then one line for each of the three skills (E04-REQ-70)', () => {
+  it('builds the system text as the shared rules, then the prompt, then one line for each of the four skills (E04-REQ-70)', () => {
     const text = systemText(may)
     const prompt = text.indexOf('<role>')
     const index = text.indexOf('Skills. ')
     expect(text.startsWith(safetyRules)).toBe(true)
     expect(safetyRules.length).toBeLessThan(prompt)
     expect(prompt).toBeLessThan(index)
-    expect(text.slice(index).split('\n').slice(1).map((l) => l.split(':')[0])).toEqual(['- explain-passage', '- guide-with-questions', '- role-play'])
+    expect(text.slice(index).split('\n').slice(1).map((l) => l.split(':')[0])).toEqual(['- explain-passage', '- guide-with-questions', '- role-play', '- about-onda'])
   })
 
   it('hashes the definition, and the hash changes with any part of it', () => {

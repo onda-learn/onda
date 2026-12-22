@@ -24,6 +24,8 @@ export type Tool<S extends z.ZodType = z.ZodType> = {
   allow: (member: Member) => boolean
   // At most this many calls in one run.
   maxCalls?: number
+  // A result may hold more than MAX_RESULT_CHARS when the tool says why.
+  maxResultChars?: number
   run: (args: z.output<S>, ctx: BodyContext) => Promise<unknown>
 }
 
@@ -85,6 +87,6 @@ export async function runTool(tool: Tool, input: unknown, ctx: RunToolContext): 
     return refuse('tool_failed', 'The tool failed. Try again or answer without it.')
   }
   const json = JSON.stringify(value)
-  if (json === undefined || json.length > MAX_RESULT_CHARS) return refuse('tool_result_invalid', 'The tool result cannot be used.')
+  if (json === undefined || json.length > (tool.maxResultChars ?? MAX_RESULT_CHARS)) return refuse('tool_result_invalid', 'The tool result cannot be used.')
   return { ok: true, value }
 }
