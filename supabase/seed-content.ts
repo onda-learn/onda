@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { parseTranscript } from '../server/lessons/parse-transcript.ts'
 import { classifyVideoUrl } from '../server/lessons/video-url.ts'
 import { validateLessonForPublication, type LessonForPublication } from '../server/lessons/validate-lesson-for-publication.ts'
 import type { SeedContent, SeedLesson } from './seed-data/types.ts'
@@ -16,7 +17,11 @@ function build(lesson: SeedLesson, adminId: string) {
   lesson.activities.forEach((a, i) => {
     const activityId = crypto.randomUUID()
     const check: LessonForPublication['activities'][number] = { kind: a.kind, content: {}, questions: [] }
+    let transcript: unknown
     if (a.kind === 'video') {
+      const parsed = parseTranscript(a.transcript)
+      if (!parsed.ok) throw new Error(`seed "${lesson.title}": transcript ${parsed.reason}`)
+      transcript = parsed.passages
       const found = classifyVideoUrl(a.url)
       // A rejected link still goes to the validator, which names the rule.
       check.content = { source: 'link', url: a.url, provider: found.ok ? found.provider : 'youtube' }
@@ -35,7 +40,7 @@ function build(lesson: SeedLesson, adminId: string) {
       })
     }
     forValidation.activities.push(check)
-    activities.push({ id: activityId, lesson_id: id, kind: a.kind, position: i + 1, content: check.content })
+    activities.push({ id: activityId, lesson_id: id, kind: a.kind, position: i + 1, content: check.content, transcript: transcript ?? null })
   })
 
   const row = { id, title: lesson.title, goal: lesson.goal, content_language: lesson.contentLanguage, created_by: adminId }

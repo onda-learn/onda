@@ -1,7 +1,7 @@
 // Readable seed definitions. The loader turns them into rows, ids and answer keys.
 export type SeedChoice = { text: string; explanation: string; correct?: true }
 export type SeedQuestion = { prompt: string; choices: SeedChoice[] }
-export type SeedActivity = { kind: 'video'; url: string } | { kind: 'quiz'; questions: SeedQuestion[] }
+export type SeedActivity = { kind: 'video'; url: string; transcript: string } | { kind: 'quiz'; questions: SeedQuestion[] }
 
 export type SeedLesson = {
   key: string
