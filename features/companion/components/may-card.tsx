@@ -1,3 +1,6 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { contextLine, latestExchange, type MayStatus, type Place, type ThreadItem } from '@/features/companion/chat-state'
@@ -35,6 +38,21 @@ export function MayCard({
   const t = useTranslations('companion')
   const { learner, may } = latestExchange(items)
   const replying = status === 'replying'
+  // Keep the card's end above the pinned footer while a reply grows, until the learner scrolls by hand. A jump, never smooth, so reduced motion holds.
+  const end = useRef<HTMLDivElement>(null)
+  const held = useRef(false)
+  const started = useRef(false)
+  useEffect(() => {
+    const hold = () => (held.current = true)
+    const events = ['wheel', 'touchmove', 'keydown'] as const
+    for (const e of events) window.addEventListener(e, hold, { passive: true })
+    return () => events.forEach((e) => window.removeEventListener(e, hold))
+  }, [])
+  useEffect(() => {
+    if (!started.current) return void (started.current = true)
+    if (status === 'replying' && !may) held.current = false
+    if (!held.current) end.current?.scrollIntoView({ block: 'end' })
+  }, [learner, may, status])
   const label = (c: Choice) => (c.kind === 'hint' ? t('choiceHint', { n: c.n }) : t(CHOICE_KEY[c.kind]))
   return (
     <aside ref={ref} aria-label={t('name')} className="rounded-xl border border-[#d9e7f5] bg-linear-125 from-[#e3f9f8] to-[#f1f1ff] p-3.5">
@@ -80,6 +98,8 @@ export function MayCard({
           </button>
         </DialogTrigger>
       </div>
+      {/* The pinned footer is about 6rem tall; the margin keeps the end clear of it. */}
+      <div ref={end} aria-hidden className="scroll-mb-32" />
     </aside>
   )
 }
