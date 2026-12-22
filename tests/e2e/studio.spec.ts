@@ -97,7 +97,17 @@ test('the sign-in mock shows the service-unavailable notice above the form', asy
 test('the code sign-in mock puts focus in the code field and offers a new code or another email', async ({ page }) => {
   const t = messages('en').signIn
   await page.goto('/studio/sign-in?state=code')
-  await expect(page.getByLabel(t.code)).toBeFocused()
+  const code = page.getByLabel(t.code)
+  await expect(code).toBeFocused()
+  await page.keyboard.type('12a3456789')
+  await expect(code).toHaveValue('123456')
+  await code.fill('')
+  await page.evaluate(() => navigator.clipboard?.writeText?.('654321').catch(() => {}))
+  await page.keyboard.insertText('654321')
+  await expect(code).toHaveValue('654321')
+  const box = await page.locator('[data-slot="input-otp-slot"]').first().boundingBox()
+  expect(box!.height).toBeGreaterThanOrEqual(44)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
   await expect(page.getByRole('button', { name: t.resend })).toBeVisible()
   await expect(page.getByRole('button', { name: t.otherEmail })).toBeVisible()
   await page.goto('/studio/sign-in?state=code-error')
