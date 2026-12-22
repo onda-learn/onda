@@ -4,7 +4,7 @@
 
 [project]
 name = "Onda"            # package.json
-updated = "2026-12-22"   # bump whenever any value here changes
+updated = "2026-12-23"   # bump whenever any value here changes
 locales = ["vi", "en"]   # messages/vi.json, messages/en.json; installation default from ONDA_DEFAULT_LOCALE
 
 [apps.web]               # package.json script "dev"
@@ -34,13 +34,13 @@ note = "Admin with a display name. Use for draft preview and to prove an admin r
 email = "member@example.test"
 tenant = ""
 level = "member"
-note = "Learner with a display name. The main actor for lesson, resume and review."
+note = "Learner with a display name. The main actor for lesson, resume and review. Also a new learner: its first home page opens Mây's first meeting."
 
 [[accounts]]
 email = "first-run@example.test"
 tenant = ""
 level = "member"
-note = "Learner with no display name. Use only for the first-run screen; completing it changes the account until db:reset."
+note = "Learner with no display name. Use only for the first-run screen; completing it changes the account until db:reset. After it, its first home page opens Mây's first meeting."
 
 [outputs]
 session_notes_dir = "docs/testing/manual-sessions"

@@ -3,7 +3,7 @@ title: "Manual Testing — Verification Queries Against Onda's Database"
 type: reference
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 related:
   - environment.md
 tags: [testing, manual-tester, sql, verification, triangulation]
@@ -37,11 +37,12 @@ manual `UPDATE`.
 
 | Schema | Tables | Notes |
 | --- | --- | --- |
-| `public` | `members`, `lessons`, `lesson_activities`, `quiz_questions`, `quiz_question_keys`, `lesson_sources`, `files`, `question_attempts`, `activity_progress`, `courses`, `lectures`, `lecture_lessons` | Contracts in `docs/data-models/public/`. |
+| `public` | `members`, `lessons`, `lesson_activities`, `quiz_questions`, `quiz_question_keys`, `lesson_sources`, `files`, `question_attempts`, `activity_progress`, `courses`, `lectures`, `lecture_lessons`, `review_items`, `review_ratings`, `agent_conversations`, `agent_messages`, `agent_runs`, `companion_memories`, `companion_journal_entries` | Contracts in `docs/data-models/public/`. |
+| `pgboss` | `job` | The worker's queue. Read-only here. |
 | `private` | helper functions only | No tables. |
 | `auth` | `users` | Managed by Supabase. Join on `members.id = auth.users.id` for the email. |
 
-Not built yet: rewards, enrollment, conversations, documents.
+Not built yet: enrollment, documents.
 
 ## 3. Queries by intent
 
@@ -89,6 +90,45 @@ from auth.users u where u.email = :email;
 select m.display_name, m.locale, m.status, m.is_admin, m.deleted_at
 from public.members m join auth.users u on u.id = m.id where u.email = :email;
 ```
+
+### Q6 — A member's live memories, newest first (a removed row has `is_deleted = true`)
+
+```sql
+select m.created_at, m.updated_at, m.is_deleted, m.body
+from public.companion_memories m join auth.users u on u.id = m.member_id
+where u.email = :email order by m.created_at desc;
+```
+
+### Q7 — A member's journal entries
+
+```sql
+select j.day, j.title, j.body, j.is_deleted, j.updated_at
+from public.companion_journal_entries j join auth.users u on u.id = j.member_id
+where u.email = :email order by j.day desc;
+```
+
+### Q8 — A member's messages with Mây, oldest first (`lesson_id` null is the conversation outside lessons)
+
+```sql
+select a.created_at, c.lesson_id, a.role, left(a.content::text, 300)
+from public.agent_messages a
+join public.agent_conversations c on c.id = a.conversation_id
+join auth.users u on u.id = a.member_id
+where u.email = :email order by a.seq;
+```
+
+### Q9 — A member's runs, and the waiting tidy-up job
+
+```sql
+select r.created_at, r.status, r.entry_skill, r.error_code, r.finished_at
+from public.agent_runs r join auth.users u on u.id = r.member_id
+where u.email = :email order by r.created_at;
+
+select j.state, j.retry_count, j.start_after, j.completed_on
+from pgboss.job j where j.name = 'tidy-up' and j.singleton_key = (select id::text from auth.users where email = :email);
+```
+
+Times are UTC. The local organization time zone is UTC too, so a journal day is a UTC day.
 
 ## 4. Tips
 

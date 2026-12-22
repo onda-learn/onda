@@ -3,7 +3,7 @@ title: "Testing — Environment Knowledge for Onda's Local Dev Stack"
 type: reference
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 related:
   - environment.toml
   - verification-queries.md
@@ -20,14 +20,18 @@ judgment calls a testing session needs before it can trust what it sees.
 
 ## Current state (snapshot — rewrite, don't append)
 
-_Last verified: 2026-12-22_
+_Last verified: 2026-12-23_
 
-- Built: sign-in by password or, with `ONDA_SIGN_IN=otp`, by a 6-digit email code (read it in the mail catcher), invitation and recovery by email, first-run password and display name, language switch, profile with avatars, sign-out.
-- Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean, admin preview of a draft by its link.
-- Built: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). It appears only when a model is configured. Not built: Mây on the home page, admin forms, uploaded video.
+- Built: sign-in by password or, with `ONDA_SIGN_IN=otp`, by a 6-digit email code (read it in the mail catcher), invitation and recovery by email, first-run password, display name and nickname, language switch, profile with avatars, sign-out.
+- Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean (`/ocean`), admin preview of a draft by its link.
+- Built, with a model configured: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). Mây outside lessons: one conversation, opened by the small Mây control on the home page, My Ocean, the review and the profile; day lines; older messages load on scroll up. Mây keeps memories and a journal, and reads the learner's path (finished lessons, wrong questions, stars, streak). The profile section "What Mây remembers" lists and removes them. A first meeting greets a new learner on the first home page. Nothing appears with no model configured.
+- Not built: admin forms, uploaded video.
+- A "new learner" is any member with no conversation and no finished activity. In the seed that is `first-run@example.test` (after it sets its name) and also `member@example.test`: the first home page of either opens the meeting. Reset the database to meet it again.
+- Finishing a lesson needs each video to play to its end. In the built-in browser, press play on the video, then in the console set `document.querySelector('youtube-video').currentTime = duration - 2`; the page moves to the next step and stores the progress.
+- The tidy-up job: a run queues one for the member, 30 minutes after the member's last run. Read it in `pgboss.job` (name `tidy-up`, `singleton_key` is the member id). A new run by the same member moves it later. The organization's time zone is `UTC` locally, so a journal day is a UTC day.
 - Content comes from the seed only: one course, three published lessons, one draft. Most sample Videos carry the speaker's own words as the transcript. Two carry a short sample written for the lesson, not the words of the video, and the draft's Video has none. Lesson ids change at every `db:reset`; find them by title.
 - Videos are YouTube embeds. Playback needs internet access. Each video screen has a manual action that opens the next quiz.
-- Mây needs a second process, `npm run worker`, and model settings. The settings for local use live in the git-ignored `.env.ai.local`; never print its contents. With them loaded, every run calls a real model and costs money.
+- Mây needs a second process, `npm run worker` (the worker needs the model settings too: start it with `--env-file-if-exists=.env.ai.local`), and the app started with the model settings (`.claude/launch.json`, configuration `onda-may`). The settings live in the git-ignored `.env.ai.local`; never print its contents. With them loaded, every run calls a real model and costs money.
 - One local database serves every checkout. A worker attached to it takes any queued run, also one from an automated test of another checkout. Run a session with a real model only when no automated run uses the database.
 - `/studio` holds dev-only mocks of every screen. It is not the product; never test it as the app.
 - `next dev` may append a block to `AGENTS.md`. Revert it; never commit it.
@@ -40,7 +44,7 @@ in `environment.toml`.
 
 1. Open `/sign-in` on the web app.
 2. Enter an account email from `environment.toml` and the local password named by `[auth].password_source`.
-3. A member with a display name lands on `/lessons`. The first-run account lands on `/set-password`.
+3. A member with a display name lands on the home page. The first-run account lands on `/set-password`. On `/set-password`, choose a password that differs from the seed one: the seed password is refused with the message "at least 8 characters" (BUG-2026-12-23-set-password-same-password-misleading-error).
 
 Sign out from `/profile`. A session is a cookie; a new browser context starts signed out.
 
