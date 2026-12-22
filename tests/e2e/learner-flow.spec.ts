@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { draftLesson, insert, lessonTree, publish, service, update, videoContent } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -25,14 +26,6 @@ async function newMember(): Promise<Who> {
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   return { id: created.data.user.id, email, password }
-}
-
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
 }
 
 async function signOut(page: Page) {
@@ -61,7 +54,7 @@ const progressOf = async (memberId: string) => (await service.from('activity_pro
 const attemptsOf = async (memberId: string) => (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
 test('the list shows the course, its lectures and lessons, then the other lessons; one tap opens a lesson (E01-REQ-01)', async ({ page }) => {
-  await signIn(page, seedAccounts.member)
+  await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
   const names = await page.locator('h2, h3, a[href^="/lessons/"]').evaluateAll((els) => els.map((e) => e.querySelector('span')?.textContent ?? e.textContent ?? ''))
   const at = (text: string) => names.findIndex((n) => n.startsWith(text))
@@ -81,7 +74,7 @@ test('the list shows the course, its lectures and lessons, then the other lesson
 test('a member who resumes straight into a quiz lands on its question (E01-REQ-02)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/2`)
   await expect(heading(page, 'Which one is an open question?')).toBeVisible()
 })
@@ -89,7 +82,7 @@ test('a member who resumes straight into a quiz lands on its question (E01-REQ-0
 test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
 
@@ -127,7 +120,7 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page.getByText('Step 3 of 4')).toBeVisible()
   expect(await progressOf(who.id)).toHaveLength(2)
   await signOut(page)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
   await expect(page.getByText('Step 3 of 4')).toBeVisible()
@@ -167,7 +160,7 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
 test('a video that ends before another video offers to play it (E01-REQ-06.1)', async ({ page }) => {
   const who = await newMember()
   const { id } = await twoVideoLesson()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await player(page, 'ended')
   await page.getByRole('link', { name: m('lesson.playNext') }).click()
@@ -177,7 +170,7 @@ test('a video that ends before another video offers to play it (E01-REQ-06.1)', 
 test('the video states: loading, error with Retry, save failed with Retry saving (E01-REQ-04.2, 08.1, 18.2)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
 
   await expect(page.getByText(m('lesson.loading'))).toBeVisible()
@@ -204,7 +197,7 @@ test('the video states: loading, error with Retry, save failed with Retry saving
 test('the quiz states: checking blocks a second submit; offline keeps the choice and retries (E01-REQ-09.4, 18.1, 18.3)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/2`)
 
   await choice(page, 'What went well in the release').click()
@@ -233,7 +226,7 @@ test('the quiz states: checking blocks a second submit; offline keeps the choice
 })
 
 test('an empty review list says so and links to the lessons (E01-REQ-16.1)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto('/review')
   await expect(page.getByText(m('review.emptyTitle'))).toBeVisible()
   await page.getByRole('link', { name: m('review.browse') }).click()
@@ -242,7 +235,7 @@ test('an empty review list says so and links to the lessons (E01-REQ-16.1)', asy
 
 test('an admin opens a draft by its link and sees the learner screens (E01-REQ-22.1)', async ({ page }) => {
   const id = await lessonId('Listen before you ask (draft)')
-  await signIn(page, seedAccounts.admin)
+  await signInAs(page, seedAccounts.admin)
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
   await expect(heading(page, 'Listen before you ask (draft)')).toBeVisible()
@@ -254,7 +247,7 @@ test('a member who loses the lesson sees the access-lost state and no lesson con
   const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
   const t = await lessonTree({ publishedBy: admin.data!.id as string })
   await update('lessons', { id: t.lessonId }, { title: 'Soon gone' })
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${t.lessonId}/1`)
   await expect(heading(page, 'Soon gone')).toBeVisible()
   await update('lessons', { id: t.lessonId }, { is_deleted: true })
@@ -264,7 +257,7 @@ test('a member who loses the lesson sees the access-lost state and no lesson con
 })
 
 test('a lesson page sets a Content-Security-Policy whose frame hosts are the allow-list (E01-REQ-04.3)', async ({ page }) => {
-  await signIn(page, seedAccounts.member)
+  await signInAs(page, seedAccounts.member)
   const response = await page.goto('/lessons')
   const policy = response!.headers()['content-security-policy'] ?? ''
   const frames = policy.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === 'frame-src')!.slice(1)
@@ -274,7 +267,7 @@ test('a lesson page sets a Content-Security-Policy whose frame hosts are the all
 // Item 1: the loading state ends on the player's ready signal, and no Onda mark ever takes a tap meant for the player.
 test('the video loading state ends on ready and its mark never takes pointer events (BUG video-loading-never-ends)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${await lessonId(SAMPLE)}/1`)
   const slot = page.getByRole('group', { name: /^Video:/ })
   await expect(page.getByText(m('lesson.loading'))).toBeVisible()
@@ -289,7 +282,7 @@ test('the video loading state ends on ready and its mark never takes pointer eve
 // Item 2: focus follows the learner through Check, Try again and Continue.
 test('keyboard focus lands on the feedback after Check, then Tab reaches Try again, then Continue (BUG keyboard-focus-lost-after-check)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
   await choice(page, 'Did the release go well').focus()
   await page.keyboard.press('Space')
@@ -307,7 +300,7 @@ test('keyboard focus lands on the feedback after Check, then Tab reaches Try aga
 // Item 3: the reveal stays after Check, and focus follows it.
 test('review keeps "show my earlier answer" after Check (BUG review-reveal-missing-after-check)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
   await choice(page, 'Did the release go well').click()
   await check(page).click()
@@ -328,7 +321,7 @@ test('review keeps "show my earlier answer" after Check (BUG review-reveal-missi
 test('Continue that returns to a skipped video says what is left (skipped video strands the learner)', async ({ page }) => {
   const who = await newMember()
   const { id } = await twoVideoLesson()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
@@ -343,7 +336,7 @@ test('Continue that returns to a skipped video says what is left (skipped video 
 
 test('a draft preview says nothing is saved (admin preview)', async ({ page }) => {
   const id = await lessonId('Listen before you ask (draft)')
-  await signIn(page, seedAccounts.admin)
+  await signInAs(page, seedAccounts.admin)
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.preview'))).toBeVisible()
   await page.goto(`/lessons/${id}/2`)
@@ -354,7 +347,7 @@ test('a draft preview says nothing is saved (admin preview)', async ({ page }) =
 test('the progress bar tells the current segment from completed and upcoming ones (progress bar)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await player(page, 'ended')
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))

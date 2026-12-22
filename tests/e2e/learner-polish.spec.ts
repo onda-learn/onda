@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { draftLesson, insert, publish, service, videoContent } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -21,11 +22,7 @@ async function signedIn(page: Page) {
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (created.error) throw new Error(created.error.message)
   await service.from('members').update({ display_name: 'Lan' }).eq('id', created.data.user.id)
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(email)
-  await page.getByLabel(m('signIn.password')).fill(password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
+  await signInAs(page, { email, password })
 }
 
 const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
