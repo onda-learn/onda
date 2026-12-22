@@ -41,5 +41,6 @@ Profile `self-read/self-write`.
 ## Notes
 
 - The tidy-up writes an entry as the member, and starts after the highest `read_through_seq` of that member, deleted rows included ([ADR-0027](../../adr/0027-companion-memory.md)).
+- A day whose text the tidy-up could not keep gets a deleted row with `-` as `title` and `body`. It holds only where the tidy-up stopped.
 - A deleted entry keeps its day. A later tidy-up of that day changes only its `read_through_seq`.
 - No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).
