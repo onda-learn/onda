@@ -3,7 +3,7 @@ title: "public.quiz_questions"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, lesson-activities.md, quiz-question-keys.md, question-attempts.md, ../../adr/0011-database-clients.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md]
 tags: [data-model, quiz, questions]
 ---
@@ -33,7 +33,8 @@ One question of a Quiz activity. **Built.**
 
 - `unique (activity_id, position)`, checked at the end of the write.
 - `position` is at least 1.
-- `(activity_id, lesson_id)` references one row of `public.lesson_activities`.
+- `(activity_id, lesson_id)` references one row of `public.lesson_activities`. Deleting the activity deletes its questions.
+- `(id, lesson_id)` is unique.
 - `kind` never changes after creation.
 - `content` is a JSON object of at most 32 KiB.
 

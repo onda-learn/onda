@@ -3,7 +3,7 @@ title: "public.lesson_activities"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, lessons.md, files.md, quiz-questions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
@@ -44,12 +44,12 @@ An ordered array of passages.
 ## Constraints
 
 - `transcript` is set only when `kind` is `video`. It is a JSON array of at most 256 KiB, and its `start` values are at least 0 and rise.
-
 - `unique (lesson_id, position)`, checked at the end of the write.
 - `position` is at least 1.
 - `kind` never changes after creation.
 - `file_id` is set only when `kind` is `video`.
 - `content` is a JSON object of at most 16 KiB.
+- `(id, lesson_id)` is unique, so a child row can reference the activity and its lesson together.
 
 ## CRUD permissions
 
@@ -60,7 +60,7 @@ Profile `lesson-content`.
 | **Create** | Admin | Per profile. |
 | **Read** | Admin, Member | Per profile. |
 | **Update** | Admin | Per profile. |
-| **Delete** | Admin | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
+| **Delete** | Admin | Hard delete, while the lesson is a draft. No record points at a part of a draft. The questions of a deleted activity go with it. |
 
 ## Notes
 

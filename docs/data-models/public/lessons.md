@@ -3,7 +3,7 @@ title: "public.lessons"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
@@ -17,12 +17,12 @@ One lesson with one learning goal. **Built.**
 | `id` | `uuid` | Primary key. |
 | `title` | `text` | _Nullable._ The lesson title. |
 | `goal` | `text` | _Nullable._ The one learning goal. |
-| `content_language` | `text` | Language of the lesson content, as a language tag. An admin can change it while the lesson is a draft. |
+| `content_language` | `text` | Language of the lesson content, as a language tag such as `vi` or `en`. An admin can change it while the lesson is a draft. |
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`. Default `draft`. See [Publish a lesson](../../workflows/publish-lesson.md). |
-| `version` | `integer` | Default `1`. The system raises it by one on each save. |
-| `published_at`, `published_by` | Multiple | _Nullable._ The moment of publication and the admin who published. |
+| `version` | `integer` | Default `1`. Each save raises it by one. The database stores the value it is given and does not raise or compare it. |
+| `published_at`, `published_by` | Multiple | _Nullable._ The moment of publication and the admin who published. `published_by` is a FK to `public.members`. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
-| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. |
+| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. `created_by` is a FK to `public.members`. |
 
 ## Constraints
 
@@ -30,6 +30,7 @@ One lesson with one learning goal. **Built.**
 - A `published` lesson has a non-blank `title` and a non-blank `goal`.
 - `published_at` and `published_by` are set exactly when `status` is `published`.
 - `version` is at least 1.
+- `content_language` matches a language tag.
 - `status` never returns from `published` to `draft`.
 
 ## CRUD permissions
