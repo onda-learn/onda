@@ -11,6 +11,8 @@ export function TextField({
   defaultValue,
   disabled,
   invalid,
+  inputMode,
+  autoFocus,
 }: {
   label: string
   name: string
@@ -22,6 +24,9 @@ export function TextField({
   defaultValue?: string
   disabled?: boolean
   invalid?: boolean
+  inputMode?: 'numeric'
+  // Moves focus here when the field appears, for a step the member just reached.
+  autoFocus?: boolean
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`
@@ -35,6 +40,8 @@ export function TextField({
         type={type}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
+        inputMode={inputMode}
+        autoFocus={autoFocus}
         disabled={disabled}
         aria-invalid={invalid || error ? true : undefined}
         aria-describedby={described || undefined}

@@ -11,7 +11,19 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "error": "That email and password don’t match. Try again.",
-    "help": "Forgot your password? Ask your Onda manager for a new email."
+    "help": "Forgot your password? Ask your Onda manager for a new email.",
+    "codeHelp": "No password. We email you a code.",
+    "sendCode": "Send me a code",
+    "sending": "Sending…",
+    "emailError": "Check your email and try again.",
+    "codeTitle": "Enter your code",
+    "codeIntro": "If {email} has an account, we sent it a 6-digit code.",
+    "code": "6-digit code",
+    "codeSubmit": "Continue",
+    "codeError": "That code didn’t work. Check it, or ask for a new one.",
+    "resend": "Send a new code",
+    "resent": "We sent a new code.",
+    "otherEmail": "Use another email"
   },
   "setPassword": {
     "title": "Set your password",
@@ -23,7 +35,8 @@
     "error": "Use at least {min} characters.",
     "errorDisplayName": "Display name needs 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
-    "expiredBody": "Ask your Onda manager for a new email."
+    "expiredBody": "Ask your Onda manager for a new email.",
+    "nameTitle": "What should we call you?"
   },
   "nav": {
     "label": "Main menu",

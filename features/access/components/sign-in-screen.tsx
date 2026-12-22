@@ -2,10 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { signInAction } from '@/features/access/actions/session-mutation-actions'
-import { SignInForm, type SignInStatus } from '@/features/access/components/sign-in-form'
+import { requestCodeAction, signInAction, verifyCodeAction } from '@/features/access/actions/session-mutation-actions'
+import { SignInCodeForm, SignInForm, type CodeStep, type SignInStatus } from '@/features/access/components/sign-in-form'
+import type { SignInMethod } from '@/server/settings/sign-in-method'
 
-export function SignInScreen() {
+export const SignInScreen = ({ method }: { method: SignInMethod }) => (method === 'otp' ? <CodeSignIn /> : <PasswordSignIn />)
+
+function PasswordSignIn() {
   const router = useRouter()
   const [status, setStatus] = useState<SignInStatus>('idle')
 
@@ -18,4 +21,47 @@ export function SignInScreen() {
   }
 
   return <SignInForm status={status} onSubmit={submit} />
+}
+
+function CodeSignIn() {
+  const router = useRouter()
+  const [step, setStep] = useState<CodeStep>('email')
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState<SignInStatus | 'resent'>('idle')
+
+  // An unknown email reaches the code step too, so the screen never tells who has an account.
+  async function ask(address: string, again = false) {
+    setStatus('submitting')
+    const form = new FormData()
+    form.set('email', address)
+    const result = await requestCodeAction(form)
+    if (!result.success) return setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
+    setEmail(address)
+    setStep('code')
+    setStatus(again ? 'resent' : 'idle')
+  }
+
+  async function submit(form: FormData) {
+    if (step === 'email') return ask(String(form.get('email') ?? ''))
+    setStatus('submitting')
+    form.set('email', email)
+    const result = await verifyCodeAction(form)
+    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : '/')
+    if (result.error === 'forbidden') return router.replace('/access-lost')
+    setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
+  }
+
+  return (
+    <SignInCodeForm
+      step={step}
+      email={email}
+      status={status}
+      onSubmit={submit}
+      onResend={() => ask(email, true)}
+      onChangeEmail={() => {
+        setStep('email')
+        setStatus('idle')
+      }}
+    />
+  )
 }

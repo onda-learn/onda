@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { Footer, PrimaryAction } from '@/features/shared/components/actions'
+import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -39,6 +39,72 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
           <PrimaryAction submit disabled={busy}>
             {busy ? t('submitting') : t('submit')}
           </PrimaryAction>
+        </Footer>
+      </form>
+    </>
+  )
+}
+
+export type CodeStep = 'email' | 'code'
+
+// Sign-in by a code: the email first, then the six digits. The unavailable notice and one error serve both steps.
+export function SignInCodeForm({
+  step,
+  email,
+  status,
+  onSubmit,
+  onResend,
+  onChangeEmail,
+}: {
+  step: CodeStep
+  email: string
+  status: SignInStatus | 'resent'
+  onSubmit?: (form: FormData) => void
+  onResend?: () => void
+  onChangeEmail?: () => void
+}) {
+  const t = useTranslations('signIn')
+  const tu = useTranslations('unavailable')
+  const busy = status === 'submitting'
+  const asking = step === 'email'
+  return (
+    <>
+      {status === 'unavailable' && (
+        <StateNotice tone="warning" alert title={tu('title')}>
+          {tu('body')}
+        </StateNotice>
+      )}
+      <form
+        className="flex flex-1 flex-col"
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSubmit?.(new FormData(e.currentTarget))
+        }}
+      >
+        <Mascot size={88} />
+        <ScreenHeading title={asking ? t('title') : t('codeTitle')} intro={asking ? undefined : t('codeIntro', { email })} />
+        <div className="flex flex-col gap-4">
+          {status === 'error' && <StateNotice tone="error" alert>{asking ? t('emailError') : t('codeError')}</StateNotice>}
+          {status === 'resent' && <StateNotice tone="success">{t('resent')}</StateNotice>}
+          {asking ? (
+            <>
+              <TextField label={t('email')} name="email" type="email" autoComplete="email" defaultValue={email} disabled={busy} invalid={status === 'error'} />
+              <p className="text-sm text-muted">{t('codeHelp')}</p>
+            </>
+          ) : (
+            <TextField label={t('code')} name="code" autoComplete="one-time-code" inputMode="numeric" autoFocus disabled={busy} invalid={status === 'error'} />
+          )}
+        </div>
+        <Footer>
+          <PrimaryAction submit disabled={busy}>
+            {busy ? t(asking ? 'sending' : 'submitting') : t(asking ? 'sendCode' : 'codeSubmit')}
+          </PrimaryAction>
+          {!asking && (
+            <>
+              <QuietAction disabled={busy} onClick={onResend}>{t('resend')}</QuietAction>
+              <QuietAction disabled={busy} onClick={onChangeEmail}>{t('otherEmail')}</QuietAction>
+            </>
+          )}
         </Footer>
       </form>
     </>

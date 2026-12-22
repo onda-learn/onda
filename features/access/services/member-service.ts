@@ -1,6 +1,6 @@
 import { isAuthRetryableFetchError, type AuthError, type SupabaseClient } from '@supabase/supabase-js'
 import type { AvatarId } from '@/features/shared/avatars'
-import type { FirstRunInput, NamesInput, PasswordInput, SignInInput } from '@/features/access/schemas'
+import type { CodeInput, CodeRequestInput, NameInput, NamesInput, PasswordInput, SignInInput } from '@/features/access/schemas'
 import type { Locale } from '@/server/i18n/resolve-locale'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
@@ -35,6 +35,16 @@ async function updateOwnRow(client: Client, memberId: string, patch: Database['p
   return data.length > 0 ? ok(null) : fail('forbidden')
 }
 
+// The member check after any sign-in: no active member row means no access, and no session either.
+async function admit(client: Client, userId: string): Promise<Result<{ needsSetup: boolean }>> {
+  const member = await getMember(client, userId)
+  if (!member.success) {
+    await client.auth.signOut({ scope: 'local' })
+    return member
+  }
+  return ok({ needsSetup: member.data.display_name === null })
+}
+
 // Wrong email and wrong password give the same code, so the form names neither field.
 export async function signIn(client: Client, { email, password }: SignInInput): Promise<Result<{ needsSetup: boolean }>> {
   const { data, error } = await client.auth.signInWithPassword({ email, password })
@@ -42,12 +52,21 @@ export async function signIn(client: Client, { email, password }: SignInInput): 
     const code = authFailure(error)
     return fail(code === 'unavailable' ? code : 'unauthenticated')
   }
-  const member = await getMember(client, data.user.id)
-  if (!member.success) {
-    await client.auth.signOut({ scope: 'local' })
-    return member
-  }
-  return ok({ needsSetup: member.data.display_name === null })
+  return admit(client, data.user.id)
+}
+
+// Sends a code to a member's email. No account is created. An unknown email, a refusal and a too-early ask all read as
+// sent, so the answer never tells whether the account exists. Only an Auth outage is told.
+export async function requestCode(client: Client, { email }: CodeRequestInput): Promise<Result<null>> {
+  const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+  return error && authFailure(error) === 'unavailable' ? fail('unavailable') : ok(null)
+}
+
+// A wrong, used or expired code gives the one code 'unauthenticated'.
+export async function verifyCode(client: Client, { email, code }: CodeInput): Promise<Result<{ needsSetup: boolean }>> {
+  const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'email' })
+  if (error || !data.user) return fail(error && authFailure(error) === 'unavailable' ? 'unavailable' : 'unauthenticated')
+  return admit(client, data.user.id)
 }
 
 // Turns an invitation or recovery link into a session. A link that is invalid, used or expired gives 'invalid' and no session.
@@ -75,12 +94,14 @@ export async function signOut(client: Client): Promise<Result<null>> {
   return error && authFailure(error) === 'unavailable' ? fail('unavailable') : ok(null)
 }
 
-// The password goes first: the missing display name is the first-run signal, so it stays until the password is set.
-export async function completeFirstRun(client: Client, memberId: string, { displayName, password }: FirstRunInput): Promise<Result<null>> {
+// The password, when the installation uses one, goes first: the missing display name is the first-run signal, so it stays until the password is set.
+export async function completeFirstRun(client: Client, memberId: string, { displayName, password }: NameInput & { password?: string }): Promise<Result<null>> {
   const access = await getMember(client, memberId)
   if (!access.success) return access
-  const { error } = await client.auth.updateUser({ password })
-  if (error) return fail(authFailure(error))
+  if (password !== undefined) {
+    const { error } = await client.auth.updateUser({ password })
+    if (error) return fail(authFailure(error))
+  }
   return updateOwnRow(client, memberId, { display_name: displayName })
 }
 

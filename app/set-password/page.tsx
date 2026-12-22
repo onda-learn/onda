@@ -4,6 +4,7 @@ import { SetPasswordForm } from '@/features/access/components/set-password-form'
 import { SetPasswordScreen } from '@/features/access/components/set-password-screen'
 import { currentMember } from '@/features/access/services/current-member'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { signInMethod } from '@/server/settings/sign-in-method'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ link?: string; type?: string }> }) {
   const { link, type } = await searchParams
@@ -22,11 +23,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
     return <Unavailable />
   }
   // A named member comes here only from a recovery link, and then sets a password without a name.
+  // With a code sign-in there is no password to set, so a named member goes home from any link.
+  const nameOnly = signInMethod() === 'otp'
   const recovery = member.data.profile.display_name !== null
-  if (recovery && type !== 'recovery') redirect('/')
+  if (recovery && (nameOnly || type !== 'recovery')) redirect('/')
   return (
     <ScreenShell>
-      <SetPasswordScreen recovery={recovery} />
+      <SetPasswordScreen recovery={recovery} nameOnly={nameOnly} />
     </ScreenShell>
   )
 }

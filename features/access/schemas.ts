@@ -19,6 +19,11 @@ export function firstRunField(input: unknown): 'displayName' | 'password' {
   const r = firstRunSchema.safeParse(input)
   return !r.success && r.error.issues.some((i) => i.path[0] === 'displayName') ? 'displayName' : 'password'
 }
+// The code sign-in: the email asks for a code, and the six digits come back with it.
+export const codeRequestSchema = signInSchema.pick({ email: true })
+export const codeSchema = z.object({ email: z.email(), code: z.string().trim().regex(/^\d{6}$/) })
+// First run without a password: only the name is new.
+export const nameSchema = firstRunSchema.pick({ displayName: true })
 // A recovering member already has a name, so only the password is new.
 export const passwordSchema = firstRunSchema.pick({ password: true })
 // The two email links Studio sends. Any other type is not ours to accept.
@@ -30,4 +35,7 @@ export const avatarSchema = z.enum(avatarIds)
 export type SignInInput = z.infer<typeof signInSchema>
 export type FirstRunInput = z.infer<typeof firstRunSchema>
 export type PasswordInput = z.infer<typeof passwordSchema>
+export type CodeRequestInput = z.infer<typeof codeRequestSchema>
+export type CodeInput = z.infer<typeof codeSchema>
+export type NameInput = z.infer<typeof nameSchema>
 export type NamesInput = z.infer<typeof namesSchema>

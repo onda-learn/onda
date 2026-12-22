@@ -1,10 +1,11 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { avatarSchema, firstRunSchema, localeSchema, namesSchema, passwordSchema } from '@/features/access/schemas'
+import { avatarSchema, firstRunSchema, localeSchema, nameSchema, namesSchema, passwordSchema } from '@/features/access/schemas'
 import { requireSession } from '@/features/access/services/current-member'
 import { completeFirstRun, saveAvatar, saveLocale, setPassword, updateNames } from '@/features/access/services/member-service'
 import { fail, type Result } from '@/server/result'
+import { signInMethod } from '@/server/settings/sign-in-method'
 
 // The new language or name shows on the next render of every page.
 const refreshed = (result: Result<null>) => {
@@ -15,12 +16,14 @@ const refreshed = (result: Result<null>) => {
 export async function completeFirstRunAction(form: FormData): Promise<Result<null>> {
   const session = await requireSession()
   if (!session.success) return session
-  const input = firstRunSchema.safeParse(Object.fromEntries(form))
+  // With a code sign-in there is no password to set: the schema keeps only the name.
+  const input = (signInMethod() === 'otp' ? nameSchema : firstRunSchema).safeParse(Object.fromEntries(form))
   if (!input.success) return fail('invalid')
   return refreshed(await completeFirstRun(session.data.client, session.data.memberId, input.data))
 }
 
 export async function setPasswordAction(form: FormData): Promise<Result<null>> {
+  if (signInMethod() !== 'password') return fail('invalid')
   const session = await requireSession()
   if (!session.success) return session
   const input = passwordSchema.safeParse(Object.fromEntries(form))
