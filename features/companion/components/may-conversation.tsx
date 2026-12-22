@@ -3,13 +3,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { canSend, completedReply, contextLine, showSuggestions, submitsOnKey, type MayStatus, type MayStep, type Place, type ThreadItem } from '@/features/companion/chat-state'
+import { canSend, completedReply, contextLine, returnTarget, showSuggestions, submitsOnKey, type MayStatus, type MayStep, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
 import { useVisualViewport } from '@/features/companion/use-visual-viewport'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 
 const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary' } as const
+const BACK = { video: 'backToVideo', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome' } as const
 const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary' } as const
 const SUGGEST: Record<MayStep, [string, string]> = {
   video: ['suggestVideoA', 'suggestVideoB'],
@@ -24,6 +25,8 @@ const NEAR_END = 36
 export type ConversationProps = {
   lesson: string
   place: Place
+  // Where the return control leads. It follows the step unless the caller names another place.
+  returnTo?: ReturnTarget
   items: ThreadItem[]
   status: MayStatus
   draft: string
@@ -52,7 +55,7 @@ export function MayConversation({ open, ...props }: ConversationProps & { open: 
   )
 }
 
-function Body({ lesson, place, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, short }: ConversationProps & { short: boolean }) {
+function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, short }: ConversationProps & { short: boolean }) {
   const t = useTranslations('companion')
   const thread = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -102,16 +105,14 @@ function Body({ lesson, place, items, status, draft, onDraft, onSubmit, onSugges
         <Image src="/brand/may.svg" alt="" width={44} height={44} unoptimized className="shrink-0" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <DialogTitle asChild>
-              <h1 className="text-lg font-bold leading-tight">{t('name')}</h1>
-            </DialogTitle>
+            <DialogTitle className="text-lg font-bold leading-tight">{t('name')}</DialogTitle>
             <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
           </div>
           <p className="line-clamp-2 break-words text-sm text-muted">{where(place)}</p>
         </div>
         <DialogClose asChild>
           <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
-            {t('backToLesson')}
+            {t(BACK[returnTo ?? returnTarget(place.step)])}
           </button>
         </DialogClose>
       </div>

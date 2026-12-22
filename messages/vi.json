@@ -211,6 +211,22 @@
     "suggestQuizB": "Gợi ý thêm",
     "suggestSummaryA": "Thử đóng vai",
     "suggestSummaryB": "Hỏi mình vài câu",
-    "you": "Bạn"
+    "you": "Bạn",
+    "backToVideo": "Về video",
+    "backToQuiz": "Về quiz",
+    "backToHome": "Về trang chủ",
+    "collapse": "Thu gọn",
+    "cardVideo": "Có đoạn nào cần giải thích không? Mình sẽ dừng video.",
+    "cardQuiz": "Mình ở đây nếu bạn cần gợi ý.",
+    "cardSummary": "Thử làm đồng nghiệp của mình nhé? Lần này bạn mở lời.",
+    "choiceExplain": "Giải thích đoạn này",
+    "choiceAnother": "Ví dụ khác",
+    "choiceResume": "Xem tiếp",
+    "choiceHint": "Gợi ý {n}/2",
+    "choiceAlone": "Tự trả lời",
+    "choiceRolePlay": "Thử đóng vai",
+    "choiceAgain": "Thử lại",
+    "choiceEnd": "Kết thúc",
+    "openChat": "Nhắn cho Mây"
   }
 }

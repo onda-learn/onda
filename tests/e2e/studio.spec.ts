@@ -653,15 +653,67 @@ const may = messages('en').companion
 const mayDialog = (page: Page) => page.getByRole('dialog')
 const mayField = (page: Page) => mayDialog(page).getByRole('textbox', { name: may.message })
 const maySend = (page: Page) => mayDialog(page).getByRole('button', { name: may.send })
-const invitation = (page: Page) => page.getByRole('button', { name: new RegExp(`^${may.askTitle}`) })
+const row = (page: Page) => page.getByRole('button', { name: new RegExp(`^${may.askTitle}`) })
+const card = (page: Page) => page.getByRole('complementary', { name: may.name })
+const openChat = (page: Page) => card(page).getByRole('button', { name: may.openChat })
 const bubbles = (page: Page) => mayDialog(page).getByRole('log').locator('> div')
+const choices = (page: Page) => card(page).locator('[data-choice]')
 
 for (const [slug, state] of [['video', 'ready'], ['quiz', 'question'], ['summary', 'complete']] as const) {
-  test(`the ${slug} mock shows one invitation to Mây (E04-REQ-20)`, async ({ page }) => {
+  test(`the ${slug} mock shows Mây collapsed as one row, and the row expands the card (E04-REQ-19, 28)`, async ({ page }) => {
     await page.goto(`/studio/${slug}?state=${state}`)
-    await expect(invitation(page)).toHaveCount(1)
-    await expect(invitation(page).locator('img')).toHaveAttribute('src', /may\.svg/)
+    await expect(row(page)).toHaveCount(1)
+    await expect(row(page)).toHaveAttribute('aria-expanded', 'false')
+    await expect(row(page).locator('img')).toHaveAttribute('src', /may\.svg/)
+    await expect(card(page)).toHaveCount(0)
+    await row(page).click()
+    await expect(card(page)).toBeVisible()
+    await expect(row(page)).toHaveCount(0)
+    await expect(choices(page).first()).toBeFocused()
+    await card(page).getByRole('button', { name: may.collapse }).click()
+    await expect(row(page)).toBeFocused()
+  })
+}
+
+// The card on each step: its quick choices and the control to the full screen. Hints never exceed two.
+const CHOICES: [string, string, number][] = [
+  ['video', 'card', 2],
+  ['video', 'card-reply', 2],
+  ['quiz', 'card', 2],
+  ['quiz', 'hint', 2],
+  ['quiz', 'hint-last', 1],
+  ['summary', 'card', 1],
+  ['summary', 'role-play', 2],
+]
+for (const [slug, state, count] of CHOICES) {
+  test(`the ${slug} mock ?state=${state} shows the card with ${count} quick choice(s) (E04-REQ-19, 20)`, async ({ page }) => {
+    await page.goto(`/studio/${slug}?state=${state}`)
+    await expect(card(page)).toBeVisible()
+    await expect(row(page)).toHaveCount(0)
+    await expect(choices(page)).toHaveCount(count)
+    await expect(openChat(page)).toBeVisible()
+    await expect(card(page).getByRole('button', { name: may.collapse })).toBeVisible()
+    const hints = card(page).getByRole('button', { name: /\d\/2/ })
+    await expect(hints).toHaveCount(slug === 'quiz' && state !== 'hint-last' ? 1 : 0)
+  })
+}
+
+test('the card and the conversation show one thread (E04-REQ-20)', async ({ page }) => {
+  await page.goto('/studio/video?state=card-reply')
+  const reply = (await card(page).locator('p').last().innerText()).trim()
+  await openChat(page).click()
+  await expect(bubbles(page).last()).toContainText(reply)
+  await expect(bubbles(page)).toHaveCount(3)
+})
+
+for (const [slug, state, key] of [['video', 'card', 'backToVideo'], ['quiz', 'card', 'backToQuiz'], ['summary', 'card', 'backToLesson']] as const) {
+  test(`the return control on the ${slug} step names its target, and closing returns focus to the card (E04-REQ-21, 29)`, async ({ page }) => {
+    await page.goto(`/studio/${slug}?state=${state}`)
+    await openChat(page).click()
+    await expect(mayField(page)).toBeFocused()
+    await mayDialog(page).getByRole('button', { name: may[key] }).click()
     await expect(mayDialog(page)).toHaveCount(0)
+    await expect(openChat(page)).toBeFocused()
   })
 }
 
@@ -669,9 +721,9 @@ for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 
   test(`the Mây mock ?state=${state} has the header, thread and composer (E04-REQ-21, 22, 23, 28)`, async ({ page }) => {
     await page.goto(`/studio/may?state=${state}`)
     const dialog = mayDialog(page)
-    await expect(dialog.getByRole('heading', { level: 1, name: may.name })).toBeVisible()
+    await expect(dialog.getByRole('heading', { level: 2, name: may.name })).toBeVisible()
     await expect(dialog.getByText(may.badge, { exact: true })).toBeVisible()
-    await expect(dialog.getByRole('button', { name: may.backToLesson })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: may.backToVideo })).toBeVisible()
     await expect(dialog.getByRole('button', { name: may.close })).toBeVisible()
     await expect(dialog.getByRole('log')).toBeVisible()
     await expect(mayField(page)).toBeFocused()
@@ -690,10 +742,17 @@ for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 
   })
 }
 
+test('the card’s controls are 44 px targets', async ({ page }) => {
+  await page.goto('/studio/quiz?state=card')
+  for (const box of await card(page).getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+    expect(box.height).toBeGreaterThanOrEqual(43.5)
+    expect(box.width).toBeGreaterThanOrEqual(43.5)
+  }
+})
+
 test('the Mây mock offers two suggestions until the learner writes (E04-REQ-22)', async ({ page }) => {
   await page.goto('/studio/may?state=opening')
-  const suggestions = mayDialog(page).getByRole('log').locator('~ div button')
-  await expect(suggestions).toHaveCount(2)
+  await expect(mayDialog(page).getByRole('log').locator('~ div button')).toHaveCount(2)
   await page.goto('/studio/may?state=conversation')
   await expect(mayDialog(page).getByRole('log')).toBeVisible()
   await expect(mayDialog(page).getByRole('log').locator('~ div button')).toHaveCount(0)
@@ -717,7 +776,10 @@ test('the Mây thread scrolls on its own, wraps long text and offers a jump to t
   const thread = mayDialog(page).getByLabel(may.thread)
   const m = () => thread.evaluate((el) => ({ gap: el.scrollHeight - el.clientHeight - el.scrollTop, over: el.scrollHeight > el.clientHeight, wide: el.scrollWidth > el.clientWidth }))
   expect(await m()).toMatchObject({ gap: 0, over: true, wide: false })
-  expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true)
+  // The page behind stays put while the thread is at its end.
+  await thread.hover()
+  await page.mouse.wheel(0, 400)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
   await expect(mayDialog(page).getByRole('button', { name: may.newest })).toHaveCount(0)
   await thread.evaluate((el) => el.scrollTo(0, 0))
   const jump = mayDialog(page).getByRole('button', { name: may.newest })
@@ -727,9 +789,9 @@ test('the Mây thread scrolls on its own, wraps long text and offers a jump to t
   expect((await m()).gap).toBe(0)
 })
 
-test('the composer keeps its text across close and reopen, grows, and returns focus to the invitation (E04-REQ-23, 29)', async ({ page }) => {
-  await page.goto('/studio/video?state=ready')
-  await invitation(page).click()
+test('the composer keeps its text across close and reopen, grows, and sends on Enter (E04-REQ-23, 29)', async ({ page }) => {
+  await page.goto('/studio/video?state=card')
+  await openChat(page).click()
   await expect(mayField(page)).toBeFocused()
   const field = mayField(page)
   const one = (await field.boundingBox())!.height
@@ -738,16 +800,15 @@ test('the composer keeps its text across close and reopen, grows, and returns fo
   await field.pressSequentially('Second line')
   await expect(field).toHaveValue('First line\nSecond line')
   expect((await field.boundingBox())!.height).toBeGreaterThan(one)
-  await mayDialog(page).getByRole('button', { name: may.backToLesson }).click()
+  await mayDialog(page).getByRole('button', { name: may.backToVideo }).click()
   await expect(mayDialog(page)).toHaveCount(0)
-  await expect(invitation(page)).toBeFocused()
-  await invitation(page).click()
+  await expect(openChat(page)).toBeFocused()
+  await openChat(page).click()
   await expect(mayField(page)).toHaveValue('First line\nSecond line')
-  // Enter sends: the text goes.
   await mayField(page).press('Enter')
   await expect(mayField(page)).toHaveValue('')
   await page.keyboard.press('Escape')
-  await expect(invitation(page)).toBeFocused()
+  await expect(openChat(page)).toBeFocused()
 })
 
 test('the Mây dialog uses the reading column from 761 px', async ({ page }) => {

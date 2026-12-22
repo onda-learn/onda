@@ -4,12 +4,13 @@ import type { MayStep } from '@/features/companion/chat-state'
 
 const LINE = { video: 'askVideo', quiz: 'askQuiz', summary: 'askSummary' } as const
 
-// The one row a lesson step shows for Mây. It is a plain button: the caller makes it open the conversation (a dialog trigger).
+// The collapsed Mây card: one row. It is a plain button, and the caller makes it expand the card.
 export function MayInvitation({ step, ...props }: { step: MayStep } & React.ComponentProps<'button'>) {
   const t = useTranslations('companion')
   return (
     <button
       type="button"
+      aria-expanded={false}
       {...props}
       className="flex min-h-14 w-full items-center gap-3 rounded-lg bg-linear-110 from-[#dff9f7] to-[#f1efff] px-3 py-2 text-left motion-safe:active:translate-y-0.5"
     >

@@ -9,10 +9,10 @@ export type Place = { step: MayStep; position?: string }
 export type ThreadItem = { id: string; kind: 'opened'; lesson: string; place: Place } | { id: string; kind: 'learner' | 'may'; text: string }
 
 // The open state and the unsent text live above the dialog, which unmounts when it closes.
-export type ChatState = { open: boolean; draft: string }
-export type ChatEvent = { type: 'open' } | { type: 'close' } | { type: 'type'; text: string } | { type: 'sent' }
+export type ChatState = { open: boolean; expanded: boolean; draft: string }
+export type ChatEvent = { type: 'open' } | { type: 'close' } | { type: 'expand' } | { type: 'collapse' } | { type: 'type'; text: string } | { type: 'sent' }
 
-export const initialChat: ChatState = { open: false, draft: '' }
+export const initialChat: ChatState = { open: false, expanded: false, draft: '' }
 
 export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
   switch (event.type) {
@@ -20,6 +20,10 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
       return { ...state, open: true }
     case 'close':
       return { ...state, open: false }
+    case 'expand':
+      return { ...state, expanded: true }
+    case 'collapse':
+      return { ...state, expanded: false }
     case 'type':
       return { ...state, draft: event.text }
     case 'sent':
@@ -48,3 +52,18 @@ export function completedReply(before: MayStatus, now: MayStatus, items: ThreadI
   const last = items.at(-1)
   return last?.kind === 'may' ? last.text : null
 }
+
+// What the card shows: the last question and its reply since the conversation was last opened from a step. Both are messages of the thread.
+export function latestExchange(items: ThreadItem[]): { learner: string | null; may: string | null } {
+  const from = items.findLastIndex((i) => i.kind === 'opened') + 1
+  const messages = items.slice(from).filter((i) => i.kind !== 'opened')
+  const last = messages.at(-1)
+  if (!last) return { learner: null, may: null }
+  if (last.kind === 'learner') return { learner: last.text, may: null }
+  const asked = messages.slice(0, -1).findLast((i) => i.kind === 'learner')
+  return { learner: asked?.kind === 'learner' ? asked.text : null, may: last.kind === 'may' ? last.text : null }
+}
+
+// Where the return control leads. A later entry, such as the home page, passes its own.
+export type ReturnTarget = 'video' | 'quiz' | 'lesson' | 'home'
+export const returnTarget = (step: MayStep): ReturnTarget => ({ video: 'video', quiz: 'quiz', summary: 'lesson' } satisfies Record<MayStep, ReturnTarget>)[step]

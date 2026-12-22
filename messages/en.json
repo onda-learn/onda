@@ -211,6 +211,22 @@
     "suggestQuizB": "Another hint",
     "suggestSummaryA": "Let’s role-play",
     "suggestSummaryB": "Quiz me",
-    "you": "You"
+    "you": "You",
+    "backToVideo": "Back to video",
+    "backToQuiz": "Back to quiz",
+    "backToHome": "Back to home",
+    "collapse": "Collapse",
+    "cardVideo": "Any part to explain? I’ll pause the video.",
+    "cardQuiz": "I’m here if you need a hint.",
+    "cardSummary": "Want to be my colleague? This time you start.",
+    "choiceExplain": "Explain this part",
+    "choiceAnother": "Another example",
+    "choiceResume": "Keep watching",
+    "choiceHint": "Hint {n}/2",
+    "choiceAlone": "Answer on my own",
+    "choiceRolePlay": "Role play",
+    "choiceAgain": "Again",
+    "choiceEnd": "Finish",
+    "openChat": "Write to Mây"
   }
 }

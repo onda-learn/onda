@@ -1,13 +1,18 @@
-import type { MayStatus, Place, ThreadItem } from '@/features/companion/chat-state'
+import type { MayStatus, MayStep, Place, ThreadItem } from '@/features/companion/chat-state'
+import type { MayChat } from '@/features/companion/components/may-chat'
+import { quickChoices } from '@/features/companion/quick-choices'
+import { quiz } from '../../quiz/_data/quiz'
 import { lesson } from '../../video/_data/lesson'
 
 export const LESSON = lesson.lessonTitle
 export const VIDEO_PLACE: Place = { step: 'video', position: '0:06' }
+const QUIZ_PLACE: Place = { step: 'quiz', position: `${quiz.questionIndex}/${quiz.questionCount}` }
+const SUMMARY_PLACE: Place = { step: 'summary' }
+
+export const say = (id: string, kind: 'learner' | 'may', text: string): ThreadItem => ({ id, kind, text })
 
 // The conversation as a learner finds it on first opening a step.
 export const opened = (place: Place): ThreadItem[] => [{ id: 'opened', kind: 'opened', lesson: LESSON, place }]
-
-const say = (id: string, kind: 'learner' | 'may', text: string): ThreadItem => ({ id, kind, text })
 
 const exchange: ThreadItem[] = [
   ...opened(VIDEO_PLACE),
@@ -45,4 +50,59 @@ export const mocks: Record<'opening' | 'conversation' | 'typing' | 'replying' | 
     ],
     status: 'idle',
   },
+}
+
+type CardProps = Omit<React.ComponentProps<typeof MayChat>, 'lesson' | 'place' | 'defaultExpanded'>
+
+// What each lesson mock shows of Mây's card. A quick choice and its reply are messages of the thread, the same ones the conversation shows.
+// A hint never names the right choice.
+const CARDS: Record<MayStep, { place: Place; states: Record<string, CardProps> }> = {
+  video: {
+    place: VIDEO_PLACE,
+    states: {
+      card: { items: opened(VIDEO_PLACE), choices: quickChoices({ step: 'video', asked: null }) },
+      'card-reply': {
+        items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part'), say('m1', 'may', '“Because of traffic” hands your friend a cause before they can tell it. Without that phrase, what would you ask?')],
+        choices: quickChoices({ step: 'video', asked: 'explain' }),
+      },
+    },
+  },
+  quiz: {
+    place: QUIZ_PLACE,
+    states: {
+      card: { items: opened(QUIZ_PLACE), choices: quickChoices({ step: 'quiz', hints: 0, checked: false }) },
+      hint: {
+        items: [...opened(QUIZ_PLACE), say('l1', 'learner', 'Hint 1/2'), say('m1', 'may', 'Imagine you are the worried friend. Which question makes you want to say more than “yes” or “no”?')],
+        choices: quickChoices({ step: 'quiz', hints: 1, checked: false }),
+      },
+      'hint-last': {
+        items: [
+          ...opened(QUIZ_PLACE),
+          say('l1', 'learner', 'Hint 1/2'),
+          say('m1', 'may', 'Imagine you are the worried friend. Which question makes you want to say more than “yes” or “no”?'),
+          say('l2', 'learner', 'Hint 2/2'),
+          say('m2', 'may', 'Read each question again. Which one lets your friend pick the reason, instead of confirming yours?'),
+        ],
+        choices: quickChoices({ step: 'quiz', hints: 2, checked: false }),
+      },
+    },
+  },
+  summary: {
+    place: SUMMARY_PLACE,
+    states: {
+      card: { items: opened(SUMMARY_PLACE), choices: quickChoices({ step: 'summary', play: 'idle' }) },
+      'role-play': {
+        items: [...opened(SUMMARY_PLACE), say('l1', 'learner', 'Role play'), say('m1', 'may', '“I just finished presenting and something still feels off…” What do you ask me?')],
+        choices: quickChoices({ step: 'summary', play: 'playing', replies: ['Did you forget a point?', 'What part worries you most?'] }),
+      },
+    },
+  },
+}
+
+// The props of the card on a lesson mock, or null where the mock shows none. The default state shows it collapsed.
+export function cardFor(step: MayStep, state: string, defaultState: string) {
+  const { place, states } = CARDS[step]
+  const card = states[state]
+  if (card) return { lesson: LESSON, place, defaultExpanded: true, ...card }
+  return state === defaultState ? { lesson: LESSON, place, items: opened(place), choices: states.card!.choices } : null
 }
