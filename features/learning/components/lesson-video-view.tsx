@@ -28,6 +28,7 @@ export function LessonVideoView({
   quizHref,
   playNextHref,
   children,
+  companion,
   onRetry,
   onRetrySave,
 }: {
@@ -36,6 +37,8 @@ export function LessonVideoView({
   quizHref: string
   playNextHref?: string
   children?: React.ReactNode
+  // The invitation to Mây, when the installation has a model configured.
+  companion?: React.ReactNode
   onRetry?: () => void
   onRetrySave?: () => void
 }) {
@@ -52,6 +55,7 @@ export function LessonVideoView({
         {state === 'save-failed' && <StateNotice tone="error" alert>{tq('saveFailed')}</StateNotice>}
         {state === 'ready' && lesson.hint && <StateNotice>{lesson.hint}</StateNotice>}
       </div>
+      {companion && <div className="mt-4">{companion}</div>}
       <Footer pinned>
         {state === 'error' && (
           <>

@@ -1,9 +1,11 @@
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
+import { MayChat } from '@/features/companion/components/may-chat'
 import { QuizView } from '@/features/learning/components/quiz-view'
 import type { QuizPhase } from '@/features/learning/quiz-state'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf, type StateOf } from '../screens'
+import { LESSON, opened } from '../may/_data/may'
 import { CORRECT_INDEX, correctFeedback, quiz, WRONG_INDEX, wrongFeedback } from './_data/quiz'
 
 const PHASE: Record<StateOf<'quiz'>, { phase: QuizPhase; selected: number | null; feedback?: string }> = {
@@ -18,10 +20,11 @@ const PHASE: Record<StateOf<'quiz'>, { phase: QuizPhase; selected: number | null
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('quiz'), (await searchParams).state)
   const { phase, selected, feedback } = PHASE[state]
+  const place = { step: 'quiz', position: `${quiz.questionIndex}/${quiz.questionCount}` } as const
   return (
     <ScreenShell exitHref="/studio/lessons">
       <ActivityProgress current={2} total={4} />
-      <QuizView key={state} quiz={quiz} phase={phase} selectedIndex={selected} feedback={feedback} replayHref="/studio/video" nextHref="/studio/summary" />
+      <QuizView key={state} quiz={quiz} phase={phase} selectedIndex={selected} feedback={feedback} replayHref="/studio/video" nextHref="/studio/summary" companion={state === 'question' ? <MayChat lesson={LESSON} place={place} items={opened(place)} /> : undefined} />
     </ScreenShell>
   )
 }

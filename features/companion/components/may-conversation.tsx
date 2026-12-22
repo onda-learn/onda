@@ -1,0 +1,219 @@
+'use client'
+
+import { useLayoutEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { useTranslations } from 'next-intl'
+import { canSend, completedReply, contextLine, showSuggestions, submitsOnKey, type MayStatus, type MayStep, type Place, type ThreadItem } from '@/features/companion/chat-state'
+import { useVisualViewport } from '@/features/companion/use-visual-viewport'
+import { QuietAction } from '@/features/shared/components/actions'
+import { StateNotice } from '@/features/shared/components/state-notice'
+import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
+
+const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary' } as const
+const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary' } as const
+const SUGGEST: Record<MayStep, [string, string]> = {
+  video: ['suggestVideoA', 'suggestVideoB'],
+  quiz: ['suggestQuizA', 'suggestQuizB'],
+  summary: ['suggestSummaryA', 'suggestSummaryB'],
+}
+
+// Below this height the keyboard leaves little room: the suggestions go and the bars tighten.
+const SHORT = 550
+const NEAR_END = 36
+
+export type ConversationProps = {
+  lesson: string
+  place: Place
+  items: ThreadItem[]
+  status: MayStatus
+  draft: string
+  onDraft: (text: string) => void
+  // The composer's send, and a tap on a suggestion. The first also clears the draft.
+  onSubmit: () => void
+  onSuggest: (text: string) => void
+  onStop?: () => void
+  onRetry?: () => void
+}
+
+const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'size-[22px]' } as const
+
+// A full-screen dialog. The viewport sizing keeps the composer above the on-screen keyboard (E04-REQ-23).
+export function MayConversation({ open, ...props }: ConversationProps & { open: boolean }) {
+  const view = useVisualViewport()
+  const short = open && !!view && view.height < SHORT
+  return (
+    <DialogContent
+      onOpenAutoFocus={(e) => e.preventDefault()}
+      style={view ? ({ '--vh': `${view.height}px`, '--top': `${view.top}px` } as React.CSSProperties) : undefined}
+      className="left-1/2 top-[var(--top,0px)] flex h-[var(--vh,100dvh)] max-h-none w-full max-w-none -translate-y-0 flex-col overflow-hidden rounded-none bg-surface wide:top-1/2 wide:h-[min(calc(var(--vh,100dvh)-3rem),850px)] wide:max-w-[640px] wide:-translate-y-1/2 wide:rounded-xl"
+    >
+      <Body {...props} short={short} />
+    </DialogContent>
+  )
+}
+
+function Body({ lesson, place, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, short }: ConversationProps & { short: boolean }) {
+  const t = useTranslations('companion')
+  const thread = useRef<HTMLDivElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const [follow, setFollow] = useState(true)
+
+  // Focus lands in the composer on open (E04-REQ-29). The dialog's own focus step is skipped for it.
+  useLayoutEffect(() => field.current?.focus({ preventScroll: true }), [])
+
+  // The composer grows with its text, up to its max height.
+  useLayoutEffect(() => {
+    const el = field.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+  }, [draft])
+
+  // Stay on the newest message until the learner scrolls up. A jump is never smooth, so reduced motion holds.
+  const scrollToEnd = () => {
+    const el = thread.current
+    if (el) el.scrollTop = el.scrollHeight
+  }
+  useLayoutEffect(() => {
+    if (follow) scrollToEnd()
+  })
+
+  // A reply is announced once, when whole. The thread itself stays silent while it streams.
+  const [seen, setSeen] = useState(status)
+  const [announced, setAnnounced] = useState('')
+  if (seen !== status) {
+    setSeen(status)
+    const text = completedReply(seen, status, items)
+    if (text) setAnnounced(text)
+  }
+
+  const suggestFor = showSuggestions(items)
+  const sendable = canSend(draft, status)
+  const where = (p: Place) => contextLine([lesson, t(STEP[p.step]), p.position])
+
+  return (
+    <>
+      <div className="flex flex-none items-center gap-2 border-b border-line px-3.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <DialogClose asChild>
+          <button type="button" aria-label={t('close')} className="grid size-11 shrink-0 place-items-center rounded-full bg-tile">
+            <svg {...icon} strokeWidth={2.4}><path d="M15 5L8 12L15 19" /></svg>
+          </button>
+        </DialogClose>
+        <Image src="/brand/may.svg" alt="" width={44} height={44} unoptimized className="shrink-0" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <DialogTitle asChild>
+              <h1 className="text-lg font-bold leading-tight">{t('name')}</h1>
+            </DialogTitle>
+            <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
+          </div>
+          <p className="line-clamp-2 break-words text-sm text-muted">{where(place)}</p>
+        </div>
+        <DialogClose asChild>
+          <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
+            {t('backToLesson')}
+          </button>
+        </DialogClose>
+      </div>
+
+      <div
+        ref={thread}
+        tabIndex={0}
+        aria-label={t('thread')}
+        onScroll={(e) => {
+          const el = e.currentTarget
+          setFollow(el.scrollHeight - el.clientHeight - el.scrollTop < NEAR_END)
+        }}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-linear-to-b from-[#fafbff] to-surface px-4 pb-1.5 pt-3.5"
+      >
+        <div role="log" aria-live="off" aria-busy={status === 'replying'}>
+          {items.map((item) =>
+            item.kind === 'opened' ? (
+              <div key={item.id}>
+                <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>
+                <Bubble from="may">{t(OPENING[item.place.step])}</Bubble>
+              </div>
+            ) : (
+              <Bubble key={item.id} from={item.kind}>{item.text}</Bubble>
+            ),
+          )}
+        </div>
+        {status === 'failed' && (
+          <div className="mb-3">
+            <StateNotice tone="error" alert>
+              <div className="flex items-center justify-between gap-2">
+                <span>{t('failed')}</span>
+                <QuietAction onClick={onRetry}>{t('retry')}</QuietAction>
+              </div>
+            </StateNotice>
+          </div>
+        )}
+        {suggestFor && !short && (
+          <div className="flex flex-wrap gap-2">
+            {SUGGEST[suggestFor].map((key) => (
+              <button key={key} type="button" onClick={() => onSuggest(t(key))} className="min-h-11 rounded-full border border-[#d8d4fa] px-3.5 text-sm font-bold text-primary">
+                {t(key)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <p role="status" className="sr-only">{announced}</p>
+
+      <div className={`relative flex-none border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${short ? 'pt-1.5' : 'pt-2.5'}`}>
+        {!follow && (
+          <button type="button" aria-label={t('newest')} onClick={() => {
+              scrollToEnd()
+              setFollow(true)
+            }} className="absolute bottom-[calc(100%+6px)] right-4 grid size-11 place-items-center rounded-full bg-surface text-primary shadow-[0_2px_12px_rgba(37,51,112,0.2)]">
+            <svg {...icon} strokeWidth={2}><path d="M12 4V20M5 13L12 20L19 13" /></svg>
+          </button>
+        )}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (sendable) onSubmit()
+            field.current?.focus({ preventScroll: true })
+          }}
+          className="flex items-end gap-1.5 rounded-3xl border border-line bg-tile p-1.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus focus-within:shadow-[0_0_0_5px_var(--color-ink)]"
+        >
+          <textarea
+            ref={field}
+            rows={1}
+            value={draft}
+            aria-label={t('message')}
+            placeholder={t('message')}
+            enterKeyHint="send"
+            onChange={(e) => onDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (!submitsOnKey({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) return
+              e.preventDefault()
+              e.currentTarget.form?.requestSubmit()
+            }}
+            className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent p-2.5 text-base focus-visible:shadow-none! focus-visible:outline-0!"
+          />
+          {status === 'replying' ? (
+            <button type="button" aria-label={t('stop')} onClick={onStop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white">
+              <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
+            </button>
+          ) : (
+            <button type="submit" aria-label={t('send')} disabled={!sendable} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink">
+              <svg {...icon} strokeWidth={2.5}><path d="M12 20V4M5 11L12 4L19 11" /></svg>
+            </button>
+          )}
+        </form>
+      </div>
+    </>
+  )
+}
+
+function Bubble({ from, children }: { from: 'may' | 'learner'; children: React.ReactNode }) {
+  const t = useTranslations('companion')
+  const mine = from === 'learner'
+  return (
+    <div className={`mb-4 w-fit max-w-[88%] whitespace-pre-wrap break-words px-4 py-3 text-base ${mine ? 'ml-auto rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}>
+      <span className="sr-only">{mine ? t('you') : t('name')}: </span>
+      {children}
+    </div>
+  )
+}

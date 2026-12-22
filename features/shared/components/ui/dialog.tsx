@@ -8,6 +8,7 @@ import { cn } from 'cn'
 // shadcn's Dialog, without its close icon, header and animation: the caller lays out the content. Stacking is the primitive's own.
 const Dialog = DialogPrimitive.Root
 const DialogClose = DialogPrimitive.Close
+const DialogTrigger = DialogPrimitive.Trigger
 const DialogTitle = DialogPrimitive.Title
 
 function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
@@ -27,4 +28,4 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
   )
 }
 
-export { Dialog, DialogClose, DialogContent, DialogTitle }
+export { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger }
