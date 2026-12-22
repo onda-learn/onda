@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { MayStep, Place } from '@/features/companion/chat-state'
 import { MayChat } from '@/features/companion/components/may-chat'
 import { useMay } from '@/features/companion/components/may-provider'
-import { cardState, formatPosition, messageContext, threadItems, type Here, type MessageContext } from '@/features/companion/conversation'
+import { cardState, DECLINED_KEY, formatPosition, messageContext, threadItems, type Here, type MessageContext } from '@/features/companion/conversation'
 import { CHOICE_KEY, choiceMessage, quickChoices, type Choice } from '@/features/companion/quick-choices'
 import { holdVideo, type Media } from '@/features/companion/video-hold'
 import type { Locale } from '@/server/i18n/resolve-locale'
@@ -28,7 +28,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   })
   const label = (choice: string, n?: number) => (choice === 'hint' ? t('choiceHint', { n: n ?? 1 }) : choice in CHOICE_KEY ? t(CHOICE_KEY[choice as keyof typeof CHOICE_KEY]) : undefined)
 
-  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label })
+  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label, declined: (topic) => t(DECLINED_KEY[topic]) })
   if (thread.partial) items.push({ id: 'streaming', kind: 'may', text: thread.partial })
 
   // The playback position is read when the learner writes, not kept: it moves while the video plays.

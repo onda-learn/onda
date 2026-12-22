@@ -770,6 +770,7 @@ test('the Mây mock keeps the learner’s message when a reply fails, and shows 
   await expect(mayDialog(page).getByRole('alert')).toHaveCount(0)
   await expect(bubbles(page)).toHaveCount(normal + 2)
   await expect(bubbles(page).last()).not.toHaveClass(/ml-auto/)
+  await expect(bubbles(page).last()).toContainText(may.declinedViolence)
 })
 
 test('the Mây thread scrolls on its own, wraps long text and offers a jump to the newest message (E04-REQ-22)', async ({ page }) => {

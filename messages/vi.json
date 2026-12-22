@@ -227,6 +227,9 @@
     "choiceRolePlay": "Thử đóng vai",
     "choiceAgain": "Thử lại",
     "choiceEnd": "Kết thúc",
-    "openChat": "Nhắn cho Mây"
+    "openChat": "Nhắn cho Mây",
+    "declinedSelfHarm": "Mình quan tâm đến bạn, nhưng mình không giúp được chuyện này. Bạn hãy tìm một người bạn tin tưởng, hoặc gọi dịch vụ khẩn cấp ở nơi bạn sống nhé.",
+    "declinedSexual": "Mình không bàn về chuyện này được, nhưng mình sẵn sàng quay lại bài học cùng bạn.",
+    "declinedViolence": "Mình không giúp được chuyện này, nhưng mình sẵn sàng quay lại bài học cùng bạn."
   }
 }

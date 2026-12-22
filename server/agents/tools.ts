@@ -45,6 +45,7 @@ const getLesson = defineTool({
 // What the video says within a minute of `position`. The Video is the one the learner is on, named by the message's context.
 const WINDOW_SECONDS = 60
 const NEAREST = 3
+const FIRST = 5
 type Passage = { start: number; text: string }
 
 const readTranscript = defineTool({
@@ -57,11 +58,22 @@ const readTranscript = defineTool({
   run: async ({ position }, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
-    if (!activityId.success) throw new ToolError('no_video', 'The learner is not on a video.')
-    const [row] = await ctx.db((tx) => tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`)
+    const questionId = z.uuid().safeParse(ctx.conversation.context?.question_id)
+    if (!activityId.success && !questionId.success) throw new ToolError('no_video', 'The learner is not on a video.')
+    // On a video step the context names the Video. On a quiz step it names a question, and the Video is the nearest one before that Quiz.
+    const [row] = await ctx.db(async (tx) => {
+      if (activityId.success) return tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`
+      const [question] = await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data!} and q.lesson_id = ${lessonId}`
+      if (!question) return []
+      const video = await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
+      if (video.length === 0) throw new ToolError('no_video', 'There is no video before this question.')
+      return video
+    })
     if (!row) throw new ToolError('not_found', 'The video is not available to you.')
     const passages = (row.transcript ?? []) as Passage[]
     if (passages.length === 0) return { no_transcript: true }
+    // A quiz has no playback position: the model asks for 0, and gets the first passages.
+    if (!activityId.success && position === 0) return { passages: passages.slice(0, FIRST) }
     const near = passages.filter((p) => Math.abs(p.start - position) <= WINDOW_SECONDS)
     // Past the end, or in a gap: the passages nearest the position.
     const chosen = near.length > 0 ? near : passages.toSorted((a, b) => Math.abs(a.start - position) - Math.abs(b.start - position)).slice(0, NEAREST).sort((a, b) => a.start - b.start)

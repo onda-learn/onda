@@ -1,3 +1,4 @@
+import { declinedTopic } from './declined.ts'
 import { systemText, type AgentDefinition } from './definitions.ts'
 import type { ModelMessage, ModelRequest, ModelTool, ToolCall } from './model-types.ts'
 
@@ -6,24 +7,27 @@ export type StoredMessage = { role: string; content: unknown; context: unknown }
 export const UNTRUSTED_OPEN = '<untrusted source="member-context">'
 export const UNTRUSTED_CLOSE = '</untrusted>'
 
-const textOf = (content: unknown) =>
+export const textOf = (content: unknown) =>
   (Array.isArray(content) ? content : [])
     .flatMap((part) => (part && typeof part === 'object' && part.type === 'text' && typeof part.text === 'string' ? [part.text] : []))
     .join('\n')
 
-// `<` is escaped, so no context value can close the marker early.
-const untrusted = (context: unknown) => `${UNTRUSTED_OPEN}${JSON.stringify(context).replaceAll('<', '\\u003c')}${UNTRUSTED_CLOSE}`
+// `<` is escaped, so no value can close the marker early.
+const mark = (source: string, value: unknown) => `<untrusted source="${source}">${JSON.stringify(value).replaceAll('<', '\\u003c')}${UNTRUSTED_CLOSE}`
+
+// A marker typed by a member cannot pass for one of Onda's.
+const neutralize = (text: string) => text.replace(/<(?=\/?untrusted)/gi, '&lt;')
 
 const partsOf = (content: unknown): Record<string, unknown>[] => (Array.isArray(content) ? content.filter((p): p is Record<string, unknown> => !!p && typeof p === 'object') : [])
 
 export const callsOf = (content: unknown): ToolCall[] =>
   partsOf(content).flatMap((p) => (p.type === 'tool-call' && typeof p.toolCallId === 'string' && typeof p.toolName === 'string' ? [{ id: p.toolCallId, name: p.toolName, input: p.input }] : []))
 
-// A loaded skill is a JSON string of its body, and the gateway sends a string as plain text. The shared rules trust a
-// result that starts with `SKILL`, and every other tool result is an object, so no lesson text can pass for a skill.
+// A loaded skill's body is Onda's own text and goes unmarked. The shared rules trust a result that starts with
+// `SKILL`, and every other result starts with a marker, so no lesson text can pass for a skill.
 const skillBody = (toolName: string, output: { type?: string; value?: unknown }) => {
   const value = output.value as { instructions?: unknown } | null | undefined
-  return toolName === 'load_skill' && output.type === 'json' && typeof value?.instructions === 'string' ? JSON.stringify(value.instructions) : null
+  return toolName === 'load_skill' && output.type === 'json' && typeof value?.instructions === 'string' ? value.instructions : null
 }
 
 // The tool results stored in a message, as the model sees them.
@@ -31,11 +35,12 @@ const resultsOf = (content: unknown): ModelMessage[] =>
   partsOf(content).flatMap((p): ModelMessage[] => {
     const output = p.output as { type?: string; value?: unknown } | undefined
     if (p.type !== 'tool-result' || typeof p.toolCallId !== 'string' || typeof p.toolName !== 'string' || !output) return []
-    return [{ role: 'tool', content: skillBody(p.toolName, output) ?? JSON.stringify(output.value ?? null), toolCallId: p.toolCallId, toolName: p.toolName, ...(output.type === 'error-json' ? { isError: true } : {}) }]
+    return [{ role: 'tool', content: skillBody(p.toolName, output) ?? mark('tool-result', output.value ?? null), toolCallId: p.toolCallId, toolName: p.toolName, ...(output.type === 'error-json' ? { isError: true } : {}) }]
   })
 
-// The system text depends on the definition alone, and the tool list on the definition and the member. Everything
-// that changes travels as messages.
+// The one place where a request is made, so every model call passes it. The system text depends on the definition
+// alone, and the tool list on the definition and the member. Everything that changes travels as messages, and the
+// member's context and each tool result travel marked as untrusted text.
 export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = []): ModelRequest {
   const messages = stored.flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
@@ -43,9 +48,12 @@ export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], to
     const text = textOf(m.content)
     if (m.role === 'assistant') {
       const toolCalls = callsOf(m.content)
-      return [{ role: 'assistant', content: text, ...(toolCalls.length > 0 ? { toolCalls } : {}) }]
+      // The model learns that the turn was declined, and never sees the words of a fixed reply.
+      const declined = declinedTopic(m.content)
+      return [{ role: 'assistant', content: declined ? `I declined the previous message (${declined}) and did not answer it.` : text, ...(toolCalls.length > 0 ? { toolCalls } : {}) }]
     }
-    return [{ role: 'user', content: m.context ? `${text}\n\n${untrusted(m.context)}` : text }]
+    const typed = neutralize(text)
+    return [{ role: 'user', content: m.context ? `${typed}\n\n${mark('member-context', m.context)}` : typed }]
   })
   return { system: systemText(agent), messages, ...(tools.length > 0 ? { tools } : {}) }
 }

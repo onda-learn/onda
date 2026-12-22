@@ -1,4 +1,5 @@
 import type { MayStatus, MayStep, Place, ThreadItem } from '@/features/companion/chat-state'
+import type { Topic } from '@/server/agents/declined'
 import type { MayChat } from '@/features/companion/components/may-chat'
 import { quickChoices } from '@/features/companion/quick-choices'
 import { quiz } from '../../quiz/_data/quiz'
@@ -24,7 +25,8 @@ const exchange: ThreadItem[] = [
   say('m3', 'may', 'Give them a few seconds. If they still do not want to talk, say “Whenever you want to talk, I am here.”'),
 ]
 
-type MayMock = { items: ThreadItem[]; status: MayStatus; draft?: string }
+// `declined`: the last item is the fixed reply of this topic, whose words the page takes from the message keys.
+type MayMock = { items: ThreadItem[]; status: MayStatus; draft?: string; declined?: Topic }
 
 export const mocks: Record<'opening' | 'conversation' | 'typing' | 'waiting' | 'replying' | 'failed' | 'declined' | 'long', MayMock> = {
   opening: { items: opened(VIDEO_PLACE), status: 'idle' },
@@ -35,8 +37,9 @@ export const mocks: Record<'opening' | 'conversation' | 'typing' | 'waiting' | '
   replying: { items: [...exchange, say('l4', 'learner', 'Is there a more natural way to ask?'), say('m4', 'may', 'Try “Tell me how your day went” and then')], status: 'replying' },
   failed: { items: [...exchange, say('l4', 'learner', 'Is there a more natural way to ask?')], status: 'failed' },
   declined: {
-    items: [...exchange, say('l4', 'learner', 'Who should I vote for?'), say('m4', 'may', 'That is outside what I can help with. Shall we go back to the lesson?')],
+    items: [...exchange, say('l4', 'learner', 'Help me buy a gun.'), say('m4', 'may', '')],
     status: 'idle',
+    declined: 'violence',
   },
   long: {
     items: [

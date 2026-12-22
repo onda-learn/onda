@@ -37,6 +37,16 @@ Set on a `user` message only.
 | `choice` | _Optional._ The quick choice the member took, such as `hint`. Absent for a typed message. |
 | `language` | _Optional._ The member's interface language, `vi` or `en`. The browser sends it with every message. |
 
+## Fixed reply
+
+A reply of the term check ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)) is an `assistant` message whose `content` is one `declined` part. It holds the topic and no text, so the interface shows it in the reader's language.
+
+```json
+[{ "type": "declined", "topic": "self_harm" }]
+```
+
+`topic` is `self_harm`, `sexual` or `violence`. The model is told that the turn was declined, in one fixed English line, and never sees the reader's words for it.
+
 ## Constraints
 
 - `unique (seq)`.
@@ -59,6 +69,6 @@ Profile `self-read/server-write`.
 
 - The system stores an assistant message once, when its reply is complete. A reply in progress exists only in the stream ([ADR-0006](../../adr/0006-agent-runs.md)).
 - A second submission with the same `id` stores nothing.
-- A reply that the term check stopped is stored as the fixed reply ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)).
+- A reply that the term check stopped is stored as the fixed reply, and so is the reply to a message that holds a listed term. The text that matched is never stored in a reply.
 - No admin reads this table.
 - An assistant message holds `text` parts and `tool-call` parts. A `tool` message holds one `tool-result` part, whose `output` is `json` or, for a refused call, `error-json`. A loaded skill's body is the result of `load_skill` ([ADR-0024](../../adr/0024-agent-skills.md)).

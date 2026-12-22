@@ -190,7 +190,7 @@ describe('a run with tools', () => {
     const requests = requestsAbout(text)
     expect(requests).toHaveLength(2)
     expect(requests[0]!.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool'])
-    expect(JSON.parse(requests[0]!.messages[2]!.content)).toBe(skill.body)
+    expect(requests[0]!.messages[2]!.content).toBe(skill.body)
     expect(skill.body.startsWith('SKILL')).toBe(true)
     expect(requests[0]!.system).not.toContain(skill.body)
 
@@ -218,7 +218,7 @@ describe('a run with tools', () => {
     expect(steps.map((s) => [s.kind, s.key])).toEqual([['skill_load', skill], ['model_call', null]])
     // The first model call holds the skill, and the language of the choice inside the untrusted context.
     const [first] = requestsAbout(text)
-    expect(JSON.parse(first!.messages.at(-1)!.content)).toBe(readSkill(skill).body)
+    expect(first!.messages.at(-1)!.content).toBe(readSkill(skill).body)
     expect(first!.messages[0]!.content).toContain('"language":"vi"')
   })
 
@@ -242,6 +242,12 @@ describe('a run with tools', () => {
     expect((await stepsOf(runId)).map((s) => [s.kind, s.key, s.error_code])).toEqual([['skill_load', 'explain-passage', null], ['model_call', null, null], ['tool_call', 'read_transcript', null], ['model_call', null, null]])
     const results = (await messagesOf(member, run.conversation_id)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: unknown }[])[0]!.output)
     expect(results[1]).toEqual({ type: 'json', value: { passages: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] } })
+    // The model gets the skill bare and the lesson's own text inside a marker (E04-REQ-80).
+    const sent = requestsAbout(text).at(-1)!.messages.filter((m) => m.role === 'tool').map((m) => m.content)
+    expect(sent[0]!.startsWith('SKILL')).toBe(true)
+    const open = '<untrusted source="tool-result">'
+    expect(sent[1]!.startsWith(open) && sent[1]!.endsWith('</untrusted>')).toBe(true)
+    expect(JSON.parse(sent[1]!.slice(open.length, -'</untrusted>'.length))).toEqual({ passages: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] })
   })
 
   it('refuses an entry skill the agent does not list, with no model call, and refuses an over-long name at the start function', async () => {

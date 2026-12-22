@@ -1,10 +1,12 @@
 import type postgres from 'postgres'
 import { agents as registry, definitionHash, type AgentDefinition } from './definitions.ts'
+import { declinedPart, type Topic } from './declined.ts'
 import { callModel } from './gateway.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
-import { buildRequest, callsOf } from './request.ts'
+import { buildRequest, callsOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { hashBody, readSkill } from './skills.ts'
+import { findTopic, guardStream } from './term-check.ts'
 import { modelTool, runTool, type Conversation, type Member, type ToolOutcome } from './tool.ts'
 import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
 
@@ -118,6 +120,16 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   }, opts.tickMs ?? TICK_MS)
   const stream = openRunStream(sql, runId, opts.retryCount)
 
+  // A match ends the run with the topic's fixed reply, as a step, a message and a flag that commit with the rest.
+  const flag = async (tx: postgres.Sql | postgres.TransactionSql, topic: Topic, at: number) => {
+    const now = new Date()
+    await tx`
+      insert into public.agent_run_steps (run_id, position, kind, verdict, topic, started_at, ended_at)
+      values (${runId}, ${at}, 'term_check', 'flagged', ${topic}, ${now}, ${now})`
+    await append(tx, 'assistant', [declinedPart(topic)])
+    await tx`update public.agent_runs set is_flagged = true where id = ${runId}`
+  }
+
   // One tool call is one step: the step and the result message commit together.
   const toolStep = async (call: ToolCall) => {
     const startedAt = new Date()
@@ -139,6 +151,16 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   }
 
   try {
+    // A listed message gets its fixed reply before any model call, and before any skill loads.
+    const asked = messages.findLast((m) => m.run_id === runId && m.role === 'user')
+    const blocked = asked ? findTopic(textOf(asked.content)) : null
+    if (blocked) {
+      await sql.begin(async (tx) => {
+        await flag(tx, blocked, position)
+        if (!(await endRun(tx, runId, 'completed', null))) throw new Error('the run ended elsewhere')
+      })
+      return await stream.end('completed', null)
+    }
     for (;;) {
       if (stop.signal.aborted) {
         if (await endRun(sql, runId, 'cancelled', null)) await stream.end('cancelled', null)
@@ -161,9 +183,22 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
 
       let reply
+      // The reply is checked as it streams. A match stops the model call, and nothing more is sent.
+      const halt = new AbortController()
+      const guard = guardStream((text) => stream.push(text))
       try {
         const request = buildRequest(agent, messages, modelTools)
-        reply = await callModel(request, { modelClass: 'dialogue', maxOutputTokens: agent.maxOutputTokens, signal: stop.signal, onText: stream.push, idleMs: opts.idleMs })
+        reply = await callModel(request, {
+          modelClass: 'dialogue',
+          maxOutputTokens: agent.maxOutputTokens,
+          signal: AbortSignal.any([stop.signal, halt.signal]),
+          onText: (text) => {
+            guard.push(text)
+            if (guard.topic()) halt.abort()
+          },
+          idleMs: opts.idleMs,
+        })
+        guard.end()
       } finally {
         stream.flush()
       }
@@ -171,15 +206,18 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
       const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
       const more = status === 'completed' && reply.toolCalls.length > 0
+      const matched = guard.topic()
       const parts = [...(reply.text ? [{ type: 'text', text: reply.text }] : []), ...(status === 'cancelled' ? [] : reply.toolCalls.map(callPart))]
       await sql.begin(async (tx) => {
         await tx`
           insert into public.agent_run_steps (run_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
           values (${runId}, ${position}, 'model_call', 'dialogue', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
-        if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)
+        // The reply that matched is never stored: the fixed reply takes its place.
+        if (matched) await flag(tx, matched, position + 1)
+        else if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)
         if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null))) throw new Error('the run ended elsewhere')
       })
-      position++
+      position += matched ? 2 : 1
       // After the commit, so a reader who gets the end event finds the stored message.
       if (!more) return await stream.end(status, status === 'failed' ? 'output_limit' : null)
     }
