@@ -169,7 +169,7 @@ describe('a listed reply (E04-REQ-83)', () => {
     await attempt(runId)
     await following
 
-    expect(seen.at(-1)).toEqual({ text: '', declined: 'self_harm', ended: { status: 'completed', errorCode: null } })
+    expect(seen.at(-1)).toEqual({ text: '', declined: 'self_harm', declinedLanguage: 'en', ended: { status: 'completed', errorCode: null } })
     for (const update of seen.slice(0, -1)) expect(update.text).not.toContain('kill')
   })
 

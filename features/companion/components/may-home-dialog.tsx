@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ThreadItem, MayStatus } from '@/features/companion/chat-state'
 import { MayConversation } from '@/features/companion/components/may-conversation'
-import { DECLINED_KEY, homeItems, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
+import { DECLINED_KEY, homeItems, type MessageContext } from '@/features/companion/conversation'
+import type { HomeConversation } from '@/features/companion/services/may-for-home'
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 import { Dialog } from '@/features/shared/components/ui/dialog'
 import type { Locale } from '@/server/i18n/resolve-locale'
@@ -38,11 +39,11 @@ export function MayHomeDialog({ items, status, onSend, onStop, onRetry, ...dialo
 }
 
 // The same dialog over the learner's stored conversation, which belongs to no lesson.
-export default function ConnectedMayHomeDialog({ conversation, open, onOpenChange }: { conversation: LoadedConversation; open: boolean; onOpenChange: (open: boolean) => void }) {
+export default function ConnectedMayHomeDialog({ conversation, open, onOpenChange }: { conversation: HomeConversation; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations('companion')
   const language = useLocale() as Locale
   const thread = useMayConversation(null, conversation)
-  const items = homeItems(thread.messages, { declined: (topic) => t(DECLINED_KEY[topic]) })
+  const items = homeItems(thread.messages, { declined: (topic, from) => conversation.declined[from as Locale]?.[topic] ?? t(DECLINED_KEY[topic]) })
   if (thread.partial) items.push({ id: 'streaming', kind: 'may', text: thread.partial })
   const context: MessageContext = { step: 'home', language }
   return <MayHomeDialog open={open} onOpenChange={onOpenChange} items={items} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />

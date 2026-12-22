@@ -86,7 +86,7 @@ describe('the home conversation', () => {
 describe('mayForHome', () => {
   it('returns the conversation when a model is configured, and null with none, so home stays as it was', async () => {
     const member = await newCaller()
-    expect(await mayForHome(member.client, member.id)).toEqual({ messages: [], activeRunId: null, failed: false })
+    expect(await mayForHome(member.client, member.id)).toMatchObject({ messages: [], activeRunId: null, failed: false })
     vi.stubEnv('ONDA_MODEL_DIALOGUE', '')
     vi.stubEnv('ONDA_MODEL_LIGHT', '')
     vi.stubEnv('ONDA_MODEL_TOOL_HEAVY', '')

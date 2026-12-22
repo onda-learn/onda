@@ -41,7 +41,7 @@ export function MayCard({
   // Keep the card's end above the pinned footer while a reply grows, until the learner scrolls by hand. A jump, never smooth, so reduced motion holds.
   const end = useRef<HTMLDivElement>(null)
   const held = useRef(false)
-  const started = useRef(false)
+  const shown = useRef<string | null>(null)
   useEffect(() => {
     const hold = () => (held.current = true)
     const events = ['wheel', 'touchmove', 'keydown'] as const
@@ -49,7 +49,10 @@ export function MayCard({
     return () => events.forEach((e) => window.removeEventListener(e, hold))
   }, [])
   useEffect(() => {
-    if (!started.current) return void (started.current = true)
+    const now = `${learner}|${may}|${status}`
+    const before = shown.current
+    shown.current = now
+    if (before === null || before === now) return
     if (status === 'replying' && !may) held.current = false
     if (!held.current) end.current?.scrollIntoView({ block: 'end' })
   }, [learner, may, status])
