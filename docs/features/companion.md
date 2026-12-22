@@ -61,8 +61,6 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - Mây answers a learner's question from the lesson's sources and points to the passage it used. When the sources hold no answer, Mây says so.
 - Mây offers a different example when a learner had difficulty with a question.
 
-Today Mây uses only the learner's checked answers to the open question.
-
 ## Planned: one Mây across Onda
 
 Mây is one companion. A learner who returns talks to the Mây they already know.
@@ -73,13 +71,6 @@ Mây is one companion. A learner who returns talks to the Mây they already know
 - When the learner opens the conversation outside lessons on a later day than its last message, Mây writes one short opening line, at most one a day. The line comes from what Mây remembers and from the learner's path.
 - Mây never mentions a missed day, a number of waiting items or a streak at risk.
 - Mây sends nothing while the learner is away.
-
-## Planned: what Mây knows about the learner
-
-- Mây reads the learner's display name, nickname and language.
-- Mây reads the learner's own path: the lessons they finished and when, the questions they last checked wrong, whether a review waits today, their stars and their streak.
-- Mây reads these as the learner. It reads no other member's records, no answer key and no explanation.
-- In a lesson, Mây still never names the correct choice before the learner checks.
 
 ## Planned: what Mây remembers
 
@@ -105,6 +96,17 @@ This design follows how long-lived AI agents keep memory. It is a product judgme
 - On a learner's first visit to the home page, Mây [greets them](../workflows/meet-may.md) and asks two short questions: what work they do, and what they want to get better at.
 - Each answer becomes a memory.
 - The learner can skip at any moment. Onda does not ask again, and skipping costs nothing.
+
+## What Mây knows about the learner
+
+In every conversation, in a lesson and outside one, Mây can read two things as the learner.
+
+- The learner's display name, nickname and interface language.
+- The learner's own path: the lessons they finished and the day of each (the 20 newest), the questions they last checked wrong with the lesson of each (the 10 newest), whether a review waits today, their stars and their streak. Stars and streak follow the [My Ocean rules](my-ocean.md#rules).
+
+The path holds no count of waiting review items and no count of missed days. Mây never mentions a missed day, a streak at risk or an amount of waiting work.
+
+Mây reads no other member's records, no answer key and no explanation. It reads nothing of a lesson the learner may not open, so a deleted lesson leaves its finished lesson and its wrong questions out. In a lesson, Mây still never names the correct choice before the learner checks.
 
 ## The home conversation
 

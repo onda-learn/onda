@@ -80,3 +80,11 @@ export async function storeWrongAttempt(stack: Stack, member: Member, lesson: Le
     'attempt',
   )
 }
+
+// Every activity of the lesson done, the way the application records it.
+export async function finishLesson(stack: Stack, member: Member, lesson: Lesson) {
+  const service = serviceClient(stack)
+  const { data, error } = await service.from('lesson_activities').select('id').eq('lesson_id', lesson.lessonId)
+  if (error) throw new Error(`fixture activities: ${error.message}`)
+  for (const a of data) must(await service.rpc('complete_activity', { p_member: member.id, p_activity: a.id, p_lesson: lesson.lessonId, p_due_at: new Date().toISOString() }), 'completion')
+}

@@ -1,6 +1,9 @@
 import { z } from 'zod'
 import type { AgentDefinition } from './definitions.ts'
 import { searchLessonsAs } from '../lessons/search-lessons.ts'
+import { dayBounds } from '../review/local-day.ts'
+import { organizationTimeZone } from '../settings/time-zone.ts'
+import { learnerPath } from './learner-path.ts'
 import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
 import { defineTool, ToolError, type BodyContext, type Tool } from './tool.ts'
@@ -172,8 +175,62 @@ const readLessonPart = defineTool({
   },
 })
 
+// Who the member is. The row is the member's own: RLS shows no other. The nickname is absent when there is none.
+const getLearner = defineTool({
+  key: 'get_learner',
+  description: "Read the learner's display name, nickname and interface language.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 2,
+  run: async (_args, ctx) => {
+    const [row] = await ctx.db((tx) => tx`select display_name, nickname, locale from public.members where id = ${ctx.member.id}`)
+    if (!row) throw new ToolError('not_found', 'The learner is not available.')
+    return { display_name: row.display_name, ...(row.nickname ? { nickname: row.nickname } : {}), language: row.locale }
+  },
+})
+
+// The member's own records, read as the member. A lesson or a question RLS hides gets no title, so the result leaves it out.
+// ponytail: stars of a removed lesson are not counted, because its activity count is hidden from the member. Add a privileged count if that matters.
+const getLearningPath = defineTool({
+  key: 'get_learning_path',
+  description: "Read the learner's path: the lessons they finished with the day of each, the questions they last answered wrong with their lesson, whether a daily review waits today, their stars and their streak.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 2,
+  run: async (_args, ctx) => {
+    const me = ctx.member.id
+    const timeZone = organizationTimeZone()
+    const now = new Date()
+    const day = dayBounds(now, timeZone)
+    return ctx.db(async (tx) => {
+      const progress = await tx`select lesson_id, activity_id, created_at from public.activity_progress where member_id = ${me}`
+      const answers = await tx`select question_id, lesson_id, is_correct, created_at from public.question_attempts where member_id = ${me}`
+      const ratings = await tx`select created_at, ends_review from public.review_ratings where member_id = ${me}`
+      const lessonIds = [...new Set([...progress, ...answers].map((r) => r.lesson_id as string))]
+      const questionIds = [...new Set(answers.map((r) => r.question_id as string))]
+      const lessons = lessonIds.length === 0 ? [] : await tx`select id, title from public.lessons where id in ${tx(lessonIds)}`
+      const counts = lessonIds.length === 0 ? [] : await tx`select lesson_id, count(*)::int as n from public.lesson_activities where lesson_id in ${tx(lessonIds)} group by lesson_id`
+      const questions = questionIds.length === 0 ? [] : await tx`select id, content->>'prompt' as prompt from public.quiz_questions where id in ${tx(questionIds)}`
+      const [due] = await tx`select 1 as waits from public.review_session(${now.toISOString()}, ${day.start.toISOString()}, ${day.end.toISOString()}) limit 1`
+      return learnerPath({
+        completions: progress.map((r) => ({ lessonId: r.lesson_id, activityId: r.activity_id, at: new Date(r.created_at).toISOString() })),
+        attempts: answers.map((r) => ({ questionId: r.question_id, lessonId: r.lesson_id, isCorrect: r.is_correct, at: new Date(r.created_at).toISOString() })),
+        ratings: ratings.map((r) => ({ at: new Date(r.created_at).toISOString(), endsReview: r.ends_review })),
+        activityCounts: Object.fromEntries(counts.map((r) => [r.lesson_id, r.n])),
+        lessonTitles: Object.fromEntries(lessons.map((r) => [r.id, r.title])),
+        questionPrompts: Object.fromEntries(questions.map((r) => [r.id, r.prompt])),
+        reviewWaits: due !== undefined,
+        timeZone,
+        now: now.toISOString(),
+      })
+    })
+  },
+})
+
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

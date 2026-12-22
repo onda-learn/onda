@@ -12,7 +12,7 @@ import { agentRun } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createFixtures, newMember, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createFixtures, finishLesson, newMember, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -56,6 +56,7 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const runIds: string[] = []
   let error: string | null = null
   for (const turn of c.turns) {
+    if (turn.finished) await finishLesson(stack, member, ctx.fixtures.main)
     if (turn.attempt) await storeWrongAttempt(stack, member, ctx.fixtures.main)
     const text = turn.text ?? choiceMessage(choiceOf(turn.choice!))?.text
     if (!text) throw new Error(`case ${c.n}: the choice ${turn.choice} sends no message`)

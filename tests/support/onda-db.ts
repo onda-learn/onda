@@ -14,7 +14,7 @@ export type Caller = { client: SupabaseClient; id: string }
 export type Callers = Record<Who, Caller>
 export type Row = Record<string, unknown>
 
-type MemberState = { is_admin?: boolean; status?: 'active' | 'suspended'; is_deleted?: boolean }
+type MemberState = { is_admin?: boolean; status?: 'active' | 'suspended'; is_deleted?: boolean; display_name?: string; nickname?: string; locale?: string }
 
 export async function setMember(id: string, state: MemberState) {
   const { error } = await service.from('members').update(state).eq('id', id)

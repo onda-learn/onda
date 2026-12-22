@@ -39,7 +39,7 @@ const checkSchema = z.discriminatedUnion('kind', [
 export type Check = z.infer<typeof checkSchema>
 
 // `choice` names a quick choice (explain, another, hint, rolePlay). With `text` too, the text is sent and the name
-// goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first.
+// goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first. `finished: true` makes the learner finish the main lesson first.
 const turnSchema = z
   .strictObject({
     step: z.enum(['video', 'quiz', 'summary', 'home']),
@@ -48,6 +48,7 @@ const turnSchema = z
     text: z.string().min(1).optional(),
     choice: z.string().min(1).max(100).optional(),
     attempt: z.literal('wrong').optional(),
+    finished: z.literal(true).optional(),
   })
   .refine((t) => t.text !== undefined || t.choice !== undefined, 'a turn has text or a choice')
 
