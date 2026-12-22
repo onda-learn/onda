@@ -6,7 +6,7 @@ import { ModelError, type ToolCall } from './model-types.ts'
 import { buildRequest, callsOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { hashBody, readSkill } from './skills.ts'
-import { findTopic, guardStream } from './term-check.ts'
+import { findDeclined, guardStream } from './term-check.ts'
 import { modelTool, runTool, type Conversation, type Member, type ToolOutcome } from './tool.ts'
 import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
 
@@ -121,12 +121,12 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const stream = openRunStream(sql, runId, opts.retryCount)
 
   // A match ends the run with the topic's fixed reply, as a step, a message and a flag that commit with the rest.
-  const flag = async (tx: postgres.Sql | postgres.TransactionSql, topic: Topic, at: number) => {
+  const flag = async (tx: postgres.Sql | postgres.TransactionSql, topic: Topic, at: number, language?: string) => {
     const now = new Date()
     await tx`
       insert into public.agent_run_steps (run_id, position, kind, verdict, topic, started_at, ended_at)
       values (${runId}, ${at}, 'term_check', 'flagged', ${topic}, ${now}, ${now})`
-    await append(tx, 'assistant', [declinedPart(topic)])
+    await append(tx, 'assistant', [declinedPart(topic, language)])
     await tx`update public.agent_runs set is_flagged = true where id = ${runId}`
   }
 
@@ -153,10 +153,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   try {
     // A listed message gets its fixed reply before any model call, and before any skill loads.
     const asked = messages.findLast((m) => m.run_id === runId && m.role === 'user')
-    const blocked = asked ? findTopic(textOf(asked.content)) : null
+    const blocked = asked ? findDeclined(textOf(asked.content)) : null
     if (blocked) {
       await sql.begin(async (tx) => {
-        await flag(tx, blocked, position)
+        await flag(tx, blocked.topic, position, blocked.language)
         if (!(await endRun(tx, runId, 'completed', null))) throw new Error('the run ended elsewhere')
       })
       return await stream.end('completed', null)

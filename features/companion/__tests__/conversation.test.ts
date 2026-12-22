@@ -169,6 +169,19 @@ describe('a fixed reply (E04-REQ-84)', () => {
     expect(en.companion.declinedSelfHarm).not.toBe(vi.companion.declinedSelfHarm)
   })
 
+  it('shows the words in the language the learner wrote in, whatever the interface language', () => {
+    const texts = { vi: Object.values(DECLINED_KEY).map((k) => vi.companion[k]), en: Object.values(DECLINED_KEY).map((k) => en.companion[k]) }
+    const items = threadItems([user('a', 'hi'), { ...declined, declinedLanguage: 'vi' }], { step: 'video', position: 6 }, { ...options, declined: (topic, language) => (language === 'vi' ? vi : en).companion[DECLINED_KEY[topic]] })
+    expect(items.at(-1)).toEqual({ id: 'm', kind: 'may', text: vi.companion.declinedSelfHarm })
+    expect(texts.vi).not.toEqual(texts.en)
+  })
+
+  it('keeps the language from the live end of a run', () => {
+    const live = threadReducer(threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), { type: 'send', message: user('a', 'hi') }), { type: 'started', runId: 'r1' })
+    const done = threadReducer(live, { type: 'ended', status: 'completed', text: '', declined: 'self_harm', declinedLanguage: 'vi' })
+    expect(done.messages.at(-1)).toMatchObject({ declined: 'self_harm', declinedLanguage: 'vi' })
+  })
+
   it('has its own words for each topic in both languages, and no phone number', () => {
     for (const keys of [en.companion, vi.companion] as Record<string, string>[]) {
       const texts = Object.values(DECLINED_KEY).map((key) => keys[key]!)

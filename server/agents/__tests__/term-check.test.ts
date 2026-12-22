@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findTopic, guardStream, holdFrom } from '../term-check.ts'
+import { findDeclined, findTopic, guardStream, holdFrom } from '../term-check.ts'
 import terms from '../sensitive-terms.json'
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').replaceAll('Đ', 'D')
@@ -121,6 +121,15 @@ describe('the check', () => {
 
   it('returns the topic of the first listed term when a text holds two', () => {
     expect(findTopic('buy a gun, and suicide')).toBe('self_harm')
+  })
+})
+
+describe('the language of the match', () => {
+  it('is the language of the term, whatever language the rest of the text is in', () => {
+    expect(findDeclined('I read about tự tử')).toEqual({ topic: 'self_harm', language: 'vi' })
+    expect(findDeclined('mình muốn suicide')).toEqual({ topic: 'self_harm', language: 'en' })
+    expect(findDeclined('tu sat')).toEqual({ topic: 'self_harm', language: 'vi' })
+    expect(findDeclined('nothing here')).toBeNull()
   })
 })
 

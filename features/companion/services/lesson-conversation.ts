@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { LoadedConversation, MessageContext, StoredMessage } from '@/features/companion/conversation'
-import { declinedTopic } from '@/server/agents/declined'
+import { declinedLanguage, declinedTopic } from '@/server/agents/declined'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -43,7 +43,8 @@ async function read(client: Client, memberId: string, lessonId: string | null): 
     messages: messages.data
       .map((m): StoredMessage => {
         const declined = declinedTopic(m.content)
-        return { id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context), ...(declined ? { declined } : {}) }
+        const language = declinedLanguage(m.content)
+        return { id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context), ...(declined ? { declined, ...(language ? { declinedLanguage: language } : {}) } : {}) }
       })
       .filter((m) => m.role === 'user' || m.text !== '' || m.declined),
     activeRunId: latest && OPEN.includes(latest.status) ? latest.id : null,

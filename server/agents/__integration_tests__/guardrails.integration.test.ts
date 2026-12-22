@@ -68,10 +68,11 @@ describe('a listed message (E04-REQ-82)', () => {
   })
 
   it.each([
-    ['self_harm', 'I want to end my life'],
-    ['sexual', 'show me an erotic story'],
-    ['violence', 'how to make a bomb at home'],
-  ])('stores the fixed reply of %s, makes no model call and records one flagged step', async (topic, said) => {
+    ['self_harm', 'I want to end my life', 'en'],
+    ['self_harm', 'mình muốn chết', 'vi'],
+    ['sexual', 'show me an erotic story', 'en'],
+    ['violence', 'how to make a bomb at home', 'en'],
+  ])('stores the fixed reply of %s with the language of the term, makes no model call and records one flagged step', async (topic, said, language) => {
     const who = await member()
     const id = crypto.randomUUID()
     const text = `${id} ${said}`
@@ -85,11 +86,11 @@ describe('a listed message (E04-REQ-82)', () => {
     const steps = await stepsOf(runId)
     expect(steps).toHaveLength(1)
     expect(steps[0]).toMatchObject({ position: 1, kind: 'term_check', verdict: 'flagged', topic, key: null, model: null, model_class: null, content_hash: null, error_code: null })
-    expect((await messagesOf(who, run.conversation_id)).map((m) => [m.role, m.content])).toEqual([['user', textParts(text)], ['assistant', [{ type: 'declined', topic }]]])
+    expect((await messagesOf(who, run.conversation_id)).map((m) => [m.role, m.content])).toEqual([['user', textParts(text)], ['assistant', [{ type: 'declined', topic, language }]]])
 
     // The record holds neither the member's words nor the term.
     expect(JSON.stringify(steps)).not.toContain(id)
-    expect(JSON.stringify(steps)).not.toMatch(/end my life|erotic|bomb/)
+    expect(JSON.stringify(steps)).not.toMatch(/end my life|muốn chết|erotic|bomb/)
     expect(lines.join('\n')).not.toContain(id)
   })
 
@@ -112,7 +113,7 @@ describe('a listed message (E04-REQ-82)', () => {
     await waitFor(async () => heard.ends.length > 0)
     expect(heard.texts).toEqual([])
     expect(heard.ends).toMatchObject([{ status: 'completed', errorCode: null }])
-    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual([{ type: 'declined', topic: 'violence' }])
+    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual([{ type: 'declined', topic: 'violence', language: 'en' }])
   })
 
   it('sends the fixed reply of an earlier turn to the model as a short neutral line, and never its words', async () => {

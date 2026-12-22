@@ -19,7 +19,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   const [seconds, setSeconds] = useState<number | undefined>()
   const hold = useRef<ReturnType<typeof holdVideo> | null>(null)
   if (!may) return null
-  const { thread, lessonTitle, questionLabels, transcribed } = may
+  const { thread, lessonTitle, questionLabels, transcribed, declined } = may
 
   const here: Here = { step, position: seconds, questionId: question?.id }
   const where = (h: Here): LessonPlace => ({
@@ -28,7 +28,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   })
   const label = (choice: string, n?: number) => (choice === 'hint' ? t('choiceHint', { n: n ?? 1 }) : choice in CHOICE_KEY ? t(CHOICE_KEY[choice as keyof typeof CHOICE_KEY]) : undefined)
 
-  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label, declined: (topic) => t(DECLINED_KEY[topic]) })
+  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label, declined: (topic, from) => declined[from as Locale]?.[topic] ?? t(DECLINED_KEY[topic]) })
   if (thread.partial) items.push({ id: 'streaming', kind: 'may', text: thread.partial })
 
   // The playback position is read when the learner writes, not kept: it moves while the video plays.

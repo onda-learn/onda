@@ -90,7 +90,7 @@ On every other subject outside its two jobs, such as politics, religion, advice 
 - A term matches whole words, in any case, and in Vietnamese with its accents or without them. Three terms match only with their accents, because without them they read as an ordinary phrase, such as "slowly". A learner who types one of those three without accents is not caught.
 - A learner's message with a listed term gets the fixed reply at once. The AI model is not called.
 - Mây's own reply is checked while it is written. When it reaches a listed term, the text stops before the term and the fixed reply replaces it.
-- A fixed reply is interface text, not written by the AI model. It shows in the learner's language, also for a conversation held earlier in the other language.
+- A fixed reply is interface text, not written by the AI model. When the learner's message held a listed term, it shows in the language of that term, whatever the interface language is. Otherwise it shows in the interface language. A reload shows the same words.
 - A fixed reply names no phone number and no organization.
 - A list of terms misses a paraphrase.
 - A lesson may teach a listed topic, such as workplace safety or a code of conduct. Mây then answers from that lesson's sources. How Onda tells such a lesson apart is not decided, so the term check stops such a message today.
