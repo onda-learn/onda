@@ -86,10 +86,10 @@ Mây is one companion. A learner who returns talks to the Mây they already know
 Mây keeps two things about a learner: memories and a journal.
 
 - A memory is one lasting thing the learner said about themselves: their work, a goal, how they like to learn, where they often struggle. A learner has at most 40 memories of at most 300 characters.
-- The journal holds one short entry for each day with a conversation: what the learner asked, where they struggled and what Mây suggested.
+- The journal holds one short entry for each day with a conversation: a title, then what the learner asked, where they struggled and what Mây suggested.
 - Mây writes a memory during a conversation when the learner asks it to remember something, corrects it, or says something lasting about their work or learning. It does not ask first.
 - Some time after a conversation goes quiet, Mây reads it again. It writes the day's journal entry and corrects the memories one by one. What the learner said last wins over an older memory.
-- Mây uses the memories and the recent journal in every conversation, in a lesson and outside one. It no longer reads the older messages of a long conversation.
+- Mây uses the memories and the recent journal in every conversation, in a lesson and outside one. Of older days it sees the titles, and opens a day when the learner asks about it. It no longer reads the older messages of a long conversation.
 - Mây keeps no memory about health, family, money, belief, politics or another named person. A message that got a fixed reply on a [sensitive topic](#sensitive-topics) leaves no memory and no journal line.
 - Memories and the journal are private to the learner, like a conversation. No other member, admin or manager can read them.
 - The learner reads all of it in their profile and [removes any part](../workflows/manage-may-memory.md). The learner can also ask Mây to forget something. Mây no longer uses what was removed. The messages of the conversation stay.

@@ -49,28 +49,29 @@ We will keep the companion's memory in two stores and tidy it with one job.
 
 ### Stores
 
-1. A memory is one lasting statement about the member. A journal entry is one short account of one day's conversations.
+1. A memory is one lasting statement about the member. A journal entry is one short account of one day's conversations, with a title.
 2. Memory holds only what no tool can read again. Progress, answers, stars and names stay in their own tables, and the agent reads them through tools.
 3. No vector and no search index is kept over messages, memories or journal entries.
 
 ### What a run receives
 
-4. A run receives the member's live memories, the most recent journal entries and the most recent messages of its conversation. It receives no older message.
-5. Memories and journal entries enter the prompt as marked untrusted content.
+4. A run receives the member's live memories, the most recent journal entries in full, the day and title of older entries, and the most recent messages of its conversation. It receives no older message.
+5. One tool returns a journal entry in full by its day. The agent calls it when a title matches what the member asks about.
+6. Memories and journal entries enter the prompt as marked untrusted content.
 
 ### Writers
 
-6. Two writers exist: a tool that the agent calls during a run, and the tidy-up job in the worker. Both act as the member. Neither uses the service role.
-7. The server queues the tidy-up when a run ends, with a delay. A member has at most one waiting, and a new run moves it later.
-8. The tidy-up reads the messages after the last one it read, in all of the member's conversations with the agent. It reads the member's text and the agent's text. It reads no tool result and no turn that got a fixed reply.
-9. The tidy-up returns one operation for each memory it touches: add, replace, remove or keep. Code applies them. No writer rewrites the whole set.
-10. A memory states only what the member said about themselves. The term check of [ADR-0022](0022-agent-reply-guardrails.md) runs on every memory and journal entry before it is stored.
-11. The tidy-up stores the journal entry together with the last message it read, in one transaction. A second delivery of the same job changes nothing.
-12. The tidy-up uses a model class set in code ([ADR-0008](0008-model-classes.md)), and its call is recorded like any agent call ([ADR-0021](0021-agent-telemetry.md)).
+7. Two writers exist: a tool that the agent calls during a run, and the tidy-up job in the worker. Both act as the member. Neither uses the service role.
+8. The server queues the tidy-up when a run ends, with a delay. A member has at most one waiting, and a new run moves it later.
+9. The tidy-up reads the messages after the last one it read, in all of the member's conversations with the agent. It reads the member's text and the agent's text. It reads no tool result and no turn that got a fixed reply.
+10. The tidy-up returns one operation for each memory it touches: add, replace, remove or keep. Code applies them. No writer rewrites the whole set.
+11. A memory states only what the member said about themselves. The term check of [ADR-0022](0022-agent-reply-guardrails.md) runs on every memory and journal entry before it is stored.
+12. The tidy-up stores the journal entry together with the last message it read, in one transaction. A second delivery of the same job changes nothing.
+13. The tidy-up uses a model class set in code ([ADR-0008](0008-model-classes.md)), and its call is recorded like any agent call ([ADR-0021](0021-agent-telemetry.md)).
 
 ### Removal
 
-13. A member removes a memory or a journal entry by soft delete ([ADR-0017](0017-soft-delete.md)). No run and no tidy-up reads a removed row.
+14. A member removes a memory or a journal entry by soft delete ([ADR-0017](0017-soft-delete.md)). No run and no tidy-up reads a removed row.
 
 ## Consequences
 
@@ -83,6 +84,7 @@ We will keep the companion's memory in two stores and tidy it with one job.
 ### Harder
 
 - A detail that reached neither a memory nor the journal is lost to the agent once its message is no longer recent.
+- The agent finds an older day only when its title says enough.
 - A removed memory keeps its text in the database until an operator erases the row. The messages it came from stay as well.
 - The model that tidies sees the member's conversations. An installation that sends them to an outside provider sends them twice.
 - The limits on memories, journal length and recent messages are untested starting values.

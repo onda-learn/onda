@@ -27,7 +27,7 @@ One section of the profile, "What Mây remembers". The learner reads every memor
 
 ## Requirements
 
-- **E10-REQ-30 — See:** The profile shall show the learner's memories, the newest first, and their journal entries by day. It says in one line that only the learner can read them.
+- **E10-REQ-30 — See:** The profile shall show the learner's memories, the newest first, and their journal entries by day, each with its title. It says in one line that only the learner can read them.
 - **E10-REQ-31 — Remove one:** The learner shall remove one memory or one journal entry with one control. The row leaves the list at once, and Mây no longer uses it.
 - **E10-REQ-32 — Remove all:** One control shall remove every memory and every journal entry after one confirmation.
 - **E10-REQ-33 — Empty and off:** With nothing remembered, the section says so in one line. With no AI model configured, the section does not appear.

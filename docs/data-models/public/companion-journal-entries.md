@@ -17,6 +17,7 @@ Mây's short account of one member's conversations on one day. **Designed, not y
 | `id` | `uuid` | Primary key. |
 | `member_id` | `uuid` | FK to `public.members`. The member the entry is about. |
 | `day` | `date` | The day of the conversations, in the organization's time zone. |
+| `title` | `text` | What the day was about, 1 to 80 characters. |
 | `body` | `text` | The account, 1 to 600 characters. |
 | `read_through_seq` | `bigint` | The `seq` of the last message of `public.agent_messages` that the tidy-up had read when it wrote the entry. |
 | `created_at`, `updated_at` | Multiple | Audit fields. |
@@ -34,7 +35,7 @@ Profile `self-read/self-write`.
 | :--- | :--- | :--- |
 | **Create** | Member | Per profile. |
 | **Read** | Member | Per profile. A deleted row is returned, so the tidy-up finds where it stopped. No screen shows it. |
-| **Update** | Member | Per profile. `body`, `read_through_seq` and the soft-delete trio only. |
+| **Update** | Member | Per profile. `title`, `body`, `read_through_seq` and the soft-delete trio only. |
 | **Delete** | Member | Soft delete only. |
 
 ## Notes
