@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import { ChoiceRows } from '@/features/learning/components/quiz-view'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
-import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StarCount } from '@/features/shared/components/star-count'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { Button } from '@/features/shared/components/ui/button'
@@ -130,10 +129,13 @@ export function ReviewCardView({ front, back, turned, busy, failed, onTurn, onRa
 export function ReviewDoneView({ lessonsHref, starEarned = false }: { lessonsHref: string; starEarned?: boolean }) {
   const t = useTranslations('dailyReview')
   const ts = useTranslations('summary')
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The last rating removed the control that had focus: the heading takes it.
+  useEffect(() => heading.current?.focus(), [])
   return (
     <>
       <Mascot size={88} />
-      <ScreenHeading title={t('doneTitle')} />
+      <h1 ref={heading} tabIndex={-1} className="mb-section text-xl font-extrabold outline-none">{t('doneTitle')}</h1>
       <StateNotice tone="success">{t('doneBody')}</StateNotice>
       {starEarned && (
         <ul className="mt-4">

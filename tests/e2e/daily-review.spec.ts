@@ -93,7 +93,15 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
       await page.getByRole('button', { name: /Wrong/ }).click()
       await page.getByRole('button', { name: m('quiz.check'), exact: true }).click()
       // The video before that quiz, then the next item.
-      await expect(page.getByRole('link', { name: new RegExp(m('dailyReview.watchVideo')) })).toHaveAttribute('href', `/lessons/${lesson.lessonId}/1`)
+      await expect(page.getByRole('link', { name: new RegExp(m('dailyReview.watchVideo')) })).toHaveAttribute('href', `/lessons/${lesson.lessonId}/1?from=review`)
+      // That video offers the way back to the review. Another tab keeps this session as it is.
+      const video = await page.context().newPage()
+      await video.goto(`/lessons/${lesson.lessonId}/1?from=review`)
+      await expect(video.getByRole('link', { name: m('dailyReview.backToReview') })).toHaveAttribute('href', '/review/daily')
+      await video.goto(`/lessons/${lesson.lessonId}/1`)
+      await expect(video.getByRole('link', { name: m('lesson.startQuiz') })).toBeVisible()
+      await expect(video.getByRole('link', { name: m('dailyReview.backToReview') })).toHaveCount(0)
+      await video.close()
       await next.click()
     } else {
       rightDone = true
@@ -104,6 +112,8 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
   }
   expect(wrongDone && rightDone).toBe(true)
   await expect(h1).toHaveText(m('dailyReview.doneTitle'))
+  // The last rating removed the control that had focus: the closing heading takes it.
+  await expect(h1).toBeFocused()
   // Every item offered was rated: the last rating ends the review and the end screen shows the star.
   await expect(page.getByText(m('dailyReview.rewardReview'))).toBeVisible()
 

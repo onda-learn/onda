@@ -15,7 +15,7 @@ export async function replayLinks(client: SupabaseClient<Database>, cards: Revie
   for (const q of rows.data) {
     const own = activities.data.filter((a) => a.lesson_id === q.lesson_id)
     const quizPosition = own.find((a) => a.id === q.activity_id)?.position ?? 1
-    links.set(q.id, `/lessons/${q.lesson_id}/${replayPositionOf(own, quizPosition)}`)
+    links.set(q.id, `/lessons/${q.lesson_id}/${replayPositionOf(own, quizPosition)}?from=review`)
   }
   return ok(links)
 }
