@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import type { LoadedConversation, MessageContext, StoredMessage } from '@/features/companion/conversation'
+import { declinedTopic } from '@/server/agents/declined'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -31,10 +32,13 @@ export async function getLessonConversation(client: Client, memberId: string, le
   if (runs.error) return unavailable('runs', runs.error)
   const latest = runs.data[0]
   return ok({
-    // An assistant message with no text only holds a tool call, which the learner never reads.
+    // An assistant message with no text and no topic only holds a tool call, which the learner never reads.
     messages: messages.data
-      .map((m): StoredMessage => ({ id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context) }))
-      .filter((m) => m.role === 'user' || m.text !== ''),
+      .map((m): StoredMessage => {
+        const declined = declinedTopic(m.content)
+        return { id: m.id, role: m.role as 'user' | 'assistant', text: partsText(m.content), context: contextOf(m.context), ...(declined ? { declined } : {}) }
+      })
+      .filter((m) => m.role === 'user' || m.text !== '' || m.declined),
     activeRunId: latest && OPEN.includes(latest.status) ? latest.id : null,
     failed: latest?.status === 'failed',
   })

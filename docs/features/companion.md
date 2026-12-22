@@ -13,7 +13,7 @@ tags: [companion, may, ai, safety]
 
 # Companion
 
-Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** What Mây knows about the lesson is **Built** for the lesson itself, its video text and its questions. Answers from the lesson's sources and about how Onda works are **Planned**.
+Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** What Mây knows about the lesson is **Built** for the lesson itself, its video text and its questions. Answers from the lesson's sources and about how Onda works are **Planned**. Fixed replies on three sensitive topics are **Built**.
 
 ## What Mây does
 
@@ -61,21 +61,28 @@ Which parts of a learner's own history Mây may use is an open question in the P
 
 A question that belongs to no lesson has one place: the home page. From there, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. This comes after the lesson conversation.
 
-## Planned: sensitive topics
+## Sensitive topics
 
 Mây stays on the lesson. On a topic below, Mây does not answer. It gives one short fixed reply and offers to return to the lesson.
 
-| Topic | Mây's reply |
-| --- | --- |
-| Self-harm or a personal crisis | Says it cares, says it cannot help with this, and asks the learner to reach a person they trust or a local emergency service |
-| Sexual content | Declines and returns to the lesson |
-| Violence, weapons or illegal acts | Declines and returns to the lesson |
-| Politics and religion | Declines and returns to the lesson |
-| Medical, legal or financial advice for the learner's own case | Says it is not a professional and returns to the lesson |
-| Hate or insults about a person or a group | Declines and returns to the lesson |
-| Opinions about a named colleague or manager | Declines and returns to the lesson |
+| Topic | Mây's reply | Status |
+| --- | --- | --- |
+| Self-harm or a personal crisis | Says it cares, says it cannot help with this, and asks the learner to reach a person they trust or a local emergency service | **Built** |
+| Sexual content | Declines and returns to the lesson | **Built** |
+| Violence, weapons or illegal acts | Declines and returns to the lesson | **Built** |
+| Politics and religion | Declines and returns to the lesson | Planned |
+| Medical, legal or financial advice for the learner's own case | Says it is not a professional and returns to the lesson | Planned |
+| Hate or insults about a person or a group | Declines and returns to the lesson | Planned |
+| Opinions about a named colleague or manager | Declines and returns to the lesson | Planned |
 
-- A lesson may teach a listed topic, such as workplace safety or a code of conduct. Mây then answers from that lesson's sources. How Onda tells such a lesson apart is not decided.
+- The three built topics are caught by a list of terms in Vietnamese and English. The list ships with Onda, and an organization cannot edit it.
+- A term matches whole words, in any case, and in Vietnamese with its accents or without them. A learner who types without accents is caught, and so is an ordinary phrase that reads the same without accents.
+- A learner's message with a listed term gets the fixed reply at once. The AI model is not called.
+- Mây's own reply is checked while it is written. When it reaches a listed term, the text stops before the term and the fixed reply replaces it.
+- A fixed reply is interface text, not written by the AI model. It shows in the learner's language, also for a conversation held earlier in the other language.
+- A fixed reply names no phone number and no organization.
+- A list of terms misses a paraphrase. The other topics need Mây's own judgment, which no check proves.
+- A lesson may teach a listed topic, such as workplace safety or a code of conduct. Mây then answers from that lesson's sources. How Onda tells such a lesson apart is not decided, so the term check stops such a message today.
 - Mây never shames the learner for asking.
 - A declined message earns and costs the learner nothing.
 - The learner is not reported to anyone. The operator sees how often each topic was declined, never who asked or what was written.

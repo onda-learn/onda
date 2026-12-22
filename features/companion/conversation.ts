@@ -1,4 +1,5 @@
 import type { MayStatus, MayStep, Place, ThreadItem } from './chat-state.ts'
+import type { Topic } from '@/server/agents/declined'
 import type { Locale } from '@/server/i18n/resolve-locale'
 import type { CardState } from './quick-choices.ts'
 
@@ -7,7 +8,9 @@ import type { CardState } from './quick-choices.ts'
 
 // What a stored message says about where the learner was. The database holds the same shape (`agent_messages.context`).
 export type MessageContext = { step: MayStep | 'home'; position?: number; question_id?: string; activity_id?: string; choice?: string; language?: Locale }
-export type StoredMessage = { id: string; role: 'user' | 'assistant'; text: string; context: MessageContext | null }
+// A fixed reply stores its topic and no text, so it reads in the language of the interface.
+export type StoredMessage = { id: string; role: 'user' | 'assistant'; text: string; context: MessageContext | null; declined?: Topic }
+export const DECLINED_KEY = { self_harm: 'declinedSelfHarm', sexual: 'declinedSexual', violence: 'declinedViolence' } as const satisfies Record<Topic, string>
 export type LoadedConversation = { messages: StoredMessage[]; activeRunId: string | null; failed: boolean }
 
 // Where the learner is now. `position` is playback seconds on a video.
@@ -57,6 +60,8 @@ export function threadItems(
     where: (here: Here) => Place
     // The words of a quick choice, from message keys. Undefined shows the stored text.
     label: (choice: string, n?: number) => string | undefined
+    // The words of a fixed reply, from message keys.
+    declined: (topic: Topic) => string
   },
 ): ThreadItem[] {
   const items: ThreadItem[] = []
@@ -64,7 +69,7 @@ export function threadItems(
   const hints = new Map<string, number>()
   for (const m of withoutResent(messages)) {
     if (m.role === 'assistant') {
-      items.push({ id: m.id, kind: 'may', text: m.text })
+      items.push({ id: m.id, kind: 'may', text: m.declined ? o.declined(m.declined) : m.text })
       continue
     }
     const h = hereOf(m.context)
@@ -99,7 +104,7 @@ export type ThreadEvent =
   | { type: 'send'; message: StoredMessage }
   | { type: 'started'; runId: string }
   | { type: 'text'; text: string }
-  | { type: 'ended'; status: 'completed' | 'failed' | 'cancelled'; text: string }
+  | { type: 'ended'; status: 'completed' | 'failed' | 'cancelled'; text: string; declined?: Topic }
   | { type: 'refused' }
 
 export const initialThread = (loaded: LoadedConversation): ThreadState => ({
@@ -120,7 +125,8 @@ export function threadReducer(state: ThreadState, event: ThreadEvent): ThreadSta
     case 'ended': {
       // A finished or stopped run keeps its text as Mây's message. A failed one keeps only the learner's.
       const text = event.status === 'failed' ? '' : event.text
-      const reply: StoredMessage[] = text && state.runId ? [{ id: `run-${state.runId}`, role: 'assistant', text, context: null }] : []
+      const declined = event.status === 'failed' ? undefined : event.declined
+      const reply: StoredMessage[] = (text || declined) && state.runId ? [{ id: `run-${state.runId}`, role: 'assistant', text, context: null, ...(declined ? { declined } : {}) }] : []
       return { messages: [...state.messages, ...reply], status: event.status === 'failed' ? 'failed' : 'idle', runId: null, partial: '' }
     }
     case 'refused':

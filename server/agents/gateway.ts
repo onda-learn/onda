@@ -68,10 +68,8 @@ function toModelError(error: unknown): ModelError {
 const sdkMessages = (messages: ModelMessage[]): SdkMessage[] =>
   messages.map((m): SdkMessage => {
     if (m.role === 'tool') {
-      // A string result, such as a skill's body, goes out as plain text. Any other value goes out as JSON.
-      const value: unknown = JSON.parse(m.content)
-      const output = typeof value === 'string' ? { type: m.isError ? 'error-text' : 'text', value } : { type: m.isError ? 'error-json' : 'json', value }
-      return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: output as never }] }
+      // The result is text already: a skill's body as it is, any other result inside its marker.
+      return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: { type: m.isError ? 'error-text' : 'text', value: m.content } }] }
     }
     if (m.role === 'assistant' && m.toolCalls?.length) {
       return { role: 'assistant', content: [...(m.content ? [{ type: 'text' as const, text: m.content }] : []), ...m.toolCalls.map((c) => ({ type: 'tool-call' as const, toolCallId: c.id, toolName: c.name, input: c.input }))] }

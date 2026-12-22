@@ -43,6 +43,15 @@ describe('getLessonConversation (E04-REQ-26)', () => {
     expect(read.success && read.data.messages.map((m) => [m.role, m.text])).toEqual([['user', 'Explain this part.'], ['assistant', 'Here you go.']])
   })
 
+  it('returns a fixed reply as its topic, with no text, for the screen to word in the learner’s language (E04-REQ-84)', async () => {
+    const member = await newCaller()
+    const lessonId = await draftLesson()
+    const thread = await newThread(member.id, { conversation: { agent_key: 'may', lesson_id: lessonId }, run: ended, text: 'a question' })
+    await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: thread.conversationId, member_id: member.id, run_id: thread.runId, role: 'assistant', content: [{ type: 'declined', topic: 'sexual' }] })
+    const read = await getLessonConversation(member.client, member.id, lessonId)
+    expect(read.success && read.data.messages.at(-1)).toEqual({ id: expect.any(String), role: 'assistant', text: '', context: null, declined: 'sexual' })
+  })
+
   it('returns where the learner was, as stored', async () => {
     const member = await newCaller()
     const lessonId = await draftLesson()

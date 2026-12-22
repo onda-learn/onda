@@ -1,6 +1,6 @@
 export type ToolCall = { id: string; name: string; input: unknown }
 
-// Text stays a string in every message. A tool result's `content` is the JSON text of its value.
+// Text stays a string in every message. A tool result's `content` is its value as JSON inside an untrusted marker, or a skill's body.
 export type ModelMessage =
   | { role: 'user'; content: string }
   | { role: 'assistant'; content: string; toolCalls?: ToolCall[] }

@@ -227,6 +227,9 @@
     "choiceRolePlay": "Role play",
     "choiceAgain": "Again",
     "choiceEnd": "Finish",
-    "openChat": "Write to Mây"
+    "openChat": "Write to Mây",
+    "declinedSelfHarm": "I care about you, and I can’t help with this. Please reach out to someone you trust, or a local emergency service.",
+    "declinedSexual": "I can’t talk about that, but I’m happy to go back to the lesson.",
+    "declinedViolence": "I can’t help with that, but I’m happy to go back to the lesson."
   }
 }

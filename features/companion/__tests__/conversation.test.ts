@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import en from '@/messages/en.json'
+import vi from '@/messages/vi.json'
 import {
   cardState,
+  DECLINED_KEY,
   messageContext,
   formatPosition,
   hintsUsed,
@@ -23,6 +26,7 @@ const options = {
   lesson: 'Lesson',
   where: (h: Here) => ({ step: h.step, position: h.step === 'video' ? formatPosition(h.position ?? 0) : h.questionId }),
   label: (choice: string, n?: number) => (choice === 'hint' ? `Hint ${n}/2` : `label:${choice}`),
+  declined: (topic: string) => `declined:${topic}`,
 }
 const build = (messages: StoredMessage[], here: Here = { step: 'video', position: 6 }) => threadItems(messages, here, options)
 const kinds = (items: { kind: string }[]) => items.map((i) => i.kind)
@@ -151,5 +155,31 @@ describe('threadReducer (E04-REQ-25, 27)', () => {
       expect(state).toMatchObject({ status: 'failed', runId: null, partial: '' })
       expect(state.messages.map((m) => m.text)).toEqual(['hi'])
     }
+  })
+})
+
+describe('a fixed reply (E04-REQ-84)', () => {
+  const declined: StoredMessage = { id: 'm', role: 'assistant', text: '', context: null, declined: 'self_harm' }
+  const shown = (keys: Record<string, string>) => threadItems([user('a', 'hi'), declined], { step: 'video', position: 6 }, { ...options, declined: (topic) => keys[DECLINED_KEY[topic]]! }).at(-1)
+
+  it('stores the topic and shows its words from the message keys, in each language', () => {
+    expect(shown(en.companion)).toEqual({ id: 'm', kind: 'may', text: en.companion.declinedSelfHarm })
+    expect(shown(vi.companion)).toEqual({ id: 'm', kind: 'may', text: vi.companion.declinedSelfHarm })
+    expect(en.companion.declinedSelfHarm).not.toBe(vi.companion.declinedSelfHarm)
+  })
+
+  it('has its own words for each topic in both languages, and no phone number', () => {
+    for (const keys of [en.companion, vi.companion] as Record<string, string>[]) {
+      const texts = Object.values(DECLINED_KEY).map((key) => keys[key]!)
+      expect(new Set(texts).size).toBe(3)
+      for (const text of texts) expect(text).not.toMatch(/\d/)
+    }
+  })
+
+  it('keeps a fixed reply as Mây’s message when the run ends with one', () => {
+    const live = threadReducer(threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), { type: 'send', message: user('a', 'hi') }), { type: 'started', runId: 'r1' })
+    const done = threadReducer(threadReducer(live, { type: 'text', text: 'I will tell you about ' }), { type: 'ended', status: 'completed', text: '', declined: 'violence' })
+    expect(done).toMatchObject({ status: 'idle', partial: '' })
+    expect(done.messages.at(-1)).toMatchObject({ role: 'assistant', text: '', declined: 'violence' })
   })
 })

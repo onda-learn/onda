@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { declinedTopic, type Topic } from '../../server/agents/declined.ts'
 import { runTopic, type EndEvent, type TextBatch } from '../../server/agents/run-channel.ts'
 
 // Follows one run for the browser: yields the reply as it is written, then the stored message.
 // The stream is a view. After a reconnect or a late subscription the stored message is the answer.
-export type RunText = { text: string; ended: EndEvent | null }
+export type RunText = { text: string; declined?: Topic; ended: EndEvent | null }
 
 // The text of the latest attempt, in order, up to the first gap. A repeated batch counts once.
 export function joinBatches(batches: TextBatch[]): string {
@@ -22,9 +23,10 @@ async function stored(client: SupabaseClient, runId: string): Promise<RunText> {
   ])
   const parts = Array.isArray(message?.content) ? (message.content as { type: string; text?: string }[]) : []
   const text = parts.map((part) => (part.type === 'text' ? (part.text ?? '') : '')).join('')
+  const declined = declinedTopic(message?.content)
   const status = run?.status as EndEvent['status'] | undefined
   const ended = status === 'completed' || status === 'failed' || status === 'cancelled' ? { status, errorCode: (run?.error_code as string | null) ?? null } : null
-  return { text, ended }
+  return { text, ...(declined ? { declined } : {}), ended }
 }
 
 export async function* followRun(client: SupabaseClient, runId: string, signal?: AbortSignal): AsyncGenerator<RunText> {

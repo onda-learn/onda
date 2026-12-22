@@ -52,4 +52,5 @@ One recorded step of a run: a model call, a tool call, a skill load or a term ch
 
 - A retry of a run skips the steps this table already holds ([ADR-0006](../../adr/0006-agent-runs.md)).
 - Every measurement of a call lives here, and an exported span is built from one row ([ADR-0021](../../adr/0021-agent-telemetry.md)).
+- A `term_check` step exists only when a term matched, with `verdict = 'flagged'` and the topic. The run is then flagged ([agent_runs](agent-runs.md)). A clean text records no step.
 - A member never reads a step.

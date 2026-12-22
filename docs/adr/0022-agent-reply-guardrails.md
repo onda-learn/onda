@@ -22,7 +22,7 @@ This record adds to [ADR-0004](0004-agent-runtime.md), which sets the prompt ord
 
 ## Context
 
-An agent talks with a member in free text. The [companion page](../features/companion.md#planned-sensitive-topics) names the topics an agent must not discuss and what it says instead.
+An agent talks with a member in free text. The [companion page](../features/companion.md#sensitive-topics) names the topics an agent must not discuss and what it says instead.
 
 - A model follows its prompt most of the time, not every time.
 - Text from a member, a document or a tool can carry instructions that try to redirect the model.
@@ -59,7 +59,7 @@ We will mark untrusted text and check terms inside the runtime. The term check c
 
 ### Term check
 
-5. A term list holds terms per language, each under a topic of the [companion page](../features/companion.md#planned-sensitive-topics). The repository holds the default list as data, not code.
+5. A term list holds terms per language, each under a topic of the [companion page](../features/companion.md#sensitive-topics). The repository holds the default list as data, not code.
 6. Before matching, the check lowercases the text, folds Unicode forms and collapses spacing. It matches whole words. It matches Vietnamese with its diacritics and again without them.
 7. The check runs on the member's message before the first model call. On a match, the run makes no model call. It ends with the fixed reply of the matched topic, in the member's interface language.
 8. The check runs on the reply as it streams. Each batch is checked together with the text already sent, and a batch that ends inside a word waits for the next one. On a match, the stream stops, and the stored message becomes the fixed reply.
@@ -96,5 +96,5 @@ We will mark untrusted text and check terms inside the runtime. The term check c
 
 ## Links
 
-- [Companion: sensitive topics](../features/companion.md#planned-sensitive-topics)
+- [Companion: sensitive topics](../features/companion.md#sensitive-topics)
 - [ADR-0004: agent runtime](0004-agent-runtime.md)
