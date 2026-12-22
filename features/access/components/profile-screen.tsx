@@ -8,7 +8,7 @@ import { ProfileForm, type ProfileStatus } from '@/features/access/components/pr
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import type { AvatarId } from '@/features/shared/avatars'
 
-export function ProfileScreen({ displayName, nickname, avatar }: { displayName: string; nickname: string | null; avatar: string | null }) {
+export function ProfileScreen({ displayName, nickname, avatar, children }: { displayName: string; nickname: string | null; avatar: string | null; children?: React.ReactNode }) {
   const router = useRouter()
   const redirectOnLoss = useAccessRedirect()
   const [status, setStatus] = useState<ProfileStatus>('idle')
@@ -38,5 +38,5 @@ export function ProfileScreen({ displayName, nickname, avatar }: { displayName: 
     router.replace('/sign-in')
   }
 
-  return <ProfileForm status={status} displayName={displayName} nickname={nickname} avatar={picked} avatarError={avatarError} onPickAvatar={(id) => void pick(id)} onSubmit={(f) => void save(f)} onSignOut={() => void leave()} />
+  return <ProfileForm status={status} displayName={displayName} nickname={nickname} avatar={picked} avatarError={avatarError} onPickAvatar={(id) => void pick(id)} onSubmit={(f) => void save(f)} onSignOut={() => void leave()}>{children}</ProfileForm>
 }

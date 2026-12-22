@@ -196,6 +196,19 @@
     "language": "Language",
     "signOut": "Sign out"
   },
+  "mayMemory": {
+    "title": "What Mây remembers",
+    "private": "Only you can read this.",
+    "empty": "Mây doesn’t remember anything yet.",
+    "aboutYou": "About you",
+    "byDay": "Day by day",
+    "remove": "Remove",
+    "removeAll": "Remove all",
+    "confirmTitle": "Remove everything Mây remembers?",
+    "confirmBody": "This can’t be undone.",
+    "keep": "Keep",
+    "error": "Couldn’t remove. Try again."
+  },
   "ocean": {
     "title": "My Ocean",
     "changed": "New from “{title}”.",

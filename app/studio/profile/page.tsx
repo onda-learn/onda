@@ -2,6 +2,8 @@ import { ProfileForm, type ProfileStatus } from '@/features/access/components/pr
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf, type StateOf } from '../screens'
+import { longMemory, memory } from './_data/memory'
+import { MockMayMemory } from './mock-memory'
 
 const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   form: 'idle',
@@ -10,13 +12,24 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   error: 'error',
   chosen: 'idle',
   'avatar-error': 'idle',
+  memory: 'idle',
+  'memory-long': 'idle',
+  'memory-empty': 'idle',
+  'memory-confirm': 'idle',
+  'memory-failed': 'idle',
 }
 
+// `form` is the profile with no model configured: the section stays out. The memory states show it.
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
+  const initial = state === 'memory-empty' ? { memories: [], journal: [] } : state === 'memory-long' ? longMemory : memory
   return (
     <ScreenShell nav={{ current: 'me', base: '/studio' }}>
-      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy" />
+      <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
+        {state.startsWith('memory') && (
+          <MockMayMemory initial={initial} failed={state === 'memory-failed'} confirming={state === 'memory-confirm'} />
+        )}
+      </ProfileForm>
     </ScreenShell>
   )
 }

@@ -6,7 +6,7 @@ created: 2026-12-22
 updated: 2026-12-22
 description: "How a learner reads what Mây remembers about them and removes any part of it."
 audience: [learner]
-shipped: false
+shipped: true
 related: [README.md, ../features/companion.md, meet-may.md]
 tags: [companion, may, memory, privacy]
 ---
@@ -26,7 +26,7 @@ The learner is signed in. The organization has configured an AI model.
 1. The learner opens their profile and finds "What Mây remembers".
 2. Onda lists the memories, the newest first, and the journal by day.
 3. The learner removes one item, or removes everything and confirms.
-4. Onda takes the item off the list.
+4. Onda takes the item off the list at once. With nothing left, the list gives way to one line that says Mây remembers nothing.
 
 The learner can also ask Mây in a conversation to forget something. Mây removes the matching memory.
 

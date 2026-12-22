@@ -34,7 +34,7 @@ Profile `self-read/self-write`.
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Member | Per profile. |
-| **Read** | Member | Per profile. A deleted row is returned, so the tidy-up finds where it stopped. No screen shows it. |
+| **Read** | Member | Per profile. A deleted row is returned, so the tidy-up finds where it stopped. The profile lists live entries only, never a deleted row or a `-` placeholder. |
 | **Update** | Member | Per profile. `title`, `body`, `read_through_seq` and the soft-delete trio only. |
 | **Delete** | Member | Soft delete only. |
 

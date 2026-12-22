@@ -14,7 +14,7 @@ const defs = {
   'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done', 'done-star'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
-  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error'] },
+  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error', 'memory', 'memory-long', 'memory-empty', 'memory-confirm', 'memory-failed'] },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const
 
