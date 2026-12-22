@@ -60,7 +60,6 @@ export function MayChat({
       {chat.expanded ? (
         <MayCard
           ref={card}
-          lesson={lesson}
           place={place}
           items={items}
           choices={choices}

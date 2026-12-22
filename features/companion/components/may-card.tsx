@@ -13,7 +13,6 @@ const choiceClass = 'min-h-11 flex-auto rounded-md border border-[#d2cefb] bg-su
 // The expanded card: the latest exchange of the thread and up to two quick choices. The same thread fills the full-screen conversation,
 // which the last control opens (the dialog trigger).
 export function MayCard({
-  lesson,
   place,
   items,
   choices,
@@ -21,7 +20,6 @@ export function MayCard({
   onCollapse,
   ref,
 }: {
-  lesson: string
   place: Place
   items: ThreadItem[]
   choices: Choice[]
@@ -41,7 +39,8 @@ export function MayCard({
             {t('name')}
             <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
           </p>
-          <p className="line-clamp-2 break-words text-sm text-muted">{contextLine([lesson, t(STEP[place.step]), place.position])}</p>
+          {/* The lesson title is already on the screen above the card. */}
+          <p className="truncate text-sm text-muted">{contextLine([t(STEP[place.step]), place.position])}</p>
         </div>
         <button type="button" aria-expanded onClick={onCollapse} className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
           {t('collapse')}

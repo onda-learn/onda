@@ -108,7 +108,7 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             <DialogTitle className="text-lg font-bold leading-tight">{t('name')}</DialogTitle>
             <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
           </div>
-          <p className="line-clamp-2 break-words text-sm text-muted">{where(place)}</p>
+          <p className="truncate text-sm text-muted">{where(place)}</p>
         </div>
         <DialogClose asChild>
           <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
