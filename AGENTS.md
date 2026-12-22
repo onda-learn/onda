@@ -17,6 +17,7 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
 | `npm run test:unit` | Vitest unit band |
+| `npm run worker` | Start the job worker. Needs the local stack. `npm run worker:check` reports whether one is alive |
 | `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
 | `npm run test:integration` | Vitest against the running local stack |
 | `BASE_URL=<url> npm run test:smoke` | Sign-in happy path against a deployed URL. No local stack |

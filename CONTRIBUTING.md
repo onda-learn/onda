@@ -35,6 +35,16 @@ Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)
 5. Run `npm run dev` and open `http://localhost:3000`.
 6. Stop the stack with `npm run db:stop`.
 
+### Worker
+
+The worker is a second Node process. It runs queued jobs from a pg-boss queue in the same Postgres ([ADR-0006](docs/adr/0006-agent-runs.md)). The web app works without it.
+
+- Start it with `npm run worker`, beside `npm run dev`. It reads `DATABASE_URL` from `.env.local` and logs `worker ready`.
+- Stop it with Ctrl+C. It finishes the running job, within 30 seconds, and exits with code 0.
+- Check that it runs with `npm run worker:check`. It prints `worker alive` and exits 0, or prints `worker not alive` and exits 1. Heartbeats arrive every 30 seconds, so a stopped worker reads as dead after about 90 seconds.
+- Start the worker once before any code enqueues a job. The worker creates the queues.
+- `DATABASE_URL` must be a direct or session connection, never a transaction pooler.
+
 ### Local sign-in accounts
 
 The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through the Auth Admin API. All share one password, which is written in that file and works on the local stack only.
@@ -69,7 +79,7 @@ In your pull request, list the license of every package you add. Review rejects 
 
 ## Deploy
 
-This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app process. There is no worker ([ADR-0014](docs/adr/0014-no-worker-in-v0-1.md)). The deploy differs from local only in environment variables. Tested with Supabase CLI 3.7.0, the version in `package-lock.json`. Self-hosted Supabase is not verified yet ([ADR-0015](docs/adr/0015-cloud-and-self-hosted.md)).
+This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app process. The worker is optional: run `npm run worker` as a second process when a feature needs jobs ([ADR-0006](docs/adr/0006-agent-runs.md)), with `DATABASE_URL` set to the project's direct or session connection string. The deploy differs from local only in environment variables. Tested with Supabase CLI 3.7.0, the version in `package-lock.json`. Self-hosted Supabase is not verified yet ([ADR-0015](docs/adr/0015-cloud-and-self-hosted.md)).
 
 1. Create a Supabase Cloud project. Note its project ref, API URL, `anon` key, `service_role` key and database password.
 2. In the project, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
