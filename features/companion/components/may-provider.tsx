@@ -1,0 +1,33 @@
+'use client'
+
+import { createContext, useContext } from 'react'
+import type { LoadedConversation } from '@/features/companion/conversation'
+import { useMayConversation } from '@/features/companion/use-may-conversation'
+
+type Thread = ReturnType<typeof useMayConversation>
+type May = { lessonTitle: string; questionLabels: Record<string, string>; thread: Thread }
+
+const MayContext = createContext<May | null>(null)
+
+// Holds the conversation for the whole lesson screen, so it outlives a part of the screen that remounts.
+// A lesson page wraps itself in this only when the installation has a model configured.
+export function MayProvider({
+  lessonId,
+  lessonTitle,
+  conversation,
+  questionLabels = {},
+  children,
+}: {
+  lessonId: string
+  lessonTitle: string
+  conversation: LoadedConversation
+  // Where each question sits in its quiz, such as "2/3", for the divider of an earlier question.
+  questionLabels?: Record<string, string>
+  children: React.ReactNode
+}) {
+  const thread = useMayConversation(lessonId, conversation)
+  return <MayContext value={{ lessonTitle, questionLabels, thread }}>{children}</MayContext>
+}
+
+// Null where the screen has no Mây: no model configured, so the step shows nothing about her.
+export const useMay = () => useContext(MayContext)

@@ -2,6 +2,11 @@ import { defineConfig, devices } from '@playwright/test'
 
 const prod = 3100
 const dev = 3101
+// The journey with Mây runs its own copy of the production build, a worker and a fake model. Only that copy has a model
+// configured, so no other test sees the invitation.
+const mayApp = 3102
+const model = 3103
+const mayEnv = { ONDA_MODEL_DIALOGUE: 'openai-compatible:fake-model', ONDA_MODEL_BASE_URL: `http://127.0.0.1:${model}/v1` }
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -10,7 +15,8 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   // The browser band runs at a phone viewport (ADR-0018).
   projects: [
-    { name: 'phone', testIgnore: /studio\.spec|smoke\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${prod}` } },
+    { name: 'phone', testIgnore: /studio\.spec|smoke\.spec|may\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${prod}` } },
+    { name: 'may', testMatch: /may\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${mayApp}` } },
     // The studio exists only under `next dev`.
     { name: 'studio', testMatch: /studio\.spec/, timeout: 90_000, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${dev}` } },
   ],
@@ -22,6 +28,10 @@ export default defineConfig({
       url: `http://localhost:${prod}`,
       reuseExistingServer: !process.env.CI,
     },
+    { command: 'node tests/support/fake-model-server.ts', env: { FAKE_MODEL_PORT: String(model) }, wait: { stdout: /fake model ready/ } },
+    { command: 'node .next/standalone/server.js', env: { PORT: String(mayApp), HOSTNAME: 'localhost', ...mayEnv }, url: `http://localhost:${mayApp}`, reuseExistingServer: !process.env.CI },
+    // The worker takes the run from the queue and calls the fake model.
+    { command: 'node server/worker/main.ts', env: mayEnv, wait: { stdout: /worker ready/ } },
     {
       command: `npx next dev -p ${dev}`,
       env: { NEXT_TELEMETRY_DISABLED: '1' },

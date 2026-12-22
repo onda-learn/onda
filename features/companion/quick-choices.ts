@@ -30,3 +30,16 @@ export function quickChoices(s: CardState): Choice[] {
   if (s.play === 'playing') return (s.replies ?? []).slice(0, 2).map((text) => ({ kind: 'reply', text }))
   return [{ kind: 'again' }, { kind: 'end' }]
 }
+
+// What a quick choice stores and sends to the model: one fixed English sentence, and the choice's name in `context.choice`.
+// The learner never reads this text. The thread shows the choice's message key, so it follows the interface language.
+// A role-play answer is the learner's own pick, so its text travels as it is. A choice that only leaves Mây sends nothing.
+const SENTENCE = { explain: 'Explain this part.', another: 'Give me another example.', hint: 'Give me a hint.', rolePlay: 'Let us role-play.', again: 'Let us role-play again.' } as const
+
+export function choiceMessage(c: Choice): { text: string; choice: string } | null {
+  if (c.kind === 'reply') return { text: c.text, choice: 'reply' }
+  return c.kind in SENTENCE ? { text: SENTENCE[c.kind as keyof typeof SENTENCE], choice: c.kind } : null
+}
+
+// The message key of a choice's label, in the `companion` group. A hint's label carries its number.
+export const CHOICE_KEY = { explain: 'choiceExplain', another: 'choiceAnother', resume: 'choiceResume', alone: 'choiceAlone', rolePlay: 'choiceRolePlay', again: 'choiceAgain', end: 'choiceEnd' } as const

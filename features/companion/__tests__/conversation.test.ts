@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest'
+import {
+  cardState,
+  formatPosition,
+  hintsUsed,
+  initialThread,
+  threadItems,
+  threadReducer,
+  type Here,
+  type MessageContext,
+  type StoredMessage,
+  type ThreadState,
+} from '@/features/companion/conversation'
+import { quickChoices } from '@/features/companion/quick-choices'
+
+const user = (id: string, text: string, context: MessageContext | null = { step: 'video', position: 6 }): StoredMessage => ({ id, role: 'user', text, context })
+const may = (id: string, text: string): StoredMessage => ({ id, role: 'assistant', text, context: null })
+const q1: Here = { step: 'quiz', questionId: 'q1' }
+const q2: Here = { step: 'quiz', questionId: 'q2' }
+
+const options = {
+  lesson: 'Lesson',
+  where: (h: Here) => ({ step: h.step, position: h.step === 'video' ? formatPosition(h.position ?? 0) : h.questionId }),
+  label: (choice: string, n?: number) => (choice === 'hint' ? `Hint ${n}/2` : choice === 'reply' ? undefined : `label:${choice}`),
+}
+const build = (messages: StoredMessage[], here: Here = { step: 'video', position: 6 }) => threadItems(messages, here, options)
+const kinds = (items: { kind: string }[]) => items.map((i) => i.kind)
+
+describe('formatPosition', () => {
+  it('writes minutes and seconds, and hours when there are any', () => {
+    expect([6, 125, 3725, 6.9].map(formatPosition)).toEqual(['0:06', '2:05', '1:02:05', '0:06'])
+  })
+})
+
+describe('hintsUsed (E04-REQ-20)', () => {
+  const asked = (id: string, question: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: question, choice: 'hint' })
+  it('counts the hints of one question from the stored messages', () => {
+    const messages = [asked('a', 'q1'), may('r', '…'), asked('b', 'q1'), asked('c', 'q2'), user('d', 'typed', { step: 'quiz', question_id: 'q1' })]
+    expect(hintsUsed(messages, 'q1')).toBe(2)
+    expect(hintsUsed(messages, 'q2')).toBe(1)
+    expect(hintsUsed(messages, 'q3')).toBe(0)
+  })
+
+  it('leaves no hint choice after two, also after a reload', () => {
+    const messages = [asked('a', 'q1'), may('r', 'x'), asked('b', 'q1')]
+    const choices = quickChoices(cardState('quiz', messages, { questionId: 'q1', checked: false }))
+    expect(choices).toEqual([{ kind: 'alone' }])
+  })
+
+  it('counts a hint that failed and was asked again once', () => {
+    expect(hintsUsed([asked('a', 'q1'), asked('b', 'q1')], 'q1')).toBe(1)
+  })
+})
+
+describe('cardState', () => {
+  it('remembers the last quick question on a video', () => {
+    expect(cardState('video', [], {})).toEqual({ step: 'video', asked: null })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'another' })], {})).toEqual({ step: 'video', asked: 'another' })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'explain' }), user('b', 'typed')], {})).toEqual({ step: 'video', asked: null })
+  })
+
+  it('shows the role play as started once a learner began it', () => {
+    expect(cardState('summary', [], {})).toEqual({ step: 'summary', play: 'idle', replies: [] })
+    expect(cardState('summary', [user('a', 'x', { step: 'summary', choice: 'rolePlay' })], {})).toEqual({ step: 'summary', play: 'playing', replies: [] })
+  })
+})
+
+describe('threadItems (E04-REQ-22, 26)', () => {
+  it('opens an empty conversation with one divider for the current place', () => {
+    expect(build([])).toEqual([{ id: 'opened', kind: 'opened', lesson: 'Lesson', place: { step: 'video', position: '0:06' } }])
+  })
+
+  it('keeps one divider while the learner stays on a step', () => {
+    const items = build([user('a', 'one'), may('b', 'two'), user('c', 'three'), may('d', 'four')])
+    expect(kinds(items)).toEqual(['opened', 'learner', 'may', 'learner', 'may'])
+  })
+
+  it('adds a divider when the learner opens from a new step or a new question', () => {
+    const quiz = (id: string, q: string) => user(id, 'x', { step: 'quiz', question_id: q })
+    expect(kinds(build([user('a', 'one'), may('b', 'two')], q1))).toEqual(['opened', 'learner', 'may', 'opened'])
+    expect(kinds(build([quiz('a', 'q1'), may('b', 'two')], q2))).toEqual(['opened', 'learner', 'may', 'opened'])
+    expect(kinds(build([quiz('a', 'q1'), may('b', 'two')], q1))).toEqual(['opened', 'learner', 'may'])
+  })
+
+  it('shows a quick choice by its message key and a hint with its number', () => {
+    const hint = (id: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: 'q1', choice: 'hint' })
+    const items = build([user('a', 'Explain this part', { step: 'video', choice: 'explain' }), may('b', 'r'), hint('c'), may('x', 'r'), hint('d'), user('e', 'my own words', { step: 'video' })])
+    expect(items.flatMap((i) => (i.kind === 'learner' ? [i.text] : []))).toEqual(['label:explain', 'Hint 1/2', 'Hint 2/2', 'my own words'])
+  })
+
+  it('shows a role-play answer as written', () => {
+    const items = build([user('a', 'Did you forget a point?', { step: 'summary', choice: 'reply' })], { step: 'summary' })
+    expect(items.at(1)).toEqual({ id: 'a', kind: 'learner', text: 'Did you forget a point?' })
+  })
+
+  it('shows a message that was sent again once', () => {
+    const items = build([user('a', 'same'), user('b', 'same'), user('c', 'other'), may('d', 'reply')])
+    expect(items.flatMap((i) => (i.kind === 'learner' ? [i.id] : []))).toEqual(['b', 'c'])
+  })
+})
+
+describe('threadReducer (E04-REQ-25, 27)', () => {
+  const idle: ThreadState = initialThread({ messages: [], activeRunId: null, failed: false })
+  const sent = threadReducer(idle, { type: 'send', message: user('a', 'hi') })
+
+  it('starts from what is stored', () => {
+    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: 'r1', failed: false })).toMatchObject({ status: 'replying', runId: 'r1' })
+    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: null, failed: true })).toMatchObject({ status: 'failed', runId: null })
+    expect(idle.status).toBe('idle')
+  })
+
+  it('replies while the run is open, and shows the text as it arrives', () => {
+    const live = threadReducer(threadReducer(sent, { type: 'started', runId: 'r1' }), { type: 'text', text: 'Hel' })
+    expect(live).toMatchObject({ status: 'replying', runId: 'r1', partial: 'Hel' })
+  })
+
+  it('stores a finished reply as the learner then reads it', () => {
+    const live = threadReducer(threadReducer(sent, { type: 'started', runId: 'r1' }), { type: 'text', text: 'Hel' })
+    const done = threadReducer(live, { type: 'ended', status: 'completed', text: 'Hello' })
+    expect(done).toMatchObject({ status: 'idle', runId: null, partial: '' })
+    expect(done.messages.map((m) => m.text)).toEqual(['hi', 'Hello'])
+  })
+
+  it('keeps the text written so far when the learner stops the run', () => {
+    const live = threadReducer(sent, { type: 'started', runId: 'r1' })
+    const done = threadReducer(live, { type: 'ended', status: 'cancelled', text: 'Hel' })
+    expect(done.status).toBe('idle')
+    expect(done.messages.map((m) => m.text)).toEqual(['hi', 'Hel'])
+  })
+
+  it('adds no empty reply when a run is stopped before any text', () => {
+    const done = threadReducer(threadReducer(sent, { type: 'started', runId: 'r1' }), { type: 'ended', status: 'cancelled', text: '' })
+    expect(done.messages).toHaveLength(1)
+  })
+
+  it('fails with the learner message kept, for a failed run and for a refused start', () => {
+    const live = threadReducer(sent, { type: 'started', runId: 'r1' })
+    for (const state of [threadReducer(live, { type: 'ended', status: 'failed', text: '' }), threadReducer(sent, { type: 'refused' })]) {
+      expect(state).toMatchObject({ status: 'failed', runId: null, partial: '' })
+      expect(state.messages.map((m) => m.text)).toEqual(['hi'])
+    }
+  })
+})

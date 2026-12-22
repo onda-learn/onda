@@ -21,6 +21,8 @@ const SUGGEST: Record<MayStep, [string, string]> = {
 // Below this height the keyboard leaves little room: the suggestions go and the bars tighten.
 const SHORT = 550
 const NEAR_END = 36
+// The database holds 1 to 4,000 characters in a message. A UTF-16 unit is never fewer than a character.
+const MAX_MESSAGE_CHARACTERS = 4000
 
 export type ConversationProps = {
   lesson: string
@@ -139,6 +141,11 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             ),
           )}
         </div>
+        {status === 'replying' && items.at(-1)?.kind === 'learner' && (
+          <Bubble from="may">
+            <span aria-hidden>…</span>
+          </Bubble>
+        )}
         {status === 'failed' && (
           <div className="mb-3">
             <StateNotice tone="error" alert>
@@ -185,6 +192,7 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             aria-label={t('message')}
             placeholder={t('message')}
             enterKeyHint="send"
+            maxLength={MAX_MESSAGE_CHARACTERS}
             onChange={(e) => onDraft(e.target.value)}
             onKeyDown={(e) => {
               if (!submitsOnKey({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) return

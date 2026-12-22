@@ -26,10 +26,12 @@ const exchange: ThreadItem[] = [
 
 type MayMock = { items: ThreadItem[]; status: MayStatus; draft?: string }
 
-export const mocks: Record<'opening' | 'conversation' | 'typing' | 'replying' | 'failed' | 'declined' | 'long', MayMock> = {
+export const mocks: Record<'opening' | 'conversation' | 'typing' | 'waiting' | 'replying' | 'failed' | 'declined' | 'long', MayMock> = {
   opening: { items: opened(VIDEO_PLACE), status: 'idle' },
   conversation: { items: exchange, status: 'idle' },
   typing: { items: exchange, status: 'idle', draft: 'Is there a more natural way to ask?' },
+  // The question is sent and Mây has written nothing yet.
+  waiting: { items: [...exchange, say('l4', 'learner', 'Is there a more natural way to ask?')], status: 'replying' },
   replying: { items: [...exchange, say('l4', 'learner', 'Is there a more natural way to ask?'), say('m4', 'may', 'Try “Tell me how your day went” and then')], status: 'replying' },
   failed: { items: [...exchange, say('l4', 'learner', 'Is there a more natural way to ask?')], status: 'failed' },
   declined: {
@@ -65,6 +67,8 @@ const CARDS: Record<MayStep, { place: Place; states: Record<string, CardProps> }
         items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part'), say('m1', 'may', '“Because of traffic” hands your friend a cause before they can tell it. Without that phrase, what would you ask?')],
         choices: quickChoices({ step: 'video', asked: 'explain' }),
       },
+      'card-waiting': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'replying', choices: quickChoices({ step: 'video', asked: 'explain' }) },
+      'card-failed': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'failed', choices: quickChoices({ step: 'video', asked: 'explain' }) },
     },
   },
   quiz: {

@@ -28,6 +28,9 @@ export function MayChat({
   onSend,
   onStop,
   onRetry,
+  onExpand,
+  onOpen,
+  onClose,
 }: {
   lesson: string
   place: Place
@@ -43,6 +46,10 @@ export function MayChat({
   onSend?: (text: string) => void
   onStop?: () => void
   onRetry?: () => void
+  // The lesson learns where the learner is when the card opens, and holds the video while the conversation is open.
+  onExpand?: () => void
+  onOpen?: () => void
+  onClose?: () => void
 }) {
   const [chat, dispatch] = useReducer(chatReducer, { ...initialChat, expanded: defaultExpanded || defaultOpen, open: defaultOpen, draft: initialDraft })
   // Focus follows the learner's own expand and collapse, never a first render.
@@ -56,13 +63,21 @@ export function MayChat({
   }, [chat.expanded])
 
   return (
-    <Dialog open={chat.open} onOpenChange={(open) => dispatch({ type: open ? 'open' : 'close' })}>
+    <Dialog
+      open={chat.open}
+      onOpenChange={(open) => {
+        ;(open ? onOpen : onClose)?.()
+        dispatch({ type: open ? 'open' : 'close' })
+      }}
+    >
       {chat.expanded ? (
         <MayCard
           ref={card}
           place={place}
           items={items}
           choices={choices}
+          status={status}
+          onRetry={onRetry}
           onChoose={(c) => {
             onChoose?.(c)
             if (LEAVES.includes(c.kind)) {
@@ -80,6 +95,7 @@ export function MayChat({
           ref={row}
           step={place.step}
           onClick={() => {
+            onExpand?.()
             focusNext.current = 'card'
             dispatch({ type: 'expand' })
           }}

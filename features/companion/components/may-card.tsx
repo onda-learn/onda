@@ -1,14 +1,15 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { contextLine, latestExchange, type Place, type ThreadItem } from '@/features/companion/chat-state'
-import type { Choice } from '@/features/companion/quick-choices'
+import { contextLine, latestExchange, type MayStatus, type Place, type ThreadItem } from '@/features/companion/chat-state'
+import { CHOICE_KEY, type Choice } from '@/features/companion/quick-choices'
+import { QuietAction } from '@/features/shared/components/actions'
+import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogTrigger } from '@/features/shared/components/ui/dialog'
 
 const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary' } as const
 const INTRO = { video: 'cardVideo', quiz: 'cardQuiz', summary: 'cardSummary' } as const
-const LABEL = { explain: 'choiceExplain', another: 'choiceAnother', resume: 'choiceResume', alone: 'choiceAlone', rolePlay: 'choiceRolePlay', again: 'choiceAgain', end: 'choiceEnd' } as const
 
-const choiceClass = 'min-h-11 flex-auto rounded-md border border-[#d2cefb] bg-surface px-3 py-2 text-sm font-bold leading-tight text-primary shadow-[0_2px_#d2cefb]'
+const choiceClass = 'min-h-11 flex-auto rounded-md border border-[#d2cefb] bg-surface px-3 py-2 text-sm font-bold leading-tight text-primary shadow-[0_2px_#d2cefb] disabled:border-line disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-none'
 
 // The expanded card: the latest exchange of the thread and up to two quick choices. The same thread fills the full-screen conversation,
 // which the last control opens (the dialog trigger).
@@ -16,20 +17,25 @@ export function MayCard({
   place,
   items,
   choices,
+  status = 'idle',
   onChoose,
   onCollapse,
+  onRetry,
   ref,
 }: {
   place: Place
   items: ThreadItem[]
   choices: Choice[]
+  status?: MayStatus
   onChoose?: (choice: Choice) => void
   onCollapse: () => void
+  onRetry?: () => void
   ref?: React.Ref<HTMLElement>
 }) {
   const t = useTranslations('companion')
   const { learner, may } = latestExchange(items)
-  const label = (c: Choice) => (c.kind === 'reply' ? c.text : c.kind === 'hint' ? t('choiceHint', { n: c.n }) : t(LABEL[c.kind]))
+  const replying = status === 'replying'
+  const label = (c: Choice) => (c.kind === 'reply' ? c.text : c.kind === 'hint' ? t('choiceHint', { n: c.n }) : t(CHOICE_KEY[c.kind]))
   return (
     <aside ref={ref} aria-label={t('name')} className="rounded-xl border border-[#d9e7f5] bg-linear-125 from-[#e3f9f8] to-[#f1f1ff] p-3.5">
       <div className="flex items-center gap-2.5">
@@ -46,13 +52,25 @@ export function MayCard({
           {t('collapse')}
         </button>
       </div>
-      <div aria-live="polite" className="mt-3 flex flex-col gap-2 text-base">
+      {/* While Mây writes, the region is busy: a screen reader hears the reply once, when it is whole. */}
+      <div aria-live="polite" aria-busy={replying} className="mt-3 flex flex-col gap-2 text-base">
         {learner && <p className="ml-auto w-fit max-w-[95%] whitespace-pre-wrap break-words rounded-[15px_15px_3px_15px] bg-primary px-3.5 py-2 text-sm font-semibold text-white">{learner}</p>}
-        <p className="whitespace-pre-wrap break-words rounded-[4px_16px_16px_16px] bg-surface px-3.5 py-3 text-ink">{learner || may ? may : t(INTRO[place.step])}</p>
+        {status === 'failed' ? (
+          <StateNotice tone="error" alert>
+            <div className="flex items-center justify-between gap-2">
+              <span>{t('failed')}</span>
+              <QuietAction onClick={onRetry}>{t('retry')}</QuietAction>
+            </div>
+          </StateNotice>
+        ) : (
+          <p className="whitespace-pre-wrap break-words rounded-[4px_16px_16px_16px] bg-surface px-3.5 py-3 text-ink">
+            {learner || may ? (may ?? <span aria-hidden>…</span>) : t(INTRO[place.step])}
+          </p>
+        )}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {choices.map((c) => (
-          <button key={c.kind === 'reply' ? c.text : c.kind} type="button" data-choice onClick={() => onChoose?.(c)} className={`${choiceClass} ${c.kind === 'reply' ? 'w-full text-left' : ''}`}>
+          <button key={c.kind === 'reply' ? c.text : c.kind} type="button" data-choice disabled={replying} onClick={() => onChoose?.(c)} className={`${choiceClass} ${c.kind === 'reply' ? 'w-full text-left' : ''}`}>
             {label(c)}
           </button>
         ))}
