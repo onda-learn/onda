@@ -113,7 +113,7 @@ Tell admins that a restricted lesson cannot make an external video private. Publ
 
 When a video ends and a Quiz follows, show its first question immediately. Keep a manual quiz action available for that transition. If another Video follows, offer to play it next. A playback error or pause must never count as completion.
 
-An admin can add a transcript to a Video: time-marked text, pasted or uploaded as a caption file. The companion reads it to explain the passage a learner is watching. Onda does not transcribe audio and does not fetch captions from a video host. A Video without a transcript plays as usual.
+An admin can add a transcript to a Video: time-marked text, pasted or uploaded as a caption file. Onda accepts WebVTT, SRT and the transcript as copied from the video's page on YouTube or Vimeo, and turns each into passages the admin can correct. The companion reads it to explain the passage a learner is watching. Onda does not transcribe audio and does not fetch captions from a video host. A Video without a transcript plays as usual.
 
 ### Lesson sources
 
