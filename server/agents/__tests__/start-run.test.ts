@@ -36,6 +36,23 @@ describe('startRun input', () => {
   })
 })
 
+describe('startRun with an entry skill', () => {
+  it('passes the skill name to the database, and passes none when there is none', async () => {
+    vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
+    const fn = vi.fn(async (...args: [string, object]) => ({ data: `run-${args.length}`, error: null }))
+    await startRun({ rpc: fn } as never, input({ entrySkill: 'self-check' }) as never)
+    await startRun({ rpc: fn } as never, input() as never)
+    expect(fn.mock.calls[0]![1]).toMatchObject({ p_entry_skill: 'self-check' })
+    expect(fn.mock.calls[1]![1]).toMatchObject({ p_entry_skill: undefined })
+  })
+
+  it('refuses an empty skill name and one over 64 characters before any database call', async () => {
+    vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
+    for (const entrySkill of ['', 'x'.repeat(65)]) expect(await startRun(untouched, input({ entrySkill }) as never)).toEqual({ success: false, error: 'invalid' })
+    expect(rpc).not.toHaveBeenCalled()
+  })
+})
+
 describe('startRun with no model configured', () => {
   it('reports no_model and never reaches the database', async () => {
     vi.stubEnv('ONDA_MODEL_LIGHT', '')

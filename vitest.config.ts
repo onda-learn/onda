@@ -8,6 +8,7 @@ const workerTests = [
   'server/jobs/__integration_tests__/worker.integration.test.ts',
   'server/agents/__integration_tests__/run.integration.test.ts',
   'server/agents/__integration_tests__/model-stream.integration.test.ts',
+  'server/agents/__integration_tests__/tools.integration.test.ts',
 ]
 
 export default defineConfig({

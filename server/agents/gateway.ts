@@ -1,7 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { APICallError, streamText } from 'ai'
+import { APICallError, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
 import { callScripted } from './scripted-model.ts'
-import { ModelError, type ModelReply, type ModelRequest } from './model-types.ts'
+import { ModelError, type ModelMessage, type ModelReply, type ModelRequest, type ToolCall } from './model-types.ts'
 
 // The only way to call a model, and the only file that may import an AI package (lint enforces it).
 // Settings are environment variables. Code names a class; settings map the class to a model
@@ -64,6 +64,21 @@ function toModelError(error: unknown): ModelError {
   return new ModelError('model_unavailable', true)
 }
 
+// Onda's messages as the SDK's: a tool call is a part of the assistant message, a tool result a tool message.
+const sdkMessages = (messages: ModelMessage[]): SdkMessage[] =>
+  messages.map((m): SdkMessage => {
+    if (m.role === 'tool') return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: { type: m.isError ? 'error-json' : 'json', value: JSON.parse(m.content) } }] }
+    if (m.role === 'assistant' && m.toolCalls?.length) {
+      return { role: 'assistant', content: [...(m.content ? [{ type: 'text' as const, text: m.content }] : []), ...m.toolCalls.map((c) => ({ type: 'tool-call' as const, toolCallId: c.id, toolName: c.name, input: c.input }))] }
+    }
+    return { role: m.role, content: m.content }
+  })
+
+// A tool with no `execute`: the SDK reports the call and runs nothing. Onda's own loop runs each call as a step, and
+// validates its arguments, so the schema here is only what the model reads.
+const sdkTools = (tools: ModelRequest['tools']) =>
+  tools?.length ? Object.fromEntries(tools.map((t) => [t.name, tool({ description: t.description, inputSchema: jsonSchema(t.inputSchema) })])) : undefined
+
 export async function callModel(request: ModelRequest, opts: CallOptions): Promise<ModelReply> {
   const env = opts.env ?? process.env
   const model = resolveModel(opts.modelClass, env)
@@ -88,6 +103,7 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
 
   const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined, includeUsage: true })
   let text = ''
+  const toolCalls: ToolCall[] = []
   let firstTokenAt: Date | null = null
   let answered = modelId
   let finish: ModelReply['finish'] = 'stop'
@@ -95,13 +111,16 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
   try {
     watch()
     // The SDK retries and logs on its own; the job retries, and a log line never holds provider text.
-    const result = streamText({ model: endpoint.chatModel(modelId), system: request.system, messages: request.messages, maxOutputTokens: opts.maxOutputTokens, maxRetries: 0, abortSignal: AbortSignal.any([opts.signal, idle.signal]), onError: () => {} })
+    const result = streamText({ model: endpoint.chatModel(modelId), system: request.system, messages: sdkMessages(request.messages), tools: sdkTools(request.tools), maxOutputTokens: opts.maxOutputTokens, maxRetries: 0, abortSignal: AbortSignal.any([opts.signal, idle.signal]), onError: () => {} })
     for await (const part of result.fullStream) {
       watch()
       if (part.type === 'text-delta') {
         firstTokenAt ??= new Date()
         text += part.text
         opts.onText?.(part.text)
+      } else if (part.type === 'tool-call') {
+        // A call the SDK could not parse comes with no usable input, which the argument check refuses.
+        toolCalls.push({ id: part.toolCallId, name: part.toolName, input: part.invalid ? undefined : part.input })
       } else if (part.type === 'finish-step') {
         answered = part.response.modelId || answered
       } else if (part.type === 'finish') {
@@ -119,5 +138,5 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
   }
   if (timedOut && !opts.signal.aborted) throw new ModelError('model_timeout', true)
   if (opts.signal.aborted) finish = 'stopped'
-  return { text, model: answered, finish, ...usage, startedAt, firstTokenAt, endedAt: new Date() }
+  return { text, toolCalls: finish === 'stop' ? toolCalls : [], model: answered, finish, ...usage, startedAt, firstTokenAt, endedAt: new Date() }
 }

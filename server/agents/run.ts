@@ -1,9 +1,12 @@
 import type postgres from 'postgres'
 import { agents as registry, definitionHash, type AgentDefinition } from './definitions.ts'
 import { callModel } from './gateway.ts'
-import { ModelError } from './model-types.ts'
-import { buildRequest } from './request.ts'
+import { ModelError, type ToolCall } from './model-types.ts'
+import { buildRequest, callsOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
+import { hashBody, readSkill } from './skills.ts'
+import { modelTool, runTool, type Member, type ToolOutcome } from './tool.ts'
+import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
 
 // Runs one agent run on the worker and records it. The worker's Postgres connection writes the run
 // and its steps. No log line, error or step holds message text.
@@ -12,7 +15,7 @@ type Sql = postgres.Sql
 // How often a running call proves it is alive and looks for a stop request.
 const TICK_MS = 1000
 
-export type RunOptions = { retryCount: number; retryLimit: number; agents?: Record<string, AgentDefinition>; tickMs?: number; idleMs?: number }
+export type RunOptions = { retryCount: number; retryLimit: number; agents?: Record<string, AgentDefinition>; tools?: ToolRegistry; tickMs?: number; idleMs?: number }
 
 // Ends a run that has not ended. Returns whether this call ended it.
 async function endRun(sql: postgres.Sql | postgres.TransactionSql, runId: string, status: 'completed' | 'failed' | 'cancelled', errorCode: string | null) {
@@ -29,16 +32,52 @@ export async function failRun(sql: Sql, runId: string, code: string) {
   }
 }
 
+type Stored = { run_id: string; role: string; content: unknown; context: unknown }
+const callPart = (c: ToolCall) => ({ type: 'tool-call', toolCallId: c.id, toolName: c.name, input: c.input })
+const partsOf = (content: unknown): Record<string, unknown>[] => (Array.isArray(content) ? (content as Record<string, unknown>[]) : [])
+
+// The calls of the last assistant message that have no result yet. A retry finds them here and runs them: no
+// finished call repeats, and no call is lost.
+function pendingCalls(messages: Stored[]): ToolCall[] {
+  const answered = new Set<unknown>()
+  for (const m of messages.toReversed()) {
+    if (m.role === 'tool') for (const p of partsOf(m.content)) answered.add(p.toolCallId)
+    else if (m.role === 'assistant') return callsOf(m.content).filter((c) => !answered.has(c.id))
+    else return []
+  }
+  return []
+}
+
+// The skills whose body is in the conversation, from the successful `load_skill` results.
+const loadedSkills = (messages: Stored[]) =>
+  new Set(
+    messages
+      .filter((m) => m.role === 'tool')
+      .flatMap((m) => partsOf(m.content))
+      .flatMap((p) => {
+        const output = p.output as { type?: string; value?: { skill?: unknown } } | undefined
+        return p.toolName === LOAD_SKILL && output?.type === 'json' && typeof output.value?.skill === 'string' ? [output.value.skill] : []
+      }),
+  )
+
+// For each tool a skill names, the skills that name it. Such a tool is refused until one of them is loaded.
+function gatesOf(agent: AgentDefinition) {
+  const gates = new Map<string, string[]>()
+  for (const name of agent.skills) for (const tool of readSkill(name, agent.skillsDir).tools) gates.set(tool, [...(gates.get(tool) ?? []), name])
+  return gates
+}
+
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
-  const [run] = await sql`select conversation_id, member_id, agent_key, status from public.agent_runs where id = ${runId}`
+  const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status from public.agent_runs where id = ${runId}`
   // The queue delivers at least once, so a run that has ended can arrive again.
   if (!run || (run.status !== 'queued' && run.status !== 'running')) return
   const agent = (opts.agents ?? registry)[run.agent_key]
   if (!agent) return failRun(sql, runId, 'unknown_agent')
+  const toolRegistry = opts.tools ?? tools
 
   const [claimed] = await sql`
     update public.agent_runs
-    set status = 'running', started_at = coalesce(started_at, now()), heartbeat_at = now(), definition_hash = ${definitionHash(agent)}
+    set status = 'running', started_at = coalesce(started_at, now()), heartbeat_at = now(), definition_hash = ${definitionHash(agent, toolRegistry)}
     where id = ${runId} and status in ('queued', 'running') returning cancel_requested_at`
   if (!claimed) return
   if (claimed.cancel_requested_at) {
@@ -46,10 +85,27 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     return
   }
 
-  const [{ next }] = (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [{ next: number }]
-  if (next > agent.maxSteps) return failRun(sql, runId, 'step_limit')
+  // Anyone can call the start function with any agent key and skill name, so the worker checks both before a model call.
+  const [row] = await sql`select is_admin from public.members where id = ${run.member_id} and status = 'active' and not is_deleted`
+  if (!row) return failRun(sql, runId, 'member_not_active')
+  const member: Member = { id: run.member_id, isAdmin: row.is_admin }
+  if (!agent.allow(member)) return failRun(sql, runId, 'agent_not_allowed')
+  if (run.entry_skill && !agent.skills.includes(run.entry_skill)) return failRun(sql, runId, 'skill_not_listed')
 
-  const stored = await sql`select role, content, context from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`
+  // The model's tool list and system text are built once, so every call of the run gets the same ones.
+  const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member))
+  const modelTools = listed.map(modelTool)
+  const gates = gatesOf(agent)
+
+  let [{ next: position }] = (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [{ next: number }]
+  const messages = (await sql`select run_id, role, content, context from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
+  const append = async (tx: postgres.Sql | postgres.TransactionSql, role: 'assistant' | 'tool', content: unknown[]) => {
+    await tx`
+      insert into public.agent_messages (id, conversation_id, member_id, run_id, role, content)
+      values (gen_random_uuid(), ${run.conversation_id}, ${run.member_id}, ${runId}, ${role}, ${tx.json(content as never)})`
+    messages.push({ run_id: runId, role, content, context: null })
+  }
+
   const stop = new AbortController()
   const tick = setInterval(() => {
     sql`update public.agent_runs set heartbeat_at = now() where id = ${runId} returning cancel_requested_at`
@@ -57,30 +113,76 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       .catch(() => {})
   }, opts.tickMs ?? TICK_MS)
   const stream = openRunStream(sql, runId, opts.retryCount)
-  let reply
+
+  // One tool call is one step: the step and the result message commit together.
+  const toolStep = async (call: ToolCall) => {
+    const startedAt = new Date()
+    const tool = listed.find((t) => t.key === call.name)
+    const calls = tool?.maxCalls === undefined ? 0 : ((await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${runId} and key = ${call.name}`) as unknown as [{ n: number }])[0].n
+    const outcome: ToolOutcome = tool
+      ? await runTool(tool, call.input, { sql, member, agent, loaded: loadedSkills(messages), gates, calls })
+      : { ok: false, code: 'unknown_tool', message: 'No such tool.' }
+    const loaded = call.name === LOAD_SKILL && outcome.ok ? (outcome.value as { skill: string; instructions: string }) : null
+    const output = outcome.ok ? { type: 'json', value: outcome.value } : { type: 'error-json', value: { error: outcome.code, message: outcome.message } }
+    await sql.begin(async (tx) => {
+      // A tool the member cannot call is stored as `unknown`: the key holds no text of the model's.
+      await tx`
+        insert into public.agent_run_steps (run_id, position, kind, key, content_hash, error_code, started_at, ended_at)
+        values (${runId}, ${position}, ${loaded ? 'skill_load' : 'tool_call'}, ${loaded ? loaded.skill : tool ? tool.key : 'unknown'}, ${loaded ? hashBody(loaded.instructions) : null}, ${outcome.ok ? null : outcome.code}, ${startedAt}, ${new Date()})`
+      await append(tx, 'tool', [{ type: 'tool-result', toolCallId: call.id, toolName: call.name, output }])
+    })
+    position++
+  }
+
   try {
-    const request = buildRequest(agent, stored.map((m) => ({ role: m.role, content: m.content, context: m.context })))
-    reply = await callModel(request, { modelClass: 'dialogue', maxOutputTokens: agent.maxOutputTokens, signal: stop.signal, onText: stream.push, idleMs: opts.idleMs })
+    for (;;) {
+      if (stop.signal.aborted) {
+        if (await endRun(sql, runId, 'cancelled', null)) await stream.end('cancelled', null)
+        return
+      }
+      let pending = pendingCalls(messages)
+      // The entry point named a skill: load it as a step of its own before the first model call.
+      if (pending.length === 0 && run.entry_skill && !messages.some((m) => m.run_id === runId && m.role !== 'user')) {
+        const entry = { id: `entry-${runId}`, name: LOAD_SKILL, input: { name: run.entry_skill } }
+        await append(sql, 'assistant', [callPart(entry)])
+        pending = [entry]
+      }
+      if (pending.length > 0) {
+        for (const call of pending) {
+          if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
+          await toolStep(call)
+        }
+        continue
+      }
+      if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
+
+      let reply
+      try {
+        const request = buildRequest(agent, messages, modelTools)
+        reply = await callModel(request, { modelClass: 'dialogue', maxOutputTokens: agent.maxOutputTokens, signal: stop.signal, onText: stream.push, idleMs: opts.idleMs })
+      } finally {
+        stream.flush()
+      }
+
+      // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
+      const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
+      const more = status === 'completed' && reply.toolCalls.length > 0
+      const parts = [...(reply.text ? [{ type: 'text', text: reply.text }] : []), ...(status === 'cancelled' ? [] : reply.toolCalls.map(callPart))]
+      await sql.begin(async (tx) => {
+        await tx`
+          insert into public.agent_run_steps (run_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
+          values (${runId}, ${position}, 'model_call', 'dialogue', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
+        if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)
+        if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null))) throw new Error('the run ended elsewhere')
+      })
+      position++
+      // After the commit, so a reader who gets the end event finds the stored message.
+      if (!more) return await stream.end(status, status === 'failed' ? 'output_limit' : null)
+    }
   } finally {
     clearInterval(tick)
     stream.flush()
   }
-
-  // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
-  const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
-  await sql.begin(async (tx) => {
-    await tx`
-      insert into public.agent_run_steps (run_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
-      values (${runId}, ${next}, 'model_call', 'dialogue', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
-    if (status !== 'failed' && reply.text) {
-      await tx`
-        insert into public.agent_messages (id, conversation_id, member_id, run_id, role, content)
-        values (gen_random_uuid(), ${run.conversation_id}, ${run.member_id}, ${runId}, 'assistant', ${tx.json([{ type: 'text', text: reply.text }])})`
-    }
-    if (!(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null))) throw new Error('the run ended elsewhere')
-  })
-  // After the commit, so a reader who gets the end event finds the stored message.
-  await stream.end(status, status === 'failed' ? 'output_limit' : null)
 }
 
 // A model error is retried to the job's limit, then ends the run. An error that a retry cannot fix ends it at once.

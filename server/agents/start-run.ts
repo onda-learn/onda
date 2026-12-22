@@ -16,6 +16,8 @@ const startSchema = z.strictObject({
   messageId: z.uuid(),
   agentKey: z.string().refine((key) => Object.hasOwn(agents, key)),
   lessonId: z.uuid().nullable(),
+  // A skill the entry point loads before the first model call. The worker refuses a name the agent does not list.
+  entrySkill: z.string().min(1).max(64).optional(),
   // Counted in characters, as the database counts them.
   text: z.string().refine((text) => text.trim() !== '' && Array.from(text).length <= MAX_MESSAGE_CHARACTERS),
   context: z
@@ -51,7 +53,7 @@ export async function startRun(client: Client, input: StartRunInput): Promise<Re
   const parsed = startSchema.safeParse(input)
   if (!parsed.success) return fail('invalid')
   if (!isModelConfigured()) return fail('no_model')
-  const { messageId, agentKey, lessonId, text, context } = parsed.data
+  const { messageId, agentKey, lessonId, text, context, entrySkill } = parsed.data
   const { data, error } = await client.rpc('start_agent_run', {
     p_message_id: messageId,
     p_agent_key: agentKey,
@@ -59,6 +61,7 @@ export async function startRun(client: Client, input: StartRunInput): Promise<Re
     p_definition_hash: definitionHash(agents[agentKey]!),
     p_lesson_id: lessonId ?? undefined,
     p_context: context ?? undefined,
+    p_entry_skill: entrySkill,
   })
   return error ? refusal('start', error) : ok({ runId: data })
 }

@@ -1,6 +1,9 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readSkill } from './skills.ts'
+import { modelTool, type Member } from './tool.ts'
+import { toolsOf, type ToolRegistry, tools as registry } from './tools.ts'
 
 // An agent is a declaration (ADR-0004). The worker and the web server both import this file, so it
 // uses relative `.ts` imports only.
@@ -11,6 +14,10 @@ export type AgentDefinition = {
   skills: readonly string[]
   maxSteps: number
   maxOutputTokens: number
+  // Which members may use the agent. A run of any other member fails without a model call.
+  allow: (member: Member) => boolean
+  // Where the skill folders live. Unset: the repository's own. Tests point it elsewhere.
+  skillsDir?: string
 }
 
 // Read from the working directory: both processes start at the repository root.
@@ -18,14 +25,22 @@ const prompt = (file: string) => readFileSync(join(process.cwd(), 'server/agents
 
 export const safetyRules = prompt('safety-rules.md')
 
-export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: [], skills: [], maxSteps: 4, maxOutputTokens: 1024 }
+export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson'], skills: ['self-check'], maxSteps: 4, maxOutputTokens: 1024, allow: () => true }
 
 export const agents: Record<string, AgentDefinition> = { may }
 
-// The only way to build system text, so no agent can leave out the shared rules. It never holds a changing part.
-export const systemText = (agent: AgentDefinition) => `${safetyRules}\n\n${prompt(agent.promptFile)}`
+// One line for each skill the agent lists, from the skill's own description.
+const skillIndex = (agent: AgentDefinition) => {
+  if (agent.skills.length === 0) return ''
+  const lines = agent.skills.map((name) => `- ${name}: ${readSkill(name, agent.skillsDir).description}`)
+  return `Skills. Load one with load_skill when its description fits the task.\n${lines.join('\n')}`
+}
 
-export const definitionHash = (agent: AgentDefinition) =>
+// The only way to build system text, so no agent can leave out the shared rules. It never holds a changing part.
+export const systemText = (agent: AgentDefinition) => [safetyRules, prompt(agent.promptFile), skillIndex(agent)].filter(Boolean).join('\n\n')
+
+// Covers the system text, so the skill index too, and every tool the agent lists as the model sees it.
+export const definitionHash = (agent: AgentDefinition, toolRegistry: ToolRegistry = registry) =>
   createHash('sha256')
-    .update(JSON.stringify({ key: agent.key, system: systemText(agent), tools: agent.tools, skills: agent.skills, maxSteps: agent.maxSteps, maxOutputTokens: agent.maxOutputTokens }))
+    .update(JSON.stringify({ key: agent.key, system: systemText(agent), tools: toolsOf(agent, toolRegistry).map(modelTool), skills: agent.skills, maxSteps: agent.maxSteps, maxOutputTokens: agent.maxOutputTokens }))
     .digest('hex')
