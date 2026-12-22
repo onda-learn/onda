@@ -6,7 +6,7 @@ app: web
 route: /review/daily
 date: 2026-12-22
 session: 2026-12-22-daily-review-session.md
-status: open
+status: fixed
 ---
 
 # BUG: Keyboard focus drops to the page body after the last rating of the daily review
@@ -60,3 +60,7 @@ Hypothesis only. The rating buttons unmount when the session ends, and the closi
 ## Suggested regression check
 
 Keyboard-only review: after the last rating, `document.activeElement` is not `BODY` and sits inside the closing screen. Level: browser (`daily-review.spec.ts`).
+
+## Fix
+
+The closing heading takes focus when it appears. `tests/e2e/daily-review.spec.ts` checks it at the end of the journey.

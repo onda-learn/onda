@@ -26,7 +26,7 @@ Sign in. You finished at least one lesson on an earlier day.
 1. The learner opens Onda. The home page and the Review screen offer today's review when items are due.
 2. The learner starts the session. Onda shows the first of at most three items.
 3. For a question, the learner answers and the server scores it.
-   - Wrong: Onda shows the feedback and offers the video before that question's quiz.
+   - Wrong: Onda shows the feedback and offers the video before that question's quiz. That video offers the way back to the review.
    - Correct: the learner rates it Hard, Good or Easy.
 4. For a flashcard, the learner reads the front, recalls the answer, turns the card and rates it Again, Hard, Good or Easy.
 5. Onda schedules the item's next return and shows the next item.
