@@ -11,9 +11,10 @@ refine = true
 id = 2
 type = "story"
 title = "An agent run executes in the worker and is recorded step by step"
-description = "Conversation, run and step tables; the guarded runtime loop; one model path through an OpenAI-compatible endpoint; a scripted model for tests; model classes from settings."
+description = "Conversation, message, run and step tables with their access rules; starting a run in one transaction; the worker runs it against a scripted model and records each step; cancel, failure and retry."
 after = [1]
 risk = "high"
+covers = ["E04-REQ-08", "E04-REQ-09", "E04-REQ-10", "E04-REQ-11", "E04-REQ-12", "E04-REQ-13", "E04-REQ-14", "E04-REQ-15", "E04-REQ-16"]
 refine = true
 
 [[entry]]
@@ -21,7 +22,7 @@ id = 3
 type = "story"
 title = "A learner chats with Mây in a lesson"
 description = "A chat screen in the lesson, a reply that streams, one active run per conversation, cancel, reload restores the conversation."
-after = [2]
+after = [9]
 risk = "medium"
 refine = true
 
@@ -48,7 +49,7 @@ id = 6
 type = "story"
 title = "Mây answers from the lesson and offers another example"
 description = "Read tools over the lesson the learner may read and over their own attempts; cites the passage; says so when the lesson holds no answer."
-after = [3, 4]
+after = [3, 4, 10]
 risk = "high"
 unknown = "What text does Mây read for a lesson without a transcript, and which parts of the learner own history may it use (PRD OQ-2, OQ-6)?"
 refine = true
@@ -68,6 +69,24 @@ id = 8
 type = "story"
 title = "Mây answers how Onda works"
 description = "Two read tools over the feature and workflow pages, a skill that unlocks them, audience and planned-part filtering, and the page metadata they need (ADR-0025)."
-after = [2]
+after = [10]
 risk = "medium"
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "A run calls a real model and streams its reply"
+description = "The model gateway on the AI SDK through an OpenAI-compatible endpoint, model classes from settings, and the reply sent in batches over the member private Broadcast channel."
+after = [2]
+risk = "high"
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Agents use guarded tools and skills"
+description = "The tool factory with its checks, the skill files, load_skill, entry-point loading and the CI checks (ADR-0004, ADR-0024)."
+after = [2]
+risk = "high"
 refine = true

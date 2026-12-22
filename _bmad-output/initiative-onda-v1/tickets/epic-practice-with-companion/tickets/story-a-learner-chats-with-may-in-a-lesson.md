@@ -16,7 +16,7 @@ context:
   - .agents/skills/onda-design-system/references/DESIGN.md
   - docs/development-guide/implementation-rules.md
   - docs/testing/browser-tests.md
-after: [2]
+after: [9]
 refined: true
 hitl: false
 risk: medium
