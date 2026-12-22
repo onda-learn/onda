@@ -16,7 +16,8 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell exitHref="/studio/lessons" width="media">
       <LessonVideoView
         lesson={lesson}
-        state={isCard(state) ? 'ready' : state}
+        state={isCard(state) || state === 'from-review' ? 'ready' : state}
+        reviewHref={state === 'from-review' ? '/studio/daily-review' : undefined}
         quizHref="/studio/quiz"
         playNextHref="/studio/video"
         companion={may && <MayChat key={state} {...may} />}

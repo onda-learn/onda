@@ -11,12 +11,12 @@ import { getLessonView } from '@/features/learning/services/lesson-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[]; left?: string }> }
+type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[]; left?: string; from?: string }> }
 
 // One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
 export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
-  const { q, left } = await searchParams
+  const { q, left, from } = await searchParams
   const t = await getTranslations('lesson')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
@@ -61,6 +61,7 @@ export default async function Page({ params, searchParams }: Props) {
             quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
             nextHref={nextHref}
             nextIsVideo={view.activities[pos]?.kind === 'video'}
+            reviewHref={from === 'review' ? '/review/daily' : undefined}
           />
         </ScreenShell>,
       )

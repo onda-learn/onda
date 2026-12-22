@@ -27,6 +27,7 @@ export function LessonVideoView({
   state,
   quizHref,
   playNextHref,
+  reviewHref,
   children,
   companion,
   onRetry,
@@ -36,6 +37,8 @@ export function LessonVideoView({
   state: VideoViewState
   quizHref: string
   playNextHref?: string
+  // Set when the learner came from the daily review: the way back to it.
+  reviewHref?: string
   children?: React.ReactNode
   // The invitation to Mây, when the installation has a model configured.
   companion?: React.ReactNode
@@ -44,6 +47,7 @@ export function LessonVideoView({
 }) {
   const t = useTranslations('lesson')
   const tq = useTranslations('quiz')
+  const td = useTranslations('dailyReview')
   return (
     <>
       <ActivityProgress current={lesson.activityIndex} total={lesson.activityCount} completed={lesson.completed} hrefs={lesson.activityHrefs} />
@@ -76,6 +80,7 @@ export function LessonVideoView({
           </>
         )}
         {(state === 'ready' || state === 'loading') && <PrimaryAction href={quizHref}>{t('startQuiz')} →</PrimaryAction>}
+        {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
       </Footer>
     </>
   )

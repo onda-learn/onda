@@ -19,6 +19,8 @@ type Props = {
   // before another video it offers to play it (E01-REQ-05.1, 06.1).
   nextHref: string
   nextIsVideo: boolean
+  // Set when the learner came from the daily review.
+  reviewHref?: string
 }
 
 async function saveCompletion(activityId: string): Promise<Result<{ saved: boolean }>> {
@@ -29,7 +31,7 @@ async function saveCompletion(activityId: string): Promise<Result<{ saved: boole
   }
 }
 
-export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHref, nextIsVideo }: Props) {
+export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHref, nextIsVideo, reviewHref }: Props) {
   const router = useRouter()
   const leave = useLearningFailure()
   const [state, setState] = useState<VideoViewState>('loading')
@@ -57,7 +59,7 @@ export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHre
   }
 
   return (
-    <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} companion={may && <LessonMay step="video" activityId={activityId} media={media} />} onRetry={retry} onRetrySave={finish}>
+    <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} reviewHref={reviewHref} companion={may && <LessonMay step="video" activityId={activityId} media={media} />} onRetry={retry} onRetrySave={finish}>
       <VideoPlayer key={attempt} mediaRef={media} url={url} onReady={onReady} onEnded={finish} onError={onError} />
     </LessonVideoView>
   )
