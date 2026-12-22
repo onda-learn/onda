@@ -2,7 +2,7 @@
 title: "Set-password refuses the current password with \"at least 8 characters\""
 type: bug-report
 severity: low
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

@@ -71,6 +71,12 @@ describe('code sign-in screens', () => {
     for (const n of ['displayName', 'nickname', 'avatar']) expect(html).not.toContain(`name="${n}"`)
   })
 
+  it('a password equal to the current one gets its own message', () => {
+    const html = render(createElement(SetPasswordForm, { status: 'same-password' }))
+    expect(html).toContain(en.setPassword.errorSamePassword)
+    expect(html).not.toContain('at least')
+  })
+
   it('a nickname that is too long is flagged beside its field', () => {
     const html = render(createElement(SetPasswordForm, { status: 'nickname-error', nameOnly: true }))
     expect(html).toContain(en.setPassword.errorNickname)

@@ -19,6 +19,7 @@ function dbFailure(where: string, error: { code?: string; message: string }): Re
 
 function authFailure(error: AuthError): ErrorCode {
   if (isAuthRetryableFetchError(error) || (error.status ?? 0) >= 500) return 'unavailable'
+  if (error.code === 'same_password') return 'conflict'
   return error.status === 422 ? 'invalid' : 'unauthenticated'
 }
 

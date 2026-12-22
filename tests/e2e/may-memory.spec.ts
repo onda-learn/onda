@@ -84,11 +84,18 @@ for (const [name, width] of [['phone', 390], ['wide', 1100]] as const) {
     await expect(section.getByText(memories[2]!)).toBeHidden()
 
     // Cancel changes nothing.
-    await section.getByRole('button', { name: m('mayMemory.removeAll'), exact: true }).click()
+    const opener = section.getByRole('button', { name: m('mayMemory.removeAll'), exact: true })
+    await opener.click()
     const dialog = page.getByRole('dialog', { name: m('mayMemory.confirmTitle') })
+    await expect(dialog.getByRole('button', { name: m('mayMemory.keep') })).toBeFocused()
     await shot(page, `confirm-${name}`)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
+    await opener.click()
     await dialog.getByRole('button', { name: m('mayMemory.keep') }).click()
     await expect(dialog).toBeHidden()
+    await expect(opener).toBeFocused()
     await expect(rows).toHaveCount(4)
     expect([await liveOf('companion_memories', who.id), await liveOf('companion_journal_entries', who.id)]).toEqual([2, 2])
 

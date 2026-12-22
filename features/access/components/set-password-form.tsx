@@ -9,7 +9,7 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
 
-export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'nickname-error' | 'password-error' | 'unavailable' | 'expired-link'
+export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'nickname-error' | 'password-error' | 'same-password' | 'unavailable' | 'expired-link'
 
 // The display name comes first: the member enters it when they first set a password. A recovering member has one already.
 // `nameOnly` is the code sign-in: there is no password to ask. The nickname and the avatar are optional, and none is picked for the member.
@@ -65,7 +65,7 @@ export function SetPasswordForm({ status, recovery = false, nameOnly = false, on
             autoFocus={recovery}
             hint={t('passwordHint')}
             disabled={busy}
-            error={status === 'password-error' ? t('error', { min: PASSWORD_MIN }) : undefined}
+            error={status === 'password-error' ? t('error', { min: PASSWORD_MIN }) : status === 'same-password' ? t('errorSamePassword') : undefined}
           />
         )}
       </div>
