@@ -6,6 +6,9 @@ import { cardFor } from '../may/_data/may'
 import { statesOf } from '../screens'
 import { lesson } from './_data/lesson'
 
+// The card states show the lesson ready, with Mây's card over it.
+const isCard = (state: string): state is `card${string}` => state.startsWith('card')
+
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('video'), (await searchParams).state)
   const may = cardFor('video', state, 'ready')
@@ -13,7 +16,7 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell exitHref="/studio/lessons" width="media">
       <LessonVideoView
         lesson={lesson}
-        state={state === 'card' || state === 'card-reply' ? 'ready' : state}
+        state={isCard(state) ? 'ready' : state}
         quizHref="/studio/quiz"
         playNextHref="/studio/video"
         companion={may && <MayChat key={state} {...may} />}

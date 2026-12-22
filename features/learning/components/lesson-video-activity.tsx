@@ -1,7 +1,9 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LessonMay } from '@/features/companion/components/lesson-may'
+import { useMay } from '@/features/companion/components/may-provider'
 import { completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
 import { LessonVideoView, type VideoLesson, type VideoViewState } from '@/features/learning/components/lesson-video-view'
 import { VideoPlayer } from '@/features/learning/components/video-player'
@@ -32,6 +34,8 @@ export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHre
   const leave = useLearningFailure()
   const [state, setState] = useState<VideoViewState>('loading')
   const [attempt, setAttempt] = useState(0)
+  const media = useRef<HTMLVideoElement>(null)
+  const may = useMay()
 
   const onReady = useCallback(() => setState((s) => (s === 'loading' ? 'ready' : s)), [])
   const onError = useCallback(() => setState('error'), [])
@@ -53,8 +57,8 @@ export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHre
   }
 
   return (
-    <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} onRetry={retry} onRetrySave={finish}>
-      <VideoPlayer key={attempt} url={url} onReady={onReady} onEnded={finish} onError={onError} />
+    <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} companion={may && <LessonMay step="video" media={media} />} onRetry={retry} onRetrySave={finish}>
+      <VideoPlayer key={attempt} mediaRef={media} url={url} onReady={onReady} onEnded={finish} onError={onError} />
     </LessonVideoView>
   )
 }

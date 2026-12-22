@@ -1,4 +1,6 @@
 import { getTranslations } from 'next-intl/server'
+import { MayProvider } from '@/features/companion/components/may-provider'
+import { mayForLesson } from '@/features/companion/services/may-for-lesson'
 import { memberPage } from '@/features/access/components/member-page'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
@@ -38,6 +40,9 @@ export default async function Page({ params, searchParams }: Props) {
       completed: view.activities.map((a) => done.has(a.id)),
       activityHrefs: view.activities.map((_, i) => at(i + 1)),
     }
+    const may = await mayForLesson(client, memberId, view)
+    // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
+    const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
     const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : 'leftQuiz')}</StateNotice>
@@ -45,7 +50,7 @@ export default async function Page({ params, searchParams }: Props) {
     if (activity.kind === 'video') {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
-      return (
+      return withMay(
         <ScreenShell exitHref="/lessons" width="media">
           {preview}
           {leftNotice}
@@ -57,7 +62,7 @@ export default async function Page({ params, searchParams }: Props) {
             nextHref={nextHref}
             nextIsVideo={view.activities[pos]?.kind === 'video'}
           />
-        </ScreenShell>
+        </ScreenShell>,
       )
     }
 
@@ -68,7 +73,7 @@ export default async function Page({ params, searchParams }: Props) {
     const index = Number.isInteger(asked) && asked >= 1 && asked <= questions.length ? asked - 1 : 0
     const question = questions[index]!
     const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind === 'video')
-    return (
+    return withMay(
       <ScreenShell exitHref="/lessons">
         {preview}
         {leftNotice}
@@ -85,7 +90,7 @@ export default async function Page({ params, searchParams }: Props) {
           replayHref={at(replay ? replay.position : 1)}
           nextHref={index + 1 < questions.length ? `${at(pos)}?q=${index + 2}` : nextHref}
         />
-      </ScreenShell>
+      </ScreenShell>,
     )
   })
 }

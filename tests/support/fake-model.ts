@@ -18,7 +18,11 @@ const readBody = (req: IncomingMessage) =>
     req.on('end', () => resolve(raw))
   })
 
-export async function startFakeModel(respond: (request: FakeRequest, call: number) => FakeReply = () => ({})): Promise<FakeModel> {
+// What the browser journey's model says: a short reply in a few parts, and a long one that a learner can stop midway.
+export const FAKE_REPLY = { parts: ['Because ', 'of ', 'traffic ', 'gives ', 'a cause.'], text: 'Because of traffic gives a cause.' }
+export const FAKE_LONG_REPLY = { first: 'Slowly', parts: ['Slowly ', ...Array.from({ length: 40 }, (_, i) => `word${i} `)] }
+
+export async function startFakeModel(respond: (request: FakeRequest, call: number) => FakeReply = () => ({}), port = 0): Promise<FakeModel> {
   const requests: FakeRequest[] = []
   const server = createServer(async (req, res) => {
     const request: FakeRequest = { authorization: req.headers.authorization, body: JSON.parse(await readBody(req)) }
@@ -43,7 +47,7 @@ export async function startFakeModel(respond: (request: FakeRequest, call: numbe
     res.write('data: [DONE]\n\n')
     res.end()
   })
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  await new Promise<void>((resolve) => server.listen(port, '127.0.0.1', resolve))
   return {
     baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
     requests,

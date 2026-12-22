@@ -2,6 +2,8 @@
 
 import { useReducer, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { LessonMay } from '@/features/companion/components/lesson-may'
+import { useMay } from '@/features/companion/components/may-provider'
 import { checkAnswerAction, completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
 import { QuizView, type EarlierAnswer } from '@/features/learning/components/quiz-view'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
@@ -35,6 +37,7 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
 
 export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier: earlierNow }: Props) {
   const router = useRouter()
+  const may = useMay()
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(quizReducer, initialQuizState)
   // Try again remounts the view so its local selection clears.
@@ -97,6 +100,7 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
       onSelect={(index) => dispatch({ type: 'select', index })}
       onPrimary={onPrimary}
       onReveal={() => setRevealed(true)}
+      companion={mode === 'practice' && may ? <LessonMay step="quiz" question={{ id: questionId }} checked={state.phase !== 'question'} /> : undefined}
     />
   )
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_HINTS, nextHint, quickChoices } from '@/features/companion/quick-choices'
+import { MAX_HINTS, choiceMessage, nextHint, quickChoices } from '@/features/companion/quick-choices'
 
 const kinds = (cs: { kind: string }[]) => cs.map((c) => c.kind)
 
@@ -43,5 +43,17 @@ describe('quickChoices', () => {
       quickChoices({ step: 'summary', play: 'playing', replies: ['A', 'B', 'C'] }),
     ]
     for (const cs of all) expect(cs.length).toBeLessThanOrEqual(2)
+  })
+})
+
+describe('choiceMessage (E04-REQ-20)', () => {
+  it('turns a quick choice into one fixed English message and the choice name', () => {
+    expect(choiceMessage({ kind: 'explain' })).toEqual({ text: 'Explain this part.', choice: 'explain' })
+    expect(choiceMessage({ kind: 'hint', n: 2 })).toEqual({ text: 'Give me a hint.', choice: 'hint' })
+    expect(choiceMessage({ kind: 'reply', text: 'Did you forget a point?' })).toEqual({ text: 'Did you forget a point?', choice: 'reply' })
+  })
+
+  it('sends nothing for a choice that only leaves Mây', () => {
+    for (const kind of ['resume', 'alone', 'end'] as const) expect(choiceMessage({ kind })).toBeNull()
   })
 })

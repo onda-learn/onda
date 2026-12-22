@@ -14,11 +14,14 @@ export function VideoPlayer({
   onReady,
   onEnded,
   onError,
+  mediaRef,
 }: {
   url: string | null
   onReady: () => void
   onEnded: () => void
   onError: () => void
+  // The player's media element, so the lesson can pause and resume the video around Mây's conversation.
+  mediaRef?: React.Ref<HTMLVideoElement>
 }) {
   const playable = url !== null && classifyVideoUrl(url).ok
 
@@ -37,5 +40,5 @@ export function VideoPlayer({
   if (!playable || TEST_HOOK || url === null) return null
   // react-player's own `onReady` rides on `loadstart`, which a YouTube embed fires before React attaches its listener
   // and again only after play. `loadedmetadata` fires when the embed's API is ready, with the player already on screen.
-  return <ReactPlayer src={url} controls width="100%" height="100%" onReady={onReady} onLoadedMetadata={onReady} onEnded={onEnded} onError={onError} />
+  return <ReactPlayer ref={mediaRef} src={url} controls width="100%" height="100%" onReady={onReady} onLoadedMetadata={onReady} onEnded={onEnded} onError={onError} />
 }
