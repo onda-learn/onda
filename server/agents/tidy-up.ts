@@ -43,7 +43,7 @@ journal: one entry for each day in the conversation, using that day's date.
 - Leave out anything about health, family, money, belief, politics, or another named person.
 - Say who said what. Write as the learner's only what a \`learner\` line says. What a \`may\` line says is Mây's.
 - Never write that the learner agreed, refused or answered when no \`learner\` line does.
-- Never restate a removed memory, or anything the learner asked Mây to forget.
+- Never restate a removed memory, or anything the learner asked Mây to forget: no detail of it, not its day, time, place or person. Write only that the learner asked Mây to forget something.
 
 memories: lasting statements the learner made about themselves, their work, their goals or how they learn. At most 300 characters each.
 - A memory states only what the learner said about themselves. Never add what Mây said, a guess, or a lesson fact.
