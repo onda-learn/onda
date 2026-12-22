@@ -25,6 +25,8 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
   'second-island': { ocean: oceans.second, list: { courses, otherLessons } },
   // Mây's picture is a control, as when a model is configured.
   may: { ocean: oceans.small, list: { courses, otherLessons } },
+  // Items wait: the offer of today's review stands beside the keep-learning card.
+  review: { ocean: oceans.small, list: { courses, otherLessons } },
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -40,7 +42,7 @@ export default async function Page({ searchParams }: StudioProps) {
         target={chooseKeepLearning(list, null)}
         courses={list.courses}
         hasLessons={list.courses.length + list.otherLessons.length > 0}
-        links={links}
+        links={state === 'review' ? { ...links, review: '/studio/daily-review' } : links}
         may={state === 'may' ? <MayControl /> : undefined}
       />
     </ScreenShell>

@@ -11,9 +11,9 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('review'), (await searchParams).state)
   return (
     // The bar shows on the review list, never inside a question (E06-REQ-10.1).
-    <ScreenShell {...(state === 'empty' || state === 'list' ? { nav: { current: 'review' as const, base: '/studio' } } : { exitHref: '/studio/lessons' })}>
+    <ScreenShell {...(state === 'empty' || state === 'list' || state === 'due' ? { nav: { current: 'review' as const, base: '/studio' } } : { exitHref: '/studio/lessons' })}>
       {state === 'empty' && <ReviewEmptyView lessonsHref="/studio/lessons" />}
-      {state === 'list' && <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" />}
+      {(state === 'list' || state === 'due') && <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" dailyHref={state === 'due' ? '/studio/daily-review' : undefined} />}
       {state === 'not-answered' && <ReviewNotAnsweredView lessonHref="/studio/video" />}
       {(state === 'question' || state === 'earlier' || state === 'checked') && (
         <QuizView

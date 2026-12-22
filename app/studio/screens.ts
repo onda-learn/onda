@@ -2,7 +2,7 @@
 const defs = {
   'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error', 'unavailable'] },
   'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link'] },
-  home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island', 'may'] },
+  home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island', 'may', 'review'] },
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript'] },
@@ -10,7 +10,8 @@ const defs = {
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus', 'card', 'role-play'] },
   may: { title: 'Mây conversation', states: ['opening', 'conversation', 'typing', 'waiting', 'replying', 'failed', 'declined', 'long', 'home'] },
   ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral', 'full', 'full-2', 'full-3', 'full-4'] },
-  review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list', 'not-answered'] },
+  review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list', 'due', 'not-answered'] },
+  'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
   profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error'] },

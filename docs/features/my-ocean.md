@@ -51,7 +51,7 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 ## The home page
 
-The learner's first screen, at `/`. It answers one question: what do I learn today? Sign-in, the end of first run, the end of a lesson (the summary) and My Ocean all lead to it. Three blocks fit one phone screen, then the courses follow.
+The learner's first screen, at `/`. It answers one question: what do I learn today? Sign-in, the end of first run, the end of a lesson (the summary) and My Ocean all lead to it. Three blocks fit one phone screen, then the review offer and the courses follow.
 
 1. **Greeting.** The learner's avatar and display name, and one short line spoken by Mây. With a model configured, Mây's picture opens [her conversation](companion.md#the-home-conversation). The line depends on the state:
 
@@ -65,7 +65,8 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
    "Learned" means a learning day: a day with a completed activity, a submitted answer or a review rating, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
 2. **Reef.** The island being built is the main picture, at full content width. The streak and the star total sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
 3. **Keep-learning card.** The target lesson's title, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
-4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
+4. **Review offer.** While an item is due and fewer than three were rated today, a card beside the keep-learning card offers [today's review](daily-review.md). It shows no number and uses no primary action color. It is absent otherwise.
+5. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
 
 At 390 × 844 the greeting, the reef with its chips and the card with its action show without scrolling. At 360 × 640 the action still shows above the bottom bar.
 

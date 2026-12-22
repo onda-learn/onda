@@ -14,7 +14,7 @@ Each page follows one process from start to finish, across people, screens and s
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming and reviewing a lesson are built. The rest are planned. The pilot works without courses or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming, reviewing a lesson and the daily review are built. The rest are planned. The pilot works without courses or AI.
 
 | Page | Flow | Status |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and release a lesson to members | Planned |
 | [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |
 | [Review a previous question](review-lesson.md) | E01 · Practice again before replaying the video | Built |
-| [Do the daily review](review-daily.md) | E09 · Recall a few due items each day | Planned |
+| [Do the daily review](review-daily.md) | E09 · Recall a few due items each day | Built |
 
 Status is `Planned` or `Built`.
 

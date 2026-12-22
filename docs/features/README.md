@@ -24,7 +24,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
-| [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Planned |
+| [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
 | [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, summary rewards and the home page | Built |
 | [Companion](companion.md) | E04 · What Mây answers, privacy of conversations and sensitive topics | Built, Planned |
 

@@ -141,6 +141,22 @@ describe('today’s session (E09-REQ-4)', () => {
     expect((await session(who, 1)).length).toBe(3 - rated)
   })
 
+  // E09-REQ-24: leaving after one item keeps its rating; the rest stay due.
+  it('keeps the rating of the first item when the learner leaves, and offers the other two', async () => {
+    const who = await newCaller()
+    const l = await lesson(1, 2)
+    await finish(who, l)
+    const first = await session(who, 1)
+    expect(first).toHaveLength(3)
+    const card = first[0]!
+    const done = card.kind === 'flashcard'
+      ? await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: card.itemId, rating: 'good' })
+      : await answerReviewQuestion(deps(who, 1), who.id, { itemId: card.itemId, attemptId: crypto.randomUUID(), choiceId: l.questions[0]!.wrong })
+    expect(done.success).toBe(true)
+    const back = await session(who, 1)
+    expect(back.map((c) => c.itemId).sort()).toEqual(first.slice(1).map((c) => c.itemId).sort())
+  })
+
   it('brings the longest-waiting items first', async () => {
     const who = await newCaller()
     const [a, b] = [await lesson(2, 2), await lesson(2, 2)]
