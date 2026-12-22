@@ -41,6 +41,7 @@ export function LessonSummary({
   oceanHref,
   mapHref = null,
   rewards = null,
+  companion,
 }: {
   summary: SummaryData
   homeHref: string
@@ -49,6 +50,8 @@ export function LessonSummary({
   // The map of the course that holds this lesson, when one does.
   mapHref?: string | null
   rewards?: Rewards | null
+  // The invitation to Mây, when the installation has a model configured.
+  companion?: React.ReactNode
 }) {
   const t = useTranslations('summary')
   return (
@@ -56,6 +59,7 @@ export function LessonSummary({
       <Mascot size={88} />
       <ScreenHeading title={summary.headline} />
       {rewards && <RewardLines rewards={rewards} />}
+      {companion && <div className="mt-4">{companion}</div>}
       <Footer>
         <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
         {mapHref && <QuietAction href={mapHref}>{t('map')}</QuietAction>}

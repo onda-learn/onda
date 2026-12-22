@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { screens } from '../../app/studio/screens'
 import { SCENE_ORDER, SLOTS } from '@/features/ocean/services/islands'
@@ -50,10 +50,10 @@ for (const s of screens) {
       })
       expect(sizes.filter((px) => ![14, 16, 18, 20].includes(px))).toEqual([])
       // The wide layout (E08-REQ-25): no sideways scroll and only stock sizes at every width from 761 px.
-      for (const width of WIDE_WIDTHS) {
+      for (const width of [390, ...WIDE_WIDTHS]) {
         await page.setViewportSize({ width, height: 800 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBeLessThanOrEqual(0)
-        expect(await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))].filter((px) => !['14px', '16px', '18px', '20px'].includes(px))), `${width}px`).toEqual([])
+        expect(await page.evaluate(() => [...new Set([...document.querySelectorAll('main *, [role=dialog] *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))].filter((px) => !['14px', '16px', '18px', '20px'].includes(px))), `${width}px`).toEqual([])
       }
       expect(errors).toEqual([])
     })
@@ -138,11 +138,11 @@ test('the quiz selection can change before Check', async ({ page }) => {
   await page.goto('/studio/quiz?state=question')
   const check = page.getByRole('button', { name: messages('en').quiz.check })
   await expect(check).toBeDisabled()
-  await page.getByRole('button', { name: /^A/ }).click()
+  await page.getByRole('button', { name: /^A / }).click()
   await expect(check).toBeEnabled()
   await page.getByRole('button', { name: /^B/ }).click()
   await expect(page.getByRole('button', { name: /^B/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: /^A/ })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: /^A / })).toHaveAttribute('aria-pressed', 'false')
 })
 
 // E05-REQ-04.2: five lectures, so a theme with fewer landmarks reuses them.
@@ -646,4 +646,176 @@ test('the lessons mock lists lessons in a grid and the ocean mock puts the islan
   const done = (await page.locator('[data-finished-island]').first().boundingBox())!
   expect(reef.width).toBeGreaterThanOrEqual(540)
   expect(done.x).toBeGreaterThanOrEqual(reef.x + reef.width)
+})
+
+// Mây (story 4.3). Copy comes from the message keys; the tests assert roles, counts, states and sizes.
+const may = messages('en').companion
+const mayDialog = (page: Page) => page.getByRole('dialog')
+const mayField = (page: Page) => mayDialog(page).getByRole('textbox', { name: may.message })
+const maySend = (page: Page) => mayDialog(page).getByRole('button', { name: may.send })
+const row = (page: Page) => page.getByRole('button', { name: new RegExp(`^${may.askTitle}`) })
+const card = (page: Page) => page.getByRole('complementary', { name: may.name })
+const openChat = (page: Page) => card(page).getByRole('button', { name: may.openChat })
+const bubbles = (page: Page) => mayDialog(page).getByRole('log').locator('> div')
+const choices = (page: Page) => card(page).locator('[data-choice]')
+
+for (const [slug, state] of [['video', 'ready'], ['quiz', 'question'], ['summary', 'complete']] as const) {
+  test(`the ${slug} mock shows Mây collapsed as one row, and the row expands the card (E04-REQ-19, 28)`, async ({ page }) => {
+    await page.goto(`/studio/${slug}?state=${state}`)
+    await expect(row(page)).toHaveCount(1)
+    await expect(row(page)).toHaveAttribute('aria-expanded', 'false')
+    await expect(row(page).locator('img')).toHaveAttribute('src', /may\.svg/)
+    await expect(card(page)).toHaveCount(0)
+    await row(page).click()
+    await expect(card(page)).toBeVisible()
+    await expect(row(page)).toHaveCount(0)
+    await expect(choices(page).first()).toBeFocused()
+    await card(page).getByRole('button', { name: may.collapse }).click()
+    await expect(row(page)).toBeFocused()
+  })
+}
+
+// The card on each step: its quick choices and the control to the full screen. Hints never exceed two.
+const CHOICES: [string, string, number][] = [
+  ['video', 'card', 2],
+  ['video', 'card-reply', 2],
+  ['quiz', 'card', 2],
+  ['quiz', 'hint', 2],
+  ['quiz', 'hint-last', 1],
+  ['summary', 'card', 1],
+  ['summary', 'role-play', 2],
+]
+for (const [slug, state, count] of CHOICES) {
+  test(`the ${slug} mock ?state=${state} shows the card with ${count} quick choice(s) (E04-REQ-19, 20)`, async ({ page }) => {
+    await page.goto(`/studio/${slug}?state=${state}`)
+    await expect(card(page)).toBeVisible()
+    await expect(row(page)).toHaveCount(0)
+    await expect(choices(page)).toHaveCount(count)
+    await expect(openChat(page)).toBeVisible()
+    await expect(card(page).getByRole('button', { name: may.collapse })).toBeVisible()
+    const hints = card(page).getByRole('button', { name: /\d\/2/ })
+    await expect(hints).toHaveCount(slug === 'quiz' && state !== 'hint-last' ? 1 : 0)
+  })
+}
+
+test('the card and the conversation show one thread (E04-REQ-20)', async ({ page }) => {
+  await page.goto('/studio/video?state=card-reply')
+  const reply = (await card(page).locator('p').last().innerText()).trim()
+  await openChat(page).click()
+  await expect(bubbles(page).last()).toContainText(reply)
+  await expect(bubbles(page)).toHaveCount(3)
+})
+
+for (const [slug, state, key] of [['video', 'card', 'backToVideo'], ['quiz', 'card', 'backToQuiz'], ['summary', 'card', 'backToLesson']] as const) {
+  test(`the return control on the ${slug} step names its target, and closing returns focus to the card (E04-REQ-21, 29)`, async ({ page }) => {
+    await page.goto(`/studio/${slug}?state=${state}`)
+    await openChat(page).click()
+    await expect(mayField(page)).toBeFocused()
+    await mayDialog(page).getByRole('button', { name: may[key] }).click()
+    await expect(mayDialog(page)).toHaveCount(0)
+    await expect(openChat(page)).toBeFocused()
+  })
+}
+
+for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 'declined', 'long']) {
+  test(`the Mây mock ?state=${state} has the header, thread and composer (E04-REQ-21, 22, 23, 28)`, async ({ page }) => {
+    await page.goto(`/studio/may?state=${state}`)
+    const dialog = mayDialog(page)
+    await expect(dialog.getByRole('heading', { level: 2, name: may.name })).toBeVisible()
+    await expect(dialog.getByText(may.badge, { exact: true })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: may.backToVideo })).toBeVisible()
+    await expect(dialog.getByRole('button', { name: may.close })).toBeVisible()
+    await expect(dialog.getByRole('log')).toBeVisible()
+    await expect(mayField(page)).toBeFocused()
+    // Every control is a 44 px target.
+    for (const box of await dialog.getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+      expect(box.height).toBeGreaterThanOrEqual(43.5)
+      expect(box.width).toBeGreaterThanOrEqual(43.5)
+    }
+    // Send needs text, and a reply being written takes the send control away.
+    if (state === 'replying') {
+      await expect(maySend(page)).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: may.stop })).toBeVisible()
+    } else {
+      await expect(maySend(page)).toBeEnabled({ enabled: state === 'typing' })
+    }
+  })
+}
+
+test('the card’s controls are 44 px targets', async ({ page }) => {
+  await page.goto('/studio/quiz?state=card')
+  for (const box of await card(page).getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+    expect(box.height).toBeGreaterThanOrEqual(43.5)
+    expect(box.width).toBeGreaterThanOrEqual(43.5)
+  }
+})
+
+test('the Mây mock offers two suggestions until the learner writes (E04-REQ-22)', async ({ page }) => {
+  await page.goto('/studio/may?state=opening')
+  await expect(mayDialog(page).getByRole('log').locator('~ div button')).toHaveCount(2)
+  await page.goto('/studio/may?state=conversation')
+  await expect(mayDialog(page).getByRole('log')).toBeVisible()
+  await expect(mayDialog(page).getByRole('log').locator('~ div button')).toHaveCount(0)
+})
+
+test('the Mây mock keeps the learner’s message when a reply fails, and shows a decline as a normal message (E04-REQ-27)', async ({ page }) => {
+  await page.goto('/studio/may?state=failed')
+  const dialog = mayDialog(page)
+  await expect(dialog.getByRole('alert').getByRole('button', { name: may.retry })).toBeVisible()
+  await expect(bubbles(page).last()).toHaveClass(/ml-auto/)
+  await page.goto('/studio/may?state=conversation')
+  const normal = await bubbles(page).count()
+  await page.goto('/studio/may?state=declined')
+  await expect(mayDialog(page).getByRole('alert')).toHaveCount(0)
+  await expect(bubbles(page)).toHaveCount(normal + 2)
+  await expect(bubbles(page).last()).not.toHaveClass(/ml-auto/)
+})
+
+test('the Mây thread scrolls on its own, wraps long text and offers a jump to the newest message (E04-REQ-22)', async ({ page }) => {
+  await page.goto('/studio/may?state=long')
+  const thread = mayDialog(page).getByLabel(may.thread)
+  const m = () => thread.evaluate((el) => ({ gap: el.scrollHeight - el.clientHeight - el.scrollTop, over: el.scrollHeight > el.clientHeight, wide: el.scrollWidth > el.clientWidth }))
+  expect(await m()).toMatchObject({ gap: 0, over: true, wide: false })
+  // The page behind stays put while the thread is at its end.
+  await thread.hover()
+  await page.mouse.wheel(0, 400)
+  expect(await page.evaluate(() => scrollY)).toBe(0)
+  await expect(mayDialog(page).getByRole('button', { name: may.newest })).toHaveCount(0)
+  await thread.evaluate((el) => el.scrollTo(0, 0))
+  const jump = mayDialog(page).getByRole('button', { name: may.newest })
+  await expect(jump).toBeVisible()
+  await jump.click()
+  await expect(jump).toHaveCount(0)
+  expect((await m()).gap).toBe(0)
+})
+
+test('the composer keeps its text across close and reopen, grows, and sends on Enter (E04-REQ-23, 29)', async ({ page }) => {
+  await page.goto('/studio/video?state=card')
+  await openChat(page).click()
+  await expect(mayField(page)).toBeFocused()
+  const field = mayField(page)
+  const one = (await field.boundingBox())!.height
+  await field.fill('First line')
+  await field.press('Shift+Enter')
+  await field.pressSequentially('Second line')
+  await expect(field).toHaveValue('First line\nSecond line')
+  expect((await field.boundingBox())!.height).toBeGreaterThan(one)
+  await mayDialog(page).getByRole('button', { name: may.backToVideo }).click()
+  await expect(mayDialog(page)).toHaveCount(0)
+  await expect(openChat(page)).toBeFocused()
+  await openChat(page).click()
+  await expect(mayField(page)).toHaveValue('First line\nSecond line')
+  await mayField(page).press('Enter')
+  await expect(mayField(page)).toHaveValue('')
+  await page.keyboard.press('Escape')
+  await expect(openChat(page)).toBeFocused()
+})
+
+test('the Mây dialog uses the reading column from 761 px', async ({ page }) => {
+  await page.goto('/studio/may?state=conversation')
+  for (const width of [390, 761, 1280]) {
+    await page.setViewportSize({ width, height: 800 })
+    const box = (await mayDialog(page).boundingBox())!
+    expect(box.width, `${width}px`).toBe(width < 761 ? width : Math.min(640, width))
+  }
 })

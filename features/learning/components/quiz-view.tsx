@@ -40,6 +40,7 @@ export function QuizView({
   earlierRevealed = false,
   replayHref,
   nextHref,
+  companion,
   onSelect,
   onPrimary,
   onReveal,
@@ -57,6 +58,8 @@ export function QuizView({
   earlierRevealed?: boolean
   replayHref: string
   nextHref: string
+  // The invitation to Mây, when the installation has a model configured.
+  companion?: React.ReactNode
   onSelect?: (index: number) => void
   onPrimary?: () => void
   onReveal?: () => void
@@ -153,6 +156,7 @@ export function QuizView({
           <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>
         )}
       </div>
+      {companion && <div className="mt-4">{companion}</div>}
       <Footer pinned>
         {primary}
         {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}

@@ -92,6 +92,7 @@ Use the rounded scale above. Reserve pills for progress tracks and small badges.
 - Make the whole answer row a single control. Use a 2px border, a 33px letter tile, left-aligned wrapping text and a visible selection mark. Expose selected state to assistive technology.
 - Pair a 7px segmented track with a localized activity count. For long sequences use a continuous bar if segments no longer fit.
 - Put feedback directly after the choices. Pair a result label with a concrete explanation and a next action. Announce changes in reading order.
+- Show Mây as one card per lesson step, collapsed to a single row, and open the full-screen conversation from it. Details in [patterns](patterns.md).
 - Use a visible focus ring with separation from the control. Strengthen the prototype orange with a dark outer outline on light backgrounds. Keep focus distinct from selection.
 
 ### shadcn components
