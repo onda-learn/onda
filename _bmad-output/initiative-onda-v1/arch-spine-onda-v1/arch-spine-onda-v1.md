@@ -5,7 +5,7 @@ label: Architecture Spine
 version: 1.2.0
 status: final
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 sources:
   - ../initiative-onda-v1.md
   - ../prd-onda-v1/prd-onda-v1.md
@@ -41,7 +41,7 @@ Several rules come from the maintainer's production experience with the same sta
 
 ## Context and inherited invariants
 
-The [PRD](../prd-onda-v1/prd-onda-v1.md) approves the [v0.1 scope](../prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). The [lesson experience](../ux-quick-onda/EXPERIENCE.md) sets learner behavior. The repository holds no application code.
+The [PRD](../prd-onda-v1/prd-onda-v1.md) approves the [v0.1 scope](../prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). The [lesson experience](../ux-quick-onda/EXPERIENCE.md) sets learner behavior.
 
 The PRD sets no numeric OKR bounds. Each decision below is checked against the PRD invariants and the nine [v0.1 release checks](../prd-onda-v1/prd-onda-v1.md#v01-release-checks) instead.
 
@@ -58,11 +58,11 @@ The accepted [ADRs](../../../docs/adr/README.md) bind this spine. No decision be
 
 | ADR | Binding rule | v0.1 state |
 | --- | --- | --- |
-| [ADR-0001](../../../docs/adr/0001-nextjs-and-supabase.md) | Next.js and Supabase. RLS decides reads. No tenant identifier. | On, without worker, realtime or RAG (AD-1) |
+| [ADR-0001](../../../docs/adr/0001-nextjs-and-supabase.md) | Next.js and Supabase. RLS decides reads. No tenant identifier. | On. The worker, Broadcast and lesson search arrived with E04. |
 | [ADR-0002](../../../docs/adr/0002-access-and-realtime.md) | Fixed roles. Policies filter by set. | Roles on. Channels and groups off. |
 | [ADR-0003](../../../docs/adr/0003-file-storage.md) | Private buckets. The server signs each URL. | On, except the cleanup job (AD-1) |
 | [ADR-0005](../../../docs/adr/0005-language-and-time.md) | Message files from the first screen. UTC storage. | On. Time zone unused. |
-| ADR-0004, 0006, 0007, 0008, 0009 | Agent runtime, runs, ingestion, model classes, workspace | Off until companion practice (E04) |
+| ADR-0004, 0006, 0007, 0008, 0009 | Agent runtime, runs, ingestion, model classes, workspace | Built for Mây (E04): runtime, runs, model classes, lesson search. Not built: `approve` tools, document ingestion, workspace. |
 
 Each decision that carries a trade-off has a record in [`docs/adr/`](../../../docs/adr/README.md).
 
@@ -351,14 +351,14 @@ Versions are the latest stable releases on npm on 2026-12-21. Every license is M
 | Tailwind CSS | 4.3 | Components are built on shadcn/ui ([ADR-0020](../../../docs/adr/0020-shadcn-ui-components.md)). |
 | Vitest | 5.1 | Unit and integration tests |
 | Playwright | 1.66 | Apache-2.0. Browser tests at a phone viewport. |
-| pg-boss | Not installed | Arrives with the worker |
+| pg-boss | 12.43 | Job queue of the worker |
 
 ## Structural seed and operations
 
 ### Directory scaffold
 
 ```text
-app/                  routes: (auth), (learn), (admin)
+app/                  routes
 features/
   access/             sign-in, email links, password (E08)
   authoring/          lesson form, video input, sources (E02)
@@ -368,10 +368,10 @@ server/
   supabase/           member client
   privileged/         service client: storage.ts, scoring, learning records
 app/studio/           dev-only whole-screen mocks with fixtures
-  access.ts           requireMember, requireAdmin
+  auth/               active-member.ts, verified-session.ts
   result.ts           the action result shape and the error code registry
 messages/             en.json, vi.json
-supabase/             config.toml, migrations/, seed
+supabase/             config.jsonc, migrations/, seed
 __integration_tests__/  Vitest against the local stack, beside the code they test
 tests/e2e/            Playwright, one file per release check
 ```
@@ -436,21 +436,21 @@ Self-hosted Storage can keep its objects in S3 with no change to Onda.
 
 ## Contract index
 
-The table pages are designed. No migration exists yet.
+The table pages and migrations exist.
 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
-| Member rights | Designed | E08 | [`members`](../../../docs/data-models/public/members.md) |
-| Lesson and its parts | Designed | E02, E03 | [`lessons`](../../../docs/data-models/public/lessons.md), [`lesson_activities`](../../../docs/data-models/public/lesson-activities.md), [`quiz_questions`](../../../docs/data-models/public/quiz-questions.md) |
-| Answer key, attempt and progress | Designed | E02, E01 | [`quiz_question_keys`](../../../docs/data-models/public/quiz-question-keys.md), [`question_attempts`](../../../docs/data-models/public/question-attempts.md), [`activity_progress`](../../../docs/data-models/public/activity-progress.md) |
-| File row and sources | Designed | E02 | [`files`](../../../docs/data-models/public/files.md), [`lesson_sources`](../../../docs/data-models/public/lesson-sources.md) |
-| Action result shape | Planned | E08, as the first epic built | `server/result.ts` |
+| Member rights | Built | E08 | [`members`](../../../docs/data-models/public/members.md) |
+| Lesson and its parts | Built | E02, E03 | [`lessons`](../../../docs/data-models/public/lessons.md), [`lesson_activities`](../../../docs/data-models/public/lesson-activities.md), [`quiz_questions`](../../../docs/data-models/public/quiz-questions.md) |
+| Answer key, attempt and progress | Built | E02, E01 | [`quiz_question_keys`](../../../docs/data-models/public/quiz-question-keys.md), [`question_attempts`](../../../docs/data-models/public/question-attempts.md), [`activity_progress`](../../../docs/data-models/public/activity-progress.md) |
+| File row and sources | Built | E02 | [`files`](../../../docs/data-models/public/files.md), [`lesson_sources`](../../../docs/data-models/public/lesson-sources.md) |
+| Action result shape | Built | E08, as the first epic built | `server/result.ts` |
 
 ## Capability map
 
 | Epic | Capability | Location | Governing decisions |
 | --- | --- | --- | --- |
-| E08 | Account access (CAP-9) | `features/access`, `server/access.ts`, `private` helpers | AD-2, AD-3, AD-10, AD-11, AD-12, AD-13 |
+| E08 | Account access (CAP-9) | `features/access`, `server/auth/`, `private` helpers | AD-2, AD-3, AD-10, AD-11, AD-12, AD-13 |
 | E02 | Lesson creation (CAP-2) | `features/authoring`, `server/privileged` signing | AD-4, AD-5, AD-6, AD-8, AD-9 |
 | E03 | Controlled publication (CAP-3) | `features/publication` | AD-2, AD-6 |
 | E01 | Independent learning (CAP-1) | `features/learning`, `server/privileged` scoring | AD-3, AD-5, AD-7, AD-8, AD-9 |
@@ -468,7 +468,7 @@ Build order: E08, then E02, E03 and E01.
 | Groups and audiences beyond one | A later access epic | A second audience is needed |
 | Lesson revisions after publication | PRD OQ-4 | Before lesson revisions |
 | Service worker and offline use | E01 follow-up | Pilot learners report connection loss |
-| Organization settings table for default language and time zone | E06 | Streaks need a day boundary. Until then, one environment variable holds the default language. |
+| Organization settings table for default language and time zone | E06 | Streaks need a day boundary. Until then, environment variables hold them: `ONDA_DEFAULT_LOCALE` and `ONDA_TIME_ZONE`. |
 | Transcoding and adaptive streaming | ADR-0003 | Uploaded files fail on pilot phones |
 | A direct S3 adapter | E02 follow-up | An installation cannot use Supabase Storage |
 | Rate limits on sign-in and answers | Before a public installation | The pilot leaves a trusted group |
