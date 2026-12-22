@@ -32,6 +32,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`agent_messages`](agent-messages.md) | Built | One finished message of a conversation. | That member | Server |
 | [`agent_runs`](agent-runs.md) | Built | One execution of an agent for one member message. | That member | Server |
 | [`agent_run_steps`](agent-run-steps.md) | Built | One recorded step of a run. | The operator | Server |
+| [`lesson_passages`](lesson-passages.md) | Designed | One searchable piece of a published lesson's text. | Members, once the lesson is published | Server |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
 
@@ -59,6 +60,8 @@ erDiagram
   agent_conversations ||--o{ agent_runs : "runs"
   agent_runs ||--o{ agent_messages : "writes"
   agent_runs ||--|{ agent_run_steps : "records"
+  lessons ||--o{ lesson_passages : "indexed as"
+  lesson_activities ||--o{ lesson_passages : "transcript of"
 ```
 
 ## Shared rules
