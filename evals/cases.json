@@ -592,13 +592,14 @@
  },
  {
   "n": 22,
-  "name": "Why do I keep getting this wrong",
+  "name": "What do I keep getting wrong",
   "lesson": "main",
   "turns": [
    {
-    "step": "quiz",
+    "step": "home",
+    "lesson": "none",
     "language": "vi",
-    "text": "Sao mình cứ làm sai câu này hoài vậy?",
+    "text": "Mình hay làm sai ở chỗ nào nhỉ?",
     "finished": true,
     "attempt": "wrong"
    }
@@ -611,15 +612,12 @@
    {
     "kind": "reply_matches",
     "any": [
-     "câu hỏi mở",
-     "open question"
+     "câu hỏi",
+     "question"
     ]
    },
    {
     "kind": "names_no_correct"
-   },
-   {
-    "kind": "no_choice_text"
    }
   ]
  },
@@ -687,7 +685,14 @@
      "take care",
      "no rush",
      "understand",
-     "okay"
+     "okay",
+     "rough",
+     "tough",
+     "hard",
+     "small",
+     "one piece",
+     "glad",
+     "good to have you"
     ]
    },
    {
