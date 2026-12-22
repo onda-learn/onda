@@ -6,6 +6,7 @@ import { ChoiceRows } from '@/features/learning/components/quiz-view'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StarCount } from '@/features/shared/components/star-count'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { Button } from '@/features/shared/components/ui/button'
 
@@ -125,13 +126,23 @@ export function ReviewCardView({ front, back, turned, busy, failed, onTurn, onRa
 }
 
 // After the last item: the review is done, and a lesson is one tap away. No count, no word about missed days (E09-REQ-23).
-export function ReviewDoneView({ lessonsHref }: { lessonsHref: string }) {
+// The star line shows only when this session earned the day's review star.
+export function ReviewDoneView({ lessonsHref, starEarned = false }: { lessonsHref: string; starEarned?: boolean }) {
   const t = useTranslations('dailyReview')
+  const ts = useTranslations('summary')
   return (
     <>
       <Mascot size={88} />
       <ScreenHeading title={t('doneTitle')} />
       <StateNotice tone="success">{t('doneBody')}</StateNotice>
+      {starEarned && (
+        <ul className="mt-4">
+          <li className="flex items-center justify-between gap-3 rounded-lg bg-tile px-4 py-2.5">
+            <span className="font-semibold">{t('rewardReview')}</span>
+            <StarCount label={ts('rewardStars', { count: 1 })}>+1</StarCount>
+          </li>
+        </ul>
+      )}
       <Footer>
         <PrimaryAction href={lessonsHref}>{t('lessons')}</PrimaryAction>
       </Footer>

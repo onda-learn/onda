@@ -11,7 +11,7 @@ const defs = {
   may: { title: 'Mây conversation', states: ['opening', 'conversation', 'typing', 'waiting', 'replying', 'failed', 'declined', 'long', 'home'] },
   ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral', 'full', 'full-2', 'full-3', 'full-4'] },
   review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list', 'due', 'not-answered'] },
-  'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done'] },
+  'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done', 'done-star'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
   profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error'] },

@@ -30,11 +30,11 @@ Sign in. You finished at least one lesson on an earlier day.
    - Correct: the learner rates it Hard, Good or Easy.
 4. For a flashcard, the learner reads the front, recalls the answer, turns the card and rates it Again, Hard, Good or Easy.
 5. Onda schedules the item's next return and shows the next item.
-6. After the last item, Onda says the review is done and offers a lesson.
+6. After the last item, Onda says the review is done and offers a lesson. When the learner has rated every item Onda offered that day, the end shows the day's [review star](../features/daily-review.md#rewards).
 
 ## Result
 
-Each rated item has a new return date. The day counts as a learning day.
+Each rated item has a new return date. The day counts as a learning day. Rating every item offered that day earns 1 star, once per day.
 
 ## Failures
 

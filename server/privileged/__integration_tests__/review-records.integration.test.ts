@@ -414,3 +414,87 @@ describe('the learning day (E09-REQ-8)', () => {
     expect(facts.data.ratings).toHaveLength(1)
   })
 })
+
+describe('the review star (E09)', () => {
+  // A member with `n` items due on day 1: one question and `n - 1` flashcards.
+  async function due(n: number) {
+    const who = await newCaller()
+    const l = await lesson(1, n - 1)
+    await finish(who, l)
+    const question = (await itemOf(who, { question_id: l.questions[0]!.id })).id as string
+    const cards = await Promise.all(l.flashcards.map(async (f) => (await itemOf(who, { flashcard_id: f })).id as string))
+    return { who, l, question, cards }
+  }
+  const rateCard = (who: Caller, itemId: string, ratingId = crypto.randomUUID()) => rateFlashcard(deps(who, 1), who.id, { ratingId, itemId, rating: 'good' })
+  const wrong = (who: Caller, l: Lesson, itemId: string, attemptId: string) => answerReviewQuestion(deps(who, 1), who.id, { itemId, attemptId, choiceId: l.questions[0]!.wrong })
+  const flagOf = async (id: string) => (await service.from('review_ratings').select('ends_review').eq('id', id).single()).data!.ends_review
+  const flagged = async (who: Caller) => (await service.from('review_ratings').select('id').eq('member_id', who.id).eq('ends_review', true)).data ?? []
+  const star = (r: { success: boolean; data?: { starEarned: boolean } }) => (r.success ? r.data!.starEarned : null)
+
+  it('flags the third of three due items only', async () => {
+    const { who, l, question, cards } = await due(3)
+    const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
+    expect(star(await rateCard(who, cards[0]!, ids[0]))).toBe(false)
+    expect(star(await rateCard(who, cards[1]!, ids[1]))).toBe(false)
+    expect(await wrong(who, l, question, ids[2]!)).toMatchObject({ success: true, data: { rating: 'again', starEarned: true } })
+    expect([await flagOf(ids[0]!), await flagOf(ids[1]!), await flagOf(ids[2]!)]).toEqual([false, false, true])
+  })
+
+  it('flags the only due item', async () => {
+    const { who, l, question } = await due(1)
+    const id = crypto.randomUUID()
+    expect(await wrong(who, l, question, id)).toMatchObject({ success: true, data: { starEarned: true } })
+    expect(await flagOf(id)).toBe(true)
+  })
+
+  it('flags the third rating of five due items, because the day’s offer is spent', async () => {
+    const { who, cards } = await due(5)
+    const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
+    for (const [i, id] of ids.entries()) expect(star(await rateCard(who, cards[i]!, id))).toBe(i === 2)
+    expect([await flagOf(ids[0]!), await flagOf(ids[1]!), await flagOf(ids[2]!)]).toEqual([false, false, true])
+    expect(await session(who, 1)).toEqual([])
+  })
+
+  it('does not flag while a correct answer waits for its rating, and flags the rating that follows', async () => {
+    const { who, l, question, cards } = await due(2)
+    const attemptId = crypto.randomUUID()
+    const answered = await answerReviewQuestion(deps(who, 1), who.id, { itemId: question, attemptId, choiceId: l.questions[0]!.right })
+    expect(answered).toMatchObject({ success: true, data: { isCorrect: true, starEarned: false } })
+    const cardRating = crypto.randomUUID()
+    expect(star(await rateCard(who, cards[0]!, cardRating))).toBe(false)
+    expect(await flagged(who)).toEqual([])
+
+    const ratingId = crypto.randomUUID()
+    expect(await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'good' })).toMatchObject({ success: true, data: { starEarned: true } })
+    expect(await flagOf(ratingId)).toBe(true)
+  })
+
+  it('returns the stored result when the last rating is sent again, with one flag stored', async () => {
+    const { who, l, question, cards } = await due(2)
+    expect(star(await rateCard(who, cards[0]!))).toBe(false)
+    const attemptId = crypto.randomUUID()
+    await answerReviewQuestion(deps(who, 1), who.id, { itemId: question, attemptId, choiceId: l.questions[0]!.right })
+    const ratingId = crypto.randomUUID()
+    const a = await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'good' })
+    const b = await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'good' })
+    expect(a).toMatchObject({ success: true, data: { starEarned: true } })
+    expect(b).toEqual(a)
+    expect(await flagged(who)).toEqual([{ id: ratingId }])
+  })
+
+  it('counts one review star in the derivation, even with a second flagged rating the same day', async () => {
+    const { who, l, question, cards } = await due(2)
+    await rateCard(who, cards[0]!)
+    expect(await wrong(who, l, question, crypto.randomUUID())).toMatchObject({ data: { starEarned: true } })
+    // A lesson finished later makes a new item due the same day, and its rating ends the review again.
+    const other = await lesson(1)
+    await finish(who, other, 0)
+    const extra = (await itemOf(who, { question_id: other.questions[0]!.id })).id as string
+    const second = await answerReviewQuestion(deps(who, 1), who.id, { itemId: extra, attemptId: crypto.randomUUID(), choiceId: other.questions[0]!.wrong })
+    expect(second).toMatchObject({ success: true, data: { starEarned: false } })
+    expect(await flagged(who)).toHaveLength(2)
+    const facts = await readOceanFacts({ member: who.client, service }, who.id)
+    if (!facts.success) throw new Error(facts.error)
+    expect(deriveOcean({ ...facts.data, timeZone: 'UTC', now: clockAt(1).now().toISOString() }).stars.review).toBe(1)
+  })
+})

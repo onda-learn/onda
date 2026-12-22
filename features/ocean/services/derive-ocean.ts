@@ -7,7 +7,7 @@ export type OceanInput = {
   // One row per submitted answer (`question_attempts`).
   attempts: { lessonId: string; at: string }[]
   // One row per review rating (`review_ratings`). A rated item counts as learning that day (E09-REQ-8).
-  ratings?: { at: string }[]
+  ratings?: { at: string; endsReview?: boolean }[]
   // Activities per lesson, removed lessons included. A lesson is complete when all of them are.
   activityCounts: Record<string, number>
   // IANA name of the organization's time zone.
@@ -15,7 +15,7 @@ export type OceanInput = {
   now: string
 }
 
-export type Stars = { daily: number; lesson: number; bonus: number; total: number }
+export type Stars = { daily: number; lesson: number; review: number; bonus: number; total: number }
 // `lastDay` and `today` are learning-day numbers in the organization's zone. `lastDay` is null before any learning.
 export type Ocean = { stars: Stars; streak: number; lessons: { lessonId: string; completedAt: string }[]; bonuses: Bonus[]; lastDay: number | null; today: number }
 export type Bonus = { key: string; days: number; stars: number }
@@ -23,6 +23,8 @@ export type Rewards = { daily: number; lesson: number; bonus: { stars: number; d
 
 export const DAILY_STAR = 1
 export const LESSON_STARS = 3
+// One for each day whose review ended (E09). The rating that ends it carries `endsReview`.
+export const REVIEW_STAR = 1
 // Consecutive learning days, and the stars each earns once per streak (E06-REQ-02.3).
 export const STREAK_BONUSES = [
   [3, 3],
@@ -79,9 +81,10 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
     .sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt) || a.lessonId.localeCompare(b.lessonId))
 
   const daily = days.length * DAILY_STAR
+  const review = new Set(known(ratings).filter((r) => r.endsReview).map((r) => dayNumber(r.at, timeZone))).size * REVIEW_STAR
   const lesson = lessons.length * LESSON_STARS
   const bonus = bonuses.reduce((sum, b) => sum + b.stars, 0)
-  return { stars: { daily, lesson, bonus, total: daily + lesson + bonus }, streak, lessons, bonuses, lastDay: days.at(-1) ?? null, today }
+  return { stars: { daily, lesson, review, bonus, total: daily + lesson + review + bonus }, streak, lessons, bonuses, lastDay: days.at(-1) ?? null, today }
 }
 
 // What the learning of one lesson added, for its summary: the totals up to its last moment, minus the totals

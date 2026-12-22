@@ -44,6 +44,9 @@ async function newMember() {
   return { id: created.data.user.id, email, password }
 }
 
+// The star total on the reef chip.
+const stars = async (page: Page) => Number((await page.locator('[data-chip="stars"] [aria-hidden]').first().textContent())!.trim())
+
 const invite = (page: Page) => page.getByRole('region', { name: m('dailyReview.inviteTitle') })
 
 // E09-REQ-20..24
@@ -57,6 +60,8 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
     expect(done.error).toBeNull()
   }
   await signInAs(page, who)
+  // The stars before the review: the lesson's and the day's.
+  const starsBefore = await stars(page)
   await expect(page.getByRole('link', { name: m('home.keepLearning') })).toBeVisible()
   await expect(invite(page)).toHaveCount(0)
 
@@ -99,15 +104,19 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
   }
   expect(wrongDone && rightDone).toBe(true)
   await expect(h1).toHaveText(m('dailyReview.doneTitle'))
+  // Every item offered was rated: the last rating ends the review and the end screen shows the star.
+  await expect(page.getByText(m('dailyReview.rewardReview'))).toBeVisible()
 
   // Three ratings, each as the server decided it.
   const stored = (await service.from('review_ratings').select('rating, review_item_id').eq('member_id', who.id)).data ?? []
   expect(stored.map((r) => r.rating).sort()).toEqual(['again', 'good', 'hard'])
+  expect((await service.from('review_ratings').select('ends_review').eq('member_id', who.id).eq('ends_review', true)).data).toHaveLength(1)
   const hardItem = (await service.from('review_items').select('flashcard_id').eq('id', stored.find((r) => r.rating === 'hard')!.review_item_id).single()).data
   expect(hardItem?.flashcard_id).toBe(lesson.cardId)
 
-  // Nothing is offered now, and a reload keeps it so.
+  // Nothing is offered now, and a reload keeps it so. The finished review added one star: the day was already a learning day.
   await page.goto('/')
+  expect(await stars(page)).toBe(starsBefore + 1)
   await expect(page.getByRole('link', { name: m('home.keepLearning') })).toBeVisible()
   await expect(invite(page)).toHaveCount(0)
   await page.reload()

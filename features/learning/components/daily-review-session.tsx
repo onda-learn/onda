@@ -34,11 +34,13 @@ function useStep() {
   }
 }
 
-function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { kind: 'question' }>; isLast: boolean; onNext: () => void }) {
+function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { kind: 'question' }>; isLast: boolean; onNext: (star: boolean) => void }) {
   const leave = useStep()
   const [phase, setPhase] = useState<QuestionPhase>('question')
   const [selected, setSelected] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<string>()
+  // A wrong answer is rated in the same call, so it may already hold the star.
+  const [star, setStar] = useState(false)
   // One id per submission and per rating: a retry resends it, so nothing is stored twice.
   const ids = useRef({ attempt: newAttemptId(), rating: newAttemptId() })
 
@@ -49,6 +51,7 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
     const r = await attempt(() => answerReviewAction({ itemId: card.itemId, attemptId: ids.current.attempt, choiceId: choice.id }))
     if (r.success) {
       setFeedback(r.data.explanation)
+      setStar(r.data.starEarned)
       setPhase(r.data.isCorrect ? 'correct' : 'wrong')
     } else if (!leave(r.error)) setPhase('offline')
   }
@@ -56,7 +59,7 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
   async function rate(rating: 'hard' | 'good' | 'easy') {
     setPhase('rating')
     const r = await attempt(() => rateReviewAnswerAction({ ratingId: ids.current.rating, attemptId: ids.current.attempt, rating }))
-    if (r.success) onNext()
+    if (r.success) onNext(r.data.starEarned)
     else if (!leave(r.error)) setPhase('rate-failed')
   }
 
@@ -72,12 +75,12 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
       onSelect={setSelected}
       onCheck={() => void check()}
       onRate={(r) => void rate(r)}
-      onNext={onNext}
+      onNext={() => onNext(star)}
     />
   )
 }
 
-function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashcard' }>; onNext: () => void }) {
+function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashcard' }>; onNext: (star: boolean) => void }) {
   const leave = useStep()
   const [turned, setTurned] = useState(false)
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle')
@@ -86,7 +89,7 @@ function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashc
   async function rate(rating: RatingName) {
     setState('saving')
     const r = await attempt(() => rateReviewCardAction({ ratingId: ratingId.current, itemId: card.itemId, rating }))
-    if (r.success) onNext()
+    if (r.success) onNext(r.data.starEarned)
     else setState(leave(r.error) ? 'saving' : 'failed')
   }
 
@@ -97,9 +100,13 @@ function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashc
 // has stored each rating. Leaving keeps what was rated (E09-REQ-24).
 export function DailyReviewSession({ cards, lessonsHref }: { cards: SessionCard[]; lessonsHref: string }) {
   const [index, setIndex] = useState(0)
+  const [star, setStar] = useState(false)
   const card = cards[index]
-  if (!card) return <ReviewDoneView lessonsHref={lessonsHref} />
-  const next = () => setIndex((i) => i + 1)
+  if (!card) return <ReviewDoneView lessonsHref={lessonsHref} starEarned={star} />
+  const next = (earned: boolean) => {
+    if (earned) setStar(true)
+    setIndex((i) => i + 1)
+  }
   return card.kind === 'question' ? (
     <QuestionStep key={card.itemId} card={card} isLast={index === cards.length - 1} onNext={next} />
   ) : (
