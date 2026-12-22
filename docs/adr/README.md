@@ -48,6 +48,8 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0030](0030-settings-in-environment.md) | Hold installation settings in environment variables | Accepted |
 | [0031](0031-lesson-passage-search.md) | Search lesson text as indexed passages | Accepted |
 | [0032](0032-service-client-steps.md) | Let the service client read removed lessons for rewards and store review ratings | Accepted |
+| [0033](0033-agent-started-runs.md) | Let an agent start a run that no member message began | Accepted |
+| [0034](0034-model-calls-without-a-run.md) | Record a model call that has no run against its member | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

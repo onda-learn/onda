@@ -18,6 +18,8 @@ tags: [agent, telemetry, opentelemetry, privacy, cost]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
+[ADR-0034](0034-model-calls-without-a-run.md) adds the step of a model call that has no run.
+
 This record adds to [ADR-0006](0006-agent-runs.md), which names run steps and technical logs, and to rule 8 of [ADR-0008](0008-model-classes.md). It replaces no decision.
 
 ## Context

@@ -77,6 +77,14 @@ Each decision that carries a trade-off has a record in [`docs/adr/`](../../../do
 | [ADR-0016](../../../docs/adr/0016-json-for-kind-content.md) — Store kind-specific content as JSON beside relational keys | AD-5, AD-6 |
 | [ADR-0017](../../../docs/adr/0017-soft-delete.md) — Remove members, lessons and files by soft delete | AD-2, AD-6, AD-8 |
 | [ADR-0018](../../../docs/adr/0018-integration-tests.md) — Test access rules with integration tests on a real database | AD-11 |
+| [ADR-0027](../../../docs/adr/0027-companion-memory.md) — Keep a companion's memory as single memories and a daily journal, tidied by a job | After v0.1 |
+| [ADR-0028](../../../docs/adr/0028-job-queue.md) — Queue jobs in Postgres with pg-boss, and let the worker create the queues | AD-1, AD-13 |
+| [ADR-0029](../../../docs/adr/0029-worker-database-access.md) — Give the worker its own database connection, and run member work under the member's identity | AD-3, AD-4 |
+| [ADR-0030](../../../docs/adr/0030-settings-in-environment.md) — Hold installation settings in environment variables | AD-12 |
+| [ADR-0031](../../../docs/adr/0031-lesson-passage-search.md) — Search lesson text as indexed passages | After v0.1 |
+| [ADR-0032](../../../docs/adr/0032-service-client-steps.md) — Let the service client read removed lessons for rewards and store review ratings | AD-3 |
+| [ADR-0033](../../../docs/adr/0033-agent-started-runs.md) — Let an agent start a run that no member message began | After v0.1 |
+| [ADR-0034](../../../docs/adr/0034-model-calls-without-a-run.md) — Record a model call that has no run against its member | After v0.1 |
 
 ## Coupling radar
 
@@ -155,6 +163,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** v0.1 deploys the Next.js application and one Supabase project. No worker, pg-boss, Realtime channel, pgvector index or AI call ships.
 - **Rule:** A file is linked when an activity or a source references its row, so the cleanup job of ADR-0003 can run when the worker ships.
 - **Why:** No v0.1 feature needs a long job. Unlinked uploads stay in storage until then.
+- **Since v0.1:** The companion (E04) and its memory (E10) added the worker, the job queue, one Realtime channel, vector search and AI calls. [ADR-0014](../../../docs/adr/0014-no-worker-in-v0-1.md) is deprecated. ADR-0027 to ADR-0034 record what they added.
 
 ### AD-2 — Postgres reads member rights on every check
 

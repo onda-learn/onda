@@ -18,6 +18,8 @@ tags: [ai, agents, worker, queue, approvals]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
 
+[ADR-0033](0033-agent-started-runs.md) adds a run that no member message began. [ADR-0028](0028-job-queue.md) records the queue.
+
 ## Context
 
 An agent run can last minutes, and a phone can lose its connection at any time. Some actions also wait hours for a person's approval.

@@ -3,7 +3,7 @@ title: "Data Models — index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-23
 related: [../README.md, ../adr/0001-nextjs-and-supabase.md, public/README.md]
 tags: [index, data-model, schema]
 ---
@@ -14,7 +14,7 @@ These pages hold the contract for Onda's Postgres tables. Migrations hold the SQ
 
 ## Schemas
 
-Every Onda table lives in `public`. Helper functions live in `private`, which has no table and no page. Seven functions are public. `public.learning_return_counts()` is run only by the operator, and [its contract](public/question-attempts.md#return-counts) sits with the table it counts. `public.start_agent_run()` and `public.request_agent_run_stop()` are run by a signed-in member, and [their contract](public/agent-runs.md) sits with the runs. `public.search_lesson_passages()` is run as the caller, and [its contract](public/lesson-passages.md#search) sits with the pieces it searches. `public.complete_activity()` and `public.store_review_rating()` are run by the server, and `public.review_session()` is run as the caller. [Their contract](public/review-items.md#functions) sits with the review items.
+Every Onda table lives in `public`. Helper functions live in `private`, which has no table and no page. Nine functions are public. `public.learning_return_counts()` is run only by the operator, and [its contract](public/question-attempts.md#return-counts) sits with the table it counts. `public.start_agent_run()`, `public.start_agent_opener()`, `public.start_first_meeting()` and `public.request_agent_run_stop()` are run by a signed-in member, and [their contract](public/agent-runs.md) sits with the runs. `public.search_lesson_passages()` is run as the caller, and [its contract](public/lesson-passages.md#search) sits with the pieces it searches. `public.complete_activity()` and `public.store_review_rating()` are run by the server, and `public.review_session()` is run as the caller. [Their contract](public/review-items.md#functions) sits with the review items.
 
 | Schema | Reference | Status | Description |
 | --- | --- | --- | --- |

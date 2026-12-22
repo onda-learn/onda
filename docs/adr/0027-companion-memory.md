@@ -18,6 +18,8 @@ tags: [ai, agents, companion, memory]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
+[ADR-0033](0033-agent-started-runs.md) and [ADR-0034](0034-model-calls-without-a-run.md) record two mechanisms that this design needed: a run with no member message, and a recorded model call with no run.
+
 ## Context
 
 A learner meets the companion in many conversations: one for each lesson and one outside lessons. The companion must know the learner in all of them, and still know them months later.
