@@ -83,17 +83,17 @@ Mây is one companion. A learner who returns talks to the Mây they already know
 
 ## Planned: what Mây remembers
 
-Mây keeps two things about a learner: notes and a journal.
+Mây keeps two things about a learner: memories and a journal.
 
-- A note is one lasting thing the learner said about themselves: their work, a goal, how they like to learn, where they often struggle. A learner has at most 40 notes of at most 300 characters.
+- A memory is one lasting thing the learner said about themselves: their work, a goal, how they like to learn, where they often struggle. A learner has at most 40 memories of at most 300 characters.
 - The journal holds one short entry for each day with a conversation: what the learner asked, where they struggled and what Mây suggested.
-- Mây writes a note during a conversation when the learner asks it to remember something, corrects it, or says something lasting about their work or learning. It does not ask first.
-- Some time after a conversation goes quiet, Mây reads it again. It writes the day's journal entry and corrects the notes one by one. What the learner said last wins over an older note.
-- Mây uses the notes and the recent journal in every conversation, in a lesson and outside one. It no longer reads the older messages of a long conversation.
-- Mây keeps no note about health, family, money, belief, politics or another named person. A message that got a fixed reply on a [sensitive topic](#sensitive-topics) leaves no note and no journal line.
-- Notes and the journal are private to the learner, like a conversation. No other member, admin or manager can read them.
+- Mây writes a memory during a conversation when the learner asks it to remember something, corrects it, or says something lasting about their work or learning. It does not ask first.
+- Some time after a conversation goes quiet, Mây reads it again. It writes the day's journal entry and corrects the memories one by one. What the learner said last wins over an older memory.
+- Mây uses the memories and the recent journal in every conversation, in a lesson and outside one. It no longer reads the older messages of a long conversation.
+- Mây keeps no memory about health, family, money, belief, politics or another named person. A message that got a fixed reply on a [sensitive topic](#sensitive-topics) leaves no memory and no journal line.
+- Memories and the journal are private to the learner, like a conversation. No other member, admin or manager can read them.
 - The learner reads all of it in their profile and [removes any part](../workflows/manage-may-memory.md). The learner can also ask Mây to forget something. Mây no longer uses what was removed. The messages of the conversation stay.
-- Mây's notes and journal go to the AI model that the organization configured, with each message.
+- Mây's memories and journal go to the AI model that the organization configured, with each message.
 - Mây does not store what Onda already records. It reads progress, answers and stars each time.
 
 This design follows how long-lived AI agents keep memory. It is a product judgment, not a research finding. The limits are untested.
@@ -103,7 +103,7 @@ This design follows how long-lived AI agents keep memory. It is a product judgme
 ## Planned: first meeting
 
 - On a learner's first visit to the home page, Mây [greets them](../workflows/meet-may.md) and asks two short questions: what work they do, and what they want to get better at.
-- Each answer becomes a note.
+- Each answer becomes a memory.
 - The learner can skip at any moment. Onda does not ask again, and skipping costs nothing.
 
 ## The home conversation

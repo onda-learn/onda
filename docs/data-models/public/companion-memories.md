@@ -1,5 +1,5 @@
 ---
-title: "public.companion_notes"
+title: "public.companion_memories"
 type: data-model
 status: draft
 created: 2026-12-22
@@ -8,21 +8,21 @@ related: [README.md, members.md, companion-journal-entries.md, ../../adr/0010-me
 tags: [data-model, companion, memory]
 ---
 
-# `public.companion_notes`
+# `public.companion_memories`
 
 One lasting thing that Mây remembers about a member. **Designed, not yet built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
 | `id` | `uuid` | Primary key. |
-| `member_id` | `uuid` | FK to `public.members`. The member the note is about. |
-| `body` | `text` | The note, 1 to 300 characters. |
+| `member_id` | `uuid` | FK to `public.members`. The member the memory is about. |
+| `body` | `text` | The memory, 1 to 300 characters. |
 | `created_at`, `updated_at` | Multiple | Audit fields. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
 
 ## Constraints
 
-- A member has at most 40 notes that are not deleted.
+- A member has at most 40 memories that are not deleted.
 
 ## CRUD permissions
 
@@ -37,5 +37,5 @@ Profile `self-read/self-write`.
 
 ## Notes
 
-- Mây and its tidy-up write a note as the member ([ADR-0027](../../adr/0027-companion-memory.md)).
+- Mây and its tidy-up write a memory as the member ([ADR-0027](../../adr/0027-companion-memory.md)).
 - No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).

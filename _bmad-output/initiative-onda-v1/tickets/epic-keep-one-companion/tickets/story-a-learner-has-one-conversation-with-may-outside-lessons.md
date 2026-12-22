@@ -30,7 +30,7 @@ The home conversation becomes the one place to talk to Mây outside a lesson. It
 
 - **E10-REQ-40 — One conversation:** The home page, My Ocean, the daily review and the profile shall each open the same conversation, the one that belongs to no lesson. Its return control names the screen the learner came from.
 - **E10-REQ-41 — Days:** A conversation, in a lesson or outside one, shall show a day line above the first message of each day. It opens at its newest message, and older messages load as the learner scrolls up.
-- **E10-REQ-42 — Mây speaks first:** WHEN the learner opens this conversation and its last message is from an earlier day, Mây shall write one short opening line from the notes, the journal and the learner's path. It writes at most one a day. The learner can type before it ends.
+- **E10-REQ-42 — Mây speaks first:** WHEN the learner opens this conversation and its last message is from an earlier day, Mây shall write one short opening line from the memories, the journal and the learner's path. It writes at most one a day. The learner can type before it ends.
 - **E10-REQ-43 — No pressure:** An opening line shall name no missed day, no count of waiting items and no streak at risk.
 - **E10-REQ-44 — Unchanged:** The conversation of a lesson, its card, its quick questions and its hint count shall work as before.
 

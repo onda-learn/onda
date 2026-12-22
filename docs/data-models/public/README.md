@@ -36,7 +36,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`agent_runs`](agent-runs.md) | Built | One execution of an agent for one member message. | That member | Server |
 | [`agent_run_steps`](agent-run-steps.md) | Built | One recorded step of a run. | The operator | Server |
 | [`lesson_passages`](lesson-passages.md) | Built | One searchable piece of a published lesson's text. | Members, once the lesson is published | Server |
-| [`companion_notes`](companion-notes.md) | Designed | One lasting thing that Mây remembers about a member. | That member | That member |
+| [`companion_memories`](companion-memories.md) | Designed | One lasting thing that Mây remembers about a member. | That member | That member |
 | [`companion_journal_entries`](companion-journal-entries.md) | Designed | Mây's short account of one member's conversations on one day. | That member | That member |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
@@ -72,7 +72,7 @@ erDiagram
   agent_runs ||--o{ agent_messages : "writes"
   agent_runs ||--|{ agent_run_steps : "records"
   lessons ||--o{ lesson_passages : "indexed as"
-  members ||--o{ companion_notes : "remembered in"
+  members ||--o{ companion_memories : "remembered in"
   members ||--o{ companion_journal_entries : "recounted in"
   lesson_activities ||--o{ lesson_passages : "transcript of"
 ```

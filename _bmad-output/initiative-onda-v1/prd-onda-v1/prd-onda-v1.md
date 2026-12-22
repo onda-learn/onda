@@ -237,7 +237,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
 
-**UJ-9 — Come back to the same Mây.** On their first visit a learner tells Mây that they lead a small team and want to give clearer feedback (E10). A week later, in a lesson, Mây's example is about a team lead (E04). On the home page Mây opens with a line about the part they found hard. In their profile the learner reads what Mây remembers and removes one note (E10).
+**UJ-9 — Come back to the same Mây.** On their first visit a learner tells Mây that they lead a small team and want to give clearer feedback (E10). A week later, in a lesson, Mây's example is about a team lead (E04). On the home page Mây opens with a line about the part they found hard. In their profile the learner reads what Mây remembers and removes one memory (E10).
 
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
@@ -371,15 +371,15 @@ In scope:
 
 - **One conversation.** A lesson keeps its own conversation. Outside lessons the learner has one, opened from the home page, My Ocean, the daily review and the profile. Onda shows no list of conversations.
 - **The learner's path.** Mây reads the learner's names and their own records: finished lessons, questions checked wrong, whether a review waits, stars and streak. This settles the earlier question on companion history: the learner's own records, read as the learner.
-- **Memory.** Mây keeps short notes about the learner and one journal entry for each day with a conversation. It writes a note during a conversation, and tidies notes and journal some time after the conversation goes quiet. Every conversation uses them.
-- **Control.** Memory is private to the learner. The learner reads all of it in their profile and removes any part. Mây keeps no note on a sensitive subject.
+- **Memory.** Mây keeps short memories about the learner and one journal entry for each day with a conversation. It writes a memory during a conversation, and tidies memories and journal some time after the conversation goes quiet. Every conversation uses them.
+- **Control.** Memory is private to the learner. The learner reads all of it in their profile and removes any part. Mây keeps no memory on a sensitive subject.
 - **First meeting.** On the first visit Mây greets the learner and asks two questions about their work and their goal. The learner can skip.
 - **Initiative.** Mây writes one opening line when the learner returns on a later day. It sends nothing while they are away, and never mentions a missed day or waiting work (INV-1).
 
-Check that a note written on the home page changes Mây's reply in a lesson. Check that a removed note is used in no later reply. Check that no admin can read a note or a journal entry (INV-5), and that a learner away for ten days gets an opening line with no count of days or items.
+Check that a memory written on the home page changes Mây's reply in a lesson. Check that a removed memory is used in no later reply. Check that no admin can read a memory or a journal entry (INV-5), and that a learner away for ten days gets an opening line with no count of days or items.
 Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
 
-[ASSUMPTION: That a companion with memory brings learners back is untested. The limits on notes and journal are starting values. Notes and journal go to the configured AI model with each message, which adds to OQ-6.]
+[ASSUMPTION: That a companion with memory brings learners back is untested. The limits on memories and journal are starting values. Memories and journal go to the configured AI model with each message, which adds to OQ-6.]
 
 ## Deferred decisions and risks
 <!-- open -->

@@ -42,7 +42,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0024](0024-agent-skills.md) | Give agents skills as instruction files that unlock tools | Accepted |
 | [0025](0025-agents-read-product-pages.md) | Let agents read Onda's own product pages through two tools | Accepted |
 | [0026](0026-review-scheduling.md) | Schedule review with FSRS | Accepted |
-| [0027](0027-companion-memory.md) | Keep a companion's memory as notes and a journal, tidied by a job | Accepted |
+| [0027](0027-companion-memory.md) | Keep a companion's memory as single memories and a daily journal, tidied by a job | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

@@ -19,7 +19,7 @@ risk: high
 
 ## Description
 
-Mây becomes one companion that lasts. It reads the learner's own path, keeps short notes and a dated journal about the learner, and tidies them after each conversation. Outside a lesson the learner has one conversation with Mây, and Mây gets to know a new learner on their first visit.
+Mây becomes one companion that lasts. It reads the learner's own path, keeps short memories and a dated journal about the learner, and tidies them after each conversation. Outside a lesson the learner has one conversation with Mây, and Mây gets to know a new learner on their first visit.
 
 ## Outcome
 

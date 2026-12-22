@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-22
 updated: 2026-12-22
-related: [README.md, members.md, companion-notes.md, agent-messages.md, ../../adr/0005-language-and-time.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../adr/0027-companion-memory.md, ../../features/companion.md]
+related: [README.md, members.md, companion-memories.md, agent-messages.md, ../../adr/0005-language-and-time.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../adr/0027-companion-memory.md, ../../features/companion.md]
 tags: [data-model, companion, memory]
 ---
 

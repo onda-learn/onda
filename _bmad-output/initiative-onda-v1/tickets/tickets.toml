@@ -85,7 +85,7 @@ after = [{ epic = 1, needs = "the member's practice history" }, { epic = 3, need
 id = 10
 slug = "epic-keep-one-companion"
 title = "Keep one companion"
-description = "Mây becomes one lasting companion: it reads the learner's path, keeps notes and a dated journal, tidies them after each conversation, shares one conversation outside lessons and meets a new learner."
+description = "Mây becomes one lasting companion: it reads the learner's path, keeps memories and a dated journal, tidies them after each conversation, shares one conversation outside lessons and meets a new learner."
 covers = ["CAP-11", "E10"]
 okrs = ["OKR-1"]
 after = [{ epic = 4, needs = "Mây, the agent runtime and the worker" }, { epic = 9, needs = "the daily review that the learner's path reports" }]
