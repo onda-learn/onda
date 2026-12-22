@@ -24,7 +24,7 @@ One override: `browser-tests.md` forbids interface text in a test, so ignore any
 
 1. **Choose the band.** Read `docs/testing/principles.md`. A browser test covers the happy path of one journey that needs a real browser. A denial, a validation error, an edge case or a measurement goes to a lower band. Say so and stop if the case does not belong here.
 2. **Look for the journey.** Add a step to an existing journey test before you add a new test.
-3. **Decide how the test signs in.** Only a test of the sign-in screen fills the form. Every other test starts signed in through the shared helper in `tests/support/`. A test that proves what a session may reach must still sign in the real way, because a made session can hide the leak.
+3. **Decide how the test signs in.** Only a test of the sign-in screen fills the form. Every other test starts signed in through `signInAs` in `tests/support/sign-in.ts`. A test that proves what a session may reach must still sign in the real way, because a made session can hide the leak.
 4. **Make the data.** Each test creates the rows it changes, with fresh names, through a service-role helper. Drive the interface only for the behavior under test. Take accounts from `_project/testing/environment.toml`, never invent one.
 5. **Write the test.** Find elements by role with a name read from `messages/en.json` by key, or by data the test made. Assert a state, a value, a URL or a stored row. Never assert a sentence or a toast. Wait on a real signal, never on a fixed time.
 6. **Prove the write.** When a step changes data, read the row back. A passing screen is not proof.
