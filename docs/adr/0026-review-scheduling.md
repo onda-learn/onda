@@ -48,7 +48,7 @@ Onda brings a learner's items back for review. Something must decide when each i
 We will schedule review with FSRS, through the `ts-fsrs` library.
 
 1. One server module calls the library. No other code imports it.
-2. The module uses the library's default parameters and a target recall of 0.9. It turns same-day steps off, so no item returns on the day it was rated. It keeps the library's small random spread of return dates on.
+2. The module uses the FSRS-6 method with its default parameters and a target recall of 0.9. It turns same-day steps off and rounds each return to the start of a later day, so no item returns on the day it was rated. It keeps the library's small random spread of return dates on. The library's newer default method returns an item within hours, which the rule above excludes.
 3. The four ratings map one to one onto the library's grades.
 4. Onda keeps every rating in an append-only table, and the current state of each item beside it. The state can be rebuilt from the ratings.
 5. Onda does not fit parameters to one learner or to one installation.
