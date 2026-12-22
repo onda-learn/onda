@@ -223,14 +223,14 @@ isOneToOne: false
                   ]
                 },"lesson_activities": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"updated_at": string
+                    "content": NonNullable<Json>,"created_at": string,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"transcript": Json | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Relationships: [
                     {

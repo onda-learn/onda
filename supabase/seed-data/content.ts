@@ -10,6 +10,7 @@ import type { SeedCourse, SeedLesson } from './types.ts'
 //   ufkdj4VqLso  "What to Say in Your First One on One Meeting as a New Manager", LeDuc Leadership & Media Group
 //   mQNSojz-5I8  "Leading Effective One on One Meetings Practical Skills", iStudy
 //   CXOV7xZHY6I  "Healthcare Active listening", Language, literacy, numeracy & cultural capability
+// The transcripts are short sample passages written for each lesson. They are not the words of the linked video.
 export const lessons: SeedLesson[] = [
   {
     key: 'open-questions-basics',
@@ -18,7 +19,19 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=gbPPRPzB40Q' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=gbPPRPzB40Q',
+        transcript: `0:00
+A closed question can be answered with one word.
+An open question asks for a description.
+0:12
+Try it. Ask what went well, and not whether it went well.
+0:25
+Use a closed question to confirm a fact, such as a date.
+0:38
+Use an open question when you want to learn something new.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -40,7 +53,21 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=RVJoEn0ZQwM' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=RVJoEn0ZQwM',
+        transcript: `WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Good questions for an interview are open.
+They invite a story, not a yes.
+
+00:00:07.000 --> 00:00:15.500
+Avoid questions that hide the answer you hope to hear.
+
+00:00:15.500 --> 00:00:24.000
+Ask what happened the last time, then listen.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -63,7 +90,21 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=vrjFhqEE3zM' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=vrjFhqEE3zM',
+        transcript: `1
+00:00:00,000 --> 00:00:06,000
+A follow-up question helps you understand the answer you just heard.
+
+2
+00:00:06,000 --> 00:00:14,000
+Ask for an example, such as: can you tell me about the last time?
+
+3
+00:00:14,000 --> 00:00:22,000
+A short question keeps the other person talking.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -77,7 +118,14 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=8EVIXlVMA1Q' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=8EVIXlVMA1Q',
+        transcript: `0:00 To clarify, ask the person to say more in their own words.
+0:09 Repeat a key word and wait. Silence invites an answer.
+0:18 Then check what you heard: so you mean the deadline moved?
+0:30 One clear answer is worth more than three vague ones.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -107,7 +155,16 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'published',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=ufkdj4VqLso' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=ufkdj4VqLso',
+        transcript: `0:00
+In a first one-on-one, let the other person lead.
+0:10
+Start with a question such as: what would make this time useful for you?
+0:22
+Write down what they say and come back to it next time.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -120,7 +177,20 @@ export const lessons: SeedLesson[] = [
           },
         ],
       },
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=mQNSojz-5I8' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=mQNSojz-5I8',
+        transcript: `WEBVTT
+
+00:00:00.000 --> 00:00:08.000
+A good one-on-one has a few open questions ready.
+
+00:00:08.000 --> 00:00:17.000
+Ask what is going well and what is in the way.
+
+00:00:17.000 --> 00:00:26.000
+End by asking what support they need from you.`,
+      },
       {
         kind: 'quiz',
         questions: [
@@ -143,7 +213,21 @@ export const lessons: SeedLesson[] = [
     contentLanguage: 'en',
     status: 'draft',
     activities: [
-      { kind: 'video', url: 'https://www.youtube.com/watch?v=CXOV7xZHY6I' },
+      {
+        kind: 'video',
+        url: 'https://www.youtube.com/watch?v=CXOV7xZHY6I',
+        transcript: `1
+00:00:00,000 --> 00:00:07,000
+Listening shows in the question you ask next.
+
+2
+00:00:07,000 --> 00:00:15,000
+Pick up a word the other person used and ask about it.
+
+3
+00:00:15,000 --> 00:00:24,000
+Avoid jumping to your own topic.`,
+      },
       {
         kind: 'quiz',
         questions: [

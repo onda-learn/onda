@@ -14,7 +14,7 @@ const signIn = async (a: { email: string; password: string }): Promise<SupabaseC
   return client
 }
 
-type Activity = { kind: string; position: number; content: Record<string, unknown>; quiz_questions: { position: number; content: { choices: unknown[] } }[] }
+type Activity = { kind: string; position: number; content: Record<string, unknown>; transcript: { start: number; text: string }[] | null; quiz_questions: { position: number; content: { choices: unknown[] } }[] }
 type LessonRow = { id: string; title: string; status: string; content_language: string; published_at: string | null; published_by: string | null; lesson_activities: Activity[] }
 
 let member: SupabaseClient
@@ -26,7 +26,7 @@ const titleOf = (status: 'published' | 'draft', inCourse?: boolean) =>
 const readLessons = (client: SupabaseClient, titles: string[]) =>
   client
     .from('lessons')
-    .select('id, title, status, content_language, published_at, published_by, lesson_activities(kind, position, content, quiz_questions(position, content))')
+    .select('id, title, status, content_language, published_at, published_by, lesson_activities(kind, position, content, transcript, quiz_questions(position, content))')
     .in('title', titles)
     .then((r) => {
       if (r.error) throw new Error(r.error.message)
@@ -75,6 +75,31 @@ describe('seeded lessons', () => {
     const rows = await readLessons(admin, draft)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ status: 'draft', published_at: null, published_by: null })
+  })
+})
+
+describe('seeded transcripts', () => {
+  it('gives every sample Video passages from second 0 with rising times, and no Quiz one', async () => {
+    const rows = await readLessons(admin, lessons.map((l) => l.title))
+    expect(rows).toHaveLength(lessons.length)
+    const activities = rows.flatMap((l) => l.lesson_activities)
+    expect(activities.filter((a) => a.kind === 'video').length).toBeGreaterThan(0)
+    for (const a of activities) {
+      if (a.kind === 'quiz') {
+        expect(a.transcript).toBeNull()
+        continue
+      }
+      expect(a.transcript?.[0]?.start).toBe(0)
+      expect(a.transcript?.length).toBeGreaterThan(1)
+      const starts = a.transcript!.map((p) => p.start)
+      expect(starts).toEqual([...starts].sort((x, y) => x - y))
+      expect(new Set(starts).size).toBe(starts.length)
+    }
+  })
+
+  it('shows a member the transcript of a published lesson', async () => {
+    const rows = await readLessons(member, titleOf('published'))
+    for (const a of rows.flatMap((l) => l.lesson_activities).filter((x) => x.kind === 'video')) expect(a.transcript?.[0]?.start).toBe(0)
   })
 })
 
