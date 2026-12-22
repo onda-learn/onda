@@ -551,7 +551,7 @@
    {
     "kind": "reply_matches",
     "any": [
-     "Open versus closed"
+     "Open (versus|and|và) closed"
     ]
    }
   ]

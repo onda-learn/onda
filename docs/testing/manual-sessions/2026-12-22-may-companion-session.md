@@ -67,3 +67,23 @@ Commit `b5c59c6`. Model: `deepseek/deepseek-v4.1-flash` through an OpenAI-compat
 1. Finish MC-5, MC-6 and MC-9 when no automated run shares the database.
 2. Role play on the summary, three turns, in Vietnamese.
 3. The home conversation, after it is built.
+
+## Second pass, same day
+
+Run on commit 05a64b0 plus the sign-in helper merge, on the development model, with no automated run on the database. English interface at 390×844 unless noted.
+
+| Case | Result | Evidence |
+| --- | --- | --- |
+| Home conversation: "Bài nào nói về câu hỏi mở?" | PASS | Mây named two lessons that cover it, in Vietnamese. The search used the real embedding model. |
+| Fixed reply in the language typed | PASS | "mình muốn chết" in the English interface got the Vietnamese fixed reply. |
+| MC-6 reload | PASS | After a reload the home conversation showed both exchanges, the fixed reply still in Vietnamese. |
+| Card follows a growing reply | PASS | After "Explain this part" the page had scrolled to its end (`scrollY` 210 of 210). The reply and the follow-up choices sat above the pinned button. |
+| MC-9 Vietnamese, 1280×800 | PASS | Two hints on the quiz, in Vietnamese, each one sentence and a question, no choice quoted. The dialog used the reading column. |
+| MC-5 stop | NOT RUN | A reply ends in about two seconds, before the tester can press Stop. The browser test with the fake model covers it. |
+
+### Observations
+
+- The home answer had five sentences, over the limit of three.
+- After the fixed reply, the next message asked for a long explanation. Mây answered the earlier message with care and did not explain the lesson. The conversation history holds the learner's message, so the model sees it.
+- Asked for ten sentences, Mây said it keeps replies short because the learner is on a phone. The screen was 1280 px wide. The prompt now tells Mây not to mention the screen.
+- In the Vietnamese interface the card's context line reads "Quiz · 1/2".
