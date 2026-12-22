@@ -15,3 +15,12 @@ export async function enqueue<S extends z.ZodType>(tx: postgres.TransactionSql, 
   if (!id) throw new Error(`enqueue ${job.name}: no job created`)
   return id
 }
+
+// One waiting job for each key: a job that has not started moves to `startAfter`, and none waiting gets a new one (the
+// queue's `upsert` by `singletonKey`, on a queue with the `short` policy).
+export async function enqueueLater(sql: postgres.Sql, name: string, payload: object, singletonKey: string, startAfter: Date) {
+  await sql.begin(async (tx) => {
+    const db = txDb(tx)
+    await new PgBoss({ db }).upsert(name, payload, { singletonKey, startAfter, db })
+  })
+}

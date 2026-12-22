@@ -37,7 +37,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`agent_run_steps`](agent-run-steps.md) | Built | One recorded step of a run. | The operator | Server |
 | [`lesson_passages`](lesson-passages.md) | Built | One searchable piece of a published lesson's text. | Members, once the lesson is published | Server |
 | [`companion_memories`](companion-memories.md) | Built | One lasting thing that Mây remembers about a member. | That member | That member |
-| [`companion_journal_entries`](companion-journal-entries.md) | Designed | Mây's short account of one member's conversations on one day. | That member | That member |
+| [`companion_journal_entries`](companion-journal-entries.md) | Built | Mây's short account of one member's conversations on one day. | That member | That member |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
 

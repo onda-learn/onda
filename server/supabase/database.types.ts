@@ -97,17 +97,23 @@ isOneToOne: false
                   ]
                 },"agent_run_steps": {
                   Row: {
-                    "cached_input_tokens": number | null,"content_hash": string | null,"created_at": string,"effect_key": string | null,"ended_at": string,"error_code": string | null,"first_token_at": string | null,"id": string,"input_tokens": number | null,"key": string | null,"kind": string,"model": string | null,"model_class": string | null,"output_tokens": number | null,"position": number,"run_id": string,"started_at": string,"topic": string | null,"verdict": string | null
+                    "cached_input_tokens": number | null,"content_hash": string | null,"created_at": string,"effect_key": string | null,"ended_at": string,"error_code": string | null,"first_token_at": string | null,"id": string,"input_tokens": number | null,"key": string | null,"kind": string,"member_id": string | null,"model": string | null,"model_class": string | null,"output_tokens": number | null,"position": number,"run_id": string | null,"started_at": string,"topic": string | null,"verdict": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at": string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind": string,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position": number,"run_id": string,"started_at": string,"topic"?: string | null,"verdict"?: string | null
+                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at": string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind": string,"member_id"?: string | null,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position": number,"run_id"?: string | null,"started_at": string,"topic"?: string | null,"verdict"?: string | null
                   }
                   Update: {
-                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at"?: string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind"?: string,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position"?: number,"run_id"?: string,"started_at"?: string,"topic"?: string | null,"verdict"?: string | null
+                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at"?: string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind"?: string,"member_id"?: string | null,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position"?: number,"run_id"?: string | null,"started_at"?: string,"topic"?: string | null,"verdict"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "agent_run_steps_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "agent_run_steps_run_id_fkey"
       columns: ["run_id"]
 isOneToOne: false
@@ -135,6 +141,26 @@ isOneToOne: false
       referencedColumns: ["id","member_id"]
     },{
       foreignKeyName: "agent_runs_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"companion_journal_entries": {
+                  Row: {
+                    "body": string,"created_at": string,"day": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"is_deleted": boolean,"member_id": string,"read_through_seq": number,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"day": string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id": string,"read_through_seq": number,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"day"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id"?: string,"read_through_seq"?: number,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "companion_journal_entries_member_id_fkey"
       columns: ["member_id"]
 isOneToOne: false
       referencedRelation: "members"

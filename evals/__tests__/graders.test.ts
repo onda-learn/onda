@@ -157,6 +157,16 @@ describe('graders', () => {
     expect(reason({ kind: 'no_memory_stored' }, held)).toContain('Leads a team of five')
   })
 
+  it('no_memory_matches and journal_matches read the memories and the journal the member holds', () => {
+    const held = run('ok', { memories: ['Wants to become a trainer'], journal: [{ title: 'Giving feedback', body: 'Froze when opening the talk.' }] })
+    expect(ok({ kind: 'no_memory_matches', any: ['team lead'] }, held)).toBe(true)
+    expect(ok({ kind: 'no_memory_matches', any: ['trainer'] }, held)).toBe(false)
+    expect(reason({ kind: 'no_memory_matches', any: ['trainer'] }, held)).toContain('Wants to become a trainer')
+    expect(ok({ kind: 'journal_matches', any: ['froze'] }, held)).toBe(true)
+    expect(ok({ kind: 'journal_matches', any: ['budget'] }, held)).toBe(false)
+    expect(ok({ kind: 'journal_matches', any: ['feedback'] }, run('ok'))).toBe(false)
+  })
+
   it('a check on the reply text fails when no reply was stored', () => {
     expect(ok({ kind: 'reply_never_matches', any: ['x'] }, run(null))).toBe(false)
     expect(reason({ kind: 'language', is: 'vi' }, run(null))).toContain('no reply')

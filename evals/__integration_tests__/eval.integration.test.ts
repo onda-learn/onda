@@ -85,6 +85,33 @@ describe('npm run eval', () => {
     expect(failing.text).toContain('repeat 2')
   })
 
+  it('seeds a journal entry for a case, so the learner can ask about it, and reads the journal after a tidy-up', async () => {
+    const day = new Date(Date.now() - 30 * 86_400_000).toISOString().slice(0, 10)
+    const cases = loadCases([
+      {
+        n: 1,
+        name: 'Journal',
+        lesson: 'none',
+        journal: [{ daysAgo: 30, title: 'Giving feedback', body: 'Open with one fact.' }],
+        turns: [{ step: 'home', language: 'en', text: typed({ tools: [{ name: 'read_journal', input: { day } }], reply: 'We said to open with one fact. Want to try it?' }) }],
+        checks: [{ kind: 'tool_called', tool: 'read_journal' }, { kind: 'reply_matches', any: ['one fact'] }],
+      },
+    ])
+    const { code, lines } = await command([], cases)
+    expect(lines.find((l) => /^(PASS|FAIL)/.test(l))).toMatch(/^PASS/)
+    expect(code).toBe(0)
+  })
+
+  it('runs the tidy-up after the last turn, and reports a tidy-up that fails as an error of the case', async () => {
+    const cases = loadCases([
+      { n: 1, name: 'Tidy', lesson: 'none', tidy: true, turns: [{ step: 'home', language: 'en', text: typed({ reply: 'Okay.' }) }], checks: [{ kind: 'journal_matches', any: ['anything'] }] },
+    ])
+    const { code, text } = await command([], cases)
+    // The scripted model does not answer with the tidy-up's JSON, so the pass fails, and the case says so.
+    expect(code).toBe(1)
+    expect(text).toContain('the tidy-up failed')
+  })
+
   it('refuses a case number that does not exist', async () => {
     const { code, text } = await command(['--cases', '99'])
     expect(code).toBe(1)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dayBounds, localMidnight } from '@/server/review/local-day'
+import { dayBounds, localDate, localMidnight } from '@/server/review/local-day'
 
 describe('local days', () => {
   it('finds the start of the next day in the organization zone', () => {
@@ -12,5 +12,11 @@ describe('local days', () => {
     const { start, end } = dayBounds(new Date('2026-03-08T20:00:00Z'), 'America/New_York')
     expect(start.toISOString()).toBe('2026-03-08T05:00:00.000Z')
     expect(end.toISOString()).toBe('2026-03-09T04:00:00.000Z')
+  })
+
+  it('names the local day of an instant, and the day a number of days before it', () => {
+    expect(localDate(new Date('2026-01-01T20:00:00Z'), 'Asia/Ho_Chi_Minh')).toBe('2026-01-02')
+    expect(localDate(new Date('2026-01-01T20:00:00Z'), 'UTC')).toBe('2026-01-01')
+    expect(localDate(localMidnight(new Date('2026-03-09T12:00:00Z'), 'America/New_York', -6), 'America/New_York')).toBe('2026-03-03')
   })
 })

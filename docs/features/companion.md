@@ -85,13 +85,21 @@ Mây keeps memories of a learner.
 - Mây's memories go to the AI model that the organization configured, with each message.
 - Mây does not store what Onda already records. It reads progress, answers and stars each time.
 
-## Planned: the journal and the tidy-up
+### The journal and the tidy-up
 
-- The journal holds one short entry for each day with a conversation: a title, then what the learner asked, where they struggled and what Mây suggested.
-- Some time after a conversation goes quiet, Mây reads it again. It writes the day's journal entry and corrects the memories one by one. What the learner said last wins over an older memory.
-- Mây uses the recent journal in every conversation. Of older days it sees the titles, and opens a day when the learner asks about it. It no longer reads the older messages of a long conversation.
-- A message that got a fixed reply leaves no journal line.
-- Journal entries are private to the learner and go to the configured AI model with each message.
+- The journal holds one short entry for each day with a conversation: a title of at most 80 characters, then at most 600 characters on what the learner asked, where they struggled and what Mây suggested.
+- Thirty minutes after a run of Mây ends, Mây tidies up. A new run moves the tidy-up later, so it comes after the conversation goes quiet. With no AI model configured, nothing is tidied.
+- The tidy-up reads what the learner and Mây said since the last time, in every conversation with Mây, and the memories. It writes the day's entry, and adds, replaces or removes single memories. A memory it does not name stays as it was. What the learner said last wins over an older memory.
+- A second tidy-up on the same day replaces that day's entry. An entry the learner removed stays removed.
+- The tidy-up applies the same limits and refusals as the memory tools. An entry whose text holds a listed term is not stored.
+- Mây reads no tool result in the tidy-up. A message that got a fixed reply, and the learner's message before it, leave no journal line.
+- Mây uses the journal of the last 7 days, in full, in every conversation. Of up to 60 older days it sees the date and title, and it opens a day when the learner asks about an earlier talk and a title matches. It never presents a journal line as certain when the learner corrects it.
+- A run sends only the last 20 messages of its conversation. The conversation stays whole and the learner still reads all of it, and the hint count still comes from it.
+- Journal entries are private to the learner, like a conversation. No other member, admin or manager can read them.
+- Journal entries go to the configured AI model with each message, and the tidy-up sends the conversation to the model a second time.
+
+## Planned: reading and removing memories and the journal
+
 - The learner reads all memories and the journal in their profile and [removes any part](../workflows/manage-may-memory.md).
 
 This design follows how long-lived AI agents keep memory. It is a product judgment, not a research finding. The limits are untested.

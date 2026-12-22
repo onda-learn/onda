@@ -12,6 +12,8 @@ export type JobDef<S extends z.ZodType = z.ZodType> = {
   heartbeatSeconds?: number
   // How often an idle worker looks for this job. Unset: pg-boss's default of two seconds.
   pollingSeconds?: number
+  // `short`: one job may wait for each `singletonKey`. Unset: the queue's default.
+  policy?: 'short'
   // A five-field cron expression, in UTC. Unset: the job runs only when something enqueues it.
   cron?: string
   // Receives the payload of a job that failed for good without its handler finishing, such as a lost worker.
@@ -25,7 +27,7 @@ export function defineJob<S extends z.ZodType>(
   schema: S,
   handler: (payload: z.output<S>, ctx: JobContext) => Promise<void>,
   retryLimit: number,
-  options: { heartbeatSeconds?: number; pollingSeconds?: number; cron?: string; deadLetter?: JobDef } = {},
+  options: { heartbeatSeconds?: number; pollingSeconds?: number; policy?: 'short'; cron?: string; deadLetter?: JobDef } = {},
 ): JobDef<S> {
   return { name, schema, retryLimit, ...options, run: async (payload, ctx) => handler(schema.parse(payload), ctx) }
 }

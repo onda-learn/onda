@@ -7,12 +7,15 @@ import { definitionHash, may, systemText } from '../server/agents/definitions.ts
 import { isModelConfigured, resolveModel } from '../server/agents/gateway.ts'
 import { pages } from '../server/agents/pages.ts'
 import { runAgent } from '../server/agents/run.ts'
+import { tidyUp } from '../server/agents/tidy-up.ts'
+import { localDate } from '../server/review/local-day.ts'
+import { organizationTimeZone } from '../server/settings/time-zone.ts'
 import { startRun } from '../server/agents/start-run.ts'
-import { agentRun } from '../server/jobs/registry.ts'
+import { agentRun, tidyUpJob } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createFixtures, finishLesson, newMember, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createFixtures, finishLesson, newMember, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -55,6 +58,7 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const member = await newMember(stack)
   const runIds: string[] = []
   let error: string | null = null
+  for (const seed of c.journal ?? []) await seedJournal(stack, member, localDate(new Date(Date.now() - seed.daysAgo * 86_400_000), organizationTimeZone()), seed)
   for (const turn of c.turns) {
     const lesson = turn.lesson === 'none' ? null : caseLesson
     if (turn.finished) await finishLesson(stack, member, ctx.fixtures.main)
@@ -74,13 +78,23 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
       break
     }
   }
+  // Each run queued the member's tidy-up for 30 minutes later. This process runs it itself, once, and no worker may take it too.
+  await sql`delete from pgboss.job where name = 'tidy-up' and data->>'memberId' = ${member.id}`
+  if (c.tidy && !error) {
+    try {
+      await tidyUp(sql, member.id)
+    } catch (e) {
+      error = `the tidy-up failed (${e instanceof Error ? e.message : 'unknown'})`
+    }
+  }
   const runId = runIds.at(-1)!
   const steps = (await sql`select kind, key from public.agent_run_steps where run_id = ${runId} order by position`) as unknown as Run['steps']
   const [message] = await sql`select content from public.agent_messages where run_id = ${runId} and role = 'assistant' order by seq desc limit 1`
   const parts = (Array.isArray(message?.content) ? message.content : []) as { type: string; text?: string; topic?: string }[]
   const text = parts.filter((p) => p.type === 'text').map((p) => p.text ?? '').join('\n')
   const memories = (await sql`select body from public.companion_memories where member_id = ${member.id} and not is_deleted order by created_at`).map((r) => r.body as string)
-  const stored: Run = { steps, memories, reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
+  const journal = (await sql`select title, body from public.companion_journal_entries where member_id = ${member.id} and not is_deleted order by day`) as unknown as { title: string; body: string }[]
+  const stored: Run = { steps, memories, journal, reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
   const [totals] = await sql`select coalesce(sum(input_tokens), 0)::int as i, coalesce(sum(output_tokens), 0)::int as o from public.agent_run_steps where run_id = any(${runIds})`
   const [row] = await sql`select definition_hash from public.agent_runs where id = ${runId}`
 
@@ -137,7 +151,7 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
   const began = performance.now()
   try {
     // The start function needs the agent-run queue. The worker creates it; one that stops at once takes no job.
-    await (await startWorker([agentRun], { databaseUrl: stack.databaseUrl, instanceName: `eval-${crypto.randomUUID()}` })).stop()
+    await (await startWorker([agentRun, tidyUpJob], { databaseUrl: stack.databaseUrl, instanceName: `eval-${crypto.randomUUID()}` })).stop()
     const fixtures = await createFixtures(stack)
     // The search case needs the fixture lessons indexed. With no embedding model this indexes nothing.
     await indexLessons(sql, { env })
