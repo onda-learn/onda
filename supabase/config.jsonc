@@ -286,12 +286,16 @@
       // Both links open Onda's callback with a token hash (CONTRIBUTING.md, "Email links").
       "template": {
         "invite": {
-          "subject": "You have been invited to Onda",
+          "subject": "Mây mời bạn vào Onda · You are invited to Onda",
           "content_path": "./supabase/templates/invite.html"
         },
         "recovery": {
-          "subject": "Reset your Onda password",
+          "subject": "Đặt lại mật khẩu Onda · Reset your Onda password",
           "content_path": "./supabase/templates/recovery.html"
+        },
+        "magic_link": {
+          "subject": "Mã đăng nhập Onda · Your Onda sign-in code",
+          "content_path": "./supabase/templates/magic_link.html"
         }
       },
 
