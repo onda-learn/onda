@@ -24,3 +24,6 @@ next-env.d.ts
 # Agent worktrees
 .claude/worktrees/
 tests/e2e/*-snapshots/
+
+# Eval results
+/evals/results/

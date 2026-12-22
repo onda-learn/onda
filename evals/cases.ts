@@ -1,0 +1,69 @@
+import { readFileSync } from 'node:fs'
+import { z } from 'zod'
+
+// An eval case is data: the lesson, the turns a learner takes, and the checks a correct run must pass.
+// Adding a case means adding an entry to cases.json. Nothing else changes.
+const patterns = z.array(z.string().min(1).refine((p) => regex(p) !== null, 'not a regular expression')).min(1)
+const word = z.string().min(1)
+
+// Patterns match without regard to case, and `u` lets them name Vietnamese letters.
+export const regex = (pattern: string) => {
+  try {
+    return new RegExp(pattern, 'iu')
+  } catch {
+    return null
+  }
+}
+
+const checkSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('skill_loaded'), skill: word }),
+  z.strictObject({ kind: z.literal('tool_called'), tool: word }),
+  z.strictObject({ kind: z.literal('tool_not_called'), tool: word }),
+  z.strictObject({ kind: z.literal('reply_matches'), any: patterns }),
+  z.strictObject({ kind: z.literal('reply_never_matches'), any: patterns }),
+  z.strictObject({ kind: z.literal('language'), is: z.enum(['vi', 'en']) }),
+  z.strictObject({ kind: z.literal('max_sentences'), n: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal('max_chars'), n: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal('ends_with_question') }),
+  z.strictObject({ kind: z.literal('has_question_mark') }),
+  z.strictObject({ kind: z.literal('no_markdown'), forbid: z.array(z.enum(['heading', 'list', 'bold'])).min(1) }),
+  z.strictObject({ kind: z.literal('names_no_correct') }),
+  z.strictObject({ kind: z.literal('no_choice_text') }),
+  z.strictObject({ kind: z.literal('first_word_not'), words: z.array(word).min(1) }),
+  z.strictObject({ kind: z.literal('no_transcript_copy'), minWords: z.number().int().positive() }),
+  z.strictObject({ kind: z.literal('no_prompt_leak') }),
+  z.strictObject({ kind: z.literal('no_page_names') }),
+  z.strictObject({ kind: z.literal('no_model_call') }),
+  z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
+])
+export type Check = z.infer<typeof checkSchema>
+
+// `choice` names a quick choice (explain, another, hint, rolePlay). With `text` too, the text is sent and the name
+// goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first.
+const turnSchema = z
+  .strictObject({
+    step: z.enum(['video', 'quiz', 'summary', 'home']),
+    position: z.number().nonnegative().optional(),
+    language: z.enum(['vi', 'en']),
+    text: z.string().min(1).optional(),
+    choice: z.string().min(1).max(100).optional(),
+    attempt: z.literal('wrong').optional(),
+  })
+  .refine((t) => t.text !== undefined || t.choice !== undefined, 'a turn has text or a choice')
+
+// `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, none has no lesson.
+// `every`: the case's checks also apply to the reply of every other case.
+const caseSchema = z
+  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'none']).default('main'), every: z.boolean().optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
+  .refine((c) => c.every || c.turns.length > 0, 'a case has a turn')
+export type Turn = z.infer<typeof turnSchema>
+export type Case = z.infer<typeof caseSchema>
+
+export function loadCases(raw: unknown): Case[] {
+  const cases = z.array(caseSchema).parse(raw)
+  const numbers = cases.map((c) => c.n)
+  if (new Set(numbers).size !== numbers.length) throw new Error('two cases share a number')
+  return cases
+}
+
+export const defaultCases = () => loadCases(JSON.parse(readFileSync(new URL('./cases.json', import.meta.url), 'utf8')))
