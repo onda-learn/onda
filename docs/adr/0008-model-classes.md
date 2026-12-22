@@ -54,7 +54,7 @@ The classes run from the least to the most capable model:
 
 | Class | Used for | If unset |
 | --- | --- | --- |
-| `light` | Small, quick work: titles, summaries and safety checks | Uses `coach` |
+| `light` | Small, quick work: titles and summaries | Uses `coach` |
 | `coach` | Dialogue with a learner: answers, hints and review questions | Uses `tool-heavy` |
 | `tool-heavy` | Work that chooses tools over several steps | Uses `reasoning` |
 | `reasoning` | Careful judgment or long writing, such as a lesson draft | Required |
