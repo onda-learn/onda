@@ -1,19 +1,23 @@
 'use client'
 
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { AvatarPicker } from '@/features/access/components/avatar-picker'
 import { PASSWORD_MIN } from '@/features/access/schemas'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
 
-export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'password-error' | 'unavailable' | 'expired-link'
+export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'nickname-error' | 'password-error' | 'unavailable' | 'expired-link'
 
 // The display name comes first: the member enters it when they first set a password. A recovering member has one already.
-// `nameOnly` is the code sign-in: there is no password, so the name is all that is asked.
+// `nameOnly` is the code sign-in: there is no password to ask. The nickname and the avatar are optional, and none is picked for the member.
 export function SetPasswordForm({ status, recovery = false, nameOnly = false, onSubmit }: { status: SetPasswordStatus; recovery?: boolean; nameOnly?: boolean; onSubmit?: (form: FormData) => void }) {
   const t = useTranslations('setPassword')
+  const tp = useTranslations('profile')
   const tu = useTranslations('unavailable')
+  const [avatar, setAvatar] = useState<string | null>(null)
   if (status === 'expired-link') {
     return (
       <>
@@ -43,16 +47,22 @@ export function SetPasswordForm({ status, recovery = false, nameOnly = false, on
             label={t('displayName')}
             name="displayName"
             autoComplete="name"
+            autoFocus
             disabled={busy}
             error={status === 'name-error' ? t('errorDisplayName') : undefined}
           />
         )}
+        {!recovery && (
+          <TextField label={tp('nickname')} name="nickname" disabled={busy} error={status === 'nickname-error' ? t('errorNickname') : undefined} />
+        )}
+        {!recovery && <AvatarPicker value={avatar} onPick={setAvatar} />}
         {!nameOnly && (
           <TextField
             label={t('password')}
             name="password"
             type="password"
             autoComplete="new-password"
+            autoFocus={recovery}
             hint={t('passwordHint')}
             disabled={busy}
             error={status === 'password-error' ? t('error', { min: PASSWORD_MIN }) : undefined}

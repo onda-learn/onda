@@ -95,14 +95,15 @@ export async function signOut(client: Client): Promise<Result<null>> {
 }
 
 // The password, when the installation uses one, goes first: the missing display name is the first-run signal, so it stays until the password is set.
-export async function completeFirstRun(client: Client, memberId: string, { displayName, password }: NameInput & { password?: string }): Promise<Result<null>> {
+// The name, nickname and avatar go in one row update, so the first-run signal never clears with part of the profile missing.
+export async function completeFirstRun(client: Client, memberId: string, { displayName, nickname, avatar, password }: NameInput & { password?: string }): Promise<Result<null>> {
   const access = await getMember(client, memberId)
   if (!access.success) return access
   if (password !== undefined) {
     const { error } = await client.auth.updateUser({ password })
     if (error) return fail(authFailure(error))
   }
-  return updateOwnRow(client, memberId, { display_name: displayName })
+  return updateOwnRow(client, memberId, { display_name: displayName, nickname, avatar })
 }
 
 export const updateNames = (client: Client, memberId: string, { displayName, nickname }: NamesInput) =>

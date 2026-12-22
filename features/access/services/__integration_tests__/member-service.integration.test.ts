@@ -120,6 +120,20 @@ describe('completeFirstRun', () => {
     expect(await signIn(fresh(), a)).toEqual({ success: false, error: 'unauthenticated' })
   })
 
+  it('also writes the nickname and the avatar, after the password', async () => {
+    const a = await account()
+    const client = await signedIn(a)
+    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'turtle', password: 'a-new-password-1' })).success).toBe(true)
+    expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh', nickname: 'Min', avatar: 'turtle' })
+  })
+
+  it('keeps nickname and avatar unset when the password is refused', async () => {
+    const a = await account()
+    const client = await signedIn(a)
+    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'turtle', password: '123' })).success).toBe(false)
+    expect(await stored('members', { id: a.id })).toMatchObject({ display_name: null, nickname: null, avatar: null })
+  })
+
   it('refuses a weak password and keeps the first-run state', async () => {
     const a = await account()
     const client = await signedIn(a)

@@ -13,6 +13,7 @@ const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   'expired-link': 'expired-link',
   'name-only': 'idle',
   'name-only-error': 'name-error',
+  'nickname-error': 'nickname-error',
 }
 
 export default async function Page({ searchParams }: StudioProps) {

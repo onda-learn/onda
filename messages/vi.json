@@ -36,7 +36,8 @@
     "errorDisplayName": "Tên hiển thị cần 1 đến 80 ký tự.",
     "expiredTitle": "Liên kết đã hết hạn",
     "expiredBody": "Nhờ người quản lý Onda gửi email mới.",
-    "nameTitle": "Bạn muốn được gọi là gì?"
+    "nameTitle": "Bạn muốn được gọi là gì?",
+    "errorNickname": "Biệt danh tối đa 80 ký tự."
   },
   "nav": {
     "label": "Điều hướng chính",

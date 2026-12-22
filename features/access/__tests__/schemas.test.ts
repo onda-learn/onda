@@ -27,6 +27,17 @@ describe('access schemas', () => {
     expect(firstRunField({ displayName: 'Lan', password: 'short' })).toBe('password')
   })
 
+  it('first run takes an optional nickname and one of the eight avatars', () => {
+    const base = { displayName: 'Lan', password: 'long-enough-1' }
+    expect(firstRunSchema.parse(base)).toEqual(base)
+    expect(firstRunSchema.parse({ ...base, nickname: ' ', avatar: 'otter' })).toEqual({ ...base, nickname: null, avatar: 'otter' })
+    expect(nameSchema.parse({ ...base, nickname: ' Lan Lan ', avatar: 'seal' })).toEqual({ displayName: 'Lan', nickname: 'Lan Lan', avatar: 'seal' })
+    expect(firstRunSchema.safeParse({ ...base, avatar: 'dragon' }).success).toBe(false)
+    expect(firstRunSchema.safeParse({ ...base, nickname: 'x'.repeat(81) }).success).toBe(false)
+    expect(firstRunField({ ...base, nickname: 'x'.repeat(81) })).toBe('nickname')
+    expect(firstRunField({ displayName: 'Lan', nickname: 'x'.repeat(81) }, false)).toBe('nickname')
+  })
+
   it('turns a blank nickname into null', () => {
     expect(namesSchema.parse({ displayName: 'Lan', nickname: ' ' })).toEqual({ displayName: 'Lan', nickname: null })
   })

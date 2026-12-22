@@ -55,6 +55,18 @@ describe('the installation picks one sign-in method, on the server', () => {
     expect(await completeFirstRunAction(form({ displayName: '  ' }))).toEqual(refused)
   })
 
+  it('first run carries the nickname and the avatar in both modes, and refuses an unknown avatar', async () => {
+    const more = { displayName: 'Lan', nickname: 'Lanny', avatar: 'otter' }
+    vi.stubEnv('ONDA_SIGN_IN', 'otp')
+    await completeFirstRunAction(form({ ...more, password: 'a-long-password' }))
+    expect(service.completeFirstRun).toHaveBeenLastCalledWith({}, 'm1', more)
+    expect(await completeFirstRunAction(form({ ...more, avatar: 'dragon' }))).toEqual(refused)
+    vi.stubEnv('ONDA_SIGN_IN', 'password')
+    await completeFirstRunAction(form({ ...more, password: 'a-long-password' }))
+    expect(service.completeFirstRun).toHaveBeenLastCalledWith({}, 'm1', { ...more, password: 'a-long-password' })
+    expect(await completeFirstRunAction(form({ ...more, avatar: 'dragon', password: 'a-long-password' }))).toEqual(refused)
+  })
+
   it('password mode still needs the password on first run', async () => {
     expect(await completeFirstRunAction(form({ displayName: 'Lan' }))).toEqual(refused)
     expect(await completeFirstRunAction(form({ displayName: 'Lan', password: 'a-long-password' }))).toMatchObject({ success: true })
