@@ -90,3 +90,13 @@ description = "The tool factory with its checks, the skill files, load_skill, en
 after = [2]
 risk = "high"
 refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "A video keeps a transcript with its lesson"
+description = "The transcript column and its rules, a parser for WebVTT, SRT and text copied from a video page, and transcripts for the sample lessons. No admin screen."
+covers = ["E04-REQ-30", "E04-REQ-31", "E04-REQ-32", "E04-REQ-33"]
+after = [2]
+risk = "medium"
+refine = true
