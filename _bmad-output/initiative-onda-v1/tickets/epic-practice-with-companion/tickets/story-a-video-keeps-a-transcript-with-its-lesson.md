@@ -58,5 +58,6 @@ Verify: After `npm run db:reset`, read a sample Video's `transcript` and find it
 
 ## Notes
 
+- Not delivered: "a change raises the lesson's version" (REQ-31). The draft save of ADR-0012 raises the version, and that save does not exist yet. The transcript must be part of it when it is built.
 - The shape of text copied from the YouTube and Vimeo transcript panels is not verified. The builder copies one real transcript from each site, keeps both as fixtures, and reports any shape the requirement does not cover.
 - Docs sync: `docs/data-models/public/lesson-activities.md` (Built), `docs/features/lesson-media.md` if the accepted forms change.
