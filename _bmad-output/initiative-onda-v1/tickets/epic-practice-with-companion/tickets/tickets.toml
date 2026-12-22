@@ -51,7 +51,7 @@ title = "Mây answers from the lesson and offers another example"
 description = "Read tools over the lesson the learner may read and over their own attempts; cites the passage; says so when the lesson holds no answer."
 after = [3, 4, 10]
 risk = "high"
-unknown = "What text does Mây read for a lesson without a transcript, and which parts of the learner own history may it use (PRD OQ-2, OQ-6)?"
+unknown = "Which parts of the learner's own history may Mây use, and what leaves the installation (PRD OQ-2, OQ-6)?"
 refine = true
 
 [[entry]]

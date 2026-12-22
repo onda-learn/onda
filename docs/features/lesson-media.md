@@ -26,11 +26,20 @@ A restricted lesson cannot make an external URL private. Use a private upload fo
 
 The link field rejects embed code and unsupported sources. A failed preview leaves the draft available for correction. The pilot shortlist includes YouTube, Vimeo, direct MP4 links and on-demand HLS. Each still needs a playback and quiz transition check on pilot phones. Live broadcasts are outside the pilot.
 
+## Transcript
+
+An admin can add a transcript to each Video: what is said, in time-marked passages. The admin pastes the text or uploads a caption file in WebVTT or SRT format.
+
+- The transcript belongs to the lesson. It is locked with the lesson at publication.
+- A member who can open the lesson can be shown its transcript. [Mây](companion.md) reads it to explain the passage a learner is watching.
+- Onda creates no transcript itself. It does not transcribe audio and does not fetch captions from a video host.
+- A Video without a transcript plays as usual.
+
 ## Supporting material
 
 An admin can attach several text-based PDFs, DOCX files or Markdown files and enter notes in the same [draft](../workflows/prepare-lesson.md). For example, a note might explain when a closed question helps confirm a date. Replacing or removing that note leaves the videos and quizzes intact.
 
-Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. A video link supplies no transcript. Manual quiz entry works even when an attachment fails.
+Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. Manual quiz entry works even when an attachment fails.
 
 ## Later use
 

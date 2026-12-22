@@ -24,6 +24,7 @@ Mây is the learner's companion. A learner asks Mây about a lesson and practice
 - Mây reads only what its learner may read.
 - Mây does not use a model's general knowledge to speak for the lesson. When the lesson does not cover a question, Mây says so.
 - A hint and a role play draw on the question, its choices and the lesson's goal. They work for every lesson.
+- To explain a passage of a video or give another example, Mây reads the video's [transcript](lesson-media.md#transcript) around the moment the learner paused. A Video without a transcript offers neither quick question.
 - A conversation is private to its learner. No other member, admin or manager can read it.
 
 Which parts of a learner's own history Mây may use is an open question in the PRD.
@@ -32,7 +33,7 @@ Which parts of a learner's own history Mây may use is an open question in the P
 
 - The video, the quiz and the lesson summary each show one small Mây card. Closed, it is one invitation. Nothing else in the lesson mentions Mây.
 - Open, the card offers quick questions and shows Mây's reply in place:
-  - on a video: explain this passage, or give another example;
+  - on a video with a transcript: explain this passage, or give another example;
   - on a quiz, before the learner checks: a hint, up to two for each question;
   - on the summary: a short role play, in which Mây plays a colleague.
 - From the card the learner opens a full-screen conversation and writes freely. The card and the conversation are one thread.
@@ -42,7 +43,7 @@ Which parts of a learner's own history Mây may use is an open question in the P
 - Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
 - A learner has one conversation for each lesson. It continues when they return.
 - The learner can stop a reply while Mây is writing it.
-- From the home page, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. **Planned, after the lesson conversation.**
+- A question that belongs to no lesson has one place: the home page. From there, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. **Planned, after the lesson conversation.**
 - When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
 
 ## Sensitive topics

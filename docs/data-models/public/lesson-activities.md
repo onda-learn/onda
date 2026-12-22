@@ -20,6 +20,7 @@ One step of a lesson, a Video or a Quiz. **Built.**
 | `position` | `integer` | Order within the lesson, lowest first. |
 | `file_id` | `uuid` | _Nullable._ FK to `public.files`. The uploaded video. |
 | `content` | `jsonb` | Kind-specific content. Default `{}`. Shape below. |
+| `transcript` | `jsonb` | _Nullable._ What a Video says, in time-marked passages. Shape below. **Designed, not yet built.** |
 | `created_at`, `updated_at` | Multiple | Audit fields. |
 
 ## `content` shape
@@ -31,7 +32,18 @@ One step of a lesson, a Video or a Quiz. **Built.**
 | `video` | `provider` | `youtube`, `vimeo`, `mp4` or `hls`. Present only when `source` is `link`. |
 | `quiz` | None | The object is empty. |
 
+## `transcript` shape
+
+An ordered array of passages.
+
+| Field | Value |
+| :--- | :--- |
+| `start` | Seconds from the start of the video, as a number. |
+| `text` | What is said from that moment until the next passage. |
+
 ## Constraints
+
+- `transcript` is set only when `kind` is `video`. It is a JSON array of at most 256 KiB, and its `start` values rise.
 
 - `unique (lesson_id, position)`, checked at the end of the write.
 - `position` is at least 1.

@@ -2,10 +2,10 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.6.0
+version: 1.7.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -113,6 +113,8 @@ Tell admins that a restricted lesson cannot make an external video private. Publ
 
 When a video ends and a Quiz follows, show its first question immediately. Keep a manual quiz action available for that transition. If another Video follows, offer to play it next. A playback error or pause must never count as completion.
 
+An admin can add a transcript to a Video: time-marked text, pasted or uploaded as a caption file. The companion reads it to explain the passage a learner is watching. Onda does not transcribe audio and does not fetch captions from a video host. A Video without a transcript plays as usual.
+
 ### Lesson sources
 
 An admin can add supporting material directly to a lesson, including lessons that use external video links. Keep the optional **Lesson sources** section separate from the activity list. Adding a source creates no learner step and does not affect progress. Both inputs can coexist.
@@ -167,7 +169,7 @@ The following sequence is provisional. Revisit it after observing learners. None
 
 V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
 
-A shared ocean for the organization and a character for the AI companion are ideas for later exploration.
+A shared ocean for the organization is an idea for later exploration.
 
 Organization charts, workforce skill inventories and general knowledge management fall outside Onda's purpose.
 
@@ -282,6 +284,16 @@ Supports time to share (OKR-3). Later proposals support voluntary contribution (
 ### E04: Practice with a companion
 
 **Personalized practice (CAP-4).** A member gets a different example based on a previous difficulty.
+
+The companion is Mây. The [companion page](../../../docs/features/companion.md) holds its rules. In scope:
+
+- **In a lesson.** A small card on the video, the quiz and the summary offers quick questions: explain this passage, another example, a hint (two for each question), a short role play. From the card the learner opens a full-screen conversation and writes freely.
+- **From the home page.** The learner asks about anything they have learned. This is the one place for a question that belongs to no lesson.
+- **Sources.** Mây speaks only from what the lesson holds: its goal, its questions and choices, and each Video's transcript. It does not use a model's general knowledge to speak for the lesson, and says so when the lesson does not cover a question.
+- **Method.** For a hint and in practice, Mây guides with questions and does not hand over the answer. It never names the correct choice before the learner checks.
+- **About Onda.** Mây answers how Onda works, from Onda's own product pages, limited to what is built and what concerns a learner.
+- **Sensitive topics.** Mây declines a fixed list of topics with a short fixed reply.
+- **Privacy and cost.** A conversation is private to its learner. Hints, quick questions and role plays earn and cost the learner nothing. With no AI model configured, Mây does not appear.
 Check that the companion respects lesson access from controlled publication (E03) and uses the member's own practice history from standalone learning (E01).
 Supports voluntary return (OKR-1) and independent application (OKR-4).
 
