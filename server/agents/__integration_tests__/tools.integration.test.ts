@@ -502,7 +502,8 @@ describe('the page tools', () => {
     expect(JSON.stringify(results[2])).not.toMatch(/lesson-activities|features\/README/)
     const content = (results[3] as { content: string }).content
     expect(content).toContain('# Companion')
-    expect(content).not.toMatch(/^---$|Planned|sensitive topics/m)
+    // The home conversation is still planned on that page, so its section must be gone.
+    expect(content).not.toMatch(/^---$|Planned|home conversation/m)
     expect(results[4]).toMatchObject({ error: 'not_found' })
   })
 })
