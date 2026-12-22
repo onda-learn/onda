@@ -67,6 +67,15 @@ describe('the opening line of the home conversation', () => {
     expect(await rows(conversationId)).toHaveLength(stored.length)
   })
 
+  it('gives the opening run no write tool, so it stores no memory', async () => {
+    const who = await newCaller()
+    await conversationWith(who, 2 * DAY, scriptText({ tools: [{ name: 'remember', input: { text: 'Leads a team of five' } }], reply: 'Welcome back.' }))
+    const started = await startOpener(who.client, 'UTC')
+    if (!started.success || !started.data) throw new Error('no opener started')
+    await finalRun(who, started.data.runId)
+    expect((await service.from('companion_memories').select('id').eq('member_id', who.id)).data).toEqual([])
+  })
+
   it('refuses a zone that is not an IANA name', async () => {
     const who = await newCaller()
     await conversationWith(who, 2 * DAY)

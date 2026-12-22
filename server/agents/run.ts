@@ -104,7 +104,9 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   if (run.entry_skill && !agent.skills.includes(run.entry_skill)) return failRun(sql, runId, 'skill_not_listed')
 
   // The model's tool list and system text are built once, so every call of the run gets the same ones.
-  const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member))
+  // A run that no member message began (ADR-0033) only reads: the agent's own line must not write for the member.
+  const selfStarted = run.entry_skill === OPENING_SKILL || run.entry_skill === FIRST_MEETING_SKILL
+  const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member) && (t.level === 'read' || !selfStarted))
   const modelTools = listed.map(modelTool)
   const gates = gatesOf(agent)
   const conversation = (): Conversation => {
