@@ -37,7 +37,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0019](0019-studio-authoring.md) | Manage content in Supabase Studio until Onda has admin screens | Rejected |
 | [0020](0020-shadcn-ui-components.md) | Build interface components on shadcn/ui | Accepted |
 | [0021](0021-agent-telemetry.md) | Record agent calls in Postgres and export them through OpenTelemetry on request | Accepted |
-| [0022](0022-agent-reply-guardrails.md) | Guard agent replies with a term check that blocks and a model check that flags | Accepted |
+| [0022](0022-agent-reply-guardrails.md) | Guard agent replies with marked input and a term check that blocks | Accepted |
 | [0023](0023-dialogue-model-class.md) | Name the conversation class `dialogue` | Accepted |
 | [0024](0024-agent-skills.md) | Give agents skills as instruction files that unlock tools | Accepted |
 
