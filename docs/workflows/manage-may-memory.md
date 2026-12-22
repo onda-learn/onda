@@ -1,0 +1,40 @@
+---
+title: See or remove what Mây remembers
+type: workflow
+status: draft
+created: 2026-12-22
+updated: 2026-12-22
+description: "How a learner reads what Mây remembers about them and removes any part of it."
+audience: [learner]
+shipped: false
+related: [README.md, ../features/companion.md, meet-may.md]
+tags: [companion, may, memory, privacy]
+---
+
+# See or remove what Mây remembers
+
+## Purpose
+
+Let a learner check and remove what Mây keeps about them, under the [companion rules](../features/companion.md).
+
+## Prerequisites
+
+The learner is signed in. The organization has configured an AI model.
+
+## Flow
+
+1. The learner opens their profile and finds "What Mây remembers".
+2. Onda lists the notes, the newest first, and the journal by day.
+3. The learner removes one item, or removes everything and confirms.
+4. Onda takes the item off the list.
+
+The learner can also ask Mây in a conversation to forget something. Mây removes the matching note.
+
+## Result
+
+The item is gone from the list. Mây no longer uses it in any conversation.
+
+## Failures
+
+- If a removal fails, the item stays on the list with one short notice. The learner tries again.
+- Mây can learn the same thing again when the learner says it again.

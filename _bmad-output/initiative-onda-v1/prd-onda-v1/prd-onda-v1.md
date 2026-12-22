@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.9.0
+version: 1.10.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-22
@@ -55,7 +55,7 @@ The first pilot measures voluntary return (OKR-1), preparation time for one vide
 
 | ID | Measure | How to check | Countercheck | Epics |
 | --- | --- | --- | --- | --- |
-| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09 |
+| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10 |
 | OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03 |
 | OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E02, E03, E07 |
 | OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
@@ -237,6 +237,8 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
 
+**UJ-9 — Come back to the same Mây.** On their first visit a learner tells Mây that they lead a small team and want to give clearer feedback (E10). A week later, in a lesson, Mây's example is about a team lead (E04). On the home page Mây opens with a line about the part they found hard. In their profile the learner reads what Mây remembers and removes one note (E10).
+
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
@@ -256,6 +258,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-8 | **Course assembly** | E07 | OKR-3 |
 | CAP-9 | **Account access** | E08 | OKR-5 |
 | CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
+| CAP-11 | **Lasting companion** | E10 | OKR-1 |
 
 ## Epic map
 <!-- open -->
@@ -361,13 +364,29 @@ Supports voluntary return (OKR-1) and independent application (OKR-4). Uses stan
 
 [ASSUMPTION: Three items a day and the rating after a correct answer are untested. The gain of a personal schedule over a simple rule is unproven for workplace skills ([adaptive review findings](../../../docs/research/04-ai-in-education/aie5/findings.md)). Compare both at equal practice time before tuning the schedule.]
 
+### E10: Keep one companion
+
+**Lasting companion (CAP-11).** Mây is one companion that lasts. A learner who returns does not explain themselves again.
+In scope:
+
+- **One conversation.** A lesson keeps its own conversation. Outside lessons the learner has one, opened from the home page, My Ocean, the daily review and the profile. Onda shows no list of conversations.
+- **The learner's path.** Mây reads the learner's names and their own records: finished lessons, questions checked wrong, whether a review waits, stars and streak. This settles the earlier question on companion history: the learner's own records, read as the learner.
+- **Memory.** Mây keeps short notes about the learner and one journal entry for each day with a conversation. It writes a note during a conversation, and tidies notes and journal some time after the conversation goes quiet. Every conversation uses them.
+- **Control.** Memory is private to the learner. The learner reads all of it in their profile and removes any part. Mây keeps no note on a sensitive subject.
+- **First meeting.** On the first visit Mây greets the learner and asks two questions about their work and their goal. The learner can skip.
+- **Initiative.** Mây writes one opening line when the learner returns on a later day. It sends nothing while they are away, and never mentions a missed day or waiting work (INV-1).
+
+Check that a note written on the home page changes Mây's reply in a lesson. Check that a removed note is used in no later reply. Check that no admin can read a note or a journal entry (INV-5), and that a learner away for ten days gets an opening line with no count of days or items.
+Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
+
+[ASSUMPTION: That a companion with memory brings learners back is untested. The limits on notes and journal are starting values. Notes and journal go to the configured AI model with each message, which adds to OQ-6.]
+
 ## Deferred decisions and risks
 <!-- open -->
 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
 | OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
-| OQ-2 | **Companion history** — Which parts of a learner’s own history may their companion use? | E04 before enabling personalized practice |
 | OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
 | OQ-4 | **Future corrections** — How should a future revision affect earlier attempts and course references? | Before introducing lesson revisions after v0.1 |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |

@@ -1,0 +1,41 @@
+---
+title: "public.companion_notes"
+type: data-model
+status: draft
+created: 2026-12-22
+updated: 2026-12-22
+related: [README.md, members.md, companion-journal-entries.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../adr/0027-companion-memory.md, ../../features/companion.md]
+tags: [data-model, companion, memory]
+---
+
+# `public.companion_notes`
+
+One lasting thing that Mây remembers about a member. **Designed, not yet built.**
+
+| Field | Type | Description |
+| :---- | :--- | :---------- |
+| `id` | `uuid` | Primary key. |
+| `member_id` | `uuid` | FK to `public.members`. The member the note is about. |
+| `body` | `text` | The note, 1 to 300 characters. |
+| `created_at`, `updated_at` | Multiple | Audit fields. |
+| `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
+
+## Constraints
+
+- A member has at most 40 notes that are not deleted.
+
+## CRUD permissions
+
+Profile `self-read/self-write`.
+
+| Operation | Who can access | Conditions |
+| :--- | :--- | :--- |
+| **Create** | Member | Per profile. |
+| **Read** | Member | Per profile. Deleted rows are not returned. |
+| **Update** | Member | Per profile. `body` and the soft-delete trio only. |
+| **Delete** | Member | Soft delete only. |
+
+## Notes
+
+- Mây and its tidy-up write a note as the member ([ADR-0027](../../adr/0027-companion-memory.md)).
+- No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).

@@ -7,8 +7,8 @@ updated: 2026-12-22
 description: "What Mây, the learner's AI companion, answers, where a learner meets it and which topics it declines."
 audience: [learner]
 shipped: true
-related: [README.md, my-ocean.md, learning-progress.md, lesson-media.md, ../adr/0004-agent-runtime.md, ../adr/0022-agent-reply-guardrails.md]
-tags: [companion, may, ai, safety]
+related: [README.md, my-ocean.md, learning-progress.md, lesson-media.md, ../workflows/meet-may.md, ../workflows/manage-may-memory.md, ../adr/0004-agent-runtime.md, ../adr/0022-agent-reply-guardrails.md, ../adr/0027-companion-memory.md]
+tags: [companion, may, ai, safety, memory]
 ---
 
 # Companion
@@ -61,7 +61,50 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - Mây answers a learner's question from the lesson's sources and points to the passage it used. When the sources hold no answer, Mây says so.
 - Mây offers a different example when a learner had difficulty with a question.
 
-Which parts of a learner's own history Mây may use is an open question in the PRD. Today Mây uses only the learner's checked answers to the open question.
+Today Mây uses only the learner's checked answers to the open question.
+
+## Planned: one Mây across Onda
+
+Mây is one companion. A learner who returns talks to the Mây they already know.
+
+- Outside a lesson the learner has one conversation with Mây. The home page, My Ocean, the daily review and the profile all open it. Onda shows no list of conversations and no control that starts a new one.
+- A lesson keeps its own conversation, as today.
+- Every conversation shows a line for each day, and opens at its newest message.
+- When the learner opens the conversation outside lessons on a later day than its last message, Mây writes one short opening line, at most one a day. The line comes from what Mây remembers and from the learner's path.
+- Mây never mentions a missed day, a number of waiting items or a streak at risk.
+- Mây sends nothing while the learner is away.
+
+## Planned: what Mây knows about the learner
+
+- Mây reads the learner's display name, nickname and language.
+- Mây reads the learner's own path: the lessons they finished and when, the questions they last checked wrong, whether a review waits today, their stars and their streak.
+- Mây reads these as the learner. It reads no other member's records, no answer key and no explanation.
+- In a lesson, Mây still never names the correct choice before the learner checks.
+
+## Planned: what Mây remembers
+
+Mây keeps two things about a learner: notes and a journal.
+
+- A note is one lasting thing the learner said about themselves: their work, a goal, how they like to learn, where they often struggle. A learner has at most 40 notes of at most 300 characters.
+- The journal holds one short entry for each day with a conversation: what the learner asked, where they struggled and what Mây suggested.
+- Mây writes a note during a conversation when the learner asks it to remember something, corrects it, or says something lasting about their work or learning. It does not ask first.
+- Some time after a conversation goes quiet, Mây reads it again. It writes the day's journal entry and corrects the notes one by one. What the learner said last wins over an older note.
+- Mây uses the notes and the recent journal in every conversation, in a lesson and outside one. It no longer reads the older messages of a long conversation.
+- Mây keeps no note about health, family, money, belief, politics or another named person. A message that got a fixed reply on a [sensitive topic](#sensitive-topics) leaves no note and no journal line.
+- Notes and the journal are private to the learner, like a conversation. No other member, admin or manager can read them.
+- The learner reads all of it in their profile and [removes any part](../workflows/manage-may-memory.md). The learner can also ask Mây to forget something. Mây no longer uses what was removed. The messages of the conversation stay.
+- Mây's notes and journal go to the AI model that the organization configured, with each message.
+- Mây does not store what Onda already records. It reads progress, answers and stars each time.
+
+This design follows how long-lived AI agents keep memory. It is a product judgment, not a research finding. The limits are untested.
+
+[ADR-0027](../adr/0027-companion-memory.md) holds the mechanism.
+
+## Planned: first meeting
+
+- On a learner's first visit to the home page, Mây [greets them](../workflows/meet-may.md) and asks two short questions: what work they do, and what they want to get better at.
+- Each answer becomes a note.
+- The learner can skip at any moment. Onda does not ask again, and skipping costs nothing.
 
 ## The home conversation
 
