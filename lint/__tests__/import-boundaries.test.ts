@@ -78,4 +78,20 @@ describe('import boundaries (AD-3, AD-9)', () => {
   it('keeps the other boundaries in the model gateway', async () => {
     expect((await messages('server/agents/gateway.ts', serviceImport)).join('\n')).toContain('service-client-boundary')
   })
+
+  const fsrsImports = ["import { x } from 'ts-fsrs'", "import { x } from 'ts-fsrs/models/fsrs-7'"].map((i) => `${i}\nexport const y = x\n`)
+
+  it('rejects a ts-fsrs import outside the scheduling module (ADR-0026)', async () => {
+    for (const code of fsrsImports) {
+      for (const file of ['features/review/bad.ts', 'server/review/other.ts', 'server/privileged/bad.ts', 'server/agents/gateway.ts', 'app/studio/bad.tsx', 'tests/bad.ts']) {
+        expect((await messages(file, code)).join('\n'), `${file}: ${code}`).toContain('scheduler-boundary')
+      }
+    }
+  })
+
+  it('allows a ts-fsrs import in the scheduling module and keeps its other boundaries', async () => {
+    for (const code of fsrsImports) expect(await messages('server/review/schedule-review.ts', code)).toEqual([])
+    expect((await messages('server/review/schedule-review.ts', serviceImport)).join('\n')).toContain('service-client-boundary')
+    expect((await messages('server/review/schedule-review.ts', aiImports[0]!)).join('\n')).toContain('ai-boundary')
+  })
 })

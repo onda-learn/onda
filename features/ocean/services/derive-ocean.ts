@@ -6,6 +6,8 @@ export type OceanInput = {
   completions: { lessonId: string; activityId: string; at: string }[]
   // One row per submitted answer (`question_attempts`).
   attempts: { lessonId: string; at: string }[]
+  // One row per review rating (`review_ratings`). A rated item counts as learning that day (E09-REQ-8).
+  ratings?: { at: string }[]
   // Activities per lesson, removed lessons included. A lesson is complete when all of them are.
   activityCounts: Record<string, number>
   // IANA name of the organization's time zone.
@@ -40,12 +42,12 @@ function dayNumber(iso: string | number, timeZone: string): number {
   return Date.UTC(n('year'), n('month') - 1, n('day')) / DAY_MS
 }
 
-export function deriveOcean({ completions, attempts, activityCounts, timeZone, now }: OceanInput): Ocean {
+export function deriveOcean({ completions, attempts, ratings = [], activityCounts, timeZone, now }: OceanInput): Ocean {
   const until = Date.parse(now)
   const known = <T extends { at: string }>(rows: T[]) => rows.filter((r) => Date.parse(r.at) <= until)
 
-  // A day is a learning day when it holds a completed activity or a submitted answer.
-  const days = [...new Set([...known(completions), ...known(attempts)].map((e) => dayNumber(e.at, timeZone)))].sort((a, b) => a - b)
+  // A day is a learning day when it holds a completed activity, a submitted answer or a review rating.
+  const days = [...new Set([...known(completions), ...known(attempts), ...known(ratings)].map((e) => dayNumber(e.at, timeZone)))].sort((a, b) => a - b)
 
   // Runs of consecutive days. Each run earns its bonuses once.
   const runs: { start: number; length: number }[] = []
@@ -99,7 +101,7 @@ export function rewardsOfCompletion(input: OceanInput, lessonId: string): Reward
   const start = Math.min(...visit.filter((e) => dayNumber(e.at, input.timeZone) === endDay).map((e) => Date.parse(e.at)))
   const upTo = (limit: number, inclusive: boolean) => {
     const keep = <T extends { at: string }>(rows: T[]) => rows.filter((r) => (inclusive ? Date.parse(r.at) <= limit : Date.parse(r.at) < limit))
-    return deriveOcean({ ...input, completions: keep(input.completions), attempts: keep(input.attempts), now: new Date(limit).toISOString() })
+    return deriveOcean({ ...input, completions: keep(input.completions), attempts: keep(input.attempts), ratings: keep(input.ratings ?? []), now: new Date(limit).toISOString() })
   }
   const after = upTo(end, true)
   const before = upTo(start, false)

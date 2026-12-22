@@ -247,6 +247,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lesson_flashcards": {
+                  Row: {
+                    "back": string,"created_at": string,"front": string,"id": string,"lesson_id": string,"position": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "back": string,"created_at"?: string,"front": string,"id"?: string,"lesson_id": string,"position": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "back"?: string,"created_at"?: string,"front"?: string,"id"?: string,"lesson_id"?: string,"position"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_flashcards_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lesson_passages": {
                   Row: {
                     "activity_id": string | null,"created_at": string,"embedding": string,"embedding_model": string,"id": string,"kind": string,"lesson_id": string,"position": number,"search_text": unknown,"start_seconds": number | null,"text": string
@@ -423,19 +443,97 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"review_items": {
+                  Row: {
+                    "created_at": string,"due_at": string,"flashcard_id": string | null,"id": string,"last_rated_at": string | null,"lesson_id": string,"member_id": string,"question_id": string | null,"schedule": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"due_at": string,"flashcard_id"?: string | null,"id"?: string,"last_rated_at"?: string | null,"lesson_id": string,"member_id": string,"question_id"?: string | null,"schedule"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"due_at"?: string,"flashcard_id"?: string | null,"id"?: string,"last_rated_at"?: string | null,"lesson_id"?: string,"member_id"?: string,"question_id"?: string | null,"schedule"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_items_flashcard_fk"
+      columns: ["flashcard_id","lesson_id"]
+isOneToOne: false
+      referencedRelation: "lesson_flashcards"
+      referencedColumns: ["id","lesson_id"]
+    },{
+      foreignKeyName: "review_items_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_items_question_fk"
+      columns: ["question_id","lesson_id"]
+isOneToOne: false
+      referencedRelation: "quiz_questions"
+      referencedColumns: ["id","lesson_id"]
+    }
+                  ]
+                },"review_ratings": {
+                  Row: {
+                    "attempt_id": string | null,"created_at": string,"id": string,"member_id": string,"rating": string,"review_item_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempt_id"?: string | null,"created_at"?: string,"id": string,"member_id": string,"rating": string,"review_item_id": string
+                  }
+                  Update: {
+                    "attempt_id"?: string | null,"created_at"?: string,"id"?: string,"member_id"?: string,"rating"?: string,"review_item_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_ratings_attempt_id_fkey"
+      columns: ["attempt_id"]
+isOneToOne: true
+      referencedRelation: "question_attempts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_ratings_item_fk"
+      columns: ["review_item_id","member_id"]
+isOneToOne: false
+      referencedRelation: "review_items"
+      referencedColumns: ["id","member_id"]
+    },{
+      foreignKeyName: "review_ratings_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "learning_return_counts":
+            "complete_activity":
+{ Args: { "p_activity": string,"p_due_at": string,"p_lesson": string,"p_member": string }; Returns: undefined
+                           },
+"learning_return_counts":
 { Args: Record<PropertyKey, never>; Returns: {
               "members_multi_day": number,"members_one_day": number
             }[]
                            },
 "request_agent_run_stop":
 { Args: { "p_run_id": string }; Returns: undefined
+                           },
+"review_session":
+{ Args: { "p_day_end": string,"p_day_start": string,"p_now": string }; Returns: {
+              "back": string,"flashcard_id": string,"front": string,"item_id": string,"lesson_id": string,"question": Json,"question_id": string
+            }[]
                            },
 "search_lesson_passages":
 { Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {
@@ -444,6 +542,9 @@ isOneToOne: false
                            },
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
+                           },
+"store_review_rating":
+{ Args: { "p_attempt"?: string,"p_day_end": string,"p_day_start": string,"p_due_at": string,"p_id": string,"p_item": string,"p_member": string,"p_now": string,"p_rating": string,"p_schedule": Json }; Returns: Json
                            }
           }
           Enums: {

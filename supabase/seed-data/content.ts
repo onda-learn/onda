@@ -12,6 +12,12 @@ export const lessons: SeedLesson[] = [
     goal: 'Tell an open question from a closed one and know when each helps.',
     contentLanguage: 'en',
     status: 'published',
+    flashcards: [
+      { front: 'What does a closed question get?', back: 'A short answer, often one word, such as yes or no.' },
+      { front: 'What does an open question ask for?', back: "A description in the person's own words." },
+      { front: 'When is a closed question useful?', back: 'To confirm a fact, such as a date.' },
+      { front: 'What is a good way to turn a closed question into an open one?', back: 'Ask what or how, such as "What went well?" instead of "Did it go well?"' },
+    ],
     activities: [
       {
         kind: 'video',
@@ -114,6 +120,11 @@ So, a list of all of these questions is your interview guide. It will be more th
     goal: 'Use a short follow-up question to get a clear, concrete answer.',
     contentLanguage: 'en',
     status: 'published',
+    flashcards: [
+      { front: 'What is a follow-up question for?', back: 'To understand the answer you just heard.' },
+      { front: 'What makes a follow-up question work?', back: 'It builds on the last answer and asks for something concrete.' },
+      { front: 'Name one short follow-up to a vague answer.', back: '"Can you give me an example?"' },
+    ],
     activities: [
       {
         kind: 'video',

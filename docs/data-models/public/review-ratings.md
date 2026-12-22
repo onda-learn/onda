@@ -10,7 +10,7 @@ tags: [data-model, review, ratings]
 
 # `public.review_ratings`
 
-One rating that a member gave a review item. **Designed, not yet built.**
+One rating that a member gave a review item. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -40,6 +40,9 @@ Profile `self-read/server-write`.
 | **Delete** | Never | Append-only. |
 
 ## Notes
+
+- The database refuses a rating of a question whose attempt is missing, belongs to another member or another question, or does not match the rating as the constraints say. It does not check when the attempt was made.
+- A rating of a wrong answer uses the attempt's `id` as its own `id`, so a retry stores nothing twice.
 
 - A second submission with the same `id` stores nothing. The server returns the stored result ([ADR-0011](../../adr/0011-database-clients.md)).
 - The server stores the rating and updates its [`review_items`](review-items.md) row in one transaction.

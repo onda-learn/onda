@@ -170,6 +170,17 @@ describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)
 
 // E06-REQ-08.2: the greeting reads the last learning day and today, as day numbers in the organization's zone.
 describe('deriveOcean learning days', () => {
+  it('counts a day whose only learning is one review rating (E09-REQ-8)', () => {
+    const o = deriveOcean(input({ ratings: [{ at: at(3) }], now: at(3, '20:00:00') }))
+    expect(o).toMatchObject({ lastDay: dayOf(at(3)), streak: 1, stars: { daily: 1, total: 1 } })
+  })
+
+  it('joins ratings to the days of answers into one streak (E09-REQ-8)', () => {
+    const o = deriveOcean(input({ attempts: [{ lessonId: 'A', at: at(1) }], ratings: [{ at: at(2) }, { at: at(3) }], now: at(3, '20:00:00') }))
+    expect(o.streak).toBe(3)
+    expect(o.stars.bonus).toBe(3)
+  })
+
   const dayOf = (iso: string) => Math.floor(Date.parse(iso) / 86_400_000)
 
   it('reports no last day before any learning', () => {
