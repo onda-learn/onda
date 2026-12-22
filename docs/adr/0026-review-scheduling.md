@@ -4,7 +4,7 @@ type: adr
 id: ADR-0026
 template: decision-record
 version: 1.4.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
 updated: 2026-12-22
@@ -16,7 +16,7 @@ tags: [review, scheduling, fsrs, spacing]
 
 ## Status
 
-**Proposed** on 2026-12-22.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
 ## Context
 

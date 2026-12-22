@@ -12,7 +12,7 @@ sources:
   - docs/research/01-learning-science/ls3/findings.md
   - docs/research/01-learning-science/ls4/findings.md
   - docs/research/04-ai-in-education/aie5/findings.md
-refined: false
+refined: true
 risk: medium
 ---
 

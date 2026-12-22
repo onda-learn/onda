@@ -41,7 +41,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0023](0023-dialogue-model-class.md) | Name the conversation class `dialogue` | Accepted |
 | [0024](0024-agent-skills.md) | Give agents skills as instruction files that unlock tools | Accepted |
 | [0025](0025-agents-read-product-pages.md) | Let agents read Onda's own product pages through two tools | Accepted |
-| [0026](0026-review-scheduling.md) | Schedule review with FSRS | Proposed |
+| [0026](0026-review-scheduling.md) | Schedule review with FSRS | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
