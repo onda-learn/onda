@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { APICallError, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
+import { APICallError, embedMany, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
 import { callScripted } from './scripted-model.ts'
 import { ModelError, type ModelMessage, type ModelReply, type ModelRequest, type ToolCall } from './model-types.ts'
 
@@ -139,4 +139,39 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
   if (timedOut && !opts.signal.aborted) throw new ModelError('model_timeout', true)
   if (opts.signal.aborted) finish = 'stopped'
   return { text, toolCalls: finish === 'stop' ? toolCalls : [], model: answered, finish, ...usage, startedAt, firstTokenAt, endedAt: new Date() }
+}
+
+// The embedding model, as `openai-compatible:<model id>`. It stands outside the class chain: an unset setting means
+// no search, never another model, because vectors of two models cannot be compared.
+export function embeddingModel(env: Env = process.env): string | undefined {
+  return env.ONDA_MODEL_EMBEDDING?.trim() || undefined
+}
+
+// Texts per request: under the limit of every provider, and a failed batch costs little.
+const EMBED_BATCH = 64
+
+// One vector per text, in order, and the setting that made them (stored with each piece, so a changed setting is seen).
+export async function embed(texts: string[], opts: { signal?: AbortSignal; env?: Env } = {}): Promise<{ model: string; vectors: number[][] }> {
+  const env = opts.env ?? process.env
+  const model = embeddingModel(env)
+  if (!model) throw new ModelError('no_embedding_model', false)
+  const [provider, ...rest] = model.split(':')
+  const modelId = rest.join(':')
+  if (provider !== 'openai-compatible' || !modelId) throw new ModelError('unknown_provider', false)
+  const baseURL = env.ONDA_MODEL_BASE_URL?.trim()
+  if (!baseURL) throw new ModelError('provider_not_configured', false)
+  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined })
+  const vectors: number[][] = []
+  try {
+    for (let i = 0; i < texts.length; i += EMBED_BATCH) {
+      const batch = texts.slice(i, i + EMBED_BATCH)
+      // The caller retries; a silent endpoint ends the call after a minute.
+      const result = await embedMany({ model: endpoint.embeddingModel(modelId), values: batch, maxRetries: 0, abortSignal: AbortSignal.any([AbortSignal.timeout(IDLE_MS), ...(opts.signal ? [opts.signal] : [])]) })
+      if (result.embeddings.length !== batch.length) throw new ModelError('model_error', true)
+      vectors.push(...result.embeddings)
+    }
+  } catch (error) {
+    throw toModelError(error)
+  }
+  return { model, vectors }
 }

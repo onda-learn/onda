@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { failRun, runAgent } from '../agents/run.ts'
+import { indexLessons } from '../lessons/index-lessons.ts'
 import { defineJob, type JobDef } from './define-job.ts'
 
 // Worker and server code import this file with relative paths: Node runs the worker without the `@/` alias.
@@ -29,4 +30,8 @@ export const agentRun = defineJob('agent-run', runPayload, ({ runId }, { sql, re
   deadLetter: agentRunLost,
 })
 
-export const jobs: JobDef[] = [selfCheck, agentRun]
+// Looks every five minutes for a published lesson with no pieces, or pieces of another embedding model. It never retries
+// itself: the next run does. A lesson that fails is logged and left for that run.
+export const indexLessonsJob = defineJob('index-lessons', z.object({}), async (_payload, { sql }) => void (await indexLessons(sql)), 0, { cron: '*/5 * * * *' })
+
+export const jobs: JobDef[] = [selfCheck, agentRun, indexLessonsJob]

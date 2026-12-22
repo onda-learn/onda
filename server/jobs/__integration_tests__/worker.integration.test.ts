@@ -115,6 +115,13 @@ describe('job registry', () => {
     expect(handler).toHaveBeenCalledExactlyOnceWith({ token: 'ok' }, expect.anything())
   })
 
+  it('schedules a job that names a cron, so it runs with nobody enqueuing it', async () => {
+    const job = defineJob(kind(), z.object({}), async () => {}, 0, { cron: '*/5 * * * *' })
+    await worker([job])
+    const [row] = await sql`select cron from pgboss.schedule where name = ${job.name}`
+    expect(row?.cron).toBe('*/5 * * * *')
+  })
+
   it('refuses to enqueue an invalid payload', async () => {
     const job = defineJob(kind(), payload, async () => {}, 0)
     await expect(enqueueNow(job, { token: 5 })).rejects.toThrow()

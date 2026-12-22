@@ -247,6 +247,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lesson_passages": {
+                  Row: {
+                    "activity_id": string | null,"created_at": string,"embedding": string,"embedding_model": string,"id": string,"kind": string,"lesson_id": string,"position": number,"search_text": unknown,"start_seconds": number | null,"text": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id"?: string | null,"created_at"?: string,"embedding": string,"embedding_model": string,"id"?: string,"kind": string,"lesson_id": string,"position": number,"search_text"?: never,"start_seconds"?: number | null,"text": string
+                  }
+                  Update: {
+                    "activity_id"?: string | null,"created_at"?: string,"embedding"?: string,"embedding_model"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"search_text"?: never,"start_seconds"?: number | null,"text"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_passages_activity_fk"
+      columns: ["activity_id","lesson_id"]
+isOneToOne: false
+      referencedRelation: "lesson_activities"
+      referencedColumns: ["id","lesson_id"]
+    },{
+      foreignKeyName: "lesson_passages_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lesson_sources": {
                   Row: {
                     "content": NonNullable<Json>,"created_at": string,"created_by": string | null,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"updated_at": string,"updated_by": string | null
@@ -410,6 +436,11 @@ isOneToOne: false
                            },
 "request_agent_run_stop":
 { Args: { "p_run_id": string }; Returns: undefined
+                           },
+"search_lesson_passages":
+{ Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {
+              "activity_id": string,"id": string,"kind": string,"lesson_id": string,"position": number,"score": number,"start_seconds": number,"text": string
+            }[]
                            },
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
