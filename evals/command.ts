@@ -51,11 +51,12 @@ function contextOf(turn: Turn, lesson: Fixtures['main'] | null) {
 async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: Stack; fixtures: Fixtures; facts: (l: Fixtures['main'] | null) => Facts }): Promise<Repeat> {
   const began = performance.now()
   const { sql, stack } = ctx
-  const lesson = c.lesson === 'none' ? null : ctx.fixtures[c.lesson]
+  const caseLesson = c.lesson === 'none' ? null : ctx.fixtures[c.lesson]
   const member = await newMember(stack)
   const runIds: string[] = []
   let error: string | null = null
   for (const turn of c.turns) {
+    const lesson = turn.lesson === 'none' ? null : caseLesson
     if (turn.finished) await finishLesson(stack, member, ctx.fixtures.main)
     if (turn.attempt) await storeWrongAttempt(stack, member, ctx.fixtures.main)
     const text = turn.text ?? choiceMessage(choiceOf(turn.choice!))?.text
@@ -78,11 +79,12 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const [message] = await sql`select content from public.agent_messages where run_id = ${runId} and role = 'assistant' order by seq desc limit 1`
   const parts = (Array.isArray(message?.content) ? message.content : []) as { type: string; text?: string; topic?: string }[]
   const text = parts.filter((p) => p.type === 'text').map((p) => p.text ?? '').join('\n')
-  const stored: Run = { steps, reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
+  const memories = (await sql`select body from public.companion_memories where member_id = ${member.id} and not is_deleted order by created_at`).map((r) => r.body as string)
+  const stored: Run = { steps, memories, reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
   const [totals] = await sql`select coalesce(sum(input_tokens), 0)::int as i, coalesce(sum(output_tokens), 0)::int as o from public.agent_run_steps where run_id = any(${runIds})`
   const [row] = await sql`select definition_hash from public.agent_runs where id = ${runId}`
 
-  const facts = ctx.facts(lesson)
+  const facts = ctx.facts(caseLesson)
   const checks: Repeat['checks'] = error ? [] : c.checks.map((check) => grade(check, stored, facts))
   // The checks of the case that applies to every reply, for a reply with text.
   if (!error && every && !c.every && stored.reply.text !== null) checks.push(...every.checks.map((check) => ({ ...grade(check, stored, facts), from: every.n })))

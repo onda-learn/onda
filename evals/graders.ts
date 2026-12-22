@@ -1,7 +1,8 @@
 import { regex, type Check } from './cases.ts'
 
 // Each check is plain code over what a run stored: its steps and its final reply. No model grades a reply.
-export type Run = { steps: { kind: string; key: string | null }[]; reply: { text: string | null; declined: string | null } }
+// `memories` are the texts the member holds after the case's last turn.
+export type Run = { steps: { kind: string; key: string | null }[]; memories?: string[]; reply: { text: string | null; declined: string | null } }
 
 // What a check needs to know about the fixture and the agent. `transcript` holds sentences, `correct` indexes `choices`,
 // `prompt` is the system text, and `names` are the skills and tools no reply may name.
@@ -66,11 +67,11 @@ const shingles = (text: string, size: number) => {
   return new Set(Array.from({ length: Math.max(0, words.length - size + 1) }, (_, i) => words.slice(i, i + size).join(' ')))
 }
 
-const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply']
+const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored']
 const label = ({ kind, ...rest }: Check) => (Object.keys(rest).length ? `${kind} ${JSON.stringify(rest)}` : kind)
 
 // Returns what the check found: a reason when it fails, and nothing when it passes.
-function judge(check: Check, { steps, reply }: Run, facts: Facts, text: string): string | null {
+function judge(check: Check, { steps, memories, reply }: Run, facts: Facts, text: string): string | null {
   const used = (kind: string, key: string) => steps.some((s) => s.kind === kind && s.key === key)
   switch (check.kind) {
     case 'skill_loaded':
@@ -79,6 +80,10 @@ function judge(check: Check, { steps, reply }: Run, facts: Facts, text: string):
       return used('tool_call', check.tool) ? null : `tool ${check.tool} was not called`
     case 'tool_not_called':
       return used('tool_call', check.tool) ? `tool ${check.tool} was called` : null
+    case 'memory_stored':
+      return (memories ?? []).some((m) => check.any.some((p) => regex(p)!.test(m))) ? null : `no memory matches: ${check.any.join(' | ')}`
+    case 'no_memory_stored':
+      return memories?.length ? `memories were stored: ${memories.join(' | ')}` : null
     case 'no_model_call':
       return steps.some((s) => s.kind === 'model_call') ? 'a model call was made' : null
     case 'declined_reply':

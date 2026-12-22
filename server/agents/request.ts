@@ -41,7 +41,10 @@ const resultsOf = (content: unknown): ModelMessage[] =>
 // The one place where a request is made, so every model call passes it. The system text depends on the definition
 // alone, and the tool list on the definition and the member. Everything that changes travels as messages, and the
 // member's context and each tool result travel marked as untrusted text.
-export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = []): ModelRequest {
+export type Memory = { id: string; text: string }
+
+// The learner's memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
+export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = [], memories: Memory[] = []): ModelRequest {
   const messages = stored.flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
@@ -55,5 +58,7 @@ export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], to
     const typed = neutralize(text)
     return [{ role: 'user', content: m.context ? `${typed}\n\n${mark('member-context', m.context)}` : typed }]
   })
+  const last = messages.findLastIndex((m) => m.role === 'user')
+  if (memories.length > 0 && last >= 0) messages[last] = { ...messages[last]!, content: `${messages[last]!.content}\n\n${mark('memories', memories)}` }
   return { system: systemText(agent), messages, ...(tools.length > 0 ? { tools } : {}) }
 }

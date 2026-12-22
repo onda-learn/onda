@@ -1,5 +1,4 @@
 import { ModelError, type ModelReply, type ModelRequest } from './model-types.ts'
-import { UNTRUSTED_OPEN } from './request.ts'
 
 // A model for tests and local development. The last member message may hold a JSON script:
 //   reply | parts[] + pauseMs   what it says, whole or in parts with a pause between them
@@ -22,7 +21,7 @@ const calls = new Map<string, number>()
 
 function scriptOf(request: ModelRequest): { key: string; script: Script } {
   const last = request.messages.findLast((m) => m.role === 'user')?.content ?? ''
-  const key = last.split(UNTRUSTED_OPEN)[0]!.trim()
+  const key = last.split('<untrusted ')[0]!.trim()
   try {
     const parsed: unknown = JSON.parse(key)
     return { key, script: parsed && typeof parsed === 'object' ? (parsed as Script) : {} }

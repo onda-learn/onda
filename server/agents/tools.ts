@@ -6,6 +6,7 @@ import { organizationTimeZone } from '../settings/time-zone.ts'
 import { learnerPath } from './learner-path.ts'
 import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
+import { findDeclined } from './term-check.ts'
 import { defineTool, ToolError, type BodyContext, type Tool } from './tool.ts'
 
 // Every tool of every agent. An agent lists the keys it may use.
@@ -229,8 +230,49 @@ const getLearningPath = defineTool({
   },
 })
 
+// A memory is written as the member: RLS keeps it to the member's own rows. The term check runs here, and a run that got a fixed reply never reaches a tool.
+// The database refuses a 41st live memory (companion_memories_live_limit).
+const remember = defineTool({
+  key: 'remember',
+  description: 'Remember one lasting thing the learner said about their work, goals or how they learn, in at most 300 characters. With the id of an existing memory, replace its text instead.',
+  level: 'write',
+  schema: z.strictObject({ text: z.string().trim().min(1).max(300), id: z.uuid().optional() }),
+  allow: () => true,
+  maxCalls: 5,
+  run: async ({ text, id }, ctx) => {
+    if (findDeclined(text)) throw new ToolError('sensitive_topic', 'This cannot be remembered.')
+    try {
+      const [row] = await ctx.db((tx) =>
+        id
+          ? tx`update public.companion_memories set body = ${text} where id = ${id} and member_id = ${ctx.member.id} and not is_deleted returning id`
+          : tx`insert into public.companion_memories (id, member_id, body) values (gen_random_uuid(), ${ctx.member.id}, ${text}) returning id`,
+      )
+      if (!row) throw new ToolError('not_found', 'No such memory.')
+      return { id: row.id }
+    } catch (error) {
+      if ((error as { constraint_name?: string }).constraint_name === 'companion_memories_live_limit') throw new ToolError('memory_limit', 'The learner has 40 memories. Replace an older one: call remember again with its id.')
+      throw error
+    }
+  },
+})
+
+// Soft delete of one of the member's own memories (ADR-0017). A removed or foreign id is not found.
+const forget = defineTool({
+  key: 'forget',
+  description: 'Forget one memory by its id, when the learner asks.',
+  level: 'write',
+  schema: z.strictObject({ id: z.uuid() }),
+  allow: () => true,
+  maxCalls: 5,
+  run: async ({ id }, ctx) => {
+    const rows = await ctx.db((tx) => tx`update public.companion_memories set is_deleted = true, deleted_at = now(), deleted_by = ${ctx.member.id} where id = ${id} and member_id = ${ctx.member.id} and not is_deleted returning id`)
+    if (rows.length === 0) throw new ToolError('not_found', 'No such memory.')
+    return { forgotten: true }
+  },
+})
+
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>
