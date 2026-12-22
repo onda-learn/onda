@@ -142,6 +142,15 @@ describe('an openai-compatible model with tools', () => {
     expect(String(fake.requests[0]!.body.messages.at(-1)!.content)).toContain('not_found')
   })
 
+  it('sends a string result, such as a skill body, as plain text and not as quoted JSON', async () => {
+    await run([
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: '', toolCalls: [{ id: 'c', name: 'load_skill', input: {} }] },
+      { role: 'tool', content: JSON.stringify('SKILL: Do it.'), toolCallId: 'c', toolName: 'load_skill' },
+    ])
+    expect(fake.requests[0]!.body.messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c', content: 'SKILL: Do it.' })
+  })
+
   it('sends no tools when it is given none', async () => {
     await call()
     expect(fake.requests[0]!.body.tools).toBeUndefined()

@@ -683,7 +683,8 @@ const CHOICES: [string, string, number][] = [
   ['quiz', 'hint', 2],
   ['quiz', 'hint-last', 1],
   ['summary', 'card', 1],
-  ['summary', 'role-play', 2],
+  ['summary', 'role-play', 0],
+  ['video', 'card-no-transcript', 0],
 ]
 for (const [slug, state, count] of CHOICES) {
   test(`the ${slug} mock ?state=${state} shows the card with ${count} quick choice(s) (E04-REQ-19, 20)`, async ({ page }) => {

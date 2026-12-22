@@ -17,7 +17,8 @@ export function joinBatches(batches: TextBatch[]): string {
 async function stored(client: SupabaseClient, runId: string): Promise<RunText> {
   const [{ data: run }, { data: message }] = await Promise.all([
     client.from('agent_runs').select('status, error_code').eq('id', runId).maybeSingle(),
-    client.from('agent_messages').select('content').eq('run_id', runId).eq('role', 'assistant').maybeSingle(),
+    // A run that called a tool wrote several assistant messages. The last one is the reply.
+    client.from('agent_messages').select('content').eq('run_id', runId).eq('role', 'assistant').order('seq', { ascending: false }).limit(1).maybeSingle(),
   ])
   const parts = Array.isArray(message?.content) ? (message.content as { type: string; text?: string }[]) : []
   const text = parts.map((part) => (part.type === 'text' ? (part.text ?? '') : '')).join('')

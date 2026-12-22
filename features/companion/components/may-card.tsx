@@ -35,7 +35,7 @@ export function MayCard({
   const t = useTranslations('companion')
   const { learner, may } = latestExchange(items)
   const replying = status === 'replying'
-  const label = (c: Choice) => (c.kind === 'reply' ? c.text : c.kind === 'hint' ? t('choiceHint', { n: c.n }) : t(CHOICE_KEY[c.kind]))
+  const label = (c: Choice) => (c.kind === 'hint' ? t('choiceHint', { n: c.n }) : t(CHOICE_KEY[c.kind]))
   return (
     <aside ref={ref} aria-label={t('name')} className="rounded-xl border border-[#d9e7f5] bg-linear-125 from-[#e3f9f8] to-[#f1f1ff] p-3.5">
       <div className="flex items-center gap-2.5">
@@ -70,7 +70,7 @@ export function MayCard({
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {choices.map((c) => (
-          <button key={c.kind === 'reply' ? c.text : c.kind} type="button" data-choice disabled={replying} onClick={() => onChoose?.(c)} className={`${choiceClass} ${c.kind === 'reply' ? 'w-full text-left' : ''}`}>
+          <button key={c.kind} type="button" data-choice disabled={replying} onClick={() => onChoose?.(c)} className={choiceClass}>
             {label(c)}
           </button>
         ))}

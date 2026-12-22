@@ -43,8 +43,9 @@ const playerReady = async (page: Page) => {
   await page.evaluate(() => Reflect.get(window, '__ondaPlayer').ready())
 }
 
+// The conversation as written: a skill load and a tool result are steps of a run, not part of what the learner reads.
 const messagesOf = async (memberId: string) =>
-  (await service.from('agent_messages').select('role, content, context').eq('member_id', memberId).order('seq')).data ?? []
+  ((await service.from('agent_messages').select('role, content, context').eq('member_id', memberId).order('seq')).data ?? []).filter((x) => x.role === 'user' || (x.content as { type: string }[]).some((part) => part.type === 'text'))
 const latestRun = async (memberId: string) => (await service.from('agent_runs').select('status').eq('member_id', memberId).order('created_at', { ascending: false }).limit(1)).data?.[0]
 
 test('a learner asks Mây on a video, reads the reply as it is written, stops one, and finds the conversation after a reload (E04-REQ-25, 26)', async ({ page }) => {

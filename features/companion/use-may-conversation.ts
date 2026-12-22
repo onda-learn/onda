@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useReducer } from 'react'
 import { startAgentRunAction, stopAgentRunAction } from '@/features/companion/actions/agent-run-mutation-actions'
 import { initialThread, threadReducer, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
+import { entrySkill } from '@/features/companion/quick-choices'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
@@ -43,7 +44,7 @@ export function useMayConversation(lessonId: string, loaded: LoadedConversation)
       if (status === 'replying') return
       const message = { id: newAttemptId(), role: 'user' as const, text, context }
       dispatch({ type: 'send', message })
-      const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey: 'may', lessonId, text, context }))
+      const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey: 'may', lessonId, text, context, entrySkill: entrySkill(context.choice) }))
       if (started.success) dispatch({ type: 'started', runId: started.data.runId })
       else if (!leave(started.error)) dispatch({ type: 'refused' })
     },

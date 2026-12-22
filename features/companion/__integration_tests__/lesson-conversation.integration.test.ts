@@ -31,6 +31,18 @@ describe('getLessonConversation (E04-REQ-26)', () => {
     })
   })
 
+  it('leaves out the messages that only hold a tool call, so a run with a skill or a tool shows one reply', async () => {
+    const member = await newCaller()
+    const lessonId = await draftLesson()
+    const thread = await newThread(member.id, { conversation: { agent_key: 'may', lesson_id: lessonId }, run: ended, text: 'Explain this part.' })
+    const add = (role: string, content: unknown) => insert('agent_messages', { id: crypto.randomUUID(), conversation_id: thread.conversationId, member_id: member.id, run_id: thread.runId, role, content })
+    await add('assistant', [{ type: 'tool-call', toolCallId: 'c1', toolName: 'load_skill', input: { name: 'explain-passage' } }])
+    await add('tool', [{ type: 'tool-result', toolCallId: 'c1', toolName: 'load_skill', output: { type: 'json', value: { skill: 'explain-passage', instructions: 'SKILL: x' } } }])
+    await add('assistant', textParts('Here you go.'))
+    const read = await getLessonConversation(member.client, member.id, lessonId)
+    expect(read.success && read.data.messages.map((m) => [m.role, m.text])).toEqual([['user', 'Explain this part.'], ['assistant', 'Here you go.']])
+  })
+
   it('returns where the learner was, as stored', async () => {
     const member = await newCaller()
     const lessonId = await draftLesson()

@@ -13,7 +13,7 @@ tags: [companion, may, ai, safety]
 
 # Companion
 
-Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** What Mây knows about the lesson is **Planned**: today Mây answers from the learner's words and the place they are, with no access to the lesson.
+Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** What Mây knows about the lesson is **Built** for the lesson itself, its video text and its questions. Answers from the lesson's sources and about how Onda works are **Planned**.
 
 ## What Mây does
 
@@ -28,8 +28,9 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - Open, the card offers quick questions and shows Mây's reply in place:
   - on a video: explain this part, or give another example;
   - on a quiz, before the learner checks: a hint, up to two for each question, counted as "Hint 1/2" and "Hint 2/2". The count comes from the stored conversation, so a reload keeps it;
-  - on the summary: a short role play.
-- A quick question is a message in the conversation. It carries where the learner was: the step, the playback time or the question. Its reply is whatever Mây writes.
+  - on the summary: a short role play. The choice opens the full-screen conversation, where the learner writes each reply. The card offers no reply buttons.
+- A quick question is a message in the conversation. It carries where the learner was: the step, the playback time or the question. It also carries the language of the interface, and Mây answers a quick question in that language. A typed message gets a reply in the language it was written in.
+- Each quick question starts Mây's method for it: explain and another example explain the passage, a hint guides with questions, and the role play practises the lesson's goal. A typed message starts none.
 - From the card the learner opens a full-screen conversation and writes freely. The card and the conversation are one thread.
 - The conversation's header names the lesson and where the learner was. One control returns there and says where: the video, the quiz or the lesson.
 - A hint, a quick question and a role play earn and cost the learner nothing.
@@ -38,20 +39,23 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - When a reply fails, one short notice offers to try again. The learner's message stays in the conversation.
 - When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
 
-## Planned: what Mây knows about a lesson
+## What Mây knows about a lesson
 
-- Mây answers a learner's question from the current lesson and its sources, and points to the passage it used. When the sources hold no answer, Mây says so.
-- Mây offers a different example when a learner had difficulty with a question.
-- For a hint and in practice, Mây guides with questions and does not hand over the answer. It follows the Socratic questioning method: one or two questions at a time, a short word of recognition first, a simpler question when the learner is stuck. When the learner asks Mây to explain a passage, Mây explains it. This choice is a product judgment, not a research finding.
-- Mây never names the correct choice before the learner checks an answer.
-- Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress. It answers only about what Onda does today and what concerns a learner. When it does not know, it says so.
-- Mây reads only what its learner may read.
+- Mây reads the lesson through three tools: the lesson's title and goal, the video's text around a moment, and one question with its choices. Each tool acts as the learner and reads only what the learner may read. A draft lesson, or a question of another lesson, is not found.
+- Mây reads the lesson of the conversation. It never takes another lesson from the learner's words.
 - Mây does not use a model's general knowledge to speak for the lesson. When the lesson does not cover a question, Mây says so.
-- A hint and a role play draw on the question, its choices and the lesson's goal. They work for every lesson.
-- To explain a passage of a video or give another example, Mây reads the video's [transcript](lesson-media.md#transcript) around the moment the learner paused. A Video without a transcript offers neither quick question.
-- In a role play, Mây plays a colleague and the learner picks a reply.
+- Mây never names the correct choice before the learner checks an answer. It reads no answer key and no explanation. Once the learner has checked, Mây sees the choice they made and whether it was right.
+- For a hint, Mây guides with questions and does not hand over the answer. It follows the Socratic questioning method: one or two questions at a time, a short word of recognition first, a simpler question when the learner is stuck. When the learner asks Mây to explain a passage, Mây explains it. This choice is a product judgment, not a research finding.
+- To explain a passage of a video or give another example, Mây reads the video's [transcript](lesson-media.md#transcript) within one minute of the moment the learner paused. A Video without a transcript offers neither quick question. The learner can still write to Mây.
+- In a role play, Mây plays a colleague, speaks in character and steps out after three replies to say what worked and one thing to try. The role play follows the lesson's goal and nothing else.
 
-Which parts of a learner's own history Mây may use is an open question in the PRD.
+## Planned: sources and how Onda works
+
+- Mây answers a learner's question from the lesson's sources and points to the passage it used. When the sources hold no answer, Mây says so.
+- Mây offers a different example when a learner had difficulty with a question.
+- Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress. It answers only about what Onda does today and what concerns a learner. When it does not know, it says so.
+
+Which parts of a learner's own history Mây may use is an open question in the PRD. Today Mây uses only the learner's checked answers to the open question.
 
 ## Planned: the home conversation
 

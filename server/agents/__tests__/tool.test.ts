@@ -6,7 +6,7 @@ const member: Member = { id: 'm-1', isAdmin: false }
 const admin: Member = { id: 'a-1', isAdmin: true }
 
 // The tool body never gets the sql connection, so a bare object stands in for it.
-const context = (extra: Partial<Parameters<typeof runTool>[2]> = {}) => ({ sql: {} as never, member, agent: { skills: [] }, loaded: new Set<string>(), gates: new Map<string, string[]>(), calls: 0, ...extra })
+const context = (extra: Partial<Parameters<typeof runTool>[2]> = {}) => ({ sql: {} as never, member, agent: { skills: [] }, conversation: { lessonId: null, context: null }, loaded: new Set<string>(), gates: new Map<string, string[]>(), calls: 0, ...extra })
 
 const make = (run: Tool['run'], extra: Partial<Parameters<typeof defineTool>[0]> = {}) =>
   defineTool({ key: 't', description: 'd', level: 'read', schema: z.strictObject({ n: z.number() }), allow: (m) => m.isAdmin, run, ...extra } as Parameters<typeof defineTool>[0])

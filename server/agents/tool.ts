@@ -8,9 +8,12 @@ import { asMember, type Db } from './member-sql.ts'
 export type Member = { id: string; isAdmin: boolean }
 export type Level = 'read' | 'write' | 'approve'
 
-// What a body may use: the member, the agent's skills, and a Postgres transaction that acts as the member.
+// The lesson of the run's conversation, and the `context` of the learner's latest message. A tool never takes the lesson from the model.
+export type Conversation = { lessonId: string | null; context: Record<string, unknown> | null }
+
+// What a body may use: the member, the agent's skills, the conversation, and a Postgres transaction that acts as the member.
 // It never holds the worker's own connection.
-export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> }
+export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; conversation: Conversation; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> }
 
 export type Tool<S extends z.ZodType = z.ZodType> = {
   key: string
@@ -49,6 +52,7 @@ export type RunToolContext = {
   sql: postgres.Sql
   member: Member
   agent: BodyContext['agent']
+  conversation: Conversation
   // The skills loaded in the conversation, and for each gated tool the skills that name it.
   loaded: ReadonlySet<string>
   gates: ReadonlyMap<string, string[]>
@@ -73,7 +77,7 @@ export async function runTool(tool: Tool, input: unknown, ctx: RunToolContext): 
 
   let value: unknown
   try {
-    value = await tool.run(args.data, { member: ctx.member, agent: ctx.agent, db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn) })
+    value = await tool.run(args.data, { member: ctx.member, agent: ctx.agent, conversation: ctx.conversation, db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn) })
   } catch (error) {
     if (error instanceof ToolError) return refuse(error.code, error.message)
     // A code only: an error message can hold row data.

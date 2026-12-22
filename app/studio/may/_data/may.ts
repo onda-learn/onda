@@ -62,13 +62,15 @@ const CARDS: Record<MayStep, { place: Place; states: Record<string, CardProps> }
   video: {
     place: VIDEO_PLACE,
     states: {
-      card: { items: opened(VIDEO_PLACE), choices: quickChoices({ step: 'video', asked: null }) },
+      card: { items: opened(VIDEO_PLACE), choices: quickChoices({ step: 'video', asked: null, transcript: true }) },
       'card-reply': {
         items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part'), say('m1', 'may', '“Because of traffic” hands your friend a cause before they can tell it. Without that phrase, what would you ask?')],
-        choices: quickChoices({ step: 'video', asked: 'explain' }),
+        choices: quickChoices({ step: 'video', asked: 'explain', transcript: true }),
       },
-      'card-waiting': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'replying', choices: quickChoices({ step: 'video', asked: 'explain' }) },
-      'card-failed': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'failed', choices: quickChoices({ step: 'video', asked: 'explain' }) },
+      'card-waiting': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'replying', choices: quickChoices({ step: 'video', asked: 'explain', transcript: true }) },
+      // A Video with no transcript: Mây offers nothing on it, and the learner can still write to her.
+      'card-no-transcript': { items: opened(VIDEO_PLACE), choices: quickChoices({ step: 'video', asked: null, transcript: false }) },
+      'card-failed': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'failed', choices: quickChoices({ step: 'video', asked: 'explain', transcript: true }) },
     },
   },
   quiz: {
@@ -97,7 +99,8 @@ const CARDS: Record<MayStep, { place: Place; states: Record<string, CardProps> }
       card: { items: opened(SUMMARY_PLACE), choices: quickChoices({ step: 'summary', play: 'idle' }) },
       'role-play': {
         items: [...opened(SUMMARY_PLACE), say('l1', 'learner', 'Role play'), say('m1', 'may', '“I just finished presenting and something still feels off…” What do you ask me?')],
-        choices: quickChoices({ step: 'summary', play: 'playing', replies: ['Did you forget a point?', 'What part worries you most?'] }),
+        // The practice choice opened the full-screen conversation, so the card keeps no reply buttons.
+        choices: quickChoices({ step: 'summary', play: 'playing' }),
       },
     },
   },

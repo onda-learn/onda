@@ -15,7 +15,8 @@ import type { Script } from '@/server/agents/scripted-model'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
 import { finalRun, messagesOf, newThread, runOf, scriptText, startRunOk } from '@/tests/support/agents'
-import { draftLesson, newCaller, publish, update, type Caller } from '@/tests/support/onda-db'
+import { choiceMessage, entrySkill } from '@/features/companion/quick-choices'
+import { draftLesson, lessonTree, newCaller, publish, update, type Caller } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 // Counts every model call, and still makes it.
@@ -58,8 +59,8 @@ const wide: AgentDefinition = { ...may, key: 'wide', tools: ['get_lesson', 'ping
 
 const attempt = (runId: string, agent: AgentDefinition = wide, extra: Partial<Parameters<typeof runAgent>[2]> = {}) =>
   runAgent(sql, runId, { retryCount: 0, retryLimit: 2, agents: { [agent.key]: agent }, tools: registry, ...extra })
-const thread = (who: Caller, script: Script, extra: { agent?: AgentDefinition; entry_skill?: string } = {}) =>
-  newThread(who.id, { run: { agent_key: (extra.agent ?? wide).key, ...(extra.entry_skill ? { entry_skill: extra.entry_skill } : {}) }, text: scriptText(script) })
+const thread = (who: Caller, script: Script, extra: { agent?: AgentDefinition; entry_skill?: string; lessonId?: string } = {}) =>
+  newThread(who.id, { ...(extra.lessonId ? { conversation: { lesson_id: extra.lessonId } } : {}), run: { agent_key: (extra.agent ?? wide).key, ...(extra.entry_skill ? { entry_skill: extra.entry_skill } : {}) }, text: scriptText(script) })
 
 const publishedLesson = async (admin: Caller, extra: Record<string, unknown> = {}) => {
   const id = await draftLesson({ title: `T-${crypto.randomUUID()}`, ...extra })
@@ -67,8 +68,9 @@ const publishedLesson = async (admin: Caller, extra: Record<string, unknown> = {
   return id
 }
 const asRun = (member: Caller, isAdmin = false): Member => ({ id: member.id, isAdmin })
+const noConversation = { lessonId: null, context: null }
 const callGetLesson = (who: Caller, lessonId: string, conn: postgres.Sql = sql) =>
-  runTool(tools.get_lesson!, { lesson_id: lessonId }, { sql: conn, member: asRun(who), agent: may, loaded: new Set(), gates: new Map(), calls: 0 })
+  runTool(tools.get_lesson!, {}, { sql: conn, member: asRun(who), agent: may, conversation: { lessonId, context: null }, loaded: new Set(), gates: new Map(), calls: 0 })
 
 describe('a tool acts as the member', () => {
   it('finds a published lesson for a member, and not a draft or a deleted lesson', async () => {
@@ -121,7 +123,7 @@ describe('a tool acts as the member', () => {
       expect(await state()).toEqual(before)
 
       // A body that throws rolls back and leaves the same state.
-      const failing = await runTool(boom, {}, { sql: one, member: asRun(member), agent: may, loaded: new Set(), gates: new Map(), calls: 0 })
+      const failing = await runTool(boom, {}, { sql: one, member: asRun(member), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
       expect(failing).toMatchObject({ ok: false, code: 'tool_failed' })
       expect(await state()).toEqual(before)
     } finally {
@@ -131,7 +133,7 @@ describe('a tool acts as the member', () => {
 
   const insertLesson = (key: string, level: 'read' | 'write') =>
     defineTool({ key, description: 'Adds a draft lesson.', level, schema: z.strictObject({}), allow: () => true, run: async (_a, { db }) => db((tx) => tx`insert into public.lessons (title, goal, content_language) values ('Tool draft', 'Goal', 'en') returning id`) })
-  const run = (tool: ReturnType<typeof insertLesson>, who: Caller) => runTool(tool, {}, { sql, member: asRun(who), agent: may, loaded: new Set(), gates: new Map(), calls: 0 })
+  const run = (tool: ReturnType<typeof insertLesson>, who: Caller) => runTool(tool, {}, { sql, member: asRun(who), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
 
   it('lets a write tool write only what the member may, and never lets a read tool write', async () => {
     const admin = await newCaller({ is_admin: true })
@@ -155,15 +157,15 @@ describe('a run with tools', () => {
     const title = `Title-${crypto.randomUUID()}`
     const lessonId = await publishedLesson(admin, { title })
     const reply = `reply-${crypto.randomUUID()}`
-    const text = scriptText({ tools: [{ name: 'get_lesson', input: { lesson_id: lessonId } }], reply })
-    const runId = await startRunOk(member, text, { entrySkill: 'self-check' })
+    const text = scriptText({ tools: [{ name: 'get_lesson', input: {} }], reply })
+    const runId = await startRunOk(member, text, { entrySkill: 'role-play', lessonId })
     const run = await finalRun(member, runId)
-    const skill = readSkill('self-check')
+    const skill = readSkill('role-play')
 
-    expect(run).toMatchObject({ status: 'completed', error_code: null, entry_skill: 'self-check' })
+    expect(run).toMatchObject({ status: 'completed', error_code: null, entry_skill: 'role-play' })
     const steps = await stepsOf(runId)
     expect(steps.map((s) => [s.position, s.kind, s.key, s.error_code])).toEqual([
-      [1, 'skill_load', 'self-check', null],
+      [1, 'skill_load', 'role-play', null],
       [2, 'model_call', null, null],
       [3, 'tool_call', 'get_lesson', null],
       [4, 'model_call', null, null],
@@ -172,7 +174,7 @@ describe('a run with tools', () => {
 
     const messages = await messagesOf(member, run.conversation_id)
     expect(messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'assistant'])
-    expect(messages[2]!.content).toMatchObject([{ type: 'tool-result', toolName: 'load_skill', output: { type: 'json', value: { skill: 'self-check', instructions: skill.body } } }])
+    expect(messages[2]!.content).toMatchObject([{ type: 'tool-result', toolName: 'load_skill', output: { type: 'json', value: { skill: 'role-play', instructions: skill.body } } }])
     expect(messages[4]!.content).toMatchObject([{ type: 'tool-result', toolName: 'get_lesson', output: { type: 'json', value: { title } } }])
     expect(messages[5]!.content).toEqual([{ type: 'text', text: reply }])
 
@@ -180,7 +182,8 @@ describe('a run with tools', () => {
     const requests = requestsAbout(text)
     expect(requests).toHaveLength(2)
     expect(requests[0]!.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool'])
-    expect(JSON.parse(requests[0]!.messages[2]!.content)).toEqual({ skill: 'self-check', instructions: skill.body })
+    expect(JSON.parse(requests[0]!.messages[2]!.content)).toBe(skill.body)
+    expect(skill.body.startsWith('SKILL')).toBe(true)
     expect(requests[0]!.system).not.toContain(skill.body)
 
     // No step and no log line holds an argument or a result.
@@ -188,6 +191,49 @@ describe('a run with tools', () => {
       expect(JSON.stringify(steps)).not.toContain(secret)
       expect(logged()).not.toContain(secret)
     }
+  })
+
+  it.each([
+    ['explain', 'explain-passage'],
+    ['another', 'explain-passage'],
+    ['hint', 'guide-with-questions'],
+    ['rolePlay', 'role-play'],
+  ] as const)('starts the quick choice %s with a load step of %s before the first model call (E04-REQ-73)', async (kind, skill) => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const lessonId = await publishedLesson(admin)
+    const sent = choiceMessage(kind === 'hint' ? { kind, n: 1 } : { kind })!
+    const text = scriptText({ reply: 'ok' })
+    const runId = await startRunOk(member, text, { lessonId, entrySkill: entrySkill(sent.choice), context: { step: 'video', choice: sent.choice, language: 'vi' } })
+    expect(await finalRun(member, runId)).toMatchObject({ status: 'completed', entry_skill: skill })
+    const steps = await stepsOf(runId)
+    expect(steps.map((s) => [s.kind, s.key])).toEqual([['skill_load', skill], ['model_call', null]])
+    // The first model call holds the skill, and the language of the choice inside the untrusted context.
+    const [first] = requestsAbout(text)
+    expect(JSON.parse(first!.messages.at(-1)!.content)).toBe(readSkill(skill).body)
+    expect(first!.messages[0]!.content).toContain('"language":"vi"')
+  })
+
+  it('starts a typed message with no skill, and reads the transcript of the Video the learner is on once the skill is loaded', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await lessonTree()
+    await update('lesson_activities', { id: tree.videoId }, { transcript: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] })
+    await publish(tree.lessonId, admin.id)
+    const context = { step: 'video' as const, position: 6, activity_id: tree.videoId, language: 'en' as const }
+
+    const typed = scriptText({ reply: 'ok' })
+    const typedRun = await startRunOk(member, typed, { lessonId: tree.lessonId, context })
+    expect(await finalRun(member, typedRun)).toMatchObject({ status: 'completed', entry_skill: null })
+    expect((await stepsOf(typedRun)).map((s) => s.kind)).toEqual(['model_call'])
+
+    const text = scriptText({ tools: [{ name: 'read_transcript', input: { position: 6 } }], reply: 'explained' })
+    const runId = await startRunOk(member, text, { lessonId: tree.lessonId, entrySkill: 'explain-passage', context: { ...context, choice: 'explain' } })
+    const run = await finalRun(member, runId)
+    expect(run).toMatchObject({ status: 'completed' })
+    expect((await stepsOf(runId)).map((s) => [s.kind, s.key, s.error_code])).toEqual([['skill_load', 'explain-passage', null], ['model_call', null, null], ['tool_call', 'read_transcript', null], ['model_call', null, null]])
+    const results = (await messagesOf(member, run.conversation_id)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: unknown }[])[0]!.output)
+    expect(results[1]).toEqual({ type: 'json', value: { passages: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] } })
   })
 
   it('refuses an entry skill the agent does not list, with no model call, and refuses an over-long name at the start function', async () => {
@@ -209,23 +255,23 @@ describe('the loop, called directly', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const lessonId = await publishedLesson(admin)
-    const get = { name: 'get_lesson', input: { lesson_id: lessonId } }
-    const text = scriptText({ tools: [get, { name: 'load_skill', input: { name: 'self-check' } }, get, { name: 'load_skill', input: { name: 'not-a-skill' } }], reply: 'done' })
-    const { runId, conversationId } = await newThread(member.id, { run: { agent_key: 'wide' }, text })
+    const get = { name: 'get_lesson', input: {} }
+    const text = scriptText({ tools: [get, { name: 'load_skill', input: { name: 'role-play' } }, get, { name: 'load_skill', input: { name: 'not-a-skill' } }], reply: 'done' })
+    const { runId, conversationId } = await newThread(member.id, { conversation: { lesson_id: lessonId }, run: { agent_key: 'wide' }, text })
     await attempt(runId)
 
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
     const steps = await stepsOf(runId)
     expect(steps.filter((s) => s.kind !== 'model_call').map((s) => [s.kind, s.key, s.error_code])).toEqual([
       ['tool_call', 'get_lesson', 'skill_not_loaded'],
-      ['skill_load', 'self-check', null],
+      ['skill_load', 'role-play', null],
       ['tool_call', 'get_lesson', null],
       ['tool_call', 'load_skill', 'skill_not_listed'],
     ])
     const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { type: string; value: { message?: string } } }[])[0]!.output)
     expect(results[0]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_loaded' } })
-    expect(results[0]!.value.message).toContain('self-check')
-    expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'self-check' } })
+    expect(results[0]!.value.message).toContain('role-play')
+    expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'role-play' } })
     expect(results[2]).toMatchObject({ type: 'json', value: { goal: 'Goal' } })
     expect(results[3]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_listed' } })
   })
@@ -235,19 +281,19 @@ describe('the loop, called directly', () => {
     const dir = (edit: (body: string) => string) => {
       const root = mkdtempSync(join(tmpdir(), 'skills-'))
       cpSync(join(process.cwd(), 'server/agents/skills'), root, { recursive: true })
-      const file = join(root, 'self-check/SKILL.md')
+      const file = join(root, 'role-play/SKILL.md')
       writeFileSync(file, edit(readFileSync(file, 'utf8')))
       return root
     }
     const hashWith = async (skillsDir: string) => {
       const agent = { ...wide, skillsDir }
-      const { runId } = await thread(member, { reply: 'x' }, { agent, entry_skill: 'self-check' })
+      const { runId } = await thread(member, { reply: 'x' }, { agent, entry_skill: 'role-play' })
       // One thread per member and agent key: a fresh member each time is not needed, as the key is fresh.
       await attempt(runId, agent)
       return (await stepsOf(runId))[0]!.content_hash as string
     }
     const same = dir((t) => t)
-    const edited = dir((t) => t.replace('Compare', 'Match'))
+    const edited = dir((t) => t.replace('Stay', 'Remain'))
     const first = await hashWith(same)
     expect(await hashWith(same)).toBe(first)
     expect(await hashWith(edited)).not.toBe(first)
@@ -373,9 +419,9 @@ describe('the loop, called directly', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const lessonId = await publishedLesson(admin)
-    const get = { name: 'get_lesson', input: { lesson_id: lessonId } }
+    const get = { name: 'get_lesson', input: {} }
     const agent = { ...wide, key: 'wide-limit', maxSteps: 20 }
-    const { runId } = await thread(member, { tools: [{ name: 'load_skill', input: { name: 'self-check' } }, get, get, get, get, { name: 'get_lesson', input: { lesson_id: 'not-a-uuid' } }], reply: 'done' }, { agent })
+    const { runId } = await thread(member, { tools: [{ name: 'load_skill', input: { name: 'role-play' } }, get, get, get, get, { name: 'get_lesson', input: { lesson_id: 'not-a-uuid' } }], reply: 'done' }, { agent, lessonId })
     await attempt(runId, agent)
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
     expect((await stepsOf(runId)).filter((s) => s.key === 'get_lesson').map((s) => s.error_code)).toEqual([null, null, null, 'tool_limit', 'invalid_arguments'])
