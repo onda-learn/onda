@@ -3,11 +3,11 @@ title: Account access
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 description: "Who can sign in, join by invitation and recover an account, and what an operator, an admin and a member may each do."
 audience: [learner, admin, operator]
 shipped: true
-related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
+related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/sign-in-with-code.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
 tags: [access, invitations, recovery]
 ---
 
@@ -20,7 +20,7 @@ An installation operator manages accounts for one organization. Members use Onda
 | Person | Where | Actions |
 | --- | --- | --- |
 | Installation operator | Supabase Studio | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage Onda admin rights |
-| Member | Onda | Sign in and out, follow email links, set a password and open permitted published lessons |
+| Member | Onda | Sign in and out, follow email links, set a password or enter a sign-in code, and open permitted published lessons |
 | Onda admin | Onda | Create drafts, preview them and [publish lessons](lesson-publication.md) |
 
 Training staff can publish without access to Studio. An invitation alone grants no publishing rights. Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.
@@ -28,6 +28,14 @@ Training staff can publish without access to Studio. An invitation alone grants 
 ## Account changes
 
 The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. An invited member enters a display name of 1 to 80 characters with the first password. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
+
+## Sign-in method
+
+Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it with the `ONDA_SIGN_IN` setting. Password is the default. The two are never offered together. **Built.**
+
+With codes, a member enters their email, then the 6-digit code from the email. Public signup stays disabled, so only an existing account receives a code. Onda shows the same screen and messages for an unknown email. A wrong, used or expired code gets one message, and the member can ask for a new code.
+
+With codes, no member has a password. An invited member enters only a display name on first sign-in. A member who cannot sign in needs no recovery email, only access to their mailbox.
 
 ## Planned: changing and removing access
 

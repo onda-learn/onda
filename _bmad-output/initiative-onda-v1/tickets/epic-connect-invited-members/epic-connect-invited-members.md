@@ -59,6 +59,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 - **E08-REQ-21 — Email link:** WHEN a member follows a valid invitation or recovery link, Onda shall ask the member to set a password.
 - **E08-REQ-22 — Invalid link:** IF an email link is invalid or expired, THEN Onda shall tell the member to ask the operator for a fresh email.
 - **E08-REQ-23 (OKR-5) — Recovery keeps rights:** WHEN a member sets a new password through recovery, Onda shall keep that member's status and admin right unchanged.
+- **E08-REQ-26 — Email code:** WHERE the operator sets `ONDA_SIGN_IN=otp`, Onda shall sign a member in with a 6-digit code sent by email in place of a password.
 
 ## Story Coverage Matrix
 
@@ -70,6 +71,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 | **4** | Schema, access helpers and access tests | E08-REQ-06 to E08-REQ-09, E08-REQ-11 | INV-6 | None |
 | **5** | Sign-in, first password, names and language | E08-REQ-12 to E08-REQ-20 | INV-1 | OKR-5 |
 | **6** | Email invitation and recovery (after MVP) | E08-REQ-21, E08-REQ-22, E08-REQ-23 | None | OKR-5 |
+| **9** | Sign-in with an email code, and the email templates | E08-REQ-26 | INV-1 | OKR-5 |
 
 ## Done when
 

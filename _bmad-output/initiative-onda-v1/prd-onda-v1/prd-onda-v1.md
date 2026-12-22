@@ -177,7 +177,7 @@ Organization charts, workforce skill inventories and general knowledge managemen
 
 The installation operator uses [Studio Users](https://github.com/supabase/supabase/tree/master/apps/studio/components/interfaces/Auth/Users) for invitations, account lookup, suspension, reactivation and recovery email requests. The self-hosted routes include [invite](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/invite.ts) and [recovery](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/recover.ts). Verify the deployed Studio version before inviting learners.
 
-[ASSUMPTION: Use email and password, with public signup disabled.] Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
+Public signup is disabled. Each installation signs in with email and password, or with a 6-digit code sent by email when the operator sets `ONDA_SIGN_IN=otp`. The two are never offered together. Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
 
 Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Members learn. Designated Onda admins create and publish lessons. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, delegated Publisher role and group management.
 
@@ -237,7 +237,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
 
-**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda.
+**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner enters only a display name on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
 <!-- open -->

@@ -3,7 +3,7 @@ title: "Workflows Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-22
 related: [../README.md, ../features/README.md, ../adr/README.md]
 tags: [index, workflows]
 ---
@@ -19,6 +19,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | Page | Flow | Status |
 | --- | --- | --- |
 | [Invite a member](invite-member.md) | E08 · First sign-in | Built |
+| [Sign in with an email code](sign-in-with-code.md) | E08 · Sign in without a password | Built |
 | [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Built |
 | [Suspend or reactivate a member](change-member-access.md) | E08 · Change account access | Planned |
 | [Remove a member](remove-member.md) | E08 · Remove a member who has left | Planned |

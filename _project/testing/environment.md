@@ -22,7 +22,7 @@ judgment calls a testing session needs before it can trust what it sees.
 
 _Last verified: 2026-12-22_
 
-- Built: sign-in, invitation and recovery by email, first-run password and display name, language switch, profile with avatars, sign-out.
+- Built: sign-in by password or, with `ONDA_SIGN_IN=otp`, by a 6-digit email code (read it in the mail catcher), invitation and recovery by email, first-run password and display name, language switch, profile with avatars, sign-out.
 - Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean, admin preview of a draft by its link.
 - Built: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). It appears only when a model is configured. Not built: Mây on the home page, admin forms, uploaded video.
 - Content comes from the seed only: one course, three published lessons, one draft. Most sample Videos carry the speaker's own words as the transcript. Two carry a short sample written for the lesson, not the words of the video, and the draft's Video has none. Lesson ids change at every `db:reset`; find them by title.

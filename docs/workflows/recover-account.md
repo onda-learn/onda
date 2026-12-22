@@ -3,7 +3,7 @@ title: Recover an account
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 description: "How a member who lost access gets a new password by email."
 audience: [learner, operator]
 shipped: true
@@ -21,7 +21,7 @@ Restore sign-in while preserving [account permissions](../features/account-acces
 
 ## Prerequisites
 
-The member has an existing account and access to its mailbox. The operator has verified recovery email delivery and the return link.
+The installation signs in with passwords. An installation that [signs in with email codes](sign-in-with-code.md) needs no recovery. The member has an existing account and access to its mailbox. The operator has verified recovery email delivery and the return link.
 
 ## Flow
 
