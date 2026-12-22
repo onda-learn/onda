@@ -98,9 +98,12 @@ Mây keeps memories of a learner.
 - Journal entries are private to the learner, like a conversation. No other member, admin or manager can read them.
 - Journal entries go to the configured AI model with each message, and the tidy-up sends the conversation to the model a second time.
 
-## Planned: reading and removing memories and the journal
+### Reading and removing
 
-- The learner reads all memories and the journal in their profile and [removes any part](../workflows/manage-may-memory.md).
+- The profile section "What Mây remembers" lists the learner's memories, the newest first, then the journal by day, the newest first, each day with its title. One line says that only the learner can read them.
+- The learner [removes](../workflows/manage-may-memory.md) one memory or one journal entry with one control. The row leaves the list at once, and Mây no longer uses it. One control removes everything after one confirmation, which cannot be undone.
+- With nothing remembered, the section says so in one line. With no AI model configured, the section does not appear.
+- The learner cannot edit a memory in the section, search it or export it.
 
 This design follows how long-lived AI agents keep memory. It is a product judgment, not a research finding. The limits are untested.
 

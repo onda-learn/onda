@@ -23,6 +23,7 @@ export function ProfileForm({
   onSubmit,
   onPickAvatar,
   onSignOut,
+  children,
 }: {
   status: ProfileStatus
   displayName: string
@@ -34,6 +35,8 @@ export function ProfileForm({
   onPickAvatar?: (id: AvatarId) => void
   onSubmit?: (form: FormData) => void
   onSignOut?: () => void
+  // A section that sits under the fields, such as what Mây remembers.
+  children?: React.ReactNode
 }) {
   const t = useTranslations('profile')
   const tp = useTranslations('privacy')
@@ -60,6 +63,7 @@ export function ProfileForm({
         <TextField label={t('displayName')} name="displayName" autoComplete="name" defaultValue={displayName} disabled={status === 'saving'} invalid={status === 'error'} />
         <TextField label={t('nickname')} name="nickname" defaultValue={nickname ?? ''} disabled={status === 'saving'} />
       </div>
+      {children}
       <Footer>
         <PrimaryAction submit disabled={status === 'saving'}>
           {status === 'saving' ? t('saving') : t('save')}

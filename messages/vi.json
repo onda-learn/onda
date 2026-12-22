@@ -196,6 +196,19 @@
     "language": "Ngôn ngữ",
     "signOut": "Đăng xuất"
   },
+  "mayMemory": {
+    "title": "Mây nhớ gì về bạn",
+    "private": "Chỉ bạn đọc được những điều này.",
+    "empty": "Mây chưa nhớ điều gì về bạn.",
+    "aboutYou": "Về bạn",
+    "byDay": "Theo ngày",
+    "remove": "Xóa",
+    "removeAll": "Xóa tất cả",
+    "confirmTitle": "Xóa hết những gì Mây nhớ?",
+    "confirmBody": "Xóa rồi không lấy lại được.",
+    "keep": "Giữ lại",
+    "error": "Chưa xóa được. Bạn thử lại nhé."
+  },
   "ocean": {
     "title": "Đại dương của tôi",
     "changed": "Mới từ bài “{title}”.",
