@@ -4,10 +4,10 @@ type: adr
 id: ADR-0014
 template: decision-record
 version: 1.4.0
-status: accepted
+status: deprecated
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, 0001-nextjs-and-supabase.md, 0003-file-storage.md, 0006-agent-runs.md, 0007-document-ingestion.md]
 tags: [worker, deployment, scope, files]
 ---
@@ -16,7 +16,9 @@ tags: [worker, deployment, scope, files]
 
 ## Status
 
-**Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+**Deprecated** on 2026-12-22. Accepted by Lưu Trọng Hiếu on 2026-12-21.
+
+This record holds a release plan, and an ADR holds no release plan ([Where a fact lives](../README.md#where-a-fact-lives)). What ships in a release is decided in the PRD and the tickets. The worker of [ADR-0001](0001-nextjs-and-supabase.md) and [ADR-0006](0006-agent-runs.md) stands as decided there. The text below is kept as a record.
 
 This record delays decision 5 of [ADR-0003](0003-file-storage.md), the cleanup job, until the worker ships. It replaces no decision.
 

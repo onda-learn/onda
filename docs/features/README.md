@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-22
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -25,6 +25,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
 | [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, summary rewards and the home page | Built |
+| [Companion](companion.md) | E04 · What Mây answers, privacy of conversations and sensitive topics | Planned. Sensitive topics are proposed. |
 
 Status is `Planned` or `Built`. A page may cover both. Mark each planned part in the text.
 

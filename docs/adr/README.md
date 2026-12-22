@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-21
+updated: 2026-12-22
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -29,13 +29,15 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0011](0011-database-clients.md) | Give each database client one job | Accepted |
 | [0012](0012-lesson-version-and-lock.md) | Version the lesson as one aggregate and lock it on publication | Accepted |
 | [0013](0013-video-playback.md) | Play video through one component and a source allow-list | Accepted |
-| [0014](0014-no-worker-in-v0-1.md) | Ship v0.1 without the worker | Accepted |
+| [0014](0014-no-worker-in-v0-1.md) | Ship v0.1 without the worker | Deprecated |
 | [0015](0015-cloud-and-self-hosted.md) | Support Supabase Cloud and self-hosted Supabase equally | Accepted |
 | [0016](0016-json-for-kind-content.md) | Store kind-specific content as JSON beside relational keys | Accepted |
 | [0017](0017-soft-delete.md) | Remove members, lessons and files by soft delete | Accepted |
 | [0018](0018-integration-tests.md) | Test access rules with integration tests on a real database | Accepted |
 | [0019](0019-studio-authoring.md) | Manage content in Supabase Studio until Onda has admin screens | Rejected |
 | [0020](0020-shadcn-ui-components.md) | Build interface components on shadcn/ui | Accepted |
+| [0021](0021-agent-telemetry.md) | Record agent calls in Postgres and export them through OpenTelemetry on request | Accepted |
+| [0022](0022-agent-reply-guardrails.md) | Guard agent replies with a term check that blocks and a model check that flags | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
@@ -46,4 +48,6 @@ The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v
 - Set `status` in the frontmatter to `proposed`, `accepted`, `rejected`, `deprecated` or `superseded`. Keep the Status section and this index in step with it.
 - Record a changed decision in a new ADR. In the old one, change only the status and link to its replacement.
 - Put table contracts in [`data-models/`](../data-models/README.md) and link to them.
+- Record technical decisions only. A business rule belongs in [`features/`](../features/README.md). Release scope and build order belong in `_bmad-output/`. [Where a fact lives](../README.md#where-a-fact-lives) holds the full rule.
+- Write a decision so that it stays true whatever ships first. Name no release.
 - Add every new ADR to the table above.

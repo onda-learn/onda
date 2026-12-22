@@ -40,6 +40,7 @@ Run the narrow command for what you changed. CI runs them all.
 
 These rules apply to every agent and workflow, including BMad. Onda maintains its business documentation separately from `_bmad-output/`.
 
+- Each fact has one defining page: business rules in `docs/features/`, steps in `docs/workflows/`, technical decisions in `docs/adr/`, table contracts in `docs/data-models/`, release scope and build plans in `_bmad-output/`. `docs/README.md` holds the full rule. An ADR holds no business rule and no release plan.
 - Check both folders whenever you define, change, implement or review product behavior. This includes PRDs, UX designs, stories, acceptance criteria and bug fixes.
 - In the same change, update affected pages or create missing ones. Put behavior, permissions and business rules in `docs/features/`. Put end-to-end steps, handoffs and failure paths in `docs/workflows/`. Link each workflow to the features that own its rules.
 - Before finishing, check both indexes, links and diagrams. Keep `Planned` and `Built` accurate. Distinguish proposals from approved behavior. Leave unaffected pages unchanged.

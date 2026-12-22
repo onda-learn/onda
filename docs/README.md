@@ -32,6 +32,26 @@ BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 - Name files in kebab-case, in English.
 - Create a folder only when its first document exists.
 
+## Where a fact lives
+
+Each fact has one defining page. Choose it by the kind of fact.
+
+| Fact | Defining page | Never in |
+| --- | --- | --- |
+| Who may act, under which product conditions, with what result, and why | [`features/`](features/README.md) | An ADR, a data-model page |
+| Ordered steps across people, screens and services | [`workflows/`](workflows/README.md) | A feature page, an ADR |
+| A technical choice, its mechanism, its trade-offs and the rejected technical options | [`adr/`](adr/README.md) | A feature page |
+| Fields, constraints, policies and function contracts | [`data-models/`](data-models/README.md) | An ADR, a feature page |
+| Release scope, build order, shortcuts and what ships when | `_bmad-output/`: the PRD and the tickets | Any page under `docs/` |
+| How to test | [`testing/`](testing/README.md) | An ADR |
+
+- Another page names the fact in one sentence and links to its heading. Conditions, exceptions and reasons stay on the defining page.
+- A database rule that enforces a business rule does not make the business rule technical. The feature page defines the rule. The data-model page states the constraint and links to it.
+- An ADR holds no business rule and no release plan. It stays true whatever ships first.
+- Code, comments and test titles cite pages under `docs/`. They never cite a ticket or a plan.
+- When two accepted pages disagree, report both passages to the maintainer. Do not pick a winner.
+- Move a fact before you remove its old copy. Do not change product behavior during a cleanup.
+
 ## Frontmatter
 
 Pages in `features/`, `workflows/`, `adr/` and `data-models/` start with these YAML fields:
