@@ -59,7 +59,7 @@ Profile `self-read/server-write`.
 
 `public.learning_return_counts()` measures how many members come back. **Built.**
 
-- It returns one row with two counts: members with attempts on exactly one day, and members with attempts on two or more days. Days are UTC dates.
+- It returns one row with two counts: members who learned on exactly one day, and members who learned on two or more days. A day counts when it has an attempt or a [review rating](review-ratings.md). Days are UTC dates.
 - It returns no member id.
 - It runs with its owner's rights. The operator calls it from Studio's SQL editor.
 - No API role may execute it. If a session still reaches the body, it raises SQLSTATE `ON001`. The list of custom values is `server/sqlstates.ts`.

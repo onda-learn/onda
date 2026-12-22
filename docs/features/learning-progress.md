@@ -54,6 +54,6 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 
 Onda tells learners who can see their progress, answers, results and My Ocean. Other members, including admins, cannot view them. The installation operator has database access and could read them. The statement lives on its own privacy page, linked from the profile. No video, quiz or My Ocean screen repeats it.
 
-The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function that returns two counts: members with attempts on one day, and on two or more days. See the [member rights decision](../adr/0010-member-rights.md).
+The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function that returns two counts: members who learned on one day, and on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
 
 The pilot assumes a personal review list and needs no scheduled reminders.
