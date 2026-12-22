@@ -54,4 +54,25 @@ describe('code sign-in screens', () => {
     expect(html).not.toContain('name="password"')
     expect(html).toContain(en.setPassword.nameTitle)
   })
+
+  it('the first run also offers a nickname and the eight avatars, none chosen', () => {
+    for (const nameOnly of [true, false]) {
+      const html = render(createElement(SetPasswordForm, { status: 'idle', nameOnly }))
+      expect(html).toContain('name="nickname"')
+      expect(html.match(/name="avatar"/g)).toHaveLength(8)
+      expect(html).not.toMatch(/ checked=/)
+      expect(html).toContain('autofocus=""')
+    }
+  })
+
+  it('a recovering member sets the password alone', () => {
+    const html = render(createElement(SetPasswordForm, { status: 'idle', recovery: true }))
+    expect(html).toContain('name="password"')
+    for (const n of ['displayName', 'nickname', 'avatar']) expect(html).not.toContain(`name="${n}"`)
+  })
+
+  it('a nickname that is too long is flagged beside its field', () => {
+    const html = render(createElement(SetPasswordForm, { status: 'nickname-error', nameOnly: true }))
+    expect(html).toContain(en.setPassword.errorNickname)
+  })
 })

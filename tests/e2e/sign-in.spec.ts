@@ -61,6 +61,7 @@ test('a first-run member sets a display name and a password before any lesson', 
   await signIn(page, who)
   await expect(page).toHaveURL(/\/set-password$/)
   await heading(page, en.setPassword!.title!)
+  await expect(page.getByLabel(en.setPassword!.displayName!)).toBeFocused()
   await page.goto('/lessons')
   await expect(page).toHaveURL(/\/set-password$/)
 
@@ -78,9 +79,15 @@ test('a first-run member sets a display name and a password before any lesson', 
   await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error!.replace('{min}', '8') })).toContainText('at least 8 characters')
 
   await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
+  await page.getByLabel(en.profile!.nickname!).fill('Min')
+  await page.getByRole('radio', { name: en.avatars!.otter! }).check()
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page).toHaveURL(/\/$/)
   await heading(page, 'Minh')
+  await page.goto('/profile')
+  await expect(page.getByLabel(en.profile!.nickname!)).toHaveValue('Min')
+  await expect(page.getByRole('radio', { name: en.avatars!.otter! })).toBeChecked()
+  await page.goto('/')
   // E06-REQ-10.2: the end of first run lands on the home page.
   await expect(page.getByRole('link', { name: en.home!.keepLearning!, exact: true })).toBeVisible()
 })

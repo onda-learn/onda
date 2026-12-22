@@ -100,4 +100,20 @@ describe('completeFirstRun without a password', () => {
     expect(await completeFirstRun(client, a.id, { displayName: 'Minh' })).toEqual({ success: true, data: null })
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh' })
   })
+
+  it('writes the nickname and the avatar in the same row update', async () => {
+    const a = await withCode()
+    const client = fresh()
+    expect((await verifyCode(client, a)).success).toBe(true)
+    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'otter' })).toEqual({ success: true, data: null })
+    expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh', nickname: 'Min', avatar: 'otter', status: 'active', is_admin: false })
+  })
+
+  it('leaves the avatar empty when none is picked', async () => {
+    const a = await withCode()
+    const client = fresh()
+    expect((await verifyCode(client, a)).success).toBe(true)
+    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: null })).success).toBe(true)
+    expect(await stored('members', { id: a.id })).toMatchObject({ nickname: null, avatar: null })
+  })
 })

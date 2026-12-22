@@ -115,6 +115,12 @@ test('the code sign-in mock puts focus in the code field and offers a new code o
   await page.goto('/studio/set-password?state=name-only')
   await expect(page.getByLabel(messages('en').setPassword.displayName)).toBeVisible()
   await expect(page.getByLabel(messages('en').setPassword.password)).toHaveCount(0)
+  await expect(page.getByLabel(messages('en').setPassword.displayName)).toBeFocused()
+  await expect(page.getByLabel(messages('en').profile.nickname)).toBeVisible()
+  await expect(page.getByRole('radio')).toHaveCount(8)
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  await page.goto('/studio/set-password?state=nickname-error')
+  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.errorNickname })).toBeVisible()
 })
 
 test('the profile mock shows the names, the language link and sign out', async ({ page }) => {

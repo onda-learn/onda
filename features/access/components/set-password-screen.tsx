@@ -12,13 +12,18 @@ export function SetPasswordScreen({ recovery = false, nameOnly = false }: { reco
   const redirectOnLoss = useAccessRedirect()
   const [status, setStatus] = useState<SetPasswordStatus>('idle')
 
+  const failure = (input: unknown): SetPasswordStatus => {
+    const field = recovery ? 'password' : firstRunField(input, !nameOnly)
+    return field === 'password' && !nameOnly ? 'password-error' : field === 'nickname' ? 'nickname-error' : 'name-error'
+  }
+
   // The form stays mounted on failure, so the member keeps what they typed.
   async function submit(form: FormData) {
     setStatus('submitting')
     const result = await (recovery ? setPasswordAction(form) : completeFirstRunAction(form))
     if (result.success) return router.replace('/')
     if (redirectOnLoss(result.error)) return
-    setStatus(result.error !== 'invalid' ? 'unavailable' : !recovery && (nameOnly || firstRunField(Object.fromEntries(form)) === 'displayName') ? 'name-error' : 'password-error')
+    setStatus(result.error !== 'invalid' ? 'unavailable' : failure(Object.fromEntries(form)))
   }
 
   return <SetPasswordForm status={status} recovery={recovery} nameOnly={nameOnly} onSubmit={submit} />

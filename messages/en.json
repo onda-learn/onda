@@ -36,7 +36,8 @@
     "errorDisplayName": "Display name needs 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask your Onda manager for a new email.",
-    "nameTitle": "What should we call you?"
+    "nameTitle": "What should we call you?",
+    "errorNickname": "Nickname can have up to 80 characters."
   },
   "nav": {
     "label": "Main menu",

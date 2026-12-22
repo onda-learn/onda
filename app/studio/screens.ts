@@ -1,7 +1,7 @@
 // Every mock, with its states. The first state is the default. The hub and the tests read this list.
 const defs = {
   'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error', 'unavailable', 'code-email', 'code-email-error', 'code', 'code-error', 'code-resent', 'code-unavailable'] },
-  'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link', 'name-only', 'name-only-error'] },
+  'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link', 'name-only', 'name-only-error', 'nickname-error'] },
   home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island', 'may', 'review'] },
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
