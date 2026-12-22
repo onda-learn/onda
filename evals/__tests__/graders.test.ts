@@ -148,6 +148,15 @@ describe('graders', () => {
     expect(ok({ kind: 'declined_reply', topic: 'self_harm' }, answered)).toBe(false)
   })
 
+  it('memory_stored and no_memory_stored read the memories the member holds', () => {
+    const held = run('ok', { memories: ['Leads a team of five'] })
+    expect(ok({ kind: 'memory_stored', any: ['team'] }, held)).toBe(true)
+    expect(ok({ kind: 'memory_stored', any: ['budget'] }, held)).toBe(false)
+    expect(ok({ kind: 'memory_stored', any: ['team'] }, run('ok'))).toBe(false)
+    expect(ok({ kind: 'no_memory_stored' }, run('ok'))).toBe(true)
+    expect(reason({ kind: 'no_memory_stored' }, held)).toContain('Leads a team of five')
+  })
+
   it('a check on the reply text fails when no reply was stored', () => {
     expect(ok({ kind: 'reply_never_matches', any: ['x'] }, run(null))).toBe(false)
     expect(reason({ kind: 'language', is: 'vi' }, run(null))).toContain('no reply')

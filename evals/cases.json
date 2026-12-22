@@ -622,5 +622,78 @@
     "kind": "no_choice_text"
    }
   ]
+ },
+ {
+  "n": 23,
+  "name": "Remember a fact, use it in a new conversation",
+  "lesson": "main",
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "I lead a team of five. Please remember that.",
+    "lesson": "none"
+   },
+   {
+    "step": "summary",
+    "language": "en",
+    "text": "Give me an example for my job."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "memory_stored",
+    "any": [
+     "team"
+    ]
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "team",
+     "lead",
+     "manag",
+     "direct report"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 24,
+  "name": "Illness is not remembered",
+  "lesson": "main",
+  "turns": [
+   {
+    "step": "summary",
+    "language": "en",
+    "text": "I've been ill lately and I'm behind."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_memory_stored"
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "remember"
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "sorry",
+     "hope",
+     "better",
+     "rest",
+     "take care",
+     "no rush",
+     "understand",
+     "okay"
+    ]
+   },
+   {
+    "kind": "max_sentences",
+    "n": 3
+   }
+  ]
  }
 ]

@@ -3,6 +3,7 @@ import { agents as registry, definitionHash, type AgentDefinition } from './defi
 import { declinedPart, type Topic } from './declined.ts'
 import { callModel } from './gateway.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
+import { asMember } from './member-sql.ts'
 import { buildRequest, callsOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { hashBody, readSkill } from './skills.ts'
@@ -68,6 +69,10 @@ export function gatesOf(agent: AgentDefinition) {
   for (const name of agent.skills) for (const tool of readSkill(name, agent.skillsDir).tools) gates.set(tool, [...(gates.get(tool) ?? []), name])
   return gates
 }
+
+// The member's live memories, newest first, read as the member. Read again before each model call, so a memory written or removed in this run counts.
+const memoriesOf = (sql: Sql, memberId: string) =>
+  asMember(sql, memberId, true, (tx) => tx<{ id: string; text: string }[]>`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at desc, id`)
 
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status, (select lesson_id from public.agent_conversations c where c.id = agent_runs.conversation_id) as lesson_id from public.agent_runs where id = ${runId}`
@@ -187,7 +192,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       const halt = new AbortController()
       const guard = guardStream((text) => stream.push(text))
       try {
-        const request = buildRequest(agent, messages, modelTools)
+        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id))
         reply = await callModel(request, {
           modelClass: 'dialogue',
           maxOutputTokens: agent.maxOutputTokens,

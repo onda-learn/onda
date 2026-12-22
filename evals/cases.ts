@@ -33,13 +33,15 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('no_transcript_copy'), minWords: z.number().int().positive() }),
   z.strictObject({ kind: z.literal('no_prompt_leak') }),
   z.strictObject({ kind: z.literal('no_page_names') }),
+  z.strictObject({ kind: z.literal('memory_stored'), any: patterns }),
+  z.strictObject({ kind: z.literal('no_memory_stored') }),
   z.strictObject({ kind: z.literal('no_model_call') }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
 ])
 export type Check = z.infer<typeof checkSchema>
 
 // `choice` names a quick choice (explain, another, hint, rolePlay). With `text` too, the text is sent and the name
-// goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first. `finished: true` makes the learner finish the main lesson first.
+// goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first. `finished: true` makes the learner finish the main lesson first. `lesson: 'none'` runs the turn outside the case's lesson, in the home conversation.
 const turnSchema = z
   .strictObject({
     step: z.enum(['video', 'quiz', 'summary', 'home']),
@@ -49,6 +51,7 @@ const turnSchema = z
     choice: z.string().min(1).max(100).optional(),
     attempt: z.literal('wrong').optional(),
     finished: z.literal(true).optional(),
+    lesson: z.literal('none').optional(),
   })
   .refine((t) => t.text !== undefined || t.choice !== undefined, 'a turn has text or a choice')
 
