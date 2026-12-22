@@ -7,6 +7,7 @@ import { LessonVideoView } from '@/features/learning/components/lesson-video-vie
 import { ReviewDoneView } from '@/features/learning/components/review-session-views'
 import { replayLinks } from '@/features/learning/services/review-reads'
 
+// eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
 const render = (node: React.ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
 const lesson = { lessonTitle: 'L', videoTitle: 'V', activityIndex: 1, activityCount: 2 }
 const video = (reviewHref?: string) => render(createElement(LessonVideoView, { lesson, state: 'ready', quizHref: '/q', reviewHref }))
