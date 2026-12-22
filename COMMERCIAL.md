@@ -18,10 +18,10 @@ This page explains how the licensor reads the [license](LICENSE.md). If the two 
 
 ## Getting a commercial license
 
-Open a [discussion](https://github.com/tronghieu/onda/discussions) titled "Commercial license" and describe your use case in general terms. Discussions are public, so leave out confidential details. We will arrange a private channel from there.
+Open a [discussion](https://github.com/onda-learn/onda/discussions) titled "Commercial license" and describe your use case in general terms. Discussions are public, so leave out confidential details. We will arrange a private channel from there.
 
 Terms and pricing are agreed case by case. A commercial license is valid only when granted in writing by the licensor.
 
 ## Not sure?
 
-Ask in a [discussion](https://github.com/tronghieu/onda/discussions) before you ship.
+Ask in a [discussion](https://github.com/onda-learn/onda/discussions) before you ship.

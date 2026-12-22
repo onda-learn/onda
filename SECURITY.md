@@ -8,7 +8,7 @@ Onda has no release yet. Security fixes go to the `main` branch.
 
 Do not open a public issue, discussion or pull request.
 
-[Report it privately through GitHub](https://github.com/tronghieu/onda/security/advisories/new). Please include:
+[Report it privately through GitHub](https://github.com/onda-learn/onda/security/advisories/new). Please include:
 
 - the affected file, feature or commit
 - steps to reproduce

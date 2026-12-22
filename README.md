@@ -76,7 +76,7 @@ Onda aims to bring the playful, self-directed rhythm of a Duolingo lesson to wor
 
 ## Status
 
-Onda is currently in its **early concept and architecture design stage**. Contributions, ideas, and feedback on product design, micro-unit schemas, and agent workflows are warmly welcome via [Issues](https://github.com/tronghieu/onda/issues) and [Discussions](https://github.com/tronghieu/onda/discussions).
+Onda is currently in its **early concept and architecture design stage**. Contributions, ideas, and feedback on product design, micro-unit schemas, and agent workflows are warmly welcome via [Issues](https://github.com/onda-learn/onda/issues) and [Discussions](https://github.com/onda-learn/onda/discussions).
 
 ## Contributing
 

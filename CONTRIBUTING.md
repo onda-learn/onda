@@ -4,8 +4,8 @@ Thank you for helping. Onda is in its early concept and architecture stage, so i
 
 ## Before you start
 
-- **Questions and ideas:** use [Discussions](https://github.com/tronghieu/onda/discussions).
-- **Bugs and concrete proposals:** open an [issue](https://github.com/tronghieu/onda/issues/new/choose).
+- **Questions and ideas:** use [Discussions](https://github.com/onda-learn/onda/discussions).
+- **Bugs and concrete proposals:** open an [issue](https://github.com/onda-learn/onda/issues/new/choose).
 - **Security problems:** follow [SECURITY.md](SECURITY.md). Never open a public issue.
 - **Large changes:** agree on the approach in an issue first, so your work is not wasted.
 

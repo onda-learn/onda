@@ -8,6 +8,6 @@
 
 ## Checklist
 
-- [ ] I have read and agree to the [Contributor License Agreement](https://github.com/tronghieu/onda/blob/main/CLA.md).
+- [ ] I have read and agree to the [Contributor License Agreement](https://github.com/onda-learn/onda/blob/main/CLA.md).
 - [ ] This pull request has one purpose.
 - [ ] I updated the documentation this change affects.
