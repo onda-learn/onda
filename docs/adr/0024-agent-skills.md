@@ -4,7 +4,7 @@ type: adr
 id: ADR-0024
 template: decision-record
 version: 1.4.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
 updated: 2026-12-22
@@ -16,7 +16,7 @@ tags: [agent, skills, prompt, tools, prompt-cache]
 
 ## Status
 
-**Proposed** on 2026-12-22.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
 This record adds to decisions 1 to 3 of [ADR-0004](0004-agent-runtime.md), which say that an agent lists skills, that a skill is a `SKILL.md` file with no script, and where the skill list sits in the prompt. It replaces no decision.
 
