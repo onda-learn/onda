@@ -824,7 +824,8 @@ test('the Mây dialog uses the reading column from 761 px', async ({ page }) => 
 
 // E09-REQ-20, 23: no number of waiting items anywhere in the review screens.
 test('the review screens show no number', async ({ page }) => {
-  const daily = screens.find((s) => s.slug === 'daily-review')!.states.map((state) => `/studio/daily-review?state=${state}`)
+  // The star line carries "+1", like the lesson summary's, so its state is checked below.
+  const daily = screens.find((s) => s.slug === 'daily-review')!.states.filter((state) => state !== 'done-star').map((state) => `/studio/daily-review?state=${state}`)
   for (const url of ['/studio/review?state=due', '/studio/review?state=list', '/studio/review?state=empty', ...daily]) {
     await page.goto(url)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -834,6 +835,17 @@ test('the review screens show no number', async ({ page }) => {
   const invite = page.getByRole('region', { name: messages('en').dailyReview.inviteTitle })
   await expect(invite).toBeVisible()
   expect(await invite.innerText()).not.toMatch(/\d/)
+})
+
+// The end of a session that earned the day's review star shows one line for it, and the one that did not shows none.
+test('the review end screen shows the star line only when it was earned', async ({ page }) => {
+  const d = messages('en').dailyReview
+  await page.goto('/studio/daily-review?state=done-star')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(d.doneTitle)
+  await expect(page.getByText(d.rewardReview)).toBeVisible()
+  await page.goto('/studio/daily-review?state=done')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(d.doneTitle)
+  await expect(page.getByText(d.rewardReview)).toHaveCount(0)
 })
 
 // E09-REQ-22, 25: the back of a card is announced when it appears and does not move under reduced motion.

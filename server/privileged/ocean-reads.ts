@@ -13,7 +13,7 @@ export type Deps = { member: Client; service: Client }
 export type OceanFacts = {
   completions: { lessonId: string; activityId: string; at: string }[]
   attempts: { lessonId: string; at: string }[]
-  ratings: { at: string }[]
+  ratings: { at: string; endsReview: boolean }[]
   activityCounts: Record<string, number>
   // null: the lesson was removed. Its title is no longer shown, its coral stays.
   titles: Record<string, string | null>
@@ -51,7 +51,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
     readAll((from, to) =>
       member.from('question_attempts').select('lesson_id, created_at').eq('member_id', memberId).order('created_at').order('id').range(from, to),
     ),
-    readAll((from, to) => member.from('review_ratings').select('created_at').eq('member_id', memberId).order('created_at').order('id').range(from, to)),
+    readAll((from, to) => member.from('review_ratings').select('created_at, ends_review').eq('member_id', memberId).order('created_at').order('id').range(from, to)),
   ])
   if (progress.error) return failure('progress', progress.error)
   if (attempts.error) return failure('attempts', attempts.error)
@@ -73,7 +73,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   return ok({
     completions: progress.rows.map((r) => ({ lessonId: r.lesson_id, activityId: r.activity_id, at: r.created_at })),
     attempts: attempts.rows.map((r) => ({ lessonId: r.lesson_id, at: r.created_at })),
-    ratings: ratings.rows.map((r) => ({ at: r.created_at })),
+    ratings: ratings.rows.map((r) => ({ at: r.created_at, endsReview: r.ends_review })),
     activityCounts,
     titles: Object.fromEntries(lessons.rows.map((l) => [l.id, l.is_deleted ? null : l.title])),
   })

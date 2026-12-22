@@ -36,7 +36,7 @@ export default async function Page({ searchParams }: StudioProps) {
       {(state === 'card' || state === 'card-back' || state === 'card-failed') && (
         <ReviewCardView key={state} front={flashcard.front} back={flashcard.back} turned={state !== 'card'} busy={false} failed={state === 'card-failed'} />
       )}
-      {state === 'done' && <ReviewDoneView lessonsHref="/studio/lessons" />}
+      {(state === 'done' || state === 'done-star') && <ReviewDoneView lessonsHref="/studio/lessons" starEarned={state === 'done-star'} />}
     </ScreenShell>
   )
 }

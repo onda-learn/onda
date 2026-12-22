@@ -483,14 +483,14 @@ isOneToOne: false
                   ]
                 },"review_ratings": {
                   Row: {
-                    "attempt_id": string | null,"created_at": string,"id": string,"member_id": string,"rating": string,"review_item_id": string
+                    "attempt_id": string | null,"created_at": string,"ends_review": boolean,"id": string,"member_id": string,"rating": string,"review_item_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempt_id"?: string | null,"created_at"?: string,"id": string,"member_id": string,"rating": string,"review_item_id": string
+                    "attempt_id"?: string | null,"created_at"?: string,"ends_review"?: boolean,"id": string,"member_id": string,"rating": string,"review_item_id": string
                   }
                   Update: {
-                    "attempt_id"?: string | null,"created_at"?: string,"id"?: string,"member_id"?: string,"rating"?: string,"review_item_id"?: string
+                    "attempt_id"?: string | null,"created_at"?: string,"ends_review"?: boolean,"id"?: string,"member_id"?: string,"rating"?: string,"review_item_id"?: string
                   }
                   Relationships: [
                     {
