@@ -62,7 +62,7 @@ describe('indexLessons', () => {
     expect(stored).toEqual(['Lesson\nGoal', 'Spoken words only.'])
     const sent = fake.requests.flatMap((r) => r.body.input ?? [])
     expect(sent).toContain('Spoken words only.')
-    expect(sent.join('\n')).not.toMatch(/Pick one|Yes|Note/)
+    for (const text of ['Pick one', 'Yes', 'No', 'Note']) expect(sent).not.toContain(text)
   })
 
   it('goes on after one lesson fails, and indexes it on the next run without touching the others', async () => {

@@ -19,9 +19,11 @@ function build(lesson: SeedLesson, adminId: string) {
     const check: LessonForPublication['activities'][number] = { kind: a.kind, content: {}, questions: [] }
     let transcript: unknown
     if (a.kind === 'video') {
-      const parsed = parseTranscript(a.transcript)
-      if (!parsed.ok) throw new Error(`seed "${lesson.title}": transcript ${parsed.reason}`)
-      transcript = parsed.passages
+      if (a.transcript !== undefined) {
+        const parsed = parseTranscript(a.transcript)
+        if (!parsed.ok) throw new Error(`seed "${lesson.title}": transcript ${parsed.reason}`)
+        transcript = parsed.passages
+      }
       const found = classifyVideoUrl(a.url)
       // A rejected link still goes to the validator, which names the rule.
       check.content = { source: 'link', url: a.url, provider: found.ok ? found.provider : 'youtube' }

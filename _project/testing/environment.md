@@ -25,7 +25,7 @@ _Last verified: 2026-12-22_
 - Built: sign-in, invitation and recovery by email, first-run password and display name, language switch, profile with avatars, sign-out.
 - Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean, admin preview of a draft by its link.
 - Built: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). It appears only when a model is configured. Not built: Mây on the home page, admin forms, uploaded video.
-- Content comes from the seed only: one course, three published lessons, one draft. Each sample Video has a transcript written for the lesson, not the words of the linked YouTube video. Lesson ids change at every `db:reset`; find them by title.
+- Content comes from the seed only: one course, three published lessons, one draft. Most sample Videos carry the speaker's own words as the transcript. Two carry a short sample written for the lesson, not the words of the video, and the draft's Video has none. Lesson ids change at every `db:reset`; find them by title.
 - Videos are YouTube embeds. Playback needs internet access. Each video screen has a manual action that opens the next quiz.
 - Mây needs a second process, `npm run worker`, and model settings. The settings for local use live in the git-ignored `.env.ai.local`; never print its contents. With them loaded, every run calls a real model and costs money.
 - One local database serves every checkout. A worker attached to it takes any queued run, also one from an automated test of another checkout. Run a session with a real model only when no automated run uses the database.
