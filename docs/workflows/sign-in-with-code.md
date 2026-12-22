@@ -29,7 +29,7 @@ The operator has set `ONDA_SIGN_IN=otp`. Email delivery works, and the sign-in e
 2. Onda asks Supabase Auth to send a code to that address.
 3. The member opens the email and enters the 6-digit code in Onda.
 4. Onda checks the code and the member's access, then opens the home page.
-5. On first sign-in, Onda asks for a display name before the home page.
+5. On first sign-in, Onda asks for a display name, and offers a nickname and an avatar, before the home page.
 
 ## Sequence
 

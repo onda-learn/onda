@@ -237,7 +237,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
 
-**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner enters only a display name on joining, and signs in with a code from their mailbox.
+**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
 <!-- open -->

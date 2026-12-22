@@ -27,7 +27,7 @@ Training staff can publish without access to Studio. An invitation alone grants 
 
 ## Account changes
 
-The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. An invited member enters a display name of 1 to 80 characters with the first password. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
+The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. On first sign-in a member sets up their profile on one screen: a display name of 1 to 80 characters, an optional nickname and an optional avatar. An installation that signs in with passwords asks for the first password there too. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
 
 ## Sign-in method
 
@@ -35,7 +35,7 @@ Each installation uses one sign-in method: a password, or a [code sent by email]
 
 With codes, a member enters their email, then the 6-digit code from the email. Public signup stays disabled, so only an existing account receives a code. Onda shows the same screen and messages for an unknown email. A wrong, used or expired code gets one message, and the member can ask for a new code.
 
-With codes, no member has a password. An invited member enters only a display name on first sign-in. A member who cannot sign in needs no recovery email, only access to their mailbox.
+With codes, no member has a password. The first sign-in screen has no password field. A member who cannot sign in needs no recovery email, only access to their mailbox.
 
 ## Planned: changing and removing access
 
@@ -51,11 +51,11 @@ The operator can [remove a member](../workflows/remove-member.md) who has left. 
 
 A member can change their interface language in Onda at any time. The profile opens the Language screen, and Done returns to the profile. The screen opened any other way leads home on Done. **Built.**
 
-Each member has a display name. The member enters it when they first set a password. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
+Each member has a display name. The member enters it on first sign-in. A member can also choose a nickname. A member edits both, and cannot change their own status or admin rights.
 
 ## Avatar
 
-A member picks one of eight ocean portraits on their profile: octopus, turtle, seal, pufferfish, shark, jellyfish, penguin and otter. Each has a localized label. Onda saves the choice on the member's own row as soon as they pick it, and they can change it at any time. **Built.**
+A member picks one of eight ocean portraits on their profile: octopus, turtle, seal, pufferfish, shark, jellyfish, penguin and otter. Each has a localized label. Onda saves the choice on the member's own row as soon as they pick it, and they can change it at any time. A member can also pick one on first sign-in. **Built.**
 
 Until a member picks one, Onda shows a neutral circle with the first letter of their display name. Onda never picks for them and never requires a choice. The avatar shows on the profile, on My Ocean and in the greeting on the home page. The pilot has no avatar upload, and other members never see it. The mascot Mây stays distinct from member avatars. The "saved" notice sits beside the avatar and never moves a tile or a control.
 

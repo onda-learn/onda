@@ -11,6 +11,7 @@ export function TextField({
   defaultValue,
   disabled,
   invalid,
+  autoFocus,
 }: {
   label: string
   name: string
@@ -22,6 +23,8 @@ export function TextField({
   defaultValue?: string
   disabled?: boolean
   invalid?: boolean
+  // Moves focus here when the field appears, for a screen the member just reached.
+  autoFocus?: boolean
 }) {
   const hintId = `${name}-hint`
   const errorId = `${name}-error`
@@ -36,6 +39,7 @@ export function TextField({
         autoComplete={autoComplete}
         defaultValue={defaultValue}
         disabled={disabled}
+        autoFocus={autoFocus}
         aria-invalid={invalid || error ? true : undefined}
         aria-describedby={described || undefined}
       />

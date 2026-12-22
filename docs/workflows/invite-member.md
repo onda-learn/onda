@@ -27,7 +27,7 @@ The operator has checked invitation support in the deployed Studio. Email delive
 
 1. The operator looks up the address in Studio and sends an invitation to the new member.
 2. The member opens the invitation email and follows the link to Onda.
-3. The member sets a password, enters a display name and signs in. On an installation that [signs in with email codes](sign-in-with-code.md), the member enters only the display name.
+3. The member sets a password and enters a display name. A nickname and an avatar are optional. On an installation that [signs in with email codes](sign-in-with-code.md), the screen has no password.
 4. The member opens a permitted published lesson.
 
 ## Sequence

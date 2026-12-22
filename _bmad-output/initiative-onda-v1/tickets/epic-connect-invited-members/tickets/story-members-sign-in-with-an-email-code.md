@@ -28,8 +28,9 @@ An operator can make the installation sign members in with a 6-digit code sent b
 - **E08-REQ-26.2 — Code sign-in:** WHEN an active member enters their email and the 6-digit code from the email, Onda shall sign the member in.
 - **E08-REQ-26.3 — No signup, no disclosure:** Onda shall create no account from a code request, and shall show the same screen and messages for an unknown email.
 - **E08-REQ-26.4 — Bad code:** IF a code is wrong, used or expired, THEN Onda shall show one message and let the member ask for a new code.
-- **E08-REQ-26.5 — First run:** WHEN a member without a display name signs in with a code, Onda shall ask for the display name only.
+- **E08-REQ-26.5 — First run:** WHEN a member without a display name signs in with a code, Onda shall show the first-sign-in screen with no password field.
 - **E08-REQ-26.6 — Inactive sign-in:** IF a suspended or removed member enters a valid code, THEN Onda shall start no session.
+- **E08-REQ-26.8 — First-sign-in profile:** In both sign-in methods, the first-sign-in screen shall ask for the display name and offer an optional nickname and an optional avatar.
 - **E08-REQ-26.7 — Emails:** The repository shall hold Onda-styled templates for the sign-in code, the invitation and the password reset, in Vietnamese and English.
 
 ## Invariants & Boundaries
