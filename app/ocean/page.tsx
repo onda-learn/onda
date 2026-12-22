@@ -1,4 +1,5 @@
 import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { MayEntry } from '@/features/companion/components/may-entry'
 import { MyOceanView } from '@/features/ocean/components/my-ocean-view'
 import { getOcean } from '@/features/ocean/services/ocean-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -12,6 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ n
     if (!ocean.success) return <Unavailable />
     return (
       <ScreenShell nav={{ current: 'home' }} width="wide">
+        <MayEntry from="ocean" />
         <MyOceanView
           view={ocean.data}
           homeHref="/"

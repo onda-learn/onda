@@ -76,3 +76,16 @@ export async function stopRun(client: Client, runId: string): Promise<Result<nul
   const { error } = await client.rpc('request_agent_run_stop', { p_run_id: runId })
   return error ? refusal('stop', error) : ok(null)
 }
+
+// The skill that an opening run loads before its first model call. Its text holds what an opening line may and may not say.
+export const OPENING_SKILL = 'open-conversation'
+
+// Asks for Mây's opening line in the member's conversation that belongs to no lesson. The database decides whether one is
+// due, under a lock, so two tabs start one run. It returns null when nothing is due: no message yet, a run is open, or the
+// last message is from today in the organization's time zone.
+export async function startOpener(client: Client, timeZone: string): Promise<Result<{ runId: string } | null>> {
+  if (!isModelConfigured()) return fail('no_model')
+  const { data, error } = await client.rpc('start_agent_opener', { p_agent_key: 'may', p_definition_hash: definitionHash(agents.may!), p_time_zone: timeZone, p_entry_skill: OPENING_SKILL })
+  if (error) return refusal('opener', error)
+  return ok(data ? { runId: data } : null)
+}

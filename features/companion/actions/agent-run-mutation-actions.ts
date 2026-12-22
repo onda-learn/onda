@@ -1,7 +1,8 @@
 'use server'
 
 import { requireSession } from '@/features/access/services/current-member'
-import { startRun, stopRun, type StartRunInput } from '@/server/agents/start-run'
+import { startOpener, startRun, stopRun, type StartRunInput } from '@/server/agents/start-run'
+import { organizationTimeZone } from '@/server/settings/time-zone'
 import type { Result } from '@/server/result'
 
 // The member id comes from the session only. Input is validated in startRun.
@@ -15,4 +16,12 @@ export async function stopAgentRunAction(runId: string): Promise<Result<null>> {
   const session = await requireSession()
   if (!session.success) return session
   return stopRun(session.data.client, runId)
+}
+
+// The learner opened the conversation outside lessons. The database decides whether Mây speaks first: one line a day, only
+// when the last message is from an earlier day. Null means nothing is due.
+export async function openMayAction(): Promise<Result<{ runId: string } | null>> {
+  const session = await requireSession()
+  if (!session.success) return session
+  return startOpener(session.data.client, organizationTimeZone())
 }

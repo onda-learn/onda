@@ -115,7 +115,7 @@ test('a learner asks Mây on a video, reads the reply as it is written, stops on
   const control = page.getByRole('button', { name: m('companion.askTitle') })
   await control.click()
   const home = page.getByRole('dialog')
-  await expect(home).toContainText(m('companion.stepHome'))
+  await expect(home.getByRole('button', { name: m('companion.backToHome') })).toBeVisible()
   await expect(home.getByRole('log')).toContainText(m('companion.openingHome'))
   await home.getByRole('button', { name: m('companion.suggestHomeA') }).click()
   await expect(home.getByRole('log')).toContainText(FAKE_REPLY.text)
@@ -131,4 +131,87 @@ test('a learner asks Mây on a video, reads the reply as it is written, stops on
   expect(await messagesOf(who.id)).toHaveLength(8)
   await page.getByRole('dialog').getByRole('button', { name: m('companion.backToHome') }).click()
   await expect(page.getByRole('button', { name: m('companion.askTitle') })).toBeFocused()
+})
+
+// A conversation outside lessons, stored as if it ran over days: the messages of `days` ago, oldest first.
+async function storedConversation(memberId: string, groups: { daysAgo: number; count: number }[]) {
+  const conversation = await service.from('agent_conversations').insert({ member_id: memberId, agent_key: 'may' }).select('id').single()
+  const run = await service.from('agent_runs').insert({ conversation_id: conversation.data!.id, member_id: memberId, agent_key: 'may', definition_hash: 'seed', status: 'completed', finished_at: new Date().toISOString() }).select('id').single()
+  let n = 0
+  const rows = groups.flatMap(({ daysAgo, count }) =>
+    Array.from({ length: count }, () => {
+      n++
+      return {
+        id: crypto.randomUUID(),
+        conversation_id: conversation.data!.id,
+        member_id: memberId,
+        run_id: run.data!.id,
+        role: n % 2 ? 'user' : 'assistant',
+        content: [{ type: 'text', text: `msg-${n}` }],
+        ...(n % 2 ? { context: { step: 'home' } } : {}),
+        created_at: new Date(Date.now() - daysAgo * 86_400_000 - 1000).toISOString(),
+      }
+    }),
+  )
+  expect((await service.from('agent_messages').insert(rows)).error).toBeNull()
+  return n
+}
+
+test('one conversation outside lessons opens from four screens, shows its days, loads older messages and speaks first on a later day (E10-REQ-40 to 43)', async ({ page }) => {
+  const who = await newMember()
+  // 45 messages on three days: the newest 30 are two days, and the 15 older ones are a third.
+  const last = await storedConversation(who.id, [{ daysAgo: 2, count: 15 }, { daysAgo: 1, count: 15 }, { daysAgo: 0, count: 15 }])
+  await signInAs(page, who)
+
+  const entries = [
+    { path: '/ocean', back: 'companion.backToOcean' },
+    { path: '/review', back: 'companion.backToReview' },
+    { path: '/profile', back: 'companion.backToProfile' },
+    { path: '/', back: 'companion.backToHome' },
+  ]
+  for (const entry of entries) {
+    await page.goto(entry.path)
+    const control = page.getByRole('button', { name: m('companion.askTitle') })
+    await control.click()
+    const dialog = page.getByRole('dialog')
+    const log = dialog.getByRole('log')
+    // It opens at the newest message, under today's line, and nothing about the page it came from changes it.
+    await expect(log).toContainText(`msg-${last}`)
+    await expect(dialog.getByRole('separator')).toHaveCount(2)
+    await expect(dialog.getByRole('button', { name: m(entry.back) })).toBeVisible()
+    if (entry.path === '/') {
+      // Older messages load as the learner scrolls up, and a third day line comes with them.
+      await expect(log).not.toContainText(/msg-1(?!\d)/)
+      await log.evaluate((el) => void (el.parentElement!.scrollTop = 0))
+      await expect(dialog.getByRole('separator')).toHaveCount(3)
+      await expect(log).toContainText(/msg-1(?!\d)/)
+      await expect(dialog.getByRole('button', { name: m('companion.earlier') })).toBeHidden()
+    }
+    await dialog.getByRole('button', { name: m(entry.back) }).click()
+    await expect(control).toBeFocused()
+  }
+  // Nothing was written by opening it: the last message is from today.
+  expect(await messagesOf(who.id)).toHaveLength(last)
+
+  // A learner back on a later day: Mây writes one line, once.
+  const away = await newMember()
+  const before = await storedConversation(away.id, [{ daysAgo: 3, count: 2 }])
+  await signInAs(page, away)
+  await page.goto('/')
+  await page.getByRole('button', { name: m('companion.askTitle') }).click()
+  const log = page.getByRole('dialog').getByRole('log')
+  await expect(log).toContainText(FAKE_REPLY.text)
+  await expect(page.getByRole('dialog').getByRole('separator')).toHaveCount(2)
+  await expect.poll(async () => (await messagesOf(away.id)).length).toBe(before + 1)
+  const stored = await messagesOf(away.id)
+  expect(stored.filter((x) => x.role === 'user')).toHaveLength(1)
+  expect(stored.at(-1)).toMatchObject({ role: 'assistant', content: [{ type: 'text', text: FAKE_REPLY.text }] })
+  // Closed and opened again, and after a reload: no second line.
+  await page.getByRole('dialog').getByRole('button', { name: m('companion.backToHome') }).click()
+  await page.getByRole('button', { name: m('companion.askTitle') }).click()
+  await expect(page.getByRole('dialog').getByRole('log')).toContainText(FAKE_REPLY.text)
+  await page.reload()
+  await page.getByRole('button', { name: m('companion.askTitle') }).click()
+  await expect(page.getByRole('dialog').getByRole('log')).toContainText(FAKE_REPLY.text)
+  expect(await messagesOf(away.id)).toHaveLength(before + 1)
 })

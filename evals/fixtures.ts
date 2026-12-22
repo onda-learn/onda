@@ -39,7 +39,7 @@ const CHOICES = ['Hôm nay bạn có thấy vui không?', 'Hôm nay điều gì 
 const CORRECT = 1
 const VIDEO = { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' }
 
-type Spec = { title: string; goal: string; transcript: typeof PASSAGES | null; quiz: boolean }
+type Spec = { title: string; goal: string; transcript: typeof PASSAGES | null; quiz: boolean; flashcards?: number }
 
 async function createLesson(stack: Stack, authorId: string, spec: Spec): Promise<Lesson> {
   const service = serviceClient(stack)
@@ -56,6 +56,7 @@ async function createLesson(stack: Stack, authorId: string, spec: Spec): Promise
     must(await service.from('quiz_questions').insert({ id: questionId, activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Câu nào là câu hỏi mở?', choices } }), 'question')
     must(await service.from('quiz_question_keys').insert({ question_id: questionId, lesson_id: lessonId, key: { correct_choice_id: choices[CORRECT]!.id, explanations: Object.fromEntries(choices.map((c, i) => [c.id, i === CORRECT ? 'Câu hỏi mở mời người kia kể.' : 'Người kia chỉ cần nói có hoặc không.'])) } }), 'key')
   }
+  for (let i = 1; i <= (spec.flashcards ?? 0); i++) must(await service.from('lesson_flashcards').insert({ lesson_id: lessonId, position: i, front: `Thẻ ${i}`, back: `Mặt sau ${i}` }), 'flashcard')
   // A published lesson refuses new parts, so it is published last.
   must(await service.from('lessons').update({ status: 'published', published_at: new Date().toISOString(), published_by: authorId }).eq('id', lessonId), 'publish')
   return { lessonId, videoId, questionId, choices: spec.quiz ? choices : [], correct: CORRECT, transcript: spec.transcript?.map((p) => p.text) ?? [] }
@@ -92,4 +93,24 @@ export async function finishLesson(stack: Stack, member: Member, lesson: Lesson)
 // A journal entry of `daysAgo` days back, the way the tidy-up stores one. The cursor is 0: the seed stands for an old pass.
 export async function seedJournal(stack: Stack, member: Member, day: string, entry: { title: string; body: string }) {
   must(await serviceClient(stack).from('companion_journal_entries').insert({ member_id: member.id, day, title: entry.title, body: entry.body, read_through_seq: 0 }), 'journal')
+}
+
+// A member who has been away: a home conversation whose last message is `days` old, and `due` review items waiting since then.
+// The messages hold the learner's own words, as a past run would have stored them.
+export async function seedAway(stack: Stack, member: Member, away: { days: number; due: number }) {
+  const service = serviceClient(stack)
+  const at = new Date(Date.now() - away.days * 86_400_000).toISOString()
+  const conversation = await service.from('agent_conversations').insert({ member_id: member.id, agent_key: 'may' }).select('id').single()
+  must(conversation, 'conversation')
+  const conversationId = conversation.data!.id
+  const run = await service.from('agent_runs').insert({ conversation_id: conversationId, member_id: member.id, agent_key: 'may', definition_hash: 'seed', status: 'completed', finished_at: at }).select('id').single()
+  must(run, 'run')
+  const lines: [string, string][] = [['user', 'Mình đang tập hỏi câu hỏi mở với đồng nghiệp trong buổi họp nhóm.'], ['assistant', 'Hay đó! Bạn thử bắt đầu bằng "điều gì" hoặc "như thế nào" nhé. Lần tới kể mình nghe kết quả.']]
+  for (const [role, text] of lines) must(await service.from('agent_messages').insert({ id: crypto.randomUUID(), conversation_id: conversationId, member_id: member.id, run_id: run.data!.id, role, content: [{ type: 'text', text }], created_at: at, ...(role === 'user' ? { context: { step: 'home', language: 'vi' } } : {}) }), 'message')
+  if (away.due === 0) return
+  const author = await newMember(stack, true)
+  const lesson = await createLesson(stack, author.id, { title: `Waiting cards (eval ${crypto.randomUUID().slice(0, 8)})`, goal: 'Cards that wait for review.', transcript: null, quiz: false, flashcards: away.due })
+  const cards = await service.from('lesson_flashcards').select('id').eq('lesson_id', lesson.lessonId)
+  must(cards, 'cards')
+  must(await service.from('review_items').insert(cards.data!.map((c) => ({ member_id: member.id, lesson_id: lesson.lessonId, flashcard_id: c.id, due_at: at }))), 'review items')
 }

@@ -20,7 +20,7 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - Mây answers one message at a time in a conversation.
 - A message holds 1 to 4,000 characters.
 - A conversation is private to its learner. No other member, admin or manager can read it.
-- A learner has one conversation for each lesson, and one that belongs to no lesson, on the home page. Each continues when they return, also after a reload.
+- A learner has one conversation for each lesson, and one that belongs to no lesson. Each continues when they return, also after a reload.
 
 ## Where the learner meets Mây
 
@@ -60,17 +60,6 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 
 - Mây answers a learner's question from the lesson's sources and points to the passage it used. When the sources hold no answer, Mây says so.
 - Mây offers a different example when a learner had difficulty with a question.
-
-## Planned: one Mây across Onda
-
-Mây is one companion. A learner who returns talks to the Mây they already know.
-
-- Outside a lesson the learner has one conversation with Mây. The home page, My Ocean, the daily review and the profile all open it. Onda shows no list of conversations and no control that starts a new one.
-- A lesson keeps its own conversation, as today.
-- Every conversation shows a line for each day, and opens at its newest message.
-- When the learner opens the conversation outside lessons on a later day than its last message, Mây writes one short opening line, at most one a day. The line comes from what Mây remembers and from the learner's path.
-- Mây never mentions a missed day, a number of waiting items or a streak at risk.
-- Mây sends nothing while the learner is away.
 
 ## What Mây remembers
 
@@ -126,16 +115,30 @@ The path holds no count of waiting review items and no count of missed days. Mâ
 
 Mây reads no other member's records, no answer key and no explanation. It reads nothing of a lesson the learner may not open, so a deleted lesson leaves its finished lesson and its wrong questions out. In a lesson, Mây still never names the correct choice before the learner checks.
 
-## The home conversation
+## The conversation outside lessons
 
-A question that belongs to no lesson has one place: the home page.
+Outside a lesson a learner has one conversation with Mây. Onda shows no list of conversations and no control that starts a new one. A lesson keeps its own conversation.
 
-- With a model configured, Mây's picture in the greeting is a control. It opens the full-screen conversation. With no model, the greeting is plain and opens nothing.
-- The conversation belongs to no lesson. Its header says "Home", and its return control says "Back to home". Focus returns to Mây's picture when the learner closes it.
+- With a model configured, Mây's picture is a control on the home page, [My Ocean](my-ocean.md), the [review](daily-review.md) and the profile. Each opens the same full-screen conversation, with the same messages. With no model, none of these screens shows it.
+- The return control names the screen the learner came from: "Back to home", "Back to My Ocean", "Back to review" or "Back to profile". Focus returns to the control that opened it.
 - It works as in a lesson: the same writing field, stop, retry, fixed replies and language rule. It has no card and no quick questions.
-- It opens with one line from Mây and one suggested question about how Onda works, so the learner can start with a tap.
+- A conversation with no message yet opens with one fixed line from Mây and one suggested question about how Onda works, so the learner can start with a tap.
 - Mây finds the answer across the lessons the learner may open. It names the lesson by its title, says roughly where a video says it, and answers only from those lessons. When nothing fits, or the organization has set up no search over lessons, Mây says it could not find it in the learner's lessons.
 - Mây never reads a draft or deleted lesson, an answer key or an explanation.
+
+### Days
+
+- Every conversation, in a lesson and outside one, shows a line above the first message of each day: "Today", "Yesterday" or the date, in the interface language. A screen reader reads it as a separator. A day is a calendar day in the organization's time zone.
+- A conversation opens at its newest message. In the conversation outside lessons, the newest 30 messages load first and 30 more load each time the learner scrolls up, or taps "Earlier messages". The fixed first line sits above the very first message and shows once that message has loaded. A lesson's conversation loads whole, because its card, hints and quick choices count every message.
+
+### Mây speaks first
+
+- When the learner opens the conversation outside lessons and its last message is from an earlier day, Mây writes one short opening line. It comes from what Mây remembers, the journal and the learner's path.
+- It writes at most one a day. Opening again the same day writes none, and opening on the same day as the last message writes none. A conversation with no message yet gets the fixed first line instead.
+- Two screens that open it at once get one line. The line streams like any reply, and a reload shows it. The learner can type while it is written and sends once it ends.
+- The line names no missed day, no time away, no number of waiting items and no streak. It earns and costs the learner nothing.
+- The line is not part of what the tidy-up reads, and it moves no tidy-up. Only what the learner says and Mây answers is journaled.
+- Mây sends nothing while the learner is away.
 
 ## Sensitive topics
 

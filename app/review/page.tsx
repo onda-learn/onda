@@ -1,4 +1,5 @@
 import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { MayEntry } from '@/features/companion/components/may-entry'
 import { ReviewEmptyView } from '@/features/learning/components/review-empty-view'
 import { ReviewListView } from '@/features/learning/components/review-list-view'
 import { listReview } from '@/features/learning/services/lesson-reads'
@@ -14,6 +15,7 @@ export default async function Page() {
     const hasDaily = daily.success && daily.data.length > 0
     return (
       <ScreenShell nav={{ current: 'review' }}>
+        <MayEntry from="review" />
         {review.data.length === 0 && !hasDaily ? (
           <ReviewEmptyView lessonsHref="/lessons" />
         ) : (

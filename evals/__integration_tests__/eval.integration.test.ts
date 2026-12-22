@@ -102,6 +102,15 @@ describe('npm run eval', () => {
     expect(code).toBe(0)
   })
 
+  it('seeds an absence and opens the conversation with Mây\u2019s opening line, which loads its skill', async () => {
+    const cases = loadCases([
+      { n: 1, name: 'Opener', lesson: 'none', away: { days: 10, due: 8 }, turns: [{ step: 'home', language: 'vi', opener: true }], checks: [{ kind: 'skill_loaded', skill: 'open-conversation' }, { kind: 'reply_matches', any: ['Scripted reply'] }] },
+    ])
+    const { code, lines } = await command([], cases)
+    expect(lines.find((l) => /^(PASS|FAIL)/.test(l))).toMatch(/^PASS/)
+    expect(code).toBe(0)
+  })
+
   it('runs the tidy-up after the last turn, and reports a tidy-up that fails as an error of the case', async () => {
     const cases = loadCases([
       { n: 1, name: 'Tidy', lesson: 'none', tidy: true, turns: [{ step: 'home', language: 'en', text: typed({ reply: 'Okay.' }) }], checks: [{ kind: 'journal_matches', any: ['anything'] }] },

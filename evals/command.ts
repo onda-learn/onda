@@ -10,12 +10,12 @@ import { runAgent } from '../server/agents/run.ts'
 import { tidyUp } from '../server/agents/tidy-up.ts'
 import { localDate } from '../server/review/local-day.ts'
 import { organizationTimeZone } from '../server/settings/time-zone.ts'
-import { startRun } from '../server/agents/start-run.ts'
+import { startOpener, startRun } from '../server/agents/start-run.ts'
 import { agentRun, tidyUpJob } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createFixtures, finishLesson, newMember, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createFixtures, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -59,15 +59,23 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const runIds: string[] = []
   let error: string | null = null
   for (const seed of c.journal ?? []) await seedJournal(stack, member, localDate(new Date(Date.now() - seed.daysAgo * 86_400_000), organizationTimeZone()), seed)
+  if (c.away) await seedAway(stack, member, c.away)
   for (const turn of c.turns) {
     const lesson = turn.lesson === 'none' ? null : caseLesson
     if (turn.finished) await finishLesson(stack, member, ctx.fixtures.main)
     if (turn.attempt) await storeWrongAttempt(stack, member, ctx.fixtures.main)
-    const text = turn.text ?? choiceMessage(choiceOf(turn.choice!))?.text
-    if (!text) throw new Error(`case ${c.n}: the choice ${turn.choice} sends no message`)
-    const started = await startRun(member.client, { messageId: crypto.randomUUID(), agentKey: 'may', lessonId: lesson?.lessonId ?? null, text, context: contextOf(turn, lesson), entrySkill: entrySkill(turn.choice) })
-    if (!started.success) throw new Error(`case ${c.n}: the start was refused (${started.error}). Is the local stack running and reset?`)
-    const runId = started.data.runId
+    let runId: string
+    if (turn.opener) {
+      const opened = await startOpener(member.client, organizationTimeZone())
+      if (!opened.success || !opened.data) throw new Error(`case ${c.n}: no opening line was due (${opened.success ? 'nothing to start' : opened.error}). Does the case seed an absence?`)
+      runId = opened.data.runId
+    } else {
+      const text = turn.text ?? choiceMessage(choiceOf(turn.choice!))?.text
+      if (!text) throw new Error(`case ${c.n}: the choice ${turn.choice} sends no message`)
+      const started = await startRun(member.client, { messageId: crypto.randomUUID(), agentKey: 'may', lessonId: lesson?.lessonId ?? null, text, context: contextOf(turn, lesson), entrySkill: entrySkill(turn.choice) })
+      if (!started.success) throw new Error(`case ${c.n}: the start was refused (${started.error}). Is the local stack running and reset?`)
+      runId = started.data.runId
+    }
     runIds.push(runId)
     // The job exists for a worker. This run is executed here, so no worker may take it too.
     await sql`delete from pgboss.job where name = 'agent-run' and data->>'runId' = ${runId}`

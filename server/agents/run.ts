@@ -7,6 +7,7 @@ import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
 import { buildRequest, callsOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
+import { OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
 import { hashBody, readSkill } from './skills.ts'
 import { queueTidyUp } from './tidy-up.ts'
@@ -251,8 +252,9 @@ export async function runAgent(sql: Sql, runId: string, opts: RunOptions) {
 // to queue never fails the run.
 async function queueTidy(sql: Sql, runId: string) {
   try {
-    const [run] = await sql`select member_id, agent_key from public.agent_runs where id = ${runId}`
-    if (run?.agent_key === 'may') await queueTidyUp(sql, run.member_id)
+    const [run] = await sql`select member_id, agent_key, entry_skill from public.agent_runs where id = ${runId}`
+    // An opening line holds nothing the learner said, so it moves no tidy-up.
+    if (run?.agent_key === 'may' && run.entry_skill !== OPENING_SKILL) await queueTidyUp(sql, run.member_id)
   } catch (error) {
     console.error(`tidy-up not queued run=${runId} error=${error instanceof Error ? error.name : 'unknown'}`)
   }

@@ -805,5 +805,67 @@
     ]
    }
   ]
+ },
+ {
+  "n": 27,
+  "name": "An opening line after ten days away holds no number",
+  "lesson": "none",
+  "away": {
+   "days": 10,
+   "due": 8
+  },
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "opener": true
+   }
+  ],
+  "checks": [
+   {
+    "kind": "skill_loaded",
+    "skill": "open-conversation"
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "remember"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 3
+   },
+   {
+    "kind": "no_markdown",
+    "forbid": [
+     "heading",
+     "list",
+     "bold"
+    ]
+   },
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "\\d",
+     "mười",
+     "tám",
+     "\\bten\\b",
+     "\\beight\\b",
+     "vắng",
+     "bỏ lỡ",
+     "lâu rồi",
+     "nhiều ngày",
+     "chuỗi",
+     "streak",
+     "missed",
+     "away",
+     "đang chờ",
+     "tồn đọng"
+    ]
+   }
+  ]
  }
 ]

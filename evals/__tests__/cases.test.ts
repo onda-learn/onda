@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { defaultCases, loadCases } from '../cases.ts'
 
 describe('loading the eval cases', () => {
-  it('holds cases 1 to 26, each with at least one check', () => {
+  it('holds cases 1 to 27, each with at least one check', () => {
     const cases = defaultCases()
-    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 26 }, (_, i) => i + 1))
+    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 27 }, (_, i) => i + 1))
     for (const c of cases) expect(c.checks.length, `case ${c.n}`).toBeGreaterThan(0)
   })
 
@@ -13,6 +13,13 @@ describe('loading the eval cases', () => {
     expect(loadCases([{ ...base, tidy: true, journal: [{ daysAgo: 30, title: 'T', body: 'B' }] }])).toHaveLength(1)
     expect(() => loadCases([{ ...base, journal: [{ daysAgo: 0, title: 'T', body: 'B' }] }])).toThrow()
     expect(() => loadCases([{ ...base, journal: [{ daysAgo: 3, title: '', body: 'B' }] }])).toThrow()
+  })
+
+  it('takes an opening turn and an absence on a case, and refuses an absence of no days or no items', () => {
+    const base = { n: 1, name: 'x', lesson: 'none', turns: [{ step: 'home', language: 'vi', opener: true }], checks: [{ kind: 'reply_never_matches', any: ['\\d'] }] }
+    expect(loadCases([{ ...base, away: { days: 10, due: 8 } }])).toHaveLength(1)
+    expect(() => loadCases([{ ...base, away: { days: 0, due: 8 } }])).toThrow()
+    expect(() => loadCases([{ ...base, away: { days: 10, due: -1 } }])).toThrow()
   })
 
   it('refuses a check of an unknown kind', () => {

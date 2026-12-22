@@ -1,3 +1,4 @@
+import { MayEntry } from '@/features/companion/components/may-entry'
 import { memberPage } from '@/features/access/components/member-page'
 import { ProfileScreen } from '@/features/access/components/profile-screen'
 import { removeAllMayMemoryAction, removeMayMemoryAction } from '@/features/companion/actions/may-memory-mutation-actions'
@@ -11,6 +12,7 @@ export default function Page() {
     const memory = await mayMemoryForProfile(client, memberId)
     return (
       <ScreenShell nav={{ current: 'me' }}>
+        <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}
         </ProfileScreen>

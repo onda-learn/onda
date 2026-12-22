@@ -3,6 +3,7 @@ import en from '@/messages/en.json'
 import vi from '@/messages/vi.json'
 import {
   cardState,
+  dayKind,
   DECLINED_KEY,
   messageContext,
   formatPosition,
@@ -233,5 +234,88 @@ describe('the hint count and the window of a run (E10-REQ-25)', () => {
     expect(messages.slice(-20).some((m) => m.context?.choice === 'hint')).toBe(false)
     expect(hintsUsed(messages, 'q1')).toBe(2)
     expect(build(messages, q1).filter((i) => i.kind === 'learner' && i.text.startsWith('Hint')).map((i) => (i as { text: string }).text)).toEqual(['Hint 1/2', 'Hint 2/2'])
+  })
+})
+
+describe('day lines (E10-REQ-41)', () => {
+  const at = (iso: string, m: StoredMessage): StoredMessage => ({ ...m, at: iso })
+  const dayLine = (day: string) => `day:${day}`
+  const messages = [
+    at('2026-12-20T09:00:00Z', user('a', 'one', { step: 'home' })),
+    at('2026-12-20T09:01:00Z', may('b', 'two')),
+    at('2026-12-21T08:00:00Z', user('c', 'three', { step: 'home' })),
+    at('2026-12-22T01:00:00Z', may('d', 'four')),
+  ]
+  const lines = (items: { kind: string; label?: string }[]) => items.flatMap((i) => (i.kind === 'day' ? [i.label] : []))
+
+  it('puts one line above the first message of each day, in the given time zone', () => {
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'Asia/Ho_Chi_Minh', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'America/Los_Angeles', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21'])
+  })
+
+  it('puts each line right before its first message, after the opening line', () => {
+    const items = homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine })
+    expect(items.map((i) => (i.kind === 'day' ? 'day' : i.kind))).toEqual(['opened', 'day', 'learner', 'may', 'day', 'learner', 'day', 'may'])
+  })
+
+  it('leaves out the opening line while older messages are still to load', () => {
+    expect(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine, earlier: true })[0]).toMatchObject({ kind: 'day' })
+  })
+
+  it('adds a line for today before a reply that is being written, once', () => {
+    const items = homeItems(messages.slice(0, 2), { declined: () => '', timeZone: 'UTC', dayLine, live: 'Hel', now: new Date('2026-12-22T07:00:00Z') })
+    expect(items.slice(-2)).toEqual([{ id: 'day-2026-12-22', kind: 'day', label: 'day:2026-12-22' }, { id: 'streaming', kind: 'may', text: 'Hel' }])
+    // Nothing yet from Mây: the line stands alone, for the waiting dots below it.
+    expect(homeItems(messages.slice(0, 2), { declined: () => '', timeZone: 'UTC', dayLine, live: '', now: new Date('2026-12-22T07:00:00Z') }).at(-1)).toMatchObject({ kind: 'day' })
+    // The last message is from today already.
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine, live: 'x', now: new Date('2026-12-22T07:00:00Z') }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
+  })
+
+  it('shows lines in a lesson conversation too, above the divider of the first message of a day', () => {
+    const inLesson = [at('2026-12-20T09:00:00Z', user('a', 'one')), at('2026-12-20T09:01:00Z', may('b', 'two')), at('2026-12-21T08:00:00Z', user('c', 'three'))]
+    const items = threadItems(inLesson, { step: 'video', position: 6 }, { ...options, timeZone: 'UTC', dayLine })
+    expect(items.map((i) => i.kind)).toEqual(['day', 'opened', 'learner', 'may', 'day', 'learner'])
+  })
+
+  it('shows no line for a message with no time', () => {
+    expect(lines(homeItems([user('a', 'x')], { declined: () => '', timeZone: 'UTC', dayLine }))).toEqual([])
+  })
+
+  it('tells today, yesterday and an earlier date', () => {
+    expect(dayKind('2026-12-22', '2026-12-22')).toBe('today')
+    expect(dayKind('2026-12-21', '2026-12-22')).toBe('yesterday')
+    expect(dayKind('2026-11-30', '2026-12-01')).toBe('yesterday')
+    expect(dayKind('2026-12-20', '2026-12-22')).toBe('date')
+  })
+
+  it('has day words in both languages', () => {
+    for (const keys of [en.companion, vi.companion] as Record<string, string>[]) for (const key of ['dayToday', 'dayYesterday']) expect(keys[key]).toBeTruthy()
+  })
+})
+
+describe('older messages and the opening line in the thread', () => {
+  const loaded = { messages: [user('c', 'new')], activeRunId: null, failed: false, hasMore: true as const }
+
+  it('starts with the flag of the stored conversation, and puts older messages first', () => {
+    const state = initialThread(loaded)
+    expect(state.hasMore).toBe(true)
+    const next = threadReducer(state, { type: 'older', messages: [user('a', 'old'), may('b', 'older reply')], hasMore: false })
+    expect(next.messages.map((m) => m.id)).toEqual(['a', 'b', 'c'])
+    expect(next.hasMore).toBe(false)
+  })
+
+  it('takes an older message once, whatever the order of arrival', () => {
+    const state = initialThread(loaded)
+    const next = threadReducer(threadReducer(state, { type: 'older', messages: [user('a', 'old')], hasMore: true }), { type: 'older', messages: [user('a', 'old')], hasMore: true })
+    expect(next.messages.map((m) => m.id)).toEqual(['a', 'c'])
+  })
+
+  it('waits for a run that no learner message started, and stores its text as Mây’s message', () => {
+    const state = threadReducer(initialThread({ messages: [user('a', 'old')], activeRunId: null, failed: false }), { type: 'opened', runId: 'r9' })
+    expect(state).toMatchObject({ status: 'replying', runId: 'r9', partial: '' })
+    const done = threadReducer(threadReducer(state, { type: 'text', text: 'Hi' }), { type: 'ended', status: 'completed', text: 'Hi there' })
+    expect(done.messages.map((m) => [m.role, m.text])).toEqual([['user', 'old'], ['assistant', 'Hi there']])
+    expect(done.status).toBe('idle')
   })
 })

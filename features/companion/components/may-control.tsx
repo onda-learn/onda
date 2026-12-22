@@ -10,3 +10,8 @@ export function MayControl(props: React.ComponentProps<'button'>) {
     </button>
   )
 }
+
+// The row that holds Mây's control at the top of a screen that has no greeting of her own.
+export function MayCorner({ children }: { children: React.ReactNode }) {
+  return <div className="mb-2 flex justify-end">{children}</div>
+}
