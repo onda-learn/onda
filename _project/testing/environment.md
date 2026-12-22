@@ -20,13 +20,15 @@ judgment calls a testing session needs before it can trust what it sees.
 
 ## Current state (snapshot — rewrite, don't append)
 
-_Last verified: 2026-12-21_
+_Last verified: 2026-12-22_
 
-- Built: sign-in, first-run password and display name, language switch, profile, sign-out.
-- Built: lesson list by course and lecture, video and quiz activities, server scoring, progress, resume, summary, review, admin preview of a draft by its link.
-- Not built: admin forms, email invitation and recovery, uploaded video, Course Journey, My Ocean, avatars, AI companion. A screen for any of these is a finding.
-- Content comes from the seed only: one course, three published lessons, one draft. Lesson ids change at every `db:reset`; find them by title.
+- Built: sign-in, invitation and recovery by email, first-run password and display name, language switch, profile with avatars, sign-out.
+- Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean, admin preview of a draft by its link.
+- Built: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). It appears only when a model is configured. Not built: Mây on the home page, admin forms, uploaded video.
+- Content comes from the seed only: one course, three published lessons, one draft. Each sample Video has a transcript written for the lesson, not the words of the linked YouTube video. Lesson ids change at every `db:reset`; find them by title.
 - Videos are YouTube embeds. Playback needs internet access. Each video screen has a manual action that opens the next quiz.
+- Mây needs a second process, `npm run worker`, and model settings. The settings for local use live in the git-ignored `.env.ai.local`; never print its contents. With them loaded, every run calls a real model and costs money.
+- One local database serves every checkout. A worker attached to it takes any queued run, also one from an automated test of another checkout. Run a session with a real model only when no automated run uses the database.
 - `/studio` holds dev-only mocks of every screen. It is not the product; never test it as the app.
 - `next dev` may append a block to `AGENTS.md`. Revert it; never commit it.
 
