@@ -30,6 +30,8 @@ The link field rejects embed code and unsupported sources. A failed preview leav
 
 An admin can add a transcript to each Video: what is said, in time-marked passages. The admin pastes the text or uploads a caption file in WebVTT or SRT format.
 
+- Onda turns a pasted text or an uploaded file into the same list of passages, each with its start time. It does not keep the file.
+- The admin can correct any passage or its time while the lesson is a draft.
 - The transcript belongs to the lesson. It is locked with the lesson at publication.
 - A member who can open the lesson can be shown its transcript. [Mây](companion.md) reads it to explain the passage a learner is watching.
 - Onda creates no transcript itself. It does not transcribe audio and does not fetch captions from a video host.
