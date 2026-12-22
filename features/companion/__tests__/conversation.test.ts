@@ -217,6 +217,14 @@ describe('homeItems', () => {
     expect(items.map((i) => ('text' in i ? i.text : ''))).toEqual(['', 'x', 'declined:violence', 'same'])
   })
 
+  it('has no fixed opening line when Mây spoke first: a greeting being written, or a stored first message from Mây', () => {
+    expect(homeItems([], { ...opts, live: '' })).toEqual([])
+    expect(homeItems([], { ...opts, live: 'Chào' })).toEqual([{ id: 'streaming', kind: 'may', text: 'Chào' }])
+    expect(homeItems([may('a', 'Chào Lan!'), asked('b', 'Mình làm kế toán')], opts).map((i) => i.kind)).toEqual(['may', 'learner'])
+    // A lesson-less thread that starts with the learner keeps its opening.
+    expect(homeItems([asked('a', 'Hi')], opts)[0]).toMatchObject({ kind: 'opened' })
+  })
+
   it('has the same keys for the opening line and the suggestion in both languages', () => {
     for (const key of ['openingHome', 'suggestHomeA', 'stepHome']) {
       expect((en.companion as Record<string, string>)[key]).toBeTruthy()

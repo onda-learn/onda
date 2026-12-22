@@ -10,12 +10,12 @@ import { runAgent } from '../server/agents/run.ts'
 import { tidyUp } from '../server/agents/tidy-up.ts'
 import { localDate } from '../server/review/local-day.ts'
 import { organizationTimeZone } from '../server/settings/time-zone.ts'
-import { startOpener, startRun } from '../server/agents/start-run.ts'
+import { startFirstMeeting, startOpener, startRun } from '../server/agents/start-run.ts'
 import { agentRun, tidyUpJob } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createFixtures, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createFixtures, serviceClient, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -65,7 +65,13 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
     if (turn.finished) await finishLesson(stack, member, ctx.fixtures.main)
     if (turn.attempt) await storeWrongAttempt(stack, member, ctx.fixtures.main)
     let runId: string
-    if (turn.opener) {
+    if (turn.meeting) {
+      const named = await serviceClient(stack).from('members').update({ display_name: 'Lan', locale: turn.language }).eq('id', member.id)
+      if (named.error) throw new Error(`case ${c.n}: the learner could not be named (${named.error.message})`)
+      const met = await startFirstMeeting(member.client)
+      if (!met.success || !met.data) throw new Error(`case ${c.n}: no first meeting was due (${met.success ? 'nothing to start' : met.error}). Does the case start with a new learner?`)
+      runId = met.data.runId
+    } else if (turn.opener) {
       const opened = await startOpener(member.client, organizationTimeZone())
       if (!opened.success || !opened.data) throw new Error(`case ${c.n}: no opening line was due (${opened.success ? 'nothing to start' : opened.error}). Does the case seed an absence?`)
       runId = opened.data.runId

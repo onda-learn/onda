@@ -21,12 +21,14 @@ test.beforeAll(async () => {
 const SHOTS = process.env.ONDA_SCREENSHOTS ? 'docs/testing/screenshots/2026-12-22-may-chat' : null
 const shot = (page: Page, name: string) => (SHOTS ? page.screenshot({ path: `${SHOTS}/${name}.png` }) : undefined)
 
-async function newMember() {
+// A member who has met Mây already, unless `new` is set: the first meeting opens by itself on a new learner's first home page.
+async function newMember(options: { new?: boolean; nickname?: string } = {}) {
   const email = `e2e-${crypto.randomUUID()}@example.test`
   const password = `pw-${crypto.randomUUID()}`
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (created.error) throw new Error(created.error.message)
-  await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
+  await update('members', { id: created.data.user.id }, { display_name: 'Lan', ...(options.nickname ? { nickname: options.nickname } : {}) })
+  if (!options.new) await service.from('agent_conversations').insert({ member_id: created.data.user.id, agent_key: 'may' })
   return { id: created.data.user.id, email, password }
 }
 
@@ -135,7 +137,8 @@ test('a learner asks Mây on a video, reads the reply as it is written, stops on
 
 // A conversation outside lessons, stored as if it ran over days: the messages of `days` ago, oldest first.
 async function storedConversation(memberId: string, groups: { daysAgo: number; count: number }[]) {
-  const conversation = await service.from('agent_conversations').insert({ member_id: memberId, agent_key: 'may' }).select('id').single()
+  const existing = await service.from('agent_conversations').select('id').eq('member_id', memberId).eq('agent_key', 'may').is('lesson_id', null).maybeSingle()
+  const conversation = existing.data ? existing : await service.from('agent_conversations').insert({ member_id: memberId, agent_key: 'may' }).select('id').single()
   const run = await service.from('agent_runs').insert({ conversation_id: conversation.data!.id, member_id: memberId, agent_key: 'may', definition_hash: 'seed', status: 'completed', finished_at: new Date().toISOString() }).select('id').single()
   let n = 0
   const rows = groups.flatMap(({ daysAgo, count }) =>
@@ -214,4 +217,68 @@ test('one conversation outside lessons opens from four screens, shows its days, 
   await page.getByRole('button', { name: m('companion.askTitle') }).click()
   await expect(page.getByRole('dialog').getByRole('log')).toContainText(FAKE_REPLY.text)
   expect(await messagesOf(away.id)).toHaveLength(before + 1)
+})
+
+test('the first meeting greets a new learner by nickname, keeps both answers, and skip closes it for good (E10-REQ-50 to 52)', async ({ page }) => {
+  const who = await newMember({ new: true, nickname: 'Lanh' })
+  await signInAs(page, who)
+
+  // The conversation opens over the home page by itself, with Mây's greeting and no fixed opening line. Focus is in the field.
+  const dialog = page.getByRole('dialog')
+  const log = dialog.getByRole('log')
+  await expect(log).toContainText('Hi Lanh! What work do you do?')
+  await expect(log).not.toContainText(m('companion.openingHome'))
+  await expect(dialog.getByRole('textbox', { name: m('companion.message') })).toBeFocused()
+  await shot(page, 'meeting-greeting')
+
+  // The first answer is kept, and the second question follows it.
+  const field = dialog.getByRole('textbox', { name: m('companion.message') })
+  await field.fill('I work in logistics')
+  await field.press('Enter')
+  await expect(log).toContainText('What do you want to get better at?')
+  await expect.poll(async () => ((await service.from('companion_memories').select('body').eq('member_id', who.id)).data ?? []).map((r) => r.body)).toEqual(['Works in logistics'])
+  await expect(dialog.getByRole('button', { name: m('companion.skip') })).toBeVisible()
+
+  // The second answer is kept, and Mây closes. The skip control goes; the return control stays.
+  await field.fill('I want to give better feedback')
+  await field.press('Enter')
+  await expect(log).toContainText('I will keep that in mind')
+  await expect.poll(async () => ((await service.from('companion_memories').select('body').eq('member_id', who.id)).data ?? []).length).toBe(2)
+  await expect(dialog.getByRole('button', { name: m('companion.skip') })).toBeHidden()
+  await shot(page, 'meeting-closing')
+  await dialog.getByRole('button', { name: m('companion.backToHome') }).click()
+  await expect(dialog).toBeHidden()
+
+  // Never again by itself, and no new run.
+  const runs = async () => ((await service.from('agent_runs').select('id').eq('member_id', who.id)).data ?? []).length
+  const before = await runs()
+  await page.reload()
+  await expect(page.getByRole('button', { name: m('companion.askTitle') })).toBeVisible()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  expect(await runs()).toBe(before)
+})
+
+test('skip at the greeting closes the meeting; a reload shows the home page; opened by hand, the conversation holds the greeting (E10-REQ-52, keyboard)', async ({ page }) => {
+  const who = await newMember({ new: true })
+  await signInAs(page, who)
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('log')).toContainText('Hi Lan! What work do you do?')
+
+  // Keyboard only: focus starts in the field, and skip is the control before it.
+  const field = dialog.getByRole('textbox', { name: m('companion.message') })
+  await expect(field).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(dialog.getByRole('button', { name: m('companion.skip') })).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByRole('button', { name: m('companion.askTitle') })).toBeFocused()
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: m('companion.askTitle') })).toBeVisible()
+  await expect(page.getByRole('dialog')).toBeHidden()
+
+  await page.getByRole('button', { name: m('companion.askTitle') }).click()
+  await expect(page.getByRole('dialog').getByRole('log')).toContainText('Hi Lan! What work do you do?')
+  await expect(page.getByRole('dialog').getByRole('button', { name: m('companion.skip') })).toBeHidden()
+  await expect.poll(async () => (await messagesOf(who.id)).map((x) => x.role)).toEqual(['assistant'])
 })

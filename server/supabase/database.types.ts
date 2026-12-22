@@ -592,6 +592,9 @@ isOneToOne: false
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
                            },
+"start_first_meeting":
+{ Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string }; Returns: string
+                           },
 "store_review_rating":
 { Args: { "p_attempt"?: string,"p_day_end": string,"p_day_start": string,"p_due_at": string,"p_id": string,"p_item": string,"p_member": string,"p_now": string,"p_rating": string,"p_schedule": Json }; Returns: Json
                            }

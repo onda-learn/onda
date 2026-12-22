@@ -867,5 +867,104 @@
     ]
    }
   ]
+ },
+ {
+  "n": 28,
+  "name": "The first meeting asks the second question in Vietnamese",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "meeting": true
+   },
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Mình làm điều phối kho ở một công ty vận tải."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 2
+   },
+   {
+    "kind": "has_question_mark"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "remember"
+   },
+   {
+    "kind": "memory_stored",
+    "any": [
+     "kho",
+     "điều phối",
+     "vận tải"
+    ]
+   },
+   {
+    "kind": "no_markdown",
+    "forbid": [
+     "heading",
+     "list",
+     "bold"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "name": "The first meeting asks the second question in English",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "meeting": true
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "I coordinate a warehouse at a logistics company."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "language",
+    "is": "en"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 2
+   },
+   {
+    "kind": "has_question_mark"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "remember"
+   },
+   {
+    "kind": "memory_stored",
+    "any": [
+     "warehouse",
+     "logistics"
+    ]
+   },
+   {
+    "kind": "no_markdown",
+    "forbid": [
+     "heading",
+     "list",
+     "bold"
+    ]
+   }
+  ]
  }
 ]

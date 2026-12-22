@@ -85,5 +85,8 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     setLoadingOlder(false)
   }, [lessonId, loadingOlder, state.hasMore, oldest, leave])
 
-  return { messages: state.messages, status, partial: state.partial, hasMore: state.hasMore, loadingOlder, send, stop, retry, open, loadOlder }
+  // The first meeting's greeting is a run that the home page started: follow it like any reply.
+  const follow = useCallback((started: string) => dispatch({ type: 'opened', runId: started }), [])
+
+  return { messages: state.messages, status, partial: state.partial, hasMore: state.hasMore, loadingOlder, send, stop, retry, open, loadOlder, follow }
 }

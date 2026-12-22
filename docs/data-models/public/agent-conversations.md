@@ -39,4 +39,4 @@ Profile `self-read/server-write`.
 ## Notes
 
 - No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).
-- The system creates the row with the member's first message.
+- The system creates the row with the member's first message. The first meeting creates the conversation outside lessons with the greeting's run, so a member with that row is never met again ([Companion](../../features/companion.md#the-first-meeting)).

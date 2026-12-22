@@ -494,3 +494,11 @@ test('every real screen fits wide displays: a rail, no sideways scroll, stock si
   const bar = (await nav.boundingBox())!
   expect(bar.y + bar.height).toBeGreaterThanOrEqual(843)
 })
+
+test('with no model configured, a new learner’s first home page is the plain page and no conversation is created (E10-REQ-53)', async ({ page }) => {
+  const who = await newMember()
+  await signInAs(page, who)
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByRole('button', { name: m('companion.askTitle') })).toBeHidden()
+  expect((await service.from('agent_conversations').select('id').eq('member_id', who.id)).data).toEqual([])
+})

@@ -28,7 +28,8 @@ The operator has checked invitation support in the deployed Studio. Email delive
 1. The operator looks up the address in Studio and sends an invitation to the new member.
 2. The member opens the invitation email and follows the link to Onda.
 3. The member sets a password and enters a display name. A nickname and an avatar are optional. On an installation that [signs in with email codes](sign-in-with-code.md), the screen has no password.
-4. The member opens a permitted published lesson.
+4. The member reaches the home page. When the organization has configured an AI model, [Mây greets them](meet-may.md) and asks two short questions. The member can skip.
+5. The member opens a permitted published lesson.
 
 ## Sequence
 
@@ -38,6 +39,7 @@ sequenceDiagram
     Studio->>Member: Send invitation email
     Member->>Onda: Follow link and set password
     Member->>Onda: Sign in
+    Onda-->>Member: Home page, with Mây's greeting when a model is configured
     Onda-->>Member: Show permitted lessons
 ```
 

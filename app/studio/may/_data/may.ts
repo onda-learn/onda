@@ -140,9 +140,11 @@ const today: StoredMessage[] = [
   said('c2', 'assistant', 'Vậy là câu hỏi mở đã mở ra cuộc trò chuyện. Hôm nay bạn muốn luyện thêm không?', 0, '08:05'),
 ]
 
-export type StoredMock = { messages: StoredMessage[]; status: MayStatus; draft?: string; earlier?: boolean; loading?: boolean; live?: string; returnTo?: ReturnTarget; behind?: 'home' | 'ocean' | 'review' | 'profile' }
+const greeting: StoredMessage = said('m1', 'assistant', 'Chào Lan! Mình là Mây, bạn học cùng bạn trong Onda. Bạn đang làm công việc gì vậy?', 0, '08:00')
 
-export const storedMocks: Record<'days' | 'earlier' | 'earlier-loading' | 'opener' | 'from-ocean' | 'from-review' | 'from-profile', StoredMock> = {
+export type StoredMock = { messages: StoredMessage[]; status: MayStatus; draft?: string; earlier?: boolean; loading?: boolean; live?: string; returnTo?: ReturnTarget; behind?: 'home' | 'ocean' | 'review' | 'profile'; skip?: boolean; closed?: boolean }
+
+export const storedMocks: Record<'days' | 'earlier' | 'earlier-loading' | 'opener' | 'from-ocean' | 'from-review' | 'from-profile' | 'meeting' | 'meeting-question-one' | 'meeting-question-two' | 'meeting-closing' | 'meeting-skipped', StoredMock> = {
   // Three days, each under its line. The opening of the very first meeting sits above the first message.
   days: { messages: [...before, ...today], status: 'idle' },
   // More messages wait above: the opening waits too. They load as the learner scrolls up.
@@ -154,4 +156,14 @@ export const storedMocks: Record<'days' | 'earlier' | 'earlier-loading' | 'opene
   'from-ocean': { messages: [...before, ...today], status: 'idle', returnTo: 'ocean', behind: 'ocean' },
   'from-review': { messages: [...before, ...today], status: 'idle', returnTo: 'review', behind: 'review' },
   'from-profile': { messages: [...before, ...today], status: 'idle', returnTo: 'profile', behind: 'profile' },
+  // The first meeting: Mây's greeting is the first message, so the fixed opening line stays out. Skip stays until both answers are in.
+  meeting: { messages: [], status: 'replying', live: 'Chào Lan! Mình là Mây, bạn học cùng bạn trong Onda. Bạn đang làm công việc', skip: true },
+  'meeting-question-one': { messages: [greeting], status: 'idle', skip: true },
+  'meeting-question-two': { messages: [greeting, said('m2', 'user', 'Mình làm điều phối kho ở một công ty vận tải.', 0, '08:01'), said('m3', 'assistant', 'Mình nhớ rồi nhé. Bạn muốn giỏi hơn ở điều gì?', 0, '08:01')], status: 'idle', skip: true },
+  'meeting-closing': {
+    messages: [greeting, said('m2', 'user', 'Mình làm điều phối kho ở một công ty vận tải.', 0, '08:01'), said('m3', 'assistant', 'Mình nhớ rồi nhé. Bạn muốn giỏi hơn ở điều gì?', 0, '08:01'), said('m4', 'user', 'Mình muốn góp ý cho đồng nghiệp khéo hơn.', 0, '08:02'), said('m5', 'assistant', 'Hay quá, mình sẽ nhớ điều đó khi cùng bạn học. Mình sẵn sàng khi bạn cần nhé.', 0, '08:02')],
+    status: 'idle',
+  },
+  // After skip: the home page, with Mây's control. The conversation holds the greeting, and Onda does not open it again by itself.
+  'meeting-skipped': { messages: [greeting], status: 'idle', closed: true },
 }

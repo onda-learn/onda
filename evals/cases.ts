@@ -56,8 +56,10 @@ const turnSchema = z
     lesson: z.literal('none').optional(),
     // The turn is Mây's opening line: the learner writes nothing, the conversation is opened.
     opener: z.literal(true).optional(),
+    // The turn is Mây's greeting at the first meeting: a new learner named Lan, whose interface language is the turn's.
+    meeting: z.literal(true).optional(),
   })
-  .refine((t) => t.text !== undefined || t.choice !== undefined || t.opener, 'a turn has text, a choice or is an opening')
+  .refine((t) => t.text !== undefined || t.choice !== undefined || t.opener || t.meeting, 'a turn has text, a choice, or is an opening or a first meeting')
 
 // `journal` seeds entries before the first turn, `daysAgo` days back. `tidy: true` runs the tidy-up once after the last turn, on the real model.
 // `away` seeds a home conversation whose last message is `days` days old, and `due` review items that have waited as long.

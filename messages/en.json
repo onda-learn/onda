@@ -253,6 +253,7 @@
     "stop": "Stop",
     "failed": "Mây couldn’t reply.",
     "retry": "Try again",
+    "skip": "Skip for now",
     "openingVideo": "I paused the video here. What would you like to ask?",
     "openingQuiz": "I can give you a nudge, and you choose the answer.",
     "openingSummary": "Want to practice what you learned?",
