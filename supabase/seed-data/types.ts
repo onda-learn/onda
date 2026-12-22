@@ -1,6 +1,8 @@
 // Readable seed definitions. The loader turns them into rows, ids and answer keys.
 export type SeedChoice = { text: string; explanation: string; correct?: true }
 export type SeedQuestion = { prompt: string; choices: SeedChoice[] }
+// A card of review: the front is at most 200 characters, the back at most 500.
+export type SeedFlashcard = { front: string; back: string }
 export type SeedActivity = { kind: 'video'; url: string; transcript?: string } | { kind: 'quiz'; questions: SeedQuestion[] }
 
 export type SeedLesson = {
@@ -10,6 +12,7 @@ export type SeedLesson = {
   contentLanguage: string
   status: 'draft' | 'published'
   activities: SeedActivity[]
+  flashcards?: SeedFlashcard[]
 }
 
 export type SeedCourse = {

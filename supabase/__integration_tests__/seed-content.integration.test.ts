@@ -103,6 +103,20 @@ describe('seeded transcripts', () => {
   })
 })
 
+describe('seeded flashcards (E09-REQ-9)', () => {
+  it('gives at least two lessons flashcards and at least one none, and shows a member those of a published lesson', async () => {
+    const withCards = lessons.filter((l) => (l.flashcards?.length ?? 0) > 0)
+    expect(withCards.length).toBeGreaterThanOrEqual(2)
+    expect(lessons.filter((l) => !l.flashcards?.length).length).toBeGreaterThanOrEqual(1)
+    const rows = await readLessons(member, titleOf('published'))
+    for (const l of lessons.filter((x) => x.status === 'published')) {
+      const id = rows.find((r) => r.title === l.title)!.id
+      const { data } = await member.from('lesson_flashcards').select('position, front, back').eq('lesson_id', id).order('position')
+      expect(data).toEqual((l.flashcards ?? []).map((f, i) => ({ position: i + 1, front: f.front, back: f.back })))
+    }
+  })
+})
+
 describe('seeded course', () => {
   it('shows a member the published course with its lectures and placements in order', async () => {
     const { data, error } = await member

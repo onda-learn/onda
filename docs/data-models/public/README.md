@@ -28,9 +28,9 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
-| [`lesson_flashcards`](lesson-flashcards.md) | Designed | One flashcard of a lesson. | As its lesson | As its lesson |
-| [`review_items`](review-items.md) | Designed | One question or flashcard in one member's review, with its schedule. | That member | Server |
-| [`review_ratings`](review-ratings.md) | Designed | One rating that a member gave a review item. | That member | Server |
+| [`lesson_flashcards`](lesson-flashcards.md) | Built | One flashcard of a lesson. | As its lesson | As its lesson |
+| [`review_items`](review-items.md) | Built | One question or flashcard in one member's review, with its schedule. | That member | Server |
+| [`review_ratings`](review-ratings.md) | Built | One rating that a member gave a review item. | That member | Server |
 | [`agent_conversations`](agent-conversations.md) | Built | One thread between a member and an agent. | That member | Server |
 | [`agent_messages`](agent-messages.md) | Built | One finished message of a conversation. | That member | Server |
 | [`agent_runs`](agent-runs.md) | Built | One execution of an agent for one member message. | That member | Server |

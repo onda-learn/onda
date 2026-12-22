@@ -10,7 +10,7 @@ tags: [data-model, flashcards, review]
 
 # `public.lesson_flashcards`
 
-One flashcard of a lesson. **Designed, not yet built.**
+One flashcard of a lesson. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

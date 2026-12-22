@@ -7,4 +7,8 @@ export const sqlstates = {
   agentRunActive: 'ON005',
   agentQueueMissing: 'ON006',
   agentRunNotFound: 'ON007',
+  reviewItemMissing: 'ON008',
+  reviewItemNotDue: 'ON009',
+  reviewDayFull: 'ON010',
+  reviewLessonGone: 'ON011',
 } as const

@@ -2,13 +2,15 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceKeySchema, singleChoiceQuestionSchema } from '@/server/lessons/lesson-content'
 import { scoreSingleChoice } from '@/server/lessons/score-single-choice'
+import { systemClock, type Clock } from '@/server/review/clock'
+import { localMidnight } from '@/server/review/local-day'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
 // Scoring and learning-record writes (ADR-0011). The member client proves the right first; the service
 // client then reads a key or writes a record. It never returns one member's records to another member (AD-7).
 type Client = SupabaseClient<Database>
-export type Deps = { member: Client; service: Client }
+export type Deps = { member: Client; service: Client; clock?: Clock }
 
 const UNIQUE_VIOLATION = '23505'
 const CHECK_VIOLATION = '23514'
@@ -52,10 +54,11 @@ async function storedAttempt({ member }: Deps, memberId: string, attemptId: stri
   return error ? dbFailure('storedAttempt', error) : ok(data)
 }
 
-async function insertProgress({ service }: Deps, memberId: string, activityId: string, lessonId: string): Promise<Result<null>> {
-  const { error } = await service
-    .from('activity_progress')
-    .upsert({ member_id: memberId, activity_id: activityId, lesson_id: lessonId }, { onConflict: 'member_id,activity_id', ignoreDuplicates: true })
+// One transaction stores the completion and, when it finishes the lesson, the member's review items of that lesson,
+// due at the start of the next day in the organization's time zone (E09-REQ-3).
+async function insertProgress({ service, clock = systemClock() }: Deps, memberId: string, activityId: string, lessonId: string): Promise<Result<null>> {
+  const dueAt = localMidnight(clock.now(), clock.timeZone, 1).toISOString()
+  const { error } = await service.rpc('complete_activity', { p_member: memberId, p_activity: activityId, p_lesson: lessonId, p_due_at: dueAt })
   return error ? dbFailure('insertProgress', error) : ok(null)
 }
 

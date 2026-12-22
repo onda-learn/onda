@@ -6,6 +6,7 @@ const day = (d: number) => `2026-01-${String(d).padStart(2, '0')}T10:00:00Z`
 const facts = (lessons: { id: string; day: number; title: string | null }[]): OceanFacts => ({
   completions: lessons.map((l) => ({ lessonId: l.id, activityId: `${l.id}-1`, at: day(l.day) })),
   attempts: [],
+  ratings: [],
   activityCounts: Object.fromEntries(lessons.map((l) => [l.id, 1])),
   titles: Object.fromEntries(lessons.map((l) => [l.id, l.title])),
 })

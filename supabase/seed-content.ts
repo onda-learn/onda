@@ -12,6 +12,7 @@ function build(lesson: SeedLesson, adminId: string) {
   const activities: Row[] = []
   const questions: Row[] = []
   const keys: Row[] = []
+  const flashcards = (lesson.flashcards ?? []).map((f, i) => ({ id: crypto.randomUUID(), lesson_id: id, position: i + 1, front: f.front, back: f.back }))
   const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [] }
 
   lesson.activities.forEach((a, i) => {
@@ -46,7 +47,7 @@ function build(lesson: SeedLesson, adminId: string) {
   })
 
   const row = { id, title: lesson.title, goal: lesson.goal, content_language: lesson.contentLanguage, created_by: adminId }
-  return { lesson, row, activities, questions, keys, forValidation }
+  return { lesson, row, activities, questions, keys, flashcards, forValidation }
 }
 
 const must = ({ error }: { error: { message: string } | null }, what: string) => {
@@ -73,6 +74,7 @@ export async function seedContent(client: SupabaseClient, adminId: string, conte
   must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
   must(await client.from('quiz_questions').insert(built.flatMap((b) => b.questions)), 'questions')
   must(await client.from('quiz_question_keys').insert(built.flatMap((b) => b.keys)), 'keys')
+  must(await client.from('lesson_flashcards').insert(built.flatMap((b) => b.flashcards)), 'flashcards')
 
   // A published lesson refuses new parts, so it is published after its parts exist.
   const published = built.filter((b) => b.lesson.status === 'published').map((b) => b.row.id)

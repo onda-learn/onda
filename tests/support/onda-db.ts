@@ -153,6 +153,10 @@ export async function lessonTree(state: { publishedBy?: string; deleted?: boolea
   return { lessonId, videoId, quizId, questionId, sourceId }
 }
 
+// A flashcard of a lesson, written through the service client.
+export const newFlashcard = async (lessonId: string, position = 1, extra: Row = {}) =>
+  (await insert('lesson_flashcards', { lesson_id: lessonId, position, front: `Front ${position}`, back: `Back ${position}`, ...extra })).id as string
+
 export type CourseTree = { courseId: string; lectureId: string; placementId: string }
 
 export async function courseTree(lessonId: string, state: { published?: boolean; deleted?: boolean } = {}): Promise<CourseTree> {

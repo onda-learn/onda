@@ -7,7 +7,7 @@ updated: 2026-12-21
 description: "How a learner earns stars, keeps a streak and grows a private reef, and what the home page shows."
 audience: [learner]
 shipped: true
-related: [README.md, learning-progress.md, courses.md, ../workflows/take-lesson.md, ../adr/0005-language-and-time.md, ../adr/0010-member-rights.md, ../data-models/public/activity-progress.md, ../data-models/public/question-attempts.md]
+related: [README.md, learning-progress.md, courses.md, ../workflows/take-lesson.md, ../adr/0005-language-and-time.md, ../adr/0010-member-rights.md, ../data-models/public/activity-progress.md, ../data-models/public/question-attempts.md, ../data-models/public/review-ratings.md, daily-review.md]
 tags: [rewards, streak, my-ocean, reef]
 ---
 
@@ -19,7 +19,7 @@ Each learner has My Ocean: one private reef, drawn as islands, with one piece fo
 
 | Rule | Value |
 | --- | --- |
-| Learning day | A day, in the organization's time zone, with a completed activity or a submitted answer. |
+| Learning day | A day, in the organization's time zone, with a completed activity, a submitted answer or a [review rating](daily-review.md#rewards). |
 | Daily star | 1 star for the first learning of a day. |
 | Lesson reward | 3 stars when the learner completes a lesson. Once per lesson. A repeat earns none. |
 | Streak bonus | 3, 7, 14, 30, 90 and 365 consecutive learning days earn 3, 10, 30, 100, 300 and 1,200 stars. Each once per streak. |
@@ -62,7 +62,7 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
    | Last learned yesterday | Good to see you again. |
    | Two or more days without learning | Welcome back, your reef is just as you left it. |
 
-   "Learned" means a learning day: a day with a completed activity or a submitted answer, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
+   "Learned" means a learning day: a day with a completed activity, a submitted answer or a review rating, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
 2. **Reef.** The island being built is the main picture, at full content width. The streak and the star total sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
 3. **Keep-learning card.** The target lesson's title, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
 4. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
