@@ -17,6 +17,7 @@ Mây is the learner's companion. A learner asks Mây about a lesson and practice
 - Mây answers a learner's question from the current lesson and its sources, and points to the passage it used. When the sources hold no answer, Mây says so.
 - Mây offers a different example when a learner had difficulty with a question.
 - For a hint and in practice, Mây guides with questions and does not hand over the answer. It follows the Socratic questioning method: one or two questions at a time, a short word of recognition first, a simpler question when the learner is stuck. When the learner asks Mây to explain a passage, Mây explains it. This choice is a product judgment, not a research finding.
+- Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress. It answers only about what Onda does today and what concerns a learner. When it does not know, it says so.
 - Mây reads only what its learner may read.
 - A conversation is private to its learner. No other member, admin or manager can read it.
 

@@ -4,7 +4,7 @@ type: adr
 id: ADR-0025
 template: decision-record
 version: 1.4.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
 updated: 2026-12-22
@@ -16,7 +16,7 @@ tags: [agent, skills, tools, documentation, help]
 
 ## Status
 
-**Proposed** on 2026-12-22.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
 ## Context
 
