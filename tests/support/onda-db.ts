@@ -172,3 +172,9 @@ export async function errorCode(q: PromiseLike<{ error: { code?: string } | null
   const { error } = await q
   return error?.code ?? null
 }
+
+// Makes every review item of a member due now, without waiting a day. A test that needs a clock moved uses the injected clock instead.
+export async function makeReviewItemsDue(memberId: string) {
+  const { error } = await service.from('review_items').update({ due_at: new Date(Date.now() - 60_000).toISOString() }).eq('member_id', memberId)
+  if (error) throw new Error(`makeReviewItemsDue: ${error.message}`)
+}

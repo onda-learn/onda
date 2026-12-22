@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { CourseRow } from '@/features/learning/components/course-row'
 import { HomeGreeting } from '@/features/learning/components/home-greeting'
+import { ReviewInvite } from '@/features/learning/components/review-invite'
 import { KeepLearningCard } from '@/features/learning/components/keep-learning-card'
 import type { Course } from '@/features/learning/components/lesson-list'
 import type { KeepLearningTarget } from '@/features/learning/services/choose-keep-learning'
@@ -9,7 +10,8 @@ import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import { greetingKey } from '@/features/ocean/services/greeting-key'
 import { QuietAction } from '@/features/shared/components/actions'
 
-export type HomeLinks = { ocean: string; lessons: string }
+// `review` is set only while items wait: it is the offer of today's review.
+export type HomeLinks = { ocean: string; lessons: string; review?: string }
 
 // The learner's first screen answers one question, "what do I learn today?" (E06-REQ-08): a greeting from Mây,
 // the reef and one keep-learning card, then the courses. The full lesson list lives on its own tab (E06-REQ-09.2).
@@ -48,6 +50,7 @@ export function HomeView({
         </div>
       )}
       <KeepLearningCard target={target} hasLessons={hasLessons} lessonsHref={links.lessons} />
+      {links.review && <ReviewInvite href={links.review} />}
       <CourseRow courses={courses} />
     </div>
   )

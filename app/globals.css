@@ -53,6 +53,16 @@
   /* One short burst when the learner presses the My Ocean reef (E06-REQ-08.4). */
   --animate-bubble-burst: bubble-burst 1.4s ease-out both;
 
+  /* A flashcard's back appears with a short rise. Only `motion-safe:` uses it, so reduced motion shows none. */
+  --animate-card-turn: card-turn 0.3s ease-out both;
+
+  @keyframes card-turn {
+    from {
+      transform: translateY(8px);
+      opacity: 0;
+    }
+  }
+
   @keyframes marker-float {
     50% {
       transform: translateY(-3px) rotate(4deg);

@@ -6,7 +6,7 @@ created: 2026-12-22
 updated: 2026-12-22
 description: "How Onda brings back a few questions and flashcards each day so a learner keeps what they learned."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, learning-progress.md, lesson-activities.md, my-ocean.md, ../workflows/review-daily.md, ../research/01-learning-science/ls3/findings.md, ../research/01-learning-science/ls4/findings.md, ../research/04-ai-in-education/aie5/findings.md]
 tags: [learning, review, spacing, flashcards]
 ---
@@ -31,8 +31,9 @@ A flashcard has a front and a back, both short text. The lesson's author writes 
 
 - A session holds at most three items.
 - Onda picks the items that are due, the longest-waiting first, and shows them in random order. Questions and flashcards mix.
-- With nothing due, Onda says so and offers a lesson.
-- The home page offers the session when one is waiting.
+- With nothing due, the Review screen says so and offers a lesson.
+- The home page and the Review screen offer the session when one is waiting, with no number.
+- After the last item Onda says the review is done and offers a lesson.
 - A learner can stop after any item. What they rated is kept.
 - The older [review list](learning-progress.md#resuming-and-reviewing) stays: a learner can still open any question they answered.
 
@@ -40,7 +41,7 @@ A flashcard has a front and a back, both short text. The lesson's author writes 
 
 | Item | The learner | Counts as |
 | --- | --- | --- |
-| Question, wrong | Answers. The server scores it. Onda shows the feedback and offers the part of the video. | Again |
+| Question, wrong | Answers. The server scores it. Onda shows the feedback and offers the video before that question's quiz. | Again |
 | Question, correct | Answers, then says how it felt: Hard, Good or Easy. | Hard, Good or Easy |
 | Flashcard | Reads the front, recalls, turns the card, then rates Again, Hard, Good or Easy. | The rating |
 

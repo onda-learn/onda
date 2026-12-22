@@ -124,6 +124,27 @@
     "notAnswered": "You haven’t answered this question yet.",
     "openLesson": "Open the lesson"
   },
+  "dailyReview": {
+    "inviteTitle": "A quick review",
+    "inviteBody": "Bring back a few things you learned.",
+    "start": "Start review",
+    "nothingDue": "Nothing to review today.",
+    "nothingDueBody": "Pick a lesson to keep going.",
+    "showAnswer": "Show answer",
+    "answer": "Answer",
+    "rateAnswerTitle": "How did it feel?",
+    "rateCardTitle": "How well did you remember?",
+    "again": "Again",
+    "hard": "Hard",
+    "good": "Good",
+    "easy": "Easy",
+    "next": "Next",
+    "watchVideo": "Watch the video",
+    "doneTitle": "Review done",
+    "doneBody": "Nicely done. That’s it for now.",
+    "lessons": "Browse lessons",
+    "ratingGroup": "Your rating"
+  },
   "accessLost": {
     "title": "This lesson is unavailable",
     "body": "Pick another lesson to carry on.",

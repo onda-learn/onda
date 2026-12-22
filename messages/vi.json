@@ -124,6 +124,27 @@
     "notAnswered": "Bạn chưa trả lời câu hỏi này.",
     "openLesson": "Mở bài học"
   },
+  "dailyReview": {
+    "inviteTitle": "Ôn nhanh vài câu",
+    "inviteBody": "Nhớ lại một vài điều bạn đã học.",
+    "start": "Bắt đầu ôn",
+    "nothingDue": "Hôm nay chưa có gì để ôn.",
+    "nothingDueBody": "Chọn một bài học để học tiếp nhé.",
+    "showAnswer": "Xem đáp án",
+    "answer": "Đáp án",
+    "rateAnswerTitle": "Bạn thấy câu này thế nào?",
+    "rateCardTitle": "Bạn nhớ được đến đâu?",
+    "again": "Chưa nhớ",
+    "hard": "Khó",
+    "good": "Vừa",
+    "easy": "Dễ",
+    "next": "Tiếp",
+    "watchVideo": "Xem lại video",
+    "doneTitle": "Ôn xong rồi",
+    "doneBody": "Bạn làm tốt lắm. Tạm thế là đủ.",
+    "lessons": "Xem các bài học",
+    "ratingGroup": "Đánh giá của bạn"
+  },
   "accessLost": {
     "title": "Bạn không còn xem được bài này",
     "body": "Bạn chọn bài khác để học tiếp nhé.",

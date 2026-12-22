@@ -6,7 +6,7 @@ created: 2026-12-22
 updated: 2026-12-22
 description: "How a learner does the short review Onda offers each day."
 audience: [learner]
-shipped: false
+shipped: true
 related: [README.md, ../features/daily-review.md, review-lesson.md, take-lesson.md]
 tags: [learning, review]
 ---
@@ -23,10 +23,10 @@ Sign in. You finished at least one lesson on an earlier day.
 
 ## Flow
 
-1. The learner opens Onda. The home page offers today's review when items are due.
+1. The learner opens Onda. The home page and the Review screen offer today's review when items are due.
 2. The learner starts the session. Onda shows the first of at most three items.
 3. For a question, the learner answers and the server scores it.
-   - Wrong: Onda shows the feedback and offers the part of the video that covers it.
+   - Wrong: Onda shows the feedback and offers the video before that question's quiz.
    - Correct: the learner rates it Hard, Good or Easy.
 4. For a flashcard, the learner reads the front, recalls the answer, turns the card and rates it Again, Hard, Good or Easy.
 5. Onda schedules the item's next return and shows the next item.
@@ -38,7 +38,7 @@ Each rated item has a new return date. The day counts as a learning day.
 
 ## Failures
 
-- The learner leaves midway. Rated items keep their new dates. The others stay due.
-- Nothing is due. Onda says so and offers a lesson.
+- The learner leaves midway, with the Lessons link at the top. They can leave after any item. Rated items keep their new dates. The others stay due.
+- Nothing is due. The Review screen says so and offers a lesson.
 - A lesson was removed. Its items no longer appear.
 - The server cannot score or save. Onda keeps the item due and says to try again.

@@ -821,3 +821,31 @@ test('the Mây dialog uses the reading column from 761 px', async ({ page }) => 
     expect(box.width, `${width}px`).toBe(width < 761 ? width : Math.min(640, width))
   }
 })
+
+// E09-REQ-20, 23: no number of waiting items anywhere in the review screens.
+test('the review screens show no number', async ({ page }) => {
+  const daily = screens.find((s) => s.slug === 'daily-review')!.states.map((state) => `/studio/daily-review?state=${state}`)
+  for (const url of ['/studio/review?state=due', '/studio/review?state=list', '/studio/review?state=empty', ...daily]) {
+    await page.goto(url)
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    expect(await page.getByRole('main').innerText(), url).not.toMatch(/\d/)
+  }
+  await page.goto('/studio/home?state=review')
+  const invite = page.getByRole('region', { name: messages('en').dailyReview.inviteTitle })
+  await expect(invite).toBeVisible()
+  expect(await invite.innerText()).not.toMatch(/\d/)
+})
+
+// E09-REQ-22, 25: the back of a card is announced when it appears and does not move under reduced motion.
+test('a turned flashcard takes focus on its back, shows four ratings and does not move under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const d = messages('en').dailyReview
+  await page.goto('/studio/daily-review?state=card')
+  await expect(page.locator('[data-card-back]')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: d.showAnswer })).toBeVisible()
+  await page.goto('/studio/daily-review?state=card-back')
+  const back = page.locator('[data-card-back]')
+  await expect(back).toBeFocused()
+  expect(await back.evaluate((e) => getComputedStyle(e).animationName)).toBe('none')
+  for (const name of [d.again, d.hard, d.good, d.easy]) await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+})

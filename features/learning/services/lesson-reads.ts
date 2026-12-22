@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 import { countCompleted } from '@/features/learning/services/build-course-map'
+import { replayPositionOf } from '@/features/learning/services/replay-position'
 import { buildLessonList } from '@/features/learning/services/build-lesson-list'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceQuestionSchema, videoContentSchema, type VideoContent } from '@/server/lessons/lesson-content'
@@ -188,7 +189,7 @@ export async function getReviewQuestion(client: Client, memberId: string, questi
   if (activities.error) return failure('getReviewQuestion activities', activities.error)
   const { lesson_id, activity_id } = question.data
   const quizPosition = activities.data.find((a) => a.id === activity_id)?.position ?? 1
-  const replayPosition = activities.data.findLast((a) => a.kind === 'video' && a.position < quizPosition)?.position ?? 1
+  const replayPosition = replayPositionOf(activities.data, quizPosition)
 
   return ok({ lessonId: lesson_id, lessonTitle: lesson.data?.title ?? '', activityId: activity_id, question: parsed, earlierChoiceId, replayPosition })
 }
