@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { failRun, runAgent } from '../agents/run.ts'
 import { defineJob, type JobDef } from './define-job.ts'
 
 // Worker and server code import this file with relative paths: Node runs the worker without the `@/` alias.
@@ -15,4 +16,17 @@ export const selfCheck = defineJob(
   1,
 )
 
-export const jobs: JobDef[] = [selfCheck]
+const runPayload = z.object({ runId: z.uuid() })
+
+// Receives a run whose worker was lost and whose retries are spent, so the run does not stay `running`.
+export const agentRunLost = defineJob('agent-run-lost', runPayload, ({ runId }, { sql }) => failRun(sql, runId, 'worker_lost'), 0)
+
+// Two retries, so a run has three attempts. A worker that sends no heartbeat for 30 seconds is lost. A member waits for
+// the reply, so an idle worker looks twice a second.
+export const agentRun = defineJob('agent-run', runPayload, ({ runId }, { sql, retryCount, retryLimit }) => runAgent(sql, runId, { retryCount, retryLimit }), 2, {
+  heartbeatSeconds: 30,
+  pollingSeconds: 0.5,
+  deadLetter: agentRunLost,
+})
+
+export const jobs: JobDef[] = [selfCheck, agentRun]

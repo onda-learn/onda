@@ -28,6 +28,7 @@ How Onda tests. [ADR-0018](../adr/0018-integration-tests.md) holds the decision 
 | Browser | Playwright on a production build | `tests/e2e/*.spec.ts` | `npm run test:e2e` |
 
 - The integration and browser bands need `npm run db:start`.
+- A test that runs a worker takes jobs from the one shared queue. These files form the `integration-worker` project, which runs one file at a time after the others. `npm run test:integration` runs both projects.
 - `studio.spec.ts` runs on `next dev`, because the studio does not exist in a production build.
 - `BASE_URL=<url> npm run test:smoke` signs in against a deployed URL. It needs no local stack.
 

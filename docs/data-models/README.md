@@ -14,7 +14,7 @@ These pages hold the contract for Onda's Postgres tables. Migrations hold the SQ
 
 ## Schemas
 
-Every Onda table lives in `public`. Helper functions live in `private`, which has no table and no page. One function is public: `public.learning_return_counts()`, which only the operator runs. [Its contract](public/question-attempts.md#return-counts) sits with the table it counts.
+Every Onda table lives in `public`. Helper functions live in `private`, which has no table and no page. Three functions are public. `public.learning_return_counts()` is run only by the operator, and [its contract](public/question-attempts.md#return-counts) sits with the table it counts. `public.start_agent_run()` and `public.request_agent_run_stop()` are run by a signed-in member, and [their contract](public/agent-runs.md) sits with the runs.
 
 | Schema | Reference | Status | Description |
 | --- | --- | --- | --- |

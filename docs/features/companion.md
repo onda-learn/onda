@@ -20,6 +20,7 @@ Mây is the learner's companion. A learner asks Mây about a lesson and practice
 - Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress. It answers only about what Onda does today and what concerns a learner. When it does not know, it says so.
 - Mây reads only what its learner may read.
 - A conversation is private to its learner. No other member, admin or manager can read it.
+- A message holds 1 to 4,000 characters. Mây answers one message at a time in a conversation.
 
 Which parts of a learner's own history Mây may use is an open question in the PRD.
 
@@ -36,7 +37,7 @@ Which parts of a learner's own history Mây may use is an open question in the P
 - A hint, a quick question and a role play earn and cost the learner nothing.
 - Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
 - A learner has one conversation for each lesson. It continues when they return.
-- The learner can stop a reply while Mây is writing it.
+- The learner can stop a reply while Mây is writing it. The text written so far stays in the conversation.
 - From the home page, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. **Planned, after the lesson conversation.**
 - When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
 

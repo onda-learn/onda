@@ -1,0 +1,71 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { z } from 'zod'
+import { agents, definitionHash } from '@/server/agents/definitions'
+import { isModelConfigured } from '@/server/agents/gateway'
+import { fail, ok, type ErrorCode, type Result } from '@/server/result'
+import { sqlstates } from '@/server/sqlstates'
+import type { Database } from '@/server/supabase/database.types'
+
+// Starting and stopping a run as the signed-in member. The member id is never an argument: each
+// Postgres function reads it from the session (ADR-0011 decision 4).
+type Client = SupabaseClient<Database>
+
+export const MAX_MESSAGE_CHARACTERS = 4000
+
+const startSchema = z.strictObject({
+  messageId: z.uuid(),
+  agentKey: z.string().refine((key) => Object.hasOwn(agents, key)),
+  lessonId: z.uuid().nullable(),
+  // Counted in characters, as the database counts them.
+  text: z.string().refine((text) => text.trim() !== '' && Array.from(text).length <= MAX_MESSAGE_CHARACTERS),
+  context: z
+    .strictObject({
+      step: z.enum(['video', 'quiz', 'summary', 'home']),
+      position: z.number().nonnegative().optional(),
+      question_id: z.uuid().optional(),
+      choice: z.string().max(100).optional(),
+    })
+    .nullable(),
+})
+export type StartRunInput = z.input<typeof startSchema>
+
+const refusals: Record<string, ErrorCode> = {
+  '42501': 'unauthenticated',
+  '23514': 'invalid',
+  [sqlstates.agentMemberNotActive]: 'forbidden',
+  [sqlstates.agentMessageInvalid]: 'invalid',
+  [sqlstates.agentLessonUnreadable]: 'not_found',
+  [sqlstates.agentRunActive]: 'conflict',
+  [sqlstates.agentRunNotFound]: 'not_found',
+}
+
+// The raw error stays in the server log. The caller gets a registry code only.
+function refusal(where: string, error: { code?: string; message: string }): Result<never> {
+  const code = refusals[error.code ?? '']
+  if (code) return fail(code)
+  console.error(`agent-runs ${where}: ${error.code ?? 'error'}: ${error.message}`)
+  return fail('unavailable')
+}
+
+export async function startRun(client: Client, input: StartRunInput): Promise<Result<{ runId: string }>> {
+  const parsed = startSchema.safeParse(input)
+  if (!parsed.success) return fail('invalid')
+  if (!isModelConfigured()) return fail('no_model')
+  const { messageId, agentKey, lessonId, text, context } = parsed.data
+  const { data, error } = await client.rpc('start_agent_run', {
+    p_message_id: messageId,
+    p_agent_key: agentKey,
+    p_text: text,
+    p_definition_hash: definitionHash(agents[agentKey]!),
+    p_lesson_id: lessonId ?? undefined,
+    p_context: context ?? undefined,
+  })
+  return error ? refusal('start', error) : ok({ runId: data })
+}
+
+// Asks the worker to stop the member's own run. A run that has ended stays as it is.
+export async function stopRun(client: Client, runId: string): Promise<Result<null>> {
+  if (!z.uuid().safeParse(runId).success) return fail('invalid')
+  const { error } = await client.rpc('request_agent_run_stop', { p_run_id: runId })
+  return error ? refusal('stop', error) : ok(null)
+}

@@ -1,6 +1,10 @@
 import { defineConfig } from 'vitest/config'
 
 const alias = { '@': new URL('.', import.meta.url).pathname }
+const exclude = ['**/node_modules/**', '.next/**', '.claude/**']
+
+// A test that runs a worker takes jobs from the one shared queue, so it must not overlap another one.
+const workerTests = ['server/jobs/__integration_tests__/worker.integration.test.ts', 'server/agents/__integration_tests__/run.integration.test.ts']
 
 export default defineConfig({
   test: {
@@ -10,7 +14,7 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['**/__tests__/**/*.test.ts'],
-          exclude: ['**/node_modules/**', '.next/**', '.claude/**'],
+          exclude,
         },
       },
       {
@@ -18,9 +22,22 @@ export default defineConfig({
         test: {
           name: 'integration',
           include: ['**/__integration_tests__/**/*.integration.test.ts'],
-          exclude: ['**/node_modules/**', '.next/**', '.claude/**'],
+          exclude: [...exclude, ...workerTests],
           // The stack is shared and tests keep their rows, so files may run in parallel.
           testTimeout: 30_000,
+          sequence: { groupOrder: 1 },
+        },
+      },
+      {
+        resolve: { alias },
+        test: {
+          name: 'integration-worker',
+          include: workerTests,
+          exclude,
+          // One file at a time, after the other integration files: no other file is then producing jobs.
+          fileParallelism: false,
+          testTimeout: 30_000,
+          sequence: { groupOrder: 2 },
         },
       },
     ],

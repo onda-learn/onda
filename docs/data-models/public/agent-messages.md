@@ -10,7 +10,7 @@ tags: [data-model, agent, messages]
 
 # `public.agent_messages`
 
-One finished message of a conversation. **Designed, not yet built.**
+One finished message of a conversation. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

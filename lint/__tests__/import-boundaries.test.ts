@@ -60,4 +60,22 @@ describe('import boundaries (AD-3, AD-9)', () => {
   it('allows the studio to import itself and production components', async () => {
     expect(await messages('app/studio/quiz/page.tsx', studioImport)).toEqual([])
   })
+
+  const aiImports = ["import { x } from 'ai'", "import { x } from '@ai-sdk/openai'", "import { x } from 'ai/rsc'"].map((i) => `${i}\nexport const y = x\n`)
+
+  it('rejects an AI package import outside the model gateway', async () => {
+    for (const code of aiImports) {
+      for (const file of ['features/companion/bad.ts', 'server/agents/run.ts', 'server/privileged/bad.ts', 'app/studio/bad.tsx', 'tests/bad.ts']) {
+        expect((await messages(file, code)).join('\n'), `${file}: ${code}`).toContain('ai-boundary')
+      }
+    }
+  })
+
+  it('allows an AI package import in the model gateway', async () => {
+    for (const code of aiImports) expect(await messages('server/agents/gateway.ts', code)).toEqual([])
+  })
+
+  it('keeps the other boundaries in the model gateway', async () => {
+    expect((await messages('server/agents/gateway.ts', serviceImport)).join('\n')).toContain('service-client-boundary')
+  })
 })

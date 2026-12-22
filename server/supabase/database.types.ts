@@ -37,6 +37,110 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"agent_conversations": {
+                  Row: {
+                    "agent_key": string,"created_at": string,"id": string,"lesson_id": string | null,"member_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_key": string,"created_at"?: string,"id"?: string,"lesson_id"?: string | null,"member_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agent_key"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string | null,"member_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_conversations_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_conversations_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_messages": {
+                  Row: {
+                    "content": NonNullable<Json>,"context": Json | null,"conversation_id": string,"created_at": string,"id": string,"member_id": string,"role": string,"run_id": string,"seq": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"context"?: Json | null,"conversation_id": string,"created_at"?: string,"id": string,"member_id": string,"role": string,"run_id": string,"seq"?: never
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"context"?: Json | null,"conversation_id"?: string,"created_at"?: string,"id"?: string,"member_id"?: string,"role"?: string,"run_id"?: string,"seq"?: never
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_messages_conversation_fk"
+      columns: ["conversation_id","member_id"]
+isOneToOne: false
+      referencedRelation: "agent_conversations"
+      referencedColumns: ["id","member_id"]
+    },{
+      foreignKeyName: "agent_messages_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "agent_messages_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_run_steps": {
+                  Row: {
+                    "cached_input_tokens": number | null,"content_hash": string | null,"created_at": string,"effect_key": string | null,"ended_at": string,"error_code": string | null,"first_token_at": string | null,"id": string,"input_tokens": number | null,"key": string | null,"kind": string,"model": string | null,"model_class": string | null,"output_tokens": number | null,"position": number,"run_id": string,"started_at": string,"topic": string | null,"verdict": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at": string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind": string,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position": number,"run_id": string,"started_at": string,"topic"?: string | null,"verdict"?: string | null
+                  }
+                  Update: {
+                    "cached_input_tokens"?: number | null,"content_hash"?: string | null,"created_at"?: string,"effect_key"?: string | null,"ended_at"?: string,"error_code"?: string | null,"first_token_at"?: string | null,"id"?: string,"input_tokens"?: number | null,"key"?: string | null,"kind"?: string,"model"?: string | null,"model_class"?: string | null,"output_tokens"?: number | null,"position"?: number,"run_id"?: string,"started_at"?: string,"topic"?: string | null,"verdict"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_run_steps_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "agent_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_runs": {
+                  Row: {
+                    "agent_key": string,"cancel_requested_at": string | null,"conversation_id": string,"created_at": string,"definition_hash": string,"entry_skill": string | null,"error_code": string | null,"finished_at": string | null,"heartbeat_at": string | null,"id": string,"is_flagged": boolean,"member_id": string,"started_at": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_key": string,"cancel_requested_at"?: string | null,"conversation_id": string,"created_at"?: string,"definition_hash": string,"entry_skill"?: string | null,"error_code"?: string | null,"finished_at"?: string | null,"heartbeat_at"?: string | null,"id"?: string,"is_flagged"?: boolean,"member_id": string,"started_at"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agent_key"?: string,"cancel_requested_at"?: string | null,"conversation_id"?: string,"created_at"?: string,"definition_hash"?: string,"entry_skill"?: string | null,"error_code"?: string | null,"finished_at"?: string | null,"heartbeat_at"?: string | null,"id"?: string,"is_flagged"?: boolean,"member_id"?: string,"started_at"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_runs_conversation_fk"
+      columns: ["conversation_id","member_id"]
+isOneToOne: false
+      referencedRelation: "agent_conversations"
+      referencedColumns: ["id","member_id"]
+    },{
+      foreignKeyName: "agent_runs_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"courses": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -303,6 +407,12 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "members_multi_day": number,"members_one_day": number
             }[]
+                           },
+"request_agent_run_stop":
+{ Args: { "p_run_id": string }; Returns: undefined
+                           },
+"start_agent_run":
+{ Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
                            }
           }
           Enums: {
