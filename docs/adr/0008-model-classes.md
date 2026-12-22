@@ -20,6 +20,8 @@ tags: [ai, models, byok, settings]
 
 This record replaces decisions 9 and 10 of [ADR-0004](0004-agent-runtime.md), which set and tested one chat model.
 
+[ADR-0023](0023-dialogue-model-class.md) renames the class `coach` to `dialogue`.
+
 ## Context
 
 Onda's work needs different levels of model. Drafting a lesson is harder than naming a conversation, and one agent can do both in a single run.

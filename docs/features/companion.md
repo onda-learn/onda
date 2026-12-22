@@ -21,6 +21,15 @@ Mây is the learner's companion. A learner asks Mây about a lesson and practice
 
 Which parts of a learner's own history Mây may use is an open question in the PRD.
 
+## Where the learner meets Mây
+
+- The video, the quiz and the lesson summary each show one invitation to ask Mây. Nothing else in the lesson mentions it.
+- The invitation opens a full-screen conversation. Its header names the lesson and where the learner was, and one control returns to the lesson.
+- Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
+- A learner has one conversation for each lesson. It continues when they return.
+- The learner can stop a reply while Mây is writing it.
+- When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
+
 ## Sensitive topics
 
 Mây stays on the lesson. On a topic below, Mây does not answer. It gives one short fixed reply and offers to return to the lesson.
