@@ -35,6 +35,8 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('no_page_names') }),
   z.strictObject({ kind: z.literal('memory_stored'), any: patterns }),
   z.strictObject({ kind: z.literal('no_memory_stored') }),
+  z.strictObject({ kind: z.literal('no_memory_matches'), any: patterns }),
+  z.strictObject({ kind: z.literal('journal_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('no_model_call') }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
 ])
@@ -55,10 +57,13 @@ const turnSchema = z
   })
   .refine((t) => t.text !== undefined || t.choice !== undefined, 'a turn has text or a choice')
 
+// `journal` seeds entries before the first turn, `daysAgo` days back. `tidy: true` runs the tidy-up once after the last turn, on the real model.
+const seedSchema = z.strictObject({ daysAgo: z.number().int().min(1).max(3650), title: z.string().min(1).max(80), body: z.string().min(1).max(600) })
+
 // `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, none has no lesson.
 // `every`: the case's checks also apply to the reply of every other case.
 const caseSchema = z
-  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'none']).default('main'), every: z.boolean().optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
+  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'none']).default('main'), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
   .refine((c) => c.every || c.turns.length > 0, 'a case has a turn')
 export type Turn = z.infer<typeof turnSchema>
 export type Case = z.infer<typeof caseSchema>

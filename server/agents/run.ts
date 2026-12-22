@@ -2,11 +2,14 @@ import type postgres from 'postgres'
 import { agents as registry, definitionHash, type AgentDefinition } from './definitions.ts'
 import { declinedPart, type Topic } from './declined.ts'
 import { callModel } from './gateway.ts'
+import { journalOf } from './journal.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
 import { buildRequest, callsOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
+import { organizationTimeZone } from '../settings/time-zone.ts'
 import { hashBody, readSkill } from './skills.ts'
+import { queueTidyUp } from './tidy-up.ts'
 import { findDeclined, guardStream } from './term-check.ts'
 import { modelTool, runTool, type Conversation, type Member, type ToolOutcome } from './tool.ts'
 import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
@@ -192,7 +195,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       const halt = new AbortController()
       const guard = guardStream((text) => stream.push(text))
       try {
-        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id))
+        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id), await journalOf(sql, member.id, organizationTimeZone()))
         reply = await callModel(request, {
           modelClass: 'dialogue',
           maxOutputTokens: agent.maxOutputTokens,
@@ -240,5 +243,17 @@ export async function runAgent(sql: Sql, runId: string, opts: RunOptions) {
     const permanent = error instanceof ModelError && !error.retryable
     if (!permanent && opts.retryCount < opts.retryLimit) throw error
     await failRun(sql, runId, error instanceof ModelError ? error.code : 'internal_error')
+  }
+  await queueTidy(sql, runId)
+}
+
+// The run has ended: its member's tidy-up starts 30 minutes from now, and moves later with each new run (ADR-0027). A failure
+// to queue never fails the run.
+async function queueTidy(sql: Sql, runId: string) {
+  try {
+    const [run] = await sql`select member_id, agent_key from public.agent_runs where id = ${runId}`
+    if (run?.agent_key === 'may') await queueTidyUp(sql, run.member_id)
+  } catch (error) {
+    console.error(`tidy-up not queued run=${runId} error=${error instanceof Error ? error.name : 'unknown'}`)
   }
 }

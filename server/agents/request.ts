@@ -13,7 +13,7 @@ export const textOf = (content: unknown) =>
     .join('\n')
 
 // `<` is escaped, so no value can close the marker early.
-const mark = (source: string, value: unknown) => `<untrusted source="${source}">${JSON.stringify(value).replaceAll('<', '\\u003c')}${UNTRUSTED_CLOSE}`
+export const mark = (source: string, value: unknown) => `<untrusted source="${source}">${JSON.stringify(value).replaceAll('<', '\\u003c')}${UNTRUSTED_CLOSE}`
 
 // A marker typed by a member cannot pass for one of Onda's.
 const neutralize = (text: string) => text.replace(/<(?=\/?untrusted)/gi, '&lt;')
@@ -42,10 +42,21 @@ const resultsOf = (content: unknown): ModelMessage[] =>
 // alone, and the tool list on the definition and the member. Everything that changes travels as messages, and the
 // member's context and each tool result travel marked as untrusted text.
 export type Memory = { id: string; text: string }
+// The entries of the last 7 days in full, and the day and title of older ones.
+export type Journal = { recent: { day: string; title: string; body: string }[]; older: { day: string; title: string }[] }
 
-// The learner's memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
-export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = [], memories: Memory[] = []): ModelRequest {
-  const messages = stored.flatMap((m): ModelMessage[] => {
+// A run sends the last 20 messages. The window starts at a learner message, so it never opens inside a tool exchange;
+// a turn longer than the window starts at its own learner message. Older messages reach the model only as memories and journal (ADR-0027).
+export const WINDOW = 20
+function windowOf(stored: StoredMessage[]) {
+  if (stored.length <= WINDOW) return stored
+  const from = stored.findIndex((m, i) => i >= stored.length - WINDOW && m.role === 'user')
+  return stored.slice(from >= 0 ? from : Math.max(stored.findLastIndex((m) => m.role === 'user'), 0))
+}
+
+// The learner's memories and journal go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
+export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = [], memories: Memory[] = [], journal?: Journal): ModelRequest {
+  const messages = windowOf(stored).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)
@@ -59,6 +70,7 @@ export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], to
     return [{ role: 'user', content: m.context ? `${typed}\n\n${mark('member-context', m.context)}` : typed }]
   })
   const last = messages.findLastIndex((m) => m.role === 'user')
-  if (memories.length > 0 && last >= 0) messages[last] = { ...messages[last]!, content: `${messages[last]!.content}\n\n${mark('memories', memories)}` }
+  const marks = [...(memories.length > 0 ? [mark('memories', memories)] : []), ...(journal && journal.recent.length + journal.older.length > 0 ? [mark('journal', journal)] : [])]
+  if (marks.length > 0 && last >= 0) messages[last] = { ...messages[last]!, content: [messages[last]!.content, ...marks].join('\n\n') }
   return { system: systemText(agent), messages, ...(tools.length > 0 ? { tools } : {}) }
 }

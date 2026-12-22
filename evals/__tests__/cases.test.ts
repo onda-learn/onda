@@ -2,10 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { defaultCases, loadCases } from '../cases.ts'
 
 describe('loading the eval cases', () => {
-  it('holds cases 1 to 24, each with at least one check', () => {
+  it('holds cases 1 to 26, each with at least one check', () => {
     const cases = defaultCases()
-    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1))
+    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 26 }, (_, i) => i + 1))
     for (const c of cases) expect(c.checks.length, `case ${c.n}`).toBeGreaterThan(0)
+  })
+
+  it('takes a seeded journal and a tidy-up on a case, and refuses a seed of no days or no text', () => {
+    const base = { n: 1, name: 'x', turns: [{ step: 'home', language: 'en', text: 'hi' }], checks: [{ kind: 'journal_matches', any: ['a'] }] }
+    expect(loadCases([{ ...base, tidy: true, journal: [{ daysAgo: 30, title: 'T', body: 'B' }] }])).toHaveLength(1)
+    expect(() => loadCases([{ ...base, journal: [{ daysAgo: 0, title: 'T', body: 'B' }] }])).toThrow()
+    expect(() => loadCases([{ ...base, journal: [{ daysAgo: 3, title: '', body: 'B' }] }])).toThrow()
   })
 
   it('refuses a check of an unknown kind', () => {

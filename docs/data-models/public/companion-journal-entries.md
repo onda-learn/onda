@@ -10,7 +10,7 @@ tags: [data-model, companion, memory]
 
 # `public.companion_journal_entries`
 
-Mây's short account of one member's conversations on one day. **Designed, not yet built.**
+Mây's short account of one member's conversations on one day. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

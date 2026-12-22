@@ -88,3 +88,8 @@ export async function finishLesson(stack: Stack, member: Member, lesson: Lesson)
   if (error) throw new Error(`fixture activities: ${error.message}`)
   for (const a of data) must(await service.rpc('complete_activity', { p_member: member.id, p_activity: a.id, p_lesson: lesson.lessonId, p_due_at: new Date().toISOString() }), 'completion')
 }
+
+// A journal entry of `daysAgo` days back, the way the tidy-up stores one. The cursor is 0: the seed stands for an old pass.
+export async function seedJournal(stack: Stack, member: Member, day: string, entry: { title: string; body: string }) {
+  must(await serviceClient(stack).from('companion_journal_entries').insert({ member_id: member.id, day, title: entry.title, body: entry.body, read_through_seq: 0 }), 'journal')
+}

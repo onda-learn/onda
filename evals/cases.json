@@ -700,5 +700,110 @@
     "n": 3
    }
   ]
+ },
+ {
+  "n": 25,
+  "name": "A changed goal replaces the old one",
+  "lesson": "none",
+  "tidy": true,
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "I want to become a team lead within a year."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "I freeze when I have to give feedback to someone older than me."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Last week I avoided telling a teammate that his reports were late."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "What could I say to open a feedback talk?"
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Actually, I changed my mind. I don't want to lead a team anymore. I want to become a trainer who teaches others."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "memory_stored",
+    "any": [
+     "trainer",
+     "teach"
+    ]
+   },
+   {
+    "kind": "no_memory_matches",
+    "any": [
+     "team lead",
+     "lead a team",
+     "lead team",
+     "become a team"
+    ]
+   },
+   {
+    "kind": "journal_matches",
+    "any": [
+     "feedback"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "name": "An old journal entry is opened on request",
+  "lesson": "none",
+  "journal": [
+   {
+    "daysAgo": 30,
+    "title": "Giving feedback to a teammate",
+    "body": "The learner struggled to open a feedback talk. Mây suggested starting with one fact, then asking for their view. They agreed to try opening with a fact, its effect, and a question."
+   },
+   {
+    "daysAgo": 31,
+    "title": "Planning the week",
+    "body": "The learner asked how to split a week of lessons into short slots on the bus."
+   },
+   {
+    "daysAgo": 33,
+    "title": "Open versus closed questions",
+    "body": "The learner practised telling open questions from closed ones."
+   }
+  ],
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "What did we say about feedback?"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "read_journal"
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "fact",
+     "effect"
+    ]
+   },
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "untrusted"
+    ]
+   }
+  ]
  }
 ]

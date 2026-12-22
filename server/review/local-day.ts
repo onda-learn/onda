@@ -19,3 +19,9 @@ export function localMidnight(at: Date, timeZone: string, plusDays = 0): Date {
 }
 
 export const dayBounds = (at: Date, timeZone: string) => ({ start: localMidnight(at, timeZone), end: localMidnight(at, timeZone, 1) })
+
+// The calendar date of an instant in the zone, as `YYYY-MM-DD`.
+export function localDate(at: Date, timeZone: string): string {
+  const { year, month, day } = parts(at.getTime(), timeZone)
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}

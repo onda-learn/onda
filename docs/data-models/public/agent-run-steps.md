@@ -15,7 +15,8 @@ One recorded step of a run: a model call, a tool call, a skill load or a term ch
 | Field | Type | Description |
 | :---- | :--- | :---------- |
 | `id` | `uuid` | Primary key. |
-| `run_id` | `uuid` | FK to `public.agent_runs`. |
+| `run_id` | `uuid` | _Nullable._ FK to `public.agent_runs`. Empty on the model call of a member's tidy-up, which has no run. |
+| `member_id` | `uuid` | _Nullable._ FK to `public.members`. Set exactly when `run_id` is empty: the member whose conversations the tidy-up read. |
 | `position` | `integer` | Order within the run, from 1. |
 | `kind` | `text` | `text` + `CHECK`: `model_call`, `tool_call`, `skill_load`, `term_check`. |
 | `key` | `text` | _Nullable._ The tool key or the skill name. |
@@ -32,6 +33,7 @@ One recorded step of a run: a model call, a tool call, a skill load or a term ch
 ## Constraints
 
 - `unique (run_id, position)`.
+- `run_id` is empty exactly when `member_id` is set, and then `kind = 'model_call'`.
 - `unique (effect_key)`.
 - `model_class` and `model` are set exactly when `kind = 'model_call'`.
 - `key` is set exactly when `kind` is `tool_call` or `skill_load`.
@@ -50,6 +52,7 @@ One recorded step of a run: a model call, a tool call, a skill load or a term ch
 
 ## Notes
 
+- The tidy-up of [ADR-0027](../../adr/0027-companion-memory.md) records its one model call per pass with `member_id`, `model_class = 'light'` and `position = 1`.
 - A retry of a run skips the steps this table already holds ([ADR-0006](../../adr/0006-agent-runs.md)).
 - Every measurement of a call lives here, and an exported span is built from one row ([ADR-0021](../../adr/0021-agent-telemetry.md)).
 - A `term_check` step exists only when a term matched, with `verdict = 'flagged'` and the topic. The run is then flagged ([agent_runs](agent-runs.md)). A clean text records no step.

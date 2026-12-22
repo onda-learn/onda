@@ -271,8 +271,23 @@ const forget = defineTool({
   },
 })
 
+// One journal entry in full, as the member. A deleted, foreign or missing day is not found: RLS keeps other members' rows out, and a removed entry is filtered here.
+const readJournal = defineTool({
+  key: 'read_journal',
+  description: 'Read one journal entry in full by its day, as `YYYY-MM-DD`, when the title of an older entry matches what the learner asks about.',
+  level: 'read',
+  schema: z.strictObject({ day: z.iso.date() }),
+  allow: () => true,
+  maxCalls: 3,
+  run: async ({ day }, ctx) => {
+    const [row] = await ctx.db((tx) => tx`select title, body from public.companion_journal_entries where member_id = ${ctx.member.id} and day = ${day} and not is_deleted`)
+    if (!row) throw new ToolError('not_found', 'No journal entry for that day.')
+    return { day, title: row.title, body: row.body }
+  },
+})
+
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>
