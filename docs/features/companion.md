@@ -131,7 +131,7 @@ Mây keeps memories of a learner.
 ### Reading and removing
 
 - The profile section "What Mây remembers" lists the learner's memories, the newest first, then the journal by day, the newest first, each day with its title. One line says that only the learner can read them.
-- The learner [removes](../workflows/manage-may-memory.md) one memory or one journal entry with one control. The row leaves the list at once, and Mây no longer uses it. One control removes everything after one confirmation, which cannot be undone.
+- The learner [removes](../workflows/manage-may-memory.md) one memory or one journal entry with one control. The row leaves the list at once, and Mây no longer uses it, nor brings it back from earlier messages. It learns it again only when the learner says it again. One control removes everything after one confirmation, which cannot be undone.
 - With nothing remembered, the section says so in one line. With no AI model configured, the section does not appear.
 - The learner cannot edit a memory in the section, search it or export it.
 

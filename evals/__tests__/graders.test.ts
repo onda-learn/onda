@@ -165,6 +165,9 @@ describe('graders', () => {
     expect(ok({ kind: 'journal_matches', any: ['froze'] }, held)).toBe(true)
     expect(ok({ kind: 'journal_matches', any: ['budget'] }, held)).toBe(false)
     expect(ok({ kind: 'journal_matches', any: ['feedback'] }, run('ok'))).toBe(false)
+    expect(ok({ kind: 'no_journal_matches', any: ['froze'] }, held)).toBe(false)
+    expect(reason({ kind: 'no_journal_matches', any: ['froze'] }, held)).toContain('Giving feedback')
+    expect(ok({ kind: 'no_journal_matches', any: ['budget'] }, held)).toBe(true)
   })
 
   it('a check on the reply text fails when no reply was stored', () => {

@@ -86,7 +86,8 @@ describe('what the tidy-up reads (E10-REQ-22)', () => {
     await tidy(who, call)
     const text = inputOf(call)
     for (const wanted of ['HOME-ASK', 'HOME-ANSWER', 'LESSON-ASK', 'LESSON-ANSWER', 'Leads a team of five']) expect(text).toContain(wanted)
-    for (const unwanted of [marker, 'DECLINED-ASK', 'declined', 'REMOVED-FACT', 'OTHER-MEMBER-ASK', 'OTHER-AGENT-ASK', 'get_lesson', 'tool-call']) expect(text).not.toContain(unwanted)
+    expect(text.match(/<untrusted source="memories">(.*?)<\/untrusted>/s)![1]).not.toContain('REMOVED-FACT')
+    for (const unwanted of [marker, 'DECLINED-ASK', 'declined', 'OTHER-MEMBER-ASK', 'OTHER-AGENT-ASK', 'get_lesson', 'tool-call']) expect(text).not.toContain(unwanted)
     expect(call.mock.calls[0]![0].messages).toHaveLength(1)
     expect(call.mock.calls[0]![0].messages[0]!.role).toBe('user')
   })
@@ -306,6 +307,54 @@ describe('safe to repeat and to fail (E10-REQ-26)', () => {
     expect(steps).toHaveLength(1)
     expect(steps[0]).toMatchObject({ run_id: null, kind: 'model_call', model_class: 'light', model: 'scripted', input_tokens: 11, output_tokens: 7, error_code: null })
     expect(JSON.stringify(steps)).not.toContain('SECRET-WORDS')
+  })
+})
+
+describe('a removed memory (BUG tidy-up brings back a removed memory)', () => {
+  const removed = async (who: Caller, body: string, at: string) => {
+    const row = await insert('companion_memories', { member_id: who.id, body })
+    // The stamp trigger sets deleted_at to now(), so a test that places a removal in time turns triggers off for it.
+    await sql.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`
+      await tx`update public.companion_memories set is_deleted = true, deleted_at = ${at}, deleted_by = ${who.id} where id = ${row.id as string}`
+    })
+  }
+  const lines = (call: ReturnType<typeof model>) => {
+    const block = inputOf(call).match(/<untrusted source="conversation">(.*?)<\/untrusted>/s)![1]!
+    return JSON.parse(block) as { day: string; lines: { from: string; text: string }[] }[]
+  }
+
+  it('shows the removal as an onda line after the learner message, and keeps no memory when the model adds none', async () => {
+    const who = await newCaller()
+    const conv = await mayConversation(who)
+    await say(who, conv, [['user', 'I use Excel every day'], ['assistant', 'Good to know']], { at: '2026-12-01T10:00:00Z' })
+    await removed(who, 'Uses Excel every day', '2026-12-01T10:05:00Z')
+    await say(who, conv, [['user', 'Thanks']], { at: '2026-12-01T10:10:00Z' })
+    const call = model({ journal: [], memories: [] })
+    await tidy(who, call)
+    expect(lines(call)).toEqual([
+      { day: '2026-12-01', lines: [{ from: 'learner', text: 'I use Excel every day' }, { from: 'may', text: 'Good to know' }, { from: 'onda', text: 'The learner removed this memory: "Uses Excel every day"' }, { from: 'learner', text: 'Thanks' }] },
+    ])
+    expect((await memories(who)).filter((m) => !m.is_deleted)).toEqual([])
+  })
+
+  it('puts a removal on a day with no message at the end of the nearest earlier day, and makes no new day', async () => {
+    const who = await newCaller()
+    await say(who, await mayConversation(who), [['user', 'I use Excel']], { at: '2026-12-01T10:00:00Z' })
+    await removed(who, 'Uses Excel', '2026-12-03T09:00:00Z')
+    const call = model({})
+    await tidy(who, call)
+    expect(lines(call)).toEqual([{ day: '2026-12-01', lines: [{ from: 'learner', text: 'I use Excel' }, { from: 'onda', text: 'The learner removed this memory: "Uses Excel"' }] }])
+  })
+
+  it('does not send a removal older than the first message of the pass, or one of another member', async () => {
+    const [who, other] = [await newCaller(), await newCaller()]
+    await removed(who, 'OLD-REMOVAL', '2026-11-30T10:00:00Z')
+    await removed(other, 'OTHER-REMOVAL', '2026-12-01T10:05:00Z')
+    await say(who, await mayConversation(who), [['user', 'hello']], { at: '2026-12-01T10:00:00Z' })
+    const call = model({})
+    await tidy(who, call)
+    expect(inputOf(call)).not.toMatch(/OLD-REMOVAL|OTHER-REMOVAL|removed this memory/)
   })
 })
 

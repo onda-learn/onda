@@ -48,14 +48,14 @@ export type Journal = { recent: { day: string; title: string; body: string }[]; 
 // A run sends the last 20 messages. The window starts at a learner message, so it never opens inside a tool exchange;
 // a turn longer than the window starts at its own learner message. Older messages reach the model only as memories and journal (ADR-0027).
 export const WINDOW = 20
-function windowOf(stored: StoredMessage[]) {
+export function windowOf<T extends StoredMessage>(stored: T[]) {
   if (stored.length <= WINDOW) return stored
   const from = stored.findIndex((m, i) => i >= stored.length - WINDOW && m.role === 'user')
   return stored.slice(from >= 0 ? from : Math.max(stored.findLastIndex((m) => m.role === 'user'), 0))
 }
 
-// The learner's memories and journal go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
-export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = [], memories: Memory[] = [], journal?: Journal): ModelRequest {
+// The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
+export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], tools: ModelTool[] = [], memories: Memory[] = [], journal?: Journal, removed: string[] = []): ModelRequest {
   const messages = windowOf(stored).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
@@ -70,7 +70,7 @@ export function buildRequest(agent: AgentDefinition, stored: StoredMessage[], to
     return [{ role: 'user', content: m.context ? `${typed}\n\n${mark('member-context', m.context)}` : typed }]
   })
   const last = messages.findLastIndex((m) => m.role === 'user')
-  const marks = [...(memories.length > 0 ? [mark('memories', memories)] : []), ...(journal && journal.recent.length + journal.older.length > 0 ? [mark('journal', journal)] : [])]
+  const marks = [...(memories.length > 0 ? [mark('memories', memories)] : []), ...(journal && journal.recent.length + journal.older.length > 0 ? [mark('journal', journal)] : []), ...(removed.length > 0 ? [mark('removed-memories', removed)] : [])]
   if (marks.length > 0 && last >= 0) messages[last] = { ...messages[last]!, content: [messages[last]!.content, ...marks].join('\n\n') }
   return { system: systemText(agent), messages, ...(tools.length > 0 ? { tools } : {}) }
 }

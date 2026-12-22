@@ -2,7 +2,7 @@
 title: "The journal gives the learner words that Mây said, and an answer that was never given"
 type: bug-report
 severity: medium
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

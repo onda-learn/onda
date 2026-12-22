@@ -2,7 +2,7 @@
 title: "Mây says \"I noted that\" when it kept nothing"
 type: bug-report
 severity: medium
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

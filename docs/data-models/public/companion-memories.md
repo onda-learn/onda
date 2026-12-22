@@ -38,4 +38,5 @@ Profile `self-read/self-write`.
 ## Notes
 
 - Mây and its tidy-up write a memory as the member ([ADR-0027](../../adr/0027-companion-memory.md)).
+- `public.companion_removed_memories(p_since, p_limit)` returns the caller's own removed memories since an instant, newest first: `body` and `deleted_at` only. A run and the tidy-up call it, as the member.
 - No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).

@@ -73,7 +73,8 @@ We will keep the companion's memory in two stores and tidy it with one job.
 
 ### Removal
 
-14. A member removes a memory or a journal entry by soft delete ([ADR-0017](0017-soft-delete.md)). No run and no tidy-up reads a removed row.
+14. A member removes a memory or a journal entry by soft delete ([ADR-0017](0017-soft-delete.md)). Neither a run nor the tidy-up uses a removed row as a memory.
+15. Removals since the oldest message read go to the run and to the tidy-up, so neither restores a removed memory. A function returns the member's own removed memories, because the read policy hides them.
 
 ## Consequences
 
