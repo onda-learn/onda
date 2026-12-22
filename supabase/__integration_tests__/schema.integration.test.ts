@@ -27,13 +27,14 @@ const tables = [
   'lesson_flashcards',
   'review_items',
   'review_ratings',
+  'companion_memories',
 ]
 
 // Enabled and forced with no policy: no API role reads a step.
 const noPolicy = ['agent_run_steps']
 
 describe('public schema', () => {
-  it('holds exactly the twenty tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the twenty-one tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace

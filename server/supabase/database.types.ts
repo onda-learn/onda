@@ -141,6 +141,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"companion_memories": {
+                  Row: {
+                    "body": string,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"is_deleted": boolean,"member_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "companion_memories_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"courses": {
                   Row: {
                     "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
