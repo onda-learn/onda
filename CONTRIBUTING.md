@@ -76,6 +76,20 @@ A failed call ends the run with a code and no provider text: `model_unauthorized
 2. In `.env.local`, set `ONDA_MODEL_DIALOGUE=openai-compatible:llama3.2` and `ONDA_MODEL_BASE_URL=http://127.0.0.1:11434/v1`. Leave `ONDA_MODEL_API_KEY` unset.
 3. Start the worker with `npm run worker`, and start a run.
 
+### Search lesson text
+
+Mây finds lesson text by meaning and by words ([ADR-0007](docs/adr/0007-document-ingestion.md)). The text is a lesson's title and goal and each Video's transcript. Pieces of it live in `lesson_passages`.
+
+| Variable | Meaning |
+| --- | --- |
+| `ONDA_MODEL_EMBEDDING` | The embedding model, as `openai-compatible:<model id>`, on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` as above. It stands outside the class order. Unset: nothing is indexed and search is unavailable. |
+
+- The worker runs the indexing job every five minutes. It indexes each published lesson that has no pieces, or whose pieces another embedding model made. Run `npm run index:lessons` to do the same once, with `DATABASE_URL` and the settings from `.env.local`. It exits 1 when no model is set or a lesson failed.
+- Run `npm run index:lessons` after you set the model for the first time, so lessons are searchable at once.
+- A change of embedding model is handled only by indexing again. Set the new value, then let the job run or run the command. Until the job finishes, lessons not yet indexed again are missing from results, because vectors of two models are never compared.
+- The search compares vectors exactly and uses no index, so any vector size works. Add an index when measurements show a need.
+- Tests use a fake endpoint with vectors a test can predict. No test calls a real provider.
+
 ### Add a tool or a skill
 
 An agent is a declaration in `server/agents/definitions.ts` ([ADR-0004](docs/adr/0004-agent-runtime.md), [ADR-0024](docs/adr/0024-agent-skills.md)). Its `allow` rule says which members may start it.

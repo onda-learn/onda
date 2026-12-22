@@ -9,8 +9,10 @@ export type FakeReply =
   | { status: number }
   | { hang: true }
 
-export type FakeRequest = { authorization: string | undefined; body: {
+export type FakeRequest = { path: string; authorization: string | undefined; body: {
     model: string
+    // The embeddings route: the texts to embed.
+    input?: string[]
     max_tokens?: number
     stream?: boolean
     messages: { role: string; content: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }[]
@@ -18,6 +20,20 @@ export type FakeRequest = { authorization: string | undefined; body: {
   }
 }
 export type FakeModel = { baseUrl: string; requests: FakeRequest[]; close: () => Promise<void> }
+
+// The vector of the embeddings route: a bag of words hashed into EMBEDDING_SIZE slots, accents removed, length one.
+// Texts that share words are close, so a test can predict which piece ranks first.
+export const EMBEDDING_SIZE = 256
+export function fakeEmbedding(text: string): number[] {
+  const vector = new Array<number>(EMBEDDING_SIZE).fill(0)
+  for (const word of text.normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)) {
+    let h = 0
+    for (const c of word) h = (h * 31 + c.charCodeAt(0)) % 1_000_003
+    vector[h % EMBEDDING_SIZE]! += 1
+  }
+  const length = Math.hypot(...vector) || 1
+  return vector.map((v) => v / length)
+}
 
 const readBody = (req: IncomingMessage) =>
   new Promise<string>((resolve) => {
@@ -33,13 +49,19 @@ export const FAKE_LONG_REPLY = { first: 'Slowly', parts: ['Slowly ', ...Array.fr
 export async function startFakeModel(respond: (request: FakeRequest, call: number) => FakeReply = () => ({}), port = 0): Promise<FakeModel> {
   const requests: FakeRequest[] = []
   const server = createServer(async (req, res) => {
-    const request: FakeRequest = { authorization: req.headers.authorization, body: JSON.parse(await readBody(req)) }
+    const request: FakeRequest = { path: req.url ?? '', authorization: req.headers.authorization, body: JSON.parse(await readBody(req)) }
     requests.push(request)
     const reply = respond(request, requests.length)
     if ('hang' in reply) return
     if ('status' in reply) {
       res.writeHead(reply.status, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ error: { message: 'provider-secret-text', type: 'fake' } }))
+    }
+    // A test scripts the embeddings route with the same replies: a status is an error, anything else the vectors.
+    if (request.path.endsWith('/embeddings')) {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      const input = request.body.input ?? []
+      return res.end(JSON.stringify({ object: 'list', model: request.body.model, data: input.map((text, index) => ({ object: 'embedding', index, embedding: fakeEmbedding(text) })), usage: { prompt_tokens: input.length, total_tokens: input.length } }))
     }
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     const chunk = (choices: unknown[], usage?: unknown) => res.write(`data: ${JSON.stringify({ id: 'fake-1', object: 'chat.completion.chunk', created: 1, model: reply.model ?? 'fake-model', choices, ...(usage ? { usage } : {}) })}\n\n`)

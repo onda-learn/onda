@@ -10,7 +10,7 @@ tags: [data-model, search, embeddings, lessons]
 
 # `public.lesson_passages`
 
-One searchable piece of a published lesson's text. **Designed, not yet built.**
+One searchable piece of a published lesson's text.
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -41,6 +41,16 @@ One searchable piece of a published lesson's text. **Designed, not yet built.**
 | **Read** | Member | When the lesson is published and not deleted. Admins read the same rows. |
 | **Update** | Never | The server replaces a lesson's pieces as a whole. |
 | **Delete** | Server | Hard delete, when it replaces a lesson's pieces. The rows are derived and no record points at them. |
+
+## Search
+
+`public.search_lesson_passages(query_text, query_embedding, query_model, match_count)` returns the pieces that fit a question best.
+
+- It runs with the caller's rights, so a caller gets only the pieces they may read.
+- Only pieces whose `embedding_model` equals `query_model` take part. A lesson not yet indexed again after a change of model is missing.
+- It ranks twice, by vector distance and by shared words, then merges both with reciprocal rank fusion ([ADR-0007](../../adr/0007-document-ingestion.md)). Each ranking holds its 30 best pieces.
+- Text search lowercases, removes accents and uses no stemming, so Vietnamese typed without accents matches.
+- It returns `id`, `lesson_id`, `activity_id`, `kind`, `position`, `start_seconds`, `text` and `score`, best first. `match_count` is 1 to 30.
 
 ## Notes
 

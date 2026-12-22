@@ -21,6 +21,8 @@ export async function startWorker(jobs: JobDef[], opts: { databaseUrl: string; i
     await boss.createQueue(job.name, job.deadLetter ? { deadLetter: job.deadLetter.name } : undefined)
     // The registry owns the limits, so a changed limit reaches an existing queue.
     await boss.updateQueue(job.name, { retryLimit: job.retryLimit, heartbeatSeconds: job.heartbeatSeconds ?? null })
+    // Every worker states the same schedule, so a changed expression reaches an existing one.
+    if (job.cron) await boss.schedule(job.name, job.cron, {})
     await boss.work(job.name, { pollingIntervalSeconds: job.pollingSeconds }, async ([item]) => {
       if (!item) return
       try {

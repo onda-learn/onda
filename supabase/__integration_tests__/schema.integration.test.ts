@@ -23,13 +23,14 @@ const tables = [
   'agent_messages',
   'agent_runs',
   'agent_run_steps',
+  'lesson_passages',
 ]
 
 // Enabled and forced with no policy: no API role reads a step.
 const noPolicy = ['agent_run_steps']
 
 describe('public schema', () => {
-  it('holds exactly the sixteen tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the seventeen tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -47,7 +48,7 @@ describe('public schema', () => {
 
   it('gives members no write on server-only tables and no hard delete on soft-delete tables', async () => {
     const rows = await sql`
-      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses', 'agent_conversations', 'agent_messages', 'agent_runs', 'agent_run_steps']}::text[]) t(name)
+      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses', 'agent_conversations', 'agent_messages', 'agent_runs', 'agent_run_steps', 'lesson_passages']}::text[]) t(name)
       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) p(priv)
       where case when p.priv = 'DELETE' then has_table_privilege('authenticated', 'public.' || t.name, p.priv)
         else has_any_column_privilege('authenticated', 'public.' || t.name, p.priv) end`
@@ -119,6 +120,15 @@ describe('public schema', () => {
       { proname: 'request_agent_run_stop', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
       { proname: 'start_agent_run', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
     ])
+  })
+
+  it('runs the lesson search with the caller\'s rights, an empty search_path and no anon access, and keeps both extensions in extensions', async () => {
+    const [search] = await sql`
+      select p.prosecdef, p.proconfig, has_function_privilege('authenticated', p.oid, 'execute') as authenticated, has_function_privilege('anon', p.oid, 'execute') as anon
+      from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'search_lesson_passages'`
+    expect({ ...search }).toEqual({ prosecdef: false, proconfig: ['search_path=""'], authenticated: true, anon: false })
+    const extensions = await sql`select extname, extnamespace::regnamespace::text as schema from pg_extension where extname in ('vector', 'unaccent') order by extname`
+    expect(extensions.map((r) => ({ ...r }))).toEqual([{ extname: 'unaccent', schema: 'extensions' }, { extname: 'vector', schema: 'extensions' }])
   })
 })
 

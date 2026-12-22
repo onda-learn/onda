@@ -30,4 +30,8 @@ describe('registry', () => {
     const names = jobs.flatMap((j) => [j.name, ...(j.deadLetter ? [j.deadLetter.name] : [])])
     expect(new Set(names).size).toBe(names.length)
   })
+
+  it('runs the indexing job every five minutes', () => {
+    expect(jobs.find((j) => j.name === 'index-lessons')?.cron).toBe('*/5 * * * *')
+  })
 })
