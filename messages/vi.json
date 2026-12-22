@@ -11,7 +11,19 @@
     "submit": "Đăng nhập",
     "submitting": "Đang đăng nhập…",
     "error": "Email và mật khẩu chưa khớp. Bạn thử lại nhé.",
-    "help": "Quên mật khẩu? Nhờ người quản lý Onda gửi email mới."
+    "help": "Quên mật khẩu? Nhờ người quản lý Onda gửi email mới.",
+    "codeHelp": "Không cần mật khẩu. Onda gửi mã vào email của bạn.",
+    "sendCode": "Gửi mã cho tôi",
+    "sending": "Đang gửi…",
+    "emailError": "Bạn kiểm tra lại email nhé.",
+    "codeTitle": "Nhập mã của bạn",
+    "codeIntro": "Nếu {email} có tài khoản, Onda đã gửi mã 6 số đến đó.",
+    "code": "Mã 6 số",
+    "codeSubmit": "Tiếp tục",
+    "codeError": "Mã chưa đúng. Bạn kiểm tra lại, hoặc xin mã mới nhé.",
+    "resend": "Gửi mã mới",
+    "resent": "Onda đã gửi mã mới.",
+    "otherEmail": "Dùng email khác"
   },
   "setPassword": {
     "title": "Đặt mật khẩu",
@@ -23,7 +35,8 @@
     "error": "Mật khẩu cần ít nhất {min} ký tự.",
     "errorDisplayName": "Tên hiển thị cần 1 đến 80 ký tự.",
     "expiredTitle": "Liên kết đã hết hạn",
-    "expiredBody": "Nhờ người quản lý Onda gửi email mới."
+    "expiredBody": "Nhờ người quản lý Onda gửi email mới.",
+    "nameTitle": "Bạn muốn được gọi là gì?"
   },
   "nav": {
     "label": "Điều hướng chính",

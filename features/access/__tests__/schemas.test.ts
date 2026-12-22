@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PASSWORD_MIN, avatarSchema, emailLinkSchema, firstRunField, firstRunSchema, localeSchema, namesSchema, signInSchema } from '@/features/access/schemas'
+import { PASSWORD_MIN, avatarSchema, emailLinkSchema, firstRunField, firstRunSchema, localeSchema, namesSchema, nameSchema, codeRequestSchema, codeSchema, signInSchema } from '@/features/access/schemas'
 
 describe('access schemas', () => {
   it('accepts a display name of 1 to 80 characters and trims it', () => {
@@ -63,5 +63,18 @@ describe('avatarSchema', () => {
       expect(avatarSchema.safeParse(id).success).toBe(true)
     }
     for (const bad of ['', 'dragon', 'Turtle', null, undefined]) expect(avatarSchema.safeParse(bad).success).toBe(false)
+  })
+
+  it('asks the email alone to send a code, and six digits to check one', () => {
+    expect(codeRequestSchema.safeParse({ email: 'lan@example.test' }).success).toBe(true)
+    expect(codeRequestSchema.safeParse({ email: 'nope' }).success).toBe(false)
+    expect(codeSchema.safeParse({ email: 'lan@example.test', code: ' 123456 ' })).toMatchObject({ success: true, data: { code: '123456' } })
+    for (const code of ['12345', '1234567', 'abcdef', '12 456', '']) expect(codeSchema.safeParse({ email: 'lan@example.test', code }).success, code).toBe(false)
+  })
+
+  it('takes the display name alone on a first run without a password (E08-REQ-13.2)', () => {
+    expect(nameSchema.parse({ displayName: '  Lan ', password: 'x' })).toEqual({ displayName: 'Lan' })
+    expect(nameSchema.safeParse({ displayName: '   ' }).success).toBe(false)
+    expect(nameSchema.safeParse({ displayName: 'a'.repeat(81) }).success).toBe(false)
   })
 })

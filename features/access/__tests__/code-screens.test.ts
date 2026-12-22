@@ -1,0 +1,46 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it } from 'vitest'
+import en from '@/messages/en.json'
+import { SetPasswordForm } from '@/features/access/components/set-password-form'
+import { SignInCodeForm } from '@/features/access/components/sign-in-form'
+
+// eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
+const render = (node: React.ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
+const email = 'lan@example.test'
+
+describe('code sign-in screens', () => {
+  it('step one asks the email alone', () => {
+    const html = render(createElement(SignInCodeForm, { step: 'email', email: '', status: 'idle' }))
+    expect(html).toContain('name="email"')
+    expect(html).not.toContain('name="password"')
+    expect(html).not.toContain('name="code"')
+  })
+
+  it('step two asks for the code in a field that offers the one-time code', () => {
+    const html = render(createElement(SignInCodeForm, { step: 'code', email, status: 'idle' }))
+    expect(html).toMatch(/<input[^>]*name="code"[^>]*/)
+    expect(html).toContain('inputMode="numeric"')
+    expect(html).toContain('autoComplete="one-time-code"')
+    expect(html).toContain('autofocus=""')
+    expect(html).toContain(email)
+    expect(html).toContain(en.signIn.resend)
+    expect(html).toContain(en.signIn.otherEmail)
+  })
+
+  it('one message covers a code that does not work', () => {
+    expect(render(createElement(SignInCodeForm, { step: 'code', email, status: 'error' }))).toContain(en.signIn.codeError)
+  })
+
+  it('never says OTP', () => {
+    expect(JSON.stringify([en.signIn, en.setPassword])).not.toMatch(/otp/i)
+  })
+
+  it('the first run asks the name alone when there is no password', () => {
+    const html = render(createElement(SetPasswordForm, { status: 'idle', nameOnly: true }))
+    expect(html).toContain('name="displayName"')
+    expect(html).not.toContain('name="password"')
+    expect(html).toContain(en.setPassword.nameTitle)
+  })
+})

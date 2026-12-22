@@ -7,7 +7,7 @@ import { firstRunField } from '@/features/access/schemas'
 import { SetPasswordForm, type SetPasswordStatus } from '@/features/access/components/set-password-form'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 
-export function SetPasswordScreen({ recovery = false }: { recovery?: boolean }) {
+export function SetPasswordScreen({ recovery = false, nameOnly = false }: { recovery?: boolean; nameOnly?: boolean }) {
   const router = useRouter()
   const redirectOnLoss = useAccessRedirect()
   const [status, setStatus] = useState<SetPasswordStatus>('idle')
@@ -18,8 +18,8 @@ export function SetPasswordScreen({ recovery = false }: { recovery?: boolean }) 
     const result = await (recovery ? setPasswordAction(form) : completeFirstRunAction(form))
     if (result.success) return router.replace('/')
     if (redirectOnLoss(result.error)) return
-    setStatus(result.error !== 'invalid' ? 'unavailable' : !recovery && firstRunField(Object.fromEntries(form)) === 'displayName' ? 'name-error' : 'password-error')
+    setStatus(result.error !== 'invalid' ? 'unavailable' : !recovery && (nameOnly || firstRunField(Object.fromEntries(form)) === 'displayName') ? 'name-error' : 'password-error')
   }
 
-  return <SetPasswordForm status={status} recovery={recovery} onSubmit={submit} />
+  return <SetPasswordForm status={status} recovery={recovery} nameOnly={nameOnly} onSubmit={submit} />
 }

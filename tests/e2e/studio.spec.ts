@@ -94,6 +94,19 @@ test('the sign-in mock shows the service-unavailable notice above the form', asy
   await expect(page.getByRole('heading', { level: 1, name: messages('en').signIn.title })).toBeVisible()
 })
 
+test('the code sign-in mock puts focus in the code field and offers a new code or another email', async ({ page }) => {
+  const t = messages('en').signIn
+  await page.goto('/studio/sign-in?state=code')
+  await expect(page.getByLabel(t.code)).toBeFocused()
+  await expect(page.getByRole('button', { name: t.resend })).toBeVisible()
+  await expect(page.getByRole('button', { name: t.otherEmail })).toBeVisible()
+  await page.goto('/studio/sign-in?state=code-error')
+  await expect(page.getByRole('alert').filter({ hasText: t.codeError })).toBeVisible()
+  await page.goto('/studio/set-password?state=name-only')
+  await expect(page.getByLabel(messages('en').setPassword.displayName)).toBeVisible()
+  await expect(page.getByLabel(messages('en').setPassword.password)).toHaveCount(0)
+})
+
 test('the profile mock shows the names, the language link and sign out', async ({ page }) => {
   await page.goto('/studio/profile?state=saved')
   const p = messages('en').profile

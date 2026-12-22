@@ -11,13 +11,15 @@ const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   'password-error': 'password-error',
   unavailable: 'unavailable',
   'expired-link': 'expired-link',
+  'name-only': 'idle',
+  'name-only-error': 'name-error',
 }
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('set-password'), (await searchParams).state)
   return (
     <ScreenShell>
-      <SetPasswordForm status={STATUS[state]} recovery={state === 'recovery'} />
+      <SetPasswordForm status={STATUS[state]} recovery={state === 'recovery'} nameOnly={state.startsWith('name-only')} />
     </ScreenShell>
   )
 }
