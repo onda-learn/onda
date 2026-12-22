@@ -48,7 +48,7 @@ The worker is a second Node process. It runs queued jobs from a pg-boss queue in
 
 ### Model settings
 
-Each kind of work has a model class, and one variable maps a class to a model ([ADR-0008](docs/adr/0008-model-classes.md), [ADR-0023](docs/adr/0023-dialogue-model-class.md)). The value is `provider:model`.
+Each kind of work has a model class, and one variable maps a class to a model ([ADR-0008](docs/adr/0008-model-classes.md), [ADR-0023](docs/adr/0023-dialogue-model-class.md)). The value is `provider:model`. One provider kind exists: `openai-compatible:<model id>`. A value with another provider fails the run with `unknown_provider`.
 
 | Variable | Class |
 | --- | --- |
@@ -59,8 +59,26 @@ Each kind of work has a model class, and one variable maps a class to a model ([
 
 - An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
 - With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
-- No provider package is installed yet, so a real value fails the run with `provider_unavailable`.
 - The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
+
+| Variable | Meaning |
+| --- | --- |
+| `ONDA_MODEL_BASE_URL` | Base URL of the OpenAI-compatible endpoint, such as `http://127.0.0.1:11434/v1`. Required for `openai-compatible`. |
+| `ONDA_MODEL_API_KEY` | The endpoint's key. Optional: leave it unset for a local model. |
+
+Set these in the worker's environment. The app needs only the class variable, so it can tell that a model is configured.
+
+A failed call ends the run with a code and no provider text: `model_unauthorized`, `model_not_found` and `model_bad_request` are not retried; `model_rate_limited`, `model_unavailable` and `model_timeout` are retried within the job's limit. `provider_not_configured` means no base URL is set.
+
+#### Point Onda at a local model
+
+1. Start an OpenAI-compatible server, for example `ollama serve` after `ollama pull llama3.2`. Ollama serves `http://127.0.0.1:11434/v1`.
+2. In `.env.local`, set `ONDA_MODEL_DIALOGUE=openai-compatible:llama3.2` and `ONDA_MODEL_BASE_URL=http://127.0.0.1:11434/v1`. Leave `ONDA_MODEL_API_KEY` unset.
+3. Start the worker with `npm run worker`, and start a run.
+
+### Run stream
+
+While a model writes, the worker sends the reply in small batches to the private Broadcast channel `agent-run:<run id>`. A batch goes out every 200 milliseconds, or at once when 500 characters wait. A last `end` event says how the run ended. Only the member who owns the run, while active, can join the channel, and no browser can send on it. The worker sends with `realtime.send` over its Postgres connection, so its database role must be allowed to write `realtime.messages`. The `postgres` role is. The stream is a view: the stored message is the answer.
 
 ### Local sign-in accounts
 

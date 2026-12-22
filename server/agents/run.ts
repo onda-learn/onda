@@ -3,6 +3,7 @@ import { agents as registry, definitionHash, type AgentDefinition } from './defi
 import { callModel } from './gateway.ts'
 import { ModelError } from './model-types.ts'
 import { buildRequest } from './request.ts'
+import { openRunStream } from './run-stream.ts'
 
 // Runs one agent run on the worker and records it. The worker's Postgres connection writes the run
 // and its steps. No log line, error or step holds message text.
@@ -11,7 +12,7 @@ type Sql = postgres.Sql
 // How often a running call proves it is alive and looks for a stop request.
 const TICK_MS = 1000
 
-export type RunOptions = { retryCount: number; retryLimit: number; agents?: Record<string, AgentDefinition>; tickMs?: number }
+export type RunOptions = { retryCount: number; retryLimit: number; agents?: Record<string, AgentDefinition>; tickMs?: number; idleMs?: number }
 
 // Ends a run that has not ended. Returns whether this call ended it.
 async function endRun(sql: postgres.Sql | postgres.TransactionSql, runId: string, status: 'completed' | 'failed' | 'cancelled', errorCode: string | null) {
@@ -22,7 +23,10 @@ async function endRun(sql: postgres.Sql | postgres.TransactionSql, runId: string
 }
 
 export async function failRun(sql: Sql, runId: string, code: string) {
-  if (await endRun(sql, runId, 'failed', code)) console.error(`agent run failed run=${runId} code=${code}`)
+  if (await endRun(sql, runId, 'failed', code)) {
+    console.error(`agent run failed run=${runId} code=${code}`)
+    await openRunStream(sql, runId, 0).end('failed', code)
+  }
 }
 
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
@@ -38,7 +42,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     where id = ${runId} and status in ('queued', 'running') returning cancel_requested_at`
   if (!claimed) return
   if (claimed.cancel_requested_at) {
-    await endRun(sql, runId, 'cancelled', null)
+    if (await endRun(sql, runId, 'cancelled', null)) await openRunStream(sql, runId, 0).end('cancelled', null)
     return
   }
 
@@ -52,11 +56,14 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       .then(([row]) => row?.cancel_requested_at && stop.abort())
       .catch(() => {})
   }, opts.tickMs ?? TICK_MS)
+  const stream = openRunStream(sql, runId, opts.retryCount)
   let reply
   try {
-    reply = await callModel(buildRequest(agent, stored.map((m) => ({ role: m.role, content: m.content, context: m.context }))), { modelClass: 'dialogue', maxOutputTokens: agent.maxOutputTokens, signal: stop.signal })
+    const request = buildRequest(agent, stored.map((m) => ({ role: m.role, content: m.content, context: m.context })))
+    reply = await callModel(request, { modelClass: 'dialogue', maxOutputTokens: agent.maxOutputTokens, signal: stop.signal, onText: stream.push, idleMs: opts.idleMs })
   } finally {
     clearInterval(tick)
+    stream.flush()
   }
 
   // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
@@ -72,6 +79,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     }
     if (!(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null))) throw new Error('the run ended elsewhere')
   })
+  // After the commit, so a reader who gets the end event finds the stored message.
+  await stream.end(status, status === 'failed' ? 'output_limit' : null)
 }
 
 // A model error is retried to the job's limit, then ends the run. An error that a retry cannot fix ends it at once.
