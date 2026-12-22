@@ -115,11 +115,17 @@ describe('the scripted model', () => {
   })
 })
 
-describe('calling a real provider', () => {
-  it('fails with a defined error while no provider is installed', async () => {
-    await expect(
-      callModel(request('hi'), { modelClass: 'dialogue', maxOutputTokens: 10, signal: new AbortController().signal, env: env({ dialogue: 'openai:model' }) }),
-    ).rejects.toMatchObject({ code: 'provider_unavailable', retryable: false })
+describe('calling a provider', () => {
+  const opts = { modelClass: 'dialogue' as const, maxOutputTokens: 10, signal: new AbortController().signal }
+
+  it('refuses a provider it does not know, and a model with no id, without a retry', async () => {
+    for (const value of ['openai:model', 'openai-compatible:', 'model']) {
+      await expect(callModel(request('hi'), { ...opts, env: env({ dialogue: value }) })).rejects.toMatchObject({ code: 'unknown_provider', retryable: false })
+    }
+  })
+
+  it('refuses an openai-compatible model while no base URL is set', async () => {
+    await expect(callModel(request('hi'), { ...opts, env: env({ dialogue: 'openai-compatible:m' }) })).rejects.toMatchObject({ code: 'provider_not_configured', retryable: false })
   })
 
   it('fails with no_model when nothing resolves', async () => {
