@@ -62,3 +62,12 @@ after = [6]
 risk = "high"
 unknown = "How does Mây find the right passage across all lessons before document search exists (ADR-0007)?"
 refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Mây answers how Onda works"
+description = "Two read tools over the feature and workflow pages, a skill that unlocks them, audience and planned-part filtering, and the page metadata they need (ADR-0025)."
+after = [2]
+risk = "medium"
+refine = true
