@@ -36,8 +36,8 @@ The app draws each scene inline. Run `npm run build:scenes` after editing a comp
 
 See the [brand guide](../../docs/brand/onda-brand-guide.pdf) for the [light](brand/onda.svg), [reverse](brand/onda-reverse.svg) and [single-color](brand/onda-ink.svg) wordmarks. [May’s small icon](brand/may-icon.svg) is the source for the [browser favicon](../../app/favicon.ico) at 16, 32, 48 and 64 px.
 
-Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS page size, background graphics enabled and browser headers and footers disabled. Check all five pages after export.
+Edit [the HTML source](../../docs/brand/guide.html) and print it to PDF with CSS page size, background graphics enabled and browser headers and footers disabled. Check all six pages after export.
 
 Use the [logo export guide](brand/README.md) to choose a web image or a print file.
 
-`public/brand/` holds copies of `onda.svg` and `may.svg` for the app. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.
+`public/brand/` holds copies of the wordmarks, the wave mark, the account pictures, the link preview image, `may.svg` and May's icon, served at `/brand/`. The app uses `onda.svg`, `onda-reverse.svg`, `may.svg` and, in emails, `onda-reverse-310.png`. `public/journey/<theme>/` holds copies of the lecture landmarks and the marker of each theme, for the course map. `public/avatars/` holds copies of the eight avatar SVGs for the profile, My Ocean and the lesson list. Edit the originals here, then copy them again.
