@@ -10,7 +10,7 @@ tags: [data-model, agent, steps]
 
 # `public.agent_run_steps`
 
-One recorded step of a run: a model call, a tool call, a skill load or a term check. **Designed, not yet built.**
+One recorded step of a run: a model call, a tool call, a skill load or a term check. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

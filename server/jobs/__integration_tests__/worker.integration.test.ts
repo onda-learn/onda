@@ -106,13 +106,13 @@ describe('worker process', () => {
 
 describe('job registry', () => {
   it('runs a valid payload once and fails an invalid one without calling the handler', async () => {
-    const handler = vi.fn<(p: { token: string }) => Promise<void>>(async () => {})
+    const handler = vi.fn<(p: { token: string }, ctx?: unknown) => Promise<void>>(async () => {})
     const job = defineJob(kind(), payload, handler, 0)
     await worker([job])
     const good = await enqueueNow(job, { token: 'ok' })
     const bad = await sql.begin((tx) => new PgBoss({ db: txDb(tx) }).send(job.name, { token: 5 }, { db: txDb(tx) }))
     await until(async () => (await stateOf(good!)) === 'completed' && (await stateOf(bad!)) === 'failed')
-    expect(handler).toHaveBeenCalledExactlyOnceWith({ token: 'ok' })
+    expect(handler).toHaveBeenCalledExactlyOnceWith({ token: 'ok' }, expect.anything())
   })
 
   it('refuses to enqueue an invalid payload', async () => {
@@ -123,7 +123,7 @@ describe('job registry', () => {
 
 describe('enqueue in a transaction', () => {
   it('leaves no job after a rollback and runs the job after a commit', async () => {
-    const handler = vi.fn<(p: { token: string }) => Promise<void>>(async () => {})
+    const handler = vi.fn<(p: { token: string }, ctx?: unknown) => Promise<void>>(async () => {})
     const job = defineJob(kind(), payload, handler, 0)
     await worker([job])
 
@@ -139,18 +139,18 @@ describe('enqueue in a transaction', () => {
 
     const id = await enqueueNow(job, { token })
     await until(async () => (await stateOf(id!)) === 'completed')
-    expect(handler).toHaveBeenCalledExactlyOnceWith({ token })
+    expect(handler).toHaveBeenCalledExactlyOnceWith({ token }, expect.anything())
   })
 })
 
 describe('failure', () => {
   it('retries to the limit, ends failed, keeps working, and logs no payload', async () => {
     const secret = `secret-${randomUUID()}`
-    const failing = vi.fn<(p: { token: string }) => Promise<void>>(async () => {
+    const failing = vi.fn<(p: { token: string }, ctx?: unknown) => Promise<void>>(async () => {
       throw new Error('boom')
     })
     const bad = defineJob(kind(), payload, failing, 1)
-    const fine = vi.fn<(p: { token: string }) => Promise<void>>(async () => {})
+    const fine = vi.fn<(p: { token: string }, ctx?: unknown) => Promise<void>>(async () => {})
     const good = defineJob(kind(), payload, fine, 0)
     const lines: string[] = []
     for (const level of ['log', 'error', 'warn'] as const) {

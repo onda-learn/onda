@@ -28,10 +28,10 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
-| [`agent_conversations`](agent-conversations.md) | Designed | One thread between a member and an agent. | That member | Server |
-| [`agent_messages`](agent-messages.md) | Designed | One finished message of a conversation. | That member | Server |
-| [`agent_runs`](agent-runs.md) | Designed | One execution of an agent for one member message. | That member | Server |
-| [`agent_run_steps`](agent-run-steps.md) | Designed | One recorded step of a run. | The operator | Server |
+| [`agent_conversations`](agent-conversations.md) | Built | One thread between a member and an agent. | That member | Server |
+| [`agent_messages`](agent-messages.md) | Built | One finished message of a conversation. | That member | Server |
+| [`agent_runs`](agent-runs.md) | Built | One execution of an agent for one member message. | That member | Server |
+| [`agent_run_steps`](agent-run-steps.md) | Built | One recorded step of a run. | The operator | Server |
 
 Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#schemas) defines.
 

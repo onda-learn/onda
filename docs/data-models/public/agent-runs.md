@@ -10,7 +10,7 @@ tags: [data-model, agent, runs]
 
 # `public.agent_runs`
 
-One execution of an agent for one member message. **Designed, not yet built.**
+One execution of an agent for one member message. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
@@ -51,3 +51,4 @@ Profile `self-read/server-write`.
 - [ADR-0006](../../adr/0006-agent-runs.md) holds the steps between the status values and who may take them.
 - The run's steps are its timeline. The table has no transition log.
 - `definition_hash` ties a run to the exact prompt behind it ([ADR-0024](../../adr/0024-agent-skills.md)).
+- A member starts a run with `public.start_agent_run()` and asks to stop one with `public.request_agent_run_stop()`. Each acts for the signed-in member only.

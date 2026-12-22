@@ -14,15 +14,23 @@ const PLAYERS = ['react-player', 'hls.js', '@vimeo/player', 'youtube-player'].ma
   message: 'player-boundary: only features/learning/components/video-player.tsx imports a player (AD-9).',
 }))
 
+const AI_MESSAGE = 'ai-boundary: only server/agents/gateway.ts imports an AI package (ADR-0004).'
+const AI = { paths: [{ name: 'ai', message: AI_MESSAGE }], patterns: [{ regex: '^(ai/|@ai-sdk/)', message: AI_MESSAGE }] }
+
 const SERVICE_HOME = 'server/privileged/**'
 const STUDIO_HOME = ['app/studio/**', 'tests/**'] // the studio and its browser tests
 const PLAYER_HOME = 'features/learning/components/video-player.tsx'
+const GATEWAY_HOME = 'server/agents/gateway.ts'
 const files = ['**/*.{ts,tsx,mjs}']
 
-const imports = (opts) => ({ 'no-restricted-imports': ['error', opts] })
+// Every group lists the AI packages, except the gateway's own.
+const imports = ({ patterns = [], paths = [] }, ai = AI) => ({
+  'no-restricted-imports': ['error', { patterns: [...patterns, ...ai.patterns], paths: [...paths, ...ai.paths] }],
+})
 
 const boundaries = [
-  { name: 'import-boundaries/default', files, ignores: [SERVICE_HOME, PLAYER_HOME, ...STUDIO_HOME], rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }) },
+  { name: 'import-boundaries/default', files, ignores: [SERVICE_HOME, PLAYER_HOME, GATEWAY_HOME, ...STUDIO_HOME], rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }) },
+  { name: 'import-boundaries/gateway', files: [GATEWAY_HOME], rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }, { patterns: [], paths: [] }) },
   { name: 'import-boundaries/privileged', files: [SERVICE_HOME], ignores: [PLAYER_HOME], rules: imports({ patterns: [STUDIO], paths: PLAYERS }) },
   { name: 'import-boundaries/player', files: [PLAYER_HOME], rules: imports({ patterns: [SERVICE, STUDIO] }) },
   // The studio and its tests may import the studio.

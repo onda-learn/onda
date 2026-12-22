@@ -44,6 +44,23 @@ The worker is a second Node process. It runs queued jobs from a pg-boss queue in
 - Check that it runs with `npm run worker:check`. It prints `worker alive` and exits 0, or prints `worker not alive` and exits 1. Heartbeats arrive every 30 seconds, so a stopped worker reads as dead after about 90 seconds.
 - Start the worker once before any code enqueues a job. The worker creates the queues.
 - `DATABASE_URL` must be a direct or session connection, never a transaction pooler.
+- The worker runs agent runs. It needs a model setting, set in the worker's and the app's environment alike, as [Model settings](#model-settings) describes.
+
+### Model settings
+
+Each kind of work has a model class, and one variable maps a class to a model ([ADR-0008](docs/adr/0008-model-classes.md), [ADR-0023](docs/adr/0023-dialogue-model-class.md)). The value is `provider:model`.
+
+| Variable | Class |
+| --- | --- |
+| `ONDA_MODEL_LIGHT` | Small, quick work |
+| `ONDA_MODEL_DIALOGUE` | Conversation with a learner |
+| `ONDA_MODEL_TOOL_HEAVY` | Work that chooses tools over several steps |
+| `ONDA_MODEL_REASONING` | Careful judgment and long writing |
+
+- An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
+- With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
+- No provider package is installed yet, so a real value fails the run with `provider_unavailable`.
+- The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
 
 ### Local sign-in accounts
 

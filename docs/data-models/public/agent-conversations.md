@@ -10,7 +10,7 @@ tags: [data-model, agent, conversations]
 
 # `public.agent_conversations`
 
-One thread between a member and an agent. **Designed, not yet built.**
+One thread between a member and an agent. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

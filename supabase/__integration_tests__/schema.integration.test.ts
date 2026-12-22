@@ -19,10 +19,17 @@ const tables = [
   'lecture_lessons',
   'question_attempts',
   'activity_progress',
+  'agent_conversations',
+  'agent_messages',
+  'agent_runs',
+  'agent_run_steps',
 ]
 
+// Enabled and forced with no policy: no API role reads a step.
+const noPolicy = ['agent_run_steps']
+
 describe('public schema', () => {
-  it('holds exactly the twelve tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the sixteen tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -40,7 +47,7 @@ describe('public schema', () => {
 
   it('gives members no write on server-only tables and no hard delete on soft-delete tables', async () => {
     const rows = await sql`
-      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses']}::text[]) t(name)
+      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses', 'agent_conversations', 'agent_messages', 'agent_runs', 'agent_run_steps']}::text[]) t(name)
       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) p(priv)
       where case when p.priv = 'DELETE' then has_table_privilege('authenticated', 'public.' || t.name, p.priv)
         else has_any_column_privilege('authenticated', 'public.' || t.name, p.priv) end`
@@ -95,9 +102,23 @@ describe('public schema', () => {
     }
   })
 
-  it('gives every table at least one policy', async () => {
+  it('gives every table at least one policy, except the table that no API role reads', async () => {
     const rows = await sql`select distinct tablename from pg_policies where schemaname = 'public'`
-    expect(rows.map((r) => r.tablename).sort()).toEqual([...tables].sort())
+    expect(rows.map((r) => r.tablename).sort()).toEqual(tables.filter((t) => !noPolicy.includes(t)).sort())
+  })
+
+  it('runs the start and the stop of an agent run with owner rights, an empty search_path and no anon access', async () => {
+    const rows = await sql`
+      select p.proname, p.prosecdef, p.proconfig,
+        has_function_privilege('authenticated', p.oid, 'execute') as authenticated,
+        has_function_privilege('anon', p.oid, 'execute') as anon,
+        has_function_privilege('service_role', p.oid, 'execute') as service
+      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.proname in ('start_agent_run', 'request_agent_run_stop') order by p.proname`
+    expect(rows.map((r) => ({ ...r }))).toEqual([
+      { proname: 'request_agent_run_stop', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
+      { proname: 'start_agent_run', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
+    ])
   })
 })
 
