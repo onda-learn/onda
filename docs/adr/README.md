@@ -39,6 +39,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0021](0021-agent-telemetry.md) | Record agent calls in Postgres and export them through OpenTelemetry on request | Accepted |
 | [0022](0022-agent-reply-guardrails.md) | Guard agent replies with a term check that blocks and a model check that flags | Accepted |
 | [0023](0023-dialogue-model-class.md) | Name the conversation class `dialogue` | Accepted |
+| [0024](0024-agent-skills.md) | Give agents skills as instruction files that unlock tools | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
