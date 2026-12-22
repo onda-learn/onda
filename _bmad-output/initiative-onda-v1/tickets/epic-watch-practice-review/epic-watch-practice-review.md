@@ -72,7 +72,7 @@ A member practices a lesson at their own pace and returns on another day to revi
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **1** | Take, resume and review a lesson (MVP boundary) | E01-REQ-01 to E01-REQ-22, E01-REQ-25 | INV-1, INV-2, INV-6, INV-8 | OKR-1, OKR-4 |
-| **2** | Onda runs at a URL (after MVP) | E01-REQ-23, E01-REQ-24 | None | None |
+| **2** | Onda runs at a URL (dropped: each organization deploys its own installation) | E01-REQ-23, E01-REQ-24 | None | None |
 
 ## Done when
 
