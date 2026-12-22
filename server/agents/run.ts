@@ -63,7 +63,7 @@ const loadedSkills = (messages: Stored[]) =>
   )
 
 // For each tool a skill names, the skills that name it. Such a tool is refused until one of them is loaded.
-function gatesOf(agent: AgentDefinition) {
+export function gatesOf(agent: AgentDefinition) {
   const gates = new Map<string, string[]>()
   for (const name of agent.skills) for (const tool of readSkill(name, agent.skillsDir).tools) gates.set(tool, [...(gates.get(tool) ?? []), name])
   return gates

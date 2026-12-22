@@ -1,3 +1,4 @@
+import { MayControl } from '@/features/companion/components/may-control'
 import { HomeView } from '@/features/learning/components/home-view'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -22,6 +23,8 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
   'reef-failed': { ocean: null, list: { courses, otherLessons } },
   'long-names': { ocean: oceans.small, list: { courses: longCourses, otherLessons: [] } },
   'second-island': { ocean: oceans.second, list: { courses, otherLessons } },
+  // Mây's picture is a control, as when a model is configured.
+  may: { ocean: oceans.small, list: { courses, otherLessons } },
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -38,6 +41,7 @@ export default async function Page({ searchParams }: StudioProps) {
         courses={list.courses}
         hasLessons={list.courses.length + list.otherLessons.length > 0}
         links={links}
+        may={state === 'may' ? <MayControl /> : undefined}
       />
     </ScreenShell>
   )

@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import type { MayStep, Place } from '@/features/companion/chat-state'
+import type { LessonPlace, MayStep } from '@/features/companion/chat-state'
 import { MayChat } from '@/features/companion/components/may-chat'
 import { useMay } from '@/features/companion/components/may-provider'
 import { cardState, DECLINED_KEY, formatPosition, messageContext, threadItems, type Here, type MessageContext } from '@/features/companion/conversation'
@@ -22,7 +22,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   const { thread, lessonTitle, questionLabels, transcribed } = may
 
   const here: Here = { step, position: seconds, questionId: question?.id }
-  const where = (h: Here): Place => ({
+  const where = (h: Here): LessonPlace => ({
     step: h.step,
     position: h.step === 'video' ? (h.position === undefined ? undefined : formatPosition(h.position)) : h.step === 'quiz' ? questionLabels[h.questionId ?? ''] : undefined,
   })

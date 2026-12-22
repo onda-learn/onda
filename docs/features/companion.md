@@ -13,14 +13,14 @@ tags: [companion, may, ai, safety]
 
 # Companion
 
-Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** Mây knows the lesson itself, its video text and its questions, and how Onda works. It gives a fixed reply on three sensitive topics.
+Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** Mây knows the lesson itself, its video text and its questions, how Onda works, and what the learner's lessons say. It gives a fixed reply on three sensitive topics.
 
 ## What Mây does
 
 - Mây answers one message at a time in a conversation.
 - A message holds 1 to 4,000 characters.
 - A conversation is private to its learner. No other member, admin or manager can read it.
-- A learner has one conversation for each lesson. It continues when they return, also after a reload.
+- A learner has one conversation for each lesson, and one that belongs to no lesson, on the home page. Each continues when they return, also after a reload.
 
 ## Where the learner meets Mây
 
@@ -63,9 +63,16 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 
 Which parts of a learner's own history Mây may use is an open question in the PRD. Today Mây uses only the learner's checked answers to the open question.
 
-## Planned: the home conversation
+## The home conversation
 
-A question that belongs to no lesson has one place: the home page. From there, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. This comes after the lesson conversation.
+A question that belongs to no lesson has one place: the home page.
+
+- With a model configured, Mây's picture in the greeting is a control. It opens the full-screen conversation. With no model, the greeting is plain and opens nothing.
+- The conversation belongs to no lesson. Its header says "Home", and its return control says "Back to home". Focus returns to Mây's picture when the learner closes it.
+- It works as in a lesson: the same writing field, stop, retry, fixed replies and language rule. It has no card and no quick questions.
+- It opens with one line from Mây and one suggested question about how Onda works, so the learner can start with a tap.
+- Mây finds the answer across the lessons the learner may open. It names the lesson by its title, says roughly where a video says it, and answers only from those lessons. When nothing fits, or the organization has set up no search over lessons, Mây says it could not find it in the learner's lessons.
+- Mây never reads a draft or deleted lesson, an answer key or an explanation.
 
 ## Sensitive topics
 

@@ -7,6 +7,7 @@ import {
   messageContext,
   formatPosition,
   hintsUsed,
+  homeItems,
   initialThread,
   threadItems,
   threadReducer,
@@ -181,5 +182,31 @@ describe('a fixed reply (E04-REQ-84)', () => {
     const done = threadReducer(threadReducer(live, { type: 'text', text: 'I will tell you about ' }), { type: 'ended', status: 'completed', text: '', declined: 'violence' })
     expect(done).toMatchObject({ status: 'idle', partial: '' })
     expect(done.messages.at(-1)).toMatchObject({ role: 'assistant', text: '', declined: 'violence' })
+  })
+})
+
+describe('homeItems', () => {
+  const opts = { declined: (topic: string) => `declined:${topic}` }
+  const asked = (id: string, text: string): StoredMessage => user(id, text, { step: 'home', language: 'en' })
+
+  it('opens an empty thread with Mây’s opening line and nothing else', () => {
+    expect(homeItems([], opts)).toEqual([{ id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } }])
+  })
+
+  it('keeps the opening first, then the messages in order, with no divider between them', () => {
+    const items = homeItems([asked('a', 'Which lesson?'), may('b', 'This one.'), asked('c', 'And another?')], opts)
+    expect(items.map((i) => [i.kind, 'text' in i ? i.text : ''])).toEqual([['opened', ''], ['learner', 'Which lesson?'], ['may', 'This one.'], ['learner', 'And another?']])
+  })
+
+  it('shows a fixed reply in words from the key, and a message sent again after a failure once', () => {
+    const items = homeItems([asked('a', 'x'), { ...may('b', ''), declined: 'violence' }, asked('c', 'same'), asked('d', 'same')], opts)
+    expect(items.map((i) => ('text' in i ? i.text : ''))).toEqual(['', 'x', 'declined:violence', 'same'])
+  })
+
+  it('has the same keys for the opening line and the suggestion in both languages', () => {
+    for (const key of ['openingHome', 'suggestHomeA', 'stepHome']) {
+      expect((en.companion as Record<string, string>)[key]).toBeTruthy()
+      expect((vi.companion as Record<string, string>)[key]).toBeTruthy()
+    }
   })
 })

@@ -3,19 +3,20 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { canSend, completedReply, contextLine, returnTarget, showSuggestions, submitsOnKey, type MayStatus, type MayStep, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
+import { canSend, completedReply, contextLine, returnTarget, showSuggestions, submitsOnKey, type MayStatus, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
 import { useVisualViewport } from '@/features/companion/use-visual-viewport'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 
-const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary' } as const
+const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary', home: 'stepHome' } as const
 const BACK = { video: 'backToVideo', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome' } as const
-const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary' } as const
-const SUGGEST: Record<MayStep, [string, string]> = {
+const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary', home: 'openingHome' } as const
+const SUGGEST: Record<Place['step'], string[]> = {
   video: ['suggestVideoA', 'suggestVideoB'],
   quiz: ['suggestQuizA', 'suggestQuizB'],
   summary: ['suggestSummaryA', 'suggestSummaryB'],
+  home: ['suggestHomeA'],
 }
 
 // Below this height the keyboard leaves little room: the suggestions go and the bars tighten.
@@ -114,7 +115,7 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
         </div>
         <DialogClose asChild>
           <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
-            {t(BACK[returnTo ?? returnTarget(place.step)])}
+            {t(BACK[returnTo ?? (place.step === 'home' ? 'home' : returnTarget(place.step))])}
           </button>
         </DialogClose>
       </div>

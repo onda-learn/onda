@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useReducer, useRef } from 'react'
-import { chatReducer, initialChat, type MayStatus, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
+import { chatReducer, initialChat, type LessonPlace, type MayStatus, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
 import { MayCard } from '@/features/companion/components/may-card'
 import { MayConversation } from '@/features/companion/components/may-conversation'
 import { MayInvitation } from '@/features/companion/components/may-invitation'
@@ -35,7 +35,7 @@ export function MayChat({
   onClose,
 }: {
   lesson: string
-  place: Place
+  place: LessonPlace
   returnTo?: ReturnTarget
   items: ThreadItem[]
   choices?: Choice[]

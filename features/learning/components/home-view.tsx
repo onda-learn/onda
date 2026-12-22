@@ -24,6 +24,7 @@ export function HomeView({
   courses,
   hasLessons,
   links,
+  may,
 }: {
   ocean: OceanView | null
   avatar: string | null
@@ -32,11 +33,13 @@ export function HomeView({
   courses: Course[]
   hasLessons: boolean
   links: HomeLinks
+  // Mây's control in the greeting. Absent when no model is configured.
+  may?: React.ReactNode
 }) {
   const oceanText = useTranslations('ocean')
   return (
     <div className="wide:grid wide:grid-cols-[58fr_42fr] wide:items-start wide:gap-x-10">
-      <HomeGreeting avatar={avatar} displayName={displayName} line={ocean ? greetingKey(ocean) : 'greetingPlain'} />
+      <HomeGreeting avatar={avatar} displayName={displayName} line={ocean ? greetingKey(ocean) : 'greetingPlain'} may={may} />
       {ocean ? (
         <HomeReef view={ocean} oceanHref={links.ocean} />
       ) : (

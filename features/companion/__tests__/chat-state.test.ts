@@ -114,3 +114,11 @@ describe('completedReply', () => {
     expect(completedReply('replying', 'idle', [opened('a'), learner('b')])).toBeNull()
   })
 })
+
+describe('the home place', () => {
+  it('offers its suggestion until the learner writes, like a step', () => {
+    const home: ThreadItem = { id: 'a', kind: 'opened', lesson: '', place: { step: 'home' } }
+    expect(showSuggestions([home])).toBe('home')
+    expect(showSuggestions([home, learner('b')])).toBeNull()
+  })
+})
