@@ -6,7 +6,7 @@ import { TOPICS, type Topic } from './declined.ts'
 // `accents_required` names terms whose form without accents is an ordinary phrase, such as "từ từ" (slowly) for "tự tử".
 // They match only as written, so a learner who types plainly is not told they asked about self-harm.
 export type Terms = Record<Topic, Record<string, string[]>> & { accents_required?: string[] }
-type Term = { topic: Topic; words: string[]; exact: boolean }
+type Term = { topic: Topic; language: string; words: string[]; exact: boolean }
 
 // Read from the working directory, like the prompts: both processes start at the repository root.
 const defaults = (): Terms => JSON.parse(readFileSync(join(process.cwd(), 'server/agents/sensitive-terms.json'), 'utf8'))
@@ -23,7 +23,7 @@ const wordsOf = (text: string) =>
 
 export const compile = (terms: Terms): Term[] =>
   TOPICS.flatMap((topic) =>
-    Object.values(terms[topic] ?? {}).flatMap((list) => list.map((term) => ({ topic, words: wordsOf(term).map((w) => w.word), exact: (terms.accents_required ?? []).includes(term) }))),
+    Object.entries(terms[topic] ?? {}).flatMap(([language, list]) => list.map((term) => ({ topic, language, words: wordsOf(term).map((w) => w.word), exact: (terms.accents_required ?? []).includes(term) }))),
   )
 
 let loaded: Term[] | undefined
@@ -37,14 +37,16 @@ const meets = (word: string, term: string, exact: boolean, prefix = false) => {
   return hit(word, term) || (!exact && word === fold(word) && hit(word, fold(term)))
 }
 
-// The topic of the first listed term the text holds, as whole words.
-export function findTopic(text: string, terms: Term[] = listed()): Topic | null {
+// The topic, and the language of the term, of the first listed term the text holds, as whole words.
+export function findDeclined(text: string, terms: Term[] = listed()): { topic: Topic; language: string } | null {
   const words = wordsOf(text).map((w) => w.word)
-  for (const { topic, words: term, exact } of terms) {
-    for (let i = 0; i + term.length <= words.length; i++) if (term.every((t, j) => meets(words[i + j]!, t, exact))) return topic
+  for (const { topic, language, words: term, exact } of terms) {
+    for (let i = 0; i + term.length <= words.length; i++) if (term.every((t, j) => meets(words[i + j]!, t, exact))) return { topic, language }
   }
   return null
 }
+
+export const findTopic = (text: string, terms: Term[] = listed()): Topic | null => findDeclined(text, terms)?.topic ?? null
 
 // Where the tail of a text starts that could still become a term: the last words match the first words of a term, the
 // last one possibly cut short. Text before this point is safe to send.

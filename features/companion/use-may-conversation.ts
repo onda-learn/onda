@@ -30,7 +30,7 @@ export function useMayConversation(lessonId: string, loaded: LoadedConversation)
       // The Supabase client is about 90 KB. It loads when a run starts, not with every lesson screen.
       const [{ browserClient }, { followRun }] = await Promise.all([import('@/features/companion/browser-client'), import('@/features/companion/run-stream')])
       for await (const part of followRun(browserClient(), runId, stop.signal)) {
-        dispatch(part.ended ? { type: 'ended', status: part.ended.status, text: part.text, declined: part.declined } : { type: 'text', text: part.text })
+        dispatch(part.ended ? { type: 'ended', status: part.ended.status, text: part.text, declined: part.declined, declinedLanguage: part.declinedLanguage } : { type: 'text', text: part.text })
       }
     })().catch(() => {
       if (!stop.signal.aborted) dispatch({ type: 'refused' })

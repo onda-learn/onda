@@ -39,13 +39,13 @@ Set on a `user` message only.
 
 ## Fixed reply
 
-A reply of the term check ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)) is an `assistant` message whose `content` is one `declined` part. It holds the topic and no text, so the interface shows it in the reader's language.
+A reply of the term check ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)) is an `assistant` message whose `content` is one `declined` part. It holds the topic, the language of the matched term and no text, so the interface shows the fixed words in that language.
 
 ```json
-[{ "type": "declined", "topic": "self_harm" }]
+[{ "type": "declined", "topic": "self_harm", "language": "vi" }]
 ```
 
-`topic` is `self_harm`, `sexual` or `violence`. The model is told that the turn was declined, in one fixed English line, and never sees the reader's words for it.
+`topic` is `self_harm`, `sexual` or `violence`. `language` is `vi` or `en`, the language of the term in the learner's message. It is absent when the model's own reply matched, and in older rows: the interface language then picks the words. The model is told that the turn was declined, in one fixed English line, and never sees the reader's words for it.
 
 ## Constraints
 
