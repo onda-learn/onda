@@ -4,7 +4,7 @@ type: adr
 id: ADR-0022
 template: decision-record
 version: 1.4.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
 updated: 2026-12-22
@@ -16,7 +16,7 @@ tags: [agent, guardrails, safety, prompt-injection, lexical]
 
 ## Status
 
-**Proposed** on 2026-12-22.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-22.
 
 This record adds to [ADR-0004](0004-agent-runtime.md), which sets the prompt order, the tool checks and the marking of untrusted content. It replaces no decision.
 

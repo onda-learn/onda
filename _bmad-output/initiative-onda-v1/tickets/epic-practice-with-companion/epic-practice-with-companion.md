@@ -7,7 +7,7 @@ okrs: [OKR-1, OKR-4]
 invariants: [INV-5, INV-7, INV-9]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -15,7 +15,7 @@ risk: medium
 
 ## Description
 
-A member gets a different example based on a previous difficulty, within their own permissions. Stubbed: not sliced for v0.1.
+A member asks Mây about a lesson and gets a different example based on a previous difficulty, within their own permissions. The worker, the agent runtime, its telemetry and its guardrails ship with this epic.
 
 ## Outcome
 
@@ -33,7 +33,8 @@ A member gets a different example based on a previous difficulty, within their o
 
 ## Boundaries
 
-- Non-goal: any v0.1 build work.
+- Non-goal: the authoring agent, document ingestion and the agent workspace.
+- Product rules: docs/features/companion.md. Decisions: ADR-0004, 0006, 0008, 0021, 0022.
 
 
 ## References
