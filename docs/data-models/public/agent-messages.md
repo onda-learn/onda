@@ -1,0 +1,61 @@
+---
+title: "public.agent_messages"
+type: data-model
+status: draft
+created: 2026-12-22
+updated: 2026-12-22
+related: [README.md, agent-conversations.md, agent-runs.md, ../../adr/0006-agent-runs.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0022-agent-reply-guardrails.md]
+tags: [data-model, agent, messages]
+---
+
+# `public.agent_messages`
+
+One finished message of a conversation. **Designed, not yet built.**
+
+| Field | Type | Description |
+| :---- | :--- | :---------- |
+| `id` | `uuid` | Primary key. The browser supplies it for a member's message. |
+| `conversation_id` | `uuid` | FK to `public.agent_conversations`. |
+| `member_id` | `uuid` | FK to `public.members`. The member the conversation belongs to. |
+| `run_id` | `uuid` | FK to `public.agent_runs`. The run that this message started or that wrote it. |
+| `role` | `text` | `text` + `CHECK`: `user`, `assistant`, `tool`. |
+| `content` | `jsonb` | The message parts, in the AI SDK's message format. |
+| `context` | `jsonb` | _Nullable._ Where the member was when they sent it. Shape below. |
+| `seq` | `bigint` | System-assigned, unique. Order within the conversation. |
+| `created_at` | `timestamptz` | When the server stored the message. |
+
+## `context` shape
+
+Set on a `user` message only.
+
+| Field | Value |
+| :--- | :--- |
+| `step` | `video`, `quiz`, `summary` or `home`. |
+| `position` | _Optional._ The playback time in seconds, on a video. |
+| `question_id` | _Optional._ The `id` of the open question, on a quiz. |
+| `choice` | _Optional._ The quick choice the member took, such as `hint`. Absent for a typed message. |
+
+## Constraints
+
+- `unique (seq)`.
+- `(conversation_id, member_id)` references one row of `public.agent_conversations`.
+- `content` is a JSON array of at most 64 KiB. `context` is a JSON object of at most 1 KiB.
+- `context` is `NULL` unless `role = 'user'`.
+
+## CRUD permissions
+
+Profile `self-read/server-write`.
+
+| Operation | Who can access | Conditions |
+| :--- | :--- | :--- |
+| **Create** | Server | Per profile. |
+| **Read** | Member | Per profile. |
+| **Update** | Never | Append-only. |
+| **Delete** | Never | Append-only. |
+
+## Notes
+
+- The system stores an assistant message once, when its reply is complete. A reply in progress exists only in the stream ([ADR-0006](../../adr/0006-agent-runs.md)).
+- A second submission with the same `id` stores nothing.
+- A reply that the term check stopped is stored as the fixed reply ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)).
+- No admin reads this table.

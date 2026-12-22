@@ -66,3 +66,13 @@ Pages in `features/`, `workflows/`, `adr/` and `data-models/` start with these Y
 | `tags` | Search terms in lowercase |
 
 `status` describes the page. The `Status` column in an index describes the product.
+
+Pages in `features/` and `workflows/` add three fields, because agents read these pages to answer members ([ADR-0025](adr/0025-agents-read-product-pages.md)):
+
+| Field | Value |
+| --- | --- |
+| `description` | One sentence that says what the page answers |
+| `audience` | A list from `learner`, `admin` and `operator`: who the page concerns |
+| `shipped` | `true` when the product does at least part of what the page describes, else `false` |
+
+In these pages, put behavior that is not built yet under a heading that starts with `Planned`. Never mark it only in running text. An agent never sees a `Planned` section or a page with `shipped: false`.

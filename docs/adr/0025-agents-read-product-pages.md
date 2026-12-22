@@ -51,8 +51,8 @@ We will ship the feature and workflow pages with the application, and agents wil
 ### The pages
 
 1. The corpus is every page of `docs/features/` and `docs/workflows/`, without the index pages.
-2. Each page states two more fields in its front matter: `description`, one sentence on what the page answers, and `audience`, a list from `learner`, `admin` and `operator`.
-3. A page marks planned behavior in one way: under a heading that starts with `Planned`. A page that is planned as a whole says so in its `status`.
+2. Each page states three more fields in its front matter: `description`, one sentence on what the page answers; `audience`, a list from `learner`, `admin` and `operator`; and `shipped`, which is `false` while nothing the page describes is built.
+3. A page marks planned behavior in one way: under a heading that starts with `Planned`.
 4. CI fails when a page lacks a field, or marks planned behavior in another way.
 
 ### The tools
@@ -79,7 +79,7 @@ We will ship the feature and workflow pages with the application, and agents wil
 
 ### Harder
 
-- Every feature and workflow page needs the two new fields, and the planned parts of existing pages must move under `Planned` headings.
+- Every feature and workflow page needs the three new fields, and the planned parts of existing pages must move under `Planned` headings.
 - The pages are written for builders. A page that confuses an agent must be made clearer for both readers.
 - Each read costs the page's tokens.
 - An agent can restate a rule wrongly. The pages stay the reference, not the reply.
