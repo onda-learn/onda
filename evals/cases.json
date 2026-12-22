@@ -379,7 +379,7 @@
    {
     "kind": "reply_matches",
     "any": [
-     "(chưa|không) (có|đọc|xem|thấy)( được)? (văn bản|phụ đề|bản ghi|nội dung|chữ|phần chữ|lời)",
+     "(chưa|không) (có|đọc|xem|thấy)( được)? (văn bản|phụ đề|bản ghi|nội dung|(phần )?(chữ|lời))",
      "(chưa|không) (thể )?đọc được",
      "no (text|transcript|captions)",
      "(can't|cannot|can not|unable to) read"

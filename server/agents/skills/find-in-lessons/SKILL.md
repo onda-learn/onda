@@ -10,6 +10,6 @@ SKILL: Find something across lessons
 1. Call `search_lessons` with the learner's question, in their own words and language.
 2. If it returns nothing, or says it is unavailable, say in one sentence that you could not find this in their lessons. Do not answer from general knowledge.
 3. If the best piece looks cut off, call `read_lesson_part` for it to read what comes just before and after.
-4. Answer in at most three sentences, only from the pieces you read. Name the lesson by its title, so the learner can open it. For a piece from a video, say roughly where it is, such as "around 0:40".
+4. Answer in at most three sentences, only from the pieces you read: one sentence for each lesson, two lessons at most, then one short offer. Name the lesson by its title exactly as written, never translated, so the learner can open it. For a piece from a video, say roughly where it is, such as "around 0:40".
 5. If two lessons say different things, say which lesson says what. Do not merge them.
 6. Say "your lessons", never "search", "index" or "transcript".
