@@ -138,11 +138,11 @@ test('the quiz selection can change before Check', async ({ page }) => {
   await page.goto('/studio/quiz?state=question')
   const check = page.getByRole('button', { name: messages('en').quiz.check })
   await expect(check).toBeDisabled()
-  await page.getByRole('button', { name: /^A/ }).click()
+  await page.getByRole('button', { name: /^A / }).click()
   await expect(check).toBeEnabled()
   await page.getByRole('button', { name: /^B/ }).click()
   await expect(page.getByRole('button', { name: /^B/ })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('button', { name: /^A/ })).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByRole('button', { name: /^A / })).toHaveAttribute('aria-pressed', 'false')
 })
 
 // E05-REQ-04.2: five lectures, so a theme with fewer landmarks reuses them.
