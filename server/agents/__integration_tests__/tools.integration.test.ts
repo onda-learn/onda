@@ -255,24 +255,25 @@ describe('the loop, called directly', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const lessonId = await publishedLesson(admin)
-    const get = { name: 'get_lesson', input: {} }
-    const text = scriptText({ tools: [get, { name: 'load_skill', input: { name: 'role-play' } }, get, { name: 'load_skill', input: { name: 'not-a-skill' } }], reply: 'done' })
-    const { runId, conversationId } = await newThread(member.id, { conversation: { lesson_id: lessonId }, run: { agent_key: 'wide' }, text })
-    await attempt(runId)
+    // No Video is named in this thread's context, so the allowed call ends in its own coded error: what matters is that it ran.
+    const get = { name: 'read_transcript', input: { position: 0 } }
+    const text = scriptText({ tools: [get, { name: 'load_skill', input: { name: 'explain-passage' } }, get, { name: 'load_skill', input: { name: 'not-a-skill' } }], reply: 'done' })
+    const { runId, conversationId } = await newThread(member.id, { conversation: { lesson_id: lessonId }, run: { agent_key: 'may' }, text })
+    await attempt(runId, { ...may, maxSteps: 12 })
 
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
     const steps = await stepsOf(runId)
     expect(steps.filter((s) => s.kind !== 'model_call').map((s) => [s.kind, s.key, s.error_code])).toEqual([
-      ['tool_call', 'get_lesson', 'skill_not_loaded'],
-      ['skill_load', 'role-play', null],
-      ['tool_call', 'get_lesson', null],
+      ['tool_call', 'read_transcript', 'skill_not_loaded'],
+      ['skill_load', 'explain-passage', null],
+      ['tool_call', 'read_transcript', 'no_video'],
       ['tool_call', 'load_skill', 'skill_not_listed'],
     ])
     const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { type: string; value: { message?: string } } }[])[0]!.output)
     expect(results[0]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_loaded' } })
-    expect(results[0]!.value.message).toContain('role-play')
-    expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'role-play' } })
-    expect(results[2]).toMatchObject({ type: 'json', value: { goal: 'Goal' } })
+    expect(results[0]!.value.message).toMatch(/explain-passage|guide-with-questions/)
+    expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'explain-passage' } })
+    expect(results[2]).toMatchObject({ type: 'error-json', value: { error: 'no_video' } })
     expect(results[3]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_listed' } })
   })
 
