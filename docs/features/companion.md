@@ -23,11 +23,19 @@ Which parts of a learner's own history Mây may use is an open question in the P
 
 ## Where the learner meets Mây
 
-- The video, the quiz and the lesson summary each show one invitation to ask Mây. Nothing else in the lesson mentions it.
-- The invitation opens a full-screen conversation. Its header names the lesson and where the learner was, and one control returns to the lesson.
+- The video, the quiz and the lesson summary each show one small Mây card. Closed, it is one invitation. Nothing else in the lesson mentions Mây.
+- Open, the card offers quick questions and shows Mây's reply in place:
+  - on a video: explain this passage, or give another example;
+  - on a quiz, before the learner checks: a hint, up to two for each question;
+  - on the summary: a short role play, in which Mây plays a colleague.
+- From the card the learner opens a full-screen conversation and writes freely. The card and the conversation are one thread.
+- The conversation's header names the lesson and where the learner was. One control returns there and says where: the video, the quiz or the lesson.
+- Mây never names the correct choice before the learner checks an answer.
+- A hint, a quick question and a role play earn and cost the learner nothing.
 - Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
 - A learner has one conversation for each lesson. It continues when they return.
 - The learner can stop a reply while Mây is writing it.
+- From the home page, the learner opens Mây to ask about anything they have learned. Mây answers from the lessons that learner may read. This conversation belongs to no lesson, and its return control leads to the home page. **Planned, after the lesson conversation.**
 - When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
 
 ## Sensitive topics
