@@ -35,7 +35,7 @@ describe('the home conversation', () => {
     const run = await finalRun(member, first)
     await startRunOk(member, scriptText({ reply: 'Again.' }), home)
     const read = await getHomeConversation(member.client, member.id)
-    expect(read.success && read.data.messages.map((m) => [m.role, m.context?.step ?? null])).toEqual([['user', 'home'], ['assistant', null]])
+    expect(read.success && read.data.messages.map((m) => [m.role, m.context?.step ?? null])).toEqual([['user', 'home'], ['assistant', null], ['user', 'home']])
 
     const [conversation] = await sql`select lesson_id from public.agent_conversations where id = ${run.conversation_id}`
     expect(conversation!.lesson_id).toBeNull()

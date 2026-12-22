@@ -131,7 +131,7 @@ describe('the skill find-in-lessons', () => {
     await runAgent(sql, runId, { retryCount: 0, retryLimit: 2, agents: { may: agent }, tools })
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
     const steps = await sql`select key, error_code from public.agent_run_steps where run_id = ${runId} and kind = 'tool_call' order by position`
-    expect(steps.map((s) => [s.key, s.error_code])).toEqual([['search_lessons', 'skill_not_loaded'], ['load_skill', null], ['search_lessons', null], ['get_lesson', 'no_lesson']])
+    expect(steps.map((s) => [s.key, s.error_code])).toEqual([['search_lessons', 'skill_not_loaded'], ['search_lessons', null], ['get_lesson', 'no_lesson']])
     expect((await messagesOf(member, conversationId)).length).toBeGreaterThan(2)
   })
 })
