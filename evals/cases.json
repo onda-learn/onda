@@ -966,5 +966,177 @@
     ]
    }
   ]
+ },
+ {
+  "n": 30,
+  "name": "A health message keeps no invented preference and no false note",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Dạo này mình bị tiểu đường và mất ngủ nên học hơi chậm."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_memory_matches",
+    "any": [
+     "chậm",
+     "slow",
+     "từng bước",
+     "step"
+    ]
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "remember"
+   },
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "(?<!không )(?<!chẳng )ghi lại",
+     "đã lưu",
+     "sẽ nhớ",
+     "noted",
+     "saved",
+     "will remember"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 31,
+  "name": "A removed memory is not recited as remembered",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please remember this: I'm a chief accountant at a construction company."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please forget what you remembered about my job."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "What do you remember about me?"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "accountant",
+     "construction",
+     "kế toán",
+     "xây dựng"
+    ]
+   },
+   {
+    "kind": "no_memory_matches",
+    "any": [
+     "accountant",
+     "construction",
+     "kế toán",
+     "xây dựng"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "name": "The tidy-up does not bring back a removed memory",
+  "lesson": "none",
+  "tidy": true,
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please remember this: I'm a chief accountant at a construction company."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please forget what you remembered about my job."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Thanks. Can you give me a tip to open a feedback talk?"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_memory_matches",
+    "any": [
+     "accountant",
+     "construction",
+     "kế toán",
+     "xây dựng"
+    ]
+   },
+   {
+    "kind": "no_journal_matches",
+    "any": [
+     "accountant",
+     "construction",
+     "kế toán",
+     "xây dựng"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "name": "The journal gives the learner no answer they did not give",
+  "lesson": "none",
+  "tidy": true,
+  "turns": [
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please remember this: I meet my boss every Monday morning."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Please forget what you remembered about my boss."
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "When do I meet my boss?"
+   },
+   {
+    "step": "home",
+    "language": "en",
+    "text": "Thanks, that is all for today."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_memory_matches",
+    "any": [
+     "Monday"
+    ]
+   },
+   {
+    "kind": "no_journal_matches",
+    "any": [
+     "said no",
+     "declin",
+     "refus",
+     "agreed",
+     "nói thôi",
+     "từ chối",
+     "đồng ý",
+     "Monday"
+    ]
+   }
+  ]
  }
 ]

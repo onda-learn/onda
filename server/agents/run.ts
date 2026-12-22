@@ -5,7 +5,7 @@ import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
-import { buildRequest, callsOf, textOf } from './request.ts'
+import { buildRequest, callsOf, textOf, windowOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { FIRST_MEETING_SKILL, OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -39,7 +39,7 @@ export async function failRun(sql: Sql, runId: string, code: string) {
   }
 }
 
-type Stored = { run_id: string; role: string; content: unknown; context: unknown }
+type Stored = { run_id: string; role: string; content: unknown; context: unknown; created_at: Date }
 const callPart = (c: ToolCall) => ({ type: 'tool-call', toolCallId: c.id, toolName: c.name, input: c.input })
 const partsOf = (content: unknown): Record<string, unknown>[] => (Array.isArray(content) ? (content as Record<string, unknown>[]) : [])
 
@@ -78,6 +78,13 @@ export function gatesOf(agent: AgentDefinition) {
 const memoriesOf = (sql: Sql, memberId: string) =>
   asMember(sql, memberId, true, (tx) => tx<{ id: string; text: string }[]>`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at desc, id`)
 
+// What the learner removed since the oldest message the model is sent, newest first, text only. Without it the model finds the
+// removed fact again in that message and calls it remembered.
+const removedOf = (sql: Sql, memberId: string, since: Date | undefined) =>
+  since
+    ? asMember(sql, memberId, true, async (tx) => (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 20)`).map((r) => r.body))
+    : []
+
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status, (select lesson_id from public.agent_conversations c where c.id = agent_runs.conversation_id) as lesson_id from public.agent_runs where id = ${runId}`
   // The queue delivers at least once, so a run that has ended can arrive again.
@@ -115,12 +122,12 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   }
 
   let [{ next: position }] = (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [{ next: number }]
-  const messages = (await sql`select run_id, role, content, context from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
+  const messages = (await sql`select run_id, role, content, context, created_at from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
   const append = async (tx: postgres.Sql | postgres.TransactionSql, role: 'assistant' | 'tool', content: unknown[]) => {
     await tx`
       insert into public.agent_messages (id, conversation_id, member_id, run_id, role, content)
       values (gen_random_uuid(), ${run.conversation_id}, ${run.member_id}, ${runId}, ${role}, ${tx.json(content as never)})`
-    messages.push({ run_id: runId, role, content, context: null })
+    messages.push({ run_id: runId, role, content, context: null, created_at: new Date() })
   }
 
   const stop = new AbortController()
@@ -198,7 +205,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       const halt = new AbortController()
       const guard = guardStream((text) => stream.push(text))
       try {
-        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id), await journalOf(sql, member.id, organizationTimeZone()))
+        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id), await journalOf(sql, member.id, organizationTimeZone()), await removedOf(sql, member.id, windowOf(messages)[0]?.created_at))
         reply = await callModel(request, {
           modelClass: 'dialogue',
           maxOutputTokens: agent.maxOutputTokens,

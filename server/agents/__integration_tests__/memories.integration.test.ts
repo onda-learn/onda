@@ -94,6 +94,36 @@ describe('forget (E10-REQ-12)', () => {
   })
 })
 
+describe('what a run receives of removed memories', () => {
+  const block = (marker: string) => {
+    const text = inputOf(marker)!.messages.map((m) => m.content).join('\n')
+    const found = text.match(/<untrusted source="removed-memories">(.*?)<\/untrusted>/s)
+    return found ? (JSON.parse(found[1]!) as string[]) : null
+  }
+
+  it('sends what the learner removed since the oldest message sent, newest first, and none of another member', async () => {
+    const [who, other] = [await newCaller(), await newCaller()]
+    await finalRun(who, await startRunOk(who, scriptText({ reply: 'First.' })))
+    const [a, b] = [await remember(who, 'Removed first'), await remember(who, 'Removed second')]
+    await call('forget', who, { id: a })
+    await call('forget', who, { id: b })
+    await call('forget', other, { id: await remember(other, 'Other removed') })
+    await remember(who, 'Still kept')
+    const marker = crypto.randomUUID()
+    await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
+    expect(block(marker)).toEqual(['Removed second', 'Removed first'])
+  })
+
+  it('sends nothing for a removal older than the oldest message sent, and no block for a member with no removal', async () => {
+    const who = await newCaller()
+    await call('forget', who, { id: await remember(who, 'Removed long ago') })
+    await new Promise((r) => setTimeout(r, 50))
+    const marker = crypto.randomUUID()
+    await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
+    expect(block(marker)).toBeNull()
+  })
+})
+
 describe('what a run receives (E10-REQ-13)', () => {
   it('holds the memories inside the untrusted mark in a lesson run, newest first, and none of a removed one or of another member', async () => {
     const [who, other] = [await newCaller(), await newCaller()]

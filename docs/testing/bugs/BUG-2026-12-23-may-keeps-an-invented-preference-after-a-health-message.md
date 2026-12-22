@@ -2,7 +2,7 @@
 title: "Mây keeps a preference the learner never stated, after a health message"
 type: bug-report
 severity: medium
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

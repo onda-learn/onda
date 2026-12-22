@@ -565,7 +565,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "complete_activity":
+            "companion_removed_memories":
+{ Args: { "p_limit": number,"p_since": string }; Returns: {
+              "body": string,"deleted_at": string
+            }[]
+                           },
+"complete_activity":
 { Args: { "p_activity": string,"p_due_at": string,"p_lesson": string,"p_member": string }; Returns: undefined
                            },
 "learning_return_counts":

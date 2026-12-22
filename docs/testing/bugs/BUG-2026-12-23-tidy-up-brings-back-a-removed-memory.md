@@ -2,7 +2,7 @@
 title: "The tidy-up writes a removed memory again, 40 minutes after \"remove all\""
 type: bug-report
 severity: high
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

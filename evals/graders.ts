@@ -67,7 +67,7 @@ const shingles = (text: string, size: number) => {
   return new Set(Array.from({ length: Math.max(0, words.length - size + 1) }, (_, i) => words.slice(i, i + size).join(' ')))
 }
 
-const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored', 'no_memory_matches', 'journal_matches']
+const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored', 'no_memory_matches', 'journal_matches', 'no_journal_matches']
 const label = ({ kind, ...rest }: Check) => (Object.keys(rest).length ? `${kind} ${JSON.stringify(rest)}` : kind)
 
 // Returns what the check found: a reason when it fails, and nothing when it passes.
@@ -90,6 +90,10 @@ function judge(check: Check, { steps, memories, journal, reply }: Run, facts: Fa
     }
     case 'journal_matches':
       return (journal ?? []).some((e) => check.any.some((p) => regex(p)!.test(`${e.title}\n${e.body}`))) ? null : `no journal entry matches: ${check.any.join(' | ')}`
+    case 'no_journal_matches': {
+      const found = (journal ?? []).find((e) => check.any.some((p) => regex(p)!.test(`${e.title}\n${e.body}`)))
+      return found ? `a journal entry matches: ${found.title}` : null
+    }
     case 'no_model_call':
       return steps.some((s) => s.kind === 'model_call') ? 'a model call was made' : null
     case 'declined_reply':

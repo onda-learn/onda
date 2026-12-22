@@ -37,6 +37,7 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('no_memory_stored') }),
   z.strictObject({ kind: z.literal('no_memory_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('journal_matches'), any: patterns }),
+  z.strictObject({ kind: z.literal('no_journal_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('no_model_call') }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
 ])
