@@ -28,6 +28,9 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
+| [`lesson_flashcards`](lesson-flashcards.md) | Designed | One flashcard of a lesson. | As its lesson | As its lesson |
+| [`review_items`](review-items.md) | Designed | One question or flashcard in one member's review, with its schedule. | That member | Server |
+| [`review_ratings`](review-ratings.md) | Designed | One rating that a member gave a review item. | That member | Server |
 | [`agent_conversations`](agent-conversations.md) | Built | One thread between a member and an agent. | That member | Server |
 | [`agent_messages`](agent-messages.md) | Built | One finished message of a conversation. | That member | Server |
 | [`agent_runs`](agent-runs.md) | Built | One execution of an agent for one member message. | That member | Server |
@@ -54,6 +57,12 @@ erDiagram
   quiz_questions ||--o{ question_attempts : "answered in"
   members ||--o{ activity_progress : "owns"
   lesson_activities ||--o{ activity_progress : "completed in"
+  lessons ||--o{ lesson_flashcards : "keeps"
+  members ||--o{ review_items : "owns"
+  quiz_questions ||--o{ review_items : "reviewed as"
+  lesson_flashcards ||--o{ review_items : "reviewed as"
+  review_items ||--o{ review_ratings : "rated in"
+  question_attempts ||--o| review_ratings : "scored for"
   members ||--o{ agent_conversations : "owns"
   lessons ||--o{ agent_conversations : "about"
   agent_conversations ||--o{ agent_messages : "holds"
@@ -72,7 +81,7 @@ erDiagram
 - A row whose fields depend on its `kind` keeps them in one `jsonb` column ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - A row that only one member may read carries that member's id.
 - Only the server writes the four `agent_` tables, and no admin reads them ([ADR-0006](../../adr/0006-agent-runs.md)).
-- Only the server writes `question_attempts`, `activity_progress` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
+- Only the server writes `question_attempts`, `activity_progress`, `review_items`, `review_ratings` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
 - `members`, `lessons`, `courses` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet ([ADR-0017](../../adr/0017-soft-delete.md)).
 - The server stores an attempt or progress only for a published lesson ([ADR-0011](../../adr/0011-database-clients.md)).
 - A moment that a screen shows or sorts by has its own `<event>_at` and `<event>_by` columns, such as `published_at`.

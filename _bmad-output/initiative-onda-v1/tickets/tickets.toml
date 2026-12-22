@@ -67,7 +67,7 @@ after = [{ epic = 1, needs = "standalone learning and the grouped lesson list" }
 id = 9
 slug = "epic-review-every-day"
 title = "Review every day"
-description = "Each day a learner recalls at most three due items: quiz questions they answered and optional flashcards of lessons they finished, scheduled per learner by FSRS."
+description = "Each day a learner recalls at most three due items: the quiz questions and optional flashcards of lessons they finished, scheduled per learner by FSRS."
 covers = ["CAP-10", "E09"]
 okrs = ["OKR-1", "OKR-4"]
 after = [{ epic = 1, needs = "question attempts and the review list" }, { epic = 6, needs = "the learning day rule" }]

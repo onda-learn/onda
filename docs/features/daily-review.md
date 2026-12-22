@@ -17,12 +17,7 @@ Each day Onda offers a learner a short review of what they practiced before. It 
 
 ## What comes back
 
-A review item is one of two things:
-
-| Item | Enters review when |
-| --- | --- |
-| A quiz question | The learner first answers it in a lesson. |
-| A flashcard | The learner finishes the lesson it belongs to. |
+A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson.
 
 Flashcards are optional. A lesson with flashcards is reviewed by its flashcards and its questions. A lesson without them is reviewed by its questions alone.
 

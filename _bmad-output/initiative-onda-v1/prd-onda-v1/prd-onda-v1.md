@@ -352,10 +352,10 @@ Supports account access (OKR-5). No prior epic.
 
 ### E09: Review every day
 
-**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: quiz questions they answered and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
+**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
 The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
 Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day (E06).
-Check that an item answered today is offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
+Check that the items of a lesson finished today are offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
 Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
 
 [ASSUMPTION: Three items a day and the rating after a correct answer are untested. The gain of a personal schedule over a simple rule is unproven for workplace skills ([adaptive review findings](../../../docs/research/04-ai-in-education/aie5/findings.md)). Compare both at equal practice time before tuning the schedule.]

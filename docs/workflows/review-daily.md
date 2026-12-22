@@ -19,7 +19,7 @@ Keep what you learned by recalling a few items each day. [Daily review](../featu
 
 ## Prerequisites
 
-Sign in. You have answered at least one quiz question on an earlier day.
+Sign in. You finished at least one lesson on an earlier day.
 
 ## Flow
 

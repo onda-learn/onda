@@ -20,7 +20,7 @@ risk: medium
 
 ## Description
 
-Each day a learner gets a short review of questions they answered and flashcards of lessons they finished, scheduled for them by FSRS from their own ratings.
+Each day a learner gets a short review of the questions and flashcards of lessons they finished, scheduled for them by FSRS from their own ratings.
 
 ## Outcome
 
