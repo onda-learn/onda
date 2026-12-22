@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { AgentDefinition } from './definitions.ts'
+import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
 import { defineTool, ToolError, type BodyContext, type Tool } from './tool.ts'
 
@@ -87,8 +88,35 @@ const getQuestion = defineTool({
   },
 })
 
+// Onda's own feature and workflow pages that the member's role may read, with no body (ADR-0025).
+const listPages = defineTool({
+  key: 'list_pages',
+  description: "List the pages that explain how Onda works, each with a key, a title and a description. Read one with read_page.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 2,
+  run: async (_args, { member }) => ({ pages: pagesOf(pages(), member).map(({ key, title, description }) => ({ key, title, description })) }),
+})
+
+// Only a key that list_pages returned to this member: a path is never opened. The largest page is about 12 KB, so it needs more room than other results.
+const readPage = defineTool({
+  key: 'read_page',
+  description: 'Read one whole page from list_pages by its key.',
+  level: 'read',
+  schema: z.strictObject({ page: z.string().max(100) }),
+  allow: () => true,
+  maxCalls: 3,
+  maxResultChars: 16_000,
+  run: async ({ page }, { member }) => {
+    const read = readPageOf(pages(), member, page)
+    if (!read.ok) throw new ToolError('not_found', 'No page with that key is listed for you.')
+    return { page, content: read.content }
+  },
+})
+
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

@@ -27,13 +27,15 @@ Training staff can publish without access to Studio. An invitation alone grants 
 
 ## Account changes
 
-The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. An invited member enters a display name of 1 to 80 characters with the first password. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.** The remaining account changes are planned.
+The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. An invited member enters a display name of 1 to 80 characters with the first password. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
+
+## Planned: changing and removing access
 
 The operator grants the first admin access during setup. The operator [grants and revokes admin rights](../workflows/change-admin-access.md) manually in Supabase Studio. Removing those rights leaves the member free to learn. [Suspending the account](../workflows/change-member-access.md) blocks all member access.
 
 The server denies the revoked access at the next permission check, even in an existing session. An open session never needs to expire first. [Issued playback links](lesson-media.md) can remain valid until they expire.
 
-## Removing a member
+### Removing a member
 
 The operator can [remove a member](../workflows/remove-member.md) who has left. Removal blocks all access. Onda keeps the row and the member's learning records. Suspension is the reversible choice.
 

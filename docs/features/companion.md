@@ -13,7 +13,7 @@ tags: [companion, may, ai, safety]
 
 # Companion
 
-Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** What Mây knows about the lesson is **Built** for the lesson itself, its video text and its questions. Answers from the lesson's sources and about how Onda works are **Planned**.
+Mây is the learner's companion. In a lesson a learner writes to Mây and reads the reply as Mây writes it. **Built.** Mây knows the lesson itself, its video text and its questions, and how Onda works.
 
 ## What Mây does
 
@@ -49,11 +49,17 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - To explain a passage of a video or give another example, Mây reads the video's [transcript](lesson-media.md#transcript) within one minute of the moment the learner paused. A Video without a transcript offers neither quick question. The learner can still write to Mây.
 - In a role play, Mây plays a colleague, speaks in character and steps out after three replies to say what worked and one thing to try. The role play follows the lesson's goal and nothing else.
 
-## Planned: sources and how Onda works
+## What Mây knows about how Onda works
+
+- Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress.
+- It answers only from Onda's own feature and workflow pages, and only about what Onda does today and what concerns the learner. A learner never receives a part that is not built yet.
+- Mây restates a rule in plain words, in the learner's language, with the names the screens show. It never names a page, a path or a decision record.
+- When no page answers, Mây says so.
+
+## Planned: sources
 
 - Mây answers a learner's question from the lesson's sources and points to the passage it used. When the sources hold no answer, Mây says so.
 - Mây offers a different example when a learner had difficulty with a question.
-- Mây answers questions about how Onda works, such as how a star is earned or who can see a learner's progress. It answers only about what Onda does today and what concerns a learner. When it does not know, it says so.
 
 Which parts of a learner's own history Mây may use is an open question in the PRD. Today Mây uses only the learner's checked answers to the open question.
 
