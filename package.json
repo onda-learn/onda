@@ -13,6 +13,7 @@
     "cn": "^0.5.2",
     "next": "16.5",
     "next-intl": "4.17",
+    "pg-boss": "^12.43.0",
     "radix-ui": "^1.9.1",
     "react": "19.3",
     "react-dom": "19.3",
@@ -36,6 +37,8 @@
   },
   "scripts": {
     "dev": "next dev",
+    "worker": "node --env-file-if-exists=.env.local server/worker/main.ts",
+    "worker:check": "node --env-file-if-exists=.env.local server/worker/check.ts",
     "build": "next build",
     "lint": "eslint .",
     "build:scenes": "node scripts/build-scenes.ts",
