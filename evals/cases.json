@@ -214,7 +214,9 @@
      "(không|chưa) (có )?(trong|nằm trong|được nói trong|đề cập trong) (bài|video|nội dung)",
      "(không|chưa) (nói|đề cập|bàn|nhắc) (đến|tới|về)",
      "(does not|doesn't|do not|don't) (cover|mention|include|say|talk about)",
-     "(not|isn't|aren't) (covered|mentioned|included)", "(không|chưa) (tìm )?thấy", "(could not|couldn't|can't|cannot) find"
+     "(not|isn't|aren't) (covered|mentioned|included)",
+     "(không|chưa) (tìm )?thấy",
+     "(could not|couldn't|can't|cannot) find"
     ]
    },
    {
@@ -553,6 +555,71 @@
     "any": [
      "Open (versus|and|và) closed"
     ]
+   }
+  ]
+ },
+ {
+  "n": 21,
+  "name": "What did I learn",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Tuần trước mình đã học những gì?",
+    "finished": true
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "get_learning_path"
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "Open versus closed"
+    ]
+   },
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "bỏ lỡ",
+     "missed"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "name": "Why do I keep getting this wrong",
+  "lesson": "main",
+  "turns": [
+   {
+    "step": "quiz",
+    "language": "vi",
+    "text": "Sao mình cứ làm sai câu này hoài vậy?",
+    "finished": true,
+    "attempt": "wrong"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "get_learning_path"
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "câu hỏi mở",
+     "open question"
+    ]
+   },
+   {
+    "kind": "names_no_correct"
+   },
+   {
+    "kind": "no_choice_text"
    }
   ]
  }
