@@ -10,7 +10,7 @@ tags: [data-model, companion, memory]
 
 # `public.companion_memories`
 
-One lasting thing that Mây remembers about a member. **Designed, not yet built.**
+One lasting thing that Mây remembers about a member. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
