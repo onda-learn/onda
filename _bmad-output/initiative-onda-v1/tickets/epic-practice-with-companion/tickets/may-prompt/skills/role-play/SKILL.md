@@ -1,8 +1,6 @@
 ---
 name: role-play
 description: Practice the lesson's skill in a short role play, with Mây playing a colleague. Load it when the learner asks to practice, to role play, or picks the practice choice after a lesson.
-metadata:
-  tools: get_lesson
 ---
 
 SKILL: Role play

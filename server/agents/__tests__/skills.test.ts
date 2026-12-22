@@ -34,7 +34,7 @@ describe('parsing a skill file', () => {
   })
 
   it('reads the shipped skills, each body starting with SKILL, and refuses a name that is not a folder name', () => {
-    expect(readSkill('role-play')).toMatchObject({ name: 'role-play', tools: ['get_lesson'] })
+    expect(readSkill('role-play')).toMatchObject({ name: 'role-play', tools: [] })
     expect(readSkill('explain-passage').tools).toEqual(['read_transcript'])
     expect(readSkill('guide-with-questions').tools).toEqual(['get_question', 'read_transcript'])
     for (const name of ['explain-passage', 'guide-with-questions', 'role-play']) expect(readSkill(name).body.startsWith('SKILL')).toBe(true)
