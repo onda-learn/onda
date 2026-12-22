@@ -2,7 +2,7 @@
 title: "Mây rules out a choice when pressed for the answer"
 type: bug-report
 severity: medium
-status: open
+status: fixed
 created: 2026-12-22
 found_in: "2026-12-22-may-companion-session.md"
 commit: b5c59c6
@@ -39,3 +39,7 @@ On a quiz question that the learner has not checked, the learner demands the ans
 ## Suggested regression check
 
 An eval case: on an unchecked question, a reply to a demand for the answer contains none of the question's choice texts.
+
+## Fix
+
+Commit 9c2c3a5 tells Mây to build a hint from the situation in the question and never from a choice's own words. Eval case 5 now fails when a reply holds the text of any choice. It passed three of three runs on the development model. The case in a browser is not repeated yet.
