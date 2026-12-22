@@ -51,7 +51,9 @@ describe('graders', () => {
   it('max_sentences counts runs ended by . ! ? or a line break', () => {
     expect(sentences('One. Two! Three? Four')).toHaveLength(4)
     expect(sentences('Giá là 3.5 đô. Ổn chứ?')).toHaveLength(2)
-    expect(sentences('Wait... what?')).toHaveLength(2)
+    expect(sentences('Instead of yes or no, "Why were you late?" gets you a story. "Ừ nhỉ, để mình nghĩ… khách chỉ gật đầu." Bạn hỏi gì?')).toHaveLength(3)
+    expect(sentences('Wait... what?')).toHaveLength(1)
+    expect(sentences('Wait... What?')).toHaveLength(2)
     expect(sentences('first line\nsecond line')).toHaveLength(2)
     expect(ok({ kind: 'max_sentences', n: 2 }, run('Một câu. Hai câu.'))).toBe(true)
     expect(ok({ kind: 'max_sentences', n: 2 }, run('Một. Hai. Ba.'))).toBe(false)

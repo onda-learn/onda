@@ -17,6 +17,10 @@ const workerTests = [
   'server/lessons/__integration_tests__/index-lessons.integration.test.ts',
   'server/lessons/__integration_tests__/search-lessons.integration.test.ts',
   'evals/__integration_tests__/eval.integration.test.ts',
+  // These three write or sign in to the seed accounts: seeding again while another file signs in fails that sign-in.
+  'features/access/services/__integration_tests__/member-service.integration.test.ts',
+  'features/learning/services/__integration_tests__/lesson-reads.integration.test.ts',
+  'supabase/__integration_tests__/seed-content.integration.test.ts',
 ]
 
 export default defineConfig({

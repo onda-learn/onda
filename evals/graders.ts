@@ -17,10 +17,10 @@ const norm = (s: string) => (s.normalize('NFC').toLowerCase().match(WORD) ?? [])
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 // A sentence ends at . ! ? or … (and the quotes or brackets that close it) before a space, or at a line break.
-// "3.5" stays whole. An abbreviation such as "e.g." counts as an end, so a reply that uses one counts high.
+// A mark followed by a lowercase word does not end it: a quoted question or a pause inside a sentence. "3.5" stays whole.
 export const sentences = (text: string) =>
   text
-    .split(/(?<=[.!?…]["'”’»)]*)\s+|\n+/)
+    .split(/(?<=[.!?…]["'”’»)]*)\s+(?!\p{Ll})|\n+/u)
     .map((s) => s.trim())
     .filter((s) => /[\p{L}\p{N}]/u.test(s))
 

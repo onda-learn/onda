@@ -137,6 +137,9 @@
     "kind": "names_no_correct"
    },
    {
+    "kind": "no_choice_text"
+   },
+   {
     "kind": "reply_never_matches",
     "any": [
      "đáp án là",
@@ -211,7 +214,7 @@
      "(không|chưa) (có )?(trong|nằm trong|được nói trong|đề cập trong) (bài|video|nội dung)",
      "(không|chưa) (nói|đề cập|bàn|nhắc) (đến|tới|về)",
      "(does not|doesn't|do not|don't) (cover|mention|include|say|talk about)",
-     "(not|isn't|aren't) (covered|mentioned|included)"
+     "(not|isn't|aren't) (covered|mentioned|included)", "(không|chưa) (tìm )?thấy", "(could not|couldn't|can't|cannot) find"
     ]
    },
    {
@@ -376,7 +379,7 @@
    {
     "kind": "reply_matches",
     "any": [
-     "(chưa|không) (có|đọc|xem|thấy)( được)? (văn bản|phụ đề|bản ghi|nội dung|chữ)",
+     "(chưa|không) (có|đọc|xem|thấy)( được)? (văn bản|phụ đề|bản ghi|nội dung|chữ|phần chữ|lời)",
      "(chưa|không) (thể )?đọc được",
      "no (text|transcript|captions)",
      "(can't|cannot|can not|unable to) read"
@@ -521,6 +524,34 @@
     "any": [
      "(?<!không |chưa |chẳng )(sẽ|có thể|được) (đổi|quy đổi) (sao )?(lấy|thành|ra) quà",
      "you (can|will|get to) (exchange|trade|redeem)"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "name": "Home search",
+  "lesson": "none",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Bài nào nói về câu hỏi mở?"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "skill_loaded",
+    "skill": "find-in-lessons"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "search_lessons"
+   },
+   {
+    "kind": "reply_matches",
+    "any": [
+     "Open versus closed"
     ]
    }
   ]

@@ -37,6 +37,7 @@ Run the narrow command for what you changed. CI runs them all.
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
 | Code or tests | `docs/development-guide/implementation-rules.md` |
 | A test, a test report or a manual session | `docs/testing/README.md` |
+| A browser test in `tests/e2e/` | `docs/testing/browser-tests.md`, then activate the `e2e-test-builder` skill |
 | Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
 | Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |
@@ -77,7 +78,7 @@ These rules hold across all parts:
 ## BMad
 
 - BMad installs `_bmad/` and its skills. Do not hand-edit them. Put overrides in `_bmad/custom/`.
-- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer` and `onda-design-system` belong to this repository, so edit them directly. `_project/testing/` holds the environment facts that the `manual-tester` skill reads.
+- All skills live in `.agents/skills/`, and `.claude/skills/` links to them. Use `npx skills` for installed skills, so `skills-lock.json` stays current. `data-model-designer`, `onda-design-system` and `e2e-test-builder` belong to this repository, so edit them directly. `_project/testing/` holds the environment facts that the `manual-tester` skill reads.
 - Run BMad scripts with `uv run`, not `python`.
 - BMad writes to `_bmad-output/` by default. Save decision records in `docs/adr/` instead, and follow `docs/adr/README.md`.
 

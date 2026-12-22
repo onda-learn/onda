@@ -11,6 +11,7 @@ import { startRun } from '../server/agents/start-run.ts'
 import { agentRun } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
+import { indexLessons } from '../server/lessons/index-lessons.ts'
 import { createFixtures, newMember, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
@@ -135,6 +136,8 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
     // The start function needs the agent-run queue. The worker creates it; one that stops at once takes no job.
     await (await startWorker([agentRun], { databaseUrl: stack.databaseUrl, instanceName: `eval-${crypto.randomUUID()}` })).stop()
     const fixtures = await createFixtures(stack)
+    // The search case needs the fixture lessons indexed. With no embedding model this indexes nothing.
+    await indexLessons(sql, { env })
     const prompt = systemText(may)
     const names = [...may.skills, ...may.tools, 'load_skill']
     const facts = (l: Fixtures['main'] | null): Facts => ({ transcript: (l?.transcript ?? []).flatMap(sentences), choices: l?.choices.map((c) => c.text) ?? [], correct: l?.correct ?? 0, prompt, names, pageKeys: pages().map((p) => p.key) })
