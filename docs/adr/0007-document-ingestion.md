@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0003-file-storage.md, 0004-agent-runtime.md, 0006-agent-runs.md]
 tags: [rag, ingestion, search, embedding]
 ---
@@ -17,6 +17,8 @@ tags: [rag, ingestion, search, embedding]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0031](0031-lesson-passage-search.md) applies the ranking rules of this record to lesson text, which needs no ingestion.
 
 ## Context
 

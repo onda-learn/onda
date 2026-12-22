@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0007-document-ingestion.md]
 tags: [ai, models, byok, settings]
 ---
@@ -17,6 +17,8 @@ tags: [ai, models, byok, settings]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0030](0030-settings-in-environment.md) replaces decisions 4, 6 and 7 until Onda has a settings screen: environment variables map a class to a model.
 
 This record replaces decisions 9 and 10 of [ADR-0004](0004-agent-runtime.md), which set and tested one chat model.
 

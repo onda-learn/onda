@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, 0001-nextjs-and-supabase.md, 0003-file-storage.md, 0010-member-rights.md]
 tags: [deployment, self-hosting, supabase, storage, s3]
 ---
@@ -17,6 +17,8 @@ tags: [deployment, self-hosting, supabase, storage, s3]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+
+[ADR-0028](0028-job-queue.md) refines decision 2: the worker creates the job queue's schema.
 
 ## Context
 

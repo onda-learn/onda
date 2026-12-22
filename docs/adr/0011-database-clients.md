@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0003-file-storage.md, 0004-agent-runtime.md, 0010-member-rights.md, ../features/learning-progress.md]
 tags: [access, service-role, scoring, rpc, idempotency]
 ---
@@ -17,6 +17,8 @@ tags: [access, service-role, scoring, rpc, idempotency]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+
+[ADR-0032](0032-service-client-steps.md) refines decision 2 with two more steps for the service client. [ADR-0029](0029-worker-database-access.md) refines decision 18: the worker opens a direct connection.
 
 ## Context
 

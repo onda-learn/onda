@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-22
 related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0006-agent-runs.md, 0007-document-ingestion.md, 0008-model-classes.md]
 tags: [ai, agents, tools, skills, byok]
 ---
@@ -17,6 +17,8 @@ tags: [ai, agents, tools, skills, byok]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0029](0029-worker-database-access.md) states how a tool acts as the member, for decision 7.
 
 [ADR-0008](0008-model-classes.md) replaces decisions 9 and 10: each kind of work has a model class, and settings map a class to a model.
 
