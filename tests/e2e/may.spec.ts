@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { FAKE_LONG_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
 import { service, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 // The one journey with Mây. It runs on its own copy of the app, with a worker and a fake model (playwright.config.ts).
 type Messages = Record<string, Record<string, string>>
@@ -29,14 +30,6 @@ async function newMember() {
   return { id: created.data.user.id, email, password }
 }
 
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
-}
-
 // The test player (NEXT_PUBLIC_ONDA_E2E) exposes the events a real player reports.
 const playerReady = async (page: Page) => {
   await page.waitForFunction(() => Reflect.get(window, '__ondaPlayer') !== undefined)
@@ -50,7 +43,7 @@ const latestRun = async (memberId: string) => (await service.from('agent_runs').
 
 test('a learner asks Mây on a video, reads the reply as it is written, stops one, and finds the conversation after a reload (E04-REQ-25, 26)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/lessons')
   await page.getByRole('link', { name: /Open and closed questions/ }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)

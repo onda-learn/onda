@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
 import { shownSlots } from '@/tests/support/reef'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -28,14 +29,6 @@ async function newMember() {
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   return { id: created.data.user.id, email, password }
-}
-
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
 }
 
 const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
@@ -98,7 +91,7 @@ const motion = (page: Page, root = '[data-reef]') =>
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   test(`home answers what to learn today without scrolling at ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size)
-    await signIn(page, await memberWithCoral())
+    await signInAs(page, await memberWithCoral())
     // The action is in view, and the bar does not cover it.
     await expect(keepLearning(page)).toBeInViewport({ ratio: 1 })
     await aboveBar(page, keepLearning(page))
@@ -116,7 +109,7 @@ for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
 
 // E06-REQ-08.2: the pure function is unit-tested; here each state reaches the screen, and none blames the learner.
 test('the greeting shows the avatar, the name and Mây\'s line for the state', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const greeting = page.locator('[data-greeting]')
   await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeVisible()
   await expect(greeting.locator('[data-avatar]')).toBeVisible()
@@ -124,12 +117,12 @@ test('the greeting shows the avatar, the name and Mây\'s line for the state', a
 
   const back = await memberWithCoral()
   await page.context().clearCookies()
-  await signIn(page, back)
+  await signInAs(page, back)
   await expect(greeting.locator('[data-greeting-line]')).toHaveText(m('home.greetingBack'))
 
   const today = await memberMidway()
   await page.context().clearCookies()
-  await signIn(page, today)
+  await signInAs(page, today)
   await expect(greeting.locator('[data-greeting-line]')).toHaveText(m('home.greetingToday'))
   expect(await greeting.innerText()).not.toMatch(/missed|lost|broke|overdue|deadline|hurry|\blate\b/i)
 })
@@ -137,7 +130,7 @@ test('the greeting shows the avatar, the name and Mây\'s line for the state', a
 // E06-REQ-08.3, 08.5
 test('the chips show stars and days in a row as text, and the card shows the next lesson with its progress and one primary action', async ({ page }) => {
   const who = await memberMidway()
-  await signIn(page, who)
+  await signInAs(page, who)
 
   const chips = page.locator('[data-reef-overlay]')
   // Each chip is a picture and a number. The words are text for assistive technology only.
@@ -180,7 +173,7 @@ test('the chips show stars and days in a row as text, and the card shows the nex
 
 // E06-REQ-06.3, unchanged by story 6.3
 test('after leaving a lesson midway, home names it and keep learning resumes it', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const id = await lessonId(SECOND)
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
@@ -195,7 +188,7 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
 
 // E06-REQ-08.4
 test('pressing the My Ocean reef lifts bubbles that no keyboard or screen reader can reach', async ({ page }) => {
-  await signIn(page, await memberWithCoral())
+  await signInAs(page, await memberWithCoral())
   await page.goto('/ocean')
   const press = page.locator('[data-reef-press]')
   const focusable = () => page.evaluate(() => document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').length)
@@ -225,7 +218,7 @@ test('pressing the My Ocean reef lifts bubbles that no keyboard or screen reader
 
 test('with reduced motion a press on the reef lifts no bubbles', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await signIn(page, await memberWithCoral())
+  await signInAs(page, await memberWithCoral())
   await page.goto('/ocean')
   const box = (await page.locator('[data-reef-press]').boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
@@ -236,7 +229,7 @@ test('with reduced motion a press on the reef lifts no bubbles', async ({ page }
 
 // E06-REQ-09.1, 09.2
 test('home lists each course as a card that opens its map; the Lessons tab holds the full grouped list', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const row = page.getByRole('list', { name: m('home.courses') })
   const card = row.getByRole('listitem').filter({ hasText: COURSE })
   await expect(card.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
@@ -268,7 +261,7 @@ test('home lists each course as a card that opens its map; the Lessons tab holds
 // E06-REQ-10.1
 test('the bottom bar sits on the five screens with the current item marked, and on no lesson, review question or first-run screen', async ({ page }) => {
   const who = await memberMidway()
-  await signIn(page, who)
+  await signInAs(page, who)
   const items = ['home', 'lessons', 'review', 'me'] as const
   const screens: [string, (typeof items)[number]][] = [['/', 'home'], ['/lessons', 'lessons'], ['/review', 'review'], ['/profile', 'me'], ['/ocean', 'home']]
 
@@ -323,7 +316,7 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
     await expect(page.locator('[data-reef="compact"]')).toBeVisible()
     await expect(keepLearning(page)).toBeVisible()
   }
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await onHome()
 
   await page.goto('/ocean')
@@ -364,7 +357,7 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
 // E06-REQ-07.1, 07.4
 test('the reef moves: decorative, hidden from assistive technology, slow, and clear of text and controls', async ({ page }) => {
   const who = await memberWithCoral()
-  await signIn(page, who)
+  await signInAs(page, who)
 
   for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
     await page.goto(url)
@@ -407,7 +400,7 @@ test('the reef moves: decorative, hidden from assistive technology, slow, and cl
 // E06-REQ-07.2
 test('from a summary that earned a coral, that coral grows in once; a tampered link grows nothing', async ({ page }) => {
   const who = await memberWithCoral()
-  await signIn(page, who)
+  await signInAs(page, who)
 
   await page.goto(`/ocean?new=${who.lessonId}`)
   await expect(shownSlots(page)).toHaveCount(1)
@@ -432,7 +425,7 @@ test('from a summary that earned a coral, that coral grows in once; a tampered l
 test('with reduced motion the reef is still and the new coral appears at once', async ({ page }) => {
   const who = await memberWithCoral()
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await signIn(page, who)
+  await signInAs(page, who)
 
   for (const url of ['/', `/ocean?new=${who.lessonId}`]) {
     await page.goto(url)
@@ -446,7 +439,7 @@ test('with reduced motion the reef is still and the new coral appears at once', 
 
 // E06-REQ-07.5
 test('the video and quiz screens carry no reef and no reef motion', async ({ page }) => {
-  await signIn(page, await memberWithCoral())
+  await signInAs(page, await memberWithCoral())
   const id = await lessonId(SECOND)
   const reefMotion = () =>
     page.evaluate((names) => ({
@@ -465,7 +458,7 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
 })
 
 test('the home reef carries no label over the picture and opens My Ocean when pressed', async ({ page }) => {
-  await signIn(page, await memberWithCoral())
+  await signInAs(page, await memberWithCoral())
   const reef = page.locator('[data-home-reef]')
   await expect(reef.getByText(m('ocean.link'), { exact: true })).toHaveClass(/sr-only/)
   const box = (await reef.boundingBox())!
@@ -476,7 +469,7 @@ test('the home reef carries no label over the picture and opens My Ocean when pr
 // E08-REQ-25: the real screens fit wide displays; below 761 px the bottom bar stays.
 test('every real screen fits wide displays: a rail, no sideways scroll, stock sizes (E08-REQ-25)', async ({ page }) => {
   const who = await memberWithCoral()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: m('nav.label') })

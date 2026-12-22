@@ -32,6 +32,12 @@ Onda ships in several languages, so a test never depends on exact wording.
 - Do not assert on a toast. Assert the state it reports.
 - One test proves that the language switch changes the interface. No other test repeats a journey per language. `npm run check:messages` proves that both languages hold the same keys.
 
+## Sign-in
+
+- Only a test of the sign-in screen fills the form. It lives in `sign-in.spec.ts`.
+- Every other test starts signed in with `signInAs` from `tests/support/sign-in.ts`. It signs the account in from Node and gives the browser the session cookies for the project's base URL.
+- A test that proves what a session may reach, such as sign-out, suspension or a revoked session, signs in the real way. A made session can hide a leak.
+
 ## Waiting
 
 - Never use `page.waitForTimeout()` or another fixed sleep.

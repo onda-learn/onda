@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { insert, lessonTree, service, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -27,14 +28,6 @@ async function newMember() {
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   return { id: created.data.user.id, email, password }
-}
-
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
 }
 
 const courseId = async () => (await service.from('courses').select('id').eq('title', COURSE).single()).data!.id as string
@@ -72,7 +65,7 @@ async function finishFirstLesson(page: Page) {
 }
 
 test('list, map, continue, finish a lesson, return: the marker moves and the count grows (E05-REQ-01, 02.2, 03.1)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto('/lessons')
   const section = page.getByRole('region', { name: COURSE })
   await expect(section.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
@@ -99,7 +92,7 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
 })
 
 test('the header counters show the same stars and streak as home, and the Onda mark leads home', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const home = await counters(page)
   await page.goto(`/courses/${await courseId()}`)
   expect(await counters(page)).toEqual(home)
@@ -109,13 +102,13 @@ test('the header counters show the same stars and streak as home, and the Onda m
 
 test('a phone 320 px wide has no horizontal scroll on the map', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
 })
 
 test('a member opens a later stop directly from the map (E05-REQ-03.2)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   await stop(page, SECOND).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
@@ -123,7 +116,7 @@ test('a member opens a later stop directly from the map (E05-REQ-03.2)', async (
 })
 
 test('keyboard order follows course order and each stop names its lesson and state (E05-REQ-05.1)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const list = page.getByRole('list', { name: m('courseMap.mapLabel') })
   const names = await list.getByRole('link').evaluateAll((els) => els.map((e) => e.textContent ?? ''))
@@ -165,7 +158,7 @@ test('a long map opens scrolled to the current stop, and the continue action sta
   for (const t of trees.slice(0, 9))
     for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
 
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/courses/${id}`)
   await expect(stop(page, 'Long stop 10')).toBeInViewport()
   await expect(stop(page, 'Long stop 1$')).not.toBeInViewport()
@@ -181,7 +174,7 @@ test('a finished course shows the completed state and no continue action (E05-RE
     const activities = (await service.from('lesson_activities').select('id').eq('lesson_id', lesson_id)).data!
     for (const a of activities) await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id })
   }
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/courses/${id}`)
   await expect(page.getByText(m('courseMap.completeTitle'))).toBeVisible()
   await expect(proceedAny(page)).toHaveCount(0)
@@ -190,7 +183,7 @@ test('a finished course shows the completed state and no continue action (E05-RE
 })
 
 test('a draft course, a deleted course and an unknown id show the not-found state (E05-REQ-05.3)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const draft = (await insert('courses', { title: 'Hidden draft course', status: 'draft' })).id as string
   const deleted = (await insert('courses', { title: 'Gone course', status: 'published' })).id as string
   await update('courses', { id: deleted }, { is_deleted: true })
@@ -206,7 +199,7 @@ const landmark = (page: Page, title: string) => page.getByRole('list', { name: m
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
 test('a landmark opens its stage as a dialog that holds focus, closes with Escape and gives focus back (E05-REQ-06.1–06.5)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const first = landmark(page, 'Open questions')
   await expect(page.getByRole('list', { name: m('courseMap.mapLabel') }).getByText('1/2').first()).toBeVisible()
@@ -242,7 +235,7 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
 })
 
 test('a stage that does not hold the current stop opens its first stop; a later row carries no lock (E05-REQ-06.3, 06.4)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const secondHref = (await stop(page, SECOND).getAttribute('href'))!
   await landmark(page, 'Follow-up questions').click()
@@ -272,7 +265,7 @@ test('the position control brings the current stop back into view and is absent 
     for (const t of trees.slice(from, to)) for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
   }
   await complete(0, 2)
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/courses/${id}`)
   await expect(stop(page, 'Position stop 3')).toBeInViewport()
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -287,7 +280,7 @@ test('the position control brings the current stop back into view and is absent 
 })
 
 test('the marker travels once after a finished lesson; a reload, a tampered link or reduced motion leaves it still (E05-REQ-08)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const id = await courseId()
   await page.goto(`/courses/${id}`)
   await proceed(page, 1).click()
@@ -322,13 +315,13 @@ test('a summary that earned nothing new links back to the map without a travel',
   const id = await courseId()
   const first = await lessonId(FIRST)
   for (const a of (await service.from('lesson_activities').select('id').eq('lesson_id', first)).data!) await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id: first })
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto(`/lessons/${first}/summary`)
   await expect(page.getByRole('link', { name: m('summary.map') })).toHaveAttribute('href', new RegExp(`^/courses/${id}(\\?from=${first})?$`))
 })
 
 test('from 761 px the map shows two columns, no pinned action, and a landmark changes the left card (E05-REQ-09.1–09.3)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   for (const width of [761, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 })

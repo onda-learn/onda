@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
 import { SCENE_LAYERS, shownSlots } from '@/tests/support/reef'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -26,14 +27,6 @@ async function newMember() {
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   return { id: created.data.user.id, email, password }
-}
-
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
 }
 
 const player = async (page: Page, event: 'ready' | 'ended') => {
@@ -64,7 +57,7 @@ async function finishSample(page: Page) {
 const rewardLine = (page: Page, label: string) => page.getByRole('listitem').filter({ hasText: label })
 
 test('a first lesson: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await finishSample(page)
 
   await expect(rewardLine(page, m('summary.rewardDaily'))).toContainText('+1 star')
@@ -99,7 +92,7 @@ test('a first lesson: separate reward lines, then one reef piece and the sentenc
 })
 
 test('a new learner sees an island with rocks, two fish, light and bubbles, and nothing grown yet (E06-REQ-03.4)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
     await page.goto(url)
     const reef = page.locator(`[data-reef="${size}"]`)
@@ -115,7 +108,7 @@ test('a new learner sees an island with rocks, two fish, light and bubbles, and 
 })
 
 test('answering the lesson again earns nothing new: its summary lists no reward (E06-REQ-04.1)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await finishSample(page)
   const summary = page.url()
   await page.goto(summary.replace('/summary', '/2'))
@@ -129,7 +122,7 @@ test('answering the lesson again earns nothing new: its summary lists no reward 
 })
 
 test('no completed lesson: My Ocean invites the member to a first lesson (E06-REQ-03.4)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   await page.goto('/ocean')
   await expect(page.getByText(m('ocean.emptyBody'))).toBeVisible()
   await expect(shownSlots(page)).toHaveCount(0)
@@ -138,7 +131,7 @@ test('no completed lesson: My Ocean invites the member to a first lesson (E06-RE
 })
 
 test('lessons to My Ocean and back works by keyboard (E06-REQ-05.1)', async ({ page }) => {
-  await signIn(page, await newMember())
+  await signInAs(page, await newMember())
   const link = page.getByRole('link', { name: m('ocean.link'), exact: true })
   await link.focus()
   await expect(link).toBeFocused()
@@ -160,7 +153,7 @@ test('after a break the member is welcomed back with nothing taken away and no p
   const stored = await service.from('activity_progress').insert(rows)
   expect(stored.error).toBeNull()
 
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/ocean')
   await expect(page.getByText(m('ocean.welcomeBack'))).toBeVisible()
   await expect(shownSlots(page)).toHaveCount(1)

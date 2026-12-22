@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { insert, lessonTree, service, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 // Brand screenshots for docs/brand/screens/. Run: ONDA_SCREENSHOTS=1 npx playwright test screenshots --project=phone
 test.skip(!process.env.ONDA_SCREENSHOTS, 'set ONDA_SCREENSHOTS=1')
@@ -26,14 +27,6 @@ async function member() {
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   return { email, password, id: created.data.user.id }
-}
-
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
 }
 
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
@@ -75,7 +68,7 @@ async function wideMaps(browser: Browser, baseURL: string) {
   for (const t of trees.slice(0, 4)) for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
   const context = await browser.newContext({ baseURL, locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport: { width: 1280, height: 800 } })
   const page = await context.newPage()
-  await signIn(page, who)
+  await signInAs(page, who, baseURL)
   for (const theme of ['space', 'islands', 'mountains']) {
     const courseId = (await insert('courses', { title: 'Everyday conversations', status: 'published', theme })).id as string
     for (const [s, stage] of ['Opening', 'Listening', 'Closing'].entries()) {
@@ -103,7 +96,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await page.goto('/sign-in')
   await shot(page, 'sign-in')
   const who = await member()
-  await signIn(page, who)
+  await signInAs(page, who, baseURL)
 
   // Empty review, before any attempt exists.
   await page.goto('/review')

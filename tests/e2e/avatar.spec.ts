@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { service, stored, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -25,19 +26,11 @@ async function newMember() {
   return { id: created.data.user.id, email, password }
 }
 
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
-  await page.getByLabel(m('signIn.email')).fill(who.email)
-  await page.getByLabel(m('signIn.password')).fill(who.password)
-  await page.getByRole('button', { name: m('signIn.submit') }).click()
-  await expect(page).toHaveURL(/\/$/)
-}
-
 const radio = (page: Page, key: string) => page.getByRole('radio', { name: m(key) })
 
 test('a new member sees the placeholder with their initial and nothing selected (E08-REQ-24.3)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   // Home shows the placeholder once, in the greeting.
   await expect(page.locator('main [data-avatar="none"]')).toHaveCount(1)
   await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
@@ -50,7 +43,7 @@ test('a new member sees the placeholder with their initial and nothing selected 
 
 test('the turtle is saved, selected after a reload and shown on the profile, lessons and My Ocean (E08-REQ-24.2, 24.4)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/profile')
   await radio(page, 'avatars.turtle').check()
   await expect(page.getByText(m('profile.saved'))).toBeVisible()
@@ -74,7 +67,7 @@ test('the turtle is saved, selected after a reload and shown on the profile, les
 
 test('the picker works by keyboard: arrows move the selection, each option names its animal, targets are 44px (E08-REQ-24.6)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/profile')
   const group = page.getByRole('radiogroup', { name: m('profile.avatar') })
   await expect(group.getByRole('radio')).toHaveCount(8)
@@ -102,7 +95,7 @@ test('the picker works by keyboard: arrows move the selection, each option names
 
 test('choosing an avatar and saving moves no control (E08-REQ-24)', async ({ page }) => {
   const who = await newMember()
-  await signIn(page, who)
+  await signInAs(page, who)
   await page.goto('/profile')
   const tops = () => page.locator('main').evaluate((main) => [...main.querySelectorAll('input, button, a, label')].map((e) => Math.round(e.getBoundingClientRect().top + window.scrollY)))
   const before = await tops()
