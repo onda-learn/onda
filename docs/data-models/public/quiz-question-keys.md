@@ -3,7 +3,7 @@ title: "public.quiz_question_keys"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 related: [README.md, quiz-questions.md, ../../adr/0011-database-clients.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md]
 tags: [data-model, quiz, answer-key]
 ---
@@ -30,7 +30,7 @@ The shape follows the `kind` of the question.
 
 ## Constraints
 
-- `(question_id, lesson_id)` references one row of `public.quiz_questions`.
+- `(question_id, lesson_id)` references one row of `public.quiz_questions`. Deleting the question deletes its key.
 - `key` is a JSON object of at most 32 KiB.
 
 ## CRUD permissions

@@ -10,7 +10,7 @@ tags: [data-model, search, embeddings, lessons]
 
 # `public.lesson_passages`
 
-One searchable piece of a published lesson's text.
+One searchable piece of a published lesson's text. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |
