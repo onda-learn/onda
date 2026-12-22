@@ -82,6 +82,7 @@ These rules hold across all parts:
 - Activate the `diataxis-writer` skill before you create, restructure or shorten a doc under `docs/`. Keep one reader job per page.
 - Write repository docs in English: short sentences, plain words, one idea per sentence.
 - Keep personal values, research findings and untested ideas distinguishable.
+- Use the `no-ai-slop` skill to tighten prose that people will read. Use the `system-prompt-creator` skill before you write an agent's system prompt or skill.
 - A page in `docs/features/` or `docs/workflows/` carries `description`, `audience` and `shipped` in its front matter, and keeps behavior that is not built under a heading that starts with `Planned`. Agents read these pages to answer members. `docs/README.md` defines the fields.
 - Write an undecided idea or a possible future feature in no document. Raise it with the maintainer instead.
 - The repository is public. Never name private projects, clients or companies.

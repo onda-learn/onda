@@ -322,11 +322,25 @@
       "source": "tronghieu/agent-skills",
       "sourceType": "github"
     },
+    "no-ai-slop": {
+      "commit": "000650b156983f5159695b441477f4e63b25dc85",
+      "computedHash": "325408c3843e4a9d148a439fa665a0722d1248e23da8ef84646c9647ff4b3f88",
+      "skillPath": "skills/no-ai-slop/SKILL.md",
+      "source": "petergyang/no-ai-slop",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
       "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "skillPath": "skills/shadcn/SKILL.md",
       "source": "shadcn-ui/ui",
+      "sourceType": "github"
+    },
+    "system-prompt-creator": {
+      "commit": "eda8654d2d313680d9ea4b27e595f7d49b0f749b",
+      "computedHash": "4ab5d7ed3aa4c5ffe62fc5425c567f313a7eb1cd926788054aa4251ba4e5d652",
+      "skillPath": "skills/system-prompt-creator/SKILL.md",
+      "source": "tronghieu/agent-skills",
       "sourceType": "github"
     }
   },
