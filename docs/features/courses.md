@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a course arranges lessons into lectures, and how a learner sees their place on the course map."
+audience: [learner, admin]
+shipped: true
 related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---

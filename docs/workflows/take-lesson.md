@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a learner takes a lesson from video to quiz to summary, and resumes after leaving."
+audience: [learner]
+shipped: true
 related: [README.md, ../features/my-ocean.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
 tags: [learning, quiz, progress]
 ---

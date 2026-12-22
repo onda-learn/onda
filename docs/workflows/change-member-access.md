@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an operator suspends or reactivates a member, and what the member then sees."
+audience: [operator]
+shipped: false
 related: [README.md, ../features/account-access.md, ../adr/0010-member-rights.md]
 tags: [access, suspension]
 ---

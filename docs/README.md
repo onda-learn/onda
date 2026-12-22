@@ -75,4 +75,6 @@ Pages in `features/` and `workflows/` add three fields, because agents read thes
 | `audience` | A list from `learner`, `admin` and `operator`: who the page concerns |
 | `shipped` | `true` when the product does at least part of what the page describes, else `false` |
 
+Write each of the three fields on one line. Keep `description` to one sentence of at most 30 words, with no id and no path. `npm run check:docs` checks the fields.
+
 In these pages, put behavior that is not built yet under a heading that starts with `Planned`. Never mark it only in running text. An agent never sees a `Planned` section or a page with `shipped: false`.

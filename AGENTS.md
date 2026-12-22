@@ -16,6 +16,7 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run lint` | ESLint with the import-boundary rules |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
+| `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read |
 | `npm run test:unit` | Vitest unit band |
 | `npm run worker` | Start the job worker. Needs the local stack. `npm run worker:check` reports whether one is alive |
 | `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |

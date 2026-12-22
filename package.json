@@ -43,6 +43,7 @@
     "lint": "eslint .",
     "build:scenes": "node scripts/build-scenes.ts",
     "check:messages": "node scripts/check-messages.ts",
+    "check:docs": "node scripts/check-docs.ts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",

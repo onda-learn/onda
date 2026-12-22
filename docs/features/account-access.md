@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "Who can sign in, join by invitation and recover an account, and what an operator, an admin and a member may each do."
+audience: [learner, admin, operator]
+shipped: true
 related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
 tags: [access, invitations, recovery]
 ---

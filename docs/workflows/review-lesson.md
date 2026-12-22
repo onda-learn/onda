@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a learner reviews a question they answered before."
+audience: [learner]
+shipped: true
 related: [README.md, ../features/learning-progress.md, take-lesson.md]
 tags: [learning, review]
 ---

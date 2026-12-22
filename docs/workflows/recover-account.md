@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a member who lost access gets a new password by email."
+audience: [learner, operator]
+shipped: true
 related: [README.md, ../features/account-access.md, change-member-access.md]
 tags: [access, recovery]
 ---

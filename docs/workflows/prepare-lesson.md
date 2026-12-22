@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an admin turns existing material into an ordered draft lesson."
+audience: [admin]
+shipped: false
 related: [README.md, ../features/lesson-activities.md, ../features/lesson-media.md, publish-lesson.md]
 tags: [authoring, video, quiz]
 ---

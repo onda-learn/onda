@@ -23,6 +23,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run check:messages
+      - run: npm run check:docs
 
   unit:
     name: Unit

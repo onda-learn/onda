@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an operator invites a person, and how that person joins and sets a password."
+audience: [learner, operator]
+shipped: true
 related: [README.md, ../features/account-access.md, recover-account.md]
 tags: [access, invitation]
 ---

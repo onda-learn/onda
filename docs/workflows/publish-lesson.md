@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an admin checks a draft in preview and releases it to members."
+audience: [admin]
+shipped: false
 related: [README.md, ../features/lesson-publication.md, prepare-lesson.md, take-lesson.md]
 tags: [publication, preview]
 ---

@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "Which video sources a lesson can play, and how an admin keeps documents and notes with a lesson."
+audience: [admin]
+shipped: false
 related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md]
 tags: [video, documents, notes]
 ---

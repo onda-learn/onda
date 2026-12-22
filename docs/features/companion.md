@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-22
 updated: 2026-12-22
+description: "What Mây, the learner's AI companion, answers, where a learner meets it and which topics it declines."
+audience: [learner]
+shipped: false
 related: [README.md, my-ocean.md, learning-progress.md, lesson-media.md, ../adr/0004-agent-runtime.md, ../adr/0022-agent-reply-guardrails.md]
 tags: [companion, may, ai, safety]
 ---

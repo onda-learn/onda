@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "Who can see a draft lesson, how an admin previews it and what publishing it changes."
+audience: [admin]
+shipped: false
 related: [README.md, ../workflows/publish-lesson.md, lesson-activities.md, lesson-media.md]
 tags: [lessons, publication, permissions]
 ---

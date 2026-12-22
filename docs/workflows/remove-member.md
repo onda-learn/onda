@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an operator removes a member who has left, and what stays of their records."
+audience: [operator]
+shipped: false
 related: [README.md, ../features/account-access.md, change-member-access.md, ../adr/0017-soft-delete.md]
 tags: [access, removal]
 ---

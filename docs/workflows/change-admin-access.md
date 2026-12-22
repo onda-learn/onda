@@ -4,6 +4,9 @@ type: workflow
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an operator grants or revokes a member's admin rights."
+audience: [operator]
+shipped: false
 related: [README.md, ../features/account-access.md, change-member-access.md]
 tags: [access, admin]
 ---

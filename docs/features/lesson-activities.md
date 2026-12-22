@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How an admin builds a lesson from one learning goal and an ordered sequence of videos and quizzes."
+audience: [admin]
+shipped: false
 related: [README.md, ../workflows/prepare-lesson.md, lesson-media.md, learning-progress.md]
 tags: [lessons, activities, authoring]
 ---

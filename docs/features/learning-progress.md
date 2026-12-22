@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
+audience: [learner]
+shipped: true
 related: [README.md, lesson-activities.md, ../workflows/take-lesson.md, ../workflows/review-lesson.md, ../adr/0010-member-rights.md]
 tags: [learning, feedback, progress]
 ---

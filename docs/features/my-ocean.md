@@ -4,6 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
+description: "How a learner earns stars, keeps a streak and grows a private reef, and what the home page shows."
+audience: [learner]
+shipped: true
 related: [README.md, learning-progress.md, courses.md, ../workflows/take-lesson.md, ../adr/0005-language-and-time.md, ../adr/0010-member-rights.md, ../data-models/public/activity-progress.md, ../data-models/public/question-attempts.md]
 tags: [rewards, streak, my-ocean, reef]
 ---
