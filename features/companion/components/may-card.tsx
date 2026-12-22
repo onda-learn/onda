@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { contextLine, latestExchange, type MayStatus, type Place, type ThreadItem } from '@/features/companion/chat-state'
+import { contextLine, latestExchange, type LessonPlace, type MayStatus, type ThreadItem } from '@/features/companion/chat-state'
 import { CHOICE_KEY, type Choice } from '@/features/companion/quick-choices'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -23,7 +23,7 @@ export function MayCard({
   onRetry,
   ref,
 }: {
-  place: Place
+  place: LessonPlace
   items: ThreadItem[]
   choices: Choice[]
   status?: MayStatus

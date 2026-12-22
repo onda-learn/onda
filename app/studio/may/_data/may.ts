@@ -1,14 +1,15 @@
-import type { MayStatus, MayStep, Place, ThreadItem } from '@/features/companion/chat-state'
+import type { LessonPlace, MayStatus, MayStep, Place, ThreadItem } from '@/features/companion/chat-state'
 import type { Topic } from '@/server/agents/declined'
 import type { MayChat } from '@/features/companion/components/may-chat'
+import { homeItems } from '@/features/companion/conversation'
 import { quickChoices } from '@/features/companion/quick-choices'
 import { quiz } from '../../quiz/_data/quiz'
 import { lesson } from '../../video/_data/lesson'
 
 export const LESSON = lesson.lessonTitle
-export const VIDEO_PLACE: Place = { step: 'video', position: '0:06' }
-const QUIZ_PLACE: Place = { step: 'quiz', position: `${quiz.questionIndex}/${quiz.questionCount}` }
-const SUMMARY_PLACE: Place = { step: 'summary' }
+export const VIDEO_PLACE: LessonPlace = { step: 'video', position: '0:06' }
+const QUIZ_PLACE: LessonPlace = { step: 'quiz', position: `${quiz.questionIndex}/${quiz.questionCount}` }
+const SUMMARY_PLACE: LessonPlace = { step: 'summary' }
 
 export const say = (id: string, kind: 'learner' | 'may', text: string): ThreadItem => ({ id, kind, text })
 
@@ -28,7 +29,9 @@ const exchange: ThreadItem[] = [
 // `declined`: the last item is the fixed reply of this topic, whose words the page takes from the message keys.
 type MayMock = { items: ThreadItem[]; status: MayStatus; draft?: string; declined?: Topic }
 
-export const mocks: Record<'opening' | 'conversation' | 'typing' | 'waiting' | 'replying' | 'failed' | 'declined' | 'long', MayMock> = {
+export const mocks: Record<'opening' | 'conversation' | 'typing' | 'waiting' | 'replying' | 'failed' | 'declined' | 'long' | 'home', MayMock> = {
+  // The home page's conversation as a learner finds it: Mây's opening line and one suggestion, no card.
+  home: { items: homeItems([], { declined: () => '' }), status: 'idle' },
   opening: { items: opened(VIDEO_PLACE), status: 'idle' },
   conversation: { items: exchange, status: 'idle' },
   typing: { items: exchange, status: 'idle', draft: 'Is there a more natural way to ask?' },
@@ -61,7 +64,7 @@ type CardProps = Omit<React.ComponentProps<typeof MayChat>, 'lesson' | 'place' |
 
 // What each lesson mock shows of Mây's card. A quick choice and its reply are messages of the thread, the same ones the conversation shows.
 // A hint never names the right choice.
-const CARDS: Record<MayStep, { place: Place; states: Record<string, CardProps> }> = {
+const CARDS: Record<MayStep, { place: LessonPlace; states: Record<string, CardProps> }> = {
   video: {
     place: VIDEO_PLACE,
     states: {

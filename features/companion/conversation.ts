@@ -88,6 +88,12 @@ export function threadItems(
   return items
 }
 
+// The thread of the home conversation: Mây's opening, then every message in order. It has no lesson and no divider.
+export const homeItems = (messages: StoredMessage[], o: { declined: (topic: Topic) => string }): ThreadItem[] => [
+  { id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } },
+  ...withoutResent(messages).map((m): ThreadItem => (m.role === 'assistant' ? { id: m.id, kind: 'may', text: m.declined ? o.declined(m.declined) : m.text } : { id: m.id, kind: 'learner', text: m.text })),
+]
+
 // What the card offers, from the stored messages of this step.
 export function cardState(step: MayStep, messages: StoredMessage[], o: { questionId?: string; checked?: boolean; transcript?: boolean }): CardState {
   const mine = messages.filter((m) => m.role === 'user' && m.context?.step === step)

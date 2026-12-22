@@ -53,7 +53,7 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 The learner's first screen, at `/`. It answers one question: what do I learn today? Sign-in, the end of first run, the end of a lesson (the summary) and My Ocean all lead to it. Three blocks fit one phone screen, then the courses follow.
 
-1. **Greeting.** The learner's avatar and display name, and one short line spoken by Mây. The line depends on the state:
+1. **Greeting.** The learner's avatar and display name, and one short line spoken by Mây. With a model configured, Mây's picture opens [her conversation](companion.md#the-home-conversation). The line depends on the state:
 
    | State | Line (English) |
    | --- | --- |

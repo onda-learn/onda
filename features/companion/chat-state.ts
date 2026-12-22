@@ -3,7 +3,9 @@ export type MayStep = 'video' | 'quiz' | 'summary'
 export type MayStatus = 'idle' | 'replying' | 'failed'
 
 // Where in the lesson the learner opened the conversation. `position` is a playback time or a question number.
-export type Place = { step: MayStep; position?: string }
+export type Place = { step: MayStep | 'home'; position?: string }
+// A place in a lesson: the card and the invitation exist only there.
+export type LessonPlace = Place & { step: MayStep }
 
 // `opened` is the divider and Mây's opening line. Their words come from message keys, not from the item.
 export type ThreadItem = { id: string; kind: 'opened'; lesson: string; place: Place } | { id: string; kind: 'learner' | 'may'; text: string }
@@ -39,7 +41,7 @@ export const submitsOnKey = (e: { key: string; shiftKey: boolean; isComposing?: 
 export const contextLine = (parts: (string | undefined)[]) => parts.filter(Boolean).join(' · ')
 
 // The suggestions belong to the latest opening and go once the learner writes after it.
-export function showSuggestions(items: ThreadItem[]): MayStep | null {
+export function showSuggestions(items: ThreadItem[]): Place['step'] | null {
   const last = items.findLastIndex((i) => i.kind === 'opened')
   const at = items[last]
   if (!at || at.kind !== 'opened') return null

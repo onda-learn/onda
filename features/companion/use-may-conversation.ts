@@ -18,7 +18,8 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
 
 // One learner's conversation with Mây about one lesson: the stored messages, the open run and the actions on them.
 // A reload starts from the stored messages. A run still open is followed to its end.
-export function useMayConversation(lessonId: string, loaded: LoadedConversation) {
+// `lessonId` is null for the conversation on the home page, which belongs to no lesson.
+export function useMayConversation(lessonId: string | null, loaded: LoadedConversation) {
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(threadReducer, loaded, initialThread)
   const { runId, status } = state

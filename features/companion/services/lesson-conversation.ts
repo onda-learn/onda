@@ -18,8 +18,15 @@ const contextOf = (value: unknown): MessageContext | null =>
 
 export async function getLessonConversation(client: Client, memberId: string, lessonId: string): Promise<Result<LoadedConversation>> {
   if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
+  return read(client, memberId, lessonId)
+}
+
+// The learner's one conversation that belongs to no lesson: the one they open from the home page.
+export const getHomeConversation = (client: Client, memberId: string) => read(client, memberId, null)
+
+async function read(client: Client, memberId: string, lessonId: string | null): Promise<Result<LoadedConversation>> {
   const empty = ok({ messages: [], activeRunId: null, failed: false })
-  const conversation = await client.from('agent_conversations').select('id').eq('member_id', memberId).eq('agent_key', 'may').eq('lesson_id', lessonId).maybeSingle()
+  const conversation = await client.from('agent_conversations').select('id').eq('member_id', memberId).eq('agent_key', 'may').filter('lesson_id', lessonId === null ? 'is' : 'eq', lessonId).maybeSingle()
   if (conversation.error) return unavailable('conversation', conversation.error)
   if (!conversation.data) return empty
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { AgentDefinition } from './definitions.ts'
+import { searchLessonsAs } from '../lessons/search-lessons.ts'
 import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
 import { defineTool, ToolError, type BodyContext, type Tool } from './tool.ts'
@@ -127,8 +128,52 @@ const readPage = defineTool({
   },
 })
 
+// A piece of lesson text as the model sees it. `ref` is the piece's id: the model passes it back, and RLS decides whether it is readable.
+type PieceRow = { id: string; title: string; kind: string; start_seconds: string | null; text: string }
+const piece = (r: PieceRow) => ({ ref: r.id, lesson: r.title, kind: r.kind, ...(r.start_seconds === null ? {} : { start: Number(r.start_seconds) }), text: r.text })
+
+// At most 5 pieces of up to 2,000 characters each, so a result may reach 12,000 characters.
+const searchLessonsTool = defineTool({
+  key: 'search_lessons',
+  description: "Find the pieces of the learner's lessons that fit a question. Each piece has its lesson title, its kind, where it starts in a video and a ref for read_lesson_part.",
+  level: 'read',
+  schema: z.strictObject({ question: z.string().trim().min(1).max(500) }),
+  allow: () => true,
+  maxCalls: 3,
+  maxResultChars: 12_000,
+  run: async ({ question }, ctx) => {
+    const found = await searchLessonsAs(ctx.db, question, { limit: 5 })
+    if (!found.ok) return { unavailable: true }
+    if (found.hits.length === 0) return { pieces: [] }
+    const rows = await ctx.db((tx) => tx<PieceRow[]>`select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join public.lessons l on l.id = p.lesson_id where p.id in ${tx(found.hits.map((h) => h.id))}`)
+    const byId = new Map(rows.map((r) => [r.id, r]))
+    return { pieces: found.hits.flatMap((h) => (byId.has(h.id) ? [piece(byId.get(h.id)!)] : [])) }
+  },
+})
+
+// The piece and the one before and after it in the same lesson, in order. RLS hides the pieces of a draft or a deleted lesson, so they are not found.
+const readLessonPart = defineTool({
+  key: 'read_lesson_part',
+  description: 'Read one piece from search_lessons by its ref, with the piece before it and the piece after it in the same lesson.',
+  level: 'read',
+  schema: z.strictObject({ ref: z.string().max(64) }),
+  allow: () => true,
+  maxCalls: 4,
+  run: async ({ ref }, ctx) => {
+    if (!z.uuid().safeParse(ref).success) throw new ToolError('not_found', 'No such piece is available to you.')
+    const rows = await ctx.db(
+      (tx) => tx<PieceRow[]>`
+        with at as (select lesson_id, position from public.lesson_passages where id = ${ref})
+        select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join at on at.lesson_id = p.lesson_id join public.lessons l on l.id = p.lesson_id
+        where p.position between at.position - 1 and at.position + 1 order by p.position`,
+    )
+    if (rows.length === 0) throw new ToolError('not_found', 'No such piece is available to you.')
+    return { pieces: rows.map(piece) }
+  },
+})
+
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>
