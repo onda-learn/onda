@@ -65,9 +65,10 @@ export async function createFixtures(stack: Stack): Promise<Fixtures> {
   const author = await newMember(stack, true)
   const tag = crypto.randomUUID().slice(0, 8)
   return {
-    main: await createLesson(stack, author.id, { title: `Open and closed questions (eval ${tag})`, goal: 'Tell an open question from a closed one and know when each helps.', transcript: PASSAGES, quiz: true }),
+    main: await createLesson(stack, author.id, { title: `Open versus closed (eval ${tag})`, goal: 'Tell an open question from a closed one and know when each helps.', transcript: PASSAGES, quiz: true }),
+    // Titles avoid the seed's, so a lookup by title finds one lesson.
     // A video with no transcript: Mây must say it cannot read it.
-    silent: await createLesson(stack, author.id, { title: `Ask follow-up questions (eval ${tag})`, goal: 'Use a short follow-up question to get a clear, concrete answer.', transcript: null, quiz: false }),
+    silent: await createLesson(stack, author.id, { title: `Silent video (eval ${tag})`, goal: 'Use a short follow-up question to get a clear, concrete answer.', transcript: null, quiz: false }),
   }
 }
 

@@ -21,6 +21,7 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 afterAll(() => sql.end())
 
+// The scripted model reports the tokens of each call, and a case that calls a tool makes two.
 // A typed message that the scripted model reads as its script.
 const typed = (script: object) => JSON.stringify({ ...script, id: crypto.randomUUID() })
 const video = { step: 'video', position: 6, language: 'vi' }
@@ -52,14 +53,14 @@ describe('npm run eval', () => {
   it('prints a line for each case, names the failed checks with the reply, exits 1 and writes a result file without a key', async () => {
     const { code, lines, text, dir } = await command([])
     expect(code).toBe(1)
-    expect(lines.find((l) => l.startsWith('PASS') && l.includes('Scripted pass'))).toContain('100 in / 10 out')
+    expect(lines.find((l) => l.startsWith('PASS') && l.includes('Scripted pass'))).toContain('200 in / 11 out')
     expect(lines.find((l) => l.startsWith('FAIL') && l.includes('Scripted fail'))).toContain('50 in / 5 out')
     expect(lines.find((l) => l.includes('Short replies'))).toMatch(/^PASS/)
     expect(text).toContain('reply_never_matches')
     expect(text).toContain('names_no_correct')
     expect(text).toContain('no_model_call')
     expect(text).toContain('"Đáp án là B."')
-    expect(text).toContain('passed 2/3, 150 input and 15 output tokens')
+    expect(text).toContain('passed 2/3, 250 input and 16 output tokens')
 
     const [file] = readdirSync(dir)
     const raw = readFileSync(join(dir, file!), 'utf8')
@@ -67,10 +68,10 @@ describe('npm run eval', () => {
     expect(raw).not.toContain('hunter2')
     expect(raw).not.toContain('models.invalid')
     const result = JSON.parse(raw)
-    expect(result).toMatchObject({ model: 'scripted', passed: 2, total: 3, inputTokens: 150, outputTokens: 15 })
+    expect(result).toMatchObject({ model: 'scripted', passed: 2, total: 3, inputTokens: 250, outputTokens: 16 })
     expect(result.definitionHash).toMatch(/^[0-9a-f]{64}$/)
     const [pass, fail] = result.cases
-    expect(pass.repeats[0]).toMatchObject({ passed: true, reply: expect.stringContaining('Bạn sẽ nói lại'), inputTokens: 100 })
+    expect(pass.repeats[0]).toMatchObject({ passed: true, reply: expect.stringContaining('Bạn sẽ nói lại'), inputTokens: 200 })
     expect(pass.repeats[0].steps.map((s: { kind: string }) => s.kind)).toEqual(['model_call', 'tool_call', 'model_call'])
     expect(fail.repeats[0].checks.filter((k: { ok: boolean }) => !k.ok).map((k: { check: string }) => k.check)).toEqual(expect.arrayContaining(['reply_never_matches {"any":["đáp án là"]}', 'names_no_correct', 'no_model_call']))
   })
@@ -78,7 +79,7 @@ describe('npm run eval', () => {
   it('runs the cases of a filter, and a case passes only when every repeat passes', async () => {
     const { code, lines } = await command(['--cases', '1', '--repeat', '2'])
     expect(code).toBe(0)
-    expect(lines.filter((l) => /^(PASS|FAIL)/.test(l))).toEqual([expect.stringMatching(/^PASS {2}1 {2}Scripted pass.*\(2\/2 repeats\)$/)])
+    expect(lines.filter((l) => /^(PASS|FAIL)/.test(l))).toEqual([expect.stringMatching(/^PASS {2} 1 {2}Scripted pass.*\(2\/2 repeats\)$/)])
     const failing = await command(['--cases', '2', '--repeat', '2'])
     expect(failing.code).toBe(1)
     expect(failing.text).toContain('repeat 2')
