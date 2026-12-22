@@ -33,6 +33,7 @@
     "submit": "Lưu và tiếp tục",
     "submitting": "Đang lưu…",
     "error": "Mật khẩu cần ít nhất {min} ký tự.",
+    "errorSamePassword": "Chọn mật khẩu khác mật khẩu hiện tại nhé.",
     "errorDisplayName": "Tên hiển thị cần 1 đến 80 ký tự.",
     "expiredTitle": "Liên kết đã hết hạn",
     "expiredBody": "Nhờ người quản lý Onda gửi email mới.",

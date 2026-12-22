@@ -27,7 +27,7 @@ Training staff can publish without access to Studio. An invitation alone grants 
 
 ## Account changes
 
-The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. On first sign-in a member sets up their profile on one screen: a display name of 1 to 80 characters, an optional nickname and an optional avatar. An installation that signs in with passwords asks for the first password there too. With an AI model configured, the home page that follows opens [Mây's first meeting](companion.md#the-first-meeting). A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
+The pilot assumes email and password sign-in with public signup disabled. [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda. An invalid, used or expired link directs the member to the operator for a fresh email and starts no session. On first sign-in a member sets up their profile on one screen: a display name of 1 to 80 characters, an optional nickname and an optional avatar. An installation that signs in with passwords asks for the first password there too. With an AI model configured, the home page that follows opens [Mây's first meeting](companion.md#the-first-meeting). A new password must differ from the current one. A validation error shows beside its field. Recovery asks for a new password only and preserves the account’s existing permissions. **Built.**
 
 ## Sign-in method
 

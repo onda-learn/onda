@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { completeFirstRun, getMember, saveAvatar, saveLocale, signIn, updateNames } from '@/features/access/services/member-service'
+import { completeFirstRun, getMember, saveAvatar, saveLocale, setPassword, signIn, updateNames } from '@/features/access/services/member-service'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
@@ -125,6 +125,14 @@ describe('completeFirstRun', () => {
     const client = await signedIn(a)
     expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'turtle', password: 'a-new-password-1' })).success).toBe(true)
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh', nickname: 'Min', avatar: 'turtle' })
+  })
+
+  it('tells a password equal to the current one apart from a weak one', async () => {
+    const a = await account()
+    const client = await signedIn(a)
+    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', password: a.password })).toEqual({ success: false, error: 'conflict' })
+    expect(await setPassword(client, a.id, { password: a.password })).toEqual({ success: false, error: 'conflict' })
+    expect(await setPassword(client, a.id, { password: '123' })).toEqual({ success: false, error: 'invalid' })
   })
 
   it('keeps nickname and avatar unset when the password is refused', async () => {

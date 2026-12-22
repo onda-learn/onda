@@ -132,25 +132,33 @@ export function MayMemory({
             </>
           )}
           <div className="mt-2 flex justify-end">
-            <QuietAction onClick={() => setConfirm(true)}>{t('removeAll')}</QuietAction>
+            <span data-remove-all className="contents">
+              <QuietAction onClick={() => setConfirm(true)}>{t('removeAll')}</QuietAction>
+            </span>
           </div>
         </>
       )}
       <Dialog open={confirm} onOpenChange={setConfirm}>
         <DialogContent
           className="bg-surface p-5"
-          onCloseAutoFocus={(e) => {
-            // The control that opened the dialog is gone once everything is removed.
-            if (!emptied.current) return
+          // Opened by state, the dialog has no trigger to give focus back to: it starts on "keep" and returns to the opener by hand.
+          onOpenAutoFocus={(e) => {
             e.preventDefault()
-            heading.current?.focus()
+            document.querySelector<HTMLElement>('[data-keep] button')?.focus()
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault()
+            // The opener is gone once everything is removed.
+            ;(emptied.current ? heading.current : root.current?.querySelector<HTMLElement>('[data-remove-all] button'))?.focus()
           }}
         >
           <DialogTitle className="text-lg font-bold">{t('confirmTitle')}</DialogTitle>
           <p className="mt-2 text-base">{t('confirmBody')}</p>
           <div className="mt-4 flex flex-col gap-1">
             <PrimaryAction onClick={() => void dropAll()}>{t('removeAll')}</PrimaryAction>
-            <QuietAction onClick={() => setConfirm(false)}>{t('keep')}</QuietAction>
+            <span data-keep className="contents">
+              <QuietAction onClick={() => setConfirm(false)}>{t('keep')}</QuietAction>
+            </span>
           </div>
         </DialogContent>
       </Dialog>

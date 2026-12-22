@@ -2,7 +2,7 @@
 title: "Closing the \"remove all\" confirmation drops keyboard focus to the page"
 type: bug-report
 severity: low
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-may-memory-session.md"
 commit: 0c06eb7

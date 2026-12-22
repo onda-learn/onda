@@ -33,6 +33,7 @@
     "submit": "Save and continue",
     "submitting": "Saving…",
     "error": "Use at least {min} characters.",
+    "errorSamePassword": "Use a different password from your current one.",
     "errorDisplayName": "Display name needs 1 to 80 characters.",
     "expiredTitle": "This link no longer works",
     "expiredBody": "Ask your Onda manager for a new email.",

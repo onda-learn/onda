@@ -23,6 +23,7 @@ export function SetPasswordScreen({ recovery = false, nameOnly = false }: { reco
     const result = await (recovery ? setPasswordAction(form) : completeFirstRunAction(form))
     if (result.success) return router.replace('/')
     if (redirectOnLoss(result.error)) return
+    if (result.error === 'conflict') return setStatus('same-password')
     setStatus(result.error !== 'invalid' ? 'unavailable' : failure(Object.fromEntries(form)))
   }
 
