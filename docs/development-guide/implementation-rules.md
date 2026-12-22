@@ -15,7 +15,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 ## Test first
 
 - Write a failing test before you change behavior.
-- Prove each behavior in the cheapest band that can verify it ([ADR-0018](../adr/0018-integration-tests.md)).
+- Prove each behavior in the cheapest band that can verify it ([ADR-0018](../adr/0018-integration-tests.md)). [Testing](../testing/README.md) holds the rules for each band.
 - Logic that needs no database gets a unit test. A policy, a grant, a constraint or a Postgres function gets an integration test on real Postgres.
 - Before you change untested logic, add a test for its current behavior.
 - Docs, configuration and generated code are exempt.

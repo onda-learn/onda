@@ -76,4 +76,5 @@ We will test in three bands, each with one job.
 
 ## Links
 
+- [Testing](../testing/README.md): the rules that carry out this decision
 - [Supabase: testing overview](https://supabase.com/docs/guides/local-development/testing/overview)

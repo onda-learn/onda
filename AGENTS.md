@@ -31,6 +31,7 @@ Run the narrow command for what you changed. CI runs them all.
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
 | Code or tests | `docs/development-guide/implementation-rules.md` |
+| A test, a test report or a manual session | `docs/testing/README.md` |
 | Tables, migrations, RLS | `docs/data-models/README.md`, then activate the `data-model-designer` skill before you design or edit a model |
 | Learning design, or anything in `docs/research/` | `docs/research/README.md` for the evidence and confidence rules |
 | Licensing or contributions | `LICENSE.md`, `COMMERCIAL.md`, `CLA.md` |

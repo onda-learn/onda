@@ -1,0 +1,47 @@
+---
+title: "Testing"
+type: index
+status: accepted
+created: 2026-12-22
+updated: 2026-12-22
+related: [principles.md, browser-tests.md, test-data.md, manual-testing.md, ../adr/0018-integration-tests.md, ../development-guide/implementation-rules.md]
+tags: [index, testing]
+---
+
+# Testing
+
+How Onda tests. [ADR-0018](../adr/0018-integration-tests.md) holds the decision and its reasons.
+
+| Page | Read it before you |
+| --- | --- |
+| [Principles](principles.md) | Choose a band for a test, or report what a test run proves |
+| [Browser tests](browser-tests.md) | Write or change a Playwright test |
+| [Test data](test-data.md) | Create rows in an integration or browser test |
+| [Manual testing](manual-testing.md) | Plan or run a test by hand |
+
+## Bands
+
+| Band | Tool | Files | Command |
+| --- | --- | --- | --- |
+| Unit | Vitest | `**/__tests__/**/*.test.ts` | `npm run test:unit` |
+| Integration | Vitest on the local Supabase stack | `**/__integration_tests__/**/*.integration.test.ts` | `npm run test:integration` |
+| Browser | Playwright on a production build | `tests/e2e/*.spec.ts` | `npm run test:e2e` |
+
+- The integration and browser bands need `npm run db:start`.
+- `studio.spec.ts` runs on `next dev`, because the studio does not exist in a production build.
+- `BASE_URL=<url> npm run test:smoke` signs in against a deployed URL. It needs no local stack.
+
+## Checks outside the bands
+
+| Check | Command | Runs |
+| --- | --- | --- |
+| Look of every studio screen at 390 and 1280 px | `ONDA_VISUAL=1 npm run test:e2e -- visual-studio` | On request. Baselines are local and not committed. |
+| Manual session | See [Manual testing](manual-testing.md) | When a person or an agent is named to run it |
+
+## Records
+
+| Folder | Holds |
+| --- | --- |
+| [`manual-sessions/`](manual-sessions/) | Manual test plans and session notes |
+| [`bugs/`](bugs/) | Bug reports from manual sessions |
+| [`screenshots/`](screenshots/) | Evidence that a session note or a bug report cites |
