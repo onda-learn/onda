@@ -99,7 +99,6 @@ We will keep each skill as an instruction file in the repository, list its descr
 
 ### Not decided
 
-- Whether an organization can write skills or coaching notes of its own, and how such text is kept from overriding the shared rules.
 - Whether a skill carries its own test conversations.
 
 ## Confirmation
