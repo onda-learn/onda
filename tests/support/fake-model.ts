@@ -4,11 +4,19 @@ import type { AddressInfo } from 'node:net'
 // A fake OpenAI-compatible endpoint: chat completions as a server-sent event stream. A test scripts each
 // reply by the request it receives, and reads back every request the endpoint saw.
 export type FakeReply =
-  | { parts?: string[]; pauseMs?: number; usage?: { prompt: number; completion: number; cached?: number } | null; finish?: 'stop' | 'length'; model?: string }
+  // `toolCalls`: the reply asks for these calls, the way an OpenAI-compatible endpoint streams them.
+  | { parts?: string[]; toolCalls?: { id: string; name: string; arguments: string }[]; pauseMs?: number; usage?: { prompt: number; completion: number; cached?: number } | null; finish?: 'stop' | 'length'; model?: string }
   | { status: number }
   | { hang: true }
 
-export type FakeRequest = { authorization: string | undefined; body: { model: string; max_tokens?: number; stream?: boolean; messages: { role: string; content: string }[] } }
+export type FakeRequest = { authorization: string | undefined; body: {
+    model: string
+    max_tokens?: number
+    stream?: boolean
+    messages: { role: string; content: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }[]
+    tools?: { type: string; function: { name: string; description?: string; parameters?: unknown } }[]
+  }
+}
 export type FakeModel = { baseUrl: string; requests: FakeRequest[]; close: () => Promise<void> }
 
 const readBody = (req: IncomingMessage) =>
@@ -37,7 +45,10 @@ export async function startFakeModel(respond: (request: FakeRequest, call: numbe
       if (res.destroyed) return
       chunk([{ index: 0, delta: { content: part }, finish_reason: null }])
     }
-    chunk([{ index: 0, delta: {}, finish_reason: reply.finish ?? 'stop' }])
+    for (const [index, c] of (reply.toolCalls ?? []).entries()) {
+      chunk([{ index: 0, delta: { tool_calls: [{ index, id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments } }] }, finish_reason: null }])
+    }
+    chunk([{ index: 0, delta: {}, finish_reason: reply.toolCalls?.length ? 'tool_calls' : (reply.finish ?? 'stop') }])
     const usage = reply.usage === undefined ? { prompt: 5, completion: 3 } : reply.usage
     if (usage) chunk([], { prompt_tokens: usage.prompt, completion_tokens: usage.completion, total_tokens: usage.prompt + usage.completion, prompt_tokens_details: { cached_tokens: usage.cached ?? 0 } })
     res.write('data: [DONE]\n\n')

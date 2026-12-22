@@ -76,6 +76,26 @@ A failed call ends the run with a code and no provider text: `model_unauthorized
 2. In `.env.local`, set `ONDA_MODEL_DIALOGUE=openai-compatible:llama3.2` and `ONDA_MODEL_BASE_URL=http://127.0.0.1:11434/v1`. Leave `ONDA_MODEL_API_KEY` unset.
 3. Start the worker with `npm run worker`, and start a run.
 
+### Add a tool or a skill
+
+An agent is a declaration in `server/agents/definitions.ts` ([ADR-0004](docs/adr/0004-agent-runtime.md), [ADR-0024](docs/adr/0024-agent-skills.md)). Its `allow` rule says which members may start it.
+
+To add a tool:
+
+1. Register it with `defineTool` in `server/agents/tools.ts`: a key, a description, a zod schema, a level (`read` or `write`), an `allow` rule and a body. A tool of level `approve` is refused until the approval flow exists.
+2. Query only through the body's `db`. It runs a transaction as the member, so RLS filters every row. Never import a privileged client.
+3. Throw `ToolError(code, text)` for a refusal the model should read. Any other error reaches the model as `tool_failed`, with no detail.
+4. List the key in the agent's `tools`. Write a failing test first: unit for the checks, integration for the rows the member may and may not see.
+
+To add a skill:
+
+1. Create `server/agents/skills/<name>/SKILL.md`. The front matter holds `name`, equal to the folder, and `description`, which says when to load it. Add `metadata:` with an indented `tools:` line, a space-separated list, for each tool the skill unlocks. A tool that a skill names is refused until the model loads that skill.
+2. Write the body in English. Add no script and no executable file.
+3. List the name in the agent's `skills`. The agent must list every tool that the skill names.
+4. Run `npm run check:agents`. CI runs it too.
+
+An entry point that already knows the task passes `entrySkill` to `startRun`, and the run loads that skill before the first model call.
+
 ### Run stream
 
 While a model writes, the worker sends the reply in small batches to the private Broadcast channel `agent-run:<run id>`. A batch goes out every 200 milliseconds, or at once when 500 characters wait. A last `end` event says how the run ended. Only the member who owns the run, while active, can join the channel, and no browser can send on it. The worker sends with `realtime.send` over its Postgres connection, so its database role must be allowed to write `realtime.messages`. The `postgres` role is. The stream is a view: the stored message is the answer.

@@ -59,3 +59,4 @@ Profile `self-read/server-write`.
 - A second submission with the same `id` stores nothing.
 - A reply that the term check stopped is stored as the fixed reply ([ADR-0022](../../adr/0022-agent-reply-guardrails.md)).
 - No admin reads this table.
+- An assistant message holds `text` parts and `tool-call` parts. A `tool` message holds one `tool-result` part, whose `output` is `json` or, for a refused call, `error-json`. A loaded skill's body is the result of `load_skill` ([ADR-0024](../../adr/0024-agent-skills.md)).

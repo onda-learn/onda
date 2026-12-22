@@ -412,7 +412,7 @@ isOneToOne: false
 { Args: { "p_run_id": string }; Returns: undefined
                            },
 "start_agent_run":
-{ Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
+{ Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
                            }
           }
           Enums: {

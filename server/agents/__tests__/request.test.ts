@@ -1,14 +1,18 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { agents, definitionHash, may, safetyRules, systemText, type AgentDefinition } from '../definitions.ts'
+import { tools } from '../tools.ts'
 import { buildRequest, UNTRUSTED_CLOSE, UNTRUSTED_OPEN } from '../request.ts'
 
 const user = (text: string, context: unknown = null) => ({ role: 'user', content: [{ type: 'text', text }], context })
 const assistant = (text: string) => ({ role: 'assistant', content: [{ type: 'text', text }], context: null })
 
 describe('the agent declaration', () => {
-  it('holds the key, the prompt file, empty tool and skill lists, and two limits', () => {
+  it('holds the key, the prompt file, the one tool, the one skill, and two limits', () => {
     expect(agents.may).toBe(may)
-    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: [], skills: [] })
+    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson'], skills: ['self-check'] })
     expect(may.maxSteps).toBeGreaterThan(0)
     expect(may.maxOutputTokens).toBeGreaterThan(0)
   })
@@ -24,9 +28,25 @@ describe('the agent declaration', () => {
     const hash = definitionHash(may)
     expect(hash).toMatch(/^[0-9a-f]{64}$/)
     expect(definitionHash({ ...may })).toBe(hash)
-    for (const change of [{ key: 'x' }, { maxSteps: 99 }, { maxOutputTokens: 1 }, { tools: ['t'] }, { skills: ['s'] }]) {
+    for (const change of [{ key: 'x' }, { maxSteps: 99 }, { maxOutputTokens: 1 }, { tools: [] }, { skills: [] }]) {
       expect(definitionHash({ ...may, ...change })).not.toBe(hash)
     }
+  })
+})
+
+describe('what the hash covers', () => {
+  const copy = { ...tools.get_lesson!, description: 'Another description.' }
+
+  it('changes with the description of a tool the agent lists', () => {
+    expect(definitionHash(may, { ...tools, get_lesson: copy })).not.toBe(definitionHash(may))
+  })
+
+  it('changes with the skill index in the system text', () => {
+    expect(systemText(may)).toContain('- self-check: ')
+    const other = { ...may, skillsDir: mkdtempSync(join(tmpdir(), 'skills-')) }
+    mkdirSync(join(other.skillsDir, 'self-check'))
+    writeFileSync(join(other.skillsDir, 'self-check/SKILL.md'), '---\nname: self-check\ndescription: A new description.\n---\nBody.\n')
+    expect(definitionHash(other)).not.toBe(definitionHash(may))
   })
 })
 
@@ -71,5 +91,29 @@ describe('building a request', () => {
   it('joins text parts and skips parts that are not text', () => {
     const content = [{ type: 'text', text: 'a' }, { type: 'image', url: 'u' }, { type: 'text', text: 'b' }]
     expect(buildRequest(may, [{ role: 'user', content, context: null }]).messages[0]!.content).toBe('a\nb')
+  })
+
+  it('turns a stored tool call and tool result into an assistant message with a call and a tool message', () => {
+    const call = { type: 'tool-call', toolCallId: 'c1', toolName: 'get_lesson', input: { lesson_id: 'l' } }
+    const ok = { type: 'tool-result', toolCallId: 'c1', toolName: 'get_lesson', output: { type: 'json', value: { title: 'T' } } }
+    const bad = { type: 'tool-result', toolCallId: 'c2', toolName: 'get_lesson', output: { type: 'error-json', value: { error: 'not_found' } } }
+    const { messages } = buildRequest(may, [
+      user('q'),
+      { role: 'assistant', content: [{ type: 'text', text: 'let me look' }, call], context: null },
+      { role: 'tool', content: [ok], context: null },
+      { role: 'tool', content: [bad], context: null },
+    ])
+    expect(messages).toEqual([
+      { role: 'user', content: 'q' },
+      { role: 'assistant', content: 'let me look', toolCalls: [{ id: 'c1', name: 'get_lesson', input: { lesson_id: 'l' } }] },
+      { role: 'tool', content: '{"title":"T"}', toolCallId: 'c1', toolName: 'get_lesson' },
+      { role: 'tool', content: '{"error":"not_found"}', toolCallId: 'c2', toolName: 'get_lesson', isError: true },
+    ])
+  })
+
+  it('carries the tool list it is given, and none when it is given none', () => {
+    const list = [{ name: 't', description: 'd', inputSchema: {} }]
+    expect(buildRequest(may, [user('q')], list).tools).toEqual(list)
+    expect('tools' in buildRequest(may, [user('q')])).toBe(false)
   })
 })

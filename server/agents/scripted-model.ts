@@ -4,8 +4,19 @@ import { UNTRUSTED_OPEN } from './request.ts'
 // A model for tests and local development. The last member message may hold a JSON script:
 //   reply | parts[] + pauseMs   what it says, whole or in parts with a pause between them
 //   failTimes                   fail this many calls with the same message, then reply
+//   tools[], endless            call these tools, one per model call, then reply; with `endless`, call them in turn and never reply
 //   inputTokens, outputTokens, cachedInputTokens   counts to report
-export type Script = { reply?: string; parts?: string[]; pauseMs?: number; failTimes?: number; inputTokens?: number; outputTokens?: number; cachedInputTokens?: number }
+export type Script = {
+  reply?: string
+  parts?: string[]
+  pauseMs?: number
+  failTimes?: number
+  tools?: { name: string; input?: unknown }[]
+  endless?: boolean
+  inputTokens?: number
+  outputTokens?: number
+  cachedInputTokens?: number
+}
 
 const calls = new Map<string, number>()
 
@@ -38,6 +49,14 @@ export async function callScripted(request: ModelRequest, opts: { maxOutputToken
   calls.set(key, seen + 1)
   if (seen < (script.failTimes ?? 0)) throw new ModelError('model_error', true)
 
+  const inputTokens = script.inputTokens ?? Math.ceil(request.messages.reduce((n, m) => n + m.content.length, request.system.length) / 4)
+  // Each scripted call is one tool result after the member's message, so a retry resumes at the right call.
+  const answered = request.messages.slice(request.messages.findLastIndex((m) => m.role === 'user') + 1).filter((m) => m.role === 'tool' && m.toolCallId.startsWith('scripted-')).length
+  const next = script.tools && (script.endless || answered < script.tools.length) ? script.tools[answered % script.tools.length] : undefined
+  if (next) {
+    return { text: '', toolCalls: [{ id: `scripted-${answered}`, name: next.name, input: next.input ?? {} }], model: 'scripted', finish: 'stop', inputTokens, outputTokens: 1, cachedInputTokens: 0, startedAt, firstTokenAt: null, endedAt: new Date() }
+  }
+
   const parts = script.parts ?? [script.reply ?? 'Scripted reply.']
   let text = ''
   let firstTokenAt: Date | null = null
@@ -59,6 +78,5 @@ export async function callScripted(request: ModelRequest, opts: { maxOutputToken
     outputTokens = opts.maxOutputTokens
     text = text.slice(0, opts.maxOutputTokens * 4)
   }
-  const inputTokens = script.inputTokens ?? Math.ceil(request.messages.reduce((n, m) => n + m.content.length, request.system.length) / 4)
-  return { text, model: 'scripted', finish, inputTokens, outputTokens, cachedInputTokens: script.cachedInputTokens ?? 0, startedAt, firstTokenAt, endedAt: new Date() }
+  return { text, toolCalls: [], model: 'scripted', finish, inputTokens, outputTokens, cachedInputTokens: script.cachedInputTokens ?? 0, startedAt, firstTokenAt, endedAt: new Date() }
 }
