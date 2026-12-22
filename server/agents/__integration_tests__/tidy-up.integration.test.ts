@@ -48,6 +48,23 @@ const memories = async (who: Caller) => (await service.from('companion_memories'
 const remembered = (who: Caller, body: string) => insert('companion_memories', { member_id: who.id, body }).then((r) => r.id as string)
 
 describe('what the tidy-up reads (E10-REQ-22)', () => {
+  it('reads no opening line: a day with only Mây’s opening gets no model call, and a later learner message is read without it', async () => {
+    const who = await newCaller()
+    const conv = await mayConversation(who)
+    const opening = await newRun(who.id, conv, { status: 'completed', finished_at: new Date().toISOString(), entry_skill: 'open-conversation' })
+    await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conv, member_id: who.id, run_id: opening, role: 'assistant', content: textParts('OPENING-LINE shall we go on?') })
+    const call = model({ journal: [] })
+    await tidy(who, call)
+    expect(call).not.toHaveBeenCalled()
+
+    await say(who, conv, [['user', 'LEARNER-REPLY yes please'], ['assistant', 'ANSWER sure']])
+    await tidy(who, call)
+    const text = inputOf(call)
+    expect(text).toContain('LEARNER-REPLY')
+    expect(text).toContain('ANSWER')
+    expect(text).not.toContain('OPENING-LINE')
+  })
+
   it('reads both conversations with Mây, and no declined turn, no tool result and no tool call', async () => {
     const who = await newCaller()
     const lesson = (await import('@/tests/support/onda-db')).lessonTree

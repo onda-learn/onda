@@ -586,6 +586,9 @@ isOneToOne: false
               "activity_id": string,"id": string,"kind": string,"lesson_id": string,"position": number,"score": number,"start_seconds": number,"text": string
             }[]
                            },
+"start_agent_opener":
+{ Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string,"p_time_zone": string }; Returns: string
+                           },
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string
                            },

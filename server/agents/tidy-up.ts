@@ -78,7 +78,8 @@ const clip = (text: string, max: number) => Array.from(text.trim()).slice(0, max
 type Read = { cursor: number; messages: { seq: number; role: string; content: unknown; created_at: Date }[]; memories: { id: string; text: string }[]; entries: { day: string; title: string; body: string }[] }
 
 // Everything one pass reads, as the member. The cursor is the highest `read_through_seq` of the member, deleted entries included.
-// A message is read when it is the learner's or Mây's text in a conversation with Mây, its turn got no fixed reply, and no
+// A message is read when it is the learner's or Mây's text in a conversation with Mây, its turn got no fixed reply, it is not
+// an opening line (a run with no learner message), and no
 // unfinished run of the member began before it (the message of a turn in progress is read with its reply).
 const readPass = (sql: Sql, memberId: string): Promise<Read> =>
   asMember(sql, memberId, true, async (tx) => {
@@ -89,6 +90,7 @@ const readPass = (sql: Sql, memberId: string): Promise<Read> =>
       where m.member_id = ${memberId} and c.agent_key = 'may' and m.role in ('user', 'assistant') and m.seq > ${cursor}::bigint
         and exists (select 1 from jsonb_array_elements(m.content) p where p ->> 'type' = 'text' and btrim(p ->> 'text') <> '')
         and not exists (select 1 from public.agent_messages d where d.run_id = m.run_id and d.content @> '[{"type": "declined"}]')
+        and (m.role = 'user' or exists (select 1 from public.agent_messages q where q.run_id = m.run_id and q.role = 'user'))
         and not exists (select 1 from public.agent_messages u join public.agent_runs r on r.id = u.run_id where u.member_id = ${memberId} and r.status in ('queued', 'running', 'waiting') and u.seq <= m.seq)
       order by m.seq limit ${PASS_MESSAGES}`
     if (messages.length === 0) return { cursor: Number(cursor), messages: [], memories: [], entries: [] }

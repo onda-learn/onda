@@ -8,7 +8,8 @@ export type Place = { step: MayStep | 'home'; position?: string }
 export type LessonPlace = Place & { step: MayStep }
 
 // `opened` is the divider and Mây's opening line. Their words come from message keys, not from the item.
-export type ThreadItem = { id: string; kind: 'opened'; lesson: string; place: Place } | { id: string; kind: 'learner' | 'may'; text: string }
+// `day` is the line above the first message of a day; its words are resolved by the caller.
+export type ThreadItem = { id: string; kind: 'opened'; lesson: string; place: Place } | { id: string; kind: 'day'; label: string } | { id: string; kind: 'learner' | 'may'; text: string }
 
 // The open state and the unsent text live above the dialog, which unmounts when it closes.
 export type ChatState = { open: boolean; expanded: boolean; draft: string }
@@ -58,7 +59,7 @@ export function completedReply(before: MayStatus, now: MayStatus, items: ThreadI
 // What the card shows: the last question and its reply since the conversation was last opened from a step. Both are messages of the thread.
 export function latestExchange(items: ThreadItem[]): { learner: string | null; may: string | null } {
   const from = items.findLastIndex((i) => i.kind === 'opened') + 1
-  const messages = items.slice(from).filter((i) => i.kind !== 'opened')
+  const messages = items.slice(from).filter((i) => i.kind === 'learner' || i.kind === 'may')
   const last = messages.at(-1)
   if (!last) return { learner: null, may: null }
   if (last.kind === 'learner') return { learner: last.text, may: null }
@@ -67,5 +68,5 @@ export function latestExchange(items: ThreadItem[]): { learner: string | null; m
 }
 
 // Where the return control leads. A later entry, such as the home page, passes its own.
-export type ReturnTarget = 'video' | 'quiz' | 'lesson' | 'home'
+export type ReturnTarget = 'video' | 'quiz' | 'lesson' | 'home' | 'ocean' | 'review' | 'profile'
 export const returnTarget = (step: MayStep): ReturnTarget => ({ video: 'video', quiz: 'quiz', summary: 'lesson' } satisfies Record<MayStep, ReturnTarget>)[step]

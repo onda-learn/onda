@@ -1,7 +1,8 @@
 import type { LessonPlace, MayStatus, MayStep, Place, ThreadItem } from '@/features/companion/chat-state'
 import type { Topic } from '@/server/agents/declined'
 import type { MayChat } from '@/features/companion/components/may-chat'
-import { homeItems } from '@/features/companion/conversation'
+import type { ReturnTarget } from '@/features/companion/chat-state'
+import { homeItems, type StoredMessage } from '@/features/companion/conversation'
 import { quickChoices } from '@/features/companion/quick-choices'
 import { quiz } from '../../quiz/_data/quiz'
 import { lesson } from '../../video/_data/lesson'
@@ -118,4 +119,39 @@ export function cardFor(step: MayStep, state: string, defaultState: string) {
   const card = states[state]
   if (card) return { lesson: LESSON, place, defaultExpanded: true, ...card }
   return state === defaultState ? { lesson: LESSON, place, items: opened(place), choices: states.card!.choices } : null
+}
+
+// A conversation outside lessons over several days, as the server stores it. The dates move with today, so the day lines read
+// "Today", "Yesterday" and a date. The page builds the thread from these with the real thread code.
+const at = (daysAgo: number, time: string) => {
+  const day = new Date(Date.now() - daysAgo * 86_400_000).toISOString().slice(0, 10)
+  return `${day}T${time}:00Z`
+}
+const said = (id: string, role: 'user' | 'assistant', text: string, daysAgo: number, time: string): StoredMessage => ({ id, role, text, context: role === 'user' ? { step: 'home' } : null, at: at(daysAgo, time) })
+
+const before: StoredMessage[] = [
+  said('a1', 'user', 'Mình hay hỏi đồng nghiệp bằng câu đóng. Làm sao hỏi mở hơn?', 3, '09:10'),
+  said('a2', 'assistant', 'Thử bắt đầu bằng “điều gì” hoặc “như thế nào”. Bạn muốn thử với một tình huống ở chỗ làm không?', 3, '09:11'),
+  said('b1', 'user', 'Hôm qua mình thử hỏi “Dự án đang diễn ra thế nào?”', 1, '14:30'),
+  said('b2', 'assistant', 'Tuyệt! Người kia có kể thêm không?', 1, '14:30'),
+]
+const today: StoredMessage[] = [
+  said('c1', 'user', 'Họ kể nhiều hơn mình nghĩ.', 0, '08:05'),
+  said('c2', 'assistant', 'Vậy là câu hỏi mở đã mở ra cuộc trò chuyện. Hôm nay bạn muốn luyện thêm không?', 0, '08:05'),
+]
+
+export type StoredMock = { messages: StoredMessage[]; status: MayStatus; draft?: string; earlier?: boolean; loading?: boolean; live?: string; returnTo?: ReturnTarget; behind?: 'home' | 'ocean' | 'review' | 'profile' }
+
+export const storedMocks: Record<'days' | 'earlier' | 'earlier-loading' | 'opener' | 'from-ocean' | 'from-review' | 'from-profile', StoredMock> = {
+  // Three days, each under its line. The opening of the very first meeting sits above the first message.
+  days: { messages: [...before, ...today], status: 'idle' },
+  // More messages wait above: the opening waits too. They load as the learner scrolls up.
+  earlier: { messages: [...before, ...today], status: 'idle', earlier: true },
+  'earlier-loading': { messages: [...before, ...today], status: 'idle', earlier: true, loading: true },
+  // The learner is back on a later day. Mây writes first, under today's line, and the field stays free to type in.
+  opener: { messages: before, status: 'replying', live: 'Chào bạn! Lần trước bạn đang tập hỏi câu hỏi mở với đồng nghiệp. Hôm nay mình', draft: 'Mình có chuyện muốn kể' },
+  // The same conversation from the other screens: only the return control and the screen behind it change.
+  'from-ocean': { messages: [...before, ...today], status: 'idle', returnTo: 'ocean', behind: 'ocean' },
+  'from-review': { messages: [...before, ...today], status: 'idle', returnTo: 'review', behind: 'review' },
+  'from-profile': { messages: [...before, ...today], status: 'idle', returnTo: 'profile', behind: 'profile' },
 }

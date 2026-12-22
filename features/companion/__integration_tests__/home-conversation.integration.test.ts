@@ -1,13 +1,13 @@
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getHomeConversation, getLessonConversation } from '@/features/companion/services/lesson-conversation'
+import { getHomeConversation, getLessonConversation, getOlderHomeMessages, HOME_PAGE } from '@/features/companion/services/lesson-conversation'
 import { mayForHome } from '@/features/companion/services/may-for-home'
 import { runAgent } from '@/server/agents/run'
 import { stopRun } from '@/server/agents/start-run'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
-import { finalRun, newThread, runOf, scriptText, startRunOk, waitFor } from '@/tests/support/agents'
-import { draftLesson, newCaller, service } from '@/tests/support/onda-db'
+import { finalRun, newThread, textParts, runOf, scriptText, startRunOk, waitFor } from '@/tests/support/agents'
+import { draftLesson, insert, newCaller, service } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 // The conversation of the home page belongs to no lesson (E04-REQ-100, 103).
@@ -92,5 +92,63 @@ describe('mayForHome', () => {
     vi.stubEnv('ONDA_MODEL_TOOL_HEAVY', '')
     vi.stubEnv('ONDA_MODEL_REASONING', '')
     expect(await mayForHome(member.client, member.id)).toBeNull()
+  })
+})
+
+describe('reading the home conversation in pages (E10-REQ-41)', () => {
+  // 70 messages and a tool exchange: three pages' worth, newest last. The first is `user 1`.
+  async function longThread(count = 70) {
+    const member = await newCaller()
+    const thread = await newThread(member.id, { conversation: { agent_key: 'may' }, run: { status: 'completed', finished_at: new Date().toISOString() }, text: 'm1' })
+    for (let i = 2; i <= count; i++) {
+      await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: thread.conversationId, member_id: member.id, run_id: thread.runId, role: i % 2 ? 'user' : 'assistant', content: textParts(`m${i}`) })
+    }
+    return member
+  }
+
+  it('opens at the newest page, oldest first, with each message’s time and place', async () => {
+    const member = await longThread()
+    const read = await getHomeConversation(member.client, member.id)
+    if (!read.success) throw new Error('unreadable')
+    expect(read.data.messages).toHaveLength(HOME_PAGE)
+    expect(read.data.messages.map((m) => m.text)).toEqual(Array.from({ length: HOME_PAGE }, (_, i) => `m${70 - HOME_PAGE + 1 + i}`))
+    expect(read.data.hasMore).toBe(true)
+    expect(read.data.messages[0]).toMatchObject({ at: expect.any(String), seq: expect.any(Number) })
+    expect(read.data.messages.map((m) => m.seq)).toEqual(read.data.messages.map((m) => m.seq).toSorted((a, b) => a! - b!))
+  })
+
+  it('loads older pages from the oldest message held, to the first message, and then says there is no more', async () => {
+    const member = await longThread()
+    const first = await getHomeConversation(member.client, member.id)
+    if (!first.success) throw new Error('unreadable')
+    const second = await getOlderHomeMessages(member.client, member.id, first.data.messages[0]!.seq!)
+    if (!second.success) throw new Error('unreadable')
+    expect(second.data.messages.map((m) => m.text)).toEqual(Array.from({ length: HOME_PAGE }, (_, i) => `m${70 - 2 * HOME_PAGE + 1 + i}`))
+    expect(second.data.hasMore).toBe(true)
+    const third = await getOlderHomeMessages(member.client, member.id, second.data.messages[0]!.seq!)
+    if (!third.success) throw new Error('unreadable')
+    expect(third.data.messages.map((m) => m.text)).toEqual(Array.from({ length: 70 - 2 * HOME_PAGE }, (_, i) => `m${i + 1}`))
+    expect(third.data.hasMore).toBe(false)
+  })
+
+  it('has no flag for a thread that fits one page, and reads nobody else’s', async () => {
+    const member = await longThread(5)
+    const read = await getHomeConversation(member.client, member.id)
+    expect(read.success && read.data.hasMore).toBeUndefined()
+    const other = await newCaller()
+    expect(await getOlderHomeMessages(other.client, member.id, 1_000_000)).toEqual({ success: true, data: { messages: [], hasMore: false } })
+  })
+
+  it('skips a page that holds only tool calls and goes on to the next one', async () => {
+    const member = await longThread(5)
+    const [{ id: conversationId }] = (await sql`select id from public.agent_conversations where member_id = ${member.id}`) as unknown as [{ id: string }]
+    const [{ id: runId }] = (await sql`select id from public.agent_runs where conversation_id = ${conversationId}`) as unknown as [{ id: string }]
+    for (let i = 0; i < HOME_PAGE + 5; i++) await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conversationId, member_id: member.id, run_id: runId, role: 'assistant', content: [{ type: 'tool-call', toolCallId: `c${i}`, toolName: 'get_learner', input: {} }] })
+    await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conversationId, member_id: member.id, run_id: runId, role: 'assistant', content: textParts('newest') })
+    const first = await getHomeConversation(member.client, member.id)
+    if (!first.success) throw new Error('unreadable')
+    expect(first.data.messages.map((m) => m.text)).toEqual(['newest'])
+    const older = await getOlderHomeMessages(member.client, member.id, first.data.messages[0]!.seq!)
+    expect(older.success && older.data.messages.map((m) => m.text)).toEqual(['m1', 'm2', 'm3', 'm4', 'm5'])
   })
 })

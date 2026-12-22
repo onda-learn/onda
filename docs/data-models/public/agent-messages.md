@@ -69,6 +69,7 @@ Profile `self-read/server-write`.
 
 - The system stores an assistant message once, when its reply is complete. A reply in progress exists only in the stream ([ADR-0006](../../adr/0006-agent-runs.md)).
 - A second submission with the same `id` stores nothing.
+- A run that Mây starts alone, for her opening line, stores no `user` message. Its `assistant` message is the only one with text. The tidy-up skips an `assistant` message whose run has no `user` message.
 - A reply that the term check stopped is stored as the fixed reply, and so is the reply to a message that holds a listed term. The text that matched is never stored in a reply.
 - No admin reads this table.
 - An assistant message holds `text` parts and `tool-call` parts. A `tool` message holds one `tool-result` part, whose `output` is `json` or, for a refused call, `error-json`. A loaded skill's body is the result of `load_skill` ([ADR-0024](../../adr/0024-agent-skills.md)).

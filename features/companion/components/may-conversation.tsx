@@ -10,7 +10,7 @@ import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 
 const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary', home: 'stepHome' } as const
-const BACK = { video: 'backToVideo', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome' } as const
+const BACK = { video: 'backToVideo', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome', ocean: 'backToOcean', review: 'backToReview', profile: 'backToProfile' } as const
 const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary', home: 'openingHome' } as const
 const SUGGEST: Record<Place['step'], string[]> = {
   video: ['suggestVideoA', 'suggestVideoB'],
@@ -22,6 +22,8 @@ const SUGGEST: Record<Place['step'], string[]> = {
 // Below this height the keyboard leaves little room: the suggestions go and the bars tighten.
 const SHORT = 550
 const NEAR_END = 36
+// Within this distance of the top, the next page of older messages loads.
+const NEAR_TOP = 120
 // The database holds 1 to 4,000 characters in a message. A UTF-16 unit is never fewer than a character.
 const MAX_MESSAGE_CHARACTERS = 4000
 
@@ -39,6 +41,8 @@ export type ConversationProps = {
   onSuggest: (text: string) => void
   onStop?: () => void
   onRetry?: () => void
+  // Older messages of the conversation outside lessons load as the learner scrolls up, or with the button at the top.
+  older?: { hasMore: boolean; loading: boolean; onLoad?: () => void }
 }
 
 const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'size-[22px]' } as const
@@ -58,7 +62,7 @@ export function MayConversation({ open, ...props }: ConversationProps & { open: 
   )
 }
 
-function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, short }: ConversationProps & { short: boolean }) {
+function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, older, short }: ConversationProps & { short: boolean }) {
   const t = useTranslations('companion')
   const thread = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -84,6 +88,22 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
     if (follow) scrollToEnd()
   })
 
+  // Older messages arrive above what the learner reads: the view keeps its place by the height they add.
+  const holding = useRef<{ height: number; top: number; first: string | undefined } | null>(null)
+  useLayoutEffect(() => {
+    const el = thread.current
+    const held = holding.current
+    if (!el || !held || items[0]?.id === held.first) return
+    el.scrollTop = el.scrollHeight - held.height + held.top
+    holding.current = null
+  })
+  const loadOlder = () => {
+    const el = thread.current
+    if (!el || !older?.hasMore || older.loading) return
+    holding.current = { height: el.scrollHeight, top: el.scrollTop, first: items[0]?.id }
+    older.onLoad?.()
+  }
+
   // A reply is announced once, when whole. The thread itself stays silent while it streams.
   const [seen, setSeen] = useState(status)
   const [announced, setAnnounced] = useState('')
@@ -95,7 +115,8 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
 
   const suggestFor = showSuggestions(items)
   const sendable = canSend(draft, status)
-  const where = (p: Place) => contextLine([lesson, t(STEP[p.step]), p.position])
+  // The conversation outside lessons has no place of its own: it opens from several screens.
+  const where = (p: Place) => (p.step === 'home' ? '' : contextLine([lesson, t(STEP[p.step]), p.position]))
 
   return (
     <>
@@ -111,7 +132,7 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             <DialogTitle className="text-lg font-bold leading-tight">{t('name')}</DialogTitle>
             <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
           </div>
-          <p className="truncate text-sm text-muted">{where(place)}</p>
+          {where(place) && <p className="truncate text-sm text-muted">{where(place)}</p>}
         </div>
         <DialogClose asChild>
           <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
@@ -127,14 +148,24 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
         onScroll={(e) => {
           const el = e.currentTarget
           setFollow(el.scrollHeight - el.clientHeight - el.scrollTop < NEAR_END)
+          if (el.scrollTop < NEAR_TOP) loadOlder()
         }}
         className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-linear-to-b from-[#fafbff] to-surface px-4 pb-1.5 pt-3.5"
       >
+        {older?.hasMore && (
+          <div className="mb-3 flex justify-center">
+            <QuietAction onClick={loadOlder} disabled={older.loading}>{older.loading ? t('loadingEarlier') : t('earlier')}</QuietAction>
+          </div>
+        )}
         <div role="log" aria-live="off" aria-busy={status === 'replying'}>
           {items.map((item) =>
-            item.kind === 'opened' ? (
+            item.kind === 'day' ? (
+              <div key={item.id} role="separator" aria-label={item.label} className="mb-3 mt-1 text-center text-sm font-semibold text-muted">
+                <span aria-hidden>{item.label}</span>
+              </div>
+            ) : item.kind === 'opened' ? (
               <div key={item.id}>
-                <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>
+                {where(item.place) && <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>}
                 <Bubble from="may">{t(OPENING[item.place.step])}</Bubble>
               </div>
             ) : (
@@ -142,7 +173,7 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             ),
           )}
         </div>
-        {status === 'replying' && items.at(-1)?.kind === 'learner' && (
+        {status === 'replying' && items.at(-1)?.id !== 'streaming' && (
           <Bubble from="may">
             <span aria-hidden>…</span>
           </Bubble>

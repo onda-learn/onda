@@ -22,8 +22,8 @@ describe('getLessonConversation (E04-REQ-26)', () => {
       success: true,
       data: {
         messages: [
-          { id: thread.messageId, role: 'user', text: 'Explain this part.', context: null },
-          { id: expect.any(String), role: 'assistant', text: 'Sure.', context: null },
+          { id: thread.messageId, role: 'user', text: 'Explain this part.', context: null, at: expect.any(String), seq: expect.any(Number) },
+          { id: expect.any(String), role: 'assistant', text: 'Sure.', context: null, at: expect.any(String), seq: expect.any(Number) },
         ],
         activeRunId: null,
         failed: false,
@@ -49,7 +49,7 @@ describe('getLessonConversation (E04-REQ-26)', () => {
     const thread = await newThread(member.id, { conversation: { agent_key: 'may', lesson_id: lessonId }, run: ended, text: 'a question' })
     await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: thread.conversationId, member_id: member.id, run_id: thread.runId, role: 'assistant', content: [{ type: 'declined', topic: 'sexual' }] })
     const read = await getLessonConversation(member.client, member.id, lessonId)
-    expect(read.success && read.data.messages.at(-1)).toEqual({ id: expect.any(String), role: 'assistant', text: '', context: null, declined: 'sexual' })
+    expect(read.success && read.data.messages.at(-1)).toEqual({ id: expect.any(String), role: 'assistant', text: '', context: null, declined: 'sexual', at: expect.any(String), seq: expect.any(Number) })
   })
 
   it('returns where the learner was, as stored', async () => {

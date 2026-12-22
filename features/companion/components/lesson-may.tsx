@@ -7,6 +7,7 @@ import { MayChat } from '@/features/companion/components/may-chat'
 import { useMay } from '@/features/companion/components/may-provider'
 import { cardState, DECLINED_KEY, formatPosition, messageContext, threadItems, type Here, type MessageContext } from '@/features/companion/conversation'
 import { CHOICE_KEY, choiceMessage, quickChoices, type Choice } from '@/features/companion/quick-choices'
+import { useDayLine } from '@/features/companion/use-day-line'
 import { holdVideo, type Media } from '@/features/companion/video-hold'
 import type { Locale } from '@/server/i18n/resolve-locale'
 
@@ -18,6 +19,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   const language = useLocale() as Locale
   const [seconds, setSeconds] = useState<number | undefined>()
   const hold = useRef<ReturnType<typeof holdVideo> | null>(null)
+  const dayLine = useDayLine(may?.timeZone ?? 'UTC')
   if (!may) return null
   const { thread, lessonTitle, questionLabels, transcribed, declined } = may
 
@@ -28,7 +30,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   })
   const label = (choice: string, n?: number) => (choice === 'hint' ? t('choiceHint', { n: n ?? 1 }) : choice in CHOICE_KEY ? t(CHOICE_KEY[choice as keyof typeof CHOICE_KEY]) : undefined)
 
-  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label, declined: (topic, from) => declined[from as Locale]?.[topic] ?? t(DECLINED_KEY[topic]) })
+  const items = threadItems(thread.messages, here, { lesson: lessonTitle, where, label, declined: (topic, from) => declined[from as Locale]?.[topic] ?? t(DECLINED_KEY[topic]), timeZone: may.timeZone, dayLine })
   if (thread.partial) items.push({ id: 'streaming', kind: 'may', text: thread.partial })
 
   // The playback position is read when the learner writes, not kept: it moves while the video plays.

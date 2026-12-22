@@ -1,7 +1,8 @@
 'use client'
 
-import { useCallback, useEffect, useReducer } from 'react'
-import { startAgentRunAction, stopAgentRunAction } from '@/features/companion/actions/agent-run-mutation-actions'
+import { useCallback, useEffect, useReducer, useState } from 'react'
+import { loadOlderMessagesAction } from '@/features/companion/actions/agent-run-fetch-actions'
+import { openMayAction, startAgentRunAction, stopAgentRunAction } from '@/features/companion/actions/agent-run-mutation-actions'
 import { initialThread, threadReducer, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
 import { entrySkill } from '@/features/companion/quick-choices'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
@@ -43,7 +44,7 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
   const send = useCallback(
     async (text: string, context: MessageContext) => {
       if (status === 'replying') return
-      const message = { id: newAttemptId(), role: 'user' as const, text, context }
+      const message = { id: newAttemptId(), role: 'user' as const, text, context, at: new Date().toISOString() }
       dispatch({ type: 'send', message })
       const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey: 'may', lessonId, text, context, entrySkill: entrySkill(context.choice) }))
       if (started.success) dispatch({ type: 'started', runId: started.data.runId })
@@ -62,5 +63,27 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     if (last?.context) void send(last.text, last.context)
   }, [state.messages, send])
 
-  return { messages: state.messages, status, partial: state.partial, send, stop, retry }
+  // The learner opened the conversation outside lessons: the database decides whether Mây speaks first. A run that starts is
+  // followed like any reply. Nothing waits on it: the learner can already write, and send once it ends.
+  const open = useCallback(async () => {
+    if (lessonId !== null || status === 'replying') return
+    const opened = await attempt(() => openMayAction())
+    if (opened.success) {
+      if (opened.data) dispatch({ type: 'opened', runId: opened.data.runId })
+    } else leave(opened.error)
+  }, [lessonId, status, leave])
+
+  // Older messages of the conversation outside lessons, from the oldest one held.
+  const [loadingOlder, setLoadingOlder] = useState(false)
+  const oldest = state.messages.find((m) => m.seq !== undefined)?.seq
+  const loadOlder = useCallback(async () => {
+    if (lessonId !== null || loadingOlder || !state.hasMore || oldest === undefined) return
+    setLoadingOlder(true)
+    const older = await attempt(() => loadOlderMessagesAction(oldest))
+    if (older.success) dispatch({ type: 'older', messages: older.data.messages, hasMore: older.data.hasMore })
+    else leave(older.error)
+    setLoadingOlder(false)
+  }, [lessonId, loadingOlder, state.hasMore, oldest, leave])
+
+  return { messages: state.messages, status, partial: state.partial, hasMore: state.hasMore, loadingOlder, send, stop, retry, open, loadOlder }
 }
