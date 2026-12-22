@@ -19,6 +19,7 @@ One rating that a member gave a review item. **Built.**
 | `review_item_id` | `uuid` | FK to `public.review_items`. |
 | `rating` | `text` | `text` + `CHECK`: `again`, `hard`, `good`, `easy`. |
 | `attempt_id` | `uuid` | _Nullable._ FK to `public.question_attempts`. The scored answer behind a rating of a question. |
+| `ends_review` | `boolean` | Whether no item was left for the member that day after this rating. Default `false`. |
 | `created_at` | `timestamptz` | When the server stored the rating. |
 
 ## Constraints
@@ -47,4 +48,4 @@ Profile `self-read/server-write`.
 - A second submission with the same `id` stores nothing. The server returns the stored result ([ADR-0011](../../adr/0011-database-clients.md)).
 - The server stores the rating and updates its [`review_items`](review-items.md) row in one transaction.
 - No admin reads this table ([ADR-0010](../../adr/0010-member-rights.md)).
-- [My Ocean](../../features/my-ocean.md) counts the day of each rating as a learning day.
+- [My Ocean](../../features/my-ocean.md) counts the day of each rating as a learning day, and one review star for each day with a rating where `ends_review` is true.

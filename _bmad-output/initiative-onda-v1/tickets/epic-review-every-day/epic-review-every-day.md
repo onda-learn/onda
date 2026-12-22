@@ -38,7 +38,7 @@ A learner with no new lesson still has a reason to open Onda each day, and keeps
 
 ## Boundaries
 
-- Non-goal: reminders, a count of waiting items, rewards for review beyond the daily star and streak.
+- Non-goal: reminders, a count of waiting items, rewards for review beyond the daily star, the streak and one star for a finished review.
 - Non-goal: a screen where an admin writes flashcards. Until lesson creation (E02) has its form, flashcards come from the seed and from Studio.
 - Non-goal: settings a learner or an organization changes on the schedule.
 

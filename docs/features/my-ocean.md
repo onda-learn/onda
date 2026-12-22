@@ -22,6 +22,7 @@ Each learner has My Ocean: one private reef, drawn as islands, with one piece fo
 | Learning day | A day, in the organization's time zone, with a completed activity, a submitted answer or a [review rating](daily-review.md#rewards). |
 | Daily star | 1 star for the first learning of a day. |
 | Lesson reward | 3 stars when the learner completes a lesson. Once per lesson. A repeat earns none. |
+| Review star | 1 star when the learner finishes the day's [review](daily-review.md#rewards). Once per day. |
 | Streak bonus | 3, 7, 14, 30, 90 and 365 consecutive learning days earn 3, 10, 30, 100, 300 and 1,200 stars. Each once per streak. |
 | Streak | The consecutive learning days that end today or yesterday. A missed day starts a new streak at the next learning day. |
 | Total | One total for the person, across standalone lessons and every course. There are no levels. |

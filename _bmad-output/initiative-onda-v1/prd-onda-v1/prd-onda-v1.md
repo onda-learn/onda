@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.8.0
+version: 1.9.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-22
@@ -325,6 +325,7 @@ Proposed reward schedule for the My Ocean trial. The [organization's time zone](
 | --- | ---: |
 | Learn for the first time that day | 1 |
 | Complete a lesson | 3 |
+| Finish the day's review | 1 |
 | Reach 3 consecutive days | 3 |
 | Reach 7 consecutive days | 10 |
 | Reach 14 consecutive days | 30 |
@@ -354,7 +355,7 @@ Supports account access (OKR-5). No prior epic.
 
 **Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
 The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
-Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day (E06).
+Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day, and finishing the day's review earns 1 star (E06).
 Check that the items of a lesson finished today are offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
 Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
 

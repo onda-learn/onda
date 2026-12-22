@@ -63,7 +63,11 @@ Leaving creates no debt, as in the rest of Onda.
 
 ## Rewards
 
-A rated item counts as learning that day for the [daily star and the streak](my-ocean.md). Review earns no other reward.
+A rated item counts as learning that day for the [daily star and the streak](my-ocean.md).
+
+Finishing the day's review earns 1 star, once per day. The review is finished when the learner has rated every item Onda offered that day and none is left. Stopping midway earns none. The end of the session shows the star.
+
+A review earns less than a new lesson, which earns 3 stars and a piece of the reef. Untested: whether a star for review helps people return or adds pressure.
 
 ## Who sees it
 
@@ -75,4 +79,4 @@ Only the learner sees their review items, ratings and schedule. The rules of [pr
 - A later attempt beats repeating at once, and a gap of a day is a sound first step. [Spacing findings](../research/01-learning-science/ls4/findings.md).
 - Watching a video again is not recall. It serves as the correction after a wrong answer.
 - Untested: whether a personal schedule beats a simple rule for workplace skills. The evidence for it comes from narrow material such as vocabulary. [Adaptive review findings](../research/04-ai-in-education/aie5/findings.md).
-- Untested: three items a day, and the Hard, Good, Easy rating after a correct answer.
+- Untested: three items a day, the Hard, Good, Easy rating after a correct answer, and the star for a finished review.
