@@ -99,6 +99,60 @@ describe('read_transcript', () => {
     expect(await call('read_transcript', admin, { position: 0 }, video(draft), true)).toMatchObject({ ok: true })
   })
 
+  describe('on a quiz step', () => {
+    const quiz = (tree: { lessonId: string; questionId: string }) => at(tree.lessonId, { step: 'quiz', question_id: tree.questionId })
+
+    it('reads the Video before the Quiz: the first passages for the position 0 a quiz has, and the window for a real one', async () => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const tree = await lesson(admin)
+      expect(starts(await call('read_transcript', member, { position: 0 }, quiz(tree)))).toEqual([0, 30, 90, 200, 300])
+      expect(starts(await call('read_transcript', member, { position: 200 }, quiz(tree)))).toEqual([200])
+    })
+
+    it('limits the first passages to five', async () => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const tree = await lesson(admin, { transcript: Array.from({ length: 8 }, (_, i) => ({ start: i * 10, text: `p${i}` })) })
+      expect(starts(await call('read_transcript', member, { position: 0 }, quiz(tree)))).toEqual([0, 10, 20, 30, 40])
+    })
+
+    it('uses the nearest Video before the Quiz, and reports a Video with no transcript as a result', async () => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const tree = await lesson(admin, { publish: false })
+      // The first Video stays, a nearer one comes before the Quiz, and one after the Quiz does not count.
+      const video = (position: number, text: string) => insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'video', position, content: { source: 'link', url: 'https://example.com/v.mp4', provider: 'mp4' }, transcript: [{ start: 0, text }] })
+      await update('lesson_activities', { id: tree.quizId }, { position: 5 })
+      await video(2, 'nearest')
+      await video(7, 'after')
+      await publish(tree.lessonId, admin.id)
+      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toEqual({ ok: true, value: { passages: [{ start: 0, text: 'nearest' }] } })
+      const bare = await lesson(admin, { transcript: null })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(bare))).toEqual({ ok: true, value: { no_transcript: true } })
+    })
+
+    it('finds no video when no Video comes before the Quiz', async () => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const tree = await lesson(admin, { publish: false })
+      await update('lesson_activities', { id: tree.videoId }, { position: 10 })
+      await publish(tree.lessonId, admin.id)
+      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toMatchObject({ ok: false, code: 'no_video' })
+    })
+
+    it('does not find a question of another lesson, nor one a learner may not read', async () => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const tree = await lesson(admin)
+      const elsewhere = await lesson(admin)
+      const draft = await lesson(admin, { publish: false })
+      expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { step: 'quiz', question_id: elsewhere.questionId }))).toMatchObject({ ok: false, code: 'not_found' })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(draft))).toMatchObject({ ok: false, code: 'not_found' })
+      expect(await call('read_transcript', admin, { position: 0 }, quiz(draft), true)).toMatchObject({ ok: true })
+    })
+  })
+
   it('refuses a position that is not a number of seconds', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
