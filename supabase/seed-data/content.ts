@@ -190,11 +190,11 @@ Remember that "Do you understand?" isn't useful. That's a yes or no or a closed 
             ],
           },
           {
-            prompt: 'After you ask an open question, what should you do?',
+            prompt: 'A colleague tells you they are worried about their manager. Which reply is a neutral follow-up?',
             choices: [
-              { text: 'Wait and listen to the full answer.', explanation: 'Silence gives the other person time to think.', correct: true },
-              { text: 'Offer your own answer at once.', explanation: 'It cuts the other person off.' },
-              { text: 'Ask a second question straight away.', explanation: 'Two questions at once confuse the answer.' },
+              { text: 'You said you were concerned about your manager.', explanation: 'It restates what you heard and lets them go on.', correct: true },
+              { text: 'Don’t worry about it. They are on their way out anyhow.', explanation: 'It adds your opinion, which is the opposite of neutral.' },
+              { text: 'Do you think you should talk to them?', explanation: 'A question with "do you think" leads to yes or no, so it is closed.' },
             ],
           },
         ],
@@ -245,10 +245,10 @@ You can see everything we do on the website leducleadership.com. And if your tea
         kind: 'quiz',
         questions: [
           {
-            prompt: 'Which question best opens a one-on-one?',
+            prompt: 'Which question does the video tell you to ask in a first one-on-one?',
             choices: [
               { text: 'Is everything fine?', explanation: 'A yes ends the talk before it starts.' },
-              { text: 'What is on your mind this week?', explanation: 'It lets the other person choose the topic.', correct: true },
+              { text: 'What is slowing you down?', explanation: 'It is one of the three questions, and the meeting belongs to the other person.', correct: true },
             ],
           },
         ],
@@ -280,11 +280,11 @@ And you'll also be able to practice your skills throughout this program. We've g
         kind: 'quiz',
         questions: [
           {
-            prompt: 'Why do open questions build trust?',
+            prompt: 'What will you be able to do by the end of the course in the video?',
             choices: [
-              { text: 'They show you want to hear the other view.', explanation: 'People open up when they feel heard.', correct: true },
-              { text: 'They make the talk shorter.', explanation: 'They usually make it longer, and that is fine.' },
-              { text: 'They let you control the answer.', explanation: 'They do the opposite: the other person decides what to say.' },
+              { text: 'Plan, prepare and lead one-on-one meetings with confidence.', explanation: 'The trainer names planning, preparing and conducting the meetings.', correct: true },
+              { text: 'Run large team meetings.', explanation: 'The course is about meetings between two people.' },
+              { text: 'Replace one-on-one meetings with written updates.', explanation: 'The course teaches how to hold these meetings, not how to drop them.' },
             ],
           },
         ],
