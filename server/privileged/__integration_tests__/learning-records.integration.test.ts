@@ -165,6 +165,19 @@ describe('the author\'s preview of a draft (E01-REQ-22.2)', () => {
     expect(await progress(c.admin.id, f.lessonId)).toEqual([])
   })
 
+  // E11-REQ-34: a member who wrote the draft follows it as a learner. Nothing of it is kept: no attempt, no progress, no review item, no reward.
+  it('lets a member preview their own draft: it scores on the server and stores nothing', async () => {
+    const f = await fixture(undefined, c.member.id)
+    const [q1, q2] = f.questions
+    expect(await answer(c.member, q1!, q1!.right)).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
+    expect(await answer(c.member, q2!, q2!.wrong)).toMatchObject({ success: true, data: { isCorrect: false, explanation: 'why 2 wrong' } })
+    expect(await finish(c.member, f.videoId)).toEqual({ success: true, data: { saved: false } })
+    expect(await finish(c.member, f.quizId)).toEqual({ success: true, data: { saved: false } })
+    expect(await attempts(c.member.id, f.lessonId)).toEqual([])
+    expect(await progress(c.member.id, f.lessonId)).toEqual([])
+    expect((await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data).toEqual([])
+  })
+
   it('shows a member nothing of a draft', async () => {
     const f = await fixture()
     const q = f.questions[0]!

@@ -134,6 +134,17 @@ describe('copy_lesson (E11-REQ-46)', () => {
     return { ...tree, slides, fileId }
   }
 
+  it('keeps the uploaded image of a slide, with its description, in the copy', async () => {
+    const tree = await lessonTree({ authorId: c.member.id })
+    const file = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, status: 'verified', verified_at: new Date().toISOString(), created_by: c.member.id })).id as string
+    await insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'slides', position: 3, content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: { file_id: file, alt: 'A door' } }] } })
+    await share(tree.lessonId)
+    const { data, code } = await rpc(c.member, 'copy_lesson', { p_lesson: tree.lessonId })
+    expect(code).toBeNull()
+    const copied = (await service.from('lesson_activities').select('content').eq('lesson_id', data as string).eq('kind', 'slides').single()).data!.content.slides
+    expect(copied[0].image).toEqual({ file_id: file, alt: 'A door' })
+  })
+
   it.each(['shared', 'published'] as const)('copies a %s lesson into a new draft of the author with new ids and the same content', async (status) => {
     const src = await sourceLesson(status)
     const { data, code } = await rpc(c.member, 'copy_lesson', { p_lesson: src.lessonId })

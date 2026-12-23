@@ -30,7 +30,10 @@ function author(messages: Message[]): FakeReply {
         return { parts: [FAKE_DRAFT.reply] }
     }
   }
-  return typed(last).toLowerCase().includes('write the draft') ? call('read_draft', {}) : { parts: [FAKE_DRAFT.ask] }
+  const asked = typed(last).toLowerCase()
+  // "slow": a long reply that the author can stop, to see the draft held read-only while a run is active.
+  if (asked.includes('slow')) return { parts: FAKE_LONG_REPLY.parts, pauseMs: 400 }
+  return asked.includes('write the draft') ? call('read_draft', {}) : { parts: [FAKE_DRAFT.ask] }
 }
 
 function respond(request: FakeRequest): FakeReply {

@@ -1,14 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { generateImageBytes, isImageModelConfigured } from '@/server/agents/gateway'
-import { ModelError } from '@/server/agents/model-types'
-import { requireActiveMember } from '@/server/auth/active-member'
-import { detectImageType, imageTypes, isStorableImage, MAX_IMAGE_BYTES } from '@/server/lessons/image-bytes'
-import { isUsableSlideImage, slideImageIds, unusableImageIds, type ImageFileFact } from '@/server/lessons/slide-image-refs'
-import { readObject, removeObject, signReads, signUpload, storeObject, type StoredFile } from '@/server/privileged/storage'
-import { systemClock, type Clock } from '@/server/review/clock'
-import { dayBounds } from '@/server/review/local-day'
-import { fail, ok, type Result } from '@/server/result'
-import type { Database } from '@/server/supabase/database.types'
+// Relative imports: the worker runs this file for the image tool of the author agent, without the `@/` alias.
+import { generateImageBytes, isImageModelConfigured } from '../agents/gateway.ts'
+import { ModelError } from '../agents/model-types.ts'
+import { requireActiveMember } from '../auth/active-member.ts'
+import { detectImageType, imageTypes, isStorableImage, MAX_IMAGE_BYTES } from '../lessons/image-bytes.ts'
+import { isUsableSlideImage, slideImageIds, unusableImageIds, type ImageFileFact } from '../lessons/slide-image-refs.ts'
+import { readObject, removeObject, signReads, signUpload, storeObject, type StoredFile } from './storage.ts'
+import { systemClock, type Clock } from '../review/clock.ts'
+import { dayBounds } from '../review/local-day.ts'
+import { fail, ok, type Result } from '../result.ts'
+import type { Database } from '../supabase/database.types.ts'
 
 // Slide images (E11, ADR-0036). The member client proves who the caller is and what they may read; the service client
 // writes `files` and signs storage. An uploaded image and a generated one are the same kind of row.
@@ -113,8 +114,8 @@ export async function confirmSlideImageUpload(deps: Deps, memberId: string, file
   return verifyError ? failure('confirm verify', verifyError) : ok({ fileId })
 }
 
-// What a tool passes to have the call recorded on its step (ADR-0036 decision 7). The step table has no column for an
-// image model yet; the tool story adds the step kind and writes it from this call.
+// What a tool passes to have the call recorded (ADR-0036 decision 7): the run stores it as a `model_call` step of class `image`.
+// The step table keeps no prompt (agent-run-steps.md), so the prompt is not stored.
 export type ImageCallRecord = { model: string; prompt: string; fileId: string; startedAt: Date; endedAt: Date }
 
 // One image for one prompt, as a verified file of the member. It returns the file id, never a URL. The prompt holds

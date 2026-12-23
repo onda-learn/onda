@@ -60,7 +60,7 @@ Each kind of work has a model class, and one variable maps a class to a model ([
 
 - An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
 - With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
-- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>`, on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only.
+- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>`, on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 - The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
 
 | Variable | Meaning |

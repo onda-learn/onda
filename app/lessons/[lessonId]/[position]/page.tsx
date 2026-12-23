@@ -23,6 +23,7 @@ export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
   const { q, left, from } = await searchParams
   const t = await getTranslations('lesson')
+  const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
@@ -49,6 +50,8 @@ export default async function Page({ params, searchParams }: Props) {
     const may = await mayForLesson(client, memberId, view)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
+    // A member's own draft is previewed from the draft screen, and the exit goes back there.
+    const exit = view.preview ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' }
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
     // An admin reaches the review screen from any lesson, and removes a published lesson there (E11-REQ-55).
     const admin = !view.preview && (await isAdminNow(client, memberId))
@@ -65,7 +68,7 @@ export default async function Page({ params, searchParams }: Props) {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
       return withMay(
-        <ScreenShell exitHref="/lessons" width="media">
+        <ScreenShell {...exit} width="media">
           {byline}
           {preview}
           {leftNotice}
@@ -86,7 +89,7 @@ export default async function Page({ params, searchParams }: Props) {
       if (activity.slides.length === 0) return lessonFailure('not_found')
       const imageUrls = await imageUrlsBySlide(client, memberId, lessonId, activity.slides)
       return withMay(
-        <ScreenShell exitHref="/lessons">
+        <ScreenShell {...exit}>
           {byline}
           {preview}
           {leftNotice}
@@ -103,7 +106,7 @@ export default async function Page({ params, searchParams }: Props) {
     const question = questions[index]!
     const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind !== 'quiz')
     return withMay(
-      <ScreenShell exitHref="/lessons">
+      <ScreenShell {...exit}>
         {byline}
           {preview}
         {leftNotice}

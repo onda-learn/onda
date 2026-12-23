@@ -30,7 +30,11 @@ The member is signed in. The organization has configured an AI model for this wo
 3. The member answers. Mây asks what the lesson is for and who it is for, one or two questions at a time, until it knows what a learner should remember.
 4. Mây reads the draft, then saves the title, the goal, the slides and the quiz. The draft panel reloads when the run ends.
 5. The member asks for a change, such as "make slide 2 shorter". Mây reads the draft again, changes only what was asked, and says what changed in one line.
-6. The member returns later from "My lessons". The draft opens with its conversation.
+6. The member changes the draft by hand: "Edit" opens a form for the title, the goal, the slides and the questions. "Save" keeps the changes. The form is read-only while Mây writes.
+7. The member selects "Try it as a learner" to follow the draft as a learner does. Nothing of it is saved.
+8. The member adds a picture to a slide: they choose a file, or ask Mây for one. Either way they write or change its description.
+9. The draft screen lists what the lesson still lacks before it can be shared.
+10. The member returns later from "My lessons". The draft opens with its conversation.
 
 On a phone, one panel shows at a time. A switch moves between "Chat" and "Draft".
 
@@ -49,6 +53,8 @@ sequenceDiagram
     Member->>Mây: Ask for a change
     Mây->>Onda: Read the draft, save the change
     Mây->>Member: One line on what changed
+    Member->>Onda: Edit by hand, save, try as a learner
+    Onda-->>Member: Saved draft, and what it still lacks
 ```
 
 ## Result
@@ -59,5 +65,7 @@ The draft holds a title, a goal, one Slides activity and one Quiz. Each question
 
 - If a reply fails, one notice offers to try again.
 - If the draft changed since Mây read it, the save fails. Mây reads the draft again and repeats the change.
+- If the draft changed since the member opened the form, "Save" fails. The form says so and reloads the draft. The fields the member changed keep their text.
+- If a field is blank or past its limit, the form marks it and does not save.
 - If the content breaks a rule, such as 11 slides, the save fails and Mây fixes it.
 - Mây never shares, publishes, deletes or copies the draft. When asked, it says that sharing is the member's to do.

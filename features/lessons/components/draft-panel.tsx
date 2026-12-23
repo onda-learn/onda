@@ -1,19 +1,102 @@
+'use client'
+
+import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
+import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
+import { RULE_KEYS } from '@/features/lessons/components/my-lessons'
+import type { EditDraft } from '@/features/lessons/draft-form'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import type { DraftView } from '@/features/lessons/services/draft-view'
+import { StateNotice } from '@/features/shared/components/state-notice'
 
-// The draft as a learner would see it, and the answer key beside each question (E11-REQ-26). Read-only in this story.
-export function DraftPanel({ draft }: { draft: DraftView }) {
+// What the studio shows first: the editor open, in a state.
+export type PanelStart = { editing?: boolean; status?: SaveStatus; attempted?: boolean; edit?: EditDraft; imageNotice?: ImageNotice }
+
+// The draft as a learner would see it, with the answer key beside each question (E11-REQ-26). The author reads it, tries it as a
+// learner (E11-REQ-34), sees what it still lacks before it can be shared (E11-REQ-35), or changes it by hand (E11-REQ-30).
+export function DraftPanel({ draft, locked = false, actions, start = {} }: { draft: DraftView; locked?: boolean; actions: DraftActions; start?: PanelStart }) {
   const t = useTranslations('draft')
+  const rules = useTranslations('myLessons')
+  const [editing, setEditing] = useState(start.editing ?? false)
+  const [saved, setSaved] = useState(false)
+
+  if (editing) {
+    return (
+      <DraftEditor
+        draft={draft}
+        locked={locked}
+        actions={actions}
+        initialStatus={start.status}
+        initialAttempted={start.attempted}
+        initialEdit={start.edit}
+        initialImageNotice={start.imageNotice}
+        onCancel={() => setEditing(false)}
+        onSaved={() => {
+          setSaved(true)
+          setEditing(false)
+          void actions.reload()
+        }}
+      />
+    )
+  }
+
   const blank = !draft.title && !draft.goal && draft.slides.length === 0 && draft.questions.length === 0
-  if (blank) return <p className="text-base text-muted">{t('empty')}</p>
+  const toolbar = (
+    <div className="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        disabled={locked}
+        onClick={() => {
+          setSaved(false)
+          setEditing(true)
+        }}
+        className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-bold text-primary disabled:text-disabled-ink"
+      >
+        {t('edit')}
+      </button>
+      {!blank && (
+        <a href={`/lessons/${draft.id}`} className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-bold text-primary">
+          {t('preview')}
+        </a>
+      )}
+      {locked && <span className="text-sm text-muted">{t('locked')}</span>}
+    </div>
+  )
+  if (blank) {
+    return (
+      <div className="flex flex-col gap-3">
+        {toolbar}
+        <p className="text-base text-muted">{t('empty')}</p>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-6">
+      {saved && <StateNotice tone="success">{t('saved')}</StateNotice>}
+      {toolbar}
       <header>
         <h2 className={`text-xl font-extrabold break-words ${draft.title ? '' : 'text-muted'}`}>{draft.title || t('untitled')}</h2>
         <p className="mt-1 text-sm font-bold text-muted">{t('goal')}</p>
         <p className={`text-base break-words ${draft.goal ? '' : 'text-muted'}`}>{draft.goal || t('noGoal')}</p>
       </header>
+
+      <section aria-labelledby="draft-ready" className="flex flex-col gap-2 rounded-lg bg-tile p-3.5">
+        <h3 id="draft-ready" className="text-base font-bold">
+          {t('readyTitle')}
+        </h3>
+        {draft.unmet.length === 0 ? (
+          <p className="text-base">{t('ready')}</p>
+        ) : (
+          <ul className="flex flex-col gap-1.5">
+            {draft.unmet.map((rule) => (
+              <li key={rule} data-rule={rule} className="text-base">
+                {rules(RULE_KEYS[rule])}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <section aria-labelledby="draft-slides" className="flex flex-col gap-3">
         <h3 id="draft-slides" className="text-lg font-bold">{t('slides')}</h3>
@@ -23,7 +106,7 @@ export function DraftPanel({ draft }: { draft: DraftView }) {
           <ol className="flex flex-col gap-3">
             {draft.slides.map((slide, i) => (
               <li key={slide.id} className="flex flex-col rounded-lg border border-line p-4" aria-label={`${i + 1}/${draft.slides.length}`}>
-                <SlideCard slide={slide} />
+                <SlideCard slide={slide} imageUrl={draft.imageUrls[slide.id]} />
               </li>
             ))}
           </ol>

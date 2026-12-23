@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { author, may } from '../definitions.ts'
 import { isModelConfigured } from '../gateway.ts'
 import { modelTool } from '../tool.ts'
@@ -28,11 +28,33 @@ describe('the author agent', () => {
     expect(isModelConfigured({ ...env, ONDA_MODEL_TOOL_HEAVY: 'openai-compatible:m' }, 'tool-heavy')).toBe(true)
   })
 
-  it('offers the model five text layouts, an optional slide id and no image', () => {
+  it('offers the model every layout, an optional slide id and no image file', () => {
     const slides = toolsOf(author).find((t) => t.key === 'set_slides')!
     const json = JSON.stringify(modelTool(slides).inputSchema)
-    for (const layout of ['title', 'points', 'quote', 'comparison', 'steps']) expect(json).toContain(`"${layout}"`)
-    expect(json).not.toContain('"image"')
+    for (const layout of ['title', 'points', 'quote', 'comparison', 'steps', 'image']) expect(json).toContain(`"${layout}"`)
+    // The model keeps a picture by the slide's id. It writes no image object and names no file.
+    expect(json).not.toContain('"image":{')
     expect(json).not.toContain('file_id')
+  })
+})
+
+describe('the image tool (E11-REQ-62, 63)', () => {
+  const member = { id: crypto.randomUUID(), isAdmin: false }
+  const offered = () => toolsOf(author).filter((t) => t.allow(member)).map((t) => t.key)
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('is offered only while an image model is configured', () => {
+    vi.stubEnv('ONDA_MODEL_IMAGE', '')
+    expect(offered()).not.toContain('generate_slide_image')
+    expect(offered()).toEqual(expect.arrayContaining(['read_draft', 'set_slides']))
+    vi.stubEnv('ONDA_MODEL_IMAGE', 'scripted')
+    expect(offered()).toContain('generate_slide_image')
+  })
+
+  it('takes a slide, a description and an alt text, never a lesson, a file or a URL', () => {
+    const tool = toolsOf(author).find((t) => t.key === 'generate_slide_image')!
+    expect(tool.level).toBe('write')
+    const properties = Object.keys((modelTool(tool).inputSchema as { properties: object }).properties).sort()
+    expect(properties).toEqual(['alt', 'image_prompt', 'slide_id', 'version'])
   })
 })
