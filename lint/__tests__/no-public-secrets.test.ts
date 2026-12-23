@@ -25,7 +25,7 @@ test('no NEXT_PUBLIC_ name looks like a secret', () => {
   expect(bad).toEqual([])
 })
 
-const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+const key = process.env.SUPABASE_SECRET_KEY
 const walk = (d: string): string[] =>
   readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]))
 

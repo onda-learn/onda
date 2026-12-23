@@ -8,13 +8,13 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } }
 
 describe('local Supabase stack', () => {
   it('signs a user in through the Supabase client, as the app does', async () => {
-    const admin = createClient(stack.url, stack.serviceKey, options)
+    const admin = createClient(stack.url, stack.secretKey, options)
     const email = `smoke-${crypto.randomUUID()}@example.test`
     const password = crypto.randomUUID()
     const created = await admin.auth.admin.createUser({ email, password, email_confirm: true })
     expect(created.error).toBeNull()
 
-    const member = createClient(stack.url, stack.anonKey, options)
+    const member = createClient(stack.url, stack.publishableKey, options)
     const signedIn = await member.auth.signInWithPassword({ email, password })
     expect(signedIn.error).toBeNull()
     const claims = await member.auth.getClaims()
@@ -22,7 +22,7 @@ describe('local Supabase stack', () => {
   })
 
   it('refuses public signup', async () => {
-    const anon = createClient(stack.url, stack.anonKey, options)
+    const anon = createClient(stack.url, stack.publishableKey, options)
     const res = await anon.auth.signUp({ email: `x-${crypto.randomUUID()}@example.test`, password: crypto.randomUUID() })
     expect(res.error).not.toBeNull()
   })

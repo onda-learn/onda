@@ -6,7 +6,7 @@ import { localStack } from '@/tests/support/stack'
 const stack = localStack()
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
 
-export const service = createClient(stack.url, stack.serviceKey, options)
+export const service = createClient(stack.url, stack.secretKey, options)
 
 export const who = ['admin', 'member', 'other', 'suspended', 'removed', 'anon'] as const
 export type Who = (typeof who)[number]
@@ -27,14 +27,14 @@ export async function newCaller(state: MemberState = {}): Promise<Caller> {
   const password = crypto.randomUUID()
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (created.error || !created.data.user) throw new Error(`createUser: ${created.error?.message}`)
-  const client = createClient(stack.url, stack.anonKey, options)
+  const client = createClient(stack.url, stack.publishableKey, options)
   const signedIn = await client.auth.signInWithPassword({ email, password })
   if (signedIn.error) throw new Error(`signIn: ${signedIn.error.message}`)
   if (Object.keys(state).length > 0) await setMember(created.data.user.id, state)
   return { client, id: created.data.user.id }
 }
 
-export const signedOut = (): Caller => ({ client: createClient(stack.url, stack.anonKey, options), id: '' })
+export const signedOut = (): Caller => ({ client: createClient(stack.url, stack.publishableKey, options), id: '' })
 
 export async function callers(): Promise<Callers> {
   const [admin, member, other, suspended, removed] = await Promise.all([

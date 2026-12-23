@@ -18,7 +18,7 @@ type Id = { id: string }
 // Creates the accounts through the Auth Admin API, or resets an existing one to its seeded state.
 export async function seed(): Promise<Record<keyof typeof seedAccounts, string>> {
   const stack = localStack()
-  const admin = createClient(stack.url, stack.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const admin = createClient(stack.url, stack.secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const ids = {} as Record<keyof typeof seedAccounts, string>
   for (const [key, a] of Object.entries(seedAccounts) as [keyof typeof seedAccounts, (typeof seedAccounts)[keyof typeof seedAccounts]][]) {
     const created = await admin.auth.admin.createUser({ email: a.email, password: a.password, email_confirm: true })
@@ -29,7 +29,7 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
       user = users.data.users.find((u) => u.email === a.email) ?? null
       if (!user) throw new Error(`seed ${a.email}: ${created.error?.message}`)
       // Reset only a password that no longer works: a reset while a parallel test signs in fails that sign-in.
-      const probe = createClient(stack.url, stack.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      const probe = createClient(stack.url, stack.secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
       if ((await probe.auth.signInWithPassword({ email: a.email, password: a.password })).error) {
         const reset = await admin.auth.admin.updateUserById(user.id, { password: a.password })
         if (reset.error) throw new Error(`seed ${a.email}: ${reset.error.message}`)

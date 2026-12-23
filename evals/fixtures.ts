@@ -2,13 +2,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Database } from '../server/supabase/database.types.ts'
 
 // The lessons and members an eval run writes. Every id and every title suffix is fresh, so a run never touches other rows.
-export type Stack = { url: string; anonKey: string; serviceKey: string; databaseUrl: string }
+export type Stack = { url: string; publishableKey: string; secretKey: string; databaseUrl: string }
 export type Member = { id: string; client: SupabaseClient<Database> }
 export type Lesson = { lessonId: string; videoId: string | null; slidesId?: string; questionId: string | null; choices: { id: string; text: string }[]; correct: number; transcript: string[] }
 export type Fixtures = { main: Lesson; silent: Lesson; slides: Lesson }
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
-export const serviceClient = (stack: Stack) => createClient(stack.url, stack.serviceKey, options)
+export const serviceClient = (stack: Stack) => createClient(stack.url, stack.secretKey, options)
 
 // A member the way tests make one: an Auth user through the Admin API, signed in as the app signs in.
 export async function newMember(stack: Stack, admin = false): Promise<Member> {
@@ -17,7 +17,7 @@ export async function newMember(stack: Stack, admin = false): Promise<Member> {
   const password = crypto.randomUUID()
   const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
   if (created.error || !created.data.user) throw new Error(`createUser: ${created.error?.message}`)
-  const client = createClient<Database>(stack.url, stack.anonKey, options)
+  const client = createClient<Database>(stack.url, stack.publishableKey, options)
   const signedIn = await client.auth.signInWithPassword({ email, password })
   if (signedIn.error) throw new Error(`signIn: ${signedIn.error.message}`)
   if (admin) must(await service.from('members').update({ is_admin: true }).eq('id', created.data.user.id), 'admin')

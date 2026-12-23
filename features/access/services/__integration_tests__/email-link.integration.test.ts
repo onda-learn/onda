@@ -6,7 +6,7 @@ import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
-const fresh = () => createClient(stack.url, stack.anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+const fresh = () => createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
 const hasSession = async (client: ReturnType<typeof fresh>) => (await client.auth.getSession()).data.session !== null
 
 // An existing member and a recovery link for them, as Studio would send it.

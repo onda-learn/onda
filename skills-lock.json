@@ -343,6 +343,13 @@
       "source": "shadcn-ui/ui",
       "sourceType": "github"
     },
+    "supabase": {
+      "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7",
+      "computedHash": "2fbff32fd63b7d31585cacf0ed43e5bf8d05dd20d6c0c751d256cb967a00eec1",
+      "skillPath": "skills/supabase/SKILL.md",
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
     "system-prompt-creator": {
       "commit": "eda8654d2d313680d9ea4b27e595f7d49b0f749b",
       "computedHash": "4ab5d7ed3aa4c5ffe62fc5425c567f313a7eb1cd926788054aa4251ba4e5d652",

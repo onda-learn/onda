@@ -55,7 +55,7 @@ test('an existing member opens a recovery link, sets a password and reaches the 
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   const stack = localStack()
-  const anon = createClient(stack.url, stack.anonKey, { auth: { persistSession: false } })
+  const anon = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false } })
   const sent = await anon.auth.resetPasswordForEmail(email)
   if (sent.error) throw new Error(sent.error.message)
 

@@ -41,7 +41,7 @@ Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)
 
 1. Clone the repository and run `npm ci`.
 2. Start the local Supabase stack with `npm run db:start`. The first run pulls Docker images.
-3. Copy `.env.example` to `.env.local`. Fill in the keys that `npx supabase status -o env` prints: `ANON_KEY` and `SERVICE_ROLE_KEY`.
+3. Copy `.env.example` to `.env.local`. Fill in the keys that `npx supabase status -o env` prints: `PUBLISHABLE_KEY` and `SECRET_KEY`.
 4. Run `npm run db:reset`. It applies the migrations and seeds the local accounts. Run `npm run db:seed` alone to reset the accounts to their seeded state.
 5. Run `npm run dev` and open `http://localhost:3000`.
 6. Stop the stack with `npm run db:stop`.
@@ -71,7 +71,7 @@ Each kind of work has a model class, and one variable maps a class to a model ([
 
 - An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
 - With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
-- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 - The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
 
 | Variable | Meaning |

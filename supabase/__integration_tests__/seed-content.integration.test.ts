@@ -8,7 +8,7 @@ import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
 const signIn = async (a: { email: string; password: string }): Promise<SupabaseClient> => {
-  const client = createClient(stack.url, stack.anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const client = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const { error } = await client.auth.signInWithPassword(a)
   if (error) throw new Error(`signIn ${a.email}: ${error.message}`)
   return client

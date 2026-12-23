@@ -1,20 +1,20 @@
 import { expect, test, vi } from 'vitest'
 import { supabaseSettings } from '../supabase.ts'
 
-test('reads the address and the anonymous key', () => {
-  expect(supabaseSettings({ SUPABASE_URL: 'http://x', SUPABASE_ANON_KEY: 'k' })).toEqual({ url: 'http://x', anonKey: 'k' })
+test('reads the address and the publishable key', () => {
+  expect(supabaseSettings({ SUPABASE_URL: 'http://x', SUPABASE_PUBLISHABLE_KEY: 'k' })).toEqual({ url: 'http://x', publishableKey: 'k' })
 })
 
 test('E12-REQ-04: a missing address names SUPABASE_URL', () => {
-  expect(() => supabaseSettings({ SUPABASE_ANON_KEY: 'k' })).toThrow(/SUPABASE_URL/)
+  expect(() => supabaseSettings({ SUPABASE_PUBLISHABLE_KEY: 'k' })).toThrow(/SUPABASE_URL/)
 })
 
-test('E12-REQ-04: a missing key names SUPABASE_ANON_KEY', () => {
-  expect(() => supabaseSettings({ SUPABASE_URL: 'http://x' })).toThrow(/SUPABASE_ANON_KEY/)
+test('E12-REQ-04: a missing key names SUPABASE_PUBLISHABLE_KEY', () => {
+  expect(() => supabaseSettings({ SUPABASE_URL: 'http://x' })).toThrow(/SUPABASE_PUBLISHABLE_KEY/)
 })
 
 test('the old public names are not read', () => {
-  expect(() => supabaseSettings({ ['NEXT_PUBLIC_' + 'SUPABASE_URL']: 'http://x', ['NEXT_PUBLIC_' + 'SUPABASE_ANON_KEY']: 'k' })).toThrow(/SUPABASE_URL/)
+  expect(() => supabaseSettings({ ['NEXT_PUBLIC_' + 'SUPABASE_URL']: 'http://x', ['NEXT_PUBLIC_' + 'SUPABASE_PUBLISHABLE_KEY']: 'k' })).toThrow(/SUPABASE_URL/)
 })
 
 test('E12-REQ-04: the server stops at start, naming the setting, but not during the build', async () => {

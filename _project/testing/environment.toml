@@ -60,4 +60,4 @@ fix = "Run `npm run db:reset` to load migrations and the seed."
 [[preflight]]
 name = "Web app answers"
 command = "curl -sf -o /dev/null http://localhost:3000/sign-in"
-fix = "Copy `.env.example` to `.env.local`, fill `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` from `npx supabase status -o env` (`ANON_KEY`, `SERVICE_ROLE_KEY`; the example holds them empty and `/sign-in` returns 500 without them), then run `npm run dev`."
+fix = "Copy `.env.example` to `.env.local`, fill `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `npx supabase status -o env` (`PUBLISHABLE_KEY`, `SECRET_KEY`; the example holds them empty and `/sign-in` returns 500 without them), then run `npm run dev`."

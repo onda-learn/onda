@@ -11,10 +11,10 @@ const withPolicy = (response: NextResponse) => {
 
 // Refreshes the Supabase session cookies on each request (spine: session check).
 export async function proxy(request: NextRequest) {
-  const { url, anonKey } = supabaseSettings()
+  const { url, publishableKey } = supabaseSettings()
   let response = NextResponse.next({ request })
 
-  const supabase = createServerClient(url, anonKey, {
+  const supabase = createServerClient(url, publishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
