@@ -51,6 +51,35 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
     expect((await call('read_draft', who, {}, id) as { value: { slides: { has_image?: boolean }[] } }).value.slides[0]!.has_image).toBe(true)
   })
 
+  it('set_slide changes one slide by id, keeps its image and every other slide, and reports the version', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    await call('set_slides', who, { version: 1, slides: [slide('One'), slide('Two'), slide('Three')] }, id)
+    const before = await slidesOf(id)
+    const image = { file_id: crypto.randomUUID(), alt: 'Alt' }
+    const content = (await service.from('lesson_activities').select('content').eq('lesson_id', id).eq('kind', 'slides').single()).data!.content
+    content.slides[1].image = image
+    await service.from('lesson_activities').update({ content }).eq('lesson_id', id).eq('kind', 'slides')
+    expect(await call('set_slide', who, { version: 2, slide_id: before[1]!.id, slide: { ...slide('Two shorter'), points: ['Only'] } }, id)).toMatchObject({ ok: true, value: { version: 3, saved: 'slide 2' } })
+    const after = (await service.from('lesson_activities').select('content').eq('lesson_id', id).eq('kind', 'slides').single()).data!.content.slides
+    expect(after[1]).toMatchObject({ id: before[1]!.id, title: 'Two shorter', points: ['Only'], image })
+    expect(after[2]).toMatchObject({ id: before[2]!.id, title: 'Three', points: ['One', 'Two'] })
+    expect(after[0]).toMatchObject({ points: ['One', 'Two'] })
+  })
+
+  it('set_slide finds no slide that is not in the draft, no draft of another member, and refuses a stale version', async () => {
+    const who = await newCaller()
+    const other = await newCaller()
+    const id = await empty(who)
+    await call('set_slides', who, { version: 1, slides: [slide('One')] }, id)
+    const [first] = await slidesOf(id)
+    expect(await call('set_slide', who, { version: 2, slide_id: crypto.randomUUID(), slide: slide('X') }, id)).toMatchObject({ ok: false, code: 'slide_not_found' })
+    expect(await call('set_slide', other, { version: 2, slide_id: first!.id, slide: slide('X') }, id)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('set_slide', who, { version: 1, slide_id: first!.id, slide: slide('X') }, id)).toMatchObject({ ok: false, code: 'stale_version' })
+    expect((await slidesOf(id))[0]!.title).toBe('One')
+    expect(await stored('lessons', { id })).toMatchObject({ version: 2 })
+  })
+
   it('finds no draft of another member, a shared lesson, or a conversation with no lesson', async () => {
     const who = await newCaller()
     const other = await newCaller()
