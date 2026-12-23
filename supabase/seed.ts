@@ -42,7 +42,7 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
     if (row.error) throw new Error(`seed ${a.email}: ${row.error.message}`)
     ids[key] = user.id
   }
-  await seedContent(admin, ids.admin, { lessons, courses })
+  await seedContent(admin, ids.admin, { lessons, courses }, ids.member)
   return ids
 }
 

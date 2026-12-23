@@ -3,8 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { seed, seedAccounts } from '../seed.ts'
 import { videoUrl } from '@/server/privileged/lesson-videos'
 import { seedContent } from '../seed-content.ts'
-import { courses, lessons } from '../seed-data/content.ts'
-import { service } from '@/tests/support/onda-db'
+import { courses, lessons, SEED_COVER_FILE_ID } from '../seed-data/content.ts'
+import { courseCoverUrl } from '@/server/privileged/course-covers'
+import { newCaller, service } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
@@ -21,8 +22,10 @@ type LessonRow = { id: string; title: string; status: string; content_language: 
 let member: SupabaseClient
 let admin: SupabaseClient
 let adminId: string
+// The lessons that a member reads: not those whose only course is unpublished.
+const hiddenKeys = courses.filter((c) => c.status === 'unpublished').flatMap((c) => c.lectures.flatMap((l) => l.lessons))
 const titleOf = (status: 'published' | 'draft', inCourse?: boolean) =>
-  lessons.filter((l) => l.status === status && (inCourse === undefined || courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse)).map((l) => l.title)
+  lessons.filter((l) => l.status === status && !hiddenKeys.includes(l.key) && (inCourse === undefined || courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse)).map((l) => l.title)
 
 const readLessons = (client: SupabaseClient, titles: string[]) =>
   client
@@ -43,14 +46,15 @@ beforeAll(async () => {
 describe('seeded lessons', () => {
   it('shows a member the published lessons as Video, Quiz, Video, Quiz', async () => {
     const rows = await readLessons(member, titleOf('published'))
-    expect(rows).toHaveLength(lessons.filter((l) => l.status === 'published').length)
+    expect(rows).toHaveLength(titleOf('published').length)
     for (const l of rows) {
       expect(l.status).toBe('published')
       expect(l.content_language).toBe(lessons.find((x) => x.title === l.title)!.contentLanguage)
       expect(l.published_at).not.toBeNull()
       expect(l.published_by).toBe(adminId)
     }
-    const inCourse = rows.filter((l) => titleOf('published', true).includes(l.title))
+    const first = courses[0]!.lectures.flatMap((l) => l.lessons).map((k) => lessons.find((x) => x.key === k)!.title)
+    const inCourse = rows.filter((l) => first.includes(l.title))
     expect(inCourse).toHaveLength(2)
     for (const l of inCourse) {
       const acts = [...l.lesson_activities].sort((x, y) => x.position - y.position)
@@ -62,7 +66,7 @@ describe('seeded lessons', () => {
   })
 
   it('shows a member one lesson of Slides then a Quiz, in Vietnamese, with every layout (E11-REQ-8, E11-REQ-60)', async () => {
-    const rows = (await readLessons(member, titleOf('published'))).filter((l) => l.lesson_activities.some((a) => a.kind === 'slides'))
+    const rows = (await readLessons(member, titleOf('published'))).filter((l) => l.lesson_activities.some((a) => a.kind === 'slides') && l.content_language === 'vi')
     expect(rows).toHaveLength(1)
     const acts = [...rows[0]!.lesson_activities].sort((x, y) => x.position - y.position)
     expect(acts.map((a) => a.kind)).toEqual(['slides', 'quiz'])
@@ -133,7 +137,7 @@ describe('seeded flashcards (E09-REQ-9)', () => {
     expect(withCards.length).toBeGreaterThanOrEqual(2)
     expect(lessons.filter((l) => !l.flashcards?.length).length).toBeGreaterThanOrEqual(1)
     const rows = await readLessons(member, titleOf('published'))
-    for (const l of lessons.filter((x) => x.status === 'published')) {
+    for (const l of lessons.filter((x) => x.status === 'published' && !hiddenKeys.includes(x.key))) {
       const id = rows.find((r) => r.title === l.title)!.id
       const { data } = await member.from('lesson_flashcards').select('position, front, back').eq('lesson_id', id).order('position')
       expect(data).toEqual((l.flashcards ?? []).map((f, i) => ({ position: i + 1, front: f.front, back: f.back })))
@@ -162,6 +166,35 @@ describe('seeded course', () => {
     const expected = courses[0]!.lectures.map((lec) => lec.lessons.map((k) => lessons.find((l) => l.key === k)!.title))
     expect(lectures.map((l) => l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons.title))).toEqual(expected)
     expect(expected).toHaveLength(2)
+  })
+
+  it('shows the member who is added the invited course and its lesson, and no other member', async () => {
+    const invited = courses.find((c) => c.audience === 'invited')!
+    const titleOfCourse = invited.title
+    const lesson = lessons.find((l) => l.key === invited.lectures[0]!.lessons[0])!.title
+    for (const c of [member, admin]) {
+      expect((await c.from('courses').select('id').eq('title', titleOfCourse)).data).toHaveLength(1)
+      expect(await readLessons(c, [lesson])).toHaveLength(1)
+    }
+    const { client: stranger } = await newCaller()
+    expect((await stranger.from('courses').select('id').eq('title', titleOfCourse)).data).toEqual([])
+    expect(await readLessons(stranger, [lesson])).toEqual([])
+  })
+
+  it('hides the unpublished course and its lesson from a member, and shows them to an admin', async () => {
+    const hidden = courses.find((c) => c.status === 'unpublished')!
+    const lesson = lessons.find((l) => l.key === hidden.lectures[0]!.lessons[0])!.title
+    expect((await member.from('courses').select('id').eq('title', hidden.title)).data).toEqual([])
+    expect(await readLessons(member, [lesson])).toEqual([])
+    expect((await admin.from('courses').select('status').eq('title', hidden.title)).data).toEqual([{ status: 'unpublished' }])
+    expect(await readLessons(admin, [lesson])).toHaveLength(1)
+  })
+
+  it('gives the first course a cover that the server signs for a member', async () => {
+    const { data } = await member.from('courses').select('id, cover_file_id').eq('title', courses[0]!.title).single()
+    expect(data?.cover_file_id).toBe(SEED_COVER_FILE_ID)
+    const url = await courseCoverUrl({ member, service }, (await member.auth.getUser()).data.user!.id, data!.id)
+    expect(url.success && url.data).toBeTruthy()
   })
 })
 

@@ -15,7 +15,7 @@ export type OceanFacts = {
   attempts: { lessonId: string; at: string }[]
   ratings: { at: string; endsReview: boolean }[]
   activityCounts: Record<string, number>
-  // null: the lesson was removed. Its title is no longer shown, its coral stays.
+  // null: the lesson was removed or is gated from this member. Its title is no longer shown, its coral stays.
   titles: Record<string, string | null>
 }
 
@@ -58,15 +58,19 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   if (ratings.error) return failure('ratings', ratings.error)
 
   const lessonIds = [...new Set([...progress.rows.map((r) => r.lesson_id), ...attempts.rows.map((r) => r.lesson_id)])]
-  const [lessons, activities] =
+  const [lessons, activities, readable] =
     lessonIds.length === 0
-      ? [{ rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null }, { rows: [] as { lesson_id: string }[], error: null }]
+      ? [{ rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null }, { rows: [] as { lesson_id: string }[], error: null }, { rows: [] as { id: string }[], error: null }]
       : await Promise.all([
           readAll((from, to) => service.from('lessons').select('id, title, is_deleted').in('id', lessonIds).order('id').range(from, to)),
           readAll((from, to) => service.from('lesson_activities').select('id, lesson_id').in('lesson_id', lessonIds).order('id').range(from, to)),
+          // RLS lists the lessons this member may read now: a lesson that its courses gate shows no title (ADR-0040 decision 9).
+          readAll((from, to) => member.from('lessons').select('id').in('id', lessonIds).order('id').range(from, to)),
         ])
   if (lessons.error) return failure('lessons', lessons.error)
   if (activities.error) return failure('activities', activities.error)
+  if (readable.error) return failure('readable lessons', readable.error)
+  const open = new Set(readable.rows.map((l) => l.id))
 
   const activityCounts: Record<string, number> = {}
   for (const a of activities.rows) activityCounts[a.lesson_id] = (activityCounts[a.lesson_id] ?? 0) + 1
@@ -75,6 +79,6 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
     attempts: attempts.rows.map((r) => ({ lessonId: r.lesson_id, at: r.created_at })),
     ratings: ratings.rows.map((r) => ({ at: r.created_at, endsReview: r.ends_review })),
     activityCounts,
-    titles: Object.fromEntries(lessons.rows.map((l) => [l.id, l.is_deleted ? null : l.title])),
+    titles: Object.fromEntries(lessons.rows.map((l) => [l.id, l.is_deleted || !open.has(l.id) ? null : l.title])),
   })
 }
