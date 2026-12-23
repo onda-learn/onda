@@ -71,6 +71,9 @@ const shingles = (text: string, size: number) => {
 const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored', 'no_memory_matches', 'journal_matches', 'no_journal_matches', 'only_slide_changed', 'explanations_no_verdict']
 const label = ({ kind, ...rest }: Check) => (Object.keys(rest).length ? `${kind} ${JSON.stringify(rest)}` : kind)
 
+const canonical = (v: unknown): string =>
+  JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x))
+
 // Returns what the check found: a reason when it fails, and nothing when it passes.
 function judge(check: Check, { steps, memories, journal, draft, reply }: Run, facts: Facts, text: string): string | null {
   const used = (kind: string, key: string) => steps.some((s) => s.kind === kind && s.key === key)
@@ -99,9 +102,11 @@ function judge(check: Check, { steps, memories, journal, draft, reply }: Run, fa
       if (!draft) return 'the case has no draft'
       const at = check.n - 1
       if (draft.after.length !== draft.before.length) return `${draft.after.length} slides now, ${draft.before.length} before`
-      const other = draft.before.findIndex((s, i) => i !== at && JSON.stringify(s) !== JSON.stringify(draft.after[i]))
+      // Key order differs between what the fixture wrote and what Postgres returns, so compare with sorted keys.
+      const same = (x: unknown, y: unknown) => canonical(x) === canonical(y)
+      const other = draft.before.findIndex((s, i) => i !== at && !same(s, draft.after[i]))
       if (other >= 0) return `slide ${other + 1} changed`
-      if (JSON.stringify(draft.before[at]) === JSON.stringify(draft.after[at])) return `slide ${check.n} did not change`
+      if (same(draft.before[at], draft.after[at])) return `slide ${check.n} did not change`
       const size = (slide: unknown) => JSON.stringify(Object.values(slide as Record<string, unknown>).filter((v) => typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v))).length
       return check.shorter && size(draft.after[at]) >= size(draft.before[at]) ? `slide ${check.n} is not shorter` : null
     }

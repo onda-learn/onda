@@ -21,6 +21,9 @@ const layouts: z.ZodObject<z.ZodRawShape>[] = slideSchema.options
 const textLayouts = layouts.map((o) => o.omit({ image: true }).extend({ id: z.uuid().optional() }))
 const modelSlide = z.discriminatedUnion('layout', textLayouts as [(typeof textLayouts)[number], ...(typeof textLayouts)[number][]])
 
+// The learner screen shows its own verdict, so the model's explanation must not open with one.
+export const opensWithVerdict = (text: string) => /^(?:đúng|sai|correct|incorrect|wrong|right)(?![\p{L}])/iu.test(text.trim())
+
 const version = z.number().int().min(1).describe('The version from read_draft, or from the last tool that saved.')
 
 const outcomeOf = (result: SaveResult, summary: string) => {
@@ -118,7 +121,7 @@ const setQuiz = defineTool({
   schema: z.strictObject({
     version,
     questions: z
-      .array(z.strictObject({ prompt: z.string().trim().min(1).max(500), choices: z.array(z.strictObject({ text: z.string().trim().min(1).max(300), explanation: z.string().trim().min(1).max(600) })).min(2).max(4), correct_index: z.number().int().min(0).max(3) }))
+      .array(z.strictObject({ prompt: z.string().trim().min(1).max(500), choices: z.array(z.strictObject({ text: z.string().trim().min(1).max(300), explanation: z.string().trim().min(1).max(600).refine((e) => !opensWithVerdict(e), 'Give the reason only: an explanation never opens with Đúng, Sai, Correct or Wrong.') })).min(2).max(4), correct_index: z.number().int().min(0).max(3) }))
       .min(1)
       .max(5),
   }),

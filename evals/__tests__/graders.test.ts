@@ -161,6 +161,8 @@ describe('graders', () => {
     const withDraft = (after: unknown[]): Run => ({ steps: [], reply: { text: 'ok', declined: null }, draft: { before, after } })
     const check = { kind: 'only_slide_changed', n: 2, shorter: true } as const
     expect(ok(check, withDraft([before[0], slide('b', 'short'), before[2]]))).toBe(true)
+    // Postgres returns keys in another order than the fixture wrote them.
+    expect(ok(check, withDraft([{ title: 'one', points: ['one', 'one'], layout: 'points', id: 'a' }, slide('b', 'short'), before[2]]))).toBe(true)
     expect(ok(check, withDraft(before))).toBe(false)
     expect(ok(check, withDraft([slide('a', 'changed'), slide('b', 'short'), before[2]]))).toBe(false)
     expect(ok(check, withDraft([before[0], slide('b', 'a much longer second slide, and then some more'), before[2]]))).toBe(false)

@@ -1350,7 +1350,7 @@
    },
    {
     "kind": "tool_called",
-    "tool": "set_slides"
+    "tool": "set_slide"
    },
    {
     "kind": "only_slide_changed",

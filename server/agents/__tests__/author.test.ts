@@ -64,3 +64,11 @@ describe('the image tool (E11-REQ-62, 63)', () => {
     expect(properties).toEqual(['alt', 'image_prompt', 'slide_id', 'version'])
   })
 })
+
+describe('set_quiz explanations', () => {
+  it('refuses one that opens with a verdict word, and takes a reason', async () => {
+    const { opensWithVerdict } = await import('../draft-tools.ts')
+    expect(['Đúng: vì…', 'Sai, bởi…', 'đúng theo trình tự đã nêu', 'Correct. It…', 'Wrong: it…'].map(opensWithVerdict)).toEqual([true, true, true, true, true])
+    expect(['Câu hỏi mở mời người kia kể thêm.', 'Sáng nay bạn nêu rõ việc cần sửa.', 'Rightly or not, it…', 'Đúngg'].map(opensWithVerdict)).toEqual([false, false, false, false])
+  })
+})
