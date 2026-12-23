@@ -30,7 +30,7 @@ Code changes reach `main` through a pull request.
 
 ## Releases
 
-1. Set the version in `package.json`.
+1. Set the version in `package.json` and in [deploy/vercel-worker/Dockerfile](deploy/vercel-worker/Dockerfile).
 2. Add a `## X.Y.Z` section to `CHANGELOG.md` with its upgrade notes and the Supabase versions tested.
 3. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow checks it, publishes the image and creates the release.
 4. A released migration never changes. Add a new file instead ([ADR-0037](docs/adr/0037-one-image-and-database-command.md)).

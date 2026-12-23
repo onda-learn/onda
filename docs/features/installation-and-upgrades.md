@@ -7,7 +7,7 @@ updated: 2026-12-23
 description: "What an organization runs to have its own Onda, what a release holds, what an upgrade keeps and the course a new installation can start with."
 audience: [operator]
 shipped: true
-related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
+related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../workflows/run-onda-on-vercel.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, release, upgrade, operator]
 ---
 
@@ -63,3 +63,7 @@ A new installation holds no lesson. The image carries one course to start with: 
 ## A modified Onda
 
 The [licence](../../LICENSE.md) lets an organization change Onda for its own use. It then builds its own image and merges each new version itself. A setting needs no code change.
+
+## Planned: Onda on Vercel
+
+An organization without a server can [run Onda on Vercel](../workflows/run-onda-on-vercel.md) with Supabase Cloud. The web app and the worker still run the same release.

@@ -24,3 +24,9 @@ export function releaseTagProblems(tag: string, packageVersion: string, changelo
   if (!changelogSection(changelog, version)) return [`CHANGELOG.md has no "## ${version}" section`]
   return []
 }
+
+// The Vercel worker runs the published image, which must be the version of the web app beside it (ADR-0041).
+export function workerImageProblems(dockerfile: string, version: string): string[] {
+  const image = `ghcr.io/onda-learn/onda:${version}`
+  return dockerfile.split('\n').includes(`FROM ${image}`) ? [] : [`deploy/vercel-worker/Dockerfile must start FROM ${image}`]
+}

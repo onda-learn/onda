@@ -29,7 +29,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
 ## Flow
 
 1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.1.0`.
-2. From Supabase, note the API address, the publishable key, the secret key and the direct Postgres connection string. A transaction pooler address does not work.
+2. From Supabase, note the API address, the publishable key, the secret key and the direct Postgres connection string. On Supabase Cloud the direct address needs IPv6. Without IPv6, use the session pooler string, port 5432. A transaction pooler address does not work.
 3. On the server, fetch the two files of that release:
 
    ```bash
