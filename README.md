@@ -76,7 +76,9 @@ Onda aims to bring the playful, self-directed rhythm of a Duolingo lesson to wor
 
 ## Status
 
-Onda is currently in its **early concept and architecture design stage**. Contributions, ideas, and feedback on product design, micro-unit schemas, and agent workflows are warmly welcome via [Issues](https://github.com/onda-learn/onda/issues) and [Discussions](https://github.com/onda-learn/onda/discussions).
+Onda runs: learners watch, practice and review, Mây keeps them company, and members share lessons. It is young and changes fast.
+
+To run it for your organization, follow [Install Onda](docs/workflows/install-onda.md). Ideas and feedback are welcome via [Issues](https://github.com/onda-learn/onda/issues) and [Discussions](https://github.com/onda-learn/onda/discussions).
 
 ## Contributing
 

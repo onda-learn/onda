@@ -173,24 +173,9 @@ In your pull request, list the license of every package you add. Review rejects 
 
 ## Deploy
 
-This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app process. The worker is optional: run `npm run worker` as a second process when a feature needs jobs ([ADR-0006](docs/adr/0006-agent-runs.md)), with `DATABASE_URL` set to the project's direct or session connection string. The deploy differs from local only in environment variables. Tested with Supabase CLI 3.7.0, the version in `package-lock.json`. Self-hosted Supabase is not verified yet ([ADR-0015](docs/adr/0015-cloud-and-self-hosted.md)).
+An organization installs a published release: see [Install Onda](docs/workflows/install-onda.md) and [Upgrade Onda](docs/workflows/upgrade-onda.md).
 
-1. Create a Supabase Cloud project. Note its project ref, API URL, `anon` key, `service_role` key and database password.
-2. In the project, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
-3. In Authentication, then URL Configuration, set Site URL to your public URL. Add `<your-url>/auth/confirm` to Redirect URLs, and set the email templates and SMTP as [Email links](#email-links) describes.
-4. Run `npx supabase login`, then `npx supabase link --project-ref <ref>`.
-5. Run `npx supabase db push`. It applies every migration in `supabase/migrations/`.
-6. On your host, set these variables. The names are in [.env.example](.env.example).
-   - `SUPABASE_URL`: the API URL.
-   - `SUPABASE_ANON_KEY`: the `anon` key. The server hands both values to the browser. They are public by design.
-   - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key. Server only. Never give it a `NEXT_PUBLIC_` name.
-   - `ONDA_DEFAULT_LOCALE`: `vi` or `en`.
-   - `ONDA_TIME_ZONE`: the organization's IANA time zone, such as `Asia/Ho_Chi_Minh`. Optional, default `UTC`. An invalid name stops My Ocean with an error.
-7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build .`, then `docker run -p 3000:3000` with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ONDA_DEFAULT_LOCALE` and optionally `ONDA_TIME_ZONE` set), or your host's Next.js build (`npm run build`, then `npx next start`). The image holds no setting of an installation. The server stops at start when `SUPABASE_URL` or `SUPABASE_ANON_KEY` is missing.
-8. Put HTTPS in front of the process, on the URL from step 3.
-9. Seed test accounts from your machine. Export the three Supabase variables from step 6 plus `DATABASE_URL` (any value, the seed does not use it), then run `npm run db:seed`. The accounts and their shared password are in [supabase/seed.ts](supabase/seed.ts).
-10. Run the smoke test: `BASE_URL=https://<your-url> npm run test:smoke`. It signs in at a phone viewport. It uses `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
-11. The seed password is public. In Supabase Studio, change the password of each seeded account or delete the accounts. Add real members in Studio.
+To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> npm run test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
 
 ## Conduct
 

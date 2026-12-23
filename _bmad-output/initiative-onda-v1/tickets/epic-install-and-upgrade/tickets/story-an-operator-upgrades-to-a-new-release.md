@@ -37,11 +37,11 @@ The upgrade guide moves a running installation to a newer release and keeps its 
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E12-REQ-41 | A database at an older migration with seeded members and progress, then the database command | Every migration applied; the records are unchanged | Integration |
 | E12-REQ-40 | An installation on one release, the guide alone, the next release | The version report shows the new release; a member finds their progress | Manual session, needs two releases |
 
 ## Notes
 
+- E12-REQ-41 has no check before a second release exists: there is nothing to upgrade from. The manual session at the second release covers it.
 - Docs sync: `docs/workflows/upgrade-onda.md`, both indexes.
 
 ## References

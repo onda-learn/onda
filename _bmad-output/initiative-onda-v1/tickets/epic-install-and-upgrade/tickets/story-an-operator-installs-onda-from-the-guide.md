@@ -27,7 +27,7 @@ The install guide takes an operator from an empty Supabase project to the first 
 ## Requirements
 
 - **E12-REQ-30 — Guide:** `docs/workflows/install-onda.md` shall hold every step with its exact command.
-- **E12-REQ-31 — Settings:** One page shall list every setting: its name, whether it is required, its default and what it does.
+- **E12-REQ-31 — Settings:** `.env.example` shall list every setting the code reads, with what it does and its default.
 - **E12-REQ-32 — Compose file:** The repository shall hold an example Compose file that starts the web app and the worker from the published image.
 - **E12-REQ-33 — README:** The README shall say that Onda can be installed and link to the guide.
 
@@ -42,7 +42,7 @@ The install guide takes an operator from an empty Supabase project to the first 
 | --- | --- | --- | --- |
 | E12-REQ-30 | A fresh self-hosted Supabase stack, the guide alone | The first admin signs in | Manual session |
 | E12-REQ-30 | A fresh Supabase Cloud project, the guide alone | The first admin signs in | Manual session, needs the maintainer's project |
-| E12-REQ-31 | Every `process.env` name in the settings modules | Listed on the page | Unit |
+| E12-REQ-31 | Every setting name in the code | Listed in `.env.example` | Unit |
 
 ## Notes
 

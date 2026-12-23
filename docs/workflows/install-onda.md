@@ -6,12 +6,14 @@ created: 2026-12-23
 updated: 2026-12-23
 description: "How an operator sets up a new Onda for an organization, from an empty Supabase project to the first admin."
 audience: [operator]
-shipped: false
-related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, invite-member.md, change-admin-access.md]
+shipped: true
+related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, invite-member.md, change-admin-access.md, ../adr/0037-one-image-and-database-command.md]
 tags: [installation, operator]
 ---
 
 # Install Onda
+
+**Built.**
 
 ## Purpose
 
@@ -19,20 +21,45 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 ## Prerequisites
 
-- A Supabase project, on Supabase Cloud or self-hosted, in a version the release notes name.
-- A server that runs Docker, with a domain and HTTPS.
+- A Supabase project in a version the [release notes](../../CHANGELOG.md) name: a Supabase Cloud project, or a [self-hosted stack](https://supabase.com/docs/guides/self-hosting/docker).
+- A server with Docker and Docker Compose, and a domain with HTTPS that forwards to port 3000.
 - An SMTP account for sign-in emails.
-- A key for an AI provider, or a local model. Without one, Onda runs without Mây.
+- Optional: a key for an OpenAI-compatible AI endpoint, or a local model. Without one, Onda runs without Mây.
 
 ## Flow
 
-1. The operator chooses a release and reads its notes.
-2. The operator writes the settings: the Supabase address and keys, the public address of Onda, the sign-in method and the AI models.
-3. The operator runs the database command of the image against the empty database.
-4. The operator sets SMTP, the redirect addresses and the email templates in Supabase, and turns public signup off.
-5. The operator starts the image twice: as the web app and as the worker.
-6. The operator checks the version report.
-7. The operator [invites](invite-member.md) the first member and [grants them admin rights](change-admin-access.md).
+1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.1.0`.
+2. From Supabase, note the API address, the `anon` key, the `service_role` key and the direct Postgres connection string. A transaction pooler address does not work.
+3. On the server, fetch the two files of that release:
+
+   ```bash
+   curl -fsSLo compose.yaml https://raw.githubusercontent.com/onda-learn/onda/v0.1.0/compose.example.yaml
+   curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.1.0/.env.example
+   ```
+
+4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.1.0`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model.
+5. Bring the database to the release:
+
+   ```bash
+   docker compose run --rm web node server/migrations/main.ts
+   ```
+
+   It prints each file it applies.
+6. In Supabase Auth, turn off public signup. Set the Site URL to Onda's public address and add `<address>/auth/confirm` to the redirect list. Set SMTP and the three email templates as [Email links](../../CONTRIBUTING.md#email-links) describes.
+7. Start the web app and the worker:
+
+   ```bash
+   docker compose up -d
+   ```
+
+8. Check the version report:
+
+   ```bash
+   curl -fsS https://<address>/api/health
+   ```
+
+   It answers `{"version":"0.1.0","database":"match"}`.
+9. [Invite](invite-member.md) the first member and [grant them admin rights](change-admin-access.md).
 
 ## Result
 
@@ -40,6 +67,8 @@ The first admin signs in on a phone and sees the home page. The version report s
 
 ## Failures
 
-- The database command stops: it names the change that failed. The operator fixes the cause and runs it again.
-- The version report shows a database that does not match: run the database command of the same image.
-- No email arrives: check SMTP and the redirect addresses in Supabase.
+- The database command stops and names a file: fix the cause it prints and run it again. Files applied before it stay applied.
+- The web app exits at start: its log names the missing setting.
+- The version report says `behind`: run the database command of the same release.
+- The version report says `ahead`: the database belongs to a newer release. Set `ONDA_VERSION` to that release.
+- No email arrives: check SMTP and the redirect list in Supabase.
