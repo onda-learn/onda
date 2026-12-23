@@ -63,7 +63,9 @@ Not built. Today every member reads every published course.
 - **Lessons.** A member reads a published lesson when it is in no course, in a course for everyone, or in a course they are a member of. A draft course for invited members already hides its lessons. A lesson shared by link stays readable through its link.
 - **Removing a member.** The member loses the course at the next check. Their progress, stars, reef and review records stay. The [daily review](daily-review.md) offers no item of a lesson they cannot read.
 - **My courses.** The home page row shows the courses the member was added to and the courses they have started, last learned first. A course is started when one of its lessons has progress. A finished course leaves the row.
-- **Catalog.** The Lessons tab lists every course the member can read, with a search by title over courses and lessons.
+- **Cover.** A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A member who reads the course reads its cover.
+- **Explore.** A new tab of the [bar](my-ocean.md#planned-explore-in-the-bar-and-me-from-the-greeting) lists every course the member can read as cover cards. Each card shows the title and the state: not started, "N of M stops done" or finished. A search by title narrows the list. A card opens the course map.
+- **Lessons tab.** It lists the lessons that are in no course. Its search finds any lesson the member can read, by title. Courses leave this tab.
 - **No obligation.** Being added to a course sets no deadline, no required completion and no reminder.
 
 ## Planned

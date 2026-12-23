@@ -244,7 +244,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-10 — Install and stay current.** An operator at another organization creates a Supabase project, writes the settings and runs one database command. They start Onda, check the version report and invite the first admin (E12, E08). Two months later a new release appears. They read its upgrade notes, back up, run the database command of the new image and restart. Members find their progress as before.
 
-**UJ-11 — See only my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner who tries a lesson from an open course sees that course on the home page the next day, beside the one they were added to.
+**UJ-11 — See only my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner opens Explore, picks an open course by its cover and tries its first lesson. The next day that course is on their home page, beside the one they were added to.
 
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
@@ -432,7 +432,8 @@ In scope:
 - **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.
 - **Lessons.** A lesson follows the audience of its courses. A lesson in no course stays open to every member.
 - **My courses.** The home page shows the courses a member was added to and the courses they started.
-- **Catalog.** The Lessons tab lists every course the member can read, with a search by title.
+- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. A course has an optional cover image.
+- **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
 Groups, an administration screen, deadlines, required completion and reminders are out of scope.
 Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.

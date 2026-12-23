@@ -22,7 +22,7 @@ risk: high
 
 ## Description
 
-An organization with many courses limits a course to chosen members, and each learner's home page shows only the courses that are theirs. Today every member sees every published course.
+An organization with many courses limits a course to chosen members, and each learner's home page shows only the courses that are theirs. A new Explore tab holds every course the learner can read, each with a cover. Today every member sees every published course.
 
 ## Outcome
 
@@ -44,7 +44,12 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | My courses | The home page row shows the courses the member was added to and the courses they have started, and leaves out a finished course. A course is started when one of its lessons has progress. |
 | Order of my courses | Last learned first. Courses not started follow, newest addition first. |
 | Joining | A member never joins a course by an action. Learning its first lesson is enough. |
-| Catalog | The Lessons tab lists every course the member can read, with a search by title over courses and lessons. |
+| Cover | A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A cover is read with its course. |
+| Explore | A new tab lists every course the member can read as cover cards: not started, in progress and finished, each with its state. A search by title narrows the list. A card opens the course map. |
+| Lessons tab | It lists the lessons that are in no course. Its search finds any lesson the member can read, by title. Courses leave this tab. |
+| Bottom bar | Home, Explore, Lessons, Review. The wide-screen rail holds the same four. |
+| Me | The avatar and name in the home greeting open the Me page. Me leaves the bar and the rail. |
+| Home greeting | The learner's avatar, larger, and name sit on the left. Mây's picture and line sit on the right. |
 | No obligation | Being added sets no deadline, no required completion and no reminder. |
 | Mây | Mây reads lessons as the member, so it finds and cites only lessons the member can read. |
 
@@ -55,9 +60,10 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | 1 | An admin limits a course to chosen members | — |
 | 2 | A lesson follows the audience of its courses | 1 |
 | 3 | The home page shows my courses | 1 |
-| 4 | A learner finds a course among many | 1 |
+| 4 | A learner explores courses | 1 |
+| 5 | The greeting opens Me and shows Mây on the right | — |
 
-Story 1 opens with the table design and the change to the access decisions: the audience column, the course-member table and the read policies of a course, its lectures and its placements. It adds the Studio guide for adding and removing a member. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 4 turns the Lessons tab into a list that stays short with many courses, and adds the search.
+Story 1 opens with the table design and the change to the access decisions: the audience column, the course-member table and the read policies of a course, its lectures and its placements. It adds the Studio guide for adding and removing a member. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and reduces the Lessons tab to lessons outside courses with a search. Story 5 changes the home greeting and removes Me from the bar and the rail.
 
 ## Done when
 

@@ -3,7 +3,7 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 description: "How a learner earns stars, keeps a streak and grows a private reef, and what the home page shows."
 audience: [learner]
 shipped: true
@@ -97,6 +97,15 @@ From 761 px content sits in a container of at most 1190 px beside the rail. Read
 - **Lesson video.** Centred, up to 820 px wide, with the step action below it. The quiz and the summary use the reading column.
 
 The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
+
+### Planned: Explore in the bar, and Me from the greeting
+
+Not built.
+
+- The bar and the rail hold Home, Explore, Lessons and Review. [Explore](courses.md#planned-course-audience-and-my-courses) lists the courses.
+- Me leaves the bar and the rail. The avatar and name in the greeting open the Me page.
+- In the greeting, the learner's avatar, larger, and name sit on the left. Mây's picture and line sit on the right.
+- The courses row shows only [the learner's courses](courses.md#planned-course-audience-and-my-courses), each with its cover.
 
 ## Motion
 
