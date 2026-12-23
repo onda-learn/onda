@@ -58,12 +58,11 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   await expect(page.getByRole('region', { name: /1\D+5/ })).toBeVisible()
   await expect(page.getByRole('button', { name: m('lesson.slideBack') })).toBeDisabled()
 
-  // No step past the first slide.
-  await page.keyboard.press('ArrowLeft')
-  await expectAt(page, 1)
-
-  await page.getByRole('button', { name: new RegExp(m('lesson.slideNext')) }).click()
-  await expectAt(page, 2)
+  // The control works once the page has hydrated, so it is tried until the place moves.
+  await expect(async () => {
+    await page.getByRole('button', { name: new RegExp(m('lesson.slideNext')) }).click()
+    await expectAt(page, 2)
+  }).toPass()
   await page.keyboard.press('ArrowRight')
   await expectAt(page, 3)
   await swipe(page, 300, 100)
@@ -73,8 +72,15 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   await page.getByRole('button', { name: m('lesson.slideBack') }).click()
   await expectAt(page, 2)
 
+  // No step past the first slide.
+  await page.keyboard.press('ArrowLeft')
+  await expectAt(page, 1)
+  await page.keyboard.press('ArrowLeft')
+  await expectAt(page, 1)
+  await expect(page.getByRole('button', { name: m('lesson.slideBack') })).toBeDisabled()
+
   // Every layout fits the phone.
-  for (const n of [3, 4, 5]) {
+  for (const n of [2, 3, 4, 5]) {
     await page.keyboard.press('ArrowRight')
     await expectAt(page, n)
     await noSidewaysScroll(page)

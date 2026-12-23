@@ -325,7 +325,11 @@ test('on a slide, Mây offers to explain it and the message carries the slide (E
   await page.goto('/lessons')
   await page.getByRole('link', { name: /Phản hồi đồng nghiệp/ }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
-  await page.keyboard.press('ArrowRight')
+  // The keys work once the page has hydrated, so the press is tried until the slide moves.
+  await expect(async () => {
+    await page.keyboard.press('ArrowRight')
+    await expect(page.locator('section[data-slide]')).toHaveAttribute('data-slide', 'points', { timeout: 1000 })
+  }).toPass()
 
   await page.getByRole('button', { name: new RegExp(m('companion.askTitle')) }).click()
   const card = page.getByRole('complementary', { name: m('companion.name') })
