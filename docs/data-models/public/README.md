@@ -19,6 +19,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
 | [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Members, once it is shared or published. | Its creator, while it is a draft. An admin publishes or declines it. |
 | [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
+| [`lesson_captions`](lesson-captions.md) | Built | The captions of one Video in one added language. | As its lesson | As its lesson |
 | [`quiz_questions`](quiz-questions.md) | Built | One question of a Quiz activity. | As its lesson | As its lesson |
 | [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
@@ -48,6 +49,7 @@ erDiagram
   members ||--o{ lessons : "created by"
   lessons ||--|{ lesson_activities : "orders"
   lesson_activities ||--o{ quiz_questions : "quiz holds"
+  lesson_activities ||--o{ lesson_captions : "captioned by"
   quiz_questions ||--|| quiz_question_keys : "answered by"
   lesson_activities }o--o| files : "video plays"
   lessons ||--o{ lesson_sources : "keeps"
@@ -76,6 +78,7 @@ erDiagram
   members ||--o{ companion_journal_entries : "recounted in"
   lesson_activities ||--o{ lesson_passages : "transcript of"
   lessons ||--o{ quiz_questions : "lesson of"
+  lessons ||--o{ lesson_captions : "lesson of"
   lessons ||--o{ quiz_question_keys : "lesson of"
   lessons ||--o{ question_attempts : "lesson of"
   lessons ||--o{ activity_progress : "lesson of"
@@ -96,7 +99,7 @@ erDiagram
 
 - Every table follows the [rules for every table](../README.md#rules-for-every-table).
 - Every read rule checks that the caller is an active member ([ADR-0010](../../adr/0010-member-rights.md)).
-- A lesson owns its activities, questions, answer keys, sources and flashcards. One version number on the lesson guards them all ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
+- A lesson owns its activities, caption tracks, questions, answer keys, sources and flashcards. One version number on the lesson guards them all ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - A row whose fields depend on its `kind` keeps them in one `jsonb` column ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - A row that only one member may read carries that member's id.
 - Only the server writes the four `agent_` tables, and no admin reads them ([ADR-0006](../../adr/0006-agent-runs.md)).

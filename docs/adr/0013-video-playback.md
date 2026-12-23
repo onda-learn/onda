@@ -18,6 +18,8 @@ tags: [video, playback, security, csp]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
 
+[ADR-0037](0037-video-captions.md) extends decision 4: the component also reports the playback time.
+
 ## Context
 
 The [media rules](../features/lesson-media.md) accept an HTTPS link or an uploaded file for each Video. The pilot shortlist is YouTube, Vimeo, direct MP4 links and on-demand HLS.

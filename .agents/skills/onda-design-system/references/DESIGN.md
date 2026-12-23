@@ -93,6 +93,7 @@ Use the rounded scale above. Reserve pills for progress tracks and small badges.
 - Pair a 7px segmented track with a localized activity count. For long sequences use a continuous bar if segments no longer fit.
 - Put feedback directly after the choices. Pair a result label with a concrete explanation and a next action. Announce changes in reading order.
 - Show Mây as one card per lesson step, collapsed to a single row, and open the full-screen conversation from it. Details in [patterns](patterns.md).
+- Put captions below the video frame, in a fixed space of four lines at body size, with one native select for Off and the languages. Use no live region: it would talk over the video.
 - Use a visible focus ring with separation from the control. Strengthen the prototype orange with a dark outer outline on light backgrounds. Keep focus distinct from selection.
 
 ### shadcn components

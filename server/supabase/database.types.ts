@@ -293,6 +293,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"lesson_captions": {
+                  Row: {
+                    "activity_id": string,"created_at": string,"id": string,"language": string,"lesson_id": string,"passages": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_id": string,"created_at"?: string,"id"?: string,"language": string,"lesson_id": string,"passages": NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "activity_id"?: string,"created_at"?: string,"id"?: string,"language"?: string,"lesson_id"?: string,"passages"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_captions_activity_fk"
+      columns: ["activity_id","lesson_id"]
+isOneToOne: false
+      referencedRelation: "lesson_activities"
+      referencedColumns: ["id","lesson_id"]
+    },{
+      foreignKeyName: "lesson_captions_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"lesson_flashcards": {
                   Row: {
                     "back": string,"created_at": string,"front": string,"id": string,"lesson_id": string,"position": number,"updated_at": string

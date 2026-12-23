@@ -47,5 +47,5 @@ One document or note kept with a lesson. **Built.**
 
 - A lesson can hold several documents and several notes.
 - The file of a document is verified and has the purpose `source_document`.
-- A source is no learner step. It has no position among the activities ([lesson media](../../features/lesson-media.md#supporting-material)).
+- A source is no learner step. It has no position among the activities ([lesson media](../../features/lesson-media.md#planned-supporting-material)).
 - v0.1 only stores a source. Later use is in [ADR-0007](../../adr/0007-document-ingestion.md).

@@ -87,6 +87,8 @@
   "lesson": {
     "progress": "Bước {current}/{total}",
     "videoLabel": "Video: {title}",
+    "captions": "Phụ đề",
+    "captionsOff": "Tắt",
     "openActivity": "Mở bước {n}",
     "playNext": "Video tiếp theo",
     "preview": "Xem trước. Những gì bạn làm ở đây không được lưu.",

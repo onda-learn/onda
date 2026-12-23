@@ -32,7 +32,7 @@ One lesson with one learning goal. **Built.**
 - A `shared` or `published` lesson has a non-blank `title` and a non-blank `goal`.
 - `published_at` and `published_by` are set exactly when `status` is `published`.
 - `version` is at least 1.
-- `content_language` matches a language tag.
+- `content_language` matches a language tag. It is not the language of a [caption track](lesson-captions.md) of the lesson.
 - `status` moves from `draft` to `shared` or `published`, and from `shared` to `published`. It never moves back.
 - `shared_at` is set when `status` is `shared`. It stays when the lesson is published.
 - `declined_at`, `declined_by` and `decline_note` are set together, only while `status` is `shared`. `decline_note` is 1 to 500 characters.

@@ -8,6 +8,7 @@ import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-a
 import { LessonVideoActivity } from '@/features/learning/components/lesson-video-activity'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
+import { getCaptions } from '@/features/learning/services/caption-reads'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -76,6 +77,7 @@ export default async function Page({ params, searchParams }: Props) {
             lesson={header}
             url={activity.video?.source === 'link' ? activity.video.url : null}
             activityId={activity.id}
+            captions={await getCaptions(client, activity.id)}
             quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
             nextHref={nextHref}
             nextIsVideo={view.activities[pos]?.kind === 'video'}

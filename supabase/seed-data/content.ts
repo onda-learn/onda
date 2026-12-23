@@ -5,6 +5,7 @@ import type { SeedCourse, SeedLesson } from './types.ts'
 // Onda embeds the YouTube player and stores no copy. Credits sit above each video.
 // Transcripts of RVJoEn0ZQwM, 8EVIXlVMA1Q, ufkdj4VqLso and mQNSojz-5I8 are the speakers' words from the video's captions, with punctuation added.
 // The transcripts of gbPPRPzB40Q and vrjFhqEE3zM are short sample passages written for the lesson, not the words of the video. CXOV7xZHY6I has none.
+// gbPPRPzB40Q also has captions in Vietnamese, translated from its sample passages.
 // The image of the sample lesson's last slide: `sample-slide.png` in this folder, stored under this file id.
 export const SEED_IMAGE_FILE_ID = '5eed0000-0000-4000-8000-000000000001'
 
@@ -35,6 +36,22 @@ Try it. Ask what went well, and not whether it went well.
 Use a closed question to confirm a fact, such as a date.
 0:38
 Use an open question when you want to learn something new.`,
+        captions: {
+          vi: `WEBVTT
+
+00:00.000 --> 00:12.000
+Câu hỏi đóng có thể trả lời bằng một từ.
+Câu hỏi mở mời người nghe mô tả.
+
+00:12.000 --> 00:25.000
+Thử nhé. Hãy hỏi điều gì đã diễn ra tốt, đừng hỏi nó có tốt không.
+
+00:25.000 --> 00:38.000
+Dùng câu hỏi đóng để xác nhận một chi tiết, chẳng hạn ngày tháng.
+
+00:38.000 --> 00:45.000
+Dùng câu hỏi mở khi bạn muốn biết thêm điều mới.`,
+        },
       },
       {
         kind: 'quiz',
