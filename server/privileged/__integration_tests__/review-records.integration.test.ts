@@ -4,7 +4,7 @@ import { completeActivity, scoreAnswer } from '@/server/privileged/learning-reco
 import { readOceanFacts } from '@/server/privileged/ocean-reads'
 import { answerReviewQuestion, rateFlashcard, rateReviewAnswer, readReviewSession, type ReviewDeps } from '@/server/privileged/review-records'
 import { scheduleReview, type ReviewRating } from '@/server/review/schedule-review'
-import { newCaller, draftLesson, insert, newFlashcard, publish, service, videoContent, type Caller } from '@/tests/support/onda-db'
+import { newCaller, draftLesson, insert, newFlashcard, publish, service, share, videoContent, type Caller } from '@/tests/support/onda-db'
 
 const DAY = 86_400_000
 // The injected clock. A test moves it; nothing sleeps.
@@ -21,7 +21,7 @@ beforeAll(async () => {
 type Lesson = { lessonId: string; videoId: string; quizId: string; questions: { id: string; right: string; wrong: string }[]; flashcards: string[] }
 
 // A published lesson with a Video, a Quiz of `questions` questions and `flashcards` flashcards.
-async function lesson(questions: number, flashcards = 0): Promise<Lesson> {
+async function lesson(questions: number, flashcards = 0, shared = false): Promise<Lesson> {
   const lessonId = await draftLesson()
   const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
@@ -35,7 +35,8 @@ async function lesson(questions: number, flashcards = 0): Promise<Lesson> {
   }
   const cards: string[] = []
   for (let position = 1; position <= flashcards; position++) cards.push(await newFlashcard(lessonId, position))
-  await publish(lessonId, admin.id)
+  if (shared) await share(lessonId)
+  else await publish(lessonId, admin.id)
   return { lessonId, videoId, quizId, questions: qs, flashcards: cards }
 }
 
@@ -186,6 +187,17 @@ describe('today’s session (E09-REQ-4)', () => {
     expect(got).toHaveLength(2)
     expect(got.every((x) => x.lessonId === kept.lessonId)).toBe(true)
     expect(Object.keys(got[0]!).sort()).not.toContain('count')
+  })
+
+  it('counts a shared lesson like a published one (E11-REQ-44)', async () => {
+    const who = await newCaller()
+    const l = await lesson(2, 1, true)
+    await finish(who, l)
+    expect(await items(who, l)).toHaveLength(3)
+    const got = await session(who, 1)
+    expect(got).toHaveLength(3)
+    const rated = await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: got.find((x) => x.kind === 'flashcard')!.itemId, rating: 'good' })
+    expect(rated.success).toBe(true)
   })
 
   it('returns only the caller’s own items', async () => {

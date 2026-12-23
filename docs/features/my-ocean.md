@@ -29,7 +29,7 @@ Each learner has My Ocean: one private reef, drawn as islands, with one piece fo
 
 One new lesson a day for seven days earns 41 stars: 7 daily, 21 lesson and 13 bonus.
 
-A lesson is complete under the [progress rules](learning-progress.md#when-an-activity-counts-as-complete). It completes when its last activity does.
+A lesson is complete under the [progress rules](learning-progress.md#when-an-activity-counts-as-complete). It completes when its last activity does. A [shared lesson](lesson-publication.md#sharing-a-lesson) earns and grows the reef like a published one.
 
 ## What never happens
 

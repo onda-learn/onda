@@ -9,6 +9,9 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { isAdminNow } from '@/features/lessons/services/lesson-review'
+import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
+import { QuietAction } from '@/features/shared/components/actions'
 import { imageUrlsBySlide } from '@/features/learning/services/slide-image-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -20,6 +23,8 @@ export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
   const { q, left, from } = await searchParams
   const t = await getTranslations('lesson')
+  const td = await getTranslations('draft')
+  const tr = await getTranslations('lessonReview')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
@@ -45,7 +50,17 @@ export default async function Page({ params, searchParams }: Props) {
     const may = await mayForLesson(client, memberId, view)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
+    // A member's own draft is previewed from the draft screen, and the exit goes back there.
+    const exit = view.preview ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' }
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
+    // An admin reaches the review screen from any lesson, and removes a published lesson there (E11-REQ-55).
+    const admin = !view.preview && (await isAdminNow(client, memberId))
+    const byline = (view.author || view.notReviewed || admin) && (
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
+        <LessonAuthorNote author={view.author} notReviewed={view.notReviewed} />
+        {admin && <QuietAction href={`/lessons/${lessonId}/review`}>{tr('open')}</QuietAction>}
+      </div>
+    )
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
     const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}</StateNotice>
 
@@ -53,7 +68,8 @@ export default async function Page({ params, searchParams }: Props) {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
       return withMay(
-        <ScreenShell exitHref="/lessons" width="media">
+        <ScreenShell {...exit} width="media">
+          {byline}
           {preview}
           {leftNotice}
           <LessonVideoActivity
@@ -73,7 +89,8 @@ export default async function Page({ params, searchParams }: Props) {
       if (activity.slides.length === 0) return lessonFailure('not_found')
       const imageUrls = await imageUrlsBySlide(client, memberId, lessonId, activity.slides)
       return withMay(
-        <ScreenShell exitHref="/lessons">
+        <ScreenShell {...exit}>
+          {byline}
           {preview}
           {leftNotice}
           <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} imageUrls={imageUrls} />
@@ -89,8 +106,9 @@ export default async function Page({ params, searchParams }: Props) {
     const question = questions[index]!
     const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind !== 'quiz')
     return withMay(
-      <ScreenShell exitHref="/lessons">
-        {preview}
+      <ScreenShell {...exit}>
+        {byline}
+          {preview}
         {leftNotice}
         <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
         <LessonQuizActivity

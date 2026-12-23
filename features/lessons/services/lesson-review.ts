@@ -1,0 +1,79 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { getLessonView, type LessonView } from '@/features/learning/services/lesson-reads'
+import { moveFailure } from '@/features/lessons/services/lesson-sharing'
+import { requireActiveMember } from '@/server/auth/active-member'
+import { singleChoiceKeySchema } from '@/server/lessons/lesson-content'
+import { fail, ok, type Result } from '@/server/result'
+import type { Database } from '@/server/supabase/database.types'
+
+type Client = SupabaseClient<Database>
+
+export type LessonToReview = { id: string; title: string; author: string; sharedAt: string }
+export type ReviewKey = { correctChoiceId: string; explanations: Record<string, string> }
+export type LessonForReview = { view: LessonView; keys: Record<string, ReviewKey>; waiting: boolean }
+
+// Shared lessons that wait for an answer, the oldest first. The database refuses a caller who is not an admin now.
+export async function listLessonsToReview(client: Client, memberId: string): Promise<Result<LessonToReview[]>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { data, error } = await client.rpc('lessons_to_review')
+  if (error) return moveFailure('listLessonsToReview', error)
+  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', author: l.author_name, sharedAt: l.shared_at })))
+}
+
+// The lesson as a learner reads it, and the answer key of each question. An admin reads the keys of a shared or
+// published lesson through RLS; the current members row decides who is an admin.
+export async function readLessonForReview(client: Client, memberId: string, lessonId: string): Promise<Result<LessonForReview>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  if (!(await isAdminNow(client, memberId))) return fail('forbidden')
+  const view = await getLessonView(client, memberId, lessonId)
+  if (!view.success) return view
+  const meta = await client.from('lessons').select('status, declined_at').eq('id', lessonId).maybeSingle()
+  if (meta.error) return moveFailure('readLessonForReview lesson', meta.error)
+  if (!meta.data || meta.data.status === 'draft') return fail('not_found')
+  const keys = await client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId)
+  if (keys.error) return moveFailure('readLessonForReview keys', keys.error)
+  const parsed: Record<string, ReviewKey> = {}
+  for (const row of keys.data) {
+    const key = singleChoiceKeySchema.safeParse(row.key)
+    if (key.success) parsed[row.question_id] = { correctChoiceId: key.data.correct_choice_id, explanations: key.data.explanations }
+  }
+  return ok({ view: view.data, keys: parsed, waiting: meta.data.status === 'shared' && meta.data.declined_at === null })
+}
+
+export async function approveLesson(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { error } = await client.rpc('approve_lesson', { p_lesson: lessonId })
+  return error ? moveFailure('approveLesson', error) : ok(null)
+}
+
+export async function declineLesson(client: Client, memberId: string, lessonId: string, note: string): Promise<Result<null>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { error } = await client.rpc('decline_lesson', { p_lesson: lessonId, p_note: note })
+  return error ? moveFailure('declineLesson', error) : ok(null)
+}
+
+// An admin removes any shared or published lesson. The policy checks the right in the current row, so a revoked
+// admin matches nothing.
+export async function removeLessonAsAdmin(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { data, error } = await client
+    .from('lessons')
+    .update({ is_deleted: true })
+    .eq('id', lessonId)
+    .in('status', ['shared', 'published'])
+    .eq('is_deleted', false)
+    .select('id')
+  if (error) return moveFailure('removeLessonAsAdmin', error)
+  return data.length > 0 ? ok(null) : fail('not_found')
+}
+
+// Whether the member is an admin now. Only a link depends on it: every answer is checked again in the database.
+export async function isAdminNow(client: Client, memberId: string): Promise<boolean> {
+  const { data } = await client.from('members').select('is_admin').eq('id', memberId).maybeSingle()
+  return data?.is_admin === true
+}

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
-import { callers, draftLesson, insert, newCaller, publish, service, setMember, videoContent, type Callers } from '@/tests/support/onda-db'
+import { callers, draftLesson, insert, newCaller, publish, service, setMember, share, update, videoContent, type Callers } from '@/tests/support/onda-db'
 
 let c: Callers
 
@@ -190,5 +190,37 @@ describe('the author\'s preview of a draft (E01-REQ-22.2)', () => {
     const q = f.questions[0]!
     expect(await answer(c.admin, q, q.right)).toEqual({ success: false, error: 'not_found' })
     expect(await finish(c.admin, f.videoId)).toEqual({ success: false, error: 'not_found' })
+  })
+})
+
+describe('a shared lesson (E11-REQ-44)', () => {
+  it('stores attempts, progress and review items for any member, the author included, like a published one', async () => {
+    const f = await fixture(undefined, c.other.id)
+    await share(f.lessonId)
+    for (const who of [c.member, c.other]) {
+      const [q0, q1] = f.questions
+      expect(await answer(who, q0!, q0!.right)).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
+      await answer(who, q1!, q1!.wrong)
+      expect(await finish(who, f.videoId)).toEqual({ success: true, data: { saved: true } })
+      expect(await attempts(who.id, f.lessonId)).toHaveLength(2)
+      expect((await progress(who.id, f.lessonId)).map((p) => p.activity_id)).toContain(f.videoId)
+    }
+    const items = (await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data ?? []
+    expect(items.length).toBeGreaterThan(0)
+  })
+
+  it('keeps the records of a member after the lesson is removed, and answers nothing more', async () => {
+    const f = await fixture(undefined, c.other.id)
+    await share(f.lessonId)
+    await answer(c.member, f.questions[0]!, f.questions[0]!.right)
+    await update('lessons', { id: f.lessonId }, { is_deleted: true })
+    expect(await attempts(c.member.id, f.lessonId)).toHaveLength(1)
+    expect(await answer(c.member, f.questions[1]!, f.questions[1]!.right)).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it('refuses a suspended member', async () => {
+    const f = await fixture(undefined, c.other.id)
+    await share(f.lessonId)
+    expect(await answer(c.suspended, f.questions[0]!, f.questions[0]!.right)).toEqual({ success: false, error: 'forbidden' })
   })
 })

@@ -141,7 +141,7 @@ test('the draft view names what the lesson still lacks, and the preview opens th
   const rules = draftPanel(page).locator('[data-rule]')
   await expect(rules).toHaveCount(1)
   await expect(rules).toHaveAttribute('data-rule', 'lesson_has_quiz')
-  await expect(rules).toHaveText(m('draft.ruleLessonHasQuiz'))
+  await expect(rules).toHaveText(m('myLessons.ruleLessonHasQuiz'))
 
   await page.goto(`/lessons/${whole.id}/draft`)
   await expect(draftPanel(page).locator('[data-rule]')).toHaveCount(0)
@@ -149,6 +149,9 @@ test('the draft view names what the lesson still lacks, and the preview opens th
   await draftPanel(page).getByRole('link', { name: m('draft.preview') }).click()
   await page.waitForURL(new RegExp(`/lessons/${whole.id}/1$`))
   await expect(page.getByText(m('lesson.preview'))).toBeVisible()
+  // The exit returns to the draft screen.
+  await page.getByRole('link', { name: m('draft.backToDraft') }).click()
+  await page.waitForURL(new RegExp(`/lessons/${whole.id}/draft$`))
 })
 
 test('while Mây writes the form is read-only, and it is editable again when the run ends', async ({ page }) => {

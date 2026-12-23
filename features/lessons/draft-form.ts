@@ -92,7 +92,5 @@ export function move<T>(list: T[], from: number, by: -1 | 1): T[] {
   return next
 }
 
-const camel = (prefix: string, word: string) => prefix + word.split('_').map((w) => w[0]!.toUpperCase() + w.slice(1)).join('')
-// The message keys of a layout name and of a publication rule: `layoutPoints`, `ruleLessonHasQuiz`.
-export const layoutKey = (layout: Layout) => camel('layout', layout)
-export const ruleKey = (rule: string) => camel('rule', rule)
+// The message key of a layout name: `layoutPoints`.
+export const layoutKey = (layout: Layout) => `layout${layout[0]!.toUpperCase()}${layout.slice(1)}`

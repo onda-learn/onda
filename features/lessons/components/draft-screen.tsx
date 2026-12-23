@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentProps } from 'react'
+import { ShareDraft } from '@/features/lessons/components/share-draft'
 import { useLocale } from 'next-intl'
 import { DECLINED_KEY, homeItems, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
 import type { DeclinedTexts } from '@/features/companion/services/declined-texts'
@@ -15,7 +16,7 @@ import type { Locale } from '@/server/i18n/resolve-locale'
 import { useTranslations } from 'next-intl'
 
 // The draft screen over the member's stored conversation with Mây about it. The draft is read again each time a run ends.
-export function DraftScreen({ initial, conversation, declined }: { initial: DraftView; conversation: LoadedConversation; declined: DeclinedTexts }) {
+export function DraftScreen({ initial, conversation, declined, share }: { initial: DraftView; conversation: LoadedConversation; declined: DeclinedTexts; share: ComponentProps<typeof ShareDraft>['share'] }) {
   const t = useTranslations('companion')
   const language = useLocale() as Locale
   const thread = useMayConversation(initial.id, conversation, 'author')
@@ -43,5 +44,5 @@ export function DraftScreen({ initial, conversation, declined }: { initial: Draf
   })
   const context: MessageContext = { step: 'home', language }
   const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file) }
-  return <DraftLayout draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
+  return <DraftLayout header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} />} draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }

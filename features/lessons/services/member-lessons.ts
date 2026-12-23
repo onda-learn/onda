@@ -4,27 +4,29 @@ import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
-export type MyLessonState = 'draft' | 'shared' | 'published'
-export type MyLesson = { id: string; title: string; state: MyLessonState }
+// `waiting` is a shared lesson no admin has answered. `declined` carries the admin's note.
+export type MyLessonState = 'draft' | 'waiting' | 'declined' | 'published'
+export type MyLesson = { id: string; title: string; state: MyLessonState; note?: string }
 
 function unavailable(where: string, error: { code?: string; message: string }): Result<never> {
   console.error(`member-lessons ${where}: ${error.code ?? 'error'}: ${error.message}`)
   return fail('unavailable')
 }
 
-const stateOf = (status: string): MyLessonState => (status === 'shared' || status === 'published' ? status : 'draft')
+const stateOf = (l: { status: string; declined_at: string | null }): MyLessonState =>
+  l.status === 'published' ? 'published' : l.status === 'shared' ? (l.declined_at ? 'declined' : 'waiting') : 'draft'
 
 // Every lesson the member wrote, newest first. RLS also shows other members' shared and published lessons, so the author filter is the list.
 export async function listMyLessons(client: Client, memberId: string): Promise<Result<MyLesson[]>> {
   const { data, error } = await client
     .from('lessons')
-    .select('id, title, status')
+    .select('id, title, status, declined_at, decline_note')
     .eq('created_by', memberId)
     .eq('is_deleted', false)
     .order('created_at', { ascending: false })
     .order('id')
   if (error) return unavailable('listMyLessons', error)
-  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', state: stateOf(l.status) })))
+  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', state: stateOf(l), ...(l.decline_note ? { note: l.decline_note } : {}) })))
 }
 
 // The database sets the author from the session, so the member id is only for the active check.

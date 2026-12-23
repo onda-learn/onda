@@ -571,7 +571,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "companion_removed_memories":
+            "approve_lesson":
+{ Args: { "p_lesson": string }; Returns: undefined
+                           },
+"companion_removed_memories":
 { Args: { "p_limit": number,"p_since": string }; Returns: {
               "body": string,"deleted_at": string
             }[]
@@ -579,9 +582,25 @@ isOneToOne: false
 "complete_activity":
 { Args: { "p_activity": string,"p_due_at": string,"p_lesson": string,"p_member": string }; Returns: undefined
                            },
+"copy_lesson":
+{ Args: { "p_lesson": string }; Returns: string
+                           },
+"decline_lesson":
+{ Args: { "p_lesson": string,"p_note": string }; Returns: undefined
+                           },
 "learning_return_counts":
 { Args: Record<PropertyKey, never>; Returns: {
               "members_multi_day": number,"members_one_day": number
+            }[]
+                           },
+"lesson_author":
+{ Args: { "p_lesson": string }; Returns: {
+              "avatar": string,"display_name": string
+            }[]
+                           },
+"lessons_to_review":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_name": string,"id": string,"shared_at": string,"title": string
             }[]
                            },
 "request_agent_run_stop":
@@ -599,6 +618,9 @@ isOneToOne: false
 { Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {
               "activity_id": string,"id": string,"kind": string,"lesson_id": string,"position": number,"score": number,"start_seconds": number,"text": string
             }[]
+                           },
+"share_lesson":
+{ Args: { "p_lesson": string,"p_version": number }; Returns: string
                            },
 "start_agent_opener":
 { Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string,"p_time_zone": string }; Returns: string

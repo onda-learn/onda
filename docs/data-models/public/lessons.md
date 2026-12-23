@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-related: [README.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
+related: [README.md, lesson-activities.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
 
@@ -44,8 +44,21 @@ One lesson with one learning goal. **Built.**
 | :--- | :--- | :--- |
 | **Create** | Member | A draft whose `created_by` is the caller. |
 | **Read** | Creator, Member | The creator reads their lesson in every status. Every member reads a shared or published lesson. No read returns a deleted lesson. |
-| **Update** | Creator, Admin | The creator changes a draft, and the write names the `version` it read. The creator shares it. An admin publishes or declines a shared lesson. Each of these writes changes only its status columns and `version`. |
+| **Update** | Creator, Admin | The creator changes a draft, and the write names the `version` it read. The creator shares it, and an admin publishes or declines a shared lesson, each through a [function](#functions). These moves change only status columns. |
 | **Delete** | Creator, Admin | Soft delete only. The creator deletes their draft or shared lesson. An admin deletes a shared or published lesson. |
+
+## Functions
+
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON020` the lesson is not there for this caller in this state, `ON021` the version is stale, `ON022` the caller has no right, `ON023` the decline note is not 1 to 500 characters.
+
+| Function | Run by | Does |
+| :--- | :--- | :--- |
+| `public.share_lesson(lesson, version)` | The author | Moves the caller's own draft to `shared` and sets `shared_at`. Refuses a version other than the stored one. When the caller is an admin, publishes the lesson in the same write. Returns the new status. The server validates the [publication rules](../../features/lesson-publication.md) first. |
+| `public.approve_lesson(lesson)` | An admin | Moves a shared lesson that nobody declined to `published`, with the moment and the admin. Refuses any other lesson. |
+| `public.decline_lesson(lesson, note)` | An admin | Sets `declined_at`, `declined_by` and the trimmed `decline_note` of a shared lesson that nobody declined. The lesson stays `shared`. Refuses a note that is not 1 to 500 characters. |
+| `public.lessons_to_review()` | An admin | Returns the shared lessons that nobody declined, the oldest `shared_at` first, with title and the author's name. Refuses a caller who is not an admin now. |
+| `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards and sources. Choice ids and files stay. Returns the new id. |
+| `public.lesson_author(lesson)` | A member | Returns the display name and avatar of the member who shared a lesson the caller may read. Returns nothing for a lesson never shared. |
 
 ## Notes
 
@@ -53,6 +66,7 @@ One lesson with one learning goal. **Built.**
 - `public.save_lesson_draft(lesson, version, basics, slides, questions)` saves a draft as the caller, so RLS decides. It locks the lesson, then replaces each part it is given: the title, goal and language, the content of the Slides activity, and the whole Quiz with its answer keys. A missing Slides activity is created first and a missing Quiz last. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or a question id from another lesson (`ON012`), and an old `version` (`ON013`). The server validates every shape before the call.
 - A shared or published lesson never changes, except for its status columns and its soft-delete trio ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md)).
 - A declined lesson is never published. Its author copies it into a new draft.
+- A shared or published lesson stores learning records. A draft is a preview and stores none.
 - A list or a search returns published lessons only. The creator's own list and the admins' review list name their statuses.
 - The parts of a deleted lesson stay as rows. The lesson's flag hides them.
 - The write that deletes a lesson is the last one that can see it.

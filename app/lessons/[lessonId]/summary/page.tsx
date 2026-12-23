@@ -18,6 +18,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 export default async function Page({ params }: { params: Promise<{ lessonId: string }> }) {
   const { lessonId } = await params
   const t = await getTranslations('summary')
+  const td = await getTranslations('draft')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
@@ -31,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     const may = await mayForLesson(client, memberId, found.data)
     const earned = rewards?.success === true && rewards.data.lesson > 0
     const screen = (
-      <ScreenShell exitHref="/lessons">
+      <ScreenShell {...(preview ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' })}>
         <LessonSummary
           summary={{ headline: t('headline', { title }) }}
           homeHref="/"

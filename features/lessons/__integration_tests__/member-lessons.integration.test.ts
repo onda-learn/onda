@@ -37,7 +37,7 @@ describe('listMyLessons (E11-REQ-13)', () => {
     if (!r.success) throw new Error('list expected')
     const mine = r.data.filter((l) => [older, newer, shared, theirs, gone].includes(l.id))
     expect(mine).toEqual([
-      { id: shared, title: 'Shared', state: 'shared' },
+      { id: shared, title: 'Shared', state: 'waiting' },
       { id: newer, title: '', state: 'draft' },
       { id: older, title: 'Older', state: 'draft' },
     ])

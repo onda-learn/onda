@@ -24,7 +24,7 @@ One activity that a member completed. **Built.**
 
 - `unique (member_id, activity_id)`.
 - `(activity_id, lesson_id)` references one row of `public.lesson_activities`.
-- The lesson is published when the server stores the row.
+- The lesson is shared or published when the server stores the row.
 
 ## CRUD permissions
 

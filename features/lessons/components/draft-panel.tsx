@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
 import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
-import { ruleKey, type EditDraft } from '@/features/lessons/draft-form'
+import { RULE_KEYS } from '@/features/lessons/components/my-lessons'
+import type { EditDraft } from '@/features/lessons/draft-form'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -16,6 +17,7 @@ export type PanelStart = { editing?: boolean; status?: SaveStatus; attempted?: b
 // learner (E11-REQ-34), sees what it still lacks before it can be shared (E11-REQ-35), or changes it by hand (E11-REQ-30).
 export function DraftPanel({ draft, locked = false, actions, start = {} }: { draft: DraftView; locked?: boolean; actions: DraftActions; start?: PanelStart }) {
   const t = useTranslations('draft')
+  const rules = useTranslations('myLessons')
   const [editing, setEditing] = useState(start.editing ?? false)
   const [saved, setSaved] = useState(false)
 
@@ -89,7 +91,7 @@ export function DraftPanel({ draft, locked = false, actions, start = {} }: { dra
           <ul className="flex flex-col gap-1.5">
             {draft.unmet.map((rule) => (
               <li key={rule} data-rule={rule} className="text-base">
-                {t(ruleKey(rule))}
+                {rules(RULE_KEYS[rule])}
               </li>
             ))}
           </ul>

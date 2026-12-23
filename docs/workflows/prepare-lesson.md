@@ -7,7 +7,7 @@ updated: 2026-12-21
 description: "How an admin turns existing material into an ordered draft lesson."
 audience: [admin]
 shipped: false
-related: [README.md, ../features/lesson-activities.md, ../features/lesson-media.md, publish-lesson.md]
+related: [README.md, ../features/lesson-activities.md, ../features/lesson-media.md, publish-lesson.md, share-lesson.md]
 tags: [authoring, video, quiz]
 ---
 
@@ -45,7 +45,7 @@ sequenceDiagram
 
 ## Result
 
-The draft is ready for [publication review](publish-lesson.md). Reopen it to check the sequence and any saved documents or notes.
+The draft is ready to [share](share-lesson.md). Reopen it to check the sequence and any saved documents or notes.
 
 ## Failures
 

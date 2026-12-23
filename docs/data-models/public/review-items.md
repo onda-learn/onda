@@ -51,7 +51,7 @@ Profile `self-read/server-write`.
 - `due_at` is a column because the daily session filters and sorts by it ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - `schedule` and `due_at` can be rebuilt from [`review_ratings`](review-ratings.md).
 - No admin reads this table ([ADR-0010](../../adr/0010-member-rights.md)).
-- Only a published lesson that is not deleted has items. An item of a lesson that is later deleted stays and is not offered.
+- Only a shared or published lesson that is not deleted has items. An item of a lesson that is later deleted stays and is not offered.
 
 ## Functions
 
@@ -60,5 +60,5 @@ Each function is one transaction. The server passes every instant, so the databa
 | Function | Run by | Does |
 | :--- | :--- | :--- |
 | `public.complete_activity(member, activity, lesson, due_at)` | Server | Stores the completion. When it leaves every activity of the lesson done, creates the member's items of that lesson, one for each question and each flashcard, due at `due_at`. Creates nothing twice. |
-| `public.review_session(now, day_start, day_end)` | The caller | Returns at most three items with `due_at` up to `now`, the longest-waiting first in random order, less the items rated between `day_start` and `day_end`. Returns a question's content without its key, or a flashcard's front and back. Skips an item of a lesson that is not published or is deleted. |
+| `public.review_session(now, day_start, day_end)` | The caller | Returns at most three items with `due_at` up to `now`, the longest-waiting first in random order, less the items rated between `day_start` and `day_end`. Returns a question's content without its key, or a flashcard's front and back. Skips an item of a lesson that is a draft or deleted. |
 | `public.store_review_rating(...)` | Server | Stores one rating and the item's new `schedule`, `due_at` and `last_rated_at`. Returns the rating, the new `due_at`, `ends_review` and `earns_star` (this rating ends the day's review and no earlier rating of the day did). Returns the stored result for a repeated `id`. Refuses an item that is not the member's (`ON008`), not due (`ON009`), a fourth item in the day (`ON010`) or of a lesson that is gone (`ON011`). |
