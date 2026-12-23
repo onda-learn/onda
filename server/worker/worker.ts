@@ -1,5 +1,6 @@
 import { PgBoss, type ConstructorOptions } from 'pg-boss'
 import postgres from 'postgres'
+import { flushTelemetry } from '../agents/telemetry.ts'
 import type { JobDef } from '../jobs/define-job.ts'
 
 // How long a running job may take to finish after a stop signal.
@@ -60,6 +61,7 @@ export async function startWorker(
   return {
     stop: async () => {
       await boss.stop({ graceful: true, timeout: STOP_LIMIT_MS })
+      await flushTelemetry()
       await sql.end()
     },
   }

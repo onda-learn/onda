@@ -10,6 +10,7 @@ import { openRunStream } from './run-stream.ts'
 import { FIRST_MEETING_SKILL, OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
 import { hashBody, readSkill } from './skills.ts'
+import { exportRunSteps } from './telemetry.ts'
 import { queueTidyUp } from './tidy-up.ts'
 import { findDeclined, guardStream } from './term-check.ts'
 import { modelTool, runTool, type Conversation, type ImageStep, type Member, type ToolOutcome } from './tool.ts'
@@ -187,6 +188,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
 
   // One tool call is one step: the step and the result message commit together.
   const toolStep = async (call: ToolCall) => {
+    const first = position
     const startedAt = new Date()
     const tool = listed.find((t) => t.key === call.name)
     const calls =
@@ -230,6 +232,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         values (${runId}, ${position}, ${loaded ? 'skill_load' : 'tool_call'}, ${loaded ? loaded.skill : tool ? tool.key : 'unknown'}, ${loaded ? hashBody(loaded.instructions) : null}, ${outcome.ok ? null : outcome.code}, ${startedAt}, ${new Date()})`
       await append(tx, 'tool', [{ type: 'tool-result', toolCallId: call.id, toolName: call.name, output }])
     })
+    exportRunSteps(sql, runId, first, { at: position, call, result: output.value })
     position++
   }
 
@@ -242,6 +245,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         await flag(tx, blocked.topic, position, blocked.language)
         if (!(await endRun(tx, runId, 'completed', null))) throw new Error('the run ended elsewhere')
       })
+      exportRunSteps(sql, runId, position)
       return await stream.end('completed', null)
     }
     for (;;) {
@@ -265,12 +269,12 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       }
       if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
 
-      let reply
+      let reply, request
       // The reply is checked as it streams. A match stops the model call, and nothing more is sent.
       const halt = new AbortController()
       const guard = guardStream((text) => stream.push(text))
       try {
-        const request = buildRequest(
+        request = buildRequest(
           agent,
           messages,
           modelTools,
@@ -311,6 +315,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null)))
           throw new Error('the run ended elsewhere')
       })
+      // A reply that matched is stored nowhere, so it is not exported either.
+      exportRunSteps(sql, runId, position, { at: position, request, reply: matched ? null : reply })
       position += matched ? 2 : 1
       // After the commit, so a reader who gets the end event finds the stored message.
       if (!more) return await stream.end(status, status === 'failed' ? 'output_limit' : null)

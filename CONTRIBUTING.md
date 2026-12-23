@@ -102,6 +102,27 @@ The eval runs Mây's cases on a real model and prints a table of passes and fail
 
 The command prints one line for each case, then each failed check with the reply, then the totals. It exits 1 when a case fails. It writes the full result to `evals/results/`, which Git ignores. With no model set it stops and runs nothing. It leaves its members and lessons behind, so use a local or a dedicated database.
 
+### Export agent traces
+
+The worker can send each step of an agent run to a tracing platform that takes OpenTelemetry over HTTP as JSON ([ADR-0021](docs/adr/0021-agent-telemetry.md)). Set these for the worker, then restart it.
+
+| Variable | Meaning |
+| --- | --- |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | The platform's base URL. Onda adds `/v1/traces`. Unset: nothing is sent. |
+| `OTEL_EXPORTER_OTLP_HEADERS` | `key=value` pairs, separated by commas. Write a space as `%20` and a comma as `%2C`. |
+| `ONDA_TELEMETRY_CONTENT` | `true` also sends prompts, messages, tool arguments and results. Any other value sends none. |
+
+- A run is one trace, and its id is the run id without dashes. The tidy-up of Mây's notes has no run, so each of its calls is a trace of its own.
+- While exports fail, the worker logs `telemetry export failed` once, with the cause. It logs again only after an export has worked.
+- A model call that fails stores no step, so it has no span. The run's `error_code` holds the reason.
+
+For example, for Langfuse:
+
+1. Copy the public and the secret key of your project, and encode them: `printf '%s' '<public key>:<secret key>' | base64 | tr -d '\n'`.
+2. Set `OTEL_EXPORTER_OTLP_ENDPOINT=https://cloud.langfuse.com/api/public/otel`, or your own region or server.
+3. Set `OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20<encoded keys>,x-langfuse-ingestion-version=4`.
+4. Langfuse shows a cost only for a model name it has a price for. Add a model definition there for a name with a provider prefix, such as `anthropic/claude-sonnet-5.6`.
+
 ### Search lesson text
 
 Mây finds lesson text by meaning and by words ([ADR-0007](docs/adr/0007-document-ingestion.md)). The text is a lesson's title and goal and each Video's transcript. Pieces of it live in `lesson_passages`.
