@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=PhPS1rdZGuc",
+      "url": "https://www.youtube.com/watch?v=j-GxsOPIWRA",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -74,7 +76,7 @@
   "flashcards": [
     {
       "front": "Xem những gì Mây nhớ về bạn ở đâu?",
-      "back": "Chạm Tôi, rồi tìm mục Mây nhớ gì về bạn."
+      "back": "Ở Trang chủ, chạm vào tên bạn. Rồi tìm mục Mây nhớ gì về bạn."
     },
     {
       "front": "Mây ghi lại những gì?",
