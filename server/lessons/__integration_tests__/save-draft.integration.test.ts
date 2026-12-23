@@ -20,7 +20,9 @@ const questions = (n = 2): QuestionInput[] =>
     ],
     correctIndex: i,
   }))
-const rows = async (table: string, lessonId: string) => ((await service.from(table).select('*').eq('lesson_id', lessonId)).data ?? []) as Record<string, any>[]
+type Choice = { id: string; text: string }
+type Part = { id: string; question_id: string; kind: string; position: number; content: { slides: unknown[]; prompt: string; choices: Choice[] }; key: { correct_choice_id: string; explanations: Record<string, string> } }
+const rows = async (table: string, lessonId: string) => ((await service.from(table).select('*').eq('lesson_id', lessonId)).data ?? []) as Part[]
 
 describe('save_lesson_draft (E11-REQ-22, 25)', () => {
   it('saves the basics, the slides and the quiz in one call and raises the version once', async () => {
@@ -37,7 +39,7 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     expect(qs).toHaveLength(2)
     for (const [i, q] of qs.entries()) {
       const key = keys.find((k) => k.question_id === q.id)!.key
-      expect(key.correct_choice_id).toBe(q.content.choices[i].id)
+      expect(key.correct_choice_id).toBe(q.content.choices[i]!.id)
       expect(Object.keys(key.explanations)).toHaveLength(3)
     }
   })
@@ -61,7 +63,7 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     const id = await lesson(author.id)
     await save(author.id, id, 1, { questions: questions(2) })
     const [a, b] = (await rows('quiz_questions', id)).sort((x, y) => x.position - y.position)
-    const input = (q: Record<string, any>): QuestionInput => ({ id: q.id, prompt: q.content.prompt, choices: q.content.choices.map((c: { id: string; text: string }) => ({ id: c.id, text: c.text, explanation: 'x' })), correctIndex: 1 })
+    const input = (q: Part): QuestionInput => ({ id: q.id, prompt: q.content.prompt, choices: q.content.choices.map((c: Choice) => ({ id: c.id, text: c.text, explanation: 'x' })), correctIndex: 1 })
     expect(await save(author.id, id, 2, { questions: [input(b!), input(a!)] })).toMatchObject({ success: true })
     const after = (await rows('quiz_questions', id)).sort((x, y) => x.position - y.position)
     expect(after.map((q) => q.id)).toEqual([b!.id, a!.id])

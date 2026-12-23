@@ -20,7 +20,8 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
 // One learner's conversation with Mây about one lesson: the stored messages, the open run and the actions on them.
 // A reload starts from the stored messages. A run still open is followed to its end.
 // `lessonId` is null for the conversation on the home page, which belongs to no lesson.
-export function useMayConversation(lessonId: string | null, loaded: LoadedConversation) {
+// `agentKey`: the agent that answers. A draft's conversation is with `author`, whom the member meets as Mây.
+export function useMayConversation(lessonId: string | null, loaded: LoadedConversation, agentKey = 'may') {
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(threadReducer, loaded, initialThread)
   const { runId, status } = state
@@ -46,11 +47,11 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
       if (status === 'replying') return
       const message = { id: newAttemptId(), role: 'user' as const, text, context, at: new Date().toISOString() }
       dispatch({ type: 'send', message })
-      const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey: 'may', lessonId, text, context, entrySkill: entrySkill(context.choice) }))
+      const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey, lessonId, text, context, entrySkill: entrySkill(context.choice) }))
       if (started.success) dispatch({ type: 'started', runId: started.data.runId })
       else if (!leave(started.error)) dispatch({ type: 'refused' })
     },
-    [status, lessonId, leave],
+    [status, lessonId, agentKey, leave],
   )
 
   const stop = useCallback(() => {

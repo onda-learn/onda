@@ -1,4 +1,4 @@
-import { FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY, startFakeModel, type FakeReply, type FakeRequest } from './fake-model.ts'
+import { FAKE_DRAFT, FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY, startFakeModel, type FakeReply, type FakeRequest } from './fake-model.ts'
 
 // Runs the fake OpenAI-compatible model as its own process, for the browser journey that needs a model.
 // A message that asks for "markdown" gets a reply with Markdown in it. A message that asks for "slow" gets a long reply that a learner can stop midway; any other gets a short one.
@@ -12,8 +12,30 @@ const toolNameOf = (messages: Message[], toolCallId: string | undefined) =>
 // What the learner typed: the context and the memories travel after it, as untrusted blocks.
 const typed = (message: Message | undefined) => (message?.content ?? '').split('<untrusted ')[0]!
 
+// The author agent: its tools tell it from Mây. Each saving tool takes the version the last tool returned.
+const call = (name: string, input: unknown): FakeReply => ({ parts: [], toolCalls: [{ id: `call-${name}`, name, arguments: JSON.stringify(input) }] })
+function author(messages: Message[]): FakeReply {
+  const last = messages.at(-1)
+  if (last?.role === 'tool') {
+    const result = JSON.parse(/>(\{.*\})</.exec(last.content)?.[1] ?? '{}') as { version?: number }
+    const version = result.version ?? 1
+    switch (toolNameOf(messages, last.tool_call_id)) {
+      case 'read_draft':
+        return call('set_lesson_basics', { version, title: FAKE_DRAFT.title, goal: FAKE_DRAFT.goal })
+      case 'set_lesson_basics':
+        return call('set_slides', { version, slides: [{ layout: 'title', title: FAKE_DRAFT.title }, { layout: 'points', title: FAKE_DRAFT.slide, points: ['One', 'Two'] }] })
+      case 'set_slides':
+        return call('set_quiz', { version, questions: [{ prompt: FAKE_DRAFT.question, choices: [{ text: 'You were rude.', explanation: 'A verdict.' }, { text: FAKE_DRAFT.correct, explanation: 'What happened.' }], correct_index: 1 }] })
+      default:
+        return { parts: [FAKE_DRAFT.reply] }
+    }
+  }
+  return typed(last).toLowerCase().includes('write the draft') ? call('read_draft', {}) : { parts: [FAKE_DRAFT.ask] }
+}
+
 function respond(request: FakeRequest): FakeReply {
   const messages = request.body.messages
+  if (request.body.tools?.some((t) => t.function.name === 'read_draft')) return author(messages)
   const last = messages.at(-1)
   if (last?.role === 'tool') {
     const tool = toolNameOf(messages, last.tool_call_id)

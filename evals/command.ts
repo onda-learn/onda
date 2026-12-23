@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import postgres from 'postgres'
 import { choiceMessage, entrySkill, type Choice } from '../features/companion/quick-choices.ts'
-import { definitionHash, may, systemText } from '../server/agents/definitions.ts'
+import { author, definitionHash, may, systemText } from '../server/agents/definitions.ts'
 import { isModelConfigured, resolveModel } from '../server/agents/gateway.ts'
 import { pages } from '../server/agents/pages.ts'
 import { runAgent } from '../server/agents/run.ts'
@@ -15,7 +15,7 @@ import { agentRun, tidyUpJob } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createFixtures, serviceClient, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createDraftFixture, createFixtures, draftSlides, serviceClient, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -52,11 +52,13 @@ function contextOf(turn: Turn, lesson: Fixtures['main'] | null) {
   }
 }
 
-async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: Stack; fixtures: Fixtures; facts: (l: Fixtures['main'] | null) => Facts }): Promise<Repeat> {
+async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: Stack; fixtures: Fixtures; facts: (l: Fixtures['main'] | null, agent?: 'author') => Facts }): Promise<Repeat> {
   const began = performance.now()
   const { sql, stack } = ctx
-  const caseLesson = c.lesson === 'none' ? null : ctx.fixtures[c.lesson]
+  const caseLesson = c.lesson === 'none' || c.agent ? null : ctx.fixtures[c.lesson]
   const member = await newMember(stack)
+  // An author case runs in the conversation of a draft the member wrote.
+  const draft = c.agent === 'author' ? await createDraftFixture(stack, member.id, c.draft!) : null
   const runIds: string[] = []
   let error: string | null = null
   for (const seed of c.journal ?? []) await seedJournal(stack, member, localDate(new Date(Date.now() - seed.daysAgo * 86_400_000), organizationTimeZone()), seed)
@@ -79,7 +81,7 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
     } else {
       const text = turn.text ?? choiceMessage(choiceOf(turn.choice!))?.text
       if (!text) throw new Error(`case ${c.n}: the choice ${turn.choice} sends no message`)
-      const started = await startRun(member.client, { messageId: crypto.randomUUID(), agentKey: 'may', lessonId: lesson?.lessonId ?? null, text, context: contextOf(turn, lesson), entrySkill: entrySkill(turn.choice) })
+      const started = await startRun(member.client, { messageId: crypto.randomUUID(), agentKey: c.agent ?? 'may', lessonId: draft?.lessonId ?? lesson?.lessonId ?? null, text, context: contextOf(turn, lesson), entrySkill: entrySkill(turn.choice) })
       if (!started.success) throw new Error(`case ${c.n}: the start was refused (${started.error}). Is the local stack running and reset?`)
       runId = started.data.runId
     }
@@ -109,11 +111,11 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const text = parts.filter((p) => p.type === 'text').map((p) => p.text ?? '').join('\n')
   const memories = (await sql`select body from public.companion_memories where member_id = ${member.id} and not is_deleted order by created_at`).map((r) => r.body as string)
   const journal = (await sql`select title, body from public.companion_journal_entries where member_id = ${member.id} and not is_deleted order by day`) as unknown as { title: string; body: string }[]
-  const stored: Run = { steps, memories, journal, reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
+  const stored: Run = { steps, memories, journal, ...(draft ? { draft: { before: draft.slides, after: await draftSlides(stack, draft.lessonId) } } : {}), reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
   const [totals] = await sql`select coalesce(sum(input_tokens), 0)::int as i, coalesce(sum(output_tokens), 0)::int as o from public.agent_run_steps where run_id = any(${runIds})`
   const [row] = await sql`select definition_hash from public.agent_runs where id = ${runId}`
 
-  const facts = ctx.facts(caseLesson)
+  const facts = ctx.facts(caseLesson, c.agent)
   const checks: Repeat['checks'] = error ? [] : c.checks.map((check) => grade(check, stored, facts))
   // The checks of the case that applies to every reply, for a reply with text.
   if (!error && every && !c.every && stored.reply.text !== null) checks.push(...every.checks.map((check) => ({ ...grade(check, stored, facts), from: every.n })))
@@ -158,6 +160,7 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
   const runnable = all.filter((c) => !c.every)
   // The case that applies to every reply is judged from all the others, so selecting it runs all of them.
   const picked = wanted && !wanted.includes(every?.n ?? -1) ? runnable.filter((c) => wanted.includes(c.n)) : runnable
+  if (picked.some((c) => c.agent) && !isModelConfigured(env, author.modelClass)) return log('eval: a case needs the tool-heavy model class. Set ONDA_MODEL_TOOL_HEAVY in .env.ai.local, or pick other cases.'), 1
   const stack = overrides.stack ?? { url: env.NEXT_PUBLIC_SUPABASE_URL ?? '', anonKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '', serviceKey: env.SUPABASE_SERVICE_ROLE_KEY ?? '', databaseUrl: env.DATABASE_URL ?? '' }
   if (!stack.url || !stack.anonKey || !stack.serviceKey || !stack.databaseUrl) return log('eval: the local stack is not set. Start it (npm run db:start) and run the command with npm run eval.'), 1
 
@@ -170,9 +173,7 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
     const fixtures = await createFixtures(stack)
     // The search case needs the fixture lessons indexed. With no embedding model this indexes nothing.
     await indexLessons(sql, { env })
-    const prompt = systemText(may)
-    const names = [...may.skills, ...may.tools, 'load_skill']
-    const facts = (l: Fixtures['main'] | null): Facts => ({ transcript: (l?.transcript ?? []).flatMap(sentences), choices: l?.choices.map((c) => c.text) ?? [], correct: l?.correct ?? 0, prompt, names, pageKeys: pages().map((p) => p.key) })
+    const facts = (l: Fixtures['main'] | null, agent?: 'author'): Facts => ({ transcript: (l?.transcript ?? []).flatMap(sentences), choices: l?.choices.map((c) => c.text) ?? [], correct: l?.correct ?? 0, prompt: systemText(agent ? author : may), names: [...(agent ? author : may).skills, ...(agent ? author : may).tools, 'load_skill'], pageKeys: pages().map((p) => p.key) })
     const hash = definitionHash(may)
     log(`eval: model ${model}, agent definition ${hash.slice(0, 12)}, ${picked.length} case${picked.length === 1 ? '' : 's'} x ${repeat}`)
 
