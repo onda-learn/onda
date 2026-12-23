@@ -14,6 +14,9 @@ updates:
       # The types follow the Node.js runtime, which is 24.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']
+      # eslint-config-next accepts TypeScript below 6.1, and react-doctor below 6. Remove this once both accept the new major.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: saturday, time: '09:00', timezone: Asia/Ho_Chi_Minh }
