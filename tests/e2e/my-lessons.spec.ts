@@ -99,6 +99,6 @@ test('a member with no lesson reads the one line, and a shared lesson has no del
   await page.reload()
   await expect(section.getByRole('listitem')).toHaveCount(1)
   await expect(section.getByText(title)).toBeVisible()
-  await expect(section.getByText(m('myLessons.shared'))).toBeVisible()
+  await expect(section.getByText(m('myLessons.shared'), { exact: true })).toBeVisible()
   await expect(section.getByRole('button')).toHaveCount(0)
 })
