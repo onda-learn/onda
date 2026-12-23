@@ -61,10 +61,8 @@
   },
   "lessonList": {
     "title": "Bài học",
-    "otherLessons": "Bài học khác",
     "emptyTitle": "Chưa có bài học nào.",
     "emptyBody": "Bài học sẽ hiện ở đây.",
-    "openMap": "Mở bản đồ",
     "done": "Đã xong",
     "progress": "Đã xong {done}/{total} bước",
     "search": "Tìm bài học",

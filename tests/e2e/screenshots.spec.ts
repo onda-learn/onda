@@ -149,7 +149,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
   await shot(page, 'lesson-list')
-  await page.getByRole('region', { name: 'Asking better questions' }).getByRole('link', { name: m('lessonList.openMap') }).click()
+  await page.getByRole('link', { name: 'Asking better questions' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Asking better questions' })).toBeVisible()
   await shot(page, 'course-map')
 
