@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.13.0
+version: 1.14.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
@@ -209,7 +209,7 @@ Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). E
 | Lesson | A reusable unit with one goal and ordered activities | Draft, shared, published | Onda |
 | Learning activity | One step in a lesson: Video, Slides or Quiz | Added, reordered or removed in a draft | Onda |
 | Audience | Members allowed to see a lesson | Access granted or removed | Organization in Onda |
-| Course | An ordered journey through lectures | Member joins or leaves | Onda |
+| Course | An ordered journey through lectures | Draft, published, unpublished. A member is added or removed. | Onda |
 | Lecture | A section of a course that groups lessons at one landmark | Upcoming, current, completed | Onda |
 | Streak | Consecutive days of learning | Starts, grows or ends | Onda |
 | Star | A unit of personal reward | Earned through learning | Onda |
@@ -430,14 +430,15 @@ Moves no OKR. A pilot outside the project team needs it. Uses the migrations and
 In scope:
 
 - **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.
-- **Lessons.** A lesson follows the audience of its courses. A lesson in no course stays open to every member.
+- **Unpublish.** An admin takes a published course away and can publish it again. It never returns to draft.
+- **Lessons.** A lesson follows its courses: it is open when one of them is open to the member and not unpublished. A lesson in no course stays open to every member.
 - **My courses.** The home page shows the courses a member was added to and the courses they started.
 - **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. A course has an optional cover image.
 - **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
 - **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
 Groups, an administration screen, deadlines, required completion and reminders are out of scope.
-Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.
+Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.
 Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
 
 [ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]

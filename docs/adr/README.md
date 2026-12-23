@@ -54,6 +54,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0036](0036-image-model.md) | Generate slide images with an optional image model | Accepted |
 | [0037](0037-one-image-and-database-command.md) | Ship one image, and one command that upgrades its database | Accepted |
 | [0038](0038-video-captions.md) | Keep added caption languages in their own table and draw captions in Onda | Accepted |
+| [0039](0039-course-gate.md) | Let RLS gate a lesson by its courses | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

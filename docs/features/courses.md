@@ -57,13 +57,15 @@ An admin can delete a course. Onda hides a deleted course and keeps its lessons.
 
 ## Planned: course audience and My courses
 
-Not built. Today every member reads every published course.
+Not built. Today every member reads every published course. [Manage a course](../workflows/manage-course.md) holds the admin's steps.
 
 - **Audience.** A course is for everyone or for invited members. The default is everyone.
 - **Course members.** An admin adds a member to a course, one member at a time, in Supabase Studio. Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
 - **Reading a course.** A member reads a published course when it is for everyone or when they are its member. Any other course appears nowhere, and its link shows the not-found state. An admin reads every course.
-- **Lessons.** A member reads a published lesson when it is in no course, in a course for everyone, or in a course they are a member of. A draft course for invited members already hides its lessons. A lesson shared by link stays readable through its link.
-- **Removing a member.** The member loses the course at the next check. Their progress, stars, reef and review records stay. The [daily review](daily-review.md) offers no item of a lesson they cannot read.
+- **Lessons.** A lesson in no course is open to every member, as today. A lesson placed in courses is open to a member when one of those courses is for everyone or has them as a member. A draft course counts, so a draft course for invited members already hides its lessons. The author and an admin always read the lesson.
+- **Unpublishing.** A course is a draft, published or unpublished. An admin unpublishes a published course and can publish it again. A course that was published never returns to draft. An unpublished course disappears for every member, and an admin still reads and changes it.
+- **Lessons of a hidden course.** An unpublished course opens no lesson. Its lessons stay readable only through another course that is open to the member. To keep a lesson open, an admin takes it out of the course first.
+- **Losing a course.** A member removed from a course, or whose course is unpublished, loses it at the next check. Their progress, stars, reef and review records stay. The [daily review](daily-review.md) offers no item of a lesson they cannot read, and offers it again when access returns. Nothing tells the member.
 - **My courses.** The home page row shows the courses the member was added to and the courses they have started, last learned first. A course is started when one of its lessons has progress. A finished course leaves the row.
 - **Cover.** A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A member who reads the course reads its cover.
 - **Explore.** A new tab of the [bar](my-ocean.md#planned-explore-in-the-bar-and-me-from-the-greeting) lists every course the member can read as cover cards. Each card shows the title and the state: not started, "N of M stops done" or finished. A search by title narrows the list. A card opens the course map.
