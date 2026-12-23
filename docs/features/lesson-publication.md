@@ -42,13 +42,20 @@ Only the author edits a draft. Publication locks the title, goal, activities and
 
 How future revisions affect past attempts and course references remains open. If an agent publishes content in the future, an authorized person must approve it first.
 
-## Planned: every member prepares and shares lessons
+## Drafts
 
-Every member can [prepare a lesson with Mây](companion.md#planned-preparing-a-lesson). An admin prepares lessons the same way.
+**Built.** Every member starts a draft from My lessons and [prepares it with Mây](companion.md#preparing-a-lesson). An admin prepares lessons the same way. The author also changes the draft by hand.
 
-### Drafts
+- The draft screen shows the draft as a learner reads it, with the answer key. "Edit" opens a form.
+- The form changes the title, the goal, each field of a slide by its layout, and each question with its choices, its correct choice and one explanation for each choice.
+- The author adds a slide of a chosen layout, deletes it, and moves it up or down. The same for questions. There is no drag.
+- A field stops at its limit and shows a count as the author nears it: a title 80 characters, a point 140, 5 points, 10 slides, 2 to 4 choices. The server refuses anything past a limit.
+- A save sends only what changed, with the version the form read. When the draft changed in the meantime, the form says so and reloads the draft. A field the author touched keeps their text, and the others take the new one.
+- The form is read-only while Mây writes, and editable again when Mây is done.
+- "Try it as a learner" opens the draft in the learner screens. Answers are scored on the server. Onda saves no attempt, no progress, no review item and no reward.
+- The draft screen lists what the saved draft still lacks, in the author's language, from the rules in the table above. It also lists an image that is missing or not ready.
 
-- Every member starts a draft from My lessons.
+## Planned: every member shares lessons
 
 ### Sharing
 

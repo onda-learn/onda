@@ -6,8 +6,10 @@ import { DECLINED_KEY, homeItems, type LoadedConversation, type MessageContext }
 import type { DeclinedTexts } from '@/features/companion/services/declined-texts'
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 import { getDraftAction } from '@/features/lessons/actions/lesson-fetch-actions'
+import { saveDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
 import type { DraftView } from '@/features/lessons/services/draft-view'
+import type { DraftParts } from '@/server/lessons/save-draft'
 import type { Locale } from '@/server/i18n/resolve-locale'
 import { useTranslations } from 'next-intl'
 
@@ -19,14 +21,18 @@ export function DraftScreen({ initial, conversation, declined }: { initial: Draf
   const [draft, setDraft] = useState(initial)
 
   // `replying` to anything else: a run has ended, and it may have saved. A failed read keeps what the screen holds.
+  const reload = () =>
+    getDraftAction(initial.id)
+      .then((read) => {
+        if (read.success) setDraft(read.data)
+      })
+      .catch(() => {})
   const before = useRef(thread.status)
   useEffect(() => {
     const ended = before.current === 'replying' && thread.status !== 'replying'
     before.current = thread.status
-    if (!ended) return
-    void getDraftAction(initial.id)
-      .then((read) => read.success && setDraft(read.data))
-      .catch(() => {})
+    if (ended) void reload()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `reload` only reads `initial.id`
   }, [thread.status, initial.id])
 
   const items = homeItems(thread.messages, {
@@ -35,5 +41,6 @@ export function DraftScreen({ initial, conversation, declined }: { initial: Draf
     live: thread.status === 'replying' ? thread.partial : undefined,
   })
   const context: MessageContext = { step: 'home', language }
-  return <DraftLayout draft={draft} items={items} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
+  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload }
+  return <DraftLayout draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }

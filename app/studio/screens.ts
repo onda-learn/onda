@@ -10,7 +10,7 @@ const defs = {
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed', 'card', 'hint', 'hint-last'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus', 'card', 'role-play'] },
   may: { title: 'Mây conversation', states: ['opening', 'conversation', 'typing', 'waiting', 'replying', 'failed', 'declined', 'long', 'home', 'days', 'earlier', 'earlier-loading', 'opener', 'from-ocean', 'from-review', 'from-profile', 'meeting', 'meeting-question-one', 'meeting-question-two', 'meeting-closing', 'meeting-skipped'] },
-  draft: { title: 'Lesson draft with Mây', states: ['empty', 'interviewing', 'drafted', 'draft-tab', 'running', 'failed'] },
+  draft: { title: 'Lesson draft with Mây', states: ['empty', 'interviewing', 'drafted', 'draft-tab', 'not-ready', 'edit', 'edit-invalid', 'edit-conflict', 'edit-failed', 'edit-locked', 'running', 'failed'] },
   ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral', 'full', 'full-2', 'full-3', 'full-4', 'may'] },
   review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list', 'due', 'not-answered', 'may'] },
   'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done', 'done-star'] },

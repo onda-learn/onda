@@ -4,6 +4,7 @@ import { declinedTexts } from '@/features/companion/services/declined-texts'
 import { getDraftConversation } from '@/features/companion/services/lesson-conversation'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { DraftScreen } from '@/features/lessons/components/draft-screen'
+import { serverImageReads } from '@/features/lessons/services/draft-image-reads'
 import { getDraftView } from '@/features/lessons/services/draft-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { isModelConfigured } from '@/server/agents/gateway'
@@ -13,7 +14,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   const { lessonId } = await params
   return memberPage(async ({ client, memberId }) => {
     if (!isModelConfigured(undefined, 'tool-heavy')) redirect('/profile')
-    const [draft, conversation] = await Promise.all([getDraftView(client, memberId, lessonId), getDraftConversation(client, memberId, lessonId)])
+    const [draft, conversation] = await Promise.all([getDraftView(client, memberId, lessonId, serverImageReads), getDraftConversation(client, memberId, lessonId)])
     if (!draft.success) return lessonFailure(draft.error)
     if (!conversation.success) return lessonFailure(conversation.error)
     return (

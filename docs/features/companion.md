@@ -178,13 +178,10 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 - The author changes the draft by asking Mây. Mây reads the draft as it is now before each change, and reports the change in one line.
 - Mây writes with tools that act as the member. Each save is checked like any save and names the version Mây read. An old version fails, and Mây reads again.
 - Mây never shares, publishes, deletes or copies a lesson.
+- The author also changes the draft by hand, and tries it as a learner. [Lesson publication](lesson-publication.md#drafts) holds those rules. While Mây writes, the form is read-only.
 - The screen shows the conversation and the draft, with the answer key. From 761 px they sit side by side. On a phone the author switches between them. The draft reloads when a run ends.
 - The conversation is private to the author. The sensitive topics and the fixed replies apply as in every conversation.
 - With no AI model configured for this work, "Share what you know" does not show.
-
-## Planned: preparing a lesson by hand
-
-- The author changes the draft by hand as well as by asking Mây.
 
 ## Planned: sources
 

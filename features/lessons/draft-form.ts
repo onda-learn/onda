@@ -1,0 +1,98 @@
+import type { DraftView } from '@/features/lessons/services/draft-view'
+import type { Slide } from '@/server/lessons/lesson-content'
+import { prepareDraft, type DraftParts } from '@/server/lessons/save-draft'
+
+// What the author edits by hand (E11-REQ-30, 31): the draft as plain values. Text fields hold '' for "nothing", and
+// `toParts` drops an optional field that is blank, because the server refuses a blank value.
+export type EditQuestion = { id: string; prompt: string; choices: { id: string; text: string; explanation: string }[]; correctIndex: number }
+export type EditDraft = { title: string; goal: string; slides: Slide[]; questions: EditQuestion[] }
+export type Layout = Slide['layout']
+
+export const LAYOUTS: Layout[] = ['title', 'points', 'steps', 'comparison', 'quote', 'image']
+export const MAX_SLIDES = 10
+export const MAX_CHOICES = 4
+export const MIN_CHOICES = 2
+
+export const toEdit = (view: DraftView): EditDraft => ({
+  title: view.title,
+  goal: view.goal,
+  slides: view.slides,
+  questions: view.questions.map((q) => ({ id: q.id, prompt: q.prompt, choices: q.choices.map(({ id, text, explanation }) => ({ id, text, explanation })), correctIndex: Math.max(0, q.choices.findIndex((c) => c.correct)) })),
+})
+
+const blank = (): Record<Layout, () => Record<string, unknown>> => ({
+  title: () => ({ title: '' }),
+  points: () => ({ title: '', points: [''] }),
+  steps: () => ({ title: '', steps: ['', ''] }),
+  comparison: () => ({ left: { label: '', points: [''] }, right: { label: '', points: [''] } }),
+  quote: () => ({ quote: '' }),
+  // An image slide is valid only with an image: the upload adds it.
+  image: () => ({}),
+})
+
+export const newSlide = (layout: Layout): Slide => ({ id: crypto.randomUUID(), layout, ...blank()[layout]() }) as Slide
+export const newQuestion = (): EditQuestion => ({ id: crypto.randomUUID(), prompt: '', choices: [0, 1].map(() => ({ id: crypto.randomUUID(), text: '', explanation: '' })), correctIndex: 0 })
+
+// The optional text of each layout. A blank one is left out when saving.
+const optional: Record<Layout, string[]> = { title: ['subtitle'], points: [], steps: [], comparison: ['title'], quote: ['attribution'], image: ['title', 'caption'] }
+
+function cleanSlide(slide: Slide): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...slide }
+  for (const key of optional[slide.layout]) if (typeof out[key] === 'string' && (out[key] as string).trim() === '') delete out[key]
+  // Always explicit, so the server never "keeps" a picture the author removed.
+  out.image = slide.image ?? null
+  return out
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+// A blank optional field and an absent one are the same slide.
+const sameSlides = (a: Slide[], b: Slide[]) => same(a.map(cleanSlide), b.map(cleanSlide))
+
+// Only what differs from `base` is sent: a part the author left alone is never overwritten.
+export function toParts(edit: EditDraft, base: DraftView): DraftParts {
+  const was = toEdit(base)
+  const basics = { ...(edit.title !== was.title ? { title: edit.title } : {}), ...(edit.goal !== was.goal ? { goal: edit.goal } : {}) }
+  return {
+    ...(Object.keys(basics).length > 0 ? { basics } : {}),
+    ...(sameSlides(edit.slides, was.slides) ? {} : { slides: edit.slides.map(cleanSlide) }),
+    ...(same(edit.questions, was.questions) ? {} : { questions: edit.questions.map(({ id, prompt, choices, correctIndex }) => ({ id, prompt, choices, correctIndex })) }),
+  }
+}
+
+export const isDirty = (edit: EditDraft, base: DraftView) => Object.keys(toParts(edit, base)).length > 0
+
+// The draft changed under the editor (a save by Mây, or by another tab). A field the author did not touch takes the new
+// text; a field they did touch keeps theirs (E11-REQ-32).
+export function rebase(edit: EditDraft, was: DraftView, now: DraftView): EditDraft {
+  const before = toEdit(was)
+  const after = toEdit(now)
+  return {
+    title: edit.title === before.title ? after.title : edit.title,
+    goal: edit.goal === before.goal ? after.goal : edit.goal,
+    slides: sameSlides(edit.slides, before.slides) ? after.slides : edit.slides,
+    questions: same(edit.questions, before.questions) ? after.questions : edit.questions,
+  }
+}
+
+// What the server would refuse, by field path (`slides.0.title`, `question 2 choices.1.text`), or none. The same check the
+// server runs, so the form and the server agree. The save button waits for none.
+export function problems(edit: EditDraft, base: DraftView): string[] {
+  // Each part alone, so a blank title does not hide a blank slide.
+  return Object.entries(toParts(edit, base)).flatMap(([key, part]) => {
+    const checked = prepareDraft({ [key]: part }, base.slides)
+    return checked.ok ? [] : checked.issues.map((i) => i.split(': ')[0]!)
+  })
+}
+
+export function move<T>(list: T[], from: number, by: -1 | 1): T[] {
+  const to = from + by
+  if (to < 0 || to >= list.length) return list
+  const next = [...list]
+  next.splice(to, 0, ...next.splice(from, 1))
+  return next
+}
+
+const camel = (prefix: string, word: string) => prefix + word.split('_').map((w) => w[0]!.toUpperCase() + w.slice(1)).join('')
+// The message keys of a layout name and of a publication rule: `layoutPoints`, `ruleLessonHasQuiz`.
+export const layoutKey = (layout: Layout) => camel('layout', layout)
+export const ruleKey = (rule: string) => camel('rule', rule)

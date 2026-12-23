@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { isDirty, move, newQuestion, newSlide, problems, rebase, toEdit, toParts } from '../draft-form.ts'
+import type { DraftView } from '../services/draft-view.ts'
+
+const id = () => crypto.randomUUID()
+const base = (): DraftView => {
+  const [a, b] = [id(), id()]
+  return {
+    id: id(),
+    version: 3,
+    title: 'Feedback',
+    goal: 'Say what you saw',
+    slides: [{ id: id(), layout: 'title', title: 'Hello', subtitle: 'Sub' }, { id: id(), layout: 'points', title: 'Points', points: ['One'] }],
+    questions: [{ id: id(), prompt: 'Which?', choices: [{ id: a, text: 'A', correct: false, explanation: 'no' }, { id: b, text: 'B', correct: true, explanation: 'yes' }] }],
+    unmet: [],
+    imageUrls: {},
+  }
+}
+
+describe('toParts', () => {
+  it('sends nothing for an untouched draft, and only the parts that changed', () => {
+    const view = base()
+    expect(toParts(toEdit(view), view)).toEqual({})
+    expect(isDirty(toEdit(view), view)).toBe(false)
+    const edit = toEdit(view)
+    edit.title = 'New'
+    expect(toParts(edit, view)).toEqual({ basics: { title: 'New' } })
+    edit.questions[0]!.correctIndex = 0
+    expect(Object.keys(toParts(edit, view))).toEqual(['basics', 'questions'])
+  })
+
+  it('leaves out a blank optional field and says `image: null` for a slide with no picture', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.slides = [{ ...edit.slides[0]!, subtitle: '' } as never, edit.slides[1]!]
+    expect(toParts(edit, view).slides![0]).toEqual({ id: edit.slides[0]!.id, layout: 'title', title: 'Hello', image: null })
+  })
+
+  it('treats a blank optional field as no change', () => {
+    const view = { ...base(), slides: [{ id: id(), layout: 'title' as const, title: 'Hello' }] }
+    const edit = toEdit(view)
+    edit.slides = [{ ...edit.slides[0]!, subtitle: '' } as never]
+    expect(isDirty(edit, view)).toBe(false)
+  })
+})
+
+describe('problems', () => {
+  it('names the field the server would refuse, and none for a valid edit', () => {
+    const view = base()
+    const edit = toEdit(view)
+    expect(problems(edit, view)).toEqual([])
+    edit.slides = [{ ...edit.slides[0]!, title: '' } as never, edit.slides[1]!]
+    expect(problems(edit, view)).toContain('slides.0.title')
+    edit.slides = [{ ...edit.slides[0]!, title: 'x'.repeat(81) } as never, edit.slides[1]!]
+    expect(problems(edit, view).length).toBeGreaterThan(0)
+  })
+
+  it('refuses a new slide that is blank, a new question that is blank and a deck of 11', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.slides = [...edit.slides, newSlide('points')]
+    expect(problems(edit, view).length).toBeGreaterThan(0)
+    const more = toEdit(view)
+    more.questions = [...more.questions, newQuestion()]
+    expect(problems(more, view).join()).toContain('question 2')
+    const eleven = toEdit(view)
+    eleven.slides = Array.from({ length: 11 }, (_, i) => ({ id: id(), layout: 'title', title: `S${i}` }) as never)
+    expect(problems(eleven, view).length).toBeGreaterThan(0)
+  })
+
+  it('refuses an empty deck', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.slides = []
+    expect(problems(edit, view).length).toBeGreaterThan(0)
+  })
+})
+
+describe('rebase', () => {
+  it('keeps what the author changed and takes the rest from the new draft', () => {
+    const was = base()
+    const edit = toEdit(was)
+    edit.title = 'My title'
+    const now: DraftView = { ...was, version: 4, title: 'Mây title', goal: 'Mây goal', questions: [] }
+    const next = rebase(edit, was, now)
+    expect(next.title).toBe('My title')
+    expect(next.goal).toBe('Mây goal')
+    expect(next.questions).toEqual([])
+    expect(next.slides).toEqual(was.slides)
+  })
+})
+
+describe('move', () => {
+  it('swaps with the neighbour and stops at the ends', () => {
+    expect(move([1, 2, 3], 1, -1)).toEqual([2, 1, 3])
+    expect(move([1, 2, 3], 1, 1)).toEqual([1, 3, 2])
+    expect(move([1, 2, 3], 0, -1)).toEqual([1, 2, 3])
+    expect(move([1, 2, 3], 2, 1)).toEqual([1, 2, 3])
+  })
+})

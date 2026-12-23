@@ -30,6 +30,22 @@ describe('prepareDraft slides', () => {
     expect(done).toMatchObject({ ok: true, args: { slides: { slides: [{ id: kept, title: 'T', image }] } } })
   })
 
+  it('drops the image of a slide that names `image: null`, and takes a new one when given', () => {
+    const kept = id()
+    const image = { file_id: id(), alt: 'A picture' }
+    const current = [{ id: kept, layout: 'points' as const, title: 'Old', points: ['y'], image }]
+    const slide = { id: kept, layout: 'points', title: 'T', points: ['x'] }
+    const removed = prepareDraft({ slides: [{ ...slide, image: null }] }, current)
+    expect(removed).toMatchObject({ ok: true })
+    expect(JSON.stringify((removed as { ok: true; args: { slides: unknown } }).args.slides)).not.toContain('image')
+    const other = { file_id: id(), alt: 'New' }
+    expect(prepareDraft({ slides: [{ ...slide, image: other }] }, current)).toMatchObject({ ok: true, args: { slides: { slides: [{ image: other }] } } })
+  })
+
+  it('refuses an image slide that has no image', () => {
+    expect(prepareDraft({ slides: [{ layout: 'image', title: 'T', image: null }] }, [])).toMatchObject({ ok: false })
+  })
+
   it('refuses slides that fail the schema and names the rule', () => {
     const done = prepareDraft({ slides: [{ layout: 'points', title: 'T', points: [] }] }, [])
     expect(done).toMatchObject({ ok: false })

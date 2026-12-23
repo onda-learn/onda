@@ -17,7 +17,7 @@ export type QuestionInput = {
 
 export type DraftParts = {
   basics?: { title?: string; goal?: string; contentLanguage?: string }
-  // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none.
+  // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none; `image: null` removes it.
   slides?: Record<string, unknown>[]
   questions?: QuestionInput[]
 }
@@ -57,7 +57,9 @@ export function prepareDraft(parts: DraftParts, current: Slide[]): { ok: true; a
     const images = new Map(current.flatMap((s) => (s.image ? [[s.id, s.image] as const] : [])))
     const next = parts.slides.map((slide) => {
       const kept = typeof slide.id === 'string' ? images.get(slide.id) : undefined
-      return { ...slide, id: typeof slide.id === 'string' ? slide.id : crypto.randomUUID(), ...(kept && slide.image === undefined ? { image: kept } : {}) }
+      // `image: null` removes the picture; no `image` keeps the stored one.
+      const { image, ...rest } = slide
+      return { ...rest, id: typeof slide.id === 'string' ? slide.id : crypto.randomUUID(), ...(image === null ? {} : image !== undefined ? { image } : kept ? { image: kept } : {}) }
     })
     const slides = slidesContentSchema.safeParse({ slides: next })
     if (!slides.success) return { ok: false, issues: describe(slides.error) }

@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { getDraftConversation, getLessonConversation } from '@/features/companion/services/lesson-conversation'
 import { getDraftView } from '@/features/lessons/services/draft-view'
-import { draftLesson, insert, newCaller, service, share } from '@/tests/support/onda-db'
+import type { ImageReads } from '@/features/lessons/services/draft-view'
+import { lessonImageFacts } from '@/server/privileged/slide-images'
+import { draftLesson, insert, newCaller, newFile, service, share } from '@/tests/support/onda-db'
+
+// The file facts as the app reads them, with the service client of the test. No signed links here: `slide-images.integration` covers them.
+const images: ImageReads = { facts: (contents) => lessonImageFacts(service, contents), urls: async () => ({}) }
 
 describe('getDraftView (E11-REQ-26)', () => {
   it('shows the author the draft with the answer key, in order', async () => {
@@ -13,20 +18,58 @@ describe('getDraftView (E11-REQ-26)', () => {
     const [a, b] = [crypto.randomUUID(), crypto.randomUUID()]
     const q = (await insert('quiz_questions', { activity_id: quiz, lesson_id: id, kind: 'single_choice', position: 1, content: { prompt: 'Q?', choices: [{ id: a, text: 'A' }, { id: b, text: 'B' }] } })).id as string
     await insert('quiz_question_keys', { question_id: q, lesson_id: id, key: { correct_choice_id: b, explanations: { [a]: 'no', [b]: 'yes' } } })
-    const view = await getDraftView(author.client, author.id, id)
-    expect(view).toEqual({ success: true, data: { id, version: 1, title: 'T', goal: 'G', slides: [{ id: slideId, layout: 'title', title: 'Hello' }], questions: [{ id: q, prompt: 'Q?', choices: [{ id: a, text: 'A', correct: false, explanation: 'no' }, { id: b, text: 'B', correct: true, explanation: 'yes' }] }] } })
+    const view = await getDraftView(author.client, author.id, id, images)
+    expect(view).toEqual({ success: true, data: { id, version: 1, title: 'T', goal: 'G', slides: [{ id: slideId, layout: 'title', title: 'Hello' }], questions: [{ id: q, prompt: 'Q?', choices: [{ id: a, text: 'A', correct: false, explanation: 'no' }, { id: b, text: 'B', correct: true, explanation: 'yes' }] }], unmet: [], imageUrls: {} } })
+  })
+
+  // E11-REQ-35
+  it('names what the saved draft still lacks, once for each rule', async () => {
+    const author = await newCaller()
+    const empty = await draftLesson({ created_by: author.id, title: null, goal: null })
+    const rules = async (id: string) => {
+      const view = await getDraftView(author.client, author.id, id, images)
+      return view.success ? view.data.unmet.toSorted() : view
+    }
+    expect(await rules(empty)).toEqual(['lesson_goal', 'lesson_has_quiz', 'lesson_has_video_or_slides', 'lesson_title'])
+
+    const noQuiz = await draftLesson({ created_by: author.id })
+    await insert('lesson_activities', { lesson_id: noQuiz, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } })
+    expect(await rules(noQuiz)).toEqual(['lesson_has_quiz'])
+
+    // A quiz whose question has one choice, no correct choice and no explanations.
+    const weak = await draftLesson({ created_by: author.id })
+    await insert('lesson_activities', { lesson_id: weak, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } })
+    const quiz = (await insert('lesson_activities', { lesson_id: weak, kind: 'quiz', position: 2 })).id as string
+    const a = crypto.randomUUID()
+    const q = (await insert('quiz_questions', { activity_id: quiz, lesson_id: weak, kind: 'single_choice', position: 1, content: { prompt: 'Q?', choices: [{ id: a, text: 'A' }] } })).id as string
+    await insert('quiz_question_keys', { question_id: q, lesson_id: weak, key: { correct_choice_id: crypto.randomUUID(), explanations: {} } })
+    expect(await rules(weak)).toEqual(['question_choice_explanations', 'question_one_correct', 'question_two_choices'])
+  })
+
+  it('names an image that is not a verified slide image, and not one that is', async () => {
+    const author = await newCaller()
+    const slideWith = async (fileId: string) => {
+      const id = await draftLesson({ created_by: author.id })
+      await insert('lesson_activities', { lesson_id: id, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: { file_id: fileId, alt: 'Alt' } }] } })
+      const view = await getDraftView(author.client, author.id, id, images)
+      return view.success ? view.data.unmet : view
+    }
+    expect(await slideWith(await newFile('video'))).toContain('slide_image')
+    expect(await slideWith(crypto.randomUUID())).toContain('slide_image')
+    const good = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, status: 'verified', verified_at: new Date().toISOString() })).id as string
+    expect(await slideWith(good)).not.toContain('slide_image')
   })
 
   it('holds nothing for an empty draft, and finds no draft of another member, a shared lesson or a bad id', async () => {
     const author = await newCaller()
     const other = await newCaller()
     const empty = await draftLesson({ created_by: author.id, title: null, goal: null })
-    expect(await getDraftView(author.client, author.id, empty)).toMatchObject({ success: true, data: { title: '', goal: '', slides: [], questions: [] } })
-    expect(await getDraftView(other.client, other.id, empty)).toEqual({ success: false, error: 'not_found' })
+    expect(await getDraftView(author.client, author.id, empty, images)).toMatchObject({ success: true, data: { title: '', goal: '', slides: [], questions: [] } })
+    expect(await getDraftView(other.client, other.id, empty, images)).toEqual({ success: false, error: 'not_found' })
     const shared = await draftLesson({ created_by: author.id })
     await share(shared)
-    expect(await getDraftView(author.client, author.id, shared)).toEqual({ success: false, error: 'not_found' })
-    expect(await getDraftView(author.client, author.id, 'nope')).toEqual({ success: false, error: 'not_found' })
+    expect(await getDraftView(author.client, author.id, shared, images)).toEqual({ success: false, error: 'not_found' })
+    expect(await getDraftView(author.client, author.id, 'nope', images)).toEqual({ success: false, error: 'not_found' })
   })
 })
 

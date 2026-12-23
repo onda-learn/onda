@@ -4,13 +4,14 @@ import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { MayStatus, ThreadItem } from '@/features/companion/chat-state'
 import { DraftChat } from '@/features/lessons/components/draft-chat'
-import { DraftPanel } from '@/features/lessons/components/draft-panel'
+import type { DraftActions } from '@/features/lessons/components/draft-editor'
+import { DraftPanel, type PanelStart } from '@/features/lessons/components/draft-panel'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 
 export type DraftTab = 'chat' | 'draft'
 
-// The conversation and the draft (E11-REQ-26): side by side from 761 px, and one at a time below it, with a switch.
-export function DraftLayout({ draft, items, status, initialTab = 'chat', backHref = '/profile', onSend, onStop, onRetry }: { draft: DraftView; backHref?: string; items: ThreadItem[]; status: MayStatus; initialTab?: DraftTab; onSend: (text: string) => void; onStop?: () => void; onRetry?: () => void }) {
+// The conversation and the draft (E11-REQ-26): side by side from 761 px, and one at a time below it, with a switch. While Mây writes, the draft is read-only.
+export function DraftLayout({ draft, items, status, actions, start, initialTab = 'chat', backHref = '/profile', onSend, onStop, onRetry }: { draft: DraftView; backHref?: string; items: ThreadItem[]; status: MayStatus; actions: DraftActions; start?: PanelStart; initialTab?: DraftTab; onSend: (text: string) => void; onStop?: () => void; onRetry?: () => void }) {
   const t = useTranslations('draft')
   const [tab, setTab] = useState<DraftTab>(initialTab)
   const tabs: DraftTab[] = ['chat', 'draft']
@@ -36,7 +37,7 @@ export function DraftLayout({ draft, items, status, initialTab = 'chat', backHre
           <DraftChat items={items} status={status} live={items.at(-1)?.id === 'streaming'} onSend={onSend} onStop={onStop} onRetry={onRetry} />
         </section>
         <section aria-label={t('lesson')} className={`${panel} ${tab === 'draft' ? 'flex' : 'hidden'} overflow-y-auto pb-4 wide:overflow-y-auto`}>
-          <DraftPanel draft={draft} />
+          <DraftPanel draft={draft} locked={status === 'replying'} actions={actions} start={start} />
         </section>
       </div>
     </div>

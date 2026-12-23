@@ -3,11 +3,13 @@ import type { DraftView } from '@/features/lessons/services/draft-view'
 
 const id = (n: number) => `5b1c0f3e-0000-4000-8000-${String(n).padStart(12, '0')}`
 
-export const empty: DraftView = { id: id(1), version: 1, title: '', goal: '', slides: [], questions: [] }
+export const empty: DraftView = { id: id(1), version: 1, title: '', goal: '', slides: [], questions: [], unmet: ['lesson_title', 'lesson_goal', 'lesson_has_video_or_slides', 'lesson_has_quiz'], imageUrls: {} }
 
 export const drafted: DraftView = {
   id: id(2),
   version: 4,
+  unmet: [],
+  imageUrls: {},
   title: 'Giving feedback that helps',
   goal: 'Say what you saw, what it caused, and ask a question.',
   slides: [
@@ -36,6 +38,9 @@ export const drafted: DraftView = {
     },
   ],
 }
+
+// Slides only: the quiz is still missing.
+export const noQuiz: DraftView = { ...drafted, questions: [], unmet: ['lesson_has_quiz'] }
 
 const say = (n: number, kind: 'learner' | 'may', text: string): ThreadItem => ({ id: `m${n}`, kind, text })
 

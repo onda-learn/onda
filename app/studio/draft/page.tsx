@@ -2,7 +2,8 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
 import { DraftMock } from './_components/draft-mock'
-import { afterDraft, drafted, empty, interviewing } from './_data/draft'
+import { toEdit } from '@/features/lessons/draft-form'
+import { afterDraft, drafted, empty, interviewing, noQuiz } from './_data/draft'
 
 // The conversation and the draft of a lesson Mây helps write. `draft-tab` is the phone with the draft in front; wide shows both.
 export default async function Page({ searchParams }: StudioProps) {
@@ -13,6 +14,12 @@ export default async function Page({ searchParams }: StudioProps) {
       {state === 'interviewing' && <DraftMock key={state} draft={empty} items={interviewing} status="idle" />}
       {state === 'drafted' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" />}
       {state === 'draft-tab' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" />}
+      {state === 'not-ready' && <DraftMock key={state} draft={noQuiz} items={afterDraft} status="idle" initialTab="draft" />}
+      {state === 'edit' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true }} />}
+      {state === 'edit-invalid' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, attempted: true, edit: { ...toEdit(drafted), title: '', slides: [{ ...drafted.slides[0]!, title: '' } as never, ...drafted.slides.slice(1)] } }} />}
+      {state === 'edit-conflict' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'conflict', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
+      {state === 'edit-failed' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'failed', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
+      {state === 'edit-locked' && <DraftMock key={state} draft={drafted} items={afterDraft} status="replying" initialTab="draft" start={{ editing: true }} />}
       {state === 'running' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="replying" />}
       {state === 'failed' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="failed" />}
     </ScreenShell>
