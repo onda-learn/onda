@@ -10,6 +10,8 @@ export type FakeReply =
   | { hang: true }
   // The images route: the bytes of the one image it returns, base64.
   | { imageBase64: string }
+  // The chat route of an image model: one JSON reply holding the picture as a data URL in `message.images`, or none (null).
+  | { chatImageBase64: string | null }
 
 export type FakeRequest = { path: string; authorization: string | undefined; body: {
     model: string
@@ -17,6 +19,7 @@ export type FakeRequest = { path: string; authorization: string | undefined; bod
     input?: string[]
     // The images route: the prompt.
     prompt?: string
+    modalities?: string[]
     max_tokens?: number
     stream?: boolean
     messages: { role: string; content: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }[]
@@ -69,6 +72,11 @@ export async function startFakeModel(respond: (request: FakeRequest, call: numbe
     if ('imageBase64' in reply) {
       res.writeHead(200, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ created: 1, data: [{ b64_json: reply.imageBase64 }] }))
+    }
+    if ('chatImageBase64' in reply) {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      const images = reply.chatImageBase64 === null ? {} : { images: [{ type: 'image_url', image_url: { url: `data:image/png;base64,${reply.chatImageBase64}` } }] }
+      return res.end(JSON.stringify({ id: 'fake-1', object: 'chat.completion', created: 1, model: request.body.model, choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'Here is your image.', ...images } }] }))
     }
     // A test scripts the embeddings route with the same replies: a status is an error, anything else the vectors.
     if (request.path.endsWith('/embeddings')) {
