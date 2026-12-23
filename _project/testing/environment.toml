@@ -11,7 +11,7 @@ locales = ["vi", "en"]   # messages/vi.json, messages/en.json; installation defa
 port = 3000
 url = "http://localhost:3000"
 
-[services]               # supabase/config.jsonc; `npx supabase status -o env`
+[services]               # supabase/config.jsonc; `pnpm exec supabase status -o env`
 supabase_api = "http://127.0.0.1:54321"
 supabase_studio = "http://127.0.0.1:54323"
 mailpit = "http://127.0.0.1:54324"
@@ -50,14 +50,14 @@ screenshots_dir = "docs/testing/screenshots"
 [[preflight]]            # ordered; sessions stop at first failure
 name = "Supabase API answers"
 command = "curl -sf -o /dev/null http://127.0.0.1:54321/auth/v1/health"
-fix = "Run `npm run db:start`, then `npm run db:reset`."
+fix = "Run `pnpm db:start`, then `pnpm db:reset`."
 
 [[preflight]]
 name = "Database answers and holds the seed"
 command = "psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -tAc \"select 1 from public.lessons where status = 'published' limit 1\" | grep -q 1"
-fix = "Run `npm run db:reset` to load migrations and the seed."
+fix = "Run `pnpm db:reset` to load migrations and the seed."
 
 [[preflight]]
 name = "Web app answers"
 command = "curl -sf -o /dev/null http://localhost:3000/sign-in"
-fix = "Copy `.env.example` to `.env.local`, fill `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `npx supabase status -o env` (`PUBLISHABLE_KEY`, `SECRET_KEY`; the example holds them empty and `/sign-in` returns 500 without them), then run `npm run dev`."
+fix = "Copy `.env.example` to `.env.local`, fill `SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` from `pnpm exec supabase status -o env` (`PUBLISHABLE_KEY`, `SECRET_KEY`; the example holds them empty and `/sign-in` returns 500 without them), then run `pnpm dev`."

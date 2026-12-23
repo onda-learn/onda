@@ -31,7 +31,7 @@ BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 - State each fact on one page. Link to that page from the others.
 - Name files in kebab-case, in English.
 - Create a folder only when its first document exists.
-- Relative links and heading anchors must resolve. `npm run check:docs` checks them in every Markdown file outside the installed tooling, and checks that each ADR number is used once and each table has a page.
+- Relative links and heading anchors must resolve. `pnpm check:docs` checks them in every Markdown file outside the installed tooling, and checks that each ADR number is used once and each table has a page.
 
 ## Where a fact lives
 
@@ -76,6 +76,6 @@ Pages in `features/` and `workflows/` add three fields, because agents read thes
 | `audience` | A list from `learner`, `admin` and `operator`: who the page concerns |
 | `shipped` | `true` when the product does at least part of what the page describes, else `false` |
 
-Write each of the three fields on one line. Keep `description` to one sentence of at most 30 words, with no id and no path. `npm run check:docs` checks the fields.
+Write each of the three fields on one line. Keep `description` to one sentence of at most 30 words, with no id and no path. `pnpm check:docs` checks the fields.
 
-In these pages, put behavior that is not built yet under a heading that starts with `Planned`. Never mark it in running text. `npm run check:docs` fails on a page that does. An agent never sees a `Planned` section or a page with `shipped: false`.
+In these pages, put behavior that is not built yet under a heading that starts with `Planned`. Never mark it in running text. `pnpm check:docs` fails on a page that does. An agent never sees a `Planned` section or a page with `shipped: false`.

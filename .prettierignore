@@ -6,10 +6,11 @@ _bmad-output/
 skills-lock.json
 
 # Generated
+pnpm-lock.yaml
 server/supabase/database.types.ts
 features/ocean/scenes/scene-svg.generated.ts
 
-# Prose is hand-formatted. `npm run check:docs` checks it.
+# Prose is hand-formatted. `pnpm check:docs` checks it.
 *.md
 
 # Artwork, prototypes and email templates, where white space can change the result

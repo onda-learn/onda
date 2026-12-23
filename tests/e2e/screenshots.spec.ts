@@ -4,7 +4,7 @@ import { seed } from '@/supabase/seed'
 import { insert, lessonTree, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
-// Brand screenshots for docs/brand/screens/. Run: ONDA_SCREENSHOTS=1 npx playwright test screenshots --project=phone
+// Brand screenshots for docs/brand/screens/. Run: ONDA_SCREENSHOTS=1 pnpm exec playwright test screenshots --project=phone
 test.skip(!process.env.ONDA_SCREENSHOTS, 'set ONDA_SCREENSHOTS=1')
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport: { width: 390, height: 844 } })
 test.beforeAll(async () => {

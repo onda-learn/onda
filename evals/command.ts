@@ -31,7 +31,7 @@ import {
 } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
-// `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
+// `pnpm eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
 // stored run with plain code. It writes its own members and lessons and keeps them, so it belongs on a local or a
 // dedicated database, never a production one.
 type Sql = postgres.Sql
@@ -310,10 +310,7 @@ export async function evalCommand(
     databaseUrl: env.DATABASE_URL ?? '',
   }
   if (!stack.url || !stack.publishableKey || !stack.secretKey || !stack.databaseUrl)
-    return (
-      log('eval: the local stack is not set. Start it (npm run db:start) and run the command with npm run eval.'),
-      1
-    )
+    return (log('eval: the local stack is not set. Start it (pnpm db:start) and run the command with pnpm eval.'), 1)
 
   const model = resolveModel('dialogue', env)
   const sql = postgres(stack.databaseUrl, { max: 4 })

@@ -75,13 +75,13 @@ These rules bind every person and agent that writes Onda code. The [architecture
 
 ## React Doctor
 
-`npm run check:react` must report no problem. That is a score of 100.
+`pnpm check:react` must report no problem. That is a score of 100.
 
 - Fix the code first. Split a component that is too complex by what it shows.
 - Suppress a report only when it is wrong here or the code is deliberate. Put `// react-doctor-disable-next-line react-doctor/<rule> -- <reason>` directly above the reported line. In JSX, use `{/* */}`.
 - Never turn a rule off, and never add a file to `ignore` in `doctor.config.json` to pass. That list holds only code that never reaches a member.
 - Upgrade React Doctor in its own pull request, with the fixes for its new rules.
-- `npx react-doctor why <file>:<line>` explains a report. `npx react-doctor --score` prints the score. It sends the repository name, the commit and the reports to react.doctor.
+- `pnpm exec react-doctor why <file>:<line>` explains a report. `pnpm exec react-doctor --score` prints the score. It sends the repository name, the commit and the reports to react.doctor.
 
 ## Interface text
 

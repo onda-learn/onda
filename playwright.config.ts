@@ -17,7 +17,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
-  // CI uploads test-results/, so a failure can be opened with `npx playwright show-trace`.
+  // CI uploads test-results/, so a failure can be opened with `pnpm exec playwright show-trace`.
   use: { trace: 'on-first-retry' },
   // The browser band runs at a phone viewport (ADR-0018).
   projects: [
@@ -61,7 +61,7 @@ export default defineConfig({
     // The worker takes the run from the queue and calls the fake model.
     { command: 'node server/worker/main.ts', env: mayEnv, wait: { stdout: /worker ready/ } },
     {
-      command: `npx next dev -p ${dev}`,
+      command: `pnpm exec next dev -p ${dev}`,
       env: { NEXT_TELEMETRY_DISABLED: '1' },
       url: `http://localhost:${dev}`,
       reuseExistingServer: !process.env.CI,

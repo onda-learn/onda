@@ -1,4 +1,4 @@
-// The four My Ocean reef compositions: the single source for `pack.html` and for `npm run build:scenes`.
+// The four My Ocean reef compositions: the single source for `pack.html` and for `pnpm build:scenes`.
 // A scene is [name, top, middle and deep sea colours, seabed, items], items back to front on a 640 x 400 canvas.
 // An item is [file, centre x, bottom y, width, slot?]. A negative width flips the drawing horizontally.
 // With a slot number the piece grows when that lesson is finished; without one it is there from the start.

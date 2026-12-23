@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.30.1",
   "engines": {
     "node": ">=24"
   },
@@ -37,6 +38,7 @@
     "eslint-config-next": "16.5",
     "prettier": "3.10",
     "react-doctor": "0.9.23",
+    "sharp": "^0.35.6",
     "supabase": "3.7",
     "tailwindcss": "4.3",
     "typescript": "5.9",
@@ -63,11 +65,11 @@
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration --project integration-worker",
-    "test:e2e": "node scripts/with-stack-env.ts \"NEXT_PUBLIC_ONDA_E2E=1 npm run build && npm run test:unit -- lint/__tests__/no-public-secrets.test.ts && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ && playwright test\"",
+    "test:e2e": "node scripts/with-stack-env.ts \"NEXT_PUBLIC_ONDA_E2E=1 pnpm build && pnpm test:unit lint/__tests__/no-public-secrets.test.ts && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/ && playwright test\"",
     "test:smoke": "playwright test -c playwright.smoke.config.ts",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
-    "db:reset": "supabase db reset && npm run db:seed",
+    "db:reset": "supabase db reset && pnpm db:seed",
     "db:types": "supabase gen types typescript --schema public > server/supabase/database.types.ts",
     "db:seed": "node supabase/seed.ts",
     "db:migrate": "node --env-file-if-exists=.env.local server/migrations/main.ts"

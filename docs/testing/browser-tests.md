@@ -30,7 +30,7 @@ Onda ships in several languages, so a test never depends on exact wording.
 - Assert a state or a value: a role, a count, a URL, an attribute, a row the test wrote. Do not assert a sentence.
 - For a message with a value, assert the value. Do not rebuild the sentence around it.
 - Do not assert on a toast. Assert the state it reports.
-- One test proves that the language switch changes the interface. No other test repeats a journey per language. `npm run check:messages` proves that both languages hold the same keys.
+- One test proves that the language switch changes the interface. No other test repeats a journey per language. `pnpm check:messages` proves that both languages hold the same keys.
 
 ## Sign-in
 
@@ -63,11 +63,11 @@ An assertion that already held before the action proves nothing.
 
 One failure in a repeat run means the test is flaky. Fix it before merge.
 
-Run one file after a build with `node scripts/with-stack-env.ts "npx playwright test <file> --project=phone --repeat-each=3 --workers=1"`.
+Run one file after a build with `node scripts/with-stack-env.ts "pnpm exec playwright test <file> --project=phone --repeat-each=3 --workers=1"`.
 
 ## Flaky tests
 
-- CI retries a failed test once and records a trace of the retry. Download `playwright-traces` from the run and open it with `npx playwright show-trace <trace.zip>`.
+- CI retries a failed test once and records a trace of the retry. Download `playwright-traces` from the run and open it with `pnpm exec playwright show-trace <trace.zip>`.
 - A test that passes on retry is still flaky. Open a bug report in [`bugs/`](bugs/).
 - Never skip a test silently. `test.fixme()` needs a bug report that names an owner and the condition to remove it.
 - A skipped test is not a passed test. Report it apart.

@@ -32,7 +32,7 @@ Rules for rows that an integration or browser test creates.
 | --- | --- | --- |
 | Purpose | Prove one behavior | Let a person explore the app |
 | Size | The minimum for the assertion | Broad and coherent |
-| Created by | The test | `npm run db:seed` |
+| Created by | The test | `pnpm db:seed` |
 
 - A test may read seed rows. It never changes them.
 - A test that changes data creates its own rows.

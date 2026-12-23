@@ -10,28 +10,28 @@ Run the narrow command for what you changed. CI runs them all.
 
 | Command | Does |
 | --- | --- |
-| `npm ci` | Install from the lockfile |
-| `npm run dev` | Start the app at `http://localhost:3000` |
-| `npm run build` | Production build, no credentials needed |
-| `npm run format` | Format code, styles and settings with Prettier. Markdown stays hand-formatted. `npm run check:format` only checks |
-| `npm run lint` | ESLint with the import-boundary rules |
-| `npm run typecheck` | `tsc --noEmit` |
-| `npm run check:react` | Fail when React Doctor reports any problem, which keeps its score at 100. Runs offline |
-| `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
-| `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read, a relative link leads nowhere, two ADRs share a number or a table has no page |
-| `npm run check:agents` | Fail when an agent skill breaks the rules of ADR-0024 |
-| `npm run check:migrations` | Fail when a migration released in the newest `v*.*.*` tag changed or was removed, or when a new one is not after the newest on `main` or is dated in the future |
-| `npm run check:release -- vX.Y.Z [notes-file]` | Fail when the tag differs from `package.json`, `CHANGELOG.md` lacks the version or the Vercel worker names another image; write its notes |
-| `npm run test:unit` | Vitest unit band |
-| `npm run worker` | Start the job worker. Needs the local stack. `npm run worker:check` reports whether one is alive |
-| `npm run index:lessons` | Index published lessons once for search. Needs `ONDA_MODEL_EMBEDDING` |
-| `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
-| `npm run starter:load -- en vi` | Load the starter course into the local stack. No language loads the default one |
-| `npm run db:migrate` | Apply the pending migrations to `DATABASE_URL`. Runs again safely |
-| `npm run test:integration` | Vitest against the running local stack |
-| `BASE_URL=<url> npm run test:smoke` | Sign-in happy path against a deployed URL. No local stack |
-| `npm run eval -- --cases 4,5 --repeat 3` | Run Mây's eval cases on the configured model. Costs model calls and leaves rows. Local database only |
-| `npm run test:e2e` | Build, then Playwright on the production build at a phone viewport |
+| `pnpm install` | Install from the lockfile |
+| `pnpm dev` | Start the app at `http://localhost:3000` |
+| `pnpm build` | Production build, no credentials needed |
+| `pnpm format` | Format code, styles and settings with Prettier. Markdown stays hand-formatted. `pnpm check:format` only checks |
+| `pnpm lint` | ESLint with the import-boundary rules |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm check:react` | Fail when React Doctor reports any problem, which keeps its score at 100. Runs offline |
+| `pnpm check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
+| `pnpm check:docs` | Fail when a feature or workflow page lacks the front matter that agents read, a relative link leads nowhere, two ADRs share a number or a table has no page |
+| `pnpm check:agents` | Fail when an agent skill breaks the rules of ADR-0024 |
+| `pnpm check:migrations` | Fail when a migration released in the newest `v*.*.*` tag changed or was removed, or when a new one is not after the newest on `main` or is dated in the future |
+| `pnpm check:release vX.Y.Z [notes-file]` | Fail when the tag differs from `package.json`, `CHANGELOG.md` lacks the version or the Vercel worker names another image; write its notes |
+| `pnpm test:unit` | Vitest unit band |
+| `pnpm worker` | Start the job worker. Needs the local stack. `pnpm worker:check` reports whether one is alive |
+| `pnpm index:lessons` | Index published lessons once for search. Needs `ONDA_MODEL_EMBEDDING` |
+| `pnpm db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
+| `pnpm starter:load en vi` | Load the starter course into the local stack. No language loads the default one |
+| `pnpm db:migrate` | Apply the pending migrations to `DATABASE_URL`. Runs again safely |
+| `pnpm test:integration` | Vitest against the running local stack |
+| `BASE_URL=<url> pnpm test:smoke` | Sign-in happy path against a deployed URL. No local stack |
+| `pnpm eval --cases 4,5 --repeat 3` | Run Mây's eval cases on the configured model. Costs model calls and leaves rows. Local database only |
+| `pnpm test:e2e` | Build, then Playwright on the production build at a phone viewport |
 
 ## Read first
 

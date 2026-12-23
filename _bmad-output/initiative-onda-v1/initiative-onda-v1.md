@@ -116,5 +116,5 @@ No baseline or band is set yet (OQ-1). v0.1 uses the nine release checks instead
 - Decision (2026-12-21): The maintainer asked for a scaffold story, a mock-studio story, a schema story and one spike in the opening epic. These override the default of folding setup into the first journey story.
 - Parked: OKR-2 voluntary contribution. No v0.1 epic moves it; measure it once member authoring ships (v0.6).
 - Assumption: Epic ids in `tickets.toml` reuse the PRD epic number, so `8.4` reads as E08 story 4.
-- Assumption: npm is the package manager. Scripts `lint`, `typecheck`, `test:unit`, `test:integration` and `test:e2e` name the ADR-0018 bands.
+- pnpm is the package manager ([ADR-0042](../../docs/adr/0042-pnpm.md)). Scripts `lint`, `typecheck`, `test:unit`, `test:integration` and `test:e2e` name the ADR-0018 bands.
 - Open question: OQ-1 pilot criteria. Who judges outcomes, and which baselines and bands guide releases after v0.1? Owner: product owner after the first pilot.

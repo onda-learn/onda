@@ -13,7 +13,7 @@ export function localStack(): Stack {
       dbUrl: e.DATABASE_URL,
     }
   }
-  const out = execFileSync('npx', ['supabase', 'status', '-o', 'env'], { encoding: 'utf8' })
+  const out = execFileSync('node_modules/.bin/supabase', ['status', '-o', 'env'], { encoding: 'utf8' })
   const vars = Object.fromEntries(
     out.split('\n').flatMap((l) => {
       const m = /^([A-Z_]+)="?(.*?)"?$/.exec(l.trim())

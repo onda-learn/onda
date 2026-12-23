@@ -11,7 +11,7 @@ const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]
 const refs = (svg: string) => [...svg.matchAll(/ href="#([^"]+)"|url\(#([^)]+)\)/g)].map((m) => (m[1] ?? m[2])!)
 
 describe('scene artwork', () => {
-  it('the generated module matches the compositions and pieces (run npm run build:scenes)', () => {
+  it('the generated module matches the compositions and pieces (run pnpm build:scenes)', () => {
     expect(renderSceneModule()).toBe(readFileSync('features/ocean/scenes/scene-svg.generated.ts', 'utf8'))
   })
 
