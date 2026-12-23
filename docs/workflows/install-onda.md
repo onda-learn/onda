@@ -68,6 +68,12 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
     It loads the course in the language of `ONDA_DEFAULT_LOCALE`. Add `en`, `vi` or both to choose. It prints one line for each course.
 
+    The command is the same for Supabase Cloud and for a self-hosted stack. It reaches Supabase with `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, so it runs from any machine that has Docker and this `.env`:
+
+    ```bash
+    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.1.0 node server/starter/main.ts
+    ```
+
 ## Result
 
 The first admin signs in on a phone and sees the home page. The version report shows the release and a matching database.

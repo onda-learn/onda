@@ -4,7 +4,7 @@ type: adr
 id: ADR-0039
 template: decision-record
 version: 1.0.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
 updated: 2026-12-23
@@ -16,7 +16,7 @@ tags: [deployment, content, installation]
 
 ## Status
 
-**Proposed** on 2026-12-23.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-23.
 
 It settles one point that [ADR-0019](0019-studio-authoring.md) left open: the format of a lesson file.
 
