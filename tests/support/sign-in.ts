@@ -10,7 +10,7 @@ export async function signInAs(page: Page, who: Who, baseURL = test.info().proje
   if (!baseURL) throw new Error('signInAs needs a base URL')
   const stack = localStack()
   const jar = new Map<string, { value: string; maxAge?: number }>()
-  const client = createServerClient(stack.url, stack.anonKey, {
+  const client = createServerClient(stack.url, stack.publishableKey, {
     cookies: {
       getAll: () => [...jar].map(([name, c]) => ({ name, value: c.value })),
       setAll: (list) => list.forEach(({ name, value, options }) => jar.set(name, { value, maxAge: options?.maxAge })),

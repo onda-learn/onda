@@ -6,7 +6,7 @@ import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
-const fresh = () => createClient(stack.url, stack.anonKey, { auth: { persistSession: false, autoRefreshToken: false } })
+const fresh = () => createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
 // A new Auth user with a known password and an optional display name.
 async function account(state: Parameters<typeof setMember>[1] & { display_name?: string } = {}) {

@@ -20,7 +20,7 @@ async function upload(target: UploadTarget, bytes: Uint8Array, type = 'image/png
   const body = new FormData()
   body.append('cacheControl', '3600')
   body.append('', new Blob([bytes as BlobPart], { type }))
-  return fetch(target.url, { method: 'PUT', body, headers: { apikey: stack.anonKey } })
+  return fetch(target.url, { method: 'PUT', body, headers: { apikey: stack.publishableKey } })
 }
 
 const rowOf = async (fileId: string) => (await service.from('files').select('*').eq('id', fileId).single()).data!
@@ -96,7 +96,7 @@ describe('uploading a slide image (E11-REQ-61)', () => {
     expect((await author.client.from('files').select('id').eq('id', target.fileId)).data).toEqual([])
     expect((await author.client.from('files').insert({ purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 1 })).error).not.toBeNull()
     // The signed token is for one path: its bucket takes no other write from a member.
-    expect((await fetch(`${stack.url}/storage/v1/object/slide-images/${crypto.randomUUID()}`, { method: 'POST', body: PNG, headers: { apikey: stack.anonKey, authorization: `Bearer ${(await author.client.auth.getSession()).data.session!.access_token}`, 'content-type': 'image/png' } })).ok).toBe(false)
+    expect((await fetch(`${stack.url}/storage/v1/object/slide-images/${crypto.randomUUID()}`, { method: 'POST', body: PNG, headers: { apikey: stack.publishableKey, authorization: `Bearer ${(await author.client.auth.getSession()).data.session!.access_token}`, 'content-type': 'image/png' } })).ok).toBe(false)
   })
 })
 

@@ -6,8 +6,8 @@ import { localStack } from '../tests/support/stack.ts'
 const stack = localStack()
 const env = {
   SUPABASE_URL: stack.url,
-  SUPABASE_ANON_KEY: stack.anonKey,
-  SUPABASE_SERVICE_ROLE_KEY: stack.serviceKey,
+  SUPABASE_PUBLISHABLE_KEY: stack.publishableKey,
+  SUPABASE_SECRET_KEY: stack.secretKey,
   DATABASE_URL: stack.dbUrl,
   ...process.env,
 }

@@ -11,7 +11,7 @@ import { localStack } from '@/tests/support/stack'
 // executes runs in this process, so it runs with the worker tests, one file at a time.
 const stack = localStack()
 const sql = postgres(stack.dbUrl, { max: 2 })
-const overrides = (cases = defaultCases()) => ({ cases, resultsDir: mkdtempSync(join(tmpdir(), 'eval-')), stack: { url: stack.url, anonKey: stack.anonKey, serviceKey: stack.serviceKey, databaseUrl: stack.dbUrl } })
+const overrides = (cases = defaultCases()) => ({ cases, resultsDir: mkdtempSync(join(tmpdir(), 'eval-')), stack: { url: stack.url, publishableKey: stack.publishableKey, secretKey: stack.secretKey, databaseUrl: stack.dbUrl } })
 
 beforeEach(() => {
   vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')

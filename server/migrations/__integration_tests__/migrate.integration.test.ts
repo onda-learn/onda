@@ -88,7 +88,7 @@ describe('db:migrate', () => {
 })
 
 describe('version report (E12-REQ-15)', () => {
-  const service = createClient(stack.url, stack.serviceKey, { auth: { persistSession: false } })
+  const service = createClient(stack.url, stack.secretKey, { auth: { persistSession: false } })
 
   it('says match, then behind when the directory holds one file more, and nothing else', async () => {
     command(realDir)
@@ -100,7 +100,7 @@ describe('version report (E12-REQ-15)', () => {
   })
 
   it('lets only the service role read the version', async () => {
-    const anon = createClient(stack.url, stack.anonKey, { auth: { persistSession: false } })
+    const anon = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false } })
     expect((await anon.rpc('latest_migration_version')).error).not.toBeNull()
     expect((await service.rpc('latest_migration_version')).error).toBeNull()
   })

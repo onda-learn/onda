@@ -11,12 +11,12 @@ export type UploadActions = {
 }
 
 // The signed target takes one PUT: a form with the file as its one part.
-export async function uploadImage(actions: UploadActions, file: File, anonKey: string): Promise<Result<{ fileId: string }>> {
+export async function uploadImage(actions: UploadActions, file: File, publishableKey: string): Promise<Result<{ fileId: string }>> {
   const asked = await actions.request({ filename: file.name, mediaType: file.type, sizeBytes: file.size })
   if (!asked.success) return asked
   const body = new FormData()
   body.append('cacheControl', '3600')
   body.append('', file)
-  const put = await fetch(asked.data.url, { method: 'PUT', body, headers: { apikey: anonKey } })
+  const put = await fetch(asked.data.url, { method: 'PUT', body, headers: { apikey: publishableKey } })
   return put.ok ? actions.confirm(asked.data.fileId) : fail('unavailable')
 }

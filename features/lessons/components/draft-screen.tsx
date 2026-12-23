@@ -22,7 +22,7 @@ export function DraftScreen({ initial, conversation, declined, share }: { initia
   const t = useTranslations('companion')
   const language = useLocale() as Locale
   const thread = useMayConversation(initial.id, conversation, 'author')
-  const { anonKey } = useSupabaseSettings()
+  const { publishableKey } = useSupabaseSettings()
   const [draft, setDraft] = useState(initial)
 
   // `replying` to anything else: a run has ended, and it may have saved. A failed read keeps what the screen holds.
@@ -46,6 +46,6 @@ export function DraftScreen({ initial, conversation, declined, share }: { initia
     live: thread.status === 'replying' ? thread.partial : undefined,
   })
   const context: MessageContext = { step: 'home', language }
-  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file, anonKey) }
+  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file, publishableKey) }
   return <DraftLayout header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} hint={!isBlankDraft(draft)} />} draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }

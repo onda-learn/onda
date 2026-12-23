@@ -3,7 +3,7 @@ title: "ADR-0037: Ship one image, and one command that upgrades its database"
 type: adr
 id: ADR-0037
 template: decision-record
-version: 1.0.0
+version: 1.0.1
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
@@ -25,7 +25,7 @@ It settles the point that [ADR-0015](0015-cloud-and-self-hosted.md) left open: t
 Each organization runs its own installation and [upgrades it](../features/installation-and-upgrades.md) when it chooses.
 
 - Next.js copies every `NEXT_PUBLIC_` variable into the code at build time. An image built that way serves one Supabase project only.
-- The browser needs the Supabase address and the anonymous key, for realtime and uploads.
+- The browser needs the Supabase address and the publishable key, for realtime and uploads.
 - Supabase documents its migration push for Cloud projects. A self-hosted database has no documented path.
 - The Supabase CLI records applied migrations in `supabase_migrations.schema_migrations`.
 
@@ -50,7 +50,7 @@ We will publish one image and give it a command that brings a database to its ve
 
 ### Settings
 
-1. No variable that differs between installations is named `NEXT_PUBLIC_`. The Supabase address and the anonymous key are `SUPABASE_URL` and `SUPABASE_ANON_KEY`, read at start by one server module ([ADR-0030](0030-settings-in-environment.md)).
+1. No variable that differs between installations is named `NEXT_PUBLIC_`. The Supabase address and the publishable key are `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, read at start by one server module ([ADR-0030](0030-settings-in-environment.md)).
 2. The server passes these two values to the browser with the page. They are public by design: RLS protects the data.
 3. The image is built with no value of an installation.
 

@@ -29,7 +29,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
 ## Flow
 
 1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.1.0`.
-2. From Supabase, note the API address, the `anon` key, the `service_role` key and the direct Postgres connection string. A transaction pooler address does not work.
+2. From Supabase, note the API address, the publishable key, the secret key and the direct Postgres connection string. A transaction pooler address does not work.
 3. On the server, fetch the two files of that release:
 
    ```bash
@@ -37,7 +37,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
    curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.1.0/.env.example
    ```
 
-4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.1.0`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model.
+4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.1.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model.
 5. Bring the database to the release:
 
    ```bash

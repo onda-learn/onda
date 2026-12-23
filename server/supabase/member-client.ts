@@ -7,8 +7,8 @@ import type { Database } from '@/server/supabase/database.types'
 // The member client carries the member's session, so RLS applies (AD-3).
 export async function createMemberClient() {
   const store = await cookies()
-  const { url, anonKey } = supabaseSettings()
-  return createServerClient<Database>(url, anonKey, {
+  const { url, publishableKey } = supabaseSettings()
+  return createServerClient<Database>(url, publishableKey, {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {
