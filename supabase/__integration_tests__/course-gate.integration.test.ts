@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { courseCoverUrl, courseCoverUrls } from '@/server/privileged/course-covers'
+import { rateFlashcard, readReviewSession } from '@/server/privileged/review-records'
 import { storeObject } from '@/server/privileged/storage'
 import { fakeEmbedding } from '@/tests/support/fake-model'
 import { piece } from '@/tests/support/passages'
@@ -208,6 +209,39 @@ describe('learning records of a gated lesson', () => {
     expect(await lessons()).not.toContain(l.lessonId)
     await addMember(courseId, other)
     expect(await lessons()).toContain(l.lessonId)
+  })
+})
+
+describe('the daily review rating of a gated lesson', () => {
+  const clock = { now: () => new Date(), timeZone: 'UTC' }
+  const dueItem = async (who: Caller, lessonId: string, flashcardId: string) =>
+    (await insert('review_items', { member_id: who.id, lesson_id: lessonId, flashcard_id: flashcardId, due_at: new Date(Date.now() - 60_000).toISOString() })).id as string
+  const rate = (who: Caller, itemId: string) => rateFlashcard({ member: who.client, service, clock }, who.id, { ratingId: crypto.randomUUID(), itemId, rating: 'good' })
+
+  it('ignores the gated item when it ends the review, refuses it, and accepts it again with access', async () => {
+    const who = await newCaller()
+    const open = await lessonIn([await newCourse('everyone', 'published', false)])
+    const courseId = await newCourse('invited', 'published', false)
+    const gated = await lessonIn([courseId])
+    const openItem = await dueItem(who, open.lessonId, open.flashcardId)
+    const gatedItem = await dueItem(who, gated.lessonId, gated.flashcardId)
+
+    const offered = await readReviewSession({ member: who.client, service, clock }, who.id)
+    expect(offered.success && offered.data.map((c) => c.itemId)).toEqual([openItem])
+
+    const now = new Date()
+    const refused = await service.rpc('store_review_rating', {
+      p_id: crypto.randomUUID(), p_member: who.id, p_item: gatedItem, p_rating: 'good', p_schedule: {}, p_due_at: now.toISOString(),
+      p_now: now.toISOString(), p_day_start: new Date(now.getTime() - 86_400_000).toISOString(), p_day_end: new Date(now.getTime() + 86_400_000).toISOString(),
+    })
+    expect(refused.error?.code).toBe('ON011')
+
+    const last = await rate(who, openItem)
+    expect(last.success && last.data.starEarned).toBe(true)
+    expect((await service.from('review_ratings').select('ends_review').eq('member_id', who.id)).data).toEqual([{ ends_review: true }])
+
+    await addMember(courseId, who)
+    expect((await rate(who, gatedItem)).success).toBe(true)
   })
 })
 

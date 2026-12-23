@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireActiveMember } from '@/server/auth/active-member'
+import { readAll } from '@/server/supabase/read-all'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -17,22 +18,6 @@ export type OceanFacts = {
   activityCounts: Record<string, number>
   // null: the lesson was removed or is gated from this member. Its title is no longer shown, its coral stays.
   titles: Record<string, string | null>
-}
-
-// One request returns at most 1,000 rows (`max_rows`), so a long learning history is read in pages.
-const PAGE = 1000
-
-type DbError = { code?: string; message: string }
-type Page<T> = { rows: T[]; error: null } | { rows: null; error: DbError }
-
-async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: DbError | null }>): Promise<Page<T>> {
-  const rows: T[] = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await page(from, from + PAGE - 1)
-    if (error) return { rows: null, error }
-    rows.push(...data!)
-    if (data!.length < PAGE) return { rows, error: null }
-  }
 }
 
 function failure(where: string, error: { code?: string; message: string }): Result<never> {

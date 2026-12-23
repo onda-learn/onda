@@ -115,7 +115,8 @@ export async function insertContent(client: SupabaseClient, { adminId, lessons: 
     }),
   )
   must(await client.from('lecture_lessons').insert(placements), 'placements')
-  must(await client.from('courses').update({ status: 'published' }).in('id', courses.map((c) => c.row.id)), 'publish courses')
-  const hidden = courses.filter((c) => c.status === 'unpublished').map((c) => c.row.id)
-  if (hidden.length > 0) must(await client.from('courses').update({ status: 'unpublished' }).in('id', hidden), 'unpublish courses')
+  // A hidden course goes from draft straight to unpublished: it is never published.
+  for (const [status, list] of [['published', courses.filter((c) => c.status !== 'unpublished')], ['unpublished', courses.filter((c) => c.status === 'unpublished')]] as const) {
+    if (list.length > 0) must(await client.from('courses').update({ status }).in('id', list.map((c) => c.row.id)), `${status} courses`)
+  }
 }

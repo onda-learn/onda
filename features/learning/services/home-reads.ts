@@ -4,6 +4,7 @@ import { chooseKeepLearning, type KeepLearningTarget } from '@/features/learning
 import { chooseMyCourses } from '@/features/learning/services/choose-my-courses'
 import { withCovers } from '@/features/learning/services/explore-reads'
 import { listLessons } from '@/features/learning/services/lesson-reads'
+import { readAll } from '@/server/supabase/read-all'
 import { ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -26,12 +27,14 @@ export type Home = { courses: Course[]; otherLessons: LessonListItem[]; target: 
 async function myCourses(client: Client, memberId: string, courses: Course[]): Promise<Course[]> {
   const [added, progress] = await Promise.all([
     client.from('course_members').select('course_id, created_at').eq('member_id', memberId).eq('is_deleted', false),
-    client.from('activity_progress').select('lesson_id, created_at').eq('member_id', memberId),
+    readAll((from, to) =>
+      client.from('activity_progress').select('lesson_id, created_at').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+    ),
   ])
   for (const r of [added, progress]) if (r.error) console.error(`home-reads myCourses: ${r.error.code ?? 'error'}: ${r.error.message}`)
   if (added.error || progress.error) return []
   const learned = new Map<string, string>()
-  for (const p of progress.data) if (p.created_at > (learned.get(p.lesson_id) ?? '')) learned.set(p.lesson_id, p.created_at)
+  for (const p of progress.rows) if (p.created_at > (learned.get(p.lesson_id) ?? '')) learned.set(p.lesson_id, p.created_at)
   return withCovers(client, memberId, chooseMyCourses(courses, added.data, learned))
 }
 

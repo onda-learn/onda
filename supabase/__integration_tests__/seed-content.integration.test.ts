@@ -186,7 +186,7 @@ describe('seeded course', () => {
     const lesson = lessons.find((l) => l.key === hidden.lectures[0]!.lessons[0])!.title
     expect((await member.from('courses').select('id').eq('title', hidden.title)).data).toEqual([])
     expect(await readLessons(member, [lesson])).toEqual([])
-    expect((await admin.from('courses').select('status').eq('title', hidden.title)).data).toEqual([{ status: 'unpublished' }])
+    expect((await admin.from('courses').select('status, published_at').eq('title', hidden.title)).data).toEqual([{ status: 'unpublished', published_at: null }])
     expect(await readLessons(admin, [lesson])).toHaveLength(1)
   })
 

@@ -96,29 +96,41 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
--- A lesson passes the gate when no course that is not deleted places it, or when one such course is not unpublished and is
--- for everyone or has the caller. A draft course counts. The author's own read is the caller's policy, not this function.
-create function private.lesson_is_open(p_lesson uuid) returns boolean
+-- A lesson passes the gate for a member when the member is active and (an admin, or no course that is not deleted places
+-- the lesson, or one such course is not unpublished and is for everyone or has the member). A draft course counts. The
+-- author's own read is the caller's policy, not this function.
+create function private.lesson_open_to(p_lesson uuid, p_member uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select (select private.is_admin()) or (
-    (select private.is_active_member()) and (
-      not exists (
-        select 1 from public.lecture_lessons ll join public.courses c on c.id = ll.course_id
-        where ll.lesson_id = p_lesson and not c.is_deleted
-      )
-      or exists (
-        select 1 from public.lecture_lessons ll join public.courses c on c.id = ll.course_id
-        where ll.lesson_id = p_lesson and not c.is_deleted and c.status <> 'unpublished' and (
-          c.audience = 'everyone'
-          or exists (select 1 from public.course_members cm where cm.course_id = c.id and cm.member_id = (select auth.uid()) and not cm.is_deleted)
+  select exists (
+    select 1 from public.members m
+    where m.id = p_member and m.status = 'active' and not m.is_deleted
+      and (
+        m.is_admin
+        or not exists (
+          select 1 from public.lecture_lessons ll join public.courses c on c.id = ll.course_id
+          where ll.lesson_id = p_lesson and not c.is_deleted
+        )
+        or exists (
+          select 1 from public.lecture_lessons ll join public.courses c on c.id = ll.course_id
+          where ll.lesson_id = p_lesson and not c.is_deleted and c.status <> 'unpublished' and (
+            c.audience = 'everyone'
+            or exists (select 1 from public.course_members cm where cm.course_id = c.id and cm.member_id = m.id and not cm.is_deleted)
+          )
         )
       )
-    )
   )
 $$;
 
-revoke all on function private.can_read_course(uuid), private.lesson_is_open(uuid) from public;
+-- The same rule for the caller of the session.
+create function private.lesson_is_open(p_lesson uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select private.lesson_open_to(p_lesson, (select auth.uid()))
+$$;
+
+revoke all on function private.can_read_course(uuid), private.lesson_is_open(uuid), private.lesson_open_to(uuid, uuid) from public;
 grant execute on function private.can_read_course(uuid), private.lesson_is_open(uuid) to authenticated;
+-- store_review_rating runs as the service role with a member id.
+grant execute on function private.lesson_open_to(uuid, uuid) to service_role;
 
 -- ---------------------------------------------------------------------------------------------
 -- Grants and policies
@@ -256,3 +268,74 @@ language sql stable security definer set search_path = '' as $$
     and (select private.is_active_member())
     and (l.created_by = (select auth.uid()) or (l.status in ('shared', 'published') and (select private.lesson_is_open(l.id))))
 $$;
+
+-- The daily review rates as the service role with a member id: the same gate for that member (the newest body, with the two lesson checks changed).
+create or replace function public.store_review_rating(
+  p_id uuid, p_member uuid, p_item uuid, p_rating text,
+  p_schedule jsonb, p_due_at timestamptz, p_now timestamptz, p_day_start timestamptz, p_day_end timestamptz, p_attempt uuid default null
+) returns jsonb
+language plpgsql security invoker set search_path = '' as $$
+declare
+  item public.review_items;
+  earlier public.review_ratings;
+  ends boolean;
+begin
+  -- The row lock makes two requests for one item take turns.
+  select * into item from public.review_items i where i.id = p_item and i.member_id = p_member for update;
+  if not found then
+    raise exception using errcode = 'ON008', message = 'no such review item';
+  end if;
+
+  select * into earlier from public.review_ratings r where r.id = p_id;
+  if found then
+    if earlier.member_id = p_member and earlier.review_item_id = p_item then
+      return jsonb_build_object(
+        'rating', earlier.rating, 'due_at', item.due_at, 'ends_review', earlier.ends_review,
+        'earns_star', earlier.ends_review and not exists (
+          select 1 from public.review_ratings r
+          where r.member_id = p_member and r.ends_review and r.id <> earlier.id
+            and r.created_at >= p_day_start and r.created_at < p_day_end
+            and (r.created_at, r.id) < (earlier.created_at, earlier.id))
+      );
+    end if;
+    raise exception using errcode = 'unique_violation', message = 'rating id in use';
+  end if;
+
+  if not exists (
+    select 1 from public.lessons l where l.id = item.lesson_id and l.status in ('shared', 'published') and not l.is_deleted
+      and (l.created_by = p_member or private.lesson_open_to(l.id, p_member))
+  ) then
+    raise exception using errcode = 'ON011', message = 'the lesson of the item is not available';
+  end if;
+  if item.due_at > p_now then
+    raise exception using errcode = 'ON009', message = 'the item is not due';
+  end if;
+  if (select count(distinct r.review_item_id) from public.review_ratings r
+      where r.member_id = p_member and r.created_at >= p_day_start and r.created_at < p_day_end and r.review_item_id <> p_item) >= 3 then
+    raise exception using errcode = 'ON010', message = 'three items are rated today';
+  end if;
+
+  update public.review_items set schedule = p_schedule, due_at = p_due_at, last_rated_at = p_now where id = p_item;
+
+  ends := (
+    select count(distinct r.review_item_id) from public.review_ratings r
+    where r.member_id = p_member and r.created_at >= p_day_start and r.created_at < p_day_end and r.review_item_id <> p_item
+  ) + 1 >= 3
+  or not exists (
+    select 1 from public.review_items i
+    where i.member_id = p_member and i.due_at <= p_now
+      and exists (
+        select 1 from public.lessons l where l.id = i.lesson_id and l.status in ('shared', 'published') and not l.is_deleted
+          and (l.created_by = p_member or private.lesson_open_to(l.id, p_member))
+      )
+  );
+
+  insert into public.review_ratings (id, member_id, review_item_id, rating, attempt_id, ends_review, created_at)
+    values (p_id, p_member, p_item, p_rating, p_attempt, ends, p_now);
+  return jsonb_build_object(
+    'rating', p_rating, 'due_at', p_due_at, 'ends_review', ends,
+    'earns_star', ends and not exists (
+      select 1 from public.review_ratings r
+      where r.member_id = p_member and r.ends_review and r.id <> p_id and r.created_at >= p_day_start and r.created_at < p_day_end)
+  );
+end $$;
