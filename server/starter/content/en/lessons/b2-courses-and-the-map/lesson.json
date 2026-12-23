@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=19EkTxFPXZk",
+      "url": "https://www.youtube.com/watch?v=W0Q72BYAAEU",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",

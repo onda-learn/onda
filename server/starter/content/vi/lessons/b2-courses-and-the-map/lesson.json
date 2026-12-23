@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=SiPdIDonGeQ",
+      "url": "https://www.youtube.com/watch?v=qHw-Drp8JOw",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,33 +35,33 @@
           ]
         },
         {
-          "prompt": "Khóa học của bạn có mười chặng. Dấu mốc đang ở chặng ba. Nhưng hôm nay bạn cần chặng bảy. Bạn làm gì được?",
+          "prompt": "Khóa học của bạn có mười bài. Dấu mốc đang ở bài ba. Nhưng hôm nay bạn cần bài bảy. Bạn làm gì được?",
           "choices": [
             {
-              "text": "Học xong chặng ba đến chặng sáu trước.",
-              "explanation": "Bạn mở được bất kỳ chặng nào, theo thứ tự nào cũng được."
+              "text": "Học xong bài ba đến bài sáu trước.",
+              "explanation": "Bạn mở được bất kỳ bài nào, theo thứ tự nào cũng được."
             },
             {
-              "text": "Nhờ quản trị viên mở khóa chặng bảy.",
+              "text": "Nhờ quản trị viên mở khóa bài bảy.",
               "explanation": "Không có gì bị khóa, nên không có gì cần mở."
             },
             {
-              "text": "Mở chặng bảy ngay.",
-              "explanation": "Nếu hôm nay bạn cần chặng đó, cứ bắt đầu từ đó.",
+              "text": "Mở bài bảy ngay.",
+              "explanation": "Nếu hôm nay bạn cần bài đó, cứ bắt đầu từ đó.",
               "correct": true
             }
           ]
         },
         {
-          "prompt": "Bạn đã học xong chặng bảy trước. Giờ dấu mốc ở đâu?",
+          "prompt": "Bạn đã học xong bài bảy trước. Giờ dấu mốc ở đâu?",
           "choices": [
             {
-              "text": "Ở chặng tám.",
-              "explanation": "Dấu mốc không đi theo chặng bạn vừa học."
+              "text": "Ở bài tám.",
+              "explanation": "Dấu mốc không đi theo bài bạn vừa học."
             },
             {
-              "text": "Vẫn ở chặng ba.",
-              "explanation": "Dấu mốc chỉ chặng đầu tiên bạn chưa xong. Chặng bảy vẫn được tính là đã xong.",
+              "text": "Vẫn ở bài ba.",
+              "explanation": "Dấu mốc chỉ bài đầu tiên bạn chưa xong. Bài bảy vẫn được tính là đã xong.",
               "correct": true
             },
             {
@@ -78,7 +80,7 @@
     },
     {
       "front": "Dấu mốc trên bản đồ chỉ điều gì?",
-      "back": "Chặng tiếp theo của bạn: bài đầu tiên bạn chưa học xong."
+      "back": "Bài tiếp theo của bạn: bài đầu tiên bạn chưa học xong."
     }
   ]
 }
