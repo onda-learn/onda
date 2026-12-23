@@ -60,8 +60,7 @@ export function LessonReviewScreen({
   async function answer(run: () => Promise<Result<null>>) {
     setBusy(true)
     setError(false)
-    const result = await run()
-    setBusy(false)
+    const result = await run().finally(() => setBusy(false))
     if (result.success) return router.push(backHref)
     if (redirectOnLoss(result.error)) return
     // A lesson another admin answered first, or one that is gone, is not a failure to retry.

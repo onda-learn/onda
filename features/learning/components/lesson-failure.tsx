@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { Unavailable } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { AccessLostView } from '@/features/access/components/access-lost-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import type { ErrorCode } from '@/server/result'

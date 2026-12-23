@@ -98,8 +98,10 @@ export const pages = () => (cache ??= loadPages(join(process.cwd(), 'docs')))
 
 // An active member is a learner, and an admin is also an admin. The operator works outside Onda, so no member has that role.
 const roles = (member: Member) => (member.isAdmin ? ['learner', 'admin'] : ['learner'])
-export const pagesOf = (all: Page[], member: Member) =>
-  all.filter((page) => page.shipped && page.audience.some((a) => roles(member).includes(a)))
+export function pagesOf(all: Page[], member: Member) {
+  const held = new Set(roles(member))
+  return all.filter((page) => page.shipped && page.audience.some((a) => held.has(a)))
+}
 
 export function readPageOf(all: Page[], member: Member, key: string): { ok: true; content: string } | { ok: false } {
   const page = pagesOf(all, member).find((p) => p.key === key)

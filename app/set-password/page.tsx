@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import { Unavailable } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { SetPasswordForm } from '@/features/access/components/set-password-form'
 import { SetPasswordScreen } from '@/features/access/components/set-password-screen'
 import { currentMember } from '@/features/access/services/current-member'

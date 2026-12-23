@@ -41,6 +41,7 @@ export function ProfileForm({
   const t = useTranslations('profile')
   const tp = useTranslations('privacy')
   return (
+    // react-doctor-disable-next-line react-doctor/no-prevent-default -- the form needs its client handler for the pending and error states
     <form
       className="flex flex-1 flex-col"
       onSubmit={(e) => {

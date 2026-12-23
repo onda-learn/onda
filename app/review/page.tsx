@@ -1,4 +1,5 @@
-import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { memberPage } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { MayEntry } from '@/features/companion/components/may-entry'
 import { ReviewEmptyView } from '@/features/learning/components/review-empty-view'
 import { ReviewListView } from '@/features/learning/components/review-list-view'

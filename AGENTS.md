@@ -16,6 +16,7 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run format` | Format code, styles and settings with Prettier. Markdown stays hand-formatted. `npm run check:format` only checks |
 | `npm run lint` | ESLint with the import-boundary rules |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm run check:react` | Fail when React Doctor reports any problem, which keeps its score at 100. Runs offline |
 | `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
 | `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read, a relative link leads nowhere, two ADRs share a number or a table has no page |
 | `npm run check:agents` | Fail when an agent skill breaks the rules of ADR-0024 |

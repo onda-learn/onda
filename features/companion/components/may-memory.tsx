@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useMemo, useEffect, useId, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import type { MayMemory as Memory, MemoryKind } from '@/features/companion/services/may-memory'
@@ -82,8 +82,8 @@ export function MayMemory({
     if (!redirectOnLoss(result.error)) setError(true)
   }
 
-  const day = (value: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value))
+  const dates = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }), [locale])
+  const day = (value: string) => dates.format(new Date(value))
   const row = (target: Target, content: React.ReactNode) => {
     const text = `${ids}-${target.id}`
     return (

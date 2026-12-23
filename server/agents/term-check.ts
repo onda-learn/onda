@@ -25,17 +25,14 @@ const wordsOf = (text: string) =>
     return word ? [{ word, at: m.index }] : []
   })
 
-export const compile = (terms: Terms): Term[] =>
-  TOPICS.flatMap((topic) =>
+export function compile(terms: Terms): Term[] {
+  const exact = new Set(terms.accents_required)
+  return TOPICS.flatMap((topic) =>
     Object.entries(terms[topic] ?? {}).flatMap(([language, list]) =>
-      list.map((term) => ({
-        topic,
-        language,
-        words: wordsOf(term).map((w) => w.word),
-        exact: (terms.accents_required ?? []).includes(term),
-      })),
+      list.map((term) => ({ topic, language, words: wordsOf(term).map((w) => w.word), exact: exact.has(term) })),
     ),
   )
+}
 
 let loaded: Term[] | undefined
 const listed = () => (loaded ??= compile(defaults()))

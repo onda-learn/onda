@@ -55,6 +55,7 @@ export function LessonQuizActivity({
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
   // Check refreshes the page, and the newest attempt becomes the "earlier" one. Keep the answer from when the question opened.
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
   const [earlier] = useState(earlierNow)
 
   async function submit(attemptId: string, index: number) {

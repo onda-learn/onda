@@ -23,12 +23,14 @@ import { isModelConfigured } from '@/server/agents/gateway'
 
 export default function Page() {
   return memberPage(async ({ client, memberId, profile }) => {
-    // With no model configured, or a failed read, the section stays out.
-    const memory = await mayMemoryForProfile(client, memberId)
-    // A failed read leaves the section out, like the memory.
-    const lessons = await listMyLessons(client, memberId)
-    // Only an admin's call succeeds: the database refuses anyone else, and the section stays out.
-    const toReview = await listLessonsToReview(client, memberId)
+    const [memory, lessons, toReview] = await Promise.all([
+      // With no model configured, or a failed read, the section stays out.
+      mayMemoryForProfile(client, memberId),
+      // A failed read leaves the section out, like the memory.
+      listMyLessons(client, memberId),
+      // Only an admin's call succeeds: the database refuses anyone else, and the section stays out.
+      listLessonsToReview(client, memberId),
+    ])
     // With no model for the author configured, there is no one to share with (E11-REQ-28).
     const sharing = isModelConfigured(undefined, 'tool-heavy')
     return (

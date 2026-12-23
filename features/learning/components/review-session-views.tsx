@@ -48,6 +48,93 @@ function RatingButtons({
   )
 }
 
+// The answer is right, whether or not its rating is saved yet.
+const isRated = (phase: QuestionPhase) => phase === 'correct' || phase === 'rating' || phase === 'rate-failed'
+
+function ReviewNotices({
+  ref,
+  phase,
+  feedback,
+}: {
+  ref: React.Ref<HTMLDivElement>
+  phase: QuestionPhase
+  feedback?: string
+}) {
+  const t = useTranslations('quiz')
+  return (
+    <div className="mt-4 flex flex-col gap-3">
+      {phase === 'checking' && <StateNotice>{t('checking')}</StateNotice>}
+      {phase === 'wrong' && (
+        <StateNotice ref={ref} tone="warning" title={t('wrongTitle')}>
+          {feedback}
+        </StateNotice>
+      )}
+      {isRated(phase) && (
+        <StateNotice ref={ref} tone="success" title={t('correctTitle')}>
+          {feedback}
+        </StateNotice>
+      )}
+      {phase === 'offline' && (
+        <StateNotice ref={ref} tone="warning" alert title={t('offline')}>
+          {t('offlineHint')}
+        </StateNotice>
+      )}
+      {phase === 'rate-failed' && (
+        <StateNotice tone="error" alert>
+          {t('saveFailed')}
+        </StateNotice>
+      )}
+    </div>
+  )
+}
+
+function ReviewActions({
+  phase,
+  answered,
+  replayHref,
+  isLast,
+  onCheck,
+  onRate,
+  onNext,
+}: {
+  phase: QuestionPhase
+  answered: boolean
+  replayHref: string
+  isLast: boolean
+  onCheck?: () => void
+  onRate?: (rating: Exclude<RatingName, 'again'>) => void
+  onNext?: () => void
+}) {
+  const t = useTranslations('quiz')
+  const tr = useTranslations('review')
+  const td = useTranslations('dailyReview')
+  return (
+    <Footer pinned>
+      {phase === 'question' && (
+        <PrimaryAction disabled={!answered} onClick={onCheck}>
+          {t('check')}
+        </PrimaryAction>
+      )}
+      {phase === 'checking' && <PrimaryAction disabled>{t('check')}</PrimaryAction>}
+      {phase === 'offline' && <PrimaryAction onClick={onCheck}>{t('retry')}</PrimaryAction>}
+      {isRated(phase) && (
+        <RatingButtons
+          title={td('rateAnswerTitle')}
+          options={['hard', 'good', 'easy']}
+          busy={phase === 'rating'}
+          onRate={(r) => r !== 'again' && onRate?.(r)}
+        />
+      )}
+      {phase === 'wrong' && (
+        <>
+          <PrimaryAction onClick={onNext}>{isLast ? tr('done') : td('next')}</PrimaryAction>
+          <QuietAction href={replayHref}>↺ {td('watchVideo')}</QuietAction>
+        </>
+      )}
+    </Footer>
+  )
+}
+
 // The question opens unanswered. A wrong answer is already rated; a correct one asks how it felt.
 export function ReviewQuestionView({
   prompt,
@@ -74,9 +161,6 @@ export function ReviewQuestionView({
   onRate?: (rating: Exclude<RatingName, 'again'>) => void
   onNext?: () => void
 }) {
-  const t = useTranslations('quiz')
-  const tr = useTranslations('review')
-  const td = useTranslations('dailyReview')
   const heading = useRef<HTMLHeadingElement>(null)
   const notice = useRef<HTMLDivElement>(null)
   useEffect(() => heading.current?.focus(), [])
@@ -85,7 +169,6 @@ export function ReviewQuestionView({
     if (phase === 'wrong' || phase === 'correct' || phase === 'offline') notice.current?.focus()
   }, [phase])
 
-  const rated = phase === 'correct' || phase === 'rating' || phase === 'rate-failed'
   return (
     <>
       <h1 ref={heading} tabIndex={-1} className="mt-1 text-lg font-extrabold leading-[1.3] outline-none">
@@ -94,56 +177,20 @@ export function ReviewQuestionView({
       <ChoiceRows
         choices={choices}
         shown={selectedIndex}
-        result={phase === 'wrong' ? 'wrong' : rated ? 'correct' : undefined}
+        result={phase === 'wrong' ? 'wrong' : isRated(phase) ? 'correct' : undefined}
         locked={phase !== 'question'}
         onPick={(i) => onSelect?.(i)}
       />
-      <div className="mt-4 flex flex-col gap-3">
-        {phase === 'checking' && <StateNotice>{t('checking')}</StateNotice>}
-        {phase === 'wrong' && (
-          <StateNotice ref={notice} tone="warning" title={t('wrongTitle')}>
-            {feedback}
-          </StateNotice>
-        )}
-        {rated && (
-          <StateNotice ref={notice} tone="success" title={t('correctTitle')}>
-            {feedback}
-          </StateNotice>
-        )}
-        {phase === 'offline' && (
-          <StateNotice ref={notice} tone="warning" alert title={t('offline')}>
-            {t('offlineHint')}
-          </StateNotice>
-        )}
-        {phase === 'rate-failed' && (
-          <StateNotice tone="error" alert>
-            {t('saveFailed')}
-          </StateNotice>
-        )}
-      </div>
-      <Footer pinned>
-        {phase === 'question' && (
-          <PrimaryAction disabled={selectedIndex === null} onClick={onCheck}>
-            {t('check')}
-          </PrimaryAction>
-        )}
-        {phase === 'checking' && <PrimaryAction disabled>{t('check')}</PrimaryAction>}
-        {phase === 'offline' && <PrimaryAction onClick={onCheck}>{t('retry')}</PrimaryAction>}
-        {rated && (
-          <RatingButtons
-            title={td('rateAnswerTitle')}
-            options={['hard', 'good', 'easy']}
-            busy={phase === 'rating'}
-            onRate={(r) => r !== 'again' && onRate?.(r)}
-          />
-        )}
-        {phase === 'wrong' && (
-          <>
-            <PrimaryAction onClick={onNext}>{isLast ? tr('done') : td('next')}</PrimaryAction>
-            <QuietAction href={replayHref}>↺ {td('watchVideo')}</QuietAction>
-          </>
-        )}
-      </Footer>
+      <ReviewNotices ref={notice} phase={phase} feedback={feedback} />
+      <ReviewActions
+        phase={phase}
+        answered={selectedIndex !== null}
+        replayHref={replayHref}
+        isLast={isLast}
+        onCheck={onCheck}
+        onRate={onRate}
+        onNext={onNext}
+      />
     </>
   )
 }

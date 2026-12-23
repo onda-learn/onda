@@ -81,6 +81,7 @@ export async function loadStarter(
   for (const { language, prepared } of loads) {
     const course = prepared.courses[0]!
     const name = `"${course.title}" (${language})`
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- one course at a time, so the log and a failure name the course
     const found = await client
       .from('courses')
       .select('status')

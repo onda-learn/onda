@@ -49,6 +49,7 @@ export async function startWorker(
   boss.on('error', (error) => console.error(`worker error: ${error.message}`))
   try {
     await boss.start()
+    // react-doctor-disable-next-line react-doctor/async-await-in-loop -- queues are created one by one at startup
     for (const job of jobs) await register(job)
   } catch (error) {
     await boss.stop({ graceful: false }).catch(() => {})

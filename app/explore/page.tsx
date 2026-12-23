@@ -1,4 +1,5 @@
-import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { memberPage } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { ExploreView } from '@/features/learning/components/explore-view'
 import { listExplore } from '@/features/learning/services/explore-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
