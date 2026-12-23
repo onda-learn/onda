@@ -30,7 +30,7 @@ One member added to one course. **Designed, not yet built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Admin | Any admin, for any course. |
-| **Read** | Admin, Member | An admin reads every row. A member reads their own rows. No read returns a deleted row. |
+| **Read** | Admin, Member | An admin reads every row. A member reads their own rows of courses they may read. No read returns a deleted row. |
 | **Update** | Admin | Only to soft-delete the row. |
 | **Delete** | Admin | Soft delete only. |
 

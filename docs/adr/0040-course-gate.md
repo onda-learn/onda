@@ -3,7 +3,7 @@ title: "ADR-0040: Let RLS gate a lesson by its courses"
 type: adr
 id: ADR-0040
 template: decision-record
-version: 1.0.0
+version: 1.0.1
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
@@ -50,7 +50,7 @@ We will compute the gate in RLS from current rows.
 2. One function in `private` answers whether a lesson passes its courses for the caller. The read policy of `lessons` uses it.
 3. Each part table of a lesson keeps following the lesson, so the gate reaches every part without a rule of its own.
 4. Both functions run with their owner's rights and read the caller from the session. A policy on one table therefore never depends on the policy of another.
-5. A function that returns lessons with its owner's rights applies the same gate. The companion's search is one.
+5. A function that runs with its owner's rights and returns something of a lesson applies the same gate: starting a companion run on a lesson, and reading a lesson's author. The companion's search runs with the caller's rights, so RLS gates it.
 6. The author and an admin pass the gate. The check of the admin right stays the one of ADR-0010.
 7. The server signs the URL of a cover only after it read the course through the member client ([ADR-0003](0003-file-storage.md)).
 8. The database refuses a course that returns to `draft`.
@@ -74,7 +74,7 @@ We will compute the gate in RLS from current rows.
 - An integration test reads a course, its lectures, its placements, a lesson and each lesson part as an admin, the author, a course member, another member and a removed course member, for each audience and each course status.
 - An integration test reads a lesson placed in two courses when one is open to the member and when none is.
 - An integration test moves a course back to `draft` and finds it refused.
-- An integration test runs the companion's search as a member who fails the gate and finds no passage of the lesson.
+- An integration test runs the companion's search as a member who fails the gate and finds no passage of the lesson, no author and no run.
 - A browser test opens the link of a gated course and of one of its lessons as a member who is not invited.
 
 ## Links
