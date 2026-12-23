@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=IRnNiwuNNKM",
+      "url": "https://www.youtube.com/watch?v=n_cqH_dTDns",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,7 +35,7 @@
           ]
         },
         {
-          "prompt": "You tried \"ask, then wait\" in a meeting. The silence felt awkward, and nobody spoke. What now?",
+          "prompt": "A lesson taught you to wait after you ask a question. You tried it in a meeting. The silence felt awkward, and nobody spoke. What now?",
           "choices": [
             {
               "text": "It failed, so drop it.",

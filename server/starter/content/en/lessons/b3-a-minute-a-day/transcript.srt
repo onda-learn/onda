@@ -1,163 +1,167 @@
 1
-00:00:03,300 --> 00:00:04,770
+00:00:03,300 --> 00:00:04,690
 You learned something on Monday.
 
 2
-00:00:05,220 --> 00:00:07,310
+00:00:05,140 --> 00:00:07,080
 By Friday, could you still explain it?
 
 3
-00:00:07,810 --> 00:00:09,000
+00:00:07,580 --> 00:00:08,670
 The fix is small.
 
 4
-00:00:09,450 --> 00:00:10,470
+00:00:09,120 --> 00:00:10,120
 One minute a day.
 
 5
-00:00:11,070 --> 00:00:12,820
+00:00:10,720 --> 00:00:12,430
 Here is what that minute looks like,
 
 6
-00:00:13,270 --> 00:00:14,910
+00:00:12,880 --> 00:00:14,440
 and what grows when you keep it up.
 
 7
-00:00:15,510 --> 00:00:16,790
+00:00:15,040 --> 00:00:16,260
 When you finish a lesson,
 
 8
-00:00:17,240 --> 00:00:19,930
+00:00:16,710 --> 00:00:19,250
 its questions come back later, a few at a time.
 
 9
-00:00:20,330 --> 00:00:22,060
+00:00:19,650 --> 00:00:21,270
 On Home, tap Start review.
 
 10
-00:00:22,660 --> 00:00:23,960
+00:00:21,870 --> 00:00:23,060
 You get three at most.
 
 11
-00:00:24,410 --> 00:00:25,970
+00:00:23,510 --> 00:00:24,960
 Answer, or turn a card.
 
 12
-00:00:26,420 --> 00:00:28,000
+00:00:25,410 --> 00:00:26,860
 Then tell Onda how it felt:
 
 13
-00:00:28,450 --> 00:00:29,790
+00:00:27,310 --> 00:00:28,590
 Hard, Good or Easy.
 
 14
-00:00:30,190 --> 00:00:31,600
+00:00:28,990 --> 00:00:30,330
 Hard comes back sooner.
 
 15
-00:00:32,050 --> 00:00:33,290
+00:00:30,780 --> 00:00:31,970
 Easy waits longer.
 
 16
-00:00:33,890 --> 00:00:35,060
+00:00:32,570 --> 00:00:33,640
 Each day you learn,
 
 17
-00:00:35,510 --> 00:00:37,090
+00:00:34,090 --> 00:00:35,540
 your streak grows by one.
 
 18
-00:00:37,540 --> 00:00:39,350
+00:00:35,990 --> 00:00:37,740
 That is the small flame on your reef.
 
 19
-00:00:39,950 --> 00:00:41,270
+00:00:38,340 --> 00:00:39,560
 And the reef grows too.
 
 20
-00:00:41,720 --> 00:00:42,910
+00:00:40,010 --> 00:00:41,100
 That is My Ocean.
 
 21
-00:00:43,310 --> 00:00:45,740
+00:00:41,500 --> 00:00:43,780
 Every lesson you finish adds something new to it.
 
 22
-00:00:46,190 --> 00:00:47,240
+00:00:44,230 --> 00:00:45,210
 What, exactly?
 
 23
-00:00:47,640 --> 00:00:48,560
+00:00:45,610 --> 00:00:46,480
 Go and see.
 
 24
-00:00:49,160 --> 00:00:50,230
+00:00:47,080 --> 00:00:48,080
 Miss a few days?
 
 25
-00:00:50,630 --> 00:00:51,820
+00:00:48,480 --> 00:00:49,590
 Nothing piles up.
 
 26
-00:00:52,270 --> 00:00:54,190
+00:00:50,040 --> 00:00:51,870
 It is still three questions at most,
 
 27
-00:00:54,640 --> 00:00:56,620
+00:00:52,320 --> 00:00:54,240
 and your reef is just as you left it.
 
 28
-00:00:57,220 --> 00:00:59,550
-On Monday you learned: ask, then wait.
+00:00:54,840 --> 00:00:57,890
+Say on Monday you took a short lesson on asking questions.
 
 29
-00:01:00,050 --> 00:01:01,420
-On Tuesday, a card:
+00:00:58,340 --> 00:01:01,110
+One idea: after you ask, wait for the answer.
 
 30
-00:01:01,870 --> 00:01:03,340
-what do you do after you ask?
+00:01:01,610 --> 00:01:02,830
+On Tuesday, a card:
 
 31
-00:01:03,740 --> 00:01:05,170
-You know it, but slowly.
+00:01:03,280 --> 00:01:04,670
+what do you do after you ask?
 
 32
-00:01:05,620 --> 00:01:06,620
-You tap Hard.
+00:01:05,070 --> 00:01:06,370
+You know it, but slowly.
 
 33
-00:01:07,020 --> 00:01:08,790
-A few days later, it is back.
+00:01:06,820 --> 00:01:07,800
+You tap Hard.
 
 34
-00:01:09,240 --> 00:01:10,650
-This time: Easy.
+00:01:08,200 --> 00:01:09,670
+Two days later, it is back.
 
 35
-00:01:11,050 --> 00:01:12,390
-And the flame says four.
+00:01:10,120 --> 00:01:11,420
+This time: Easy.
 
 36
-00:01:12,990 --> 00:01:13,990
-So tomorrow,
+00:01:11,820 --> 00:01:14,790
+You have learned four days in a row, and the flame says four.
 
 37
-00:01:14,440 --> 00:01:16,450
-open Onda and tap Start review.
+00:01:15,390 --> 00:01:16,310
+So tomorrow,
 
 38
-00:01:16,900 --> 00:01:17,770
-One minute.
+00:01:16,760 --> 00:01:18,660
+open Onda and tap Start review.
 
 39
-00:01:18,170 --> 00:01:19,340
-Then tap your reef,
+00:01:19,110 --> 00:01:19,880
+One minute.
 
 40
-00:01:19,790 --> 00:01:20,940
-and see what is new.
+00:01:20,280 --> 00:01:21,350
+Then tap your reef,
 
 41
-00:01:21,540 --> 00:01:25,530
+00:01:21,800 --> 00:01:22,850
+and see what is new.
+
+42
+00:01:23,450 --> 00:01:27,120
 This video was about coming back: a minute a day, and your ocean grows.

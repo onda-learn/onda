@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=zJx89iG1PIw",
+      "url": "https://www.youtube.com/watch?v=viZFa9pm1sM",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,15 +35,15 @@
           ]
         },
         {
-          "prompt": "In a role play, who plays the colleague, and who starts?",
+          "prompt": "In a role play, who plays the colleague, and who speaks first?",
           "choices": [
             {
-              "text": "You play the colleague, and Mây starts.",
-              "explanation": "It is the other way round."
+              "text": "You play the colleague, and you speak first.",
+              "explanation": "Mây plays the colleague, and Mây speaks first."
             },
             {
-              "text": "Mây plays the colleague, and you start.",
-              "explanation": "You practise what the lesson taught, in your own words.",
+              "text": "Mây plays the colleague, and Mây speaks first.",
+              "explanation": "Mây sets the scene and says one line. Then it is your turn.",
               "correct": true
             },
             {

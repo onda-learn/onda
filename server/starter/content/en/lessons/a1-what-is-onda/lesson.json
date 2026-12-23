@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=MAjOPLHXh-g",
+      "url": "https://www.youtube.com/watch?v=6efKLovgeiU",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -41,7 +43,7 @@
             },
             {
               "text": "Trying one thing from it in your work today.",
-              "explanation": "Every lesson ends with something small to try.",
+              "explanation": "A good lesson ends with something small to try.",
               "correct": true
             },
             {
@@ -73,7 +75,7 @@
   ],
   "flashcards": [
     {
-      "front": "What does every Onda lesson end with?",
+      "front": "What does a good Onda lesson end with?",
       "back": "Something small to try today, in your real work."
     },
     {

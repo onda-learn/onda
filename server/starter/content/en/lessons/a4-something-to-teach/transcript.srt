@@ -1,147 +1,147 @@
 1
-00:00:03,300 --> 00:00:05,800
+00:00:03,300 --> 00:00:05,540
 Who taught you the most useful thing you know at work?
 
 2
-00:00:06,400 --> 00:00:07,770
+00:00:06,140 --> 00:00:07,360
 Probably not a course.
 
 3
-00:00:08,220 --> 00:00:10,400
+00:00:07,810 --> 00:00:09,820
 Probably a person, sitting next to you.
 
 4
-00:00:11,000 --> 00:00:13,820
+00:00:10,420 --> 00:00:13,110
 In two minutes, you'll find one thing that you could teach.
 
 5
-00:00:14,220 --> 00:00:15,140
+00:00:13,510 --> 00:00:14,320
 Yes, you.
 
 6
-00:00:15,740 --> 00:00:17,620
+00:00:14,920 --> 00:00:16,690
 We think teaching is for experts.
 
 7
-00:00:18,070 --> 00:00:18,940
+00:00:17,140 --> 00:00:17,930
 It isn't.
 
 8
-00:00:19,440 --> 00:00:21,770
+00:00:18,430 --> 00:00:20,540
 The things worth passing on are often small.
 
 9
-00:00:22,220 --> 00:00:23,160
+00:00:20,990 --> 00:00:21,890
 A shortcut.
 
 10
-00:00:23,610 --> 00:00:25,760
+00:00:22,340 --> 00:00:24,390
 A way to open a hard conversation.
 
 11
-00:00:26,210 --> 00:00:28,790
+00:00:24,840 --> 00:00:27,310
 A question that always gets a customer talking.
 
 12
-00:00:29,390 --> 00:00:31,480
+00:00:27,910 --> 00:00:29,830
 And the best ones, you do without thinking.
 
 13
-00:00:31,930 --> 00:00:33,380
+00:00:30,280 --> 00:00:31,620
 You've never written them down.
 
 14
-00:00:33,830 --> 00:00:35,410
+00:00:32,070 --> 00:00:33,580
 So nobody else can learn them.
 
 15
-00:00:35,860 --> 00:00:38,590
+00:00:34,030 --> 00:00:36,630
 Not even the colleague who joins six months from now.
 
 16
-00:00:39,190 --> 00:00:40,640
+00:00:37,230 --> 00:00:38,660
 Here's how to find yours.
 
 17
-00:00:41,090 --> 00:00:42,600
+00:00:39,110 --> 00:00:40,520
 Ask yourself three things.
 
 18
-00:00:43,100 --> 00:00:44,720
+00:00:41,020 --> 00:00:42,560
 What do people come to me for?
 
 19
-00:00:45,320 --> 00:00:47,770
+00:00:43,160 --> 00:00:45,400
 What do I do easily that others find hard?
 
 20
-00:00:48,370 --> 00:00:49,880
+00:00:46,000 --> 00:00:47,430
 What did I learn the hard way?
 
 21
-00:00:51,280 --> 00:00:52,820
-Remember "ask, then wait"?
+00:00:48,830 --> 00:00:52,930
+Picture a lesson that teaches one thing: after you ask, wait for the answer.
 
 22
-00:00:53,220 --> 00:00:54,140
+00:00:53,330 --> 00:00:54,200
 You tried it.
 
 23
-00:00:54,590 --> 00:00:56,620
+00:00:54,650 --> 00:00:56,530
 And you found something the lesson didn't say.
 
 24
-00:00:57,070 --> 00:00:59,460
+00:00:56,980 --> 00:00:59,240
 On a video call, silence feels longer.
 
 25
-00:00:59,910 --> 00:01:01,640
+00:00:59,690 --> 00:01:01,310
 So you add: "Take your time."
 
 26
-00:01:02,040 --> 00:01:03,830
+00:01:01,710 --> 00:01:03,350
 That small discovery is yours.
 
 27
-00:01:04,280 --> 00:01:06,390
+00:01:03,800 --> 00:01:05,810
 And the next person needs exactly that.
 
 28
-00:01:06,990 --> 00:01:08,850
+00:01:06,410 --> 00:01:08,120
 So today, find your one thing.
 
 29
-00:01:09,300 --> 00:01:10,640
+00:01:08,570 --> 00:01:09,830
 Then tell one colleague.
 
 30
-00:01:11,090 --> 00:01:12,460
+00:01:10,280 --> 00:01:11,580
 Two minutes, over coffee.
 
 31
-00:01:12,910 --> 00:01:13,910
+00:01:12,030 --> 00:01:13,010
 That's a lesson.
 
 32
-00:01:14,310 --> 00:01:15,530
+00:01:13,410 --> 00:01:14,500
 And when you are ready,
 
 33
-00:01:15,980 --> 00:01:17,410
+00:01:14,950 --> 00:01:16,290
 Onda has a place for it:
 
 34
-00:01:17,860 --> 00:01:18,930
+00:01:16,740 --> 00:01:17,760
 Share what you know.
 
 35
-00:01:19,330 --> 00:01:20,330
+00:01:18,160 --> 00:01:19,100
 A small wave.
 
 36
-00:01:20,780 --> 00:01:22,210
+00:01:19,550 --> 00:01:20,850
 And small waves gather.
 
 37
-00:01:22,810 --> 00:01:26,440
+00:01:21,450 --> 00:01:24,910
 This video was about what you know: everyone has something to teach.

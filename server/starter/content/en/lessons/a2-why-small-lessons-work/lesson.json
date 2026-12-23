@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=x63gi_17cC8",
+      "url": "https://www.youtube.com/watch?v=b5o-dC3B6mQ",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,7 +35,7 @@
           ]
         },
         {
-          "prompt": "On Monday you learned \"ask, then wait\". On Tuesday, Onda shows you a question about it. Why?",
+          "prompt": "On Monday a lesson taught you to wait after you ask a question. On Tuesday, Onda shows you a question about it. Why?",
           "choices": [
             {
               "text": "Because you got it wrong on Monday.",

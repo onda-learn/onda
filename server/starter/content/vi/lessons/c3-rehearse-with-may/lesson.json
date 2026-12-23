@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=PMIAwQ0VNFQ",
+      "url": "https://www.youtube.com/watch?v=sc9MT8878N4",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -36,12 +38,12 @@
           "prompt": "Khi thử đóng vai, ai đóng vai đồng nghiệp, và ai mở lời?",
           "choices": [
             {
-              "text": "Bạn đóng vai đồng nghiệp, Mây mở lời.",
-              "explanation": "Ngược lại mới đúng."
+              "text": "Bạn đóng vai đồng nghiệp, và bạn mở lời.",
+              "explanation": "Mây đóng vai đồng nghiệp, và Mây mở lời."
             },
             {
-              "text": "Mây đóng vai đồng nghiệp, bạn mở lời.",
-              "explanation": "Bạn tập lại điều vừa học, bằng lời của chính bạn.",
+              "text": "Mây đóng vai đồng nghiệp, và Mây mở lời.",
+              "explanation": "Mây dựng cảnh và nói câu đầu. Rồi đến lượt bạn.",
               "correct": true
             },
             {
