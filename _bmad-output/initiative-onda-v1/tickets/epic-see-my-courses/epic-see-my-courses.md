@@ -65,7 +65,7 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | 4 | A learner explores courses | 1 |
 | 5 | The greeting opens Me and shows Mây on the right | — |
 
-Story 1 builds the tables and the read rules of a course, its lectures and its placements per ADR-0039: the audience, the course members, the `unpublished` status and the cover. It ends with the Studio guide. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and turns the Lessons tab into one searchable list of lessons, each naming its courses. Story 5 changes the home greeting and removes Me from the bar and the rail.
+Story 1 builds the tables and the read rules of a course, its lectures and its placements per ADR-0040: the audience, the course members, the `unpublished` status and the cover. It ends with the Studio guide. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and turns the Lessons tab into one searchable list of lessons, each naming its courses. Story 5 changes the home greeting and removes Me from the bar and the rail.
 
 ## Done when
 
@@ -87,5 +87,5 @@ Story 1 builds the tables and the read rules of a course, its lectures and its p
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Epic map
 - features — docs/features/courses.md, docs/features/my-ocean.md, docs/features/daily-review.md
 - workflows — docs/workflows/manage-course.md
-- decisions — docs/adr/0039-course-gate.md, docs/adr/0002-access-and-realtime.md, docs/adr/0010-member-rights.md
+- decisions — docs/adr/0040-course-gate.md, docs/adr/0002-access-and-realtime.md, docs/adr/0010-member-rights.md
 - tables — docs/data-models/public/courses.md, docs/data-models/public/course-members.md, docs/data-models/public/lessons.md, docs/data-models/public/files.md

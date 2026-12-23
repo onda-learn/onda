@@ -6,7 +6,7 @@ parent: epic-see-my-courses
 covers: [E13-REQ-01, E13-REQ-02, E13-REQ-03, E13-REQ-04, E13-REQ-05, E13-REQ-06]
 okrs: [OKR-1]
 context:
-  - docs/adr/0039-course-gate.md
+  - docs/adr/0040-course-gate.md
   - docs/data-models/public/courses.md
   - docs/data-models/public/course-members.md
   - docs/data-models/public/files.md
@@ -45,7 +45,7 @@ A course has an audience, members, a cover and an unpublished status. RLS decide
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E13-REQ-01..04 | Each caller of ADR-0039 Confirmation, each audience and status | Rows per the table pages | Integration |
+| E13-REQ-01..04 | Each caller of ADR-0040 Confirmation, each audience and status | Rows per the table pages | Integration |
 | E13-REQ-03 | Set a published course to `draft` | Refused | Integration |
 | E13-REQ-05 | Sign a cover as a member who cannot read the course | No URL | Integration |
 | E13-REQ-06 | Open the course link as a member who is not invited | Not-found state | Browser |

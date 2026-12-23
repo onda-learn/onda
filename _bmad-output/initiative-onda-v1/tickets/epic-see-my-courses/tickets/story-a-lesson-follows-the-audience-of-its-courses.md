@@ -6,7 +6,7 @@ parent: epic-see-my-courses
 covers: [E13-REQ-10, E13-REQ-11, E13-REQ-12]
 okrs: [OKR-1]
 context:
-  - docs/adr/0039-course-gate.md
+  - docs/adr/0040-course-gate.md
   - docs/data-models/public/lessons.md
   - docs/features/daily-review.md
   - docs/features/companion.md

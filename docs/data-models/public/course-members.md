@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-23
 updated: 2026-12-23
-related: [README.md, courses.md, members.md, lessons.md, ../../adr/0039-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
+related: [README.md, courses.md, members.md, lessons.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses, access]
 ---
 
@@ -38,4 +38,4 @@ One member added to one course. **Designed, not yet built.**
 
 - A row grants the read of a course whose `audience` is `invited`. On any course it puts the course among the member's courses ([courses](../../features/courses.md)).
 - Adding a removed member again creates a new row.
-- An index on `member_id` serves the member's own courses and the [course gate](../../adr/0039-course-gate.md).
+- An index on `member_id` serves the member's own courses and the [course gate](../../adr/0040-course-gate.md).

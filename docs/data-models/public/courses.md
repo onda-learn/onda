@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0039-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
+related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
 
@@ -48,4 +48,4 @@ One ordered path through existing lessons. **Built.** `audience`, `cover_file_id
 - A published course has no lock. Only lessons are locked.
 - The write that deletes a course is the last one that can see it.
 - The system sets `published_at` when `status` becomes `published` and clears it when the course is unpublished.
-- [ADR-0039](../../adr/0039-course-gate.md) holds how a course gates its lessons.
+- [ADR-0040](../../adr/0040-course-gate.md) holds how a course gates its lessons.

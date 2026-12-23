@@ -1,7 +1,7 @@
 ---
-title: "ADR-0039: Let RLS gate a lesson by its courses"
+title: "ADR-0040: Let RLS gate a lesson by its courses"
 type: adr
-id: ADR-0039
+id: ADR-0040
 template: decision-record
 version: 1.0.0
 status: accepted
@@ -12,7 +12,7 @@ related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0003-fi
 tags: [access, rls, courses, lessons]
 ---
 
-# ADR-0039: Let RLS gate a lesson by its courses
+# ADR-0040: Let RLS gate a lesson by its courses
 
 ## Status
 
