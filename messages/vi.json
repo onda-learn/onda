@@ -66,7 +66,9 @@
     "emptyBody": "Bài học sẽ hiện ở đây.",
     "openMap": "Mở bản đồ",
     "done": "Đã xong",
-    "progress": "Đã xong {done}/{total} bước"
+    "progress": "Đã xong {done}/{total} bước",
+    "search": "Tìm bài học",
+    "noMatch": "Không có bài học nào khớp."
   },
   "courseMap": {
     "mapLabel": "Bản đồ khóa học",
@@ -473,5 +475,13 @@
     "askSlides": "Giải thích slide này",
     "suggestSlidesA": "Giải thích slide này",
     "suggestSlidesB": "Ví dụ khác"
+  },
+  "explore": {
+    "title": "Khám phá",
+    "search": "Tìm khoá học",
+    "noMatch": "Không có khoá học nào khớp.",
+    "none": "Chưa có khoá học nào.",
+    "stops": "{total} bài",
+    "done": "Đã xong"
   }
 }

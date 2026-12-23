@@ -66,7 +66,9 @@
     "emptyBody": "Lessons will show up here.",
     "openMap": "Open map",
     "done": "Done",
-    "progress": "{done} of {total} steps done"
+    "progress": "{done} of {total} steps done",
+    "search": "Find a lesson",
+    "noMatch": "No lesson matches."
   },
   "courseMap": {
     "mapLabel": "Course map",
@@ -473,5 +475,13 @@
     "askSlides": "Explain this slide",
     "suggestSlidesA": "Explain this slide",
     "suggestSlidesB": "Another example"
+  },
+  "explore": {
+    "title": "Explore",
+    "search": "Find a course",
+    "noMatch": "No course matches.",
+    "none": "No courses yet.",
+    "stops": "{total} stops",
+    "done": "Done"
   }
 }

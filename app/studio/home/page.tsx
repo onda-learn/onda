@@ -7,6 +7,7 @@ import { pickState, type StudioProps } from '../_lib/pick-state'
 import { oceans, onDay } from '../ocean/_data/oceans'
 import { statesOf, type StateOf } from '../screens'
 import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
+import { myCourses } from './_data/my-courses'
 import { longCourses, longName } from './_data/long-names'
 
 const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }
@@ -24,6 +25,8 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
   'reef-failed': { ocean: null, list: { courses, otherLessons } },
   'long-names': { ocean: oceans.small, list: { courses: longCourses, otherLessons: [] } },
   'second-island': { ocean: oceans.second, list: { courses, otherLessons } },
+  // The row holds the learner's own courses: one with a cover, one with theme artwork. `no-courses` shows the row absent.
+  'my-courses': { ocean: oceans.small, list: { courses: myCourses, otherLessons } },
   // Mây's picture is a control, as when a model is configured.
   may: { ocean: oceans.small, list: { courses, otherLessons } },
   // Items wait: the offer of today's review stands beside the keep-learning card.
