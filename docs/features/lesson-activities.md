@@ -17,7 +17,7 @@ An admin builds a short lesson around one learning goal. Each learning activity 
 
 ## One lesson can include several rounds of practice
 
-A new draft starts with a Video followed by a Quiz. The admin can add, remove and reorder activities in the [lesson form](../workflows/prepare-lesson.md). Each Video has one [media source](lesson-media.md). Each Quiz keeps its questions, correct answers and feedback when moved.
+A new draft starts with a Video followed by a Quiz. The admin can add, remove and reorder activities in the [lesson form](../workflows/prepare-lesson.md). Each Video has one [media source](lesson-media.md) and can show [captions](lesson-media.md#captions). Each Quiz keeps its questions, correct answers and feedback when moved.
 
 For example, a lesson on asking open questions could use four activities.
 

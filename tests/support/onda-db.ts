@@ -162,6 +162,10 @@ export async function lessonTree(state: { authorId?: string; publishedBy?: strin
 export const newFlashcard = async (lessonId: string, position = 1, extra: Row = {}) =>
   (await insert('lesson_flashcards', { lesson_id: lessonId, position, front: `Front ${position}`, back: `Back ${position}`, ...extra })).id as string
 
+// A caption track of a draft lesson's Video, written through the service client.
+export const newCaptions = async (t: { lessonId: string; videoId: string }, language = 'vi', passages: unknown = [{ start: 0, text: 'Xin chào.' }]) =>
+  (await insert('lesson_captions', { lesson_id: t.lessonId, activity_id: t.videoId, language, passages })).id as string
+
 export type CourseTree = { courseId: string; lectureId: string; placementId: string }
 
 export async function courseTree(lessonId: string, state: { published?: boolean; deleted?: boolean } = {}): Promise<CourseTree> {

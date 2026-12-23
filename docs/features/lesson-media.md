@@ -4,48 +4,50 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-description: "Which video sources a lesson can play, and how an admin keeps documents and notes with a lesson."
+description: "Which video sources a lesson can play, how captions work, and which image a slide can show."
 audience: [learner, admin]
-shipped: false
-related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md]
-tags: [video, documents, notes]
+shipped: true
+related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
+tags: [video, captions, documents, notes]
 ---
 
 # Video and lesson sources
 
-An admin chooses what learners watch for each Video. The admin can also keep documents and notes with the whole lesson.
+Each Video of a lesson plays from one source and can show captions. A slide can show an image.
 
-## Playback choices
+## Playback
 
-| Input | What happens | Limit |
-| --- | --- | --- |
-| HTTPS link | Onda identifies the source and previews playback from the original host. | The host controls access and embedding. Learners may see the URL. |
-| Uploaded video | The device uploads directly to [private storage](../adr/0003-file-storage.md). The admin sees progress and can resume an interrupted upload. | Onda plays the original file without transcoding. Playback links expire. |
-
-A restricted lesson cannot make an external URL private. Use a private upload for a confidential recording. Anyone holding a signed link can use it until it expires.
-
-The link field rejects embed code and unsupported sources. A failed preview leaves the draft available for correction. The pilot shortlist includes YouTube, Vimeo, direct MP4 links and on-demand HLS. Each still needs a playback and quiz transition check on pilot phones. Live broadcasts are outside the pilot.
+A Video plays from the original host of its HTTPS link: YouTube, Vimeo, a direct MP4 link or on-demand HLS. The host controls access and embedding. A restricted lesson cannot make an external URL private, and learners may see the URL.
 
 ## Transcript
 
-An admin can add a transcript to each Video: what is said, in time-marked passages. The admin pastes it or uploads a caption file. Onda accepts three forms: WebVTT, SRT, and the transcript as copied from the video's page on YouTube or Vimeo.
+A Video can have a transcript: what is said, in time-marked passages, in the lesson's language.
 
-- Onda turns a pasted text or an uploaded file into the same list of passages, each with its start time. It does not keep the file.
-- The admin can correct any passage or its time while the lesson is a draft.
-- The transcript belongs to the lesson. It is locked with the lesson at publication.
-- A member who can open the lesson can be shown its transcript. [Mây](companion.md) reads it to explain the passage a learner is watching.
+- The transcript belongs to the lesson. It is locked with the lesson when the lesson is shared or published.
+- A member who can open the lesson can be shown its transcript. It is the Video's captions in the lesson's language. [Mây](companion.md) reads it to explain the passage a learner is watching.
 - Onda creates no transcript itself. It does not transcribe audio and does not fetch captions from a video host.
 - A Video without a transcript plays as usual.
 
-## Supporting material
+## Captions
 
-An admin can attach several text-based PDFs, DOCX files or Markdown files and enter notes in the same [draft](../workflows/prepare-lesson.md). For example, a note might explain when a closed question helps confirm a date. Replacing or removing that note leaves the videos and quizzes intact.
+**Built** for the learner. Captions show what the video is saying, below the player, in time with the playback.
 
-Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. Manual quiz entry works even when an attachment fails.
+| Rule | Behavior |
+| --- | --- |
+| Languages | A Video has captions in the lesson's language when it has a transcript. It can also have captions in other languages. Each language is there at most once. |
+| Control | The learner chooses Off or one of the Video's languages. Each language shows by its own name. A Video with no captions shows no control. |
+| First choice | Captions start on. Onda takes the learner's interface language, or else the lesson's language. When the Video has neither, captions start off. A regional variant, such as British English, counts as its language when the exact one is missing. |
+| Memory | Onda remembers the choice on that device. A Video without the chosen language uses the first choice, and the remembered choice stays. |
+| Timing | A passage shows from its start until the next passage starts. The last one stays one second for every 15 characters, for at least 3 and at most 15 seconds. |
+| Space | Captions keep a fixed space of four lines, so nothing below them moves. The learner can scroll a longer passage. |
+| Access | A member who can open the lesson can read its captions in every language. Only the author reads the captions of a draft. |
 
-## Later use
-
-The pilot only stores the material. Later, an admin could select sources for a quiz draft and check each referenced answer. A companion could cite only passages the member may read in the current lesson. It must exclude removed material, private author notes and answer keys. See the [document ingestion decision](../adr/0007-document-ingestion.md).
+- Captions start on so that a learner without sound can follow at once. They cover no part of the video.
+- Captions work for YouTube, Vimeo, MP4 and HLS. They show nothing for a player that reports no playback time.
+- A video in full screen shows no Onda captions. A host's own captions are separate, and its player controls them.
+- A screen reader can read the captions, and does not announce each new one over the sound of the video.
+- Captions in every language are locked with the lesson, like its transcript, because a lesson that learners can open never changes. A shared or [published](lesson-publication.md) lesson takes no new or corrected language.
+- Onda translates no captions. The sample lessons bring theirs. No screen adds a caption language.
 
 ## Slide images
 
@@ -58,3 +60,33 @@ The pilot only stores the material. Later, an admin could select sources for a q
 - Mây generates an image only when the author asks, for one slide at a time. An author adds at most 20 images a day, uploaded and generated together. Past that, Onda says so.
 - When the organization has configured no image model, Onda offers upload only, and Mây says so.
 - The author's request and the slide text go to the configured image model. A member's name and Mây's memory never do.
+
+## Planned: choosing a video
+
+An admin chooses what learners watch for each Video. The admin can also keep documents and notes with the whole lesson.
+
+| Input | What happens | Limit |
+| --- | --- | --- |
+| HTTPS link | Onda identifies the source and previews playback from the original host. | The host controls access and embedding. Learners may see the URL. |
+| Uploaded video | The device uploads directly to [private storage](../adr/0003-file-storage.md). The admin sees progress and can resume an interrupted upload. | Onda plays the original file without transcoding. Playback links expire. |
+
+Use a private upload for a confidential recording. Anyone holding a signed link can use it until it expires.
+
+The link field rejects embed code and unsupported sources. A failed preview leaves the draft available for correction. The pilot shortlist includes YouTube, Vimeo, direct MP4 links and on-demand HLS. Each still needs a playback and quiz transition check on pilot phones. Live broadcasts are outside the pilot.
+
+## Planned: adding a transcript
+
+An admin can add a transcript to each Video. The admin pastes it or uploads a caption file. Onda accepts three forms: WebVTT, SRT, and the transcript as copied from the video's page on YouTube or Vimeo.
+
+- Onda turns a pasted text or an uploaded file into the same list of passages, each with its start time. It does not keep the file.
+- The admin can correct any passage or its time while the lesson is a draft.
+
+## Planned: supporting material
+
+An admin can attach several text-based PDFs, DOCX files or Markdown files and enter notes in the same [draft](../workflows/prepare-lesson.md). For example, a note might explain when a closed question helps confirm a date. Replacing or removing that note leaves the videos and quizzes intact.
+
+Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. Manual quiz entry works even when an attachment fails.
+
+## Planned: later use of supporting material
+
+The pilot only stores the material. Later, an admin could select sources for a quiz draft and check each referenced answer. A companion could cite only passages the member may read in the current lesson. It must exclude removed material, private author notes and answer keys. See the [document ingestion decision](../adr/0007-document-ingestion.md).

@@ -7,3 +7,9 @@ export const lesson: VideoLesson = {
   activityIndex: 2,
   activityCount: 4,
 }
+
+// Longer than most passages, to show how a caption wraps on a narrow phone.
+export const captions: Record<string, string> = {
+  en: 'So I asked what had happened on the way in, and then I waited. It took a while before anyone spoke.',
+  vi: 'Thế là tôi hỏi chuyện gì đã xảy ra trên đường đến, rồi tôi chờ. Phải một lúc sau mới có người lên tiếng.',
+}

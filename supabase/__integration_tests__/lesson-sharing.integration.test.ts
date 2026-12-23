@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { sqlstates } from '@/server/sqlstates'
-import { callers, draftLesson, insert, lessonTree, newFile, service, setMember, share, stored, update, type Callers } from '@/tests/support/onda-db'
+import { callers, draftLesson, insert, lessonTree, newCaptions, newFile, service, setMember, share, stored, update, type Callers } from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -129,6 +129,7 @@ describe('copy_lesson (E11-REQ-46)', () => {
     const slides = (await insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'slides', position: 3, content: { slides: [slide(), slide()] } })).id as string
     await insert('lesson_sources', { lesson_id: tree.lessonId, kind: 'document', file_id: fileId, content: {} })
     await insert('lesson_flashcards', { lesson_id: tree.lessonId, position: 1, front: 'F', back: 'B' })
+    await newCaptions(tree)
     await share(tree.lessonId)
     if (status === 'published') await update('lessons', { id: tree.lessonId }, { status: 'published', published_at: new Date().toISOString(), published_by: c.admin.id })
     return { ...tree, slides, fileId }
@@ -173,6 +174,10 @@ describe('copy_lesson (E11-REQ-46)', () => {
     const sources = (await service.from('lesson_sources').select('kind, file_id').eq('lesson_id', id)).data ?? []
     expect(sources).toHaveLength(2)
     expect(sources.map((s) => s.file_id)).toContain(src.fileId)
+
+    const captions = async (lessonId: string) => (await service.from('lesson_captions').select('activity_id, language, passages').eq('lesson_id', lessonId)).data ?? []
+    const [track] = await captions(src.lessonId)
+    expect(await captions(id)).toEqual([{ ...track, activity_id: to[0]!.id }])
 
     // The copy is an ordinary draft: its author reads it and nobody else does.
     expect((await c.member.client.from('lessons').select('id').eq('id', id)).data).toHaveLength(1)
