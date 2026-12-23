@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
 updated: 2026-12-23
-related: [README.md, 0003-file-storage.md, 0004-agent-runtime.md, 0008-model-classes.md, 0030-settings-in-environment.md, ../data-models/public/files.md, ../features/lesson-media.md]
+related: [README.md, 0003-file-storage.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0008-model-classes.md, 0011-database-clients.md, 0029-worker-database-access.md, 0030-settings-in-environment.md, ../data-models/public/files.md, ../features/lesson-media.md]
 tags: [ai, images, settings, storage]
 ---
 
@@ -52,8 +52,9 @@ We will add one optional setting, `image`, and generate images only inside a too
 4. A generated image and an uploaded image are the same kind of file. The server signs its URL for a caller who may read the lesson.
 5. The prompt sent to the image model holds only text from the author's draft and request. It holds no member name and no memory.
 6. The server refuses a generation beyond a daily limit for each member. The limit is a constant in code.
-7. The step records the image model and the prompt, as any step records its model ([ADR-0008](0008-model-classes.md)).
+7. The call is recorded as a step with the image model, as any step records its model ([ADR-0008](0008-model-classes.md)). The prompt is not stored: no step holds a tool argument ([ADR-0006](0006-agent-runs.md)).
 8. Every stored image is a PNG, JPEG or WebP file. The server checks the type of the bytes it stores.
+9. Storing the file is a step of the service client, because only it writes `files` and calls Storage ([ADR-0003](0003-file-storage.md), [ADR-0011](0011-database-clients.md)). It writes one file row for the member of the run and one object, and reads or changes nothing else. The slide is set through the member's transaction, so RLS decides whether the draft is theirs. This is the one exception to decision 4 of [ADR-0029](0029-worker-database-access.md).
 
 ## Consequences
 
@@ -64,6 +65,7 @@ We will add one optional setting, `image`, and generate images only inside a too
 
 ### Harder
 
+- The worker holds the service key, which it did not need before.
 - The author's text reaches a second model, which may sit with another provider.
 - A generated image can show wrong or unwanted content. The author and the reviewer are the check.
 - An image model on a local server can be slow. The run waits for it.

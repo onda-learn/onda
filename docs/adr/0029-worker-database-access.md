@@ -20,6 +20,8 @@ tags: [worker, access, rls, agents]
 
 It refines decision 18 of [ADR-0011](0011-database-clients.md), which kept application code off a direct Postgres connection, and it states the mechanism behind decision 7 of [ADR-0004](0004-agent-runtime.md).
 
+[ADR-0036](0036-image-model.md) adds one exception to decision 4: the tool that generates an image stores its file through the service client.
+
 ## Context
 
 The worker has no browser session. It still reads and writes for a member: a tool reads a lesson, the companion stores a memory.
