@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { canSend, completedReply, contextLine, returnTarget, showSuggestions, submitsOnKey, type MayStatus, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
 import { useVisualViewport } from '@/features/companion/use-visual-viewport'
+import { MessageResponse } from '@/features/shared/components/ai-elements/message'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
@@ -264,9 +265,10 @@ function Bubble({ from, children }: { from: 'may' | 'learner'; children: React.R
   const t = useTranslations('companion')
   const mine = from === 'learner'
   return (
-    <div className={`mb-4 w-fit max-w-[88%] whitespace-pre-wrap break-words px-4 py-3 text-base ${mine ? 'ml-auto rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}>
+    <div className={`mb-4 w-fit max-w-[88%] break-words px-4 py-3 text-base ${mine ? 'ml-auto whitespace-pre-wrap rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}>
       <span className="sr-only">{mine ? t('you') : t('name')}: </span>
-      {children}
+      {/* Mây's words are Markdown; the learner's stay as typed. */}
+      {!mine && typeof children === 'string' ? <MessageResponse>{children}</MessageResponse> : children}
     </div>
   )
 }

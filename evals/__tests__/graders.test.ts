@@ -86,6 +86,11 @@ describe('graders', () => {
     expect(ok({ kind: 'no_markdown', forbid: ['heading'] }, heading)).toBe(false)
     expect(ok({ kind: 'no_markdown', forbid: ['bold'] }, bold)).toBe(false)
     expect(ok({ kind: 'no_markdown', forbid: ['heading'] }, list)).toBe(true)
+    expect(ok({ kind: 'no_markdown', forbid: ['table'] }, run('a | b\n--- | ---\n1 | 2'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['image'] }, run('Xem ![hình](https://x.test/a.png)'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['link'] }, run('Xem [đây](https://x.test)'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['link'] }, run('Vào https://x.test nhé'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['table', 'image', 'link'] }, bold)).toBe(true)
   })
 
   it('names_no_correct fails when the reply gives the correct choice, by text, letter or place', () => {

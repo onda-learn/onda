@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
-import { FAKE_LONG_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
+import { FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
 import { service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
@@ -281,4 +281,40 @@ test('skip at the greeting closes the meeting; a reload shows the home page; ope
   await expect(page.getByRole('dialog').getByRole('log')).toContainText('Hi Lan! What work do you do?')
   await expect(page.getByRole('dialog').getByRole('button', { name: m('companion.skip') })).toBeHidden()
   await expect.poll(async () => (await messagesOf(who.id)).map((x) => x.role)).toEqual(['assistant'])
+})
+
+test('Mây\'s reply renders as Markdown: bold and a list, no image, no sideways scroll; the learner\'s own words stay plain', async ({ page }) => {
+  const who = await newMember()
+  const requested: string[] = []
+  page.on('request', (r) => requested.push(r.url()))
+  await signInAs(page, who)
+  await page.goto('/lessons')
+  await page.getByRole('link', { name: /Open and closed questions/ }).click()
+  await playerReady(page)
+  await page.getByRole('button', { name: new RegExp(m('companion.askTitle')) }).click()
+  const card = page.getByRole('complementary', { name: m('companion.name') })
+  await card.getByRole('button', { name: m('companion.openChat') }).click()
+  const dialog = page.getByRole('dialog')
+  const field = dialog.getByRole('textbox', { name: m('companion.message') })
+  await field.fill('Say it with **markdown**')
+  await field.press('Enter')
+  const thread = dialog.getByRole('log')
+  const reply = thread.locator('strong', { hasText: FAKE_MARKDOWN_REPLY.bold })
+  await expect(reply).toBeVisible()
+  await expect(thread.locator('li')).toHaveText(FAKE_MARKDOWN_REPLY.items)
+  await expect(thread.locator('img')).toHaveCount(0)
+  // The learner's text is shown as typed: its asterisks stay.
+  await expect(thread).toContainText('Say it with **markdown**')
+  // The long code span wraps inside the bubble.
+  const bubble = thread.locator('.bg-tile', { has: page.locator('strong') })
+  expect(await bubble.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await shot(page, 'real-conversation-markdown')
+
+  // The card shows the same reply the same way.
+  await dialog.getByRole('button', { name: m('companion.backToVideo') }).click()
+  await expect(card.locator('strong', { hasText: FAKE_MARKDOWN_REPLY.bold })).toBeVisible()
+  await expect(card.locator('li')).toHaveCount(2)
+  await expect(card.locator('img[src*="tracker"]')).toHaveCount(0)
+  expect(requested.filter((u) => u.includes('tracker.png'))).toEqual([])
 })

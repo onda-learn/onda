@@ -1,7 +1,7 @@
-import { FAKE_LONG_REPLY, FAKE_REPLY, startFakeModel, type FakeReply, type FakeRequest } from './fake-model.ts'
+import { FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY, startFakeModel, type FakeReply, type FakeRequest } from './fake-model.ts'
 
 // Runs the fake OpenAI-compatible model as its own process, for the browser journey that needs a model.
-// A message that asks for "slow" gets a long reply that a learner can stop midway; any other gets a short one.
+// A message that asks for "markdown" gets a reply with Markdown in it. A message that asks for "slow" gets a long reply that a learner can stop midway; any other gets a short one.
 // The first meeting is scripted by what the request holds: the greeting reads the learner's name with the tool, then says it;
 // an answer about "logistics" or "feedback" is remembered, and the next question follows.
 type Message = FakeRequest['body']['messages'][number]
@@ -27,6 +27,7 @@ function respond(request: FakeRequest): FakeReply {
   const asked = typed(last).toLowerCase()
   if (last?.role === 'user' && asked.includes('logistics')) return { parts: [], toolCalls: [{ id: 'call-work', name: 'remember', arguments: '{"text":"Works in logistics"}' }] }
   if (last?.role === 'user' && asked.includes('feedback')) return { parts: [], toolCalls: [{ id: 'call-goal', name: 'remember', arguments: '{"text":"Wants to give clearer feedback"}' }] }
+  if (asked.includes('markdown')) return { parts: [FAKE_MARKDOWN_REPLY.text] }
   return asked.includes('slow') ? { parts: FAKE_LONG_REPLY.parts, pauseMs: 400 } : { parts: FAKE_REPLY.parts, pauseMs: 250 }
 }
 

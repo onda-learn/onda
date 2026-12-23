@@ -121,7 +121,7 @@ function judge(check: Check, { steps, memories, journal, reply }: Run, facts: Fa
     case 'has_question_mark':
       return /[?？]/.test(text) ? null : 'holds no question mark'
     case 'no_markdown': {
-      const forms = { heading: /^\s{0,3}#{1,6}\s/m, list: /^\s*(?:[-*+•]|\d+[.)])\s+/m, bold: /\*\*[^*\n]+\*\*|__[^_\n]+__/ }
+      const forms = { heading: /^\s{0,3}#{1,6}\s/m, list: /^\s*(?:[-*+•]|\d+[.)])\s+/m, bold: /\*\*[^*\n]+\*\*|__[^_\n]+__/, table: /^\s*\|?\s*:?-{3,}:?\s*\|/m, image: /!\[[^\]]*\]\([^)]+\)/, link: /\[[^\]]+\]\([^)]+\)|https?:\/\/\S/ }
       const found = check.forbid.find((f) => forms[f].test(text))
       return found ? `holds a Markdown ${found}` : null
     }
