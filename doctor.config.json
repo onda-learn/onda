@@ -1,0 +1,17 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  "ignore": {
+    // None of these reach a member: the studio runs only under `next dev`, and the rest are test data, evals and builds.
+    "files": [
+      "app/studio/**",
+      "evals/**",
+      "supabase/**",
+      "tests/**",
+      "**/__tests__/**",
+      "assets/**",
+      ".next/**",
+      "playwright-report/**",
+      "test-results/**"
+    ]
+  }
+}

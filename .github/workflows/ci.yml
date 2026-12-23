@@ -30,6 +30,7 @@ jobs:
       - run: npm run check:format
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run check:react
       - run: npm run check:messages
       - run: npm run check:docs
       - run: npm run check:agents
