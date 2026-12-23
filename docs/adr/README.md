@@ -52,6 +52,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0034](0034-model-calls-without-a-run.md) | Record a model call that has no run against its member | Accepted |
 | [0035](0035-member-drafts-and-shared-lessons.md) | Let each member own drafts and share a lesson before review | Accepted |
 | [0036](0036-image-model.md) | Generate slide images with an optional image model | Accepted |
+| [0037](0037-one-image-and-database-command.md) | Ship one image, and one command that upgrades its database | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

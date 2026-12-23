@@ -20,6 +20,8 @@ tags: [deployment, self-hosting, supabase, storage, s3]
 
 [ADR-0028](0028-job-queue.md) refines decision 2: the worker creates the job queue's schema.
 
+[ADR-0037](0037-one-image-and-database-command.md) settles the command that applies migrations.
+
 ## Context
 
 [ADR-0001](0001-nextjs-and-supabase.md) lets each organization choose Supabase Cloud or self-hosted Supabase. It requires the same migrations on both. It does not say what else must match.
