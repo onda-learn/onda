@@ -1,0 +1,84 @@
+{
+  "key": "b1-your-first-lesson",
+  "title": "Bài học đầu tiên của bạn",
+  "goal": "Học xong một bài, và học tiếp bài đang dở.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=6qg81jW1geo",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Bạn trả lời một câu hỏi và trả lời sai. Chuyện gì xảy ra?",
+          "choices": [
+            {
+              "text": "Bài học kết thúc, bạn phải học lại từ đầu.",
+              "explanation": "Trả lời sai không làm gì kết thúc cả."
+            },
+            {
+              "text": "Onda cho biết vì sao, và bạn được thử lại.",
+              "explanation": "Thử lại bao nhiêu lần cũng được. Không có điểm đạt hay trượt.",
+              "correct": true
+            },
+            {
+              "text": "Trưởng nhóm của bạn được báo.",
+              "explanation": "Câu trả lời của bạn chỉ mình bạn thấy."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn dừng giữa một bài học. Hôm sau, bạn quay lại bài đó bằng cách nào?",
+          "choices": [
+            {
+              "text": "Tìm bài trong danh sách rồi học lại từ đầu.",
+              "explanation": "Bạn không phải tìm, và cũng không phải học lại từ đầu."
+            },
+            {
+              "text": "Chạm Học tiếp ở Trang chủ.",
+              "explanation": "Bạn trở lại đúng bước đang dở.",
+              "correct": true
+            },
+            {
+              "text": "Không được. Bài học dở sẽ bị xóa tiến độ.",
+              "explanation": "Onda giữ chỗ cho bạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi nào một bài học được tính là xong?",
+          "choices": [
+            {
+              "text": "Khi bạn trả lời đúng hết ngay lần đầu.",
+              "explanation": "Không có điểm đạt hay trượt."
+            },
+            {
+              "text": "Khi bạn đã xem video và trả lời mọi câu hỏi.",
+              "explanation": "Bài học xong khi từng bước của nó đã xong.",
+              "correct": true
+            },
+            {
+              "text": "Khi đã qua ba phút.",
+              "explanation": "Thời gian không phải là thứ được tính."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Học tiếp bài đang dở ở đâu?",
+      "back": "Ở Trang chủ, chạm Học tiếp."
+    },
+    {
+      "front": "Trả lời sai một câu hỏi thì sao?",
+      "back": "Onda cho biết vì sao. Thử lại bao nhiêu lần cũng được. Không có điểm đạt hay trượt."
+    }
+  ]
+}

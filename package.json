@@ -43,6 +43,7 @@
   "scripts": {
     "dev": "next dev",
     "worker": "node --env-file-if-exists=.env.local server/worker/main.ts",
+    "starter:load": "node --env-file-if-exists=.env.local server/starter/main.ts",
     "index:lessons": "node --env-file-if-exists=.env.local server/worker/index-lessons.ts",
     "worker:check": "node --env-file-if-exists=.env.local server/worker/check.ts",
     "build": "next build",

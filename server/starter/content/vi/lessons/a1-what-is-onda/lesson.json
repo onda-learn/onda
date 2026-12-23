@@ -1,0 +1,88 @@
+{
+  "key": "a1-what-is-onda",
+  "title": "Onda là gì",
+  "goal": "Nói được Onda để làm gì trong một câu.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=Eq9zrXruhCw",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Trưởng nhóm gợi ý cho bạn một khóa học trên Onda. Onda mong gì ở bạn?",
+          "choices": [
+            {
+              "text": "Học xong trước thứ Sáu.",
+              "explanation": "Onda không đặt hạn chót."
+            },
+            {
+              "text": "Học lúc bạn chọn, mỗi lần vài phút.",
+              "explanation": "Bạn chọn học gì, và học lúc nào.",
+              "correct": true
+            },
+            {
+              "text": "Học bù những ngày đã bỏ lỡ.",
+              "explanation": "Bỏ một ngày thì cũng không có gì phải học bù."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn vừa học xong một bài ba phút về cách đặt câu hỏi. Điều gì làm bài học có tác dụng?",
+          "choices": [
+            {
+              "text": "Xem lại bài thêm một lần.",
+              "explanation": "Xem lại giúp bạn nhớ. Nhưng nhớ chưa phải là dùng."
+            },
+            {
+              "text": "Thử một điều trong bài vào công việc hôm nay.",
+              "explanation": "Bài học nào cũng kết thúc bằng một việc nhỏ để thử.",
+              "correct": true
+            },
+            {
+              "text": "Trả lời đúng hết ngay lần đầu.",
+              "explanation": "Câu hỏi chỉ để xem bạn đã nắm ý chưa. Đó không phải đích đến."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn bí một câu hỏi và nhờ Mây giúp. Bạn nhận được gì?",
+          "choices": [
+            {
+              "text": "Đáp án đúng.",
+              "explanation": "Mây không đưa đáp án trước khi bạn kiểm tra câu trả lời của mình."
+            },
+            {
+              "text": "Một gợi ý để bạn tự tìm ra đáp án.",
+              "explanation": "Mây đưa gợi ý, không đưa đáp án.",
+              "correct": true
+            },
+            {
+              "text": "Một video dài hơn để xem.",
+              "explanation": "Mây giúp bạn với chính câu hỏi đang làm."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Bài học nào trên Onda cũng kết thúc bằng gì?",
+      "back": "Một việc nhỏ để thử ngay hôm nay, trong công việc thật."
+    },
+    {
+      "front": "Mây là ai?",
+      "back": "Người bạn đồng hành học tập của bạn. Mây đưa gợi ý, không đưa đáp án."
+    },
+    {
+      "front": "Microlearning là gì?",
+      "back": "Những bài học nhỏ, học xong dùng được ngay."
+    }
+  ]
+}

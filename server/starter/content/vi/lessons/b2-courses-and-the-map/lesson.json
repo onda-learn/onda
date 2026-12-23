@@ -1,0 +1,84 @@
+{
+  "key": "b2-courses-and-the-map",
+  "title": "Khóa học và bản đồ",
+  "goal": "Nói được khóa học để làm gì, và tìm ra chỗ của bạn trong đó.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=SiPdIDonGeQ",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Vì sao Onda có khóa học?",
+          "choices": [
+            {
+              "text": "Để buộc bạn học các bài theo một thứ tự cố định.",
+              "explanation": "Thứ tự chỉ là gợi ý, không phải quy định."
+            },
+            {
+              "text": "Dành cho kỹ năng cần nhiều hơn một bài học, với các bài xếp theo thứ tự, bước sau dựa trên bước trước.",
+              "explanation": "Một bài học cho một ý. Có những kỹ năng cần nhiều hơn thế.",
+              "correct": true
+            },
+            {
+              "text": "Để mở khóa những bài khó hơn.",
+              "explanation": "Trong khóa học không có gì bị khóa."
+            }
+          ]
+        },
+        {
+          "prompt": "Khóa học của bạn có mười chặng. Dấu mốc đang ở chặng ba. Nhưng hôm nay bạn cần chặng bảy. Bạn làm gì được?",
+          "choices": [
+            {
+              "text": "Học xong chặng ba đến chặng sáu trước.",
+              "explanation": "Bạn mở được bất kỳ chặng nào, theo thứ tự nào cũng được."
+            },
+            {
+              "text": "Nhờ quản trị viên mở khóa chặng bảy.",
+              "explanation": "Không có gì bị khóa, nên không có gì cần mở."
+            },
+            {
+              "text": "Mở chặng bảy ngay.",
+              "explanation": "Nếu hôm nay bạn cần chặng đó, cứ bắt đầu từ đó.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn đã học xong chặng bảy trước. Giờ dấu mốc ở đâu?",
+          "choices": [
+            {
+              "text": "Ở chặng tám.",
+              "explanation": "Dấu mốc không đi theo chặng bạn vừa học."
+            },
+            {
+              "text": "Vẫn ở chặng ba.",
+              "explanation": "Dấu mốc chỉ chặng đầu tiên bạn chưa xong. Chặng bảy vẫn được tính là đã xong.",
+              "correct": true
+            },
+            {
+              "text": "Dấu mốc biến mất.",
+              "explanation": "Dấu mốc còn đó cho đến khi bạn học hết khóa."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Khóa học để làm gì?",
+      "back": "Dành cho kỹ năng cần nhiều hơn một bài học. Các bài xếp theo thứ tự, bước sau dựa trên bước trước."
+    },
+    {
+      "front": "Dấu mốc trên bản đồ chỉ điều gì?",
+      "back": "Chặng tiếp theo của bạn: bài đầu tiên bạn chưa học xong."
+    }
+  ]
+}

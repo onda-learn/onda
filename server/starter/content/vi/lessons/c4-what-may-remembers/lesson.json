@@ -1,0 +1,84 @@
+{
+  "key": "c4-what-may-remembers",
+  "title": "Mây nhớ gì về bạn",
+  "goal": "Đọc những gì Mây nhớ về bạn, và xóa điều bạn không muốn giữ.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=PhPS1rdZGuc",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Điều nào Mây sẽ ghi lại?",
+          "choices": [
+            {
+              "text": "Thứ Sáu bạn có lịch khám bác sĩ.",
+              "explanation": "Mây không giữ gì về sức khỏe của bạn."
+            },
+            {
+              "text": "Bạn dẫn dắt một nhóm nhỏ và muốn lắng nghe kiên nhẫn hơn.",
+              "explanation": "Mây giữ những điều lâu dài về công việc và cách bạn học.",
+              "correct": true
+            },
+            {
+              "text": "Mức lương của bạn.",
+              "explanation": "Mây không giữ gì về tiền bạc của bạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Mây nhớ một điều về bạn mà nay không còn đúng. Bạn làm gì được?",
+          "choices": [
+            {
+              "text": "Không làm gì được. Ghi chú ở lại mãi.",
+              "explanation": "Ghi chú nào cũng do bạn quyết định."
+            },
+            {
+              "text": "Nhờ quản trị viên xóa.",
+              "explanation": "Quản trị viên không đọc được ghi chú của bạn. Chỉ bạn đọc được."
+            },
+            {
+              "text": "Mở Mây nhớ gì về bạn rồi chạm Xóa, hoặc bảo Mây quên điều đó.",
+              "explanation": "Cách nào thì Mây cũng không dùng ghi chú đó nữa.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Ai đọc được những gì Mây nhớ về bạn?",
+          "choices": [
+            {
+              "text": "Trưởng nhóm của bạn.",
+              "explanation": "Không ai trong nhóm đọc được."
+            },
+            {
+              "text": "Chỉ mình bạn.",
+              "explanation": "Ghi chú là của bạn: bạn được xem, và bạn được xóa.",
+              "correct": true
+            },
+            {
+              "text": "Mọi người cùng học khóa này.",
+              "explanation": "Ghi chú nói về bạn, và dành cho bạn."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Xem những gì Mây nhớ về bạn ở đâu?",
+      "back": "Chạm Tôi, rồi tìm mục Mây nhớ gì về bạn."
+    },
+    {
+      "front": "Mây ghi lại những gì?",
+      "back": "Những điều lâu dài về công việc và cách bạn học. Không ghi gì về sức khỏe, gia đình hay tiền bạc."
+    }
+  ]
+}

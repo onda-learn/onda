@@ -1,0 +1,84 @@
+{
+  "key": "a3-learn-try",
+  "title": "Sáng học, chiều thử",
+  "goal": "Chọn một việc nhỏ để thử hôm nay.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=TsBm8z309T4",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Bạn học xong một bài có năm mẹo hay. Bạn làm gì tiếp?",
+          "choices": [
+            {
+              "text": "Thử cả năm mẹo trong hôm nay.",
+              "explanation": "Năm việc cùng lúc thì khó nhận ra điều gì. Hãy chọn một."
+            },
+            {
+              "text": "Chọn một mẹo và quyết định hôm nay thử vào lúc nào.",
+              "explanation": "Một việc, và một thời điểm cho việc đó.",
+              "correct": true
+            },
+            {
+              "text": "Lưu bài lại và chờ dịp thích hợp.",
+              "explanation": "Không chọn thời điểm thì bài học dừng ở mức biết."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn thử “hỏi, rồi chờ” trong một cuộc họp. Khoảng lặng thật ngượng, và không ai nói gì. Giờ làm gì?",
+          "choices": [
+            {
+              "text": "Cách này thất bại, bỏ thôi.",
+              "explanation": "Một lần thử cho bạn biết thêm một điều. Nó chưa đủ để kết luận."
+            },
+            {
+              "text": "Xem lại bài học từ đầu.",
+              "explanation": "Bài học không biết chuyện gì đã xảy ra trong cuộc họp của bạn."
+            },
+            {
+              "text": "Để ý chuyện gì đã xảy ra, và lần sau bạn có thể đổi điều gì.",
+              "explanation": "Để ý cũng là một phần của bài học, kể cả khi mọi thứ không suôn sẻ.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "“Một việc” nào đủ nhỏ để thử hôm nay?",
+          "choices": [
+            {
+              "text": "Trở thành người biết lắng nghe hơn.",
+              "explanation": "Đó là mục tiêu cho cả năm, không phải một việc cho hôm nay."
+            },
+            {
+              "text": "Trong cuộc họp lúc hai giờ, đếm đến năm sau khi hỏi một câu.",
+              "explanation": "Một việc, làm trong một phút, đã chọn sẵn thời điểm.",
+              "correct": true
+            },
+            {
+              "text": "Dùng hết mọi thứ trong bài vào tuần này.",
+              "explanation": "Đó không phải một việc, và chưa có thời điểm nào."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Ba bước để thử điều vừa học là gì?",
+      "back": "Chọn một việc. Chọn thời điểm. Để ý chuyện gì đã xảy ra."
+    },
+    {
+      "front": "“Một việc” của bạn nên nhỏ đến mức nào?",
+      "back": "Nhỏ đến mức làm xong trong một phút."
+    }
+  ]
+}

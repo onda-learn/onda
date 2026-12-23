@@ -1,0 +1,84 @@
+{
+  "key": "c3-rehearse-with-may",
+  "title": "Tập trước với Mây",
+  "goal": "Thử đóng vai một lượt ngắn sau bài học.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=PMIAwQ0VNFQ",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Khi nào bạn bắt đầu thử đóng vai với Mây được?",
+          "choices": [
+            {
+              "text": "Giữa lúc đang trả lời câu hỏi.",
+              "explanation": "Ở phần câu hỏi, Mây đưa gợi ý."
+            },
+            {
+              "text": "Cuối bài học, từ thẻ của Mây.",
+              "explanation": "Chạm vào thẻ của Mây rồi chọn Thử đóng vai.",
+              "correct": true
+            },
+            {
+              "text": "Chỉ khi quản trị viên thiết lập.",
+              "explanation": "Bạn tự bắt đầu, mỗi khi học xong một bài."
+            }
+          ]
+        },
+        {
+          "prompt": "Khi thử đóng vai, ai đóng vai đồng nghiệp, và ai mở lời?",
+          "choices": [
+            {
+              "text": "Bạn đóng vai đồng nghiệp, Mây mở lời.",
+              "explanation": "Ngược lại mới đúng."
+            },
+            {
+              "text": "Mây đóng vai đồng nghiệp, bạn mở lời.",
+              "explanation": "Bạn tập lại điều vừa học, bằng lời của chính bạn.",
+              "correct": true
+            },
+            {
+              "text": "Cả hai đọc theo một kịch bản.",
+              "explanation": "Không có kịch bản nào. Bạn nói theo cách của mình."
+            }
+          ]
+        },
+        {
+          "prompt": "Sau ba lượt đáp thì sao?",
+          "choices": [
+            {
+              "text": "Lượt đóng vai tự bắt đầu lại.",
+              "explanation": "Lượt tập kết thúc, và Mây ra khỏi vai."
+            },
+            {
+              "text": "Bạn được chấm điểm.",
+              "explanation": "Không có điểm nào cả."
+            },
+            {
+              "text": "Mây ra khỏi vai, nói điều bạn làm tốt và một điều để thử.",
+              "explanation": "Sau đó bạn mang nó vào cuộc trò chuyện thật.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Một lượt thử đóng vai với Mây dài bao lâu?",
+      "back": "Ba lượt đáp. Rồi Mây ra khỏi vai."
+    },
+    {
+      "front": "Sau khi đóng vai, Mây nói gì với bạn?",
+      "back": "Điều bạn làm tốt, và một điều để thử lần sau."
+    }
+  ]
+}

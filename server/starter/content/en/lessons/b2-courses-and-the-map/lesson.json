@@ -1,0 +1,84 @@
+{
+  "key": "b2-courses-and-the-map",
+  "title": "Courses and the map",
+  "goal": "Say what a course is for, and find your place in one.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=19EkTxFPXZk",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Why does Onda have courses?",
+          "choices": [
+            {
+              "text": "To make you finish lessons in a fixed order.",
+              "explanation": "The order is a suggestion, not a rule."
+            },
+            {
+              "text": "For a skill that takes more than one lesson, with the lessons in an order that builds.",
+              "explanation": "One lesson gives one idea. Some skills take more.",
+              "correct": true
+            },
+            {
+              "text": "To unlock harder lessons.",
+              "explanation": "Nothing in a course is locked."
+            }
+          ]
+        },
+        {
+          "prompt": "Your course has ten stops. Your marker is on stop three. But stop seven is what you need today. What can you do?",
+          "choices": [
+            {
+              "text": "Finish stops three to six first.",
+              "explanation": "You can open any stop, in any order."
+            },
+            {
+              "text": "Ask an admin to unlock stop seven.",
+              "explanation": "Nothing is locked, so there is nothing to unlock."
+            },
+            {
+              "text": "Open stop seven now.",
+              "explanation": "If it is what you need today, start there.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "You finished stop seven early. Where is your marker now?",
+          "choices": [
+            {
+              "text": "On stop eight.",
+              "explanation": "The marker does not follow the last stop you did."
+            },
+            {
+              "text": "Still on stop three.",
+              "explanation": "The marker shows the first stop you have not finished. Stop seven stays done.",
+              "correct": true
+            },
+            {
+              "text": "It is gone.",
+              "explanation": "The marker stays until the course is complete."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "What is a course for?",
+      "back": "A skill that takes more than one lesson. The lessons are in an order that builds."
+    },
+    {
+      "front": "What does the marker on the map show?",
+      "back": "Your next stop: the first lesson you have not finished."
+    }
+  ]
+}

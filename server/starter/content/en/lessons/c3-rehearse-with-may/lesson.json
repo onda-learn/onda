@@ -1,0 +1,84 @@
+{
+  "key": "c3-rehearse-with-may",
+  "title": "Rehearse with Mây",
+  "goal": "Run a short role play after a lesson.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=zJx89iG1PIw",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "When can you start a role play with Mây?",
+          "choices": [
+            {
+              "text": "In the middle of a quiz.",
+              "explanation": "On a quiz, Mây gives hints."
+            },
+            {
+              "text": "At the end of a lesson, from Mây's card.",
+              "explanation": "Tap her card and choose Role play.",
+              "correct": true
+            },
+            {
+              "text": "Only when an admin sets one up.",
+              "explanation": "You start it yourself, whenever you finish a lesson."
+            }
+          ]
+        },
+        {
+          "prompt": "In a role play, who plays the colleague, and who starts?",
+          "choices": [
+            {
+              "text": "You play the colleague, and Mây starts.",
+              "explanation": "It is the other way round."
+            },
+            {
+              "text": "Mây plays the colleague, and you start.",
+              "explanation": "You practise what the lesson taught, in your own words.",
+              "correct": true
+            },
+            {
+              "text": "You both read from a script.",
+              "explanation": "There is no script. You say it your own way."
+            }
+          ]
+        },
+        {
+          "prompt": "What happens after three replies?",
+          "choices": [
+            {
+              "text": "The role play starts again by itself.",
+              "explanation": "It ends, and Mây steps out of the role."
+            },
+            {
+              "text": "You get a score.",
+              "explanation": "There is no score."
+            },
+            {
+              "text": "Mây steps out, and says what worked and one thing to try.",
+              "explanation": "Then you take it to the real conversation.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "How long is a role play with Mây?",
+      "back": "Three replies. Then Mây steps out of the role."
+    },
+    {
+      "front": "What does Mây tell you after a role play?",
+      "back": "What worked, and one thing to try next time."
+    }
+  ]
+}

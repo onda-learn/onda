@@ -1,0 +1,84 @@
+{
+  "key": "a4-something-to-teach",
+  "title": "Ai cũng có điều để dạy",
+  "goal": "Nói được một điều bạn có thể dạy đồng nghiệp.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=uqtzy_TilcA",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Một đồng nghiệp nói: “Tôi đâu phải chuyên gia. Tôi chẳng có gì để dạy.” Bạn sẽ hỏi họ câu gì?",
+          "choices": [
+            {
+              "text": "“Bạn đã học xong những khóa nào?”",
+              "explanation": "Điều đáng truyền lại hiếm khi đến từ một khóa học."
+            },
+            {
+              "text": "“Mọi người hay tìm đến bạn vì việc gì?”",
+              "explanation": "Việc người khác hay nhờ bạn cho thấy điều bạn có thể dạy.",
+              "correct": true
+            },
+            {
+              "text": "“Bạn làm ở đây bao nhiêu năm rồi?”",
+              "explanation": "Một điều nhỏ mà hữu ích có thể đến từ bất kỳ ai, vào bất kỳ lúc nào."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn nhận ra khi họp trực tuyến, nói “cứ từ từ nhé” giúp mọi người dễ trả lời hơn. Bạn làm gì với điều đó?",
+          "choices": [
+            {
+              "text": "Giữ cho mình. Chuyện nhỏ quá, không đáng kể.",
+              "explanation": "Những phát hiện nhỏ thường là thứ người đi sau cần."
+            },
+            {
+              "text": "Chờ đến khi viết được một bản hướng dẫn đầy đủ.",
+              "explanation": "Hai phút với một đồng nghiệp đã là một bài học."
+            },
+            {
+              "text": "Kể cho một đồng nghiệp ngay hôm nay.",
+              "explanation": "Chia sẻ khi còn mới, trong hai phút.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Điều nào đáng truyền lại cho đồng nghiệp?",
+          "choices": [
+            {
+              "text": "Chỉ những gì bạn có chứng chỉ.",
+              "explanation": "Dạy không phải việc riêng của chuyên gia."
+            },
+            {
+              "text": "Một cách làm tắt bạn dùng mỗi ngày mà chẳng cần nghĩ.",
+              "explanation": "Điều đáng truyền lại nhất thường là điều bạn làm mà chẳng cần nghĩ.",
+              "correct": true
+            },
+            {
+              "text": "Chỉ những gì chưa ai biết.",
+              "explanation": "Không cần mới với tất cả mọi người. Chỉ cần giúp được người tiếp theo."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Ba câu hỏi để tìm ra điều bạn có thể dạy",
+      "back": "Mọi người hay tìm đến mình vì việc gì? Việc gì mình làm dễ mà người khác thấy khó? Điều gì mình phải trả giá mới học được?"
+    },
+    {
+      "front": "Cách nhỏ nhất để chia sẻ điều bạn biết là gì?",
+      "back": "Kể cho một đồng nghiệp. Hai phút, bên ly cà phê."
+    }
+  ]
+}

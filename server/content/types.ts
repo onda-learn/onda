@@ -1,4 +1,4 @@
-import type { Slide } from '../../server/lessons/lesson-content.ts'
+import type { Slide } from '../lessons/lesson-content.ts'
 
 // Readable seed definitions. The loader turns them into rows, ids and answer keys.
 export type SeedChoice = { text: string; explanation: string; correct?: true }

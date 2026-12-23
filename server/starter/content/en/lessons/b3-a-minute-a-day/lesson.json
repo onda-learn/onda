@@ -1,0 +1,84 @@
+{
+  "key": "b3-a-minute-a-day",
+  "title": "A minute a day",
+  "goal": "Come back tomorrow and do a review.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=HDmWSXbD7GQ",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "You were away for ten days. What is waiting for you in review?",
+          "choices": [
+            {
+              "text": "Thirty questions.",
+              "explanation": "Nothing piles up while you are away."
+            },
+            {
+              "text": "Three at most.",
+              "explanation": "A review holds three at most, however long you were away.",
+              "correct": true
+            },
+            {
+              "text": "Nothing. Review starts over.",
+              "explanation": "Your questions are still there. They just do not pile up."
+            }
+          ]
+        },
+        {
+          "prompt": "A card comes up. You remember the answer, but it takes effort. What do you tap?",
+          "choices": [
+            {
+              "text": "Easy.",
+              "explanation": "Easy makes the card wait longer, and this one needs to come back."
+            },
+            {
+              "text": "Hard.",
+              "explanation": "Hard brings it back sooner, while it still needs work.",
+              "correct": true
+            },
+            {
+              "text": "It makes no difference.",
+              "explanation": "Your answer decides when the card returns."
+            }
+          ]
+        },
+        {
+          "prompt": "You miss three days. What happens to your reef?",
+          "choices": [
+            {
+              "text": "It loses a few pieces.",
+              "explanation": "The reef never shrinks."
+            },
+            {
+              "text": "Nothing. It is just as you left it.",
+              "explanation": "Your streak starts fresh, and your reef stays.",
+              "correct": true
+            },
+            {
+              "text": "It starts over.",
+              "explanation": "Only the streak starts fresh."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "How many questions are in one review?",
+      "back": "Three at most."
+    },
+    {
+      "front": "In review, what do Hard and Easy do?",
+      "back": "Hard brings it back sooner. Easy lets it wait longer."
+    }
+  ]
+}

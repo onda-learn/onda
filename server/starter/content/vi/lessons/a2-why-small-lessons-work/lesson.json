@@ -1,0 +1,84 @@
+{
+  "key": "a2-why-small-lessons-work",
+  "title": "Vì sao bài học nhỏ hiệu quả",
+  "goal": "Giải thích được microlearning cho đồng nghiệp trong một câu.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=XSKxmlysdFg",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Một đồng nghiệp nói: “Bài học của tôi chỉ ba phút, nên tôi sẽ nhớ thôi.” Còn thiếu điều gì?",
+          "choices": [
+            {
+              "text": "Không thiếu gì. Bài ngắn thì dễ nhớ.",
+              "explanation": "Ngắn thôi thì chưa đủ. Bài ngắn mà không bao giờ gặp lại thì cũng quên nhanh."
+            },
+            {
+              "text": "Gặp lại ý đó, và dùng nó.",
+              "explanation": "Bài học nhỏ ở lại khi nó quay lại và khi bạn dùng nó.",
+              "correct": true
+            },
+            {
+              "text": "Thêm nhiều ý hơn vào mỗi bài.",
+              "explanation": "Nhiều ý cùng lúc thì phần lớn sẽ trôi mất."
+            }
+          ]
+        },
+        {
+          "prompt": "Thứ Hai bạn học “hỏi, rồi chờ”. Thứ Ba, Onda đưa ra một câu hỏi về điều đó. Vì sao?",
+          "choices": [
+            {
+              "text": "Vì thứ Hai bạn trả lời sai.",
+              "explanation": "Câu hỏi quay lại dù trước đó bạn trả lời đúng hay sai."
+            },
+            {
+              "text": "Để kiểm tra bạn có mở ứng dụng không.",
+              "explanation": "Câu hỏi là để giúp trí nhớ của bạn, không phải để kiểm tra bạn."
+            },
+            {
+              "text": "Vì tự nhớ lại một ý giúp ý đó ở lại lâu hơn.",
+              "explanation": "Mỗi lần bạn nhớ lại, ý đó ở lại lâu thêm một chút.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Trường hợp nào là microlearning, theo cách video này mô tả?",
+          "choices": [
+            {
+              "text": "Một bản ghi bốn mươi phút, cắt thành tám phần.",
+              "explanation": "Cắt nhỏ một thứ dài không biến mỗi phần thành một ý dùng được."
+            },
+            {
+              "text": "Ba phút về một ý, kèm một việc để thử hôm nay.",
+              "explanation": "Vài phút, một ý, một điều dùng được ngay.",
+              "correct": true
+            },
+            {
+              "text": "Một trang tóm tắt cả khóa học.",
+              "explanation": "Đó là nhiều ý cùng lúc, và phần lớn sẽ trôi mất."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Microlearning là gì?",
+      "back": "Học từng phần nhỏ: vài phút, một ý, một điều dùng được ngay."
+    },
+    {
+      "front": "Ba điều nào giúp một bài học nhỏ ở lại?",
+      "back": "Một ý. Nó quay lại. Bạn dùng nó."
+    }
+  ]
+}
