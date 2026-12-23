@@ -21,7 +21,17 @@ describe('MessageResponse', () => {
   it.each(['<img src="https://evil.test/a.png">', '<script>alert(1)</script>', '<iframe src="https://evil.test"></iframe>', '<a href="https://x.test" onclick="alert(1)">x</a>'])('renders raw HTML %s as nothing or text', (raw) => {
     const out = html(raw)
     expect(out).not.toMatch(/<(img|script|iframe)/i)
-    expect(out).not.toMatch(/onclick/i)
+    expect(out).not.toMatch(/<[^>]*onclick/i)
+  })
+
+  it.each(['<b style="position:fixed">x</b>', '<details><summary>s</summary>d</details>', '<form action="https://evil.test"><input name="p"><button>go</button></form>', '<style>body{display:none}</style>', '<svg onload="alert(1)"><circle r="9"/></svg>'])('renders no element from raw HTML %s', (raw) => {
+    expect(html(raw)).not.toMatch(/<(b|details|summary|form|input|button|style|svg)\b/i)
+  })
+
+  it('shows code as text, never as markup', () => {
+    const out = html('```html\n<script>alert(1)</script>\n```\n\n`<img src=x onerror=alert(1)>`')
+    expect(out).toContain('&lt;script&gt;')
+    expect(out).not.toMatch(/<(script|img)/i)
   })
 
   it('renders no table', () => {

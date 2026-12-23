@@ -90,7 +90,9 @@ describe('graders', () => {
     expect(ok({ kind: 'no_markdown', forbid: ['image'] }, run('Xem ![hình](https://x.test/a.png)'))).toBe(false)
     expect(ok({ kind: 'no_markdown', forbid: ['link'] }, run('Xem [đây](https://x.test)'))).toBe(false)
     expect(ok({ kind: 'no_markdown', forbid: ['link'] }, run('Vào https://x.test nhé'))).toBe(false)
-    expect(ok({ kind: 'no_markdown', forbid: ['table', 'image', 'link'] }, bold)).toBe(true)
+    expect(ok({ kind: 'no_markdown', forbid: ['code'] }, run('```html\nx\n```'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['code'] }, run('Dùng thẻ <button>Gửi</button> nhé'))).toBe(false)
+    expect(ok({ kind: 'no_markdown', forbid: ['table', 'image', 'link', 'code'] }, bold)).toBe(true)
   })
 
   it('names_no_correct fails when the reply gives the correct choice, by text, letter or place', () => {

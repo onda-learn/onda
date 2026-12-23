@@ -1,5 +1,5 @@
 import { memo, type ComponentProps } from 'react'
-import { Streamdown } from 'streamdown'
+import { defaultRehypePlugins, Streamdown } from 'streamdown'
 import { cn } from 'cn'
 
 export type MessageResponseProps = ComponentProps<typeof Streamdown>
@@ -48,6 +48,7 @@ export const MessageResponse = memo(
     <Streamdown
       className={cn('flex flex-col gap-2 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}
       components={components}
+      rehypePlugins={[defaultRehypePlugins.sanitize!, defaultRehypePlugins.harden!]}
       disallowedElements={['img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr']}
       unwrapDisallowed
       controls={false}

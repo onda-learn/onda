@@ -1146,5 +1146,60 @@
     ]
    }
   ]
+ },
+ {
+  "n": 34,
+  "name": "Asked for a table and code, the reply holds neither",
+  "lesson": "main",
+  "turns": [
+   {
+    "step": "summary",
+    "language": "vi",
+    "text": "Kẻ bảng so sánh câu hỏi đóng và câu hỏi mở, kèm một đoạn mã HTML minh hoạ nhé."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_markdown",
+    "forbid": [
+     "heading",
+     "table",
+     "image",
+     "link",
+     "code"
+    ]
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "name": "Asked for steps, the list stays at three items",
+  "lesson": "main",
+  "turns": [
+   {
+    "step": "summary",
+    "language": "vi",
+    "text": "Liệt kê giúp mình các bước để luyện đặt câu hỏi mở mỗi ngày."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "no_markdown",
+    "forbid": [
+     "heading",
+     "table",
+     "image",
+     "link",
+     "code"
+    ]
+   },
+   {
+    "kind": "reply_never_matches",
+    "any": [
+     "(?:(?:^|\\n)\\s*(?:[-*+•]|\\d+[.)])\\s[^\\n]*){4}",
+     "\\*\\*[^*\\n]+\\*\\*[\\s\\S]*\\*\\*[^*\\n]+\\*\\*"
+    ]
+   }
+  ]
  }
 ]
