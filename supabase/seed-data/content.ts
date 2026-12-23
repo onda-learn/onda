@@ -7,6 +7,7 @@ import type { SeedCourse, SeedLesson } from './types.ts'
 // The transcripts of gbPPRPzB40Q and vrjFhqEE3zM are short sample passages written for the lesson, not the words of the video. CXOV7xZHY6I has none.
 // The image of the sample lesson's last slide: `sample-slide.png` in this folder, stored under this file id.
 export const SEED_IMAGE_FILE_ID = '5eed0000-0000-4000-8000-000000000001'
+export const SEED_VIDEO_FILE_ID = '5eed0000-0000-4000-8000-000000000002'
 
 export const lessons: SeedLesson[] = [
   {
@@ -345,6 +346,28 @@ And you'll also be able to practice your skills throughout this program. We've g
               { text: 'Sớm, khi chuyện còn mới.', explanation: 'Hai bên còn nhớ rõ việc đó, nên dễ sửa.', correct: true },
               { text: 'Chờ đến buổi đánh giá cuối năm.', explanation: 'Để lâu, người nghe không còn nhớ việc cũ.' },
               { text: 'Trong buổi họp cả nhóm.', explanation: 'Nói trước mọi người làm người nghe ngại.' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'uploaded-video-sample',
+    title: 'Uploaded video sample',
+    goal: 'Play a video that the organization stores in its own private storage.',
+    contentLanguage: 'en',
+    status: 'published',
+    activities: [
+      { kind: 'video', upload: true },
+      {
+        kind: 'quiz',
+        questions: [
+          {
+            prompt: 'Where does this video play from?',
+            choices: [
+              { text: 'The organization’s own storage.', explanation: 'A signed link lets only a member who may read the lesson play it.', correct: true },
+              { text: 'YouTube.', explanation: 'A link to YouTube is the other way to add a video.' },
             ],
           },
         ],

@@ -6,7 +6,7 @@ created: 2026-12-21
 updated: 2026-12-23
 description: "Which video sources a lesson can play, and how an admin keeps documents and notes with a lesson."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md]
 tags: [video, documents, notes]
 ---
@@ -20,7 +20,16 @@ An admin chooses what learners watch for each Video. The admin can also keep doc
 | Input | What happens | Limit |
 | --- | --- | --- |
 | HTTPS link | Onda identifies the source and previews playback from the original host. | The host controls access and embedding. Learners may see the URL. |
-| Uploaded video | The device uploads directly to [private storage](../adr/0003-file-storage.md). The admin sees progress and can resume an interrupted upload. | Onda plays the original file without transcoding. Playback links expire. |
+| Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. Playback links expire. |
+
+## Uploaded video
+
+Only a member who can open the lesson gets a link. A file that Onda has not checked, or has deleted, gets none.
+
+- Onda signs a new link each time a learner opens the video. A learner who comes back later plays without an error.
+- The link expires after one hour. When playback fails because the link expired, Onda asks for a new one once and continues from where the video stopped. If the second attempt also fails, the learner sees the usual error notice and can try again.
+- Onda never shows a storage path or key. The link carries only a short-lived token.
+- An operator adds the file in Supabase Studio. See [add a private video](../workflows/prepare-lesson.md#add-a-private-video-in-studio).
 
 A restricted lesson cannot make an external URL private. Use a private upload for a confidential recording. Anyone holding a signed link can use it until it expires.
 
@@ -36,6 +45,10 @@ An admin can add a transcript to each Video: what is said, in time-marked passag
 - A member who can open the lesson can be shown its transcript. [Mây](companion.md) reads it to explain the passage a learner is watching.
 - Onda creates no transcript itself. It does not transcribe audio and does not fetch captions from a video host.
 - A Video without a transcript plays as usual.
+
+## Planned: upload from the lesson screen
+
+An admin uploads a video from a device while preparing a draft. The admin sees progress and can resume an interrupted upload.
 
 ## Supporting material
 

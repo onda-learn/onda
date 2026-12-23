@@ -4,15 +4,18 @@ import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { LessonMay } from '@/features/companion/components/lesson-may'
 import { useMay } from '@/features/companion/components/may-provider'
-import { completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
+import { completeActivityAction, renewVideoUrlAction } from '@/features/learning/actions/learning-mutation-actions'
 import { LessonVideoView, type VideoLesson, type VideoViewState } from '@/features/learning/components/lesson-video-view'
 import { VideoPlayer } from '@/features/learning/components/video-player'
+import { mayRenew } from '@/features/learning/services/video-source'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
 
 type Props = {
   lesson: VideoLesson
   url: string | null
+  // The link was signed by the server for an uploaded video, so it can be renewed.
+  signed?: boolean
   activityId: string
   quizHref: string
   // Where the activity after this one is. A video that ends before a quiz opens it at once;
@@ -31,16 +34,39 @@ async function saveCompletion(activityId: string): Promise<Result<{ saved: boole
   }
 }
 
-export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHref, nextIsVideo, reviewHref }: Props) {
+export function LessonVideoActivity({ lesson, url: first, signed = false, activityId, quizHref, nextHref, nextIsVideo, reviewHref }: Props) {
   const router = useRouter()
   const leave = useLearningFailure()
   const [state, setState] = useState<VideoViewState>('loading')
   const [attempt, setAttempt] = useState(0)
   const media = useRef<HTMLVideoElement>(null)
+  const [url, setUrl] = useState(first)
+  // How many times this video asked for a new link since it last played, and where it stopped.
+  const renewals = useRef(0)
+  const resumeAt = useRef(0)
   const may = useMay()
 
-  const onReady = useCallback(() => setState((s) => (s === 'loading' ? 'ready' : s)), [])
-  const onError = useCallback(() => setState('error'), [])
+  // `ready` also fires at the start of a load that then fails, so only a video with its metadata counts as played.
+  const onReady = useCallback(() => {
+    const element = media.current
+    if (element && element.readyState >= 1) {
+      renewals.current = 0
+      if (resumeAt.current > 0) element.currentTime = resumeAt.current
+      resumeAt.current = 0
+    }
+    setState((s) => (s === 'loading' ? 'ready' : s))
+  }, [])
+  // An uploaded video whose link ran out asks the server for a new one, once, and goes on from where it stopped (ADR-0013 decision 9).
+  const onError = useCallback(async () => {
+    if (!mayRenew(signed, renewals.current)) return setState('error')
+    renewals.current += 1
+    resumeAt.current = media.current?.currentTime ?? resumeAt.current
+    const renewed = await renewVideoUrlAction(activityId).catch(() => null)
+    if (!renewed?.success) return setState('error')
+    setUrl(renewed.data.url)
+    setState('loading')
+    setAttempt((a) => a + 1)
+  }, [signed, activityId])
 
   // Progress counts only after the server confirms it (E01-REQ-12.3). A failed save keeps the video complete in the browser only.
   const finish = useCallback(async () => {
@@ -54,13 +80,14 @@ export function LessonVideoActivity({ lesson, url, activityId, quizHref, nextHre
   }, [activityId, nextHref, nextIsVideo, router, leave])
 
   const retry = () => {
+    renewals.current = 0
     setState('loading')
     setAttempt((a) => a + 1)
   }
 
   return (
     <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} reviewHref={reviewHref} companion={may && <LessonMay step="video" activityId={activityId} media={media} />} onRetry={retry} onRetrySave={finish}>
-      <VideoPlayer key={attempt} mediaRef={media} url={url} onReady={onReady} onEnded={finish} onError={onError} />
+      <VideoPlayer key={attempt} mediaRef={media} url={url} signed={signed} onReady={onReady} onEnded={finish} onError={onError} />
     </LessonVideoView>
   )
 }

@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { seed, seedAccounts } from '../seed.ts'
+import { videoUrl } from '@/server/privileged/lesson-videos'
 import { seedContent } from '../seed-content.ts'
 import { courses, lessons } from '../seed-data/content.ts'
 import { service } from '@/tests/support/onda-db'
@@ -110,7 +111,7 @@ describe('seeded transcripts', () => {
 
   it('shows a member the transcript of a published lesson', async () => {
     const rows = await readLessons(member, titleOf('published'))
-    for (const a of rows.flatMap((l) => l.lesson_activities).filter((x) => x.kind === 'video')) expect(a.transcript?.length).toBeGreaterThan(1)
+    for (const a of rows.flatMap((l) => l.lesson_activities).filter((x) => x.kind === 'video' && x.content.source === 'link')) expect(a.transcript?.length).toBeGreaterThan(1)
   })
 })
 
@@ -168,5 +169,17 @@ describe('seedContent', () => {
     await seedContent(service, adminId, { lessons, courses })
     expect((await count()).count).toBe(before.count)
     expect(before.count).toBe(lessons.length)
+  })
+})
+
+describe('seeded uploaded video', () => {
+  it('plays from a signed link for a member, from the sample file in private storage', async () => {
+    const [row] = await readLessons(member, ['Uploaded video sample'])
+    const { data: activity } = await member.from('lesson_activities').select('id').eq('lesson_id', row!.id).eq('kind', 'video').single()
+    const url = await videoUrl({ member, service }, (await member.auth.getUser()).data.user!.id, activity!.id)
+    expect(url.success).toBe(true)
+    const res = await fetch(url.success ? url.data : '')
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toContain('video/mp4')
   })
 })

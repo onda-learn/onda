@@ -8,7 +8,8 @@ export type SeedFlashcard = { front: string; back: string }
 // A slide without its id: the loader makes one for each.
 type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
 export type SeedSlide = WithoutId<Slide>
-export type SeedActivity = { kind: 'video'; url: string; transcript?: string } | { kind: 'slides'; slides: SeedSlide[] } | { kind: 'quiz'; questions: SeedQuestion[] }
+// A video is a link, or the sample file that the seed stores (`upload`).
+export type SeedActivity = { kind: 'video'; url: string; transcript?: string } | { kind: 'video'; upload: true } | { kind: 'slides'; slides: SeedSlide[] } | { kind: 'quiz'; questions: SeedQuestion[] }
 
 export type SeedLesson = {
   key: string

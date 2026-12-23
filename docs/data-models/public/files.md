@@ -47,5 +47,5 @@ One object in private storage. **Built.**
 - A `slide_image` is a PNG, JPEG or WebP file of at most 5 MiB. The server signs its URL for a caller who may read a lesson whose slide names it.
 - The bucket and the object path derive from `purpose` and `id`: `lesson-videos`, `lesson-sources` and `slide-images`. The `slide-images` bucket also refuses an object over 5 MiB or of another type. No column stores a path or a URL.
 - An index on `created_by` and `created_at` serves the daily count of `slide_image` files.
-- A member never reads this table. The server signs each playback URL ([ADR-0003](../../adr/0003-file-storage.md)).
+- A member never reads this table. The server signs each playback URL ([ADR-0003](../../adr/0003-file-storage.md)). A `video` file gets a URL only when it is `verified`, not deleted, named by a Video activity that the caller may read, and has an object in `lesson-videos`. The URL lasts one hour.
 - Only one server module calls the Storage API ([ADR-0015](../../adr/0015-cloud-and-self-hosted.md)).

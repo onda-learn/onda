@@ -50,3 +50,29 @@ The draft is ready to [share](share-lesson.md). Reopen it to check the sequence 
 ## Failures
 
 If a link fails, keep the draft and replace the link or upload the video. Resume an interrupted upload. If a supporting document fails, continue entering quiz questions manually.
+
+## Add a private video in Studio
+
+Use this when the organization keeps a video in its own storage. Do it while the lesson is a draft: a published lesson is locked. The lesson and its Video activity already exist.
+
+1. Choose a new file id. In the SQL editor, run `select gen_random_uuid();` and keep the result.
+2. In Studio, open Storage and the private bucket `lesson-videos`. Upload the MP4, then rename the object to the file id, with no extension.
+3. In the SQL editor, record the file. Replace `<file id>` and `<size in bytes>` with the id and the real size of the object:
+
+   ```sql
+   insert into public.files (id, purpose, filename, media_type, size_bytes, status, verified_at)
+   values ('<file id>', 'video', 'intro.mp4', 'video/mp4', <size in bytes>, 'verified', now());
+   ```
+
+   `purpose`, `filename`, `media_type` and `size_bytes` are required. A file plays only when `status` is `verified` and `verified_at` is set. `filename` is 1 to 255 characters and shows nowhere else.
+4. Point the Video activity at the file:
+
+   ```sql
+   update public.lesson_activities
+   set file_id = '<file id>', content = '{"source":"upload"}'
+   where id = '<activity id>';
+   ```
+
+5. Open the lesson as its author, or share it, and play the video.
+
+Onda signs a new link each time a learner opens the video, so nothing else needs renewing. See [Video and lesson sources](../features/lesson-media.md#uploaded-video).
