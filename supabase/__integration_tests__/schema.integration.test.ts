@@ -17,6 +17,7 @@ const tables = [
   'courses',
   'lectures',
   'lecture_lessons',
+  'course_members',
   'question_attempts',
   'activity_progress',
   'agent_conversations',
@@ -36,7 +37,7 @@ const tables = [
 const noPolicy = ['agent_run_steps']
 
 describe('public schema', () => {
-  it('holds exactly the twenty-three tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the twenty-four tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -98,12 +99,13 @@ describe('public schema', () => {
     for (const r of rows) {
       const expr = r.expr as string
       expect({ policy: r.policyname, active: expr.includes('( SELECT private.is_active_member() AS is_active_member)') }).toEqual({ policy: r.policyname, active: true })
-      // Every helper call is the whole select list of a sub-select, and has empty parentheses.
+      // Every helper call is the whole select list of a sub-select. The two gate helpers take one id (ADR-0040).
       const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
-      for (const call of calls) expect(call).toMatch(/^private\.(is_active_member|is_admin|lesson_states)\(\)$/)
+      for (const call of calls) expect(call).toMatch(/^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open)\([\w.]+\))$/)
       // lesson_states() is a set to filter by, read in a FROM clause.
       const bare = expr
         .replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
+        .replace(/\( SELECT private\.(can_read_course|lesson_is_open)\([\w.]+\) AS (can_read_course|lesson_is_open)\)/g, '')
         .replace(/FROM private\.lesson_states\(\) s\(/g, '')
       expect({ policy: r.policyname, bare: bare.includes('private.') }).toEqual({ policy: r.policyname, bare: false })
     }

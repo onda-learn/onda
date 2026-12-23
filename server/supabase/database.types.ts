@@ -187,19 +187,51 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"courses": {
+                },"course_members": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
+                    "course_id": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"id": string,"is_deleted": boolean,"member_id": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                    "course_id": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "course_id"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"is_deleted"?: boolean,"member_id"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "course_members_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_members_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"courses": {
+                  Row: {
+                    "audience": string,"cover_file_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "courses_cover_file_id_fkey"
+      columns: ["cover_file_id"]
+isOneToOne: false
+      referencedRelation: "files"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"files": {
                   Row: {

@@ -100,7 +100,20 @@ describe('loadStarter', () => {
       expect(l.lesson_flashcards.length).toBeGreaterThan(0)
     }
 
+    // The course is for everyone: a member who was never added to it reads all of it.
+    const { client: reader } = await newCaller()
+    const courseId = (await service.from('courses').select('id, audience').eq('title', tagged('vi').courses[0]!.title).eq('is_deleted', false).single()).data!
+    expect(courseId.audience).toBe('everyone')
+    expect((await reader.from('courses').select('id').eq('id', courseId.id)).data).toHaveLength(1)
+    expect((await reader.from('lectures').select('id').eq('course_id', courseId.id)).data).toHaveLength(3)
+    expect((await reader.from('lecture_lessons').select('id').eq('course_id', courseId.id)).data).toHaveLength(11)
+    expect((await reader.from('lessons').select('id').in('title', titles('vi')).eq('is_deleted', false)).data).toHaveLength(11)
+
     expect((await load(['vi']))[1]).toMatch(/skipped/)
+    // An unpublished course still counts as loaded: no second copy.
+    await service.from('courses').update({ status: 'unpublished' }).eq('id', courseId.id)
+    expect((await load(['vi']))[1]).toMatch(/skipped .*unpublished/)
+    await service.from('courses').update({ status: 'published' }).eq('id', courseId.id)
     expect(await count('lessons', titles('vi'))).toBe(22) // 11 live, 11 from the failed load
 
     const both = await load(['vi', 'en'])

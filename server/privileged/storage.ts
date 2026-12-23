@@ -6,9 +6,9 @@ import { fail, ok, type Result } from '../result.ts'
 // object path derive from its purpose and id, so no column holds a path or a URL. The caller has already proved the right.
 // Only the Storage part of a client: any typed or untyped service client fits.
 type Client = Pick<SupabaseClient, 'storage'>
-export type StoredFile = { id: string; purpose: 'video' | 'source_document' | 'slide_image' }
+export type StoredFile = { id: string; purpose: 'video' | 'source_document' | 'slide_image' | 'course_cover' }
 
-const buckets: Record<StoredFile['purpose'], string> = { video: 'lesson-videos', source_document: 'lesson-sources', slide_image: 'slide-images' }
+const buckets: Record<StoredFile['purpose'], string> = { video: 'lesson-videos', source_document: 'lesson-sources', slide_image: 'slide-images', course_cover: 'course-covers' }
 const placeOf = (file: StoredFile) => ({ bucket: buckets[file.purpose], path: file.id })
 
 // A message from Storage can name a bucket or a path: it stays in the log, and the caller gets a code.
