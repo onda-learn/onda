@@ -21,7 +21,7 @@
 
 ## Why I’m building Onda
 
-I’m no expert in education. I do learn something every day, though. I believe that continuing to learn and grow as a person is a good way to live. That’s why I like those words from Tara Westover so much.
+I’m no expert in education. I do learn something every day, though. I believe that wanting to find things out is a basic human need, and that people learn best when they choose to. Continuing to learn and grow as a person is a good way to live. That’s why I like those words from Tara Westover so much.
 
 The trouble is, we’re busy. And even when we have a little time to ourselves, there’s no shortage of things competing for our attention.
 
@@ -31,6 +31,8 @@ So I started thinking about microlearning. What’s one small thing I could lear
 
 ### Who has time to put the lesson together?
 
+Training is heavy to run in many organizations. It takes approvals, schedules and a budget, and it often changes little in how people work.
+
 Suppose you run a small or medium-sized business without a dedicated learning and development (L&D) team. People still need training. Who figures out what to teach, puts a program together, organizes the sessions and follows up? That’s a lot to ask of someone who already has a full-time job.
 
 There’s an advantage to being small, though. You can often walk over to a colleague and ask, “How did you do that?” There’s very little paperwork involved in that conversation. I’d like to keep some of that simplicity when you want to share the answer with the rest of the team.
@@ -38,6 +40,10 @@ There’s an advantage to being small, though. You can often walk over to a coll
 This is where I’d put AI to work. A colleague could give Onda the instructions they already use and review a short lesson drafted from them. Someone with experience in L&D can help decide what’s worth teaching and how people might practice it. I’d like to make the preparation lighter for both of them.
 
 On the learner’s side, you and I might take the same lesson today and need quite different things tomorrow. I might need another chance to practice the part I got wrong. You might be ready to try something harder. That’s the kind of personalization I’d like AI to help with.
+
+### Learning alongside AI
+
+AI now answers almost any question in seconds. That makes it easy to stop thinking for ourselves. I’d like Onda’s companion to do the opposite: ask a question back, offer a hint and leave the answer for you to find. I’d like any organization to be able to give its people a companion like that.
 
 ### What could I teach you tomorrow?
 
@@ -66,8 +72,7 @@ Onda aims to bring the playful, self-directed rhythm of a Duolingo lesson to wor
 ## Core Vision & Pillars
 
 - **Multi-format micro-units (3–5 minutes):** Short lessons that naturally blend a quick video clip or 3–5 swipeable slides with 2–3 scenario-based review questions and instant feedback.
-- **Playful, low-pressure gamification:** Modern, encouraging micro-interactions focused on **Team Streaks**, friendly group challenges, and intrinsic progress rather than stressful individual rankings.
-- **Learning in the flow of work:** Lightweight nudges and micro-quiz cards delivered where teams already spend their day (Slack, Microsoft Teams, Google Chat).
+- **Low-pressure rewards:** Stars, a streak and a private reef that grows with each lesson. No reminders, no rankings, and nothing is lost after a break.
 - **Purpose-built AI Agents:**
   - *Authoring Agent:* Breaks long SOPs, slide decks, and training videos into draft micro-lessons and quizzes for fast human review.
   - *Companion & Spaced-Repetition Agent:* Tracks knowledge gaps, schedules short review sessions, and acts as an on-demand practice partner.
