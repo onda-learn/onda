@@ -27,11 +27,11 @@ function dbFailure(where: string, error: { code?: string; message: string }): Re
 
 const requireActive = ({ member }: Deps, memberId: string) => requireActiveMember(member, memberId)
 
-// A member reads a published lesson; only an admin reads a draft, which makes the call a preview (ADR-0011 decision 13).
+// A member reads a shared or published lesson and stores records for it. Only the author reads a draft, which makes the call a preview (ADR-0011 decision 13, ADR-0035 decision 11).
 async function lessonStatus({ member }: Deps, lessonId: string): Promise<Result<{ preview: boolean }>> {
   const { data, error } = await member.from('lessons').select('status').eq('id', lessonId).maybeSingle()
   if (error) return dbFailure('lessonStatus', error)
-  return data ? ok({ preview: data.status !== 'published' }) : fail('not_found')
+  return data ? ok({ preview: data.status === 'draft' }) : fail('not_found')
 }
 
 const choiceOf = (response: unknown) =>

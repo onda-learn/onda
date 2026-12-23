@@ -3,7 +3,9 @@ import { memberPage } from '@/features/access/components/member-page'
 import { declinedTexts } from '@/features/companion/services/declined-texts'
 import { getDraftConversation } from '@/features/companion/services/lesson-conversation'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
+import { shareLessonAction } from '@/features/lessons/actions/lesson-sharing-mutation-actions'
 import { DraftScreen } from '@/features/lessons/components/draft-screen'
+import { ShareDraft } from '@/features/lessons/components/share-draft'
 import { getDraftView } from '@/features/lessons/services/draft-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { isModelConfigured } from '@/server/agents/gateway'
@@ -18,6 +20,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     if (!conversation.success) return lessonFailure(conversation.error)
     return (
       <ScreenShell width="wide">
+        <ShareDraft lessonId={lessonId} share={shareLessonAction} />
         <DraftScreen initial={draft.data} conversation={conversation.data} declined={declinedTexts()} />
       </ScreenShell>
     )

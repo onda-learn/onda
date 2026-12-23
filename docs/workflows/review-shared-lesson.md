@@ -1,0 +1,60 @@
+---
+title: Review a shared lesson
+type: workflow
+status: draft
+created: 2026-12-23
+updated: 2026-12-23
+description: "How an admin finds a lesson that a member shared, reads it with its answers, and approves, declines or removes it."
+audience: [admin]
+shipped: true
+related: [README.md, ../features/lesson-publication.md, share-lesson.md, publish-lesson.md, take-lesson.md]
+tags: [review, publication, admin]
+---
+
+# Review a shared lesson
+
+## Purpose
+
+Decide whether a [shared lesson](../features/lesson-publication.md#review) becomes part of the library every member finds.
+
+## Prerequisites
+
+Sign in as an Onda admin. A member has [shared a lesson](share-lesson.md).
+
+## Flow
+
+1. The admin opens Me. "Lessons to review" lists the lessons that wait, the oldest first, with title, author and day.
+2. The admin opens one. The screen shows the lesson as a learner reads it, and for each question the correct choice and every explanation.
+3. The admin can also open the lesson as a learner does.
+4. The admin chooses one answer:
+   - Approve. Onda publishes the lesson, and the "not reviewed" mark goes.
+   - Decline. The admin writes a note of 1 to 500 characters. The lesson leaves the list and is never published.
+   - Remove, after one confirmation. The lesson's link stops working.
+5. The author opens "My lessons" and reads the outcome: published, or declined with the note.
+
+## Sequence
+
+```mermaid
+sequenceDiagram
+    Admin->>Onda: Open Lessons to review
+    Onda-->>Admin: Waiting lessons, oldest first
+    Admin->>Onda: Open one
+    Onda-->>Admin: Lesson with answers
+    alt Approve
+        Admin->>Onda: Approve
+        Onda-->>Admin: Lesson published
+    else Decline
+        Admin->>Onda: Decline with a note
+        Onda-->>Admin: Lesson leaves the list
+    end
+    Author->>Onda: Open My lessons
+    Onda-->>Author: State, and the note after a decline
+```
+
+## Result
+
+An approved lesson appears in every member's lessons with no mark. A declined lesson shows its note to its author, who [copies it into a new draft](share-lesson.md), corrects it and shares it again.
+
+## Failures
+
+Onda checks the admin right on every answer. If the right was revoked, Onda refuses the answer. If another admin answered first, or the author removed the lesson, Onda says so and keeps the list as it is. An admin can remove a published lesson from the same screen. Members keep their records.

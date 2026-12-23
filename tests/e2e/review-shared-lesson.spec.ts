@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { seed } from '@/supabase/seed'
+import { lessonTree, service, stored, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
+
+// An admin finds the lessons that wait, reads one with its answers, declines it and approves another (E11-REQ-50..54).
+type Messages = Record<string, Record<string, string>>
+const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
+const m = (key: string) => {
+  const [group, name] = key.split('.')
+  return en[group!]![name!]!
+}
+
+test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
+test.beforeAll(async () => {
+  await seed()
+})
+
+async function newMember(name: string, isAdmin = false) {
+  const email = `e2e-${crypto.randomUUID()}@example.test`
+  const password = `pw-${crypto.randomUUID()}`
+  const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+  if (created.error) throw new Error(created.error.message)
+  await update('members', { id: created.data.user.id }, { display_name: name, is_admin: isAdmin })
+  return { id: created.data.user.id, email, password }
+}
+
+test('an admin reads the waiting lessons oldest first, declines one with a note and approves another', async ({ page, browser }) => {
+  const [admin, author] = [await newMember('Ada', true), await newMember('Lan')]
+  const tag = crypto.randomUUID().slice(0, 8)
+  const [first, second] = [await lessonTree({ authorId: author.id, shared: true }), await lessonTree({ authorId: author.id, shared: true })]
+  await update('lessons', { id: first.lessonId }, { title: `First ${tag}`, shared_at: '2020-01-01T00:00:00Z' })
+  await update('lessons', { id: second.lessonId }, { title: `Second ${tag}`, shared_at: '2020-01-02T00:00:00Z' })
+
+  // A member who is not an admin sees no such section.
+  const context = await browser.newContext({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
+  const member = await context.newPage()
+  await signInAs(member, author)
+  await member.goto('/profile')
+  await expect(member.getByRole('region', { name: m('myLessons.title') })).toBeVisible()
+  await expect(member.getByRole('region', { name: m('lessonReview.listTitle') })).toHaveCount(0)
+
+  await signInAs(page, admin)
+  await page.goto('/profile')
+  const list = page.getByRole('region', { name: m('lessonReview.listTitle') })
+  const rows = list.getByRole('listitem').filter({ hasText: tag })
+  await expect(rows).toHaveCount(2)
+  await expect(rows.nth(0)).toContainText(`First ${tag}`)
+  await expect(rows.nth(0)).toContainText('Lan')
+  await expect(rows.nth(1)).toContainText(`Second ${tag}`)
+
+  // The review screen marks the correct choice and shows the explanations.
+  await rows.nth(0).getByRole('link').click()
+  await expect(page.getByRole('heading', { level: 1, name: `First ${tag}` })).toBeVisible()
+  await expect(page.locator('[data-correct="true"]')).toHaveCount(1)
+  await expect(page.locator('[data-correct="false"]')).toHaveCount(1)
+  await expect(page.getByText('Yes', { exact: true })).toBeVisible()
+
+  // A decline needs a note, and the lesson leaves the list.
+  await page.getByRole('button', { name: m('lessonReview.decline'), exact: true }).click()
+  await expect(page.getByRole('button', { name: m('lessonReview.send') })).toBeDisabled()
+  await page.getByLabel(m('lessonReview.noteLabel')).fill('Add one more example.')
+  await page.getByRole('button', { name: m('lessonReview.send') }).click()
+  await expect(page).toHaveURL(/\/profile$/)
+  await expect(list.getByRole('listitem').filter({ hasText: tag })).toHaveCount(1)
+  expect(await stored('lessons', { id: first.lessonId })).toMatchObject({ status: 'shared', decline_note: 'Add one more example.' })
+
+  // The author reads the outcome.
+  await member.reload()
+  const mine = member.getByRole('region', { name: m('myLessons.title') }).getByRole('listitem').filter({ hasText: `First ${tag}` })
+  await expect(mine).toContainText('Add one more example.')
+
+  // Approval publishes the other lesson.
+  await list.getByRole('listitem').filter({ hasText: `Second ${tag}` }).getByRole('link').click()
+  await page.getByRole('button', { name: m('lessonReview.approve'), exact: true }).click()
+  await expect(page).toHaveURL(/\/profile$/)
+  await expect(list.getByRole('listitem').filter({ hasText: tag })).toHaveCount(0)
+  expect(await stored('lessons', { id: second.lessonId })).toMatchObject({ status: 'published', published_by: admin.id })
+  await member.goto('/lessons')
+  await expect(member.getByText(`Second ${tag}`)).toBeVisible()
+  await context.close()
+})

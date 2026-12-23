@@ -56,7 +56,7 @@ test('a member lists their lessons newest first and deletes a draft after one co
   await deleteOf(rows.nth(0)).click()
   const dialog = page.getByRole('dialog', { name: m('myLessons.confirmTitle') })
   await expect(dialog).toBeVisible()
-  await dialog.getByRole('button', { name: m('myLessons.keep') }).click()
+  await dialog.getByRole('button', { name: m('myLessons.cancel') }).click()
   await expect(dialog).toBeHidden()
   await expect(rows).toHaveCount(3)
   expect(await stored('lessons', { id: newest })).toMatchObject({ is_deleted: false })
@@ -99,8 +99,8 @@ test('a member with no lesson reads the one line, and a shared lesson has no del
   await page.reload()
   await expect(section.getByRole('listitem')).toHaveCount(1)
   await expect(section.getByText(title)).toBeVisible()
-  await expect(section.getByText(m('myLessons.shared'), { exact: true })).toBeVisible()
-  await expect(section.getByRole('button')).toHaveCount(0)
+  await expect(section.getByText(m('myLessons.waiting'), { exact: true })).toBeVisible()
+  await expect(section.getByRole('button', { name: m('myLessons.delete'), exact: true })).toHaveCount(0)
 })
 
 // This project's app copy has no model configured (E11-REQ-28).

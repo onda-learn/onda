@@ -15,7 +15,7 @@ tags: [learning, feedback, progress]
 
 Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md). Its count, for example “Step 2 of 4”, is text for assistive technology only. Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. **Built.**
 
-An admin who opens a draft lesson by its link sees the same screens. The server scores each answer. It stores no attempt and no progress, so a draft opens with a short note that nothing is saved.
+A member who opens a [shared lesson](lesson-publication.md#sharing-a-lesson) by its link learns it like a published one: Onda stores its attempts, progress and review items. The author of a draft sees the same screens. The server scores each answer. It stores no attempt and no progress, so a draft opens with a short note that nothing is saved.
 
 ## What the learner sees next
 
