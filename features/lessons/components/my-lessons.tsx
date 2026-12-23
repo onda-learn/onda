@@ -26,8 +26,8 @@ export function MyLessons({
   confirming?: string | null
   // "Share what you know". Absent when no model is configured.
   share?: React.ReactNode
-  // Where a draft opens: its conversation with Mây. Absent when no model is configured.
-  openHref?: (id: string) => string
+  // Where a draft opens, with `{id}` for the lesson: its conversation with Mây. Absent when no model is configured.
+  openHref?: string
 }) {
   const t = useTranslations('myLessons')
   const redirectOnLoss = useAccessRedirect()
@@ -73,7 +73,7 @@ export function MyLessons({
                 <div className="min-w-0 flex-1">
                   <p id={name} className={`text-base break-words ${l.title ? 'font-bold' : 'text-muted'}`}>
                     {l.state === 'draft' && openHref ? (
-                      <a href={openHref(l.id)} className="underline decoration-line underline-offset-4">
+                      <a href={openHref.replace('{id}', l.id)} className="underline decoration-line underline-offset-4">
                         {l.title || t('untitled')}
                       </a>
                     ) : (

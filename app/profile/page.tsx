@@ -28,7 +28,7 @@ export default function Page() {
               initial={lessons.data}
               remove={deleteDraftAction}
               share={sharing ? <ShareLesson create={createDraftAction} /> : undefined}
-              openHref={sharing ? (id) => `/lessons/${id}/draft` : undefined}
+              openHref={sharing ? '/lessons/{id}/draft' : undefined}
             />
           )}
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}

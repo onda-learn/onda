@@ -39,7 +39,7 @@ export default async function Page({ searchParams }: StudioProps) {
       {state === 'may' && <MayCorner><MayControl /></MayCorner>}
       <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
         {state.startsWith('lessons') && (
-          <MockMyLessons share={state === 'lessons-share' ? <MockShare /> : undefined} openHref={state === 'lessons-share' ? () => '/studio/draft?state=drafted' : undefined} initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={state === 'lessons-confirm' ? lessons[0]!.id : null} />
+          <MockMyLessons share={state === 'lessons-share' ? <MockShare /> : undefined} openHref={state === 'lessons-share' ? '/studio/draft?state=drafted&lesson={id}' : undefined} initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={state === 'lessons-confirm' ? lessons[0]!.id : null} />
         )}
         {state.startsWith('memory') && (
           <MockMayMemory initial={initial} failed={state === 'memory-failed'} confirming={state === 'memory-confirm'} />
