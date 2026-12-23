@@ -2,10 +2,10 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.10.0
+version: 1.11.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-23
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -51,12 +51,12 @@ Designers, engineers and contributors use this document to turn the [Product Bri
 
 **Objective 2. A small team can sustain accurate lessons that help people act independently.**
 
-The first pilot measures voluntary return (OKR-1), preparation time for one video lesson (OKR-3), independent application (OKR-4) and account access (OKR-5). Measure voluntary contribution (OKR-2) once members can author lessons. No baseline or target is established yet.
+The first pilot measures voluntary return (OKR-1), preparation time for one video lesson (OKR-3), independent application (OKR-4) and account access (OKR-5). Measure voluntary contribution (OKR-2) once members can prepare lessons (E11). No baseline or target is established yet.
 
 | ID | Measure | How to check | Countercheck | Epics |
 | --- | --- | --- | --- | --- |
 | OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10 |
-| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03 |
+| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03, E11 |
 | OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E02, E03, E07 |
 | OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
 | OKR-5 | **Account access** | Test invitation, sign-in and recovery with a learner outside the project team. | Confirm the learner cannot publish or open a draft. Test suspended access separately. | E08 |
@@ -165,7 +165,7 @@ The following sequence is provisional. Revisit it after observing learners. None
 | v0.3 | Journey | Assemble existing lessons into lectures and courses. Show each lecture as a landmark on a themed map. |
 | v0.4 | Personalize | AI companion, personalized practice and retrieval from permitted lesson sources |
 | v0.5 | Create | Draft quizzes and explanations from selected lesson sources. Explore course assembly from documents. |
-| v0.6 | Share | Member contributions, publication review and expanded permissions |
+| v0.6 | Share | Expanded permissions |
 
 V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
 
@@ -179,15 +179,15 @@ The installation operator uses [Studio Users](https://github.com/supabase/supaba
 
 Public signup is disabled. Each installation signs in with email and password, or with a 6-digit code sent by email when the operator sets `ONDA_SIGN_IN=otp`. The two are never offered together. Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
 
-Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Members learn. Designated Onda admins create and publish lessons. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, delegated Publisher role and group management.
+Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Every member learns and can prepare a lesson (E11). Onda admins review and publish. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, delegated Publisher role and group management.
 
 ## Invariants
 <!-- open -->
 
 - **INV-1 — Voluntary learning:** Onda shall let a member stop learning without an overdue obligation.
 - **INV-2 — Independent access:** Onda shall let a member open any permitted lesson without course enrollment.
-- **INV-3 — Open contribution:** WHERE member authoring is available, Onda shall let every member propose a lesson for publication.
-- **INV-4 — Publication authority:** IF a member lacks publication permission, THEN Onda shall reject publication by that member.
+- **INV-3 — Open contribution:** Onda shall let every member propose a lesson for publication.
+- **INV-4 — Publication authority:** IF a member lacks publication permission, THEN Onda shall reject publication by that member. Sharing an unreviewed lesson by link is not publication.
 - **INV-5 — Private conversations:** Onda shall keep each member's companion conversations private from other members, including managers.
 - **INV-6 — Visible audience:** Onda shall show members who can see their learning progress.
 - **INV-7 — AI access:** Onda shall restrict each AI action to the requesting member's permissions.
@@ -203,8 +203,8 @@ Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). M
 | Term | Meaning | States or changes | Record holder |
 | --- | --- | --- | --- |
 | Member | A person who can learn and contribute | Invited, active, suspended | Organization in Onda |
-| Lesson | A reusable unit with one goal and ordered activities | Draft, proposed, published | Onda |
-| Learning activity | One step in a lesson, either Video or Quiz in v0.1 | Added, reordered or removed in a draft | Onda |
+| Lesson | A reusable unit with one goal and ordered activities | Draft, shared, published | Onda |
+| Learning activity | One step in a lesson: Video, Slides or Quiz | Added, reordered or removed in a draft | Onda |
 | Audience | Members allowed to see a lesson | Access granted or removed | Organization in Onda |
 | Course | An ordered journey through lectures | Member joins or leaves | Onda |
 | Lecture | A section of a course that groups lessons at one landmark | Upcoming, current, completed | Onda |
@@ -223,7 +223,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 ### Later journeys
 
-**UJ-2 — Pass experience on.** The colleague discovers that waiting matters. They describe the exchange, check the draft and add their example (E02). They propose the lesson. An authorized member publishes it for the chosen audience (E03). Another colleague can now practice it (E01).
+**UJ-2 — Pass experience on.** The colleague discovers that waiting matters. They tell Mây about the exchange. Mây asks who it is for, then drafts six slides and a quiz. The colleague corrects one slide, asks for an image and shares the lesson (E11). They send the link to their team, who learn it the same day (E01). An admin approves it, and every member can now find it.
 
 **UJ-3 — Find my place.** A member starts a feedback course on Listening Island (E05). They practice two lessons on listening (E01). Completing the lecture moves their marker to the next island, Asking Questions. After a break, they can see their current lecture and resume a lesson (E05).
 
@@ -259,6 +259,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-9 | **Account access** | E08 | OKR-5 |
 | CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
 | CAP-11 | **Lasting companion** | E10 | OKR-1 |
+| CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
 
 ## Epic map
 <!-- open -->
@@ -380,6 +381,23 @@ Check that a memory written on the home page changes Mây's reply in a lesson. C
 Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
 
 [ASSUMPTION: That a companion with memory brings learners back is untested. The limits on memories and journal are starting values. Memories and journal go to the configured AI model with each message, which adds to OQ-6.]
+
+### E11: Share what you know
+
+**Member lessons (CAP-12).** Any member turns what they know into a lesson by talking with Mây. An admin prepares lessons the same way and also reviews.
+In scope:
+
+- **Slides.** A second learning format beside Video. One Slides activity holds up to 10 slides. Each slide uses one layout from a fixed list: title, points, image, quote, comparison, steps. Onda draws the slides itself and stores no HTML. A lesson needs at least one Video or one Slides activity, and one Quiz.
+- **Drafting.** Mây asks what the member knows, who it is for and what a learner should remember. It drafts slides and a quiz with answers and explanations. The lesson says what the author told Mây. The author corrects it by asking Mây or by hand, and previews it as a learner.
+- **Images.** Mây generates an image for a slide on request, and the author can upload one. Each image has a text description. With no image model configured, Onda offers upload only.
+- **Sharing.** The author shares the lesson. It locks, gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. It counts like any lesson for progress, stars and review.
+- **Review.** An admin approves or declines, with a note on a decline. An approved lesson is published to every member. A declined lesson stays reachable by its link. Sharing an admin's own lesson publishes it.
+- **After sharing.** A shared or published lesson does not change. Its author copies it into a new draft, and can remove their own shared lesson. An admin can remove any lesson.
+
+Mây never shares, publishes or removes a lesson (INV-9). Check that a member cannot read another member's draft, and cannot approve a lesson (INV-4). Check that a shared lesson opens by its link for another member and appears in no list until approved. Check that slide text holding HTML shows as text.
+Supports voluntary contribution (OKR-2) and time to share (OKR-3). Uses the companion (E10), publication (E03) and standalone learning (E01).
+
+[ASSUMPTION: That members share without being asked is untested. An unreviewed lesson can spread by link before an admin reads it. The author's words and generated images go to the configured AI models, which adds to OQ-6.]
 
 ## Deferred decisions and risks
 <!-- open -->

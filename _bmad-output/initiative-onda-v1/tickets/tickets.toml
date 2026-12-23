@@ -89,3 +89,12 @@ description = "Mây becomes one lasting companion: it reads the learner's path, 
 covers = ["CAP-11", "E10"]
 okrs = ["OKR-1"]
 after = [{ epic = 4, needs = "Mây, the agent runtime and the worker" }, { epic = 9, needs = "the daily review that the learner's path reports" }]
+
+[[epic]]
+id = 11
+slug = "epic-share-what-you-know"
+title = "Share what you know"
+description = "Any member prepares a lesson by talking with Mây, which drafts slides and a quiz. The member shares it by link and an admin reviews it for everyone. Slides are the second learning format beside Video."
+covers = ["CAP-12", "E11"]
+okrs = ["OKR-2", "OKR-3"]
+after = [{ epic = 10, needs = "Mây, its memory of the learner and the worker" }, { epic = 3, needs = "the publication rules and the lesson lock" }]
