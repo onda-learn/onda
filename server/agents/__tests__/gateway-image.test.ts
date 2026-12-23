@@ -52,6 +52,24 @@ describe('generateImageBytes', () => {
     expect(fake.requests[0]).toMatchObject({ path: '/v1/images/generations', authorization: 'Bearer not-a-real-key', body: { model: 'image-model', prompt: 'a lighthouse' } })
   })
 
+  it('reads the picture from a chat completion for `openai-compatible-chat:`', async () => {
+    const chatEnv = () => ({ ...env(), ONDA_MODEL_IMAGE: 'openai-compatible-chat:google/gemini-nano-banana-3' })
+    expect(isImageModelConfigured(chatEnv())).toBe(true)
+    next = { chatImageBase64: PNG_BASE64 }
+    const out = await generateImageBytes('a lighthouse', { env: chatEnv() })
+    expect(out.model).toBe('openai-compatible-chat:google/gemini-nano-banana-3')
+    expect(detectImageType(out.bytes)).toBe('image/png')
+    expect(fake.requests[0]).toMatchObject({ path: '/v1/chat/completions', authorization: 'Bearer not-a-real-key', body: { model: 'google/gemini-nano-banana-3', modalities: ['text', 'image'], messages: [{ role: 'user', content: 'a lighthouse' }] } })
+    next = { chatImageBase64: null }
+    expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('no_image:false')
+    next = { status: 503 }
+    expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('model_unavailable:true')
+    next = { status: 401 }
+    expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('model_unauthorized:false')
+    expect(await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_BASE_URL: undefined } }))).toBe('provider_not_configured:false')
+    expect(await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_IMAGE: 'openai-compatible-chat:' } }))).toBe('unknown_provider:false')
+  })
+
   it('fails with a code only, and retries only what can recover', async () => {
     next = { status: 401 }
     expect(await codeOf(generateImageBytes('x', { env: env() }))).toBe('model_unauthorized:false')

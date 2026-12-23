@@ -79,12 +79,36 @@ const setLessonBasics = defineTool({
 
 const setSlides = defineTool({
   key: 'set_slides',
-  description: 'Replace all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id.',
+  description: 'Change the list of slides: the first draft, or adding, removing or reordering slides. To change the text of a slide that stays, use set_slide instead. Replaces all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id.',
   level: 'write',
   schema: z.strictObject({ version, slides: z.array(modelSlide).min(1).max(10) }),
   allow: () => true,
   maxCalls: 6,
   run: async ({ version: read, slides }, ctx) => outcomeOf(await saveDraft(ctx.db, draftOf(ctx), read, { slides }), `${slides.length} slides`),
+})
+
+const setSlide = defineTool({
+  key: 'set_slide',
+  description: 'Rewrite one existing slide, by its id from read_draft. Use it to change the text of a slide; every other slide stays as it is, and the slide keeps its image. To add, remove or reorder slides, use set_slides.',
+  level: 'write',
+  schema: z.strictObject({ version, slide_id: z.uuid(), slide: modelSlide }),
+  allow: () => true,
+  maxCalls: 6,
+  run: async ({ version: read, slide_id, slide }, ctx) => {
+    const lessonId = draftOf(ctx)
+    const slides = await ctx.db(async (tx) => {
+      const [lesson] = await tx`select 1 from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
+      if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
+      const [deck] = await tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`
+      const parsed = slidesContentSchema.safeParse(deck?.content)
+      return parsed.success ? parsed.data.slides : []
+    })
+    const at = slides.findIndex((s) => s.id === slide_id)
+    if (at < 0) throw new ToolError('slide_not_found', 'The draft has no slide with that id. Call read_draft.')
+    // The slide keeps its place and its id; an omitted image is the stored one (saveDraft).
+    const next = slides.map((s, i) => (i === at ? { ...slide, id: slide_id } : s))
+    return outcomeOf(await saveDraft(ctx.db, lessonId, read, { slides: next }), `slide ${at + 1}`)
+  },
 })
 
 const setQuiz = defineTool({
@@ -145,4 +169,4 @@ const generateSlideImageTool = defineTool({
   },
 })
 
-export const draftTools = [readDraft, setLessonBasics, setSlides, setQuiz, generateSlideImageTool]
+export const draftTools = [readDraft, setLessonBasics, setSlides, setSlide, setQuiz, generateSlideImageTool]

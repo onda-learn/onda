@@ -58,7 +58,10 @@ const refusals: Record<number, string> = { 401: 'model_unauthorized', 403: 'mode
 function toModelError(error: unknown): ModelError {
   if (error instanceof ModelError) return error
   if (!APICallError.isInstance(error)) return new ModelError('model_error', true)
-  const status = error.statusCode ?? 0
+  return fromStatus(error.statusCode ?? 0)
+}
+
+function fromStatus(status: number): ModelError {
   if (status === 429) return new ModelError('model_rate_limited', true)
   if (status >= 400 && status < 500 && status !== 408) return new ModelError(refusals[status] ?? 'model_bad_request', false)
   return new ModelError('model_unavailable', true)
@@ -179,7 +182,8 @@ export async function embed(texts: string[], opts: { signal?: AbortSignal; env?:
   return { model, vectors }
 }
 
-// The image model, as `openai-compatible:<model id>`. It inherits from no class (ADR-0036): an unset setting means no
+// The image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat
+// completions, for multimodal models). It inherits from no class (ADR-0036): an unset setting means no
 // image tool and no screen that generates, and nothing else is lost.
 export function imageModel(env: Env = process.env): string | undefined {
   const value = env.ONDA_MODEL_IMAGE?.trim()
@@ -203,12 +207,33 @@ export async function generateImageBytes(prompt: string, opts: { signal?: AbortS
   if (model === 'scripted') return { model, bytes: SCRIPTED_PNG }
   const [provider, ...rest] = model.split(':')
   const modelId = rest.join(':')
-  if (provider !== 'openai-compatible' || !modelId) throw new ModelError('unknown_provider', false)
+  if ((provider !== 'openai-compatible' && provider !== 'openai-compatible-chat') || !modelId) throw new ModelError('unknown_provider', false)
   const baseURL = env.ONDA_MODEL_BASE_URL?.trim()
   if (!baseURL) throw new ModelError('provider_not_configured', false)
-  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined })
+  const apiKey = env.ONDA_MODEL_API_KEY?.trim() || undefined
+  const abortSignal = AbortSignal.any([AbortSignal.timeout(IMAGE_MS), ...(opts.signal ? [opts.signal] : [])])
+  if (provider === 'openai-compatible-chat') {
+    // The SDK's chat model does not read `message.images`, so this is a plain request.
+    try {
+      const res = await fetch(`${baseURL.replace(/\/+$/, '')}/chat/completions`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
+        body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], modalities: ['text', 'image'] }),
+        signal: abortSignal,
+      })
+      if (!res.ok) throw fromStatus(res.status)
+      const reply = (await res.json()) as { choices?: { message?: { images?: { image_url?: { url?: string } }[] } }[] }
+      const url = reply.choices?.[0]?.message?.images?.[0]?.image_url?.url
+      const match = typeof url === 'string' ? /^data:[^;,]*;base64,(.+)$/s.exec(url) : null
+      if (!match) throw new ModelError('no_image', false)
+      return { model, bytes: Uint8Array.from(Buffer.from(match[1]!, 'base64')) }
+    } catch (error) {
+      throw toModelError(error)
+    }
+  }
+  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey })
   try {
-    const result = await generateImage({ model: endpoint.imageModel(modelId), prompt, n: 1, maxRetries: 0, abortSignal: AbortSignal.any([AbortSignal.timeout(IMAGE_MS), ...(opts.signal ? [opts.signal] : [])]) })
+    const result = await generateImage({ model: endpoint.imageModel(modelId), prompt, n: 1, maxRetries: 0, abortSignal })
     return { model, bytes: result.image.uint8Array }
   } catch (error) {
     throw toModelError(error)

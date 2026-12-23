@@ -3,7 +3,7 @@ title: "ADR-0036: Generate slide images with an optional image model"
 type: adr
 id: ADR-0036
 template: decision-record
-version: 1.4.0
+version: 1.4.1
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
@@ -47,7 +47,7 @@ An author can ask the agent for an image on a slide. A text model does not produ
 We will add one optional setting, `image`, and generate images only inside a tool.
 
 1. `image` names one model on the configured endpoint. It inherits from no class. With it unset, no tool that generates an image is offered to the model, and no screen offers generation.
-2. The model is called through the OpenAI-compatible image endpoint, from the settings module of [ADR-0008](0008-model-classes.md).
+2. The model is called from the settings module of [ADR-0008](0008-model-classes.md), through the OpenAI-compatible image endpoint (`openai-compatible:<id>`) or, for a multimodal image model, chat completions (`openai-compatible-chat:<id>`).
 3. One `write` tool generates an image. The server stores the result as a file in private storage and links it to a slide of the member's own draft. The tool returns the file's id, never a URL.
 4. A generated image and an uploaded image are the same kind of file. The server signs its URL for a caller who may read the lesson.
 5. The prompt sent to the image model holds only text from the author's draft and request. It holds no member name and no memory.

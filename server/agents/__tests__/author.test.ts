@@ -13,7 +13,7 @@ describe('the author agent', () => {
   // E11-REQ-27
   it('has no tool that shares, publishes, deletes or copies a lesson, and no memory tool', () => {
     const keys = toolsOf(author).map((t) => t.key)
-    expect(keys).toEqual(expect.arrayContaining(['read_draft', 'set_lesson_basics', 'set_slides', 'set_quiz']))
+    expect(keys).toEqual(expect.arrayContaining(['read_draft', 'set_lesson_basics', 'set_slides', 'set_slide', 'set_quiz']))
     expect(keys.filter((k) => /share|publish|delet|copy|remember|forget/.test(k))).toEqual([])
   })
 
@@ -26,6 +26,12 @@ describe('the author agent', () => {
     expect(isModelConfigured(env, 'dialogue')).toBe(true)
     expect(isModelConfigured(env, 'tool-heavy')).toBe(false)
     expect(isModelConfigured({ ...env, ONDA_MODEL_TOOL_HEAVY: 'openai-compatible:m' }, 'tool-heavy')).toBe(true)
+  })
+
+  it('has set_slide beside set_slides, taking one slide by id', () => {
+    const tool = toolsOf(author).find((t) => t.key === 'set_slide')!
+    expect(tool.level).toBe('write')
+    expect(Object.keys((modelTool(tool).inputSchema as { properties: object }).properties).sort()).toEqual(['slide', 'slide_id', 'version'])
   })
 
   it('offers the model every layout, an optional slide id and no image file', () => {
