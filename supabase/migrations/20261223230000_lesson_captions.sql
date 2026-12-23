@@ -86,3 +86,70 @@ create policy lesson_captions_update on public.lesson_captions for update to aut
   with check ((select private.is_active_member()) and lesson_id in (select l.id from public.lessons l where l.status = 'draft' and not l.is_deleted and l.created_by = (select auth.uid())));
 create policy lesson_captions_delete on public.lesson_captions for delete to authenticated
   using ((select private.is_active_member()) and lesson_id in (select l.id from public.lessons l where l.status = 'draft' and not l.is_deleted and l.created_by = (select auth.uid())));
+
+-- ---------------------------------------------------------------------------------------------
+-- A copy of a lesson takes its tracks. Replacing the function keeps its grants.
+-- ---------------------------------------------------------------------------------------------
+
+create or replace function public.copy_lesson(p_lesson uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_member uuid := (select auth.uid());
+  v_source public.lessons;
+  v_new uuid;
+begin
+  if not (select private.is_active_member()) then
+    raise exception using errcode = 'ON022', message = 'the caller is not an active member';
+  end if;
+  select * into v_source from public.lessons l
+  where l.id = p_lesson and l.created_by = v_member and l.status in ('shared', 'published') and not l.is_deleted;
+  if not found then
+    raise exception using errcode = 'ON020', message = 'no shared or published lesson of the caller has this id';
+  end if;
+
+  insert into public.lessons (title, goal, content_language, created_by)
+  values (v_source.title, v_source.goal, v_source.content_language, v_member)
+  returning id into v_new;
+
+  insert into public.lesson_activities (lesson_id, kind, position, file_id, content, transcript)
+  select v_new, a.kind, a.position, a.file_id,
+    case when a.kind = 'slides' then
+      jsonb_set(a.content, '{slides}', (
+        select coalesce(jsonb_agg(jsonb_set(s.slide, '{id}', to_jsonb(gen_random_uuid()::text)) order by s.n), '[]'::jsonb)
+        from jsonb_array_elements(a.content -> 'slides') with ordinality as s (slide, n)
+      ))
+    else a.content end,
+    a.transcript
+  from public.lesson_activities a where a.lesson_id = p_lesson;
+
+  insert into public.lesson_captions (activity_id, lesson_id, language, passages)
+  select na.id, v_new, c.language, c.passages
+  from public.lesson_captions c
+  join public.lesson_activities oa on oa.id = c.activity_id
+  join public.lesson_activities na on na.lesson_id = v_new and na.position = oa.position
+  where c.lesson_id = p_lesson;
+
+  insert into public.quiz_questions (activity_id, lesson_id, kind, position, content)
+  select na.id, v_new, q.kind, q.position, q.content
+  from public.quiz_questions q
+  join public.lesson_activities oa on oa.id = q.activity_id
+  join public.lesson_activities na on na.lesson_id = v_new and na.position = oa.position
+  where q.lesson_id = p_lesson;
+
+  insert into public.quiz_question_keys (question_id, lesson_id, key)
+  select nq.id, v_new, k.key
+  from public.quiz_question_keys k
+  join public.quiz_questions oq on oq.id = k.question_id
+  join public.lesson_activities oa on oa.id = oq.activity_id
+  join public.lesson_activities na on na.lesson_id = v_new and na.position = oa.position
+  join public.quiz_questions nq on nq.activity_id = na.id and nq.position = oq.position
+  where k.lesson_id = p_lesson;
+
+  insert into public.lesson_flashcards (lesson_id, position, front, back)
+  select v_new, f.position, f.front, f.back from public.lesson_flashcards f where f.lesson_id = p_lesson;
+
+  insert into public.lesson_sources (lesson_id, kind, file_id, content)
+  select v_new, s.kind, s.file_id, s.content from public.lesson_sources s where s.lesson_id = p_lesson;
+
+  return v_new;
+end $$;
