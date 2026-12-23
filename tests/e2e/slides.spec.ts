@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
@@ -12,9 +11,8 @@ const m = (key: string) => {
 }
 
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport: { width: 390, height: 844 } })
-test.beforeAll(async () => {
-  await seed()
-})
+// It reads the sample lesson that `npm run db:reset` seeds, and makes its own members. It never seeds: a seed resets the
+// accounts the other files sign in as, so one more seeding in parallel could fail their sign-in.
 
 const SAMPLE = 'Phản hồi đồng nghiệp'
 // The five layouts of the sample lesson, in order.
