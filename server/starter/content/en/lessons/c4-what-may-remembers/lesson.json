@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=JEfIvsoRdls",
+      "url": "https://www.youtube.com/watch?v=ZPHqe9VYz3Y",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -74,7 +76,7 @@
   "flashcards": [
     {
       "front": "Where do you see what Mây remembers about you?",
-      "back": "Tap Me, then open What Mây remembers."
+      "back": "On Home, tap your name. Then open What Mây remembers."
     },
     {
       "front": "What does Mây keep notes about?",
