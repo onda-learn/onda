@@ -19,7 +19,7 @@ Do not copy code from GPL or AGPL projects, such as Moodle or Canvas. Those lice
 
 ## Pull requests
 
-Every change reaches `main` through a pull request. Nobody pushes to `main`, maintainers included.
+Code changes reach `main` through a pull request.
 
 1. Create a branch from `main`: in your fork, or in the repository if you are a maintainer.
 2. Keep each pull request to one purpose.
