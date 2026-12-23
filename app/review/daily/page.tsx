@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { memberPage } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { DailyReviewSession, type SessionCard } from '@/features/learning/components/daily-review-session'
 import { replayLinks } from '@/features/learning/services/review-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'

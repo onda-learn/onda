@@ -1,7 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import { useId, useRef, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react'
+import {
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentProps,
+  type CSSProperties,
+  type RefObject,
+} from 'react'
 import { useTranslations } from 'next-intl'
 import { ScrollToHere } from '@/features/learning/components/scroll-to-here'
 import { StageCard } from '@/features/learning/components/stage-card'
@@ -242,6 +250,141 @@ function Counters({ stars, streak }: { stars: number; streak: number }) {
   )
 }
 
+function DriftingSky({ theme, drift }: { theme: Theme; drift: { file: string; size: readonly number[] } }) {
+  return (
+    <div
+      aria-hidden
+      className="sky-drift pointer-events-none absolute inset-0 -z-10"
+      style={
+        {
+          backgroundImage: `url(/journey/${theme}/${drift.file})`,
+          backgroundSize: `${drift.size.join('px ')}px`,
+          '--drift': `${drift.size[0]}px 0`,
+        } as CSSProperties
+      }
+    />
+  )
+}
+
+// The path and its points, the first stage at the bottom.
+function MapPath({
+  list,
+  flying,
+  points,
+  map,
+  theme,
+  selected,
+  traveling,
+  originAt,
+  onChoose,
+}: {
+  list: RefObject<HTMLOListElement | null>
+  flying: ReturnType<typeof useMarkerTravel>['marker']
+  points: ReturnType<typeof toPoints>
+  map: CourseMap
+  theme: Theme
+  selected: number
+  traveling: boolean
+  originAt: number
+  onChoose: (index: number, from: HTMLElement) => void
+}) {
+  const t = useTranslations('courseMap')
+  const { landmarks, marker } = THEMES[theme]
+  const hereAt = points.findIndex((p) => p.kind === 'stop' && p.stop.state === 'current')
+  return (
+    <ol ref={list} role="list" aria-label={t('mapLabel')} className="relative flex min-h-full flex-col-reverse">
+      {points.map((p, n) => {
+        const next = points[n + 1]
+        // The path is lit up to the current stop, or to the end when the course is done.
+        const reached = map.complete || n < hereAt
+        return (
+          <li
+            key={p.kind === 'lecture' ? p.lecture.id : p.stop.lessonId}
+            className="relative shrink-0"
+            style={{ height: rowHeight(p) }}
+          >
+            {next && (
+              <Segment from={xOf(p, n)} to={xOf(next, n + 1)} height={segmentHeight(p, next)} reached={reached} />
+            )}
+            {p.kind === 'lecture' ? (
+              <Landmark
+                lecture={p.lecture}
+                art={`/journey/${theme}/${landmarks[p.index % landmarks.length]}.svg`}
+                x={xOf(p, n)}
+                place={p.index + 1}
+                total={map.lectures.length}
+                selected={p.index === selected}
+                onChoose={(button) => onChoose(p.index, button)}
+              />
+            ) : (
+              <>
+                <StopLink stop={p.stop} x={xOf(p, n)} marker={`${theme}/${marker}.svg`} waiting={traveling} />
+                {p.stop.state === 'current' && <ScrollToHere />}
+              </>
+            )}
+          </li>
+        )
+      })}
+      {traveling && originAt >= 0 && (
+        <li
+          ref={flying}
+          data-travel
+          aria-hidden
+          className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-1/2 motion-reduce:hidden"
+          style={{ left: `${pointAlong(points, originAt).left}%`, bottom: pointAlong(points, originAt).bottom }}
+        >
+          <Image
+            src={`/journey/${theme}/${marker}.svg`}
+            alt=""
+            width={40}
+            height={40}
+            unoptimized
+            className="size-10"
+          />
+        </li>
+      )}
+    </ol>
+  )
+}
+
+// The action at the bottom: continue to the current stop, or the finished course's way to all lessons.
+function PinnedAction({ map, lessons }: { map: CourseMap; lessons: string }) {
+  const t = useTranslations('courseMap')
+  return (
+    <div
+      className={`sticky bottom-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:static wide:col-start-1 wide:row-start-3 wide:bg-transparent wide:backdrop-blur-none ${map.current ? 'wide:hidden' : ''}`}
+    >
+      <div className="mx-auto w-full max-w-column px-compact pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 min-[366px]:px-gutter wide:max-w-none wide:px-0 wide:pb-6">
+        {map.current ? (
+          <a
+            href={map.current.href}
+            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-(--accent) px-4 text-base font-bold text-[#101537] shadow-[0_5px_var(--edge)] motion-safe:active:translate-y-0.5"
+          >
+            <span>{t('continue', { n: map.current.number })}</span>
+            <span aria-hidden>→</span>
+            <span className="sr-only">: {map.current.title}</span>
+          </a>
+        ) : (
+          map.complete && (
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-base font-bold text-(--accent)">
+                <Check className="size-6" />
+                {t('completeTitle')}
+              </p>
+              <a
+                href={lessons}
+                className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)"
+              >
+                {t('allLessons')}
+              </a>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  )
+}
+
 export type CourseMapViewProps = {
   title: string
   theme: Theme
@@ -270,14 +413,13 @@ export function CourseMapView({
 }: CourseMapViewProps) {
   const t = useTranslations('courseMap')
   const shell = useTranslations('shell')
-  const { sky, landmarks, marker } = THEMES[theme]
+  const { sky } = THEMES[theme]
   const backdrop = BACKDROPS[theme]
   const still = backdrop && {
     backgroundImage: `url(/journey/${theme}/${backdrop.still.file}),${gradient(backdrop.stops)}`,
     backgroundSize: `${backdrop.still.size.join('px ')}px,auto`,
   }
   const points = toPoints(map.lectures)
-  const hereAt = points.findIndex((p) => p.kind === 'stop' && p.stop.state === 'current')
   const percent = map.total === 0 ? 0 : Math.round((map.done / map.total) * 100)
 
   const ids = useId()
@@ -328,19 +470,7 @@ export function CourseMapView({
       className="relative isolate flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden"
       style={{ ...sky, ...still }}
     >
-      {backdrop && (
-        <div
-          aria-hidden
-          className="sky-drift pointer-events-none absolute inset-0 -z-10"
-          style={
-            {
-              backgroundImage: `url(/journey/${theme}/${backdrop.drift.file})`,
-              backgroundSize: `${backdrop.drift.size.join('px ')}px`,
-              '--drift': `${backdrop.drift.size[0]}px 0`,
-            } as CSSProperties
-          }
-        />
-      )}
+      {backdrop && <DriftingSky theme={theme} drift={backdrop.drift} />}
       <div className="flex flex-1 flex-col wide:mx-auto wide:grid wide:min-h-0 wide:w-full wide:max-w-[1190px] wide:grid-cols-[38%_1fr] wide:grid-rows-[4rem_minmax(0,1fr)_auto] wide:gap-x-[5%] wide:px-9">
         <div className="sticky top-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:contents">
           <header className="mx-auto flex h-16 w-full max-w-column items-center justify-between gap-3 px-compact min-[366px]:px-gutter wide:col-span-2 wide:max-w-none wide:border-b wide:border-white/15 wide:px-0">
@@ -387,90 +517,19 @@ export function CourseMapView({
           </div>
         </div>
         <div className="mx-auto w-full max-w-column flex-1 px-compact pb-6 pt-4 min-[366px]:px-gutter wide:col-start-2 wide:row-span-2 wide:row-start-2 wide:min-h-0 wide:max-w-none wide:overflow-y-auto wide:px-0 wide:py-10 wide:[mask-image:linear-gradient(transparent,#000_6%,#000_94%,transparent)] wide:[scrollbar-width:none]">
-          <ol ref={list} role="list" aria-label={t('mapLabel')} className="relative flex min-h-full flex-col-reverse">
-            {points.map((p, n) => {
-              const next = points[n + 1]
-              // The path is lit up to the current stop, or to the end when the course is done.
-              const reached = map.complete || n < hereAt
-              return (
-                <li
-                  key={p.kind === 'lecture' ? p.lecture.id : p.stop.lessonId}
-                  className="relative shrink-0"
-                  style={{ height: rowHeight(p) }}
-                >
-                  {next && (
-                    <Segment from={xOf(p, n)} to={xOf(next, n + 1)} height={segmentHeight(p, next)} reached={reached} />
-                  )}
-                  {p.kind === 'lecture' ? (
-                    <Landmark
-                      lecture={p.lecture}
-                      art={`/journey/${theme}/${landmarks[p.index % landmarks.length]}.svg`}
-                      x={xOf(p, n)}
-                      place={p.index + 1}
-                      total={map.lectures.length}
-                      selected={p.index === selected}
-                      onChoose={(button) => choose(p.index, button)}
-                    />
-                  ) : (
-                    <>
-                      <StopLink stop={p.stop} x={xOf(p, n)} marker={`${theme}/${marker}.svg`} waiting={traveling} />
-                      {p.stop.state === 'current' && <ScrollToHere />}
-                    </>
-                  )}
-                </li>
-              )
-            })}
-            {traveling && originAt >= 0 && (
-              <li
-                ref={flying}
-                data-travel
-                aria-hidden
-                className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-1/2 motion-reduce:hidden"
-                style={{ left: `${pointAlong(points, originAt).left}%`, bottom: pointAlong(points, originAt).bottom }}
-              >
-                <Image
-                  src={`/journey/${theme}/${marker}.svg`}
-                  alt=""
-                  width={40}
-                  height={40}
-                  unoptimized
-                  className="size-10"
-                />
-              </li>
-            )}
-          </ol>
+          <MapPath
+            list={list}
+            flying={flying}
+            points={points}
+            map={map}
+            theme={theme}
+            selected={selected}
+            traveling={traveling}
+            originAt={originAt}
+            onChoose={choose}
+          />
         </div>
-        <div
-          className={`sticky bottom-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:static wide:col-start-1 wide:row-start-3 wide:bg-transparent wide:backdrop-blur-none ${map.current ? 'wide:hidden' : ''}`}
-        >
-          <div className="mx-auto w-full max-w-column px-compact pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 min-[366px]:px-gutter wide:max-w-none wide:px-0 wide:pb-6">
-            {map.current ? (
-              <a
-                href={map.current.href}
-                className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-(--accent) px-4 text-base font-bold text-[#101537] shadow-[0_5px_var(--edge)] motion-safe:active:translate-y-0.5"
-              >
-                <span>{t('continue', { n: map.current.number })}</span>
-                <span aria-hidden>→</span>
-                <span className="sr-only">: {map.current.title}</span>
-              </a>
-            ) : (
-              map.complete && (
-                <div className="flex items-center justify-between gap-3">
-                  <p className="flex items-center gap-2 text-base font-bold text-(--accent)">
-                    <Check className="size-6" />
-                    {t('completeTitle')}
-                  </p>
-                  <a
-                    href={links.lessons}
-                    className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)"
-                  >
-                    {t('allLessons')}
-                  </a>
-                </div>
-              )
-            )}
-          </div>
-        </div>
+        <PinnedAction map={map} lessons={links.lessons} />
       </div>
       <Dialog open={open && !wide} onOpenChange={setOpen}>
         <DialogContent

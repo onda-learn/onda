@@ -251,6 +251,7 @@ export async function embed(
     for (let i = 0; i < texts.length; i += EMBED_BATCH) {
       const batch = texts.slice(i, i + EMBED_BATCH)
       // The caller retries; a silent endpoint ends the call after a minute.
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop -- one batch at a time keeps a small local model within its limits
       const result = await embedMany({
         model: endpoint.embeddingModel(modelId),
         values: batch,

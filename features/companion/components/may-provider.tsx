@@ -44,6 +44,7 @@ export function MayProvider({
 }) {
   const thread = useMayConversation(lessonId, conversation)
   return (
+    // react-doctor-disable-next-line react-doctor/jsx-no-constructed-context-values -- the provider renders only when the thread or a prop changed, so the value is new each time
     <MayContext value={{ lessonTitle, questionLabels, transcribed, declined, timeZone, thread }}>{children}</MayContext>
   )
 }

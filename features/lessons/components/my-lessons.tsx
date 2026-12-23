@@ -4,6 +4,7 @@ import { useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
+import { RULE_KEYS } from '@/features/lessons/rule-keys'
 import type { ShareOutcome } from '@/features/lessons/services/lesson-sharing'
 import type { MyLesson } from '@/features/lessons/services/member-lessons'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
@@ -20,21 +21,6 @@ export type MyLessonsActions = {
 }
 
 type Dialogue = { kind: 'delete' | 'share' | 'remove'; id: string } | { kind: 'unmet'; rules: PublicationRule[] }
-
-// Message keys of the publication rules, in the order the rules are checked.
-export const RULE_KEYS = {
-  lesson_title: 'ruleLessonTitle',
-  lesson_goal: 'ruleLessonGoal',
-  lesson_has_video_or_slides: 'ruleLessonHasVideoOrSlides',
-  lesson_has_quiz: 'ruleLessonHasQuiz',
-  video_source: 'ruleVideoSource',
-  quiz_has_question: 'ruleQuizHasQuestion',
-  question_two_choices: 'ruleQuestionTwoChoices',
-  question_one_correct: 'ruleQuestionOneCorrect',
-  question_choice_explanations: 'ruleQuestionChoiceExplanations',
-  content_shape: 'ruleContentShape',
-  slide_image: 'ruleSlideImage',
-} as const satisfies Record<PublicationRule, string>
 
 // The title and the body of each confirmation.
 const CONFIRM = {

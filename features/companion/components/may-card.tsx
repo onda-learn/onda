@@ -54,7 +54,9 @@ export function MayCard({
     const hold = () => (held.current = true)
     const events = ['wheel', 'touchmove', 'keydown'] as const
     for (const e of events) window.addEventListener(e, hold, { passive: true })
-    return () => events.forEach((e) => window.removeEventListener(e, hold))
+    return () => {
+      for (const e of events) window.removeEventListener(e, hold)
+    }
   }, [])
   useEffect(() => {
     const now = `${learner}|${may}|${status}`

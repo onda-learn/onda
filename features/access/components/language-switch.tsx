@@ -20,6 +20,7 @@ export function LanguageSwitch({
   onChange?: (locale: LocaleCode) => void
 }) {
   const t = useTranslations('language')
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the saved language is only where the choice starts
   const [selected, setSelected] = useState(current)
   return (
     <>

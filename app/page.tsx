@@ -1,4 +1,5 @@
-import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { memberPage } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { HomeMay } from '@/features/companion/components/home-may'
 import { mayForHome } from '@/features/companion/services/may-for-home'
 import { createDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'

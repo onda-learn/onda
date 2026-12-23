@@ -46,6 +46,7 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
       await sql.begin(async (tx) => {
         await tx`delete from public.lesson_passages where lesson_id = ${lesson.id}`
         for (const [i, p] of pieces.entries()) {
+          // react-doctor-disable-next-line react-doctor/async-await-in-loop -- one transaction has one connection
           await tx`
             insert into public.lesson_passages (lesson_id, activity_id, kind, position, start_seconds, text, embedding, embedding_model)
             values (${lesson.id}, ${p.activityId}, ${p.kind}, ${p.position}, ${p.startSeconds}, ${p.text}, ${JSON.stringify(vectors[i])}::extensions.vector, ${model})`

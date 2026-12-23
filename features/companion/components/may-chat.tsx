@@ -20,6 +20,8 @@ const LEAVES: Choice['kind'][] = ['resume', 'alone', 'end']
 // The role play runs in the full-screen conversation, so its choices open it.
 const OPENS: Choice['kind'][] = ['rolePlay', 'again']
 
+const NO_CHOICES: Choice[] = []
+
 // Mây in a lesson step: the collapsed row, the expanded card and the full-screen conversation, over one thread.
 // A step renders this only when the installation has a model configured. The state of the card, the dialog and the unsent text
 // live here, so closing the dialog keeps the text (E04-REQ-23). The caller owns the rest: the thread, the run's status, the choices and the callbacks.
@@ -28,7 +30,7 @@ export function MayChat({
   place,
   returnTo,
   items,
-  choices = [],
+  choices = NO_CHOICES,
   status = 'idle',
   initialDraft = '',
   defaultExpanded = false,

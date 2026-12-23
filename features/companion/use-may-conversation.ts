@@ -37,6 +37,7 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
   const [state, dispatch] = useReducer(threadReducer, loaded, initialThread)
   const { runId, status } = state
 
+  // react-doctor-disable-next-line react-doctor/no-set-state-after-await-in-effect -- the cleanup aborts the signal, and the loop checks it before each dispatch
   useEffect(() => {
     if (!runId) return
     const stop = new AbortController()
@@ -47,6 +48,7 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
         import('@/features/companion/run-stream'),
       ])
       for await (const part of followRun(browserClient(supabase), runId, stop.signal)) {
+        if (stop.signal.aborted) return
         dispatch(
           part.ended
             ? {
@@ -113,10 +115,13 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
   const loadOlder = useCallback(async () => {
     if (lessonId !== null || loadingOlder || !state.hasMore || oldest === undefined) return
     setLoadingOlder(true)
-    const older = await attempt(() => loadOlderMessagesAction(oldest))
-    if (older.success) dispatch({ type: 'older', messages: older.data.messages, hasMore: older.data.hasMore })
-    else leave(older.error)
-    setLoadingOlder(false)
+    try {
+      const older = await attempt(() => loadOlderMessagesAction(oldest))
+      if (older.success) dispatch({ type: 'older', messages: older.data.messages, hasMore: older.data.hasMore })
+      else leave(older.error)
+    } finally {
+      setLoadingOlder(false)
+    }
   }, [lessonId, loadingOlder, state.hasMore, oldest, leave])
 
   // The first meeting's greeting is a run that the home page started: follow it like any reply.

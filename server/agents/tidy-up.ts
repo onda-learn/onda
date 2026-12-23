@@ -224,10 +224,12 @@ function write(
       }
     }
     for (const day of days) {
+      // react-doctor-disable-next-line react-doctor/js-index-maps -- a few days at most
       const entry = output.journal.find((e) => e.day === day)
       const [title, body] = entry ? [clip(entry.title, 80), clip(entry.body, 600)] : ['', '']
       const clean = title !== '' && body !== '' && !findDeclined(title) && !findDeclined(body)
       // On a conflict the cursor moves on. A live entry takes the new text, and a deleted one keeps what it holds.
+      // react-doctor-disable-next-line react-doctor/async-await-in-loop -- one transaction, and a few days at most
       await tx`
         insert into public.companion_journal_entries (id, member_id, day, title, body, read_through_seq, is_deleted, deleted_at, deleted_by)
         values (gen_random_uuid(), ${memberId}, ${day}, ${clean ? title : PLACEHOLDER}, ${clean ? body : PLACEHOLDER}, ${through}, ${!clean}, ${clean ? null : tx`now()`}, ${clean ? null : memberId})

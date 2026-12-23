@@ -65,7 +65,7 @@ function QuestionStep({
   const [selected, setSelected] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<string>()
   // A wrong answer is rated in the same call, so it may already hold the star.
-  const [star, setStar] = useState(false)
+  const star = useRef(false)
   // One id per submission and per rating: a retry resends it, so nothing is stored twice.
   const ids = useRef({ attempt: newAttemptId(), rating: newAttemptId() })
 
@@ -78,7 +78,7 @@ function QuestionStep({
     )
     if (r.success) {
       setFeedback(r.data.explanation)
-      setStar(r.data.starEarned)
+      star.current = r.data.starEarned
       setPhase(r.data.isCorrect ? 'correct' : 'wrong')
     } else if (!leave(r.error)) setPhase('offline')
   }
@@ -104,7 +104,7 @@ function QuestionStep({
       onSelect={setSelected}
       onCheck={() => void check()}
       onRate={(r) => void rate(r)}
-      onNext={() => onNext(star)}
+      onNext={() => onNext(star.current)}
     />
   )
 }
@@ -119,11 +119,11 @@ function CardStep({
   const leave = useStep()
   const [turned, setTurned] = useState(false)
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle')
-  const ratingId = useRef(newAttemptId())
+  const [ratingId] = useState(newAttemptId)
 
   async function rate(rating: RatingName) {
     setState('saving')
-    const r = await attempt(() => rateReviewCardAction({ ratingId: ratingId.current, itemId: card.itemId, rating }))
+    const r = await attempt(() => rateReviewCardAction({ ratingId, itemId: card.itemId, rating }))
     if (r.success) onNext(r.data.starEarned)
     else setState(leave(r.error) ? 'saving' : 'failed')
   }

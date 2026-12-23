@@ -1,4 +1,5 @@
-import { Unavailable, memberPage } from '@/features/access/components/member-page'
+import { memberPage } from '@/features/access/components/member-page'
+import { Unavailable } from '@/features/access/components/unavailable'
 import { MayEntry } from '@/features/companion/components/may-entry'
 import { MyOceanView } from '@/features/ocean/components/my-ocean-view'
 import { getOcean } from '@/features/ocean/services/ocean-reads'

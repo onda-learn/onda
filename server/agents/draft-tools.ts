@@ -58,10 +58,10 @@ const readDraft = defineTool({
       const [lesson] =
         await tx`select version, title, goal from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
       if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
-      const [deck] =
-        await tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`
-      const questions =
-        await tx`select q.id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`
+      const [[deck], questions] = await Promise.all([
+        tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`,
+        tx`select q.id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
+      ])
       const slides = slidesContentSchema.safeParse(deck?.content)
       return {
         version: lesson.version,
@@ -213,9 +213,10 @@ const generateSlideImageTool = defineTool({
     const lessonId = draftOf(ctx)
     // Before the model is called: the draft is the author's, is at the version the model read, and has the slide.
     const { slides, names } = await ctx.db(async (tx) => {
-      const [me] = await tx`select display_name, nickname from public.members where id = ${ctx.member.id}`
-      const [lesson] =
-        await tx`select version from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
+      const [[me], [lesson]] = await Promise.all([
+        tx`select display_name, nickname from public.members where id = ${ctx.member.id}`,
+        tx`select version from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`,
+      ])
       if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
       if (lesson.version !== read)
         throw new ToolError(

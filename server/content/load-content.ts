@@ -181,6 +181,7 @@ export async function insertContent(
   ] as const) {
     if (list.length > 0)
       must(
+        // react-doctor-disable-next-line react-doctor/async-await-in-loop -- two writes, in order
         await client
           .from('courses')
           .update({ status })

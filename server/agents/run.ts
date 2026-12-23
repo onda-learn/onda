@@ -218,6 +218,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     await sql.begin(async (tx) => {
       // A call to the image model is a model call of its own, before the tool step that made it (ADR-0036 decision 7).
       for (const image of imageSteps) {
+        // react-doctor-disable-next-line react-doctor/async-await-in-loop -- each step takes the next position
         await tx`
           insert into public.agent_run_steps (run_id, position, kind, model_class, model, started_at, ended_at)
           values (${runId}, ${position}, 'model_call', 'image', ${image.model}, ${image.startedAt}, ${image.endedAt})`

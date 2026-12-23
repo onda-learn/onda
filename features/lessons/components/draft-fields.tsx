@@ -103,6 +103,7 @@ export function ListFields({
   return (
     <div className="flex flex-col gap-2">
       {items.map((item, i) => (
+        // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- the field is controlled and its text changes as the member types, so the place is the identity
         <div key={i} className="flex items-end gap-1">
           <div className="flex-1">
             <Field

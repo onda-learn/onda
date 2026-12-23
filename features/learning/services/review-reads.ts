@@ -11,17 +11,19 @@ export async function replayLinks(
 ): Promise<Result<Map<string, string>>> {
   const questions = cards.flatMap((c) => (c.kind === 'question' ? [c] : []))
   if (questions.length === 0) return ok(new Map())
-  const rows = await client
-    .from('quiz_questions')
-    .select('id, lesson_id, activity_id')
-    .in(
-      'id',
-      questions.map((q) => q.question.id),
-    )
-  const activities = await client
-    .from('lesson_activities')
-    .select('id, lesson_id, kind, position')
-    .in('lesson_id', [...new Set(questions.map((q) => q.lessonId))])
+  const [rows, activities] = await Promise.all([
+    client
+      .from('quiz_questions')
+      .select('id, lesson_id, activity_id')
+      .in(
+        'id',
+        questions.map((q) => q.question.id),
+      ),
+    client
+      .from('lesson_activities')
+      .select('id, lesson_id, kind, position')
+      .in('lesson_id', [...new Set(questions.map((q) => q.lessonId))]),
+  ])
   if (rows.error || activities.error) return fail('unavailable')
   const links = new Map<string, string>()
   for (const q of rows.data) {

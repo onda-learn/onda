@@ -173,41 +173,11 @@ function Body({
   }
 
   const suggestFor = showSuggestions(items)
-  const sendable = canSend(draft, status)
-  // The conversation outside lessons has no place of its own: it opens from several screens.
-  const where = (p: Place) => (p.step === 'home' ? '' : contextLine([lesson, t(STEP[p.step]), p.position]))
+  const where = useContextLineOf(lesson)
 
   return (
     <>
-      <div className="flex flex-none items-center gap-2 border-b border-line px-3.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <DialogClose asChild>
-          <button
-            type="button"
-            aria-label={t('close')}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-tile"
-          >
-            <svg {...icon} strokeWidth={2.4}>
-              <path d="M15 5L8 12L15 19" />
-            </svg>
-          </button>
-        </DialogClose>
-        <Image src="/brand/may.svg" alt="" width={44} height={44} unoptimized className="shrink-0" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <DialogTitle className="text-lg font-bold leading-tight">{t('name')}</DialogTitle>
-            <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
-          </div>
-          {where(place) && <p className="truncate text-sm text-muted">{where(place)}</p>}
-        </div>
-        <DialogClose asChild>
-          <button
-            type="button"
-            className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary"
-          >
-            {t(BACK[returnTo ?? (place.step === 'home' ? 'home' : returnTarget(place.step))])}
-          </button>
-        </DialogClose>
-      </div>
+      <Header place={place} returnTo={returnTo} where={where} />
 
       <div
         ref={thread}
@@ -228,29 +198,9 @@ function Body({
           </div>
         )}
         <div role="log" aria-live="off" aria-busy={status === 'replying'}>
-          {items.map((item) =>
-            item.kind === 'day' ? (
-              <div
-                key={item.id}
-                role="separator"
-                aria-label={item.label}
-                className="mb-3 mt-1 text-center text-sm font-semibold text-muted"
-              >
-                <span aria-hidden>{item.label}</span>
-              </div>
-            ) : item.kind === 'opened' ? (
-              <div key={item.id}>
-                {where(item.place) && (
-                  <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>
-                )}
-                <Bubble from="may">{t(OPENING[item.place.step])}</Bubble>
-              </div>
-            ) : (
-              <Bubble key={item.id} from={item.kind}>
-                {item.text}
-              </Bubble>
-            ),
-          )}
+          {items.map((item) => (
+            <Entry key={item.id} item={item} where={where} />
+          ))}
         </div>
         {status === 'replying' && items.at(-1)?.id !== 'streaming' && (
           <Bubble from="may">
@@ -267,20 +217,7 @@ function Body({
             </StateNotice>
           </div>
         )}
-        {suggestFor && !short && (
-          <div className="flex flex-wrap gap-2">
-            {SUGGEST[suggestFor].map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => onSuggest(t(key))}
-                className="min-h-11 rounded-full border border-[#d8d4fa] px-3.5 text-sm font-bold text-primary"
-              >
-                {t(key)}
-              </button>
-            ))}
-          </div>
-        )}
+        {suggestFor && !short && <Suggestions step={suggestFor} onSuggest={onSuggest} />}
       </div>
       <p role="status" className="sr-only">
         {announced}
@@ -314,56 +251,158 @@ function Body({
             </svg>
           </button>
         )}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (sendable) onSubmit()
-            field.current?.focus({ preventScroll: true })
-          }}
-          className="flex items-end gap-1.5 rounded-3xl border border-line bg-tile p-1.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus focus-within:shadow-[0_0_0_5px_var(--color-ink)]"
-        >
-          <textarea
-            ref={field}
-            rows={1}
-            value={draft}
-            aria-label={t('message')}
-            placeholder={t('message')}
-            enterKeyHint="send"
-            maxLength={MAX_MESSAGE_CHARACTERS}
-            onChange={(e) => onDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (!submitsOnKey({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) return
-              e.preventDefault()
-              e.currentTarget.form?.requestSubmit()
-            }}
-            className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent p-2.5 text-base focus-visible:shadow-none! focus-visible:outline-0!"
-          />
-          {status === 'replying' ? (
-            <button
-              type="button"
-              aria-label={t('stop')}
-              onClick={onStop}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor">
-                <rect x="5" y="5" width="14" height="14" rx="3" />
-              </svg>
-            </button>
-          ) : (
-            <button
-              type="submit"
-              aria-label={t('send')}
-              disabled={!sendable}
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink"
-            >
-              <svg {...icon} strokeWidth={2.5}>
-                <path d="M12 20V4M5 11L12 4L19 11" />
-              </svg>
-            </button>
-          )}
-        </form>
+        <Composer field={field} draft={draft} status={status} onDraft={onDraft} onSubmit={onSubmit} onStop={onStop} />
       </div>
     </>
+  )
+}
+
+// The conversation outside lessons has no place of its own: it opens from several screens.
+function useContextLineOf(lesson: string) {
+  const t = useTranslations('companion')
+  return (p: Place) => (p.step === 'home' ? '' : contextLine([lesson, t(STEP[p.step]), p.position]))
+}
+
+function Header({
+  place,
+  returnTo,
+  where,
+}: Pick<ConversationProps, 'place' | 'returnTo'> & { where: (p: Place) => string }) {
+  const t = useTranslations('companion')
+  return (
+    <div className="flex flex-none items-center gap-2 border-b border-line px-3.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+      <DialogClose asChild>
+        <button
+          type="button"
+          aria-label={t('close')}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-tile"
+        >
+          <svg {...icon} strokeWidth={2.4}>
+            <path d="M15 5L8 12L15 19" />
+          </svg>
+        </button>
+      </DialogClose>
+      <Image src="/brand/may.svg" alt="" width={44} height={44} unoptimized className="shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <DialogTitle className="text-lg font-bold leading-tight">{t('name')}</DialogTitle>
+          <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
+        </div>
+        {where(place) && <p className="truncate text-sm text-muted">{where(place)}</p>}
+      </div>
+      <DialogClose asChild>
+        <button
+          type="button"
+          className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary"
+        >
+          {t(BACK[returnTo ?? (place.step === 'home' ? 'home' : returnTarget(place.step))])}
+        </button>
+      </DialogClose>
+    </div>
+  )
+}
+
+function Entry({ item, where }: { item: ThreadItem; where: (p: Place) => string }) {
+  const t = useTranslations('companion')
+  if (item.kind === 'day') {
+    return (
+      <div role="separator" aria-label={item.label} className="mb-3 mt-1 text-center text-sm font-semibold text-muted">
+        <span aria-hidden>{item.label}</span>
+      </div>
+    )
+  }
+  if (item.kind === 'opened') {
+    return (
+      <div>
+        {where(item.place) && (
+          <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>
+        )}
+        <Bubble from="may">{t(OPENING[item.place.step])}</Bubble>
+      </div>
+    )
+  }
+  return <Bubble from={item.kind}>{item.text}</Bubble>
+}
+
+function Suggestions({ step, onSuggest }: { step: Place['step']; onSuggest: (text: string) => void }) {
+  const t = useTranslations('companion')
+  return (
+    <div className="flex flex-wrap gap-2">
+      {SUGGEST[step].map((key) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => onSuggest(t(key))}
+          className="min-h-11 rounded-full border border-[#d8d4fa] px-3.5 text-sm font-bold text-primary"
+        >
+          {t(key)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function Composer({
+  field,
+  draft,
+  status,
+  onDraft,
+  onSubmit,
+  onStop,
+}: Pick<ConversationProps, 'draft' | 'status' | 'onDraft' | 'onSubmit' | 'onStop'> & {
+  field: React.RefObject<HTMLTextAreaElement | null>
+}) {
+  const t = useTranslations('companion')
+  const sendable = canSend(draft, status)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (sendable) onSubmit()
+        field.current?.focus({ preventScroll: true })
+      }}
+      className="flex items-end gap-1.5 rounded-3xl border border-line bg-tile p-1.5 focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-focus focus-within:shadow-[0_0_0_5px_var(--color-ink)]"
+    >
+      <textarea
+        ref={field}
+        rows={1}
+        value={draft}
+        aria-label={t('message')}
+        placeholder={t('message')}
+        enterKeyHint="send"
+        maxLength={MAX_MESSAGE_CHARACTERS}
+        onChange={(e) => onDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (!submitsOnKey({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) return
+          e.preventDefault()
+          e.currentTarget.form?.requestSubmit()
+        }}
+        className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent p-2.5 text-base focus-visible:shadow-none! focus-visible:outline-0!"
+      />
+      {status === 'replying' ? (
+        <button
+          type="button"
+          aria-label={t('stop')}
+          onClick={onStop}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor">
+            <rect x="5" y="5" width="14" height="14" rx="3" />
+          </svg>
+        </button>
+      ) : (
+        <button
+          type="submit"
+          aria-label={t('send')}
+          disabled={!sendable}
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink"
+        >
+          <svg {...icon} strokeWidth={2.5}>
+            <path d="M12 20V4M5 11L12 4L19 11" />
+          </svg>
+        </button>
+      )}
+    </form>
   )
 }
 

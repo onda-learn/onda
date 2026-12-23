@@ -284,11 +284,11 @@ const getLearningPath = defineTool({
     const now = new Date()
     const day = dayBounds(now, timeZone)
     return ctx.db(async (tx) => {
-      const progress =
-        await tx`select lesson_id, activity_id, created_at from public.activity_progress where member_id = ${me}`
-      const answers =
-        await tx`select question_id, lesson_id, is_correct, created_at from public.question_attempts where member_id = ${me}`
-      const ratings = await tx`select created_at, ends_review from public.review_ratings where member_id = ${me}`
+      const [progress, answers, ratings] = await Promise.all([
+        tx`select lesson_id, activity_id, created_at from public.activity_progress where member_id = ${me}`,
+        tx`select question_id, lesson_id, is_correct, created_at from public.question_attempts where member_id = ${me}`,
+        tx`select created_at, ends_review from public.review_ratings where member_id = ${me}`,
+      ])
       const lessonIds = [...new Set([...progress, ...answers].map((r) => r.lesson_id as string))]
       const questionIds = [...new Set(answers.map((r) => r.question_id as string))]
       const lessons =

@@ -31,6 +31,7 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
           {title(slide.title)}
           <ul className="flex flex-col gap-2">
             {slide.points.map((point, i) => (
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- the slide is fixed text that never reorders, and two lines may be equal
               <li key={i} className="flex gap-2.5 text-base">
                 <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-primary" />
                 <span>{point}</span>
@@ -62,11 +63,12 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
           {picture}
           {title(slide.title)}
           <div className="grid gap-3 wide:grid-cols-2">
-            {[slide.left, slide.right].map((side, i) => (
-              <section key={i} className="rounded-lg bg-tile p-3.5">
+            {Object.entries({ left: slide.left, right: slide.right }).map(([place, side]) => (
+              <section key={place} className="rounded-lg bg-tile p-3.5">
                 <h3 className="mb-2 text-base font-bold">{side.label}</h3>
                 <ul className="flex flex-col gap-1.5">
                   {side.points.map((point, j) => (
+                    // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- the slide is fixed text that never reorders, and two lines may be equal
                     <li key={j} className="text-base">
                       {point}
                     </li>
@@ -84,6 +86,7 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
           {title(slide.title)}
           <ol className="flex flex-col gap-2.5">
             {slide.steps.map((step, i) => (
+              // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- the slide is fixed text that never reorders, and two lines may be equal
               <li key={i} className="flex gap-3 text-base">
                 <span
                   aria-hidden

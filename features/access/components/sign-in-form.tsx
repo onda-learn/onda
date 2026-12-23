@@ -21,6 +21,7 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
           {tu('body')}
         </StateNotice>
       )}
+      {/* react-doctor-disable-next-line react-doctor/no-prevent-default -- the form needs its client handler for the pending and error states */}
       <form
         className="flex flex-1 flex-col"
         onSubmit={(e) => {
@@ -93,6 +94,7 @@ export function SignInCodeForm({
           {tu('body')}
         </StateNotice>
       )}
+      {/* react-doctor-disable-next-line react-doctor/no-prevent-default -- the form needs its client handler for the pending and error states */}
       <form
         className="flex flex-1 flex-col"
         onSubmit={(e) => {

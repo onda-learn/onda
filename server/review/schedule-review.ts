@@ -40,5 +40,6 @@ export async function scheduleReview({
         } as typeof fresh)
   const next = fsrs.review({ card, grade: grades[rating], now }).card
   const days = Math.max(1, Math.round(next.scheduledDays))
+  // react-doctor-disable-next-line react-doctor/no-json-parse-stringify-clone -- the stored state is JSON, so dates must become strings
   return { schedule: JSON.parse(JSON.stringify(next)) as Stored, dueAt: localMidnight(now, timeZone, days) }
 }

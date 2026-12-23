@@ -52,6 +52,7 @@ function dayNumber(iso: string | number, timeZone: string): number {
     month: 'numeric',
     day: 'numeric',
   }).formatToParts(new Date(iso))
+  // react-doctor-disable-next-line react-doctor/no-non-null-assertion-on-maybe-undefined-result -- these date options always give every part
   const n = (type: string) => Number(parts.find((p) => p.type === type)!.value)
   return Date.UTC(n('year'), n('month') - 1, n('day')) / DAY_MS
 }

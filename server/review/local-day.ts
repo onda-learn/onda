@@ -11,6 +11,7 @@ const parts = (t: number, timeZone: string) => {
     second: 'numeric',
     hourCycle: 'h23',
   }).formatToParts(new Date(t))
+  // react-doctor-disable-next-line react-doctor/no-non-null-assertion-on-maybe-undefined-result -- these date options always give every part
   const n = (type: string) => Number(p.find((x) => x.type === type)!.value)
   return {
     year: n('year'),
