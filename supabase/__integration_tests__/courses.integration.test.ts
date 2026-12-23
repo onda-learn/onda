@@ -59,11 +59,11 @@ describe('courses: update', () => {
     expect(await updaters(c, table, async () => ({ id: await newCourse('published') }), { description: 'Changed' })).toEqual(only('admin'))
   })
 
-  it('sets published_at when the status becomes published, and clears it on draft', async () => {
+  it('sets published_at when the status becomes published, and clears it on unpublished', async () => {
     const id = await newCourse()
     expect(await canUpdate(c.admin, table, { id }, { status: 'published' })).toBe(true)
     expect((await stored(table, { id }))?.published_at).not.toBeNull()
-    expect(await canUpdate(c.admin, table, { id }, { status: 'draft' })).toBe(true)
+    expect(await canUpdate(c.admin, table, { id }, { status: 'unpublished' })).toBe(true)
     expect((await stored(table, { id }))?.published_at).toBeNull()
   })
 
@@ -99,7 +99,7 @@ describe('courses: constraints', () => {
     expect(await code({ title: 'x'.repeat(120), description: 'x'.repeat(500) })).toBeNull()
   })
 
-  it('accepts only draft or published as status', async () => {
+  it('accepts only draft, published or unpublished as status', async () => {
     expect(await code({ title: 'C', status: 'hidden' })).toBe('23514')
   })
 

@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.12.0
+version: 1.14.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
@@ -209,7 +209,7 @@ Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). E
 | Lesson | A reusable unit with one goal and ordered activities | Draft, shared, published | Onda |
 | Learning activity | One step in a lesson: Video, Slides or Quiz | Added, reordered or removed in a draft | Onda |
 | Audience | Members allowed to see a lesson | Access granted or removed | Organization in Onda |
-| Course | An ordered journey through lectures | Member joins or leaves | Onda |
+| Course | An ordered journey through lectures | Draft, published, unpublished. A member is added or removed. | Onda |
 | Lecture | A section of a course that groups lessons at one landmark | Upcoming, current, completed | Onda |
 | Streak | Consecutive days of learning | Starts, grows or ends | Onda |
 | Star | A unit of personal reward | Earned through learning | Onda |
@@ -244,6 +244,8 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-10 — Install and stay current.** An operator at another organization creates a Supabase project, writes the settings and runs one database command. They start Onda, check the version report and invite the first admin (E12, E08). Two months later a new release appears. They read its upgrade notes, back up, run the database command of the new image and restart. Members find their progress as before.
 
+**UJ-11 — See only my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner opens Explore, picks an open course by its cover and tries its first lesson. The next day that course is on their home page, beside the one they were added to.
+
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
@@ -266,6 +268,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-11 | **Lasting companion** | E10 | OKR-1 |
 | CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
 | CAP-13 | **Installation and upgrades** | E12 | — |
+| CAP-14 | **Course audience** | E13 | OKR-1 |
 
 ## Epic map
 <!-- open -->
@@ -420,6 +423,25 @@ Check that a fresh Supabase Cloud project and a fresh self-hosted stack each rea
 Moves no OKR. A pilot outside the project team needs it. Uses the migrations and settings (E08) and the worker (E04).
 
 [ASSUMPTION: Nobody outside the project team has installed Onda. The guides are untested until someone does.]
+
+### E13: See my courses
+
+**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and each learner's home page shows only their courses. The [courses page](../../../docs/features/courses.md#who-reads-a-course) holds the rules.
+In scope:
+
+- **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.
+- **Unpublish.** An admin takes a published course away and can publish it again. It never returns to draft.
+- **Lessons.** A lesson follows its courses: it is open when one of them is open to the member and not unpublished. A lesson in no course stays open to every member.
+- **My courses.** The home page shows the courses a member was added to and the courses they started.
+- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. A course has an optional cover image.
+- **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
+- **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
+
+Groups, an administration screen, deadlines, required completion and reminders are out of scope.
+Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.
+Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
+
+[ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]
 
 ## Deferred decisions and risks
 <!-- open -->

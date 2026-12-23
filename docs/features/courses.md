@@ -3,11 +3,11 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
-description: "How a course arranges lessons into lectures, and how a learner sees their place on the course map."
+updated: 2026-12-23
+description: "How a course arranges lessons into lectures, who reads it, and how a learner finds courses and sees their place on the course map."
 audience: [learner, admin]
 shipped: true
-related: [README.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
+related: [README.md, ../workflows/manage-course.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
@@ -19,17 +19,29 @@ A course arranges existing lessons into an ordered path. An admin builds it, and
 
 A course has ordered lectures. A lecture has ordered lessons. A course places a lesson by reference, so the lesson itself stays unchanged. A lesson appears at most once in a course, and can belong to several courses or to none.
 
+## Who reads a course
+
+A course is for everyone or for invited members. The default is everyone.
+
+- **Course members.** An admin adds a member to a course, one member at a time, in Supabase Studio ([Manage a course](../workflows/manage-course.md)). There is no group. Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
+- **Reading a course.** A member reads a published course when it is for everyone or when they are its member. Any other course appears nowhere, and its link shows the not-found state. An admin reads every published course without being added.
+- **Lessons.** A lesson in no course is open to every member. A lesson placed in courses is open to a member when one of those courses is for everyone or has them as a member, and is not unpublished. A draft course counts, so a draft course for invited members already hides its lessons. The author and an admin always read the lesson.
+- **Losing a course.** A member removed from a course, or whose course is unpublished, loses it at the next check. Their progress, stars, reef and review records stay. The [daily review](daily-review.md) offers no item of a lesson they cannot read, and offers it again when access returns. My Ocean keeps the reef piece and names no lesson. Nothing tells the member.
+- **No obligation.** Being added to a course sets no deadline, no required completion and no reminder.
+
 ## What members see
 
-**Built.** The lesson list has its own screen, the Lessons tab of the bottom bar. It shows each published course with its lectures and lessons in order. Lessons that belong to no course follow in their own list. Each lesson card shows its state: a check mark when every activity is done, "N/M" while some are, nothing before. Onda hides a lecture that has no published lesson. A lesson that is still a draft stays hidden, even inside a published course.
+**Explore.** A tab of the [bar](my-ocean.md#the-bottom-bar) lists every course the member can read as cover cards, by title. Each card shows the cover, the title and the state: the count of stops before a start, "N of M stops done" with a bar, or finished. A search by title narrows the list and ignores accents. A card opens the course map. A course has an optional cover image, set in Studio. Without one it shows its theme artwork.
 
-The [home page](my-ocean.md#the-home-page) shows each published course as one card in a sideways row, below the first screen: theme artwork, title, "N of M stops done" and a link to its map. With no published course the row is absent. The lesson being learned stays one tap from Home through the keep-learning card. Any other lesson is two taps away, through the Lessons tab.
+**My courses.** The [home page](my-ocean.md#the-home-page) shows the member's own courses as cards in a sideways row, below the first screen: the courses they were added to and the courses they have started. A course is started when an activity of one of its lessons is complete. A finished course leaves the row. Started courses come first, last learned first. Courses not started follow, newest addition first. With none, the row is absent.
 
-A member opens any published lesson directly. A course never locks a lesson. A course needs no joining.
+**Lessons tab.** One list of every lesson the member can read, in a course or not, by title, with a search by title. Each lesson shows its state: a check mark when every activity is done, "N/M" while some are, nothing before. Below its title it names the courses that hold it and that the member can read. A course name opens its map. A lesson that is still a draft stays hidden, even inside a published course.
+
+The lesson being learned stays one tap from Home through the keep-learning card. A member opens any lesson they can read directly. A course never locks a lesson. A course needs no joining.
 
 ### Course map
 
-**Built.** Each published course opens as a themed map. The Lessons tab and the home page show each course with its count of done stops and a link to its map. A course that is a draft, deleted or unknown shows a not-found state.
+**Built.** Each published course that the member can read opens as a themed map. Explore and the home page show a course with its count of done stops and a link to its map. A course that is a draft, unpublished, deleted, unknown or not open to the member shows a not-found state.
 
 - Each lecture is a landmark, in order. Each published lesson is one stop on the path, in course order. A draft lesson and a lecture with no published lesson stay hidden.
 - A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
@@ -49,7 +61,9 @@ The map adds no progress record. It reads the member's lesson progress ([learnin
 
 ## Publication and removal
 
-A course is a draft until an admin publishes it. An admin can change the arrangement of a published course at any time. Rearranging a course changes no lesson and no learning record.
+A course is a draft, published or unpublished. It is a draft until an admin publishes it. An admin can change the arrangement of a published course at any time. Rearranging a course changes no lesson and no learning record.
+
+An admin unpublishes a published course and can publish it again. A course that was published never returns to draft, so a draft is a course nobody has seen. An unpublished course disappears from Onda for everyone, admins included. An admin still reads and changes it in Supabase Studio. It opens no lesson: its lessons stay readable only through another course that is open to the member. To keep a lesson open, an admin takes it out of the course first. Publishing the course again shows everything as before.
 
 An admin can delete a course. Onda hides a deleted course and keeps its lessons.
 

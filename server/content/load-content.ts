@@ -86,7 +86,7 @@ export function prepareContent(content: SeedContent, adminId: string, files: Con
 
 // Courses go in first as drafts and are published last: an interrupted load shows members no half course.
 export async function insertContent(client: SupabaseClient, { adminId, lessons: built, courses }: ReturnType<typeof prepareContent>): Promise<void> {
-  must(await client.from('courses').insert(courses.map((c) => ({ ...c.row, status: 'draft' }))), 'courses')
+  must(await client.from('courses').insert(courses.map((c) => ({ ...c.row, audience: c.audience ?? 'everyone', status: 'draft' }))), 'courses')
   must(await client.from('lessons').insert(built.map((b) => b.row)), 'lessons')
   must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
   must(await client.from('lesson_captions').insert(built.flatMap((b) => b.captions)), 'captions')
@@ -115,5 +115,8 @@ export async function insertContent(client: SupabaseClient, { adminId, lessons: 
     }),
   )
   must(await client.from('lecture_lessons').insert(placements), 'placements')
-  must(await client.from('courses').update({ status: 'published' }).in('id', courses.map((c) => c.row.id)), 'publish courses')
+  // A hidden course goes from draft straight to unpublished: it is never published.
+  for (const [status, list] of [['published', courses.filter((c) => c.status !== 'unpublished')], ['unpublished', courses.filter((c) => c.status === 'unpublished')]] as const) {
+    if (list.length > 0) must(await client.from('courses').update({ status }).in('id', list.map((c) => c.row.id)), `${status} courses`)
+  }
 }

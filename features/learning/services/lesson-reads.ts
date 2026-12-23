@@ -3,10 +3,13 @@ import type { Course, LessonListItem } from '@/features/learning/components/less
 import { countCompleted } from '@/features/learning/services/build-course-map'
 import { replayPositionOf } from '@/features/learning/services/replay-position'
 import { buildLessonList } from '@/features/learning/services/build-lesson-list'
+import { buildSearchLessons } from '@/features/learning/services/build-search-lessons'
+import type { SearchLesson } from '@/features/learning/components/lesson-search-list'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema, type Slide, type VideoContent } from '@/server/lessons/lesson-content'
 import { z } from 'zod'
 import { fail, ok, type Result } from '@/server/result'
+import { readAll } from '@/server/supabase/read-all'
 import type { Database } from '@/server/supabase/database.types'
 
 // A link with a malformed id is a lesson that is not there.
@@ -49,7 +52,9 @@ export async function listLessons(client: Client, memberId: string): Promise<Res
     client.from('lectures').select('id, course_id, title, position'),
     client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
     client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),
-    client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId),
+    readAll((from, to) =>
+      client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+    ),
   ])
   for (const r of [courses, lectures, placements, lessons, progress]) if (r.error) return failure('listLessons', r.error)
 
@@ -61,7 +66,31 @@ export async function listLessons(client: Client, memberId: string): Promise<Res
       placements: placements.data!,
       lessons: lessons.data!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts,
-      completedCounts: countCompleted(progress.data!),
+      completedCounts: countCompleted(progress.rows!),
+    }),
+  )
+}
+
+// The Lessons tab: every lesson the member can read, with the readable courses that hold it. RLS decides what each read returns.
+export async function listSearchLessons(client: Client, memberId: string): Promise<Result<SearchLesson[]>> {
+  const [courses, lectures, placements, lessons, progress] = await Promise.all([
+    client.from('courses').select('id, title').eq('status', 'published'),
+    client.from('lectures').select('id, course_id'),
+    readAll((from, to) => client.from('lecture_lessons').select('lecture_id, lesson_id').order('id').range(from, to)),
+    readAll((from, to) => client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published').order('id').range(from, to)),
+    readAll((from, to) =>
+      client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+    ),
+  ])
+  for (const r of [courses, lectures, placements, lessons, progress]) if (r.error) return failure('listSearchLessons', r.error)
+  return ok(
+    buildSearchLessons({
+      courses: courses.data!,
+      lectures: lectures.data!,
+      placements: placements.rows!,
+      lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
+      activityCounts: Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
+      completedCounts: countCompleted(progress.rows!),
     }),
   )
 }

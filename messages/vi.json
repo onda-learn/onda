@@ -45,27 +45,28 @@
     "home": "Trang chủ",
     "lessons": "Bài học",
     "review": "Ôn tập",
-    "me": "Tôi"
+    "explore": "Khám phá"
   },
   "home": {
     "keepLearning": "Học tiếp",
     "allDone": "Bạn đã học hết các bài.",
     "openLessons": "Xem bài học",
-    "greetingFirst": "Mình cùng trồng cụm san hô đầu tiên nhé.",
-    "greetingToday": "Hôm nay bạn học tốt lắm.",
-    "greetingPlain": "Rất vui được gặp lại bạn.",
-    "greetingBack": "Chào bạn quay lại, rạn san hô vẫn như cũ.",
+    "greetingFirst": "Làm quen Mây.",
+    "greetingToday": "Hôm nay học tốt lắm.",
+    "greetingPlain": "Vui gặp lại bạn.",
+    "greetingBack": "Mừng bạn quay lại.",
+    "profileLink": "Hồ sơ của bạn",
     "progress": "Đã xong {done}/{total} bước",
     "courses": "Khóa học"
   },
   "lessonList": {
     "title": "Bài học",
-    "otherLessons": "Bài học khác",
     "emptyTitle": "Chưa có bài học nào.",
     "emptyBody": "Bài học sẽ hiện ở đây.",
-    "openMap": "Mở bản đồ",
     "done": "Đã xong",
-    "progress": "Đã xong {done}/{total} bước"
+    "progress": "Đã xong {done}/{total} bước",
+    "search": "Tìm bài học",
+    "noMatch": "Không có bài học nào khớp."
   },
   "courseMap": {
     "mapLabel": "Bản đồ khóa học",
@@ -472,5 +473,13 @@
     "askSlides": "Giải thích slide này",
     "suggestSlidesA": "Giải thích slide này",
     "suggestSlidesB": "Ví dụ khác"
+  },
+  "explore": {
+    "title": "Khám phá",
+    "search": "Tìm khoá học",
+    "noMatch": "Không có khoá học nào khớp.",
+    "none": "Chưa có khoá học nào.",
+    "stops": "{total} bài",
+    "done": "Đã xong"
   }
 }

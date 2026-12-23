@@ -4,7 +4,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 export default function Page() {
   return memberPage(() => (
-    <ScreenShell nav={{ current: 'me' }}>
+    <ScreenShell nav={{}}>
       <PrivacyStatement backHref="/profile" />
     </ScreenShell>
   ))

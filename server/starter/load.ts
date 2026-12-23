@@ -68,7 +68,8 @@ export async function loadStarter(client: SupabaseClient, languages: Locale[], l
     const found = await client.from('courses').select('status').eq('title', course.title).eq('is_deleted', false).limit(1)
     if (found.error) throw new Error(`course lookup: ${found.error.message}`)
     if (found.data.length > 0) {
-      const draft = found.data[0]!.status === 'draft' ? ' It is a draft: members do not see it.' : ''
+      const status = found.data[0]!.status
+      const draft = status === 'published' ? '' : ` It is ${status === 'draft' ? 'a draft' : 'unpublished'}: members do not see it.`
       log(`skipped ${name}: a course with this title is already there.${draft}`)
       continue
     }

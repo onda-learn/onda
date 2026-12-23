@@ -54,7 +54,8 @@ A new installation holds no lesson. The image carries one course to start with: 
 - Each course has three lectures and eleven published lessons. A lesson has a video, its transcript, captions in the other language, a quiz and flashcards.
 - The videos are links to YouTube. A learner whose network blocks YouTube cannot play them.
 - The lessons are published by the admin who has been a member longest. With no admin, the command loads nothing.
-- Running the command again changes nothing. It skips a course whose title is already there.
+- The course is published and for everyone, so every member of the organization can learn it.
+- Running the command again changes nothing. It skips a course whose title is already there, also when an admin has unpublished it.
 - An upgrade does not change a loaded course. An admin can remove its lessons like any other lesson.
 
 [ADR-0039](../adr/0039-starter-course.md) holds the reasons.

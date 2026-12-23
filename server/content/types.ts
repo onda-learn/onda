@@ -26,6 +26,11 @@ export type SeedCourse = {
   title: string
   theme: 'islands' | 'mountains' | 'space'
   description: string
+  // Default: for everyone, published. `unpublished` loads it hidden. `cover` and `members` are for the seed only.
+  audience?: 'everyone' | 'invited'
+  status?: 'unpublished'
+  cover?: true
+  members?: 'learner'[]
   // Each lecture places lessons by key, in order.
   lectures: { title: string; lessons: string[] }[]
 }

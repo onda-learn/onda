@@ -24,7 +24,8 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
-| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published. | Admins |
+| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published and open to them. | Admins |
+| [`course_members`](course-members.md) | Built | One member added to one course. | Admins. That member. | Admins |
 | [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | Admins |
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
@@ -55,6 +56,9 @@ erDiagram
   lessons ||--o{ lesson_sources : "keeps"
   lesson_sources }o--o| files : "document stores"
   courses ||--o{ lectures : "orders"
+  courses ||--o{ course_members : "admits"
+  members ||--o{ course_members : "added in"
+  courses }o--o| files : "cover shows"
   lectures ||--o{ lecture_lessons : "orders"
   lessons ||--o{ lecture_lessons : "placed in"
   members ||--o{ question_attempts : "owns"

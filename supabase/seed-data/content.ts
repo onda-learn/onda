@@ -9,6 +9,8 @@ import type { SeedCourse, SeedLesson } from '../../server/content/types.ts'
 // The image of the sample lesson's last slide: `sample-slide.png` in this folder, stored under this file id.
 export const SEED_IMAGE_FILE_ID = '5eed0000-0000-4000-8000-000000000001'
 export const SEED_VIDEO_FILE_ID = '5eed0000-0000-4000-8000-000000000002'
+// The cover of the first course: `sample-cover.png` in this folder, stored in `course-covers`.
+export const SEED_COVER_FILE_ID = '5eed0000-0000-4000-8000-000000000003'
 
 export const lessons: SeedLesson[] = [
   {
@@ -392,6 +394,50 @@ And you'll also be able to practice your skills throughout this program. We've g
     ],
   },
   {
+    key: 'team-onboarding',
+    title: 'Welcome to the team',
+    goal: 'Know what the team expects of you in the first week.',
+    contentLanguage: 'en',
+    status: 'published',
+    activities: [
+      { kind: 'slides', slides: [{ layout: 'title', title: 'Welcome to the team', subtitle: 'Your first week' }] },
+      {
+        kind: 'quiz',
+        questions: [
+          {
+            prompt: 'What do you do first?',
+            choices: [
+              { text: 'Meet your team.', explanation: 'It is the point of the lesson.', correct: true },
+              { text: 'Wait to be asked.', explanation: 'It misses the point of the lesson.' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'retired-topic',
+    title: 'A retired topic',
+    goal: 'Know why this topic left the catalogue.',
+    contentLanguage: 'en',
+    status: 'published',
+    activities: [
+      { kind: 'slides', slides: [{ layout: 'title', title: 'A retired topic', subtitle: 'Kept for the record' }] },
+      {
+        kind: 'quiz',
+        questions: [
+          {
+            prompt: 'Why is this lesson hidden?',
+            choices: [
+              { text: 'Its course is unpublished.', explanation: 'It is the point of the lesson.', correct: true },
+              { text: 'It never existed.', explanation: 'It misses the point of the lesson.' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     key: 'draft-listening',
     title: 'Listen before you ask (draft)',
     goal: 'Show that you listen by asking about what the other person just said.',
@@ -423,10 +469,26 @@ export const courses: SeedCourse[] = [
   {
     title: 'Asking better questions',
     theme: 'space',
+    cover: true,
     description: 'Two short lessons on open questions and follow-ups for everyday work talks.',
     lectures: [
       { title: 'Open questions', lessons: ['open-questions-basics'] },
       { title: 'Follow-up questions', lessons: ['follow-up-questions'] },
     ],
+  },
+  {
+    title: 'Team onboarding',
+    theme: 'islands',
+    description: 'A short guide for invited members.',
+    audience: 'invited',
+    members: ['learner'],
+    lectures: [{ title: 'First week', lessons: ['team-onboarding'] }],
+  },
+  {
+    title: 'Retired catalogue',
+    theme: 'mountains',
+    description: 'An unpublished course that no member reads.',
+    status: 'unpublished',
+    lectures: [{ title: 'Old topics', lessons: ['retired-topic'] }],
   },
 ]

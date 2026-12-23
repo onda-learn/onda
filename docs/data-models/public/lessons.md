@@ -43,9 +43,13 @@ One lesson with one learning goal. **Built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Member | A draft whose `created_by` is the caller. |
-| **Read** | Creator, Member | The creator reads their lesson in every status. Every member reads a shared or published lesson. No read returns a deleted lesson. |
+| **Read** | Creator, Admin, Member | The creator reads their lesson in every status. An admin reads every shared or published lesson. A member reads a shared or published lesson that passes the course gate. No read returns a deleted lesson. |
 | **Update** | Creator, Admin | The creator changes a draft, and the write names the `version` it read. The creator shares it, and an admin publishes or declines a shared lesson, each through a [function](#functions). These moves change only status columns. |
 | **Delete** | Creator, Admin | Soft delete only. The creator deletes their draft or shared lesson. An admin deletes a shared or published lesson. |
+
+## Course gate
+
+A lesson passes the gate for a member when it has no placement in a course that is not deleted, or when one such course is open to the member. A course is open when its `status` is not `unpublished`, and its `audience` is `everyone` or the member is its [course member](course-members.md). Every part of a lesson follows the lesson ([ADR-0040](../../adr/0040-course-gate.md)).
 
 ## Functions
 

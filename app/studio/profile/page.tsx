@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
   const initial = state === 'memory-empty' ? { memories: [], journal: [] } : state === 'memory-long' ? longMemory : memory
   return (
-    <ScreenShell nav={{ current: 'me', base: '/studio' }}>
+    <ScreenShell nav={{ base: '/studio' }}>
       {state === 'may' && <MayCorner><MayControl /></MayCorner>}
       <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
         {state.startsWith('review') && <LessonsToReview lessons={state === 'review-empty' ? [] : toReview} reviewHref={() => '/studio/lesson-review'} />}

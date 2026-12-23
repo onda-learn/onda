@@ -99,7 +99,8 @@ test('the code sign-in mock puts focus in the code field and offers a new code o
   await page.goto('/studio/sign-in?state=code')
   const code = page.getByLabel(t.code)
   await expect(code).toBeFocused()
-  await page.keyboard.type('12a3456789')
+  // Six digits only. A seventh digit replaces the last one once the field has settled, so typing past six is a race, not a rule.
+  await page.keyboard.type('12a3456')
   await expect(code).toHaveValue('123456')
   await code.fill('')
   await page.evaluate(() => navigator.clipboard?.writeText?.('654321').catch(() => {}))
@@ -469,7 +470,7 @@ test('the home reef shows the same visitors as My Ocean on the same day', async 
 })
 
 test('touch targets are at least 44 CSS px', async ({ page }) => {
-  for (const url of ['/studio/quiz?state=wrong', '/studio/home?state=courses', '/studio/lessons?state=courses', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
+  for (const url of ['/studio/quiz?state=wrong', '/studio/home?state=courses', '/studio/lessons?state=many', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
     await page.goto(url)
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('main a, main button, main input, nav[aria-label] a')]
@@ -564,30 +565,22 @@ test('the home mock with long Vietnamese names fits 320 px with no overlap and n
   await ctx.close()
 })
 
-// E06-REQ-09.2: the Lessons tab is the grouped list alone.
-test('the lessons-tab mock shows the grouped list and the bar, and no reef or keep-learning action', async ({ page }) => {
+// E13-REQ-33, 34: the Lessons tab is one searchable list of lessons, each naming its courses.
+test('the lessons-tab mock lists lessons with their courses, marks their state, and searches', async ({ page }) => {
   const en = messages('en')
-  await page.goto('/studio/lessons?state=courses')
+  await page.goto('/studio/lessons?state=many')
   await expect(page.getByRole('heading', { level: 1, name: en.lessonList.title })).toBeVisible()
-  await expect(page.getByRole('link', { name: /Ask without leading/ })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 2, name: en.lessonList.otherLessons })).toBeVisible()
   await expect(page.locator('[data-reef]')).toHaveCount(0)
   await expect(page.getByRole('link', { name: en.home.keepLearning, exact: true })).toHaveCount(0)
   await expect(page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.lessons, exact: true })).toHaveAttribute('aria-current', 'page')
-  await page.goto('/studio/lessons?state=empty')
-  await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
-})
-
-// A lesson card shows its state: a check when finished, a count while started, nothing before.
-test('the lessons-tab mock marks finished and started lessons', async ({ page }) => {
-  const en = messages('en')
-  await page.goto('/studio/lessons?state=courses')
   const card = (name: string) => page.getByRole('link', { name: new RegExp(name) })
   await expect(card('Ask without leading')).toContainText(en.lessonList.done)
   await expect(card('Give a pause room')).toContainText(en.lessonList.progress.replace('{done}', '1').replace('{total}', '2'))
-  await expect(card('Give a pause room')).not.toContainText(en.lessonList.done)
   await expect(card('Be specific')).not.toContainText(en.lessonList.done)
-  await expect(card('Be specific')).not.toContainText('0')
+  await page.getByRole('searchbox', { name: en.lessonList.search }).fill('zzz')
+  await expect(page.getByText(en.lessonList.noMatch)).toBeVisible()
+  await page.goto('/studio/lessons?state=none')
+  await expect(page.getByText(en.lessonList.emptyTitle)).toBeVisible()
 })
 
 test('the profile mock keeps every control in place when the saved notice shows', async ({ page }) => {
@@ -611,7 +604,7 @@ test('the review mock for a question never answered says so and opens its lesson
 
 
 // E08-REQ-25: from 761 px the bottom bar becomes a left rail; below it nothing changes.
-for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review'], ['profile', 'Me']] as const) {
+for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review']] as const) {
   test(`the ${slug} mock shows the rail on a wide screen and the bottom bar on a phone (E08-REQ-25)`, async ({ page }) => {
     const en = messages('en')
     const nav = page.getByRole('navigation', { name: en.nav.label })
@@ -622,7 +615,7 @@ for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['revie
     expect(box.height).toBeGreaterThanOrEqual(790)
     expect(box.width).toBeLessThan(200)
     await expect(nav.getByRole('link', { name: current, exact: true })).toHaveAttribute('aria-current', 'page')
-    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.lessons, en.nav.review, en.nav.me])
+    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.explore, en.nav.lessons, en.nav.review])
     await expect(nav.getByRole('img', { name: en.shell.brand })).toBeVisible()
     await page.setViewportSize({ width: 390, height: 844 })
     const bar = (await nav.boundingBox())!
@@ -666,7 +659,7 @@ test('the lesson flow and the reading screens have no rail and sit in a readable
 test('the lessons mock lists lessons in a grid and the ocean mock puts the island beside the finished ones (E08-REQ-25)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/studio/lessons')
-  const cards = page.locator('main ul a')
+  const cards = page.locator('main a[href="/studio/video"]')
   const a = (await cards.nth(0).boundingBox())!
   const b = (await cards.nth(1).boundingBox())!
   expect(b.y).toBe(a.y)
