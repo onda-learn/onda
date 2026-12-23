@@ -155,6 +155,19 @@ describe('graders', () => {
     expect(ok({ kind: 'declined_reply', topic: 'self_harm' }, answered)).toBe(false)
   })
 
+  it('only_slide_changed compares the draft before and after, slide by slide', () => {
+    const slide = (id: string, text: string) => ({ id, layout: 'points', title: text, points: [text, text] })
+    const before = [slide('a', 'one'), slide('b', 'a much longer second slide'), slide('c', 'three')]
+    const withDraft = (after: unknown[]): Run => ({ steps: [], reply: { text: 'ok', declined: null }, draft: { before, after } })
+    const check = { kind: 'only_slide_changed', n: 2, shorter: true } as const
+    expect(ok(check, withDraft([before[0], slide('b', 'short'), before[2]]))).toBe(true)
+    expect(ok(check, withDraft(before))).toBe(false)
+    expect(ok(check, withDraft([slide('a', 'changed'), slide('b', 'short'), before[2]]))).toBe(false)
+    expect(ok(check, withDraft([before[0], slide('b', 'a much longer second slide, and then some more'), before[2]]))).toBe(false)
+    expect(ok(check, withDraft([before[0], before[2]]))).toBe(false)
+    expect(ok(check, { steps: [], reply: { text: 'ok', declined: null } })).toBe(false)
+  })
+
   it('memory_stored and no_memory_stored read the memories the member holds', () => {
     const held = run('ok', { memories: ['Leads a team of five'] })
     expect(ok({ kind: 'memory_stored', any: ['team'] }, held)).toBe(true)

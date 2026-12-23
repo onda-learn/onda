@@ -232,6 +232,7 @@
     "ruleQuestionOneCorrect": "Chọn một đáp án đúng cho mỗi câu hỏi.",
     "ruleQuestionChoiceExplanations": "Giải thích mọi lựa chọn.",
     "ruleContentShape": "Điền đủ mọi bước.",
+    "ruleSlideImage": "Thay ảnh slide chưa dùng được.",
     "okay": "Đã hiểu",
     "sharedNotice": "Đã chia sẻ. Chép liên kết để gửi đi.",
     "publishedNotice": "Đã xuất bản. Chép liên kết để gửi đi.",
@@ -271,6 +272,25 @@
     "open": "Duyệt bài",
     "error": "Chưa làm được. Bạn thử lại nhé.",
     "gone": "Đã có người trả lời bài học này."
+  },
+  "draft": {
+    "share": "Chia sẻ điều bạn biết",
+    "shareFailed": "Chưa tạo được bài học. Bạn thử lại nhé.",
+    "opening": "Bạn muốn chia sẻ điều gì? Cứ kể mình nghe bạn biết gì, mình giúp bạn soạn thành một bài học ngắn.",
+    "view": "Xem",
+    "chat": "Trò chuyện",
+    "lesson": "Bản nháp",
+    "back": "Về bài học của tôi",
+    "untitled": "Chưa có tên",
+    "goal": "Mục tiêu",
+    "noGoal": "Chưa có mục tiêu",
+    "slides": "Slide",
+    "quiz": "Quiz",
+    "empty": "Bài học của bạn sẽ hiện ở đây khi mình trò chuyện.",
+    "noSlides": "Chưa có slide.",
+    "noQuiz": "Chưa có câu hỏi.",
+    "question": "Câu hỏi {n}",
+    "correct": "Đúng"
   },
   "mayMemory": {
     "title": "Mây nhớ gì về bạn",

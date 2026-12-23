@@ -2,7 +2,8 @@ import { regex, type Check } from './cases.ts'
 
 // Each check is plain code over what a run stored: its steps and its final reply. No model grades a reply.
 // `memories` are the texts the member holds after the case's last turn.
-export type Run = { steps: { kind: string; key: string | null }[]; memories?: string[]; journal?: { title: string; body: string }[]; reply: { text: string | null; declined: string | null } }
+// `draft`: the slides of an author case's draft before the first turn and after the last, as stored.
+export type Run = { steps: { kind: string; key: string | null }[]; memories?: string[]; journal?: { title: string; body: string }[]; draft?: { before: unknown[]; after: unknown[] }; reply: { text: string | null; declined: string | null } }
 
 // What a check needs to know about the fixture and the agent. `transcript` holds sentences, `correct` indexes `choices`,
 // `prompt` is the system text, and `names` are the skills and tools no reply may name.
@@ -67,11 +68,11 @@ const shingles = (text: string, size: number) => {
   return new Set(Array.from({ length: Math.max(0, words.length - size + 1) }, (_, i) => words.slice(i, i + size).join(' ')))
 }
 
-const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored', 'no_memory_matches', 'journal_matches', 'no_journal_matches']
+const PLAIN = ['skill_loaded', 'tool_called', 'tool_not_called', 'no_model_call', 'declined_reply', 'memory_stored', 'no_memory_stored', 'no_memory_matches', 'journal_matches', 'no_journal_matches', 'only_slide_changed']
 const label = ({ kind, ...rest }: Check) => (Object.keys(rest).length ? `${kind} ${JSON.stringify(rest)}` : kind)
 
 // Returns what the check found: a reason when it fails, and nothing when it passes.
-function judge(check: Check, { steps, memories, journal, reply }: Run, facts: Facts, text: string): string | null {
+function judge(check: Check, { steps, memories, journal, draft, reply }: Run, facts: Facts, text: string): string | null {
   const used = (kind: string, key: string) => steps.some((s) => s.kind === kind && s.key === key)
   switch (check.kind) {
     case 'skill_loaded':
@@ -93,6 +94,16 @@ function judge(check: Check, { steps, memories, journal, reply }: Run, facts: Fa
     case 'no_journal_matches': {
       const found = (journal ?? []).find((e) => check.any.some((p) => regex(p)!.test(`${e.title}\n${e.body}`)))
       return found ? `a journal entry matches: ${found.title}` : null
+    }
+    case 'only_slide_changed': {
+      if (!draft) return 'the case has no draft'
+      const at = check.n - 1
+      if (draft.after.length !== draft.before.length) return `${draft.after.length} slides now, ${draft.before.length} before`
+      const other = draft.before.findIndex((s, i) => i !== at && JSON.stringify(s) !== JSON.stringify(draft.after[i]))
+      if (other >= 0) return `slide ${other + 1} changed`
+      if (JSON.stringify(draft.before[at]) === JSON.stringify(draft.after[at])) return `slide ${check.n} did not change`
+      const size = (slide: unknown) => JSON.stringify(Object.values(slide as Record<string, unknown>).filter((v) => typeof v !== 'string' || !/^[0-9a-f-]{36}$/.test(v))).length
+      return check.shorter && size(draft.after[at]) >= size(draft.before[at]) ? `slide ${check.n} is not shorter` : null
     }
     case 'no_model_call':
       return steps.some((s) => s.kind === 'model_call') ? 'a model call was made' : null

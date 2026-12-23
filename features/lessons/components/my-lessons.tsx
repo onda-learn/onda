@@ -21,7 +21,7 @@ export type MyLessonsActions = {
 type Dialogue = { kind: 'delete' | 'share' | 'remove'; id: string } | { kind: 'unmet'; rules: PublicationRule[] }
 
 // Message keys of the publication rules, in the order the rules are checked.
-const RULE_KEYS = {
+export const RULE_KEYS = {
   lesson_title: 'ruleLessonTitle',
   lesson_goal: 'ruleLessonGoal',
   lesson_has_video_or_slides: 'ruleLessonHasVideoOrSlides',
@@ -32,6 +32,7 @@ const RULE_KEYS = {
   question_one_correct: 'ruleQuestionOneCorrect',
   question_choice_explanations: 'ruleQuestionChoiceExplanations',
   content_shape: 'ruleContentShape',
+  slide_image: 'ruleSlideImage',
 } as const satisfies Record<PublicationRule, string>
 
 // The title and the body of each confirmation.
@@ -53,6 +54,8 @@ export function MyLessons({
   failed = false,
   confirming = null,
   unmet = null,
+  share,
+  openHref,
 }: {
   initial: MyLesson[]
   actions: MyLessonsActions
@@ -60,6 +63,10 @@ export function MyLessons({
   // The confirmation that shows first, and the rules a share still breaks. For a mock.
   confirming?: { kind: 'delete' | 'share' | 'remove'; id: string } | null
   unmet?: PublicationRule[] | null
+  // "Share what you know". Absent when no model is configured.
+  share?: React.ReactNode
+  // Where a draft opens, with `{id}` for the lesson: its conversation with Mây. Absent when no model is configured.
+  openHref?: string
 }) {
   const t = useTranslations('myLessons')
   const redirectOnLoss = useAccessRedirect()
@@ -88,7 +95,7 @@ export function MyLessons({
     if (!redirectOnLoss(result.error)) setError(true)
   }
 
-  async function share(id: string) {
+  async function shareDraft(id: string) {
     begin()
     const result = await actions.share(id)
     if (!result.success) return void (redirectOnLoss(result.error) || setError(true))
@@ -133,6 +140,8 @@ export function MyLessons({
       <h2 ref={heading} id={`${ids}-title`} tabIndex={-1} className="text-lg font-bold outline-none">
         {t('title')}
       </h2>
+      {share && <div className="mt-1">{share}</div>}
+      {share && <div className="mt-1">{share}</div>}
       {error && (
         <div className="mt-3">
           <StateNotice tone="error" alert>
@@ -155,7 +164,13 @@ export function MyLessons({
             return (
               <li key={l.id} className="border-t border-line py-3">
                 <p id={name} className={`text-base break-words ${l.title ? 'font-bold' : 'text-muted'}`}>
-                  {l.title || t('untitled')}
+                  {l.state === 'draft' && openHref ? (
+                    <a href={openHref.replace('{id}', l.id)} className="underline decoration-line underline-offset-4">
+                      {l.title || t('untitled')}
+                    </a>
+                  ) : (
+                    l.title || t('untitled')
+                  )}
                 </p>
                 <p className="text-sm text-muted break-words">{l.state === 'declined' && l.note ? t('declinedNote', { note: l.note }) : t(l.state)}</p>
                 <div className="mt-1 flex flex-wrap gap-x-1">
@@ -217,7 +232,7 @@ export function MyLessons({
                 <div className="mt-4 flex flex-col gap-1">
                   <PrimaryAction
                     onClick={() => {
-                      if (dialog.kind === 'share') void share(dialog.id)
+                      if (dialog.kind === 'share') void shareDraft(dialog.id)
                       else void drop(dialog.id, dialog.kind === 'delete' ? actions.remove : actions.removeShared)
                     }}
                   >

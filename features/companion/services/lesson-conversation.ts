@@ -21,7 +21,12 @@ export async function getLessonConversation(client: Client, memberId: string, le
   return read(client, memberId, lessonId)
 }
 
-// The learner's one conversation that belongs to no lesson: the one they open from the home page.
+// The member's conversation with Mây about one of their drafts, read whole like a lesson's.
+export async function getDraftConversation(client: Client, memberId: string, lessonId: string): Promise<Result<LoadedConversation>> {
+  if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
+  return read(client, memberId, lessonId, 'author')
+}
+
 // The learner's one conversation that belongs to no lesson: the one they open from the home page, My Ocean, the review and the profile.
 // It opens at its newest HOME_PAGE messages; older ones come with getOlderHomeMessages as the learner scrolls up. A lesson's
 // conversation is read whole, because its card, its hint count and its quick choices come from every message.
@@ -38,8 +43,8 @@ const toMessage = (m: Row): StoredMessage => {
 }
 const visible = (m: StoredMessage) => m.role === 'user' || m.text !== '' || !!m.declined
 
-async function conversationOf(client: Client, memberId: string, lessonId: string | null) {
-  return client.from('agent_conversations').select('id').eq('member_id', memberId).eq('agent_key', 'may').filter('lesson_id', lessonId === null ? 'is' : 'eq', lessonId).maybeSingle()
+async function conversationOf(client: Client, memberId: string, lessonId: string | null, agentKey = 'may') {
+  return client.from('agent_conversations').select('id').eq('member_id', memberId).eq('agent_key', agentKey).filter('lesson_id', lessonId === null ? 'is' : 'eq', lessonId).maybeSingle()
 }
 
 // The newest `HOME_PAGE` rows before `before`, oldest first. One more row is read to know whether older ones exist.
@@ -67,9 +72,9 @@ export async function getOlderHomeMessages(client: Client, memberId: string, bef
   return ok({ messages: [], hasMore: true })
 }
 
-async function read(client: Client, memberId: string, lessonId: string | null): Promise<Result<LoadedConversation>> {
+async function read(client: Client, memberId: string, lessonId: string | null, agentKey = 'may'): Promise<Result<LoadedConversation>> {
   const empty = ok({ messages: [], activeRunId: null, failed: false })
-  const conversation = await conversationOf(client, memberId, lessonId)
+  const conversation = await conversationOf(client, memberId, lessonId, agentKey)
   if (conversation.error) return unavailable('conversation', conversation.error)
   if (!conversation.data) return empty
   const conversationId = conversation.data.id

@@ -11,6 +11,8 @@ export const sqlstates = {
   reviewItemNotDue: 'ON009',
   reviewDayFull: 'ON010',
   reviewLessonGone: 'ON011',
+  draftNotSavable: 'ON012',
+  draftVersionStale: 'ON013',
   lessonMoveNotFound: 'ON020',
   lessonVersionStale: 'ON021',
   lessonMoveForbidden: 'ON022',

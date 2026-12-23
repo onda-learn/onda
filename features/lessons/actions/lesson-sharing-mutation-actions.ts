@@ -3,6 +3,7 @@
 import { z } from 'zod'
 import { requireSession } from '@/features/access/services/current-member'
 import { copyLesson, removeSharedLesson, shareLesson, type ShareOutcome } from '@/features/lessons/services/lesson-sharing'
+import { imageFactsOfContents } from '@/server/privileged/slide-images-server'
 import { fail, type Result } from '@/server/result'
 
 const id = z.uuid()
@@ -13,7 +14,7 @@ export async function shareLessonAction(lessonId: string): Promise<Result<ShareO
   if (!session.success) return session
   const parsed = id.safeParse(lessonId)
   if (!parsed.success) return fail('invalid')
-  return shareLesson(session.data.client, session.data.memberId, parsed.data)
+  return shareLesson(session.data.client, session.data.memberId, parsed.data, imageFactsOfContents)
 }
 
 export async function copyLessonAction(lessonId: string): Promise<Result<{ id: string }>> {

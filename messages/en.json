@@ -232,6 +232,7 @@
     "ruleQuestionOneCorrect": "Mark one correct choice in each question.",
     "ruleQuestionChoiceExplanations": "Explain every choice.",
     "ruleContentShape": "Fill in every step.",
+    "ruleSlideImage": "Replace a slide picture that isn’t ready.",
     "okay": "OK",
     "sharedNotice": "Shared. Copy the link to send it.",
     "publishedNotice": "Published. Copy the link to send it.",
@@ -271,6 +272,25 @@
     "open": "Review",
     "error": "Couldn’t do that. Try again.",
     "gone": "Someone already answered this lesson."
+  },
+  "draft": {
+    "share": "Share what you know",
+    "shareFailed": "Couldn’t start a lesson. Try again.",
+    "opening": "What would you like to share? Tell me what you know, and I’ll help you shape it into a short lesson.",
+    "view": "View",
+    "chat": "Chat",
+    "lesson": "Draft",
+    "back": "Back to my lessons",
+    "untitled": "No title yet",
+    "goal": "Goal",
+    "noGoal": "No goal yet",
+    "slides": "Slides",
+    "quiz": "Quiz",
+    "empty": "Your lesson will appear here as we talk.",
+    "noSlides": "No slides yet.",
+    "noQuiz": "No questions yet.",
+    "question": "Question {n}",
+    "correct": "Correct"
   },
   "mayMemory": {
     "title": "What Mây remembers",

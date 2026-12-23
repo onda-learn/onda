@@ -8,11 +8,15 @@ export type FakeReply =
   | { parts?: string[]; toolCalls?: { id: string; name: string; arguments: string }[]; pauseMs?: number; usage?: { prompt: number; completion: number; cached?: number } | null; finish?: 'stop' | 'length'; model?: string }
   | { status: number }
   | { hang: true }
+  // The images route: the bytes of the one image it returns, base64.
+  | { imageBase64: string }
 
 export type FakeRequest = { path: string; authorization: string | undefined; body: {
     model: string
     // The embeddings route: the texts to embed.
     input?: string[]
+    // The images route: the prompt.
+    prompt?: string
     max_tokens?: number
     stream?: boolean
     messages: { role: string; content: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }[]
@@ -46,6 +50,9 @@ const readBody = (req: IncomingMessage) =>
 export const FAKE_REPLY = { parts: ['Because ', 'of ', 'traffic ', 'gives ', 'a cause.'], text: 'Because of traffic gives a cause.' }
 // A reply that holds Markdown: bold, a short list, a long code span, and an image that must not load.
 export const FAKE_MARKDOWN_REPLY = { text: 'The **cause** comes first:\n\n- say it\n- then ask\n\n`averyveryverylongcodespanaveryveryverylongcodespanaveryveryverylongcodespan`\n\n![tracker](http://127.0.0.1:1/tracker.png)', bold: 'cause', items: ['say it', 'then ask'] }
+// What the author agent's model writes into a draft, and says: a message that asks to "write the draft" makes it read the draft,
+// save the title, the slides and the quiz, and reply. Any other message gets a question, as in an interview.
+export const FAKE_DRAFT = { title: 'Giving feedback that helps', goal: 'Say what you saw, then ask a question.', slide: 'Say what you saw', question: 'Which sentence describes what you saw?', correct: 'You spoke over Minh twice.', reply: 'I wrote a first draft.', ask: 'Who is this lesson for?' }
 export const FAKE_LONG_REPLY = { first: 'Slowly', parts: ['Slowly ', ...Array.from({ length: 40 }, (_, i) => `word${i} `)] }
 
 export async function startFakeModel(respond: (request: FakeRequest, call: number) => FakeReply = () => ({}), port = 0): Promise<FakeModel> {
@@ -58,6 +65,10 @@ export async function startFakeModel(respond: (request: FakeRequest, call: numbe
     if ('status' in reply) {
       res.writeHead(reply.status, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ error: { message: 'provider-secret-text', type: 'fake' } }))
+    }
+    if ('imageBase64' in reply) {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({ created: 1, data: [{ b64_json: reply.imageBase64 }] }))
     }
     // A test scripts the embeddings route with the same replies: a status is an error, anything else the vectors.
     if (request.path.endsWith('/embeddings')) {

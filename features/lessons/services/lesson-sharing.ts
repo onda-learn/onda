@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { validateLessonForPublication, type PublicationRule } from '@/server/lessons/validate-lesson-for-publication'
+import type { ImageFileFact } from '@/server/lessons/slide-image-refs'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
 import type { Database } from '@/server/supabase/database.types'
@@ -28,7 +29,13 @@ export function moveFailure(where: string, error: { code?: string; message: stri
 
 // The server validates the publication rules (ADR-0012 decision 6), then names the version it read. The author reads the
 // draft and its keys through RLS, so no one else's draft gets here. A save that raced the share fails on the version.
-export async function shareLesson(client: Client, memberId: string, lessonId: string): Promise<Result<ShareOutcome>> {
+// `imageFacts` reads the `files` rows the slides name, with the service client (see server/privileged/slide-images.ts).
+export async function shareLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  imageFacts: (contents: unknown[]) => Promise<Result<ImageFileFact[]>>,
+): Promise<Result<ShareOutcome>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
 
@@ -50,10 +57,13 @@ export async function shareLesson(client: Client, memberId: string, lessonId: st
   ])
   for (const r of [activities, questions, keys]) if (r.error) return moveFailure('shareLesson parts', r.error)
 
+  const images = await imageFacts(activities.data!.filter((a) => a.kind === 'slides').map((a) => a.content))
+  if (!images.success) return images
   const keyOf = new Map(keys.data!.map((k) => [k.question_id, k.key]))
   const unmet = validateLessonForPublication({
     title: lesson.data.title,
     goal: lesson.data.goal,
+    imageFiles: images.data,
     activities: activities.data!.flatMap((a) =>
       a.kind === 'video' || a.kind === 'slides' || a.kind === 'quiz'
         ? [

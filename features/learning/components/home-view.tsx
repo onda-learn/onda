@@ -27,6 +27,7 @@ export function HomeView({
   hasLessons,
   links,
   may,
+  share,
 }: {
   ocean: OceanView | null
   avatar: string | null
@@ -37,6 +38,8 @@ export function HomeView({
   links: HomeLinks
   // Mây's control in the greeting. Absent when no model is configured.
   may?: React.ReactNode
+  // "Share what you know". Absent when no model is configured.
+  share?: React.ReactNode
 }) {
   const oceanText = useTranslations('ocean')
   return (
@@ -51,6 +54,7 @@ export function HomeView({
       )}
       <KeepLearningCard target={target} hasLessons={hasLessons} lessonsHref={links.lessons} />
       {links.review && <ReviewInvite href={links.review} />}
+      {share && <div className="mb-2 wide:col-start-2">{share}</div>}
       <CourseRow courses={courses} />
     </div>
   )

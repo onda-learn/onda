@@ -1,6 +1,7 @@
 import { MayControl, MayCorner } from '@/features/companion/components/may-control'
 import { ProfileForm, type ProfileStatus } from '@/features/access/components/profile-form'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { MockShare } from '../_lib/mock-share'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf, type StateOf } from '../screens'
 import { longMemory, memory } from './_data/memory'
@@ -25,10 +26,11 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   'lessons-empty': 'idle',
   'lessons-long': 'idle',
   'lessons-confirm': 'idle',
-  'lessons-share': 'idle',
+  'lessons-confirm-share': 'idle',
   'lessons-unmet': 'idle',
   'lessons-remove': 'idle',
   'lessons-failed': 'idle',
+  'lessons-share': 'idle',
   'review-list': 'idle',
   'review-empty': 'idle',
   may: 'idle',
@@ -37,7 +39,7 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
 // The lesson each confirmation asks about: the first draft, the one waiting for review.
 const CONFIRMING: Partial<Record<StateOf<'profile'>, { kind: 'delete' | 'share' | 'remove'; id: string }>> = {
   'lessons-confirm': { kind: 'delete', id: lessons[0]!.id },
-  'lessons-share': { kind: 'share', id: lessons[0]!.id },
+  'lessons-confirm-share': { kind: 'share', id: lessons[0]!.id },
   'lessons-remove': { kind: 'remove', id: lessons[2]!.id },
 }
 
@@ -51,7 +53,7 @@ export default async function Page({ searchParams }: StudioProps) {
       <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
         {state.startsWith('review') && <LessonsToReview lessons={state === 'review-empty' ? [] : toReview} reviewHref={() => '/studio/lesson-review'} />}
         {state.startsWith('lessons') && (
-          <MockMyLessons initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={CONFIRMING[state] ?? null}
+          <MockMyLessons share={state === 'lessons-share' ? <MockShare /> : undefined} openHref={state === 'lessons-share' ? '/studio/draft?state=drafted&lesson={id}' : undefined} initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={CONFIRMING[state] ?? null}
             unmet={state === 'lessons-unmet' ? ['lesson_has_quiz', 'question_two_choices'] : null}
           />
         )}

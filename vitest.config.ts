@@ -11,6 +11,7 @@ const workerTests = [
   'server/agents/__integration_tests__/run.integration.test.ts',
   'server/agents/__integration_tests__/model-stream.integration.test.ts',
   'server/agents/__integration_tests__/tools.integration.test.ts',
+  'server/agents/__integration_tests__/author.integration.test.ts',
   'server/agents/__integration_tests__/guardrails.integration.test.ts',
   'server/agents/__integration_tests__/find-in-lessons.integration.test.ts',
   'server/agents/__integration_tests__/tidy-up-queue.integration.test.ts',

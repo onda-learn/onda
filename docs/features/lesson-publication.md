@@ -45,6 +45,7 @@ How future revisions affect past attempts and course references remains open. If
 ## Sharing a lesson
 
 - The author shares a draft that meets the rules above, after one confirmation that says the lesson can no longer change. The server checks the rules before it moves the lesson, and Onda names each unmet rule.
+- The author shares from My lessons or from the draft screen, with the same confirmation and the same list of unmet rules. A slide picture counts as met only when Onda has verified the file.
 - Sharing locks the lesson and gives it its own address, `/lessons/{id}`. The author copies the link, or passes it to the device's share sheet.
 - Any active member who opens the link learns the lesson. It shows a "not reviewed" mark and its author's name and picture. A published lesson that a member wrote keeps showing its author, without the mark.
 - A shared lesson appears in no list, search or index, and Mây does not find it. Only its author sees it, in My lessons.

@@ -611,6 +611,9 @@ isOneToOne: false
               "back": string,"flashcard_id": string,"front": string,"item_id": string,"lesson_id": string,"question": Json,"question_id": string
             }[]
                            },
+"save_lesson_draft":
+{ Args: { "p_basics"?: Json,"p_lesson_id": string,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
+                           },
 "search_lesson_passages":
 { Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {
               "activity_id": string,"id": string,"kind": string,"lesson_id": string,"position": number,"score": number,"start_seconds": number,"text": string

@@ -1,9 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseTranscript } from '../server/lessons/parse-transcript.ts'
+import { readFileSync } from 'node:fs'
+import { storeObject } from '../server/privileged/storage.ts'
 import { slidesContentSchema } from '../server/lessons/lesson-content.ts'
 import { classifyVideoUrl } from '../server/lessons/video-url.ts'
 import { validateLessonForPublication, type LessonForPublication } from '../server/lessons/validate-lesson-for-publication.ts'
+import { SEED_IMAGE_FILE_ID } from './seed-data/content.ts'
 import type { SeedContent, SeedLesson } from './seed-data/types.ts'
+
+// The only file the seed lessons name. Its row is made after the lessons are checked.
+const seedImageFact = { id: SEED_IMAGE_FILE_ID, purpose: 'slide_image', status: 'verified', is_deleted: false }
 
 type Row = Record<string, unknown>
 
@@ -14,7 +20,7 @@ function build(lesson: SeedLesson, adminId: string) {
   const questions: Row[] = []
   const keys: Row[] = []
   const flashcards = (lesson.flashcards ?? []).map((f, i) => ({ id: crypto.randomUUID(), lesson_id: id, position: i + 1, front: f.front, back: f.back }))
-  const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [] }
+  const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [], imageFiles: [seedImageFact] }
 
   lesson.activities.forEach((a, i) => {
     const activityId = crypto.randomUUID()
@@ -61,6 +67,14 @@ const must = ({ error }: { error: { message: string } | null }, what: string) =>
   if (error) throw new Error(`seed ${what}: ${error.message}`)
 }
 
+// The sample image: a verified `slide_image` file with its object in storage.
+async function seedImage(client: SupabaseClient, adminId: string) {
+  const bytes = new Uint8Array(readFileSync(new URL('./seed-data/sample-slide.png', import.meta.url)))
+  must(await client.from('files').upsert({ id: SEED_IMAGE_FILE_ID, purpose: 'slide_image', filename: 'sample-slide.png', media_type: 'image/png', size_bytes: bytes.length, status: 'verified', verified_at: new Date().toISOString(), created_by: adminId }, { ignoreDuplicates: true }), 'image row')
+  const stored = await storeObject(client, { id: SEED_IMAGE_FILE_ID, purpose: 'slide_image' }, bytes, 'image/png', { replace: true })
+  if (!stored.success) throw new Error(`seed image object: ${stored.error}`)
+}
+
 // Validates every lesson first, then loads lessons, parts and courses in batches.
 export async function seedContent(client: SupabaseClient, adminId: string, content: SeedContent): Promise<void> {
   const built = content.lessons.map((l) => build(l, adminId))
@@ -77,6 +91,7 @@ export async function seedContent(client: SupabaseClient, adminId: string, conte
     return
   }
 
+  await seedImage(client, adminId)
   must(await client.from('lessons').insert(built.map((b) => b.row)), 'lessons')
   must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
   must(await client.from('quiz_questions').insert(built.flatMap((b) => b.questions)), 'questions')
