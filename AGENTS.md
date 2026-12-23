@@ -18,6 +18,8 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
 | `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read |
 | `npm run check:agents` | Fail when an agent skill breaks the rules of ADR-0024 |
+| `npm run check:migrations` | Fail when a migration released in the newest `v*.*.*` tag changed or was removed |
+| `npm run check:release -- vX.Y.Z [notes-file]` | Fail when the tag differs from `package.json` or `CHANGELOG.md` lacks the version; write its notes |
 | `npm run test:unit` | Vitest unit band |
 | `npm run worker` | Start the job worker. Needs the local stack. `npm run worker:check` reports whether one is alive |
 | `npm run index:lessons` | Index published lessons once for search. Needs `ONDA_MODEL_EMBEDDING` |

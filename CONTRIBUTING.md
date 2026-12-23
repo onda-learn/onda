@@ -28,6 +28,13 @@ Code changes reach `main` through a pull request.
 5. Fill in the pull request template, including how you checked the change.
 6. A maintainer reviews the pull request and merges it when CI passes.
 
+## Releases
+
+1. Set the version in `package.json`.
+2. Add a `## X.Y.Z` section to `CHANGELOG.md` with its upgrade notes and the Supabase versions tested.
+3. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow checks it, publishes the image and creates the release.
+4. A released migration never changes. Add a new file instead ([ADR-0037](docs/adr/0037-one-image-and-database-command.md)).
+
 ## Set up
 
 Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). You need Node.js 24, npm and Docker.
