@@ -46,7 +46,7 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | Joining | A member never joins a course by an action. Learning its first lesson is enough. |
 | Cover | A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A cover is read with its course. |
 | Explore | A new tab lists every course the member can read as cover cards: not started, in progress and finished, each with its state. A search by title narrows the list. A card opens the course map. |
-| Lessons tab | It lists the lessons that are in no course. Its search finds any lesson the member can read, by title. Courses leave this tab. |
+| Lessons tab | It lists every lesson the member can read, in a course or not, with a search by title. Each lesson names the courses that hold it and that the member can read. A course name opens its map. The tab no longer groups lessons by course and lecture. |
 | Bottom bar | Home, Explore, Lessons, Review. The wide-screen rail holds the same four. |
 | Me | The avatar and name in the home greeting open the Me page. Me leaves the bar and the rail. |
 | Home greeting | The learner's avatar, larger, and name sit on the left. Mây's picture and line sit on the right. |
@@ -63,7 +63,7 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | 4 | A learner explores courses | 1 |
 | 5 | The greeting opens Me and shows Mây on the right | — |
 
-Story 1 opens with the table design and the change to the access decisions: the audience column, the course-member table and the read policies of a course, its lectures and its placements. It adds the Studio guide for adding and removing a member. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and reduces the Lessons tab to lessons outside courses with a search. Story 5 changes the home greeting and removes Me from the bar and the rail.
+Story 1 opens with the table design and the change to the access decisions: the audience column, the course-member table and the read policies of a course, its lectures and its placements. It adds the Studio guide for adding and removing a member. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and turns the Lessons tab into one searchable list of lessons, each naming its courses. Story 5 changes the home greeting and removes Me from the bar and the rail.
 
 ## Done when
 

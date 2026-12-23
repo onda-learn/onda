@@ -51,6 +51,8 @@ The map adds no progress record. It reads the member's lesson progress ([learnin
 
 A course is a draft until an admin publishes it. An admin can change the arrangement of a published course at any time. Rearranging a course changes no lesson and no learning record.
 
+An admin can return a published course to draft. Onda hides it from members at once and keeps its arrangement, its lessons and every learning record. Publishing it again shows it as before.
+
 An admin can delete a course. Onda hides a deleted course and keeps its lessons.
 
 ## Planned: course audience and My courses
@@ -65,7 +67,7 @@ Not built. Today every member reads every published course.
 - **My courses.** The home page row shows the courses the member was added to and the courses they have started, last learned first. A course is started when one of its lessons has progress. A finished course leaves the row.
 - **Cover.** A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A member who reads the course reads its cover.
 - **Explore.** A new tab of the [bar](my-ocean.md#planned-explore-in-the-bar-and-me-from-the-greeting) lists every course the member can read as cover cards. Each card shows the title and the state: not started, "N of M stops done" or finished. A search by title narrows the list. A card opens the course map.
-- **Lessons tab.** It lists the lessons that are in no course. Its search finds any lesson the member can read, by title. Courses leave this tab.
+- **Lessons tab.** It lists every lesson the member can read, in a course or not, with a search by title. Each lesson names the courses that hold it and that the member can read. A course name opens its map. The tab no longer groups lessons by course and lecture.
 - **No obligation.** Being added to a course sets no deadline, no required completion and no reminder.
 
 ## Planned

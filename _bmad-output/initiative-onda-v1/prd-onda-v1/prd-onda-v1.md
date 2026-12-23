@@ -433,6 +433,7 @@ In scope:
 - **Lessons.** A lesson follows the audience of its courses. A lesson in no course stays open to every member.
 - **My courses.** The home page shows the courses a member was added to and the courses they started.
 - **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. A course has an optional cover image.
+- **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
 - **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
 Groups, an administration screen, deadlines, required completion and reminders are out of scope.
