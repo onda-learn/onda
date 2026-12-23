@@ -24,12 +24,16 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
     const created = await admin.auth.admin.createUser({ email: a.email, password: a.password, email_confirm: true })
     let user: Id | null = created.data.user
     if (!user) {
-      // The account exists from an earlier run: find it and reset the password.
+      // The account exists from an earlier run: find it.
       const users = await admin.auth.admin.listUsers({ perPage: 1000 })
       user = users.data.users.find((u) => u.email === a.email) ?? null
       if (!user) throw new Error(`seed ${a.email}: ${created.error?.message}`)
-      const reset = await admin.auth.admin.updateUserById(user.id, { password: a.password })
-      if (reset.error) throw new Error(`seed ${a.email}: ${reset.error.message}`)
+      // Reset only a password that no longer works: a reset while a parallel test signs in fails that sign-in.
+      const probe = createClient(stack.url, stack.serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      if ((await probe.auth.signInWithPassword({ email: a.email, password: a.password })).error) {
+        const reset = await admin.auth.admin.updateUserById(user.id, { password: a.password })
+        if (reset.error) throw new Error(`seed ${a.email}: ${reset.error.message}`)
+      }
     }
     const row = await admin
       .from('members')
