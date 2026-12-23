@@ -44,6 +44,7 @@ The worker is a second Node process. It runs queued jobs from a pg-boss queue in
 - Check that it runs with `npm run worker:check`. It prints `worker alive` and exits 0, or prints `worker not alive` and exits 1. Heartbeats arrive every 30 seconds, so a stopped worker reads as dead after about 90 seconds.
 - Start the worker once before any code enqueues a job. The worker creates the queues.
 - `DATABASE_URL` must be a direct or session connection, never a transaction pooler.
+- The same Docker image runs it: `docker run --env-file <file> <image> node server/worker/main.ts`. Set `DATABASE_URL` and the model variables. `docker exec <container> node server/worker/check.ts` runs the check.
 - The worker runs agent runs. It needs a model setting, set in the worker's and the app's environment alike, as [Model settings](#model-settings) describes.
 
 ### Model settings

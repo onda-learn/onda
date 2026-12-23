@@ -7,7 +7,9 @@ _bmad
 _bmad-output
 .agents
 .claude
-docs
+docs/*
+!docs/features
+!docs/workflows
 playwright-report
 test-results
 supabase/.temp
