@@ -12,8 +12,8 @@ type Fixture = {
 }
 
 // A lesson with a Video and a Quiz of two questions, each with a key.
-async function fixture(publishedBy?: string): Promise<Fixture> {
-  const lessonId = await draftLesson()
+async function fixture(publishedBy?: string, authorId = c.admin.id): Promise<Fixture> {
+  const lessonId = await draftLesson({ created_by: authorId })
   const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const questions: Fixture['questions'] = []
@@ -153,7 +153,7 @@ describe('completeActivity', () => {
   })
 })
 
-describe('admin preview of a draft (E01-REQ-22.2)', () => {
+describe('the author\'s preview of a draft (E01-REQ-22.2)', () => {
   it('scores with the key and stores no attempt and no progress', async () => {
     const f = await fixture()
     const q = f.questions[0]!
@@ -170,5 +170,12 @@ describe('admin preview of a draft (E01-REQ-22.2)', () => {
     const q = f.questions[0]!
     expect(await answer(c.member, q, q.right)).toEqual({ success: false, error: 'not_found' })
     expect(await finish(c.member, f.videoId)).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it('shows an admin who is not the author nothing of a draft', async () => {
+    const f = await fixture(undefined, c.member.id)
+    const q = f.questions[0]!
+    expect(await answer(c.admin, q, q.right)).toEqual({ success: false, error: 'not_found' })
+    expect(await finish(c.admin, f.videoId)).toEqual({ success: false, error: 'not_found' })
   })
 })

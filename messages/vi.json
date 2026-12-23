@@ -197,6 +197,19 @@
     "language": "Ngôn ngữ",
     "signOut": "Đăng xuất"
   },
+  "myLessons": {
+    "title": "Bài học của tôi",
+    "empty": "Bạn chưa soạn bài học nào.",
+    "untitled": "Chưa có tên",
+    "draft": "Bản nháp",
+    "shared": "Đã chia sẻ",
+    "published": "Đã xuất bản",
+    "delete": "Xóa",
+    "keep": "Giữ lại",
+    "confirmTitle": "Xóa bài học này?",
+    "confirmBody": "Xóa rồi không lấy lại được.",
+    "error": "Chưa xóa được. Bạn thử lại nhé."
+  },
   "mayMemory": {
     "title": "Mây nhớ gì về bạn",
     "private": "Chỉ bạn đọc được những điều này.",

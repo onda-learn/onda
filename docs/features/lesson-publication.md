@@ -4,8 +4,8 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-description: "Who can see a draft lesson, how an admin previews it and what publishing it changes."
-audience: [admin]
+description: "Who can see a draft lesson, how its author previews it and finds it in My lessons, and what publishing it changes."
+audience: [learner, admin]
 shipped: false
 related: [README.md, ../workflows/publish-lesson.md, lesson-activities.md, lesson-media.md]
 tags: [lessons, publication, permissions]
@@ -17,7 +17,9 @@ An Onda admin can [publish a reviewed draft](../workflows/publish-lesson.md) dir
 
 ## From draft to published lesson
 
-A draft lets an admin check a lesson on a phone before anyone learns from it. The preview scores answers and saves no attempt and no progress. An ordinary member cannot open a draft, obtain playback links for its private files or publish it.
+A draft belongs to its author, who can be any member. No other member and no admin can open it, read its parts or obtain playback links for its private files. The author checks it on a phone before anyone learns from it. The preview scores answers and saves no attempt and no progress.
+
+The profile lists the author's lessons under "My lessons": the newest first, each with its title and its state. A lesson with no title yet shows a placeholder. The author deletes a draft there after one confirmation.
 
 A publishable lesson meets every rule below. Onda names each unmet rule when it rejects publication.
 
@@ -31,11 +33,11 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 
 Onda checks publication permission when the admin publishes. The pilot has no separate approval queue. Members with access can then open the lesson directly without joining a course.
 
-An admin can delete a draft or a published lesson. Onda hides a deleted lesson from admins and members, and keeps its record. Learners keep their attempts and progress for it.
+An admin can delete a published lesson. Onda hides a deleted lesson from admins and members, and keeps its record. Learners keep their attempts and progress for it.
 
 ## Changes after publication
 
-In v0.1, admins can edit drafts only. Publication locks the title, goal, activities and supporting material. Onda rejects later edits, even from a draft form that was already open.
+Only the author edits a draft. Publication locks the title, goal, activities and supporting material. Onda rejects later edits, even from a draft form that was already open.
 
 How future revisions affect past attempts and course references remains open. If an agent publishes content in the future, an authorized person must approve it first.
 
@@ -45,9 +47,7 @@ Every member can [prepare a lesson with Mây](companion.md#planned-preparing-a-l
 
 ### Drafts
 
-- A draft belongs to its author. No other member and no admin can open it.
-- The author previews the draft as a learner. The preview scores answers and saves nothing.
-- The author can delete a draft.
+- Every member starts a draft from My lessons.
 
 ### Sharing
 

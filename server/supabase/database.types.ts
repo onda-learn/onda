@@ -367,19 +367,25 @@ isOneToOne: false
                   ]
                 },"lessons": {
                   Row: {
-                    "content_language": string,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"goal": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"published_by": string | null,"status": string,"title": string | null,"updated_at": string,"updated_by": string | null,"version": number
+                    "content_language": string,"created_at": string,"created_by": string | null,"decline_note": string | null,"declined_at": string | null,"declined_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"goal": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"published_by": string | null,"shared_at": string | null,"status": string,"title": string | null,"updated_at": string,"updated_by": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_language": string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "content_language": string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Update: {
-                    "content_language"?: string,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "content_language"?: string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
       foreignKeyName: "lessons_created_by_fkey"
       columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lessons_declined_by_fkey"
+      columns: ["declined_by"]
 isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]

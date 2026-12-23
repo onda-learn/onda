@@ -4,7 +4,7 @@ import { agentRun } from '@/server/jobs/registry'
 import { startRun } from '@/server/agents/start-run'
 import { startWorker } from '@/server/worker/worker'
 import { newThread, startInput } from '@/tests/support/agents'
-import { callers, draftLesson, newCaller, publish, service, setMember, type Callers } from '@/tests/support/onda-db'
+import { callers, draftLesson, newCaller, publish, service, setMember, share, type Callers } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const databaseUrl = localStack().dbUrl
@@ -126,8 +126,10 @@ describe('refusing a start', () => {
     expect((await totals(member.id)).messages).toBe(before.messages + 1)
   })
 
-  it('refuses a lesson the member cannot read, and starts for one they can', async () => {
-    const draft = await draftLesson()
+  it('refuses a lesson the member cannot read, and starts for one they can, an author\'s own draft included', async () => {
+    const draft = await draftLesson({ created_by: c.admin.id })
+    const shared = await draftLesson()
+    await share(shared)
     const published = await draftLesson()
     await publish(published, c.admin.id)
     const deleted = await draftLesson()
@@ -140,6 +142,7 @@ describe('refusing a start', () => {
     }
     expect(await totals(member.id)).toEqual(before)
     expect((await startRun(member.client, startInput('hi', { lessonId: published }))).success).toBe(true)
+    expect((await startRun(member.client, startInput('hi', { lessonId: shared }))).success).toBe(true)
     expect((await startRun(c.admin.client, startInput('hi', { lessonId: draft }))).success).toBe(true)
     expect(await startRun(c.admin.client, startInput('hi', { lessonId: deleted }))).toEqual({ success: false, error: 'not_found' })
   })

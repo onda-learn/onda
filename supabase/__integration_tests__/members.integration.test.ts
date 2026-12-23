@@ -4,7 +4,6 @@ import {
   canDelete,
   canRead,
   canUpdate,
-  draftLesson,
   errorCode,
   lessonTree,
   newCaller,
@@ -178,14 +177,26 @@ describe('members: rights change with the same session', () => {
     expect(await canRead(m, 'quiz_questions', { id: tree.questionId })).toBe(false)
   })
 
-  it('a revoked admin right blocks the next draft write while a published lesson still opens', async () => {
+  it('a revoked admin right blocks the next removal of a shared lesson while a published lesson still opens', async () => {
     const a = await newCaller({ is_admin: true })
+    const author = await newCaller()
     const published = await lessonTree({ publishedBy: a.id })
-    const draftId = await draftLesson()
-    expect(await canUpdate(a, 'lessons', { id: draftId }, { title: 'First' })).toBe(true)
+    const first = await lessonTree({ authorId: author.id, shared: true })
+    const second = await lessonTree({ authorId: author.id, shared: true })
+    expect(await canUpdate(a, 'lessons', { id: first.lessonId }, { is_deleted: true })).toBe(true)
     await setMember(a.id, { is_admin: false })
-    expect(await canUpdate(a, 'lessons', { id: draftId }, { title: 'Second' })).toBe(false)
-    expect(await canRead(a, 'lessons', { id: draftId })).toBe(false)
+    expect(await canUpdate(a, 'lessons', { id: second.lessonId }, { is_deleted: true })).toBe(false)
+    expect(await canRead(a, 'quiz_question_keys', { question_id: second.questionId })).toBe(false)
     expect(await canRead(a, 'lessons', { id: published.lessonId })).toBe(true)
+  })
+
+  it('a suspension hides the author\'s own draft and its parts at the next read', async () => {
+    const m = await newCaller()
+    const tree = await lessonTree({ authorId: m.id })
+    expect(await canRead(m, 'lessons', { id: tree.lessonId })).toBe(true)
+    await setMember(m.id, { status: 'suspended' })
+    expect(await canRead(m, 'lessons', { id: tree.lessonId })).toBe(false)
+    expect(await canRead(m, 'quiz_question_keys', { question_id: tree.questionId })).toBe(false)
+    expect(await canUpdate(m, 'lessons', { id: tree.lessonId }, { title: 'Still mine' })).toBe(false)
   })
 })

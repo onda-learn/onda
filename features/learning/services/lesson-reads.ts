@@ -89,6 +89,7 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
     id: lesson.data.id,
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
+    // RLS shows a draft to its author only, and a shared lesson to any member: neither records progress.
     preview: lesson.data.status !== 'published',
     lectureTitle: lecture?.data?.title ?? null,
     activities: activities.data!.map((a) => {
@@ -124,7 +125,7 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   if (questions.error) return failure('listReview questions', questions.error)
   const lessonIds = [...new Set(questions.data.map((q) => q.lesson_id))]
   const [lessons, activities, list] = await Promise.all([
-    client.from('lessons').select('id, title').in('id', lessonIds),
+    client.from('lessons').select('id, title').in('id', lessonIds).eq('status', 'published'),
     client.from('lesson_activities').select('id, position').in('lesson_id', lessonIds),
     listLessons(client, memberId),
   ])

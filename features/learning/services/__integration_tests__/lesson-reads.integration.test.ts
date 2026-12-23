@@ -33,14 +33,34 @@ describe('listLessons (E01-REQ-01.1, 01.2)', () => {
     const all = r.success ? [...r.data.otherLessons, ...r.data.courses.flatMap((x) => x.lectures.flatMap((l) => l.lessons))] : []
     expect(titles(all)).not.toContain('Listen before you ask (draft)')
   })
+
+  it('lists no shared lesson, loose or placed in a course, to anyone (E11-REQ-15)', async () => {
+    const title = `Shared ${crypto.randomUUID()}`
+    const t = await lessonTree({ authorId: c.member.id, shared: true })
+    await update('lessons', { id: t.lessonId }, { title })
+    const courseId = (await insert('courses', { title: 'Shared holder', status: 'published' })).id as string
+    const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
+    await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: t.lessonId, position: 1 })
+    for (const who of [c.member, c.other, c.admin]) {
+      const r = await listLessons(who.client, who.id)
+      expect(r.success && JSON.stringify(r.data)).not.toContain(title)
+    }
+  })
 })
 
 describe('getLessonView', () => {
-  it('shows a draft to an admin as a preview and to no member (E01-REQ-22.1)', async () => {
+  it('shows a draft to no member, an admin included, unless they wrote it (E01-REQ-22.1)', async () => {
     const id = await idOf('Listen before you ask (draft)')
-    const asAdmin = await getLessonView(c.admin.client, c.admin.id, id)
-    expect(asAdmin).toMatchObject({ success: true, data: { preview: true } })
+    expect(await getLessonView(c.admin.client, c.admin.id, id)).toEqual({ success: false, error: 'not_found' })
     expect(await getLessonView(c.member.client, c.member.id, id)).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it('shows an author their own draft as a preview, and an admin who is not the author nothing', async () => {
+    const t = await lessonTree({ authorId: c.member.id })
+    expect(await getLessonView(c.member.client, c.member.id, t.lessonId)).toMatchObject({ success: true, data: { preview: true } })
+    const mine = await lessonTree({ authorId: c.admin.id })
+    expect(await getLessonView(c.admin.client, c.admin.id, mine.lessonId)).toMatchObject({ success: true, data: { preview: true } })
+    expect(await getLessonView(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
   })
 
   it('returns the activities in order with questions and no key', async () => {

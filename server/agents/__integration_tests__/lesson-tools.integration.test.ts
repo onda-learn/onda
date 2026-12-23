@@ -17,9 +17,9 @@ const passages = [
   { start: 300, text: 'fifth' },
 ]
 
-// A lesson with a Video (with a transcript, unless told otherwise) and a Quiz of one question, published or left as a draft.
+// A lesson of `admin` with a Video (with a transcript, unless told otherwise) and a Quiz of one question, published or left as a draft.
 async function lesson(admin: Caller, o: { transcript?: unknown[] | null; publish?: boolean } = {}) {
-  const tree = await lessonTree()
+  const tree = await lessonTree({ authorId: admin.id })
   const transcript = o.transcript === undefined ? passages : o.transcript
   if (transcript) await update('lesson_activities', { id: tree.videoId }, { transcript })
   if (o.publish !== false) await publish(tree.lessonId, admin.id)
@@ -94,7 +94,7 @@ describe('read_transcript', () => {
     expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { step: 'quiz' }))).toMatchObject({ ok: false, code: 'no_video' })
     expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: 'not-an-id' }))).toMatchObject({ ok: false, code: 'no_video' })
     expect(await call('read_transcript', member, { position: 0 }, at(null, { activity_id: tree.videoId }))).toMatchObject({ ok: false, code: 'no_lesson' })
-    // A draft is not found for a learner, and found for an admin.
+    // A draft is not found for a learner, and found for its author.
     expect(await call('read_transcript', member, { position: 0 }, video(draft))).toMatchObject({ ok: false, code: 'not_found' })
     expect(await call('read_transcript', admin, { position: 0 }, video(draft), true)).toMatchObject({ ok: true })
   })

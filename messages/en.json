@@ -197,6 +197,19 @@
     "language": "Language",
     "signOut": "Sign out"
   },
+  "myLessons": {
+    "title": "My lessons",
+    "empty": "You haven’t made a lesson yet.",
+    "untitled": "No title yet",
+    "draft": "Draft",
+    "shared": "Shared",
+    "published": "Published",
+    "delete": "Delete",
+    "keep": "Keep",
+    "confirmTitle": "Delete this lesson?",
+    "confirmBody": "This can’t be undone.",
+    "error": "Couldn’t delete. Try again."
+  },
   "mayMemory": {
     "title": "What Mây remembers",
     "private": "Only you can read this.",

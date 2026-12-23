@@ -29,14 +29,12 @@ One flashcard of a lesson. **Built.**
 
 ## CRUD permissions
 
-Profile `lesson-content`.
-
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Per profile. |
-| **Read** | Admin, Member | Per profile. |
-| **Update** | Admin | Per profile. |
-| **Delete** | Admin | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
+| **Create** | Creator | The creator of the lesson, while it is a draft. |
+| **Read** | Creator, Member | As the lesson. |
+| **Update** | Creator | The creator of the lesson, while it is a draft. |
+| **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
 
 ## Notes
 

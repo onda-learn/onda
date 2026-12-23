@@ -20,6 +20,7 @@ let open: { id: string; text: string }
 let closed: { id: string }
 let vietnamese: { id: string }
 let draftTwin: { id: string }
+let sharedTwin: { id: string }
 
 const env = { NODE_ENV: 'test', ONDA_MODEL_EMBEDDING: model, ONDA_MODEL_BASE_URL: '' }
 const ask = async (caller: Caller, question: string) => {
@@ -40,6 +41,8 @@ beforeAll(async () => {
   closed = { id: (await piece(published.lessonId, model, { position: 2, text: closedText, embedding: JSON.stringify(fakeEmbedding(closedText)) })).id as string }
   // The vector of this piece says nothing about its words, so only the text search can find it.
   vietnamese = { id: (await piece(published.lessonId, model, { position: 3, text: 'Câu hỏi mở bắt đầu bằng gì hoặc như thế nào.', embedding: JSON.stringify(fakeEmbedding('unrelated filler')) })).id as string }
+  const sharedLesson = await transcriptLesson({ shared: true })
+  sharedTwin = { id: (await piece(sharedLesson.lessonId, model, { position: 1, text: openText, embedding: JSON.stringify(fakeEmbedding(openText)) })).id as string }
   draftTwin = { id: (await piece(draft.lessonId, model, { position: 1, text: openText, embedding: JSON.stringify(fakeEmbedding(openText)) })).id as string }
 })
 afterAll(async () => {
@@ -79,7 +82,10 @@ describe('searchLessons', () => {
     const ids = (await ask(member, open.text)).map((h) => h.id)
     expect(ids).toContain(open.id)
     expect(ids).not.toContain(draftTwin.id)
+    // E11-REQ-15: a shared lesson is not searched until it is published.
+    expect(ids).not.toContain(sharedTwin.id)
     expect((await ask(admin, open.text)).map((h) => h.id)).not.toContain(draftTwin.id)
+    expect((await ask(admin, open.text)).map((h) => h.id)).not.toContain(sharedTwin.id)
   })
 
   it('returns nothing to a member who is not active', async () => {
