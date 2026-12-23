@@ -25,7 +25,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
 | [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published and open to them. | Admins |
-| [`course_members`](course-members.md) | Designed | One member added to one course. | Admins. That member. | Admins |
+| [`course_members`](course-members.md) | Built | One member added to one course. | Admins. That member. | Admins |
 | [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | Admins |
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |

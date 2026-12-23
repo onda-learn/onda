@@ -10,7 +10,7 @@ tags: [data-model, courses]
 
 # `public.courses`
 
-One ordered path through existing lessons. **Built.** `audience`, `cover_file_id` and the `unpublished` status are designed, not yet built.
+One ordered path through existing lessons. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

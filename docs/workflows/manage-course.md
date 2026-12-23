@@ -6,7 +6,7 @@ created: 2026-12-23
 updated: 2026-12-23
 description: "How an admin limits a course to invited members, adds and removes them, sets a cover and unpublishes a course, in Supabase Studio."
 audience: [admin]
-shipped: false
+shipped: true
 related: [README.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/files.md, take-lesson.md]
 tags: [courses, access, studio]
 ---
@@ -15,7 +15,7 @@ tags: [courses, access, studio]
 
 ## Purpose
 
-Decide who sees a [course](../features/courses.md#planned-course-audience-and-my-courses), give it a cover and take it away again. Onda has no screen for this. The admin works in Supabase Studio.
+Decide who sees a [course](../features/courses.md#who-reads-a-course), give it a cover and take it away again. Onda has no screen for this. The admin works in Supabase Studio.
 
 ## Prerequisites
 

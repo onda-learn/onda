@@ -10,7 +10,7 @@ tags: [data-model, courses, access]
 
 # `public.course_members`
 
-One member added to one course. **Designed, not yet built.**
+One member added to one course. **Built.**
 
 | Field | Type | Description |
 | :---- | :--- | :---------- |

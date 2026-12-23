@@ -49,8 +49,6 @@ One lesson with one learning goal. **Built.**
 
 ## Course gate
 
-Designed, not yet built. Today every member reads a shared or published lesson.
-
 A lesson passes the gate for a member when it has no placement in a course that is not deleted, or when one such course is open to the member. A course is open when its `status` is not `unpublished`, and its `audience` is `everyone` or the member is its [course member](course-members.md). Every part of a lesson follows the lesson ([ADR-0040](../../adr/0040-course-gate.md)).
 
 ## Functions

@@ -426,7 +426,7 @@ Moves no OKR. A pilot outside the project team needs it. Uses the migrations and
 
 ### E13: See my courses
 
-**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and each learner's home page shows only their courses. The [courses page](../../../docs/features/courses.md#planned-course-audience-and-my-courses) holds the rules.
+**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and each learner's home page shows only their courses. The [courses page](../../../docs/features/courses.md#who-reads-a-course) holds the rules.
 In scope:
 
 - **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.

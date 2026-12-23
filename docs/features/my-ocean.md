@@ -54,7 +54,7 @@ A lesson is complete under the [progress rules](learning-progress.md#when-an-act
 
 The learner's first screen, at `/`. It answers one question: what do I learn today? Sign-in, the end of first run, the end of a lesson (the summary) and My Ocean all lead to it. Three blocks fit one phone screen, then the review offer and the courses follow.
 
-1. **Greeting.** The learner's avatar and display name, and one short line spoken by Mây. With a model configured, Mây's picture opens [her conversation](companion.md#the-home-conversation). The line depends on the state:
+1. **Greeting.** The learner's avatar and display name on the left, and Mây's picture with one short line on the right. The avatar and name open the Me page. With a model configured, Mây's picture opens [her conversation](companion.md#the-home-conversation). The line depends on the state:
 
    | State | Line (English) |
    | --- | --- |
@@ -67,7 +67,7 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
 2. **Reef.** The island being built is the main picture, at full content width. The streak and the star total sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
 3. **Keep-learning card.** The target lesson's title, the learner's progress in it as text and a bar, and one action that opens it at the saved position. It is the only element on the screen in the primary action color.
 4. **Review offer.** While an item is due and fewer than three were rated today, a card beside the keep-learning card offers [today's review](daily-review.md). It shows no number and uses no primary action color. It is absent otherwise.
-5. **Courses.** Below the first screen, each published course is one card in a row that scrolls sideways: theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With no published course the row is absent.
+5. **My courses.** Below the first screen, each of [the learner's courses](courses.md#what-members-see) is one card in a row that scrolls sideways: cover or theme artwork, title, "N of M stops done" and a link to its [map](courses.md#course-map). With none the row is absent.
 
 At 390 × 844 the greeting, the reef with its chips and the card with its action show without scrolling. At 360 × 640 the action still shows above the bottom bar.
 
@@ -83,7 +83,7 @@ If the reef cannot be read, the home page shows no reef and keeps the greeting, 
 
 ### The bottom bar
 
-A bar fixed to the bottom edge offers Home, Lessons, Review and Me, each with a small icon and a text label. Assistive technology hears the current item marked. It shows on those four screens and on My Ocean, where Home is current. It never shows inside a lesson, a review question, first run or sign-in. It shows no count and no badge.
+A bar fixed to the bottom edge offers Home, Explore, Lessons and Review, each with a small icon and a text label. Assistive technology hears the current item marked. It shows on those four screens, on My Ocean, where Home is current, and on the Me and privacy pages, where no item is current. Me is not in the bar: the greeting opens it. It never shows inside a lesson, a review question, first run or sign-in. It shows no count and no badge.
 
 **Built.** From 761 px the bar becomes a left rail: the Onda mark, then the same four links in the same order, each with icon and label, the current one marked. There is no bottom bar on those widths. The screens that never show the bar get no rail.
 
@@ -93,19 +93,11 @@ From 761 px content sits in a container of at most 1190 px beside the rail. Read
 
 - **Home.** Two columns. The reef is the left column, large, with its chips. The greeting, the keep-learning card and the courses stand on the right, and the courses wrap instead of scrolling sideways. At 1280 × 800 the reef and the keep-learning action show without scrolling.
 - **My Ocean.** The island being built is the left column. The finished islands sit in a grid beside it.
+- **Explore.** The cover cards form a grid of three or four columns.
 - **Lessons.** The cards form a grid of two or three columns.
 - **Lesson video.** Centred, up to 820 px wide, with the step action below it. The quiz and the summary use the reading column.
 
-The [Lessons tab](courses.md#what-members-see) holds the full list. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
-
-### Planned: Explore in the bar, and Me from the greeting
-
-Not built.
-
-- The bar and the rail hold Home, Explore, Lessons and Review. [Explore](courses.md#planned-course-audience-and-my-courses) lists the courses.
-- Me leaves the bar and the rail. The avatar and name in the greeting open the Me page.
-- In the greeting, the learner's avatar, larger, and name sit on the left. Mây's picture and line sit on the right.
-- The courses row shows only [the learner's courses](courses.md#planned-course-audience-and-my-courses), each with its cover.
+[Explore](courses.md#what-members-see) holds the courses and the [Lessons tab](courses.md#what-members-see) every lesson. "Back to lessons" links lead to that tab. The lesson summary and My Ocean lead back to the home page.
 
 ## Motion
 
