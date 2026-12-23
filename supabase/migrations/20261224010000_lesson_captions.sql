@@ -1,4 +1,4 @@
--- Captions of a Video in added languages (ADR-0037). The contract is docs/data-models/public/lesson-captions.md.
+-- Captions of a Video in added languages (ADR-0038). The contract is docs/data-models/public/lesson-captions.md.
 -- The captions in the lesson's own language are the Video's transcript, so a track in that language is refused here.
 
 create table public.lesson_captions (

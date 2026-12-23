@@ -16,7 +16,7 @@ sources:
   - ../../../docs/adr/0004-agent-runtime.md
   - ../../../docs/adr/0007-document-ingestion.md
   - ../../../docs/adr/0009-agent-workspace.md
-  - ../../../docs/adr/0037-video-captions.md
+  - ../../../docs/adr/0038-video-captions.md
   - ../../../docs/adr/README.md
   - ../../../AGENTS.md
   - ../../plan-standalone-lesson.md
@@ -116,7 +116,7 @@ When a video ends and a Quiz follows, show its first question immediately. Keep 
 
 An admin can add a transcript to a Video: time-marked text, pasted or uploaded as a caption file. Onda accepts WebVTT, SRT and the transcript as copied from the video's page on YouTube or Vimeo, and turns each into passages the admin can correct. The companion reads it to explain the passage a learner is watching. Onda does not transcribe audio and does not fetch captions from a video host. A Video without a transcript plays as usual.
 
-A Video can show captions in time with the playback, below the player. The transcript is the caption track in the lesson's language. A Video can hold more tracks, one for each other language. The learner chooses a language or turns captions off. Added languages arrive with the sample lessons. Onda does not translate captions. Follow the [caption rules](../../../docs/features/lesson-media.md#captions) and the [caption decision](../../../docs/adr/0037-video-captions.md).
+A Video can show captions in time with the playback, below the player. The transcript is the caption track in the lesson's language. A Video can hold more tracks, one for each other language. The learner chooses a language or turns captions off. Added languages arrive with the sample lessons. Onda does not translate captions. Follow the [caption rules](../../../docs/features/lesson-media.md#captions) and the [caption decision](../../../docs/adr/0038-video-captions.md).
 
 ### Lesson sources
 

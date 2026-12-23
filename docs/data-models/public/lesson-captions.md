@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-23
 updated: 2026-12-23
-related: [README.md, lessons.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0037-video-captions.md, ../../features/lesson-media.md]
+related: [README.md, lessons.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0038-video-captions.md, ../../features/lesson-media.md]
 tags: [data-model, video, captions, language]
 ---
 
@@ -42,5 +42,5 @@ The captions of one Video in one added language. **Built.**
 
 ## Notes
 
-- The captions in the lesson's own language are the Video's `transcript` ([ADR-0037](../../adr/0037-video-captions.md)).
+- The captions in the lesson's own language are the Video's `transcript` ([ADR-0038](../../adr/0038-video-captions.md)).
 - The lesson's version number guards its caption tracks ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).

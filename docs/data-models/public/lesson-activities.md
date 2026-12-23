@@ -85,7 +85,7 @@ An ordered array of passages.
 - The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - The server sets `file_id` exactly when `source` is `upload`. The file is verified and has the purpose `video`.
 - A reorder changes `position` only. The `id` stays ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
-- `transcript` is also the captions in the lesson's language. The other languages are rows of [`lesson_captions`](lesson-captions.md) ([ADR-0037](../../adr/0037-video-captions.md)).
+- `transcript` is also the captions in the lesson's language. The other languages are rows of [`lesson_captions`](lesson-captions.md) ([ADR-0038](../../adr/0038-video-captions.md)).
 - The questions of a Quiz are rows of [`quiz_questions`](quiz-questions.md).
 - The server checks that each `image.file_id` names a verified file with the purpose `slide_image`. No foreign key guards it.
 - A slide's text is shown as text. No value is read as HTML or Markdown.

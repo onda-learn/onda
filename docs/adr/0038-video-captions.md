@@ -1,7 +1,7 @@
 ---
-title: "ADR-0037: Keep added caption languages in their own table and draw captions in Onda"
+title: "ADR-0038: Keep added caption languages in their own table and draw captions in Onda"
 type: adr
-id: ADR-0037
+id: ADR-0038
 template: decision-record
 version: 1.4.0
 status: accepted
@@ -12,7 +12,7 @@ related: [README.md, 0005-language-and-time.md, 0012-lesson-version-and-lock.md,
 tags: [video, captions, language, accessibility]
 ---
 
-# ADR-0037: Keep added caption languages in their own table and draw captions in Onda
+# ADR-0038: Keep added caption languages in their own table and draw captions in Onda
 
 ## Status
 

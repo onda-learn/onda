@@ -7,7 +7,7 @@ updated: 2026-12-23
 description: "Which video sources a lesson can play, how captions work, and which image a slide can show."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0037-video-captions.md]
+related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
 tags: [video, captions, documents, notes]
 ---
 

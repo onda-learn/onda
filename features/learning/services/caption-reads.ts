@@ -10,7 +10,7 @@ const toTrack = (language: string, stored: unknown): CaptionTrack[] => {
   return passages.success ? [{ language, passages: passages.data }] : []
 }
 
-// The caption tracks of one Video: its transcript, in the lesson's language, then the added languages (ADR-0037).
+// The caption tracks of one Video: its transcript, in the lesson's language, then the added languages (ADR-0038).
 // The member client reads them, so RLS allows them exactly where it allows the lesson.
 // A failed read gives no captions and never stops the video.
 export async function getCaptions(client: SupabaseClient<Database>, activityId: string): Promise<Captions> {

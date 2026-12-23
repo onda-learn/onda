@@ -3,6 +3,7 @@
 ## 0.1.0
 
 - Learners watch lessons, practice and review.
+- Learners follow a video with captions in their language.
 - Mây, the companion, helps learners study.
 - Members share lessons.
 - Operators install Onda and upgrade it.
