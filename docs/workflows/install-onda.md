@@ -3,7 +3,7 @@ title: Install Onda
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How an operator sets up a new Onda for an organization, from an empty Supabase project to the first admin."
 audience: [operator]
 shipped: true
@@ -37,7 +37,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
    curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.1.0/.env.example
    ```
 
-4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.1.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model.
+4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.1.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model, and the trace settings if you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work).
 5. Bring the database to the release:
 
    ```bash

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Operators can send Mây's steps to an OpenTelemetry platform.
+
+### Upgrade notes
+
+New optional settings: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` and `ONDA_TELEMETRY_CONTENT`. Unset, nothing changes.
+
 ## 0.1.0
 
 - Learners watch lessons, practice and review.

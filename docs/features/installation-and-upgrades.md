@@ -3,11 +3,11 @@ title: Installation and upgrades
 type: feature
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "What an organization runs to have its own Onda, what a release holds, what an upgrade keeps and the course a new installation can start with."
 audience: [operator]
 shipped: true
-related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../workflows/run-onda-on-vercel.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
+related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../workflows/run-onda-on-vercel.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0021-agent-telemetry.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, release, upgrade, operator]
 ---
 
@@ -45,6 +45,18 @@ The image is the same for every organization. The operator owns the servers, the
 - Onda is unavailable for the minutes an upgrade takes.
 
 [Install Onda](../workflows/install-onda.md) and [Upgrade Onda](../workflows/upgrade-onda.md) hold the steps.
+
+## Traces of agent work
+
+The database records every step an agent takes: the model, tokens, times, errors and guardrail verdicts. An operator can also send these steps to their own tracing platform.
+
+- Off by default. The operator turns it on with [two settings](../../CONTRIBUTING.md#export-agent-traces). Nothing goes to the project.
+- By default a trace holds no member id, name or email, and no conversation text.
+- One more setting adds the text: what learners and Mây wrote, Mây's memories and journal, and lesson text. Onda withholds the profile name, but a name written in a message or a memory goes out with the text. Anyone who can read the platform can then read it. Tell members before you turn it on.
+- Text from Mây that the guardrail refused is never sent.
+- A slow or broken platform never delays or stops Mây. Steps it misses are not sent again.
+
+[ADR-0021](../adr/0021-agent-telemetry.md) holds the reasons.
 
 ## The starter course
 

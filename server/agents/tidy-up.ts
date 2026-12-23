@@ -5,8 +5,9 @@ import { localDate } from '../review/local-day.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
 import { callModel, isModelConfigured } from './gateway.ts'
 import { asMember } from './member-sql.ts'
-import { ModelError } from './model-types.ts'
+import { ModelError, type ModelRequest } from './model-types.ts'
 import { mark, textOf } from './request.ts'
+import { exportStep, type StepRow } from './telemetry.ts'
 import { findDeclined } from './term-check.ts'
 
 // The tidy-up of ADR-0027: after a conversation with Mây goes quiet, one model call turns what was said since the last
@@ -175,15 +176,20 @@ export async function tidyUp(sql: Sql, memberId: string, opts: TidyOptions = {})
         [...days].map(([day, lines]) => ({ day, lines })),
       )}`,
     ].join('\n\n')
-    const reply = await call(
-      { system: SYSTEM, messages: [{ role: 'user', content }] },
-      { modelClass: 'light', maxOutputTokens: 4096, signal: new AbortController().signal },
-    )
+    const request: ModelRequest = { system: SYSTEM, messages: [{ role: 'user', content }] }
+    const reply = await call(request, {
+      modelClass: 'light',
+      maxOutputTokens: 4096,
+      signal: new AbortController().signal,
+    })
     if (reply.finish !== 'stop') throw new ModelError('model_invalid_output', true)
     // The call is recorded before the output is judged: the model was paid for either way.
-    await sql`
+    const [step] = await sql<[StepRow]>`
       insert into public.agent_run_steps (member_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
-      values (${memberId}, 1, 'model_call', 'light', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
+      values (${memberId}, 1, 'model_call', 'light', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})
+      returning *`
+    // `write` refuses text that matches a term, so an output that holds one is not exported either.
+    exportStep(step, { request, reply: findDeclined(reply.text) ? null : reply })
     const output = parseOutput(reply.text)
     const through = read.messages[read.messages.length - 1]!.seq
     await write(sql, memberId, [...days.keys()], output, through, new Set(read.memories.map((m) => m.id)))
