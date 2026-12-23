@@ -101,7 +101,7 @@ test.describe('the home row of my courses (E13-REQ-32)', () => {
 
   test('with no added course and no progress the row is absent', async ({ page }) => {
     await signInAs(page, await newMember())
-    await expect(page.getByRole('heading', { level: 1 }).or(page.locator('main'))).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Lan' })).toBeVisible()
     await expect(row(page)).toHaveCount(0)
   })
 })

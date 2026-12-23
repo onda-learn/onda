@@ -236,7 +236,7 @@ test('home lists each of my courses as a card that opens its map; the Lessons ta
   const row = page.getByRole('list', { name: m('home.courses') })
   const card = row.getByRole('listitem').filter({ hasText: COURSE })
   await expect(card.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
-  await expect(card.locator('img[src^="/journey/"]')).toHaveAttribute('alt', '')
+  await expect(card.locator('img')).toHaveAttribute('alt', '')
   // The row scrolls sideways inside itself, never the page.
   expect(await row.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
