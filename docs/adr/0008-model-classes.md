@@ -100,4 +100,4 @@ Two settings sit beside the classes, because they depend on what a model can acc
 - A fresh installation works with only `reasoning` and `embedding` set.
 - A test clears each class in turn and checks that its work uses the next stronger class.
 - A test runs one request that uses two classes, and the recorded steps show both models.
-- A lint rule rejects a model name outside the settings module.
+- A lint rule rejects a model name outside the settings module, `server/agents/gateway.ts`. Tests, evals and scripts are exempt.
