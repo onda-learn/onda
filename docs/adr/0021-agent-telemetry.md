@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0008-model-classes.md, 0015-cloud-and-self-hosted.md, 0022-agent-reply-guardrails.md]
 tags: [agent, telemetry, opentelemetry, privacy, cost]
 ---
@@ -66,7 +66,7 @@ We will keep the measurements of every agent call in the run's step record, and 
 8. A run is one trace. Each step is one span. The run id is the trace's key, so a retry in another process joins the same trace.
 9. Span attributes use the OpenTelemetry GenAI names where one exists. Onda's own attributes carry the run id, the step id, the agent key, the model class and the guardrail verdict of [ADR-0022](0022-agent-reply-guardrails.md).
 10. A span never carries a member's id, name or email. An operator joins a trace to a member through the run id, inside the installation's own database.
-11. A span carries no prompt, message, tool argument, tool result or document text. One setting, `ONDA_TELEMETRY_CONTENT`, adds them. It is off by default.
+11. A span carries no prompt, message, tool argument, tool result or document text. One setting, `ONDA_TELEMETRY_CONTENT`, adds them. It is off by default. When it is on, the result of the tool that reads the member's name is still withheld, and so is text that the guardrail refused. Free text stays as written, so it can hold a name that the member or the agent wrote.
 12. The export runs after the step is stored and never inside its transaction. A failed export is dropped and logged once. It never retries a step, delays a reply or fails a run.
 
 ### Boundaries

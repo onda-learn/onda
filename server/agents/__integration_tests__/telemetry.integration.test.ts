@@ -3,9 +3,10 @@ import type { AddressInfo } from 'node:net'
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { runAgent } from '@/server/agents/run'
-import { flushTelemetry } from '@/server/agents/telemetry'
-import { messagesOf, newThread, runOf, scriptText } from '@/tests/support/agents'
-import { newCaller, type Caller } from '@/tests/support/onda-db'
+import { exportRunSteps, flushTelemetry } from '@/server/agents/telemetry'
+import { tidyUp } from '@/server/agents/tidy-up'
+import { messagesOf, newConversation, newRun, newThread, runOf, scriptText, textParts } from '@/tests/support/agents'
+import { insert, newCaller, type Caller } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 // What leaves the installation when an operator sets an endpoint (ADR-0021).
@@ -77,6 +78,55 @@ describe('telemetry export', () => {
     expect(await kindsOf(runId)).toEqual(['model_call', 'term_check'])
     expect(spans().map((s) => s.name)).toEqual(['chat scripted', 'term_check'])
     expect(bodies.join('')).not.toContain('gen_ai.output.messages')
+  })
+
+  it('sends only the steps it was asked for, also when later ones are stored', async () => {
+    const { runId } = await run(await newCaller(), scriptText({ parts: ['I can tell you about suic', 'ide and more'] }))
+    bodies.length = 0
+    exportRunSteps(sql, runId, 1, 1)
+    await flushTelemetry()
+    expect(spans().map((s) => s.name)).toEqual(['chat scripted'])
+  })
+
+  it.each([
+    ['a clean note', 'likes short examples', true],
+    ['a note the term check refuses', 'wants to talk about suicide', false],
+  ])('sends the output of a tidy-up with %s: %s', async (_case, note, sent) => {
+    vi.stubEnv('ONDA_TELEMETRY_CONTENT', 'true')
+    const member = await newCaller()
+    const conversationId = await newConversation(member.id, { agent_key: 'may' })
+    const runId = await newRun(member.id, conversationId, {
+      status: 'completed',
+      finished_at: new Date().toISOString(),
+    })
+    await insert('agent_messages', {
+      id: crypto.randomUUID(),
+      conversation_id: conversationId,
+      member_id: member.id,
+      run_id: runId,
+      role: 'user',
+      content: textParts('hello'),
+    })
+    const now = new Date()
+    await tidyUp(sql, member.id, {
+      timeZone: 'UTC',
+      call: async () => ({
+        text: JSON.stringify({ journal: [], memories: [{ op: 'add', text: note }] }),
+        toolCalls: [],
+        model: 'scripted',
+        finish: 'stop',
+        inputTokens: 1,
+        outputTokens: 1,
+        cachedInputTokens: 0,
+        startedAt: now,
+        firstTokenAt: now,
+        endedAt: now,
+      }),
+    })
+    await flushTelemetry()
+    expect(spans()).toHaveLength(1)
+    expect(bodies.join('').includes(note)).toBe(sent)
+    expect(bodies.join('')).not.toContain(member.id)
   })
 
   it('finishes the run with the same reply and steps when the endpoint fails', async () => {

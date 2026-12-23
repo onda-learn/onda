@@ -90,6 +90,26 @@ describe('spanOf', () => {
   })
 })
 
+describe('the name of a member', () => {
+  it('is withheld from the result of `get_learner`, in its own step and in later requests', () => {
+    const call = { id: 'c1', name: 'get_learner', input: {} }
+    const own = spanOf(step({ kind: 'tool_call', key: 'get_learner' }), { call, result: { display_name: 'Lan' } })
+    const later = spanOf(step(), {
+      request: {
+        system: 's',
+        messages: [
+          { role: 'assistant', content: '', toolCalls: [call] },
+          { role: 'tool', content: '{"display_name":"Lan"}', toolCallId: 'c1', toolName: 'get_learner' },
+          { role: 'tool', content: 'lesson text', toolCallId: 'c2', toolName: 'get_lesson' },
+        ],
+      },
+      reply: null,
+    })
+    expect(JSON.stringify([own, later])).not.toContain('Lan')
+    expect(JSON.stringify(later)).toContain('lesson text')
+  })
+})
+
 describe('headersOf', () => {
   it('splits on the first equals sign and decodes the value', () => {
     expect(headersOf('Authorization=Basic%20YTpi==, x-a=1')).toEqual({ Authorization: 'Basic YTpi==', 'x-a': '1' })

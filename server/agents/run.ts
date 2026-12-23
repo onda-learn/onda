@@ -232,7 +232,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         values (${runId}, ${position}, ${loaded ? 'skill_load' : 'tool_call'}, ${loaded ? loaded.skill : tool ? tool.key : 'unknown'}, ${loaded ? hashBody(loaded.instructions) : null}, ${outcome.ok ? null : outcome.code}, ${startedAt}, ${new Date()})`
       await append(tx, 'tool', [{ type: 'tool-result', toolCallId: call.id, toolName: call.name, output }])
     })
-    exportRunSteps(sql, runId, first, { at: position, call, result: output.value })
+    exportRunSteps(sql, runId, first, position, { at: position, call, result: output.value })
     position++
   }
 
@@ -245,7 +245,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         await flag(tx, blocked.topic, position, blocked.language)
         if (!(await endRun(tx, runId, 'completed', null))) throw new Error('the run ended elsewhere')
       })
-      exportRunSteps(sql, runId, position)
+      exportRunSteps(sql, runId, position, position)
       return await stream.end('completed', null)
     }
     for (;;) {
@@ -316,7 +316,11 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           throw new Error('the run ended elsewhere')
       })
       // A reply that matched is stored nowhere, so it is not exported either.
-      exportRunSteps(sql, runId, position, { at: position, request, reply: matched ? null : reply })
+      exportRunSteps(sql, runId, position, matched ? position + 1 : position, {
+        at: position,
+        request,
+        reply: matched ? null : reply,
+      })
       position += matched ? 2 : 1
       // After the commit, so a reader who gets the end event finds the stored message.
       if (!more) return await stream.end(status, status === 'failed' ? 'output_limit' : null)

@@ -39,6 +39,10 @@ export type StepContent =
 
 export const contentAllowed = (env: Env = process.env) => env.ONDA_TELEMETRY_CONTENT?.trim() === 'true'
 
+// The tool whose result is the member's name. A span never carries it, also when text is allowed (ADR-0021 decision 10).
+const NAME_TOOL = 'get_learner'
+const WITHHELD = '[withheld: member name]'
+
 const callPart = (c: ToolCall) => ({ type: 'tool_call', id: c.id, name: c.name, arguments: c.input })
 const textPart = (content: string) => ({ type: 'text', content })
 
@@ -46,7 +50,7 @@ function contentAttributes(content: StepContent): Record<string, unknown> {
   if ('call' in content)
     return {
       'gen_ai.tool.call.arguments': JSON.stringify(content.call.input),
-      'gen_ai.tool.call.result': JSON.stringify(content.result),
+      'gen_ai.tool.call.result': JSON.stringify(content.call.name === NAME_TOOL ? WITHHELD : content.result),
     }
   const { request, reply } = content
   return {
@@ -56,7 +60,13 @@ function contentAttributes(content: StepContent): Record<string, unknown> {
         role: m.role,
         parts:
           m.role === 'tool'
-            ? [{ type: 'tool_call_response', id: m.toolCallId, response: m.content }]
+            ? [
+                {
+                  type: 'tool_call_response',
+                  id: m.toolCallId,
+                  response: m.toolName === NAME_TOOL ? WITHHELD : m.content,
+                },
+              ]
             : [
                 ...(m.content ? [textPart(m.content)] : []),
                 ...(m.role === 'assistant' ? (m.toolCalls ?? []).map(callPart) : []),
@@ -187,18 +197,19 @@ function send(spans: () => Promise<ReturnType<typeof spanOf>[]>, env: Env) {
   void work.finally(() => pending.delete(work))
 }
 
-// Exports the stored steps of a run from a position on. `content` belongs to the step at `content.at`.
+// Exports the stored steps of a run between two positions. The end is explicit: a slow query must not pick up a later step. `content` belongs to the step at `content.at`.
 export function exportRunSteps(
   sql: postgres.Sql,
   runId: string,
   from: number,
+  to: number,
   content?: StepContent & { at: number },
   env: Env = process.env,
 ) {
   send(async () => {
     const rows = await sql<(StepRow & { position: number })[]>`
       select s.*, r.agent_key, r.conversation_id from public.agent_run_steps s join public.agent_runs r on r.id = s.run_id
-      where s.run_id = ${runId} and s.position >= ${from} order by s.position`
+      where s.run_id = ${runId} and s.position between ${from} and ${to} order by s.position`
     return rows.map((row) => spanOf(row, content?.at === row.position && contentAllowed(env) ? content : undefined))
   }, env)
 }

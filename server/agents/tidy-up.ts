@@ -188,7 +188,8 @@ export async function tidyUp(sql: Sql, memberId: string, opts: TidyOptions = {})
       insert into public.agent_run_steps (member_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
       values (${memberId}, 1, 'model_call', 'light', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})
       returning *`
-    exportStep(step, { request, reply })
+    // `write` refuses text that matches a term, so an output that holds one is not exported either.
+    exportStep(step, { request, reply: findDeclined(reply.text) ? null : reply })
     const output = parseOutput(reply.text)
     const through = read.messages[read.messages.length - 1]!.seq
     await write(sql, memberId, [...days.keys()], output, through, new Set(read.memories.map((m) => m.id)))
