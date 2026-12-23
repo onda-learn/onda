@@ -1,0 +1,88 @@
+{
+  "key": "a1-what-is-onda",
+  "title": "What is Onda",
+  "goal": "Say what Onda is for in one sentence.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=MAjOPLHXh-g",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Your team lead recommends a course in Onda. What does Onda expect from you?",
+          "choices": [
+            {
+              "text": "Finish it by Friday.",
+              "explanation": "Onda has no deadlines."
+            },
+            {
+              "text": "Learn when you choose, a few minutes at a time.",
+              "explanation": "You choose what to learn, and when.",
+              "correct": true
+            },
+            {
+              "text": "Catch up on every day you missed.",
+              "explanation": "A missed day leaves nothing to catch up on."
+            }
+          ]
+        },
+        {
+          "prompt": "You finish a three-minute lesson on asking better questions. What makes it work?",
+          "choices": [
+            {
+              "text": "Watching it a second time.",
+              "explanation": "Watching again helps you remember. It is not yet using it."
+            },
+            {
+              "text": "Trying one thing from it in your work today.",
+              "explanation": "Every lesson ends with something small to try.",
+              "correct": true
+            },
+            {
+              "text": "Getting every question right the first time.",
+              "explanation": "The questions check that you've got the idea. They are not the point."
+            }
+          ]
+        },
+        {
+          "prompt": "You are stuck on a quiz question, and you ask Mây for help. What do you get?",
+          "choices": [
+            {
+              "text": "The correct answer.",
+              "explanation": "Mây does not give the answer before you check yours."
+            },
+            {
+              "text": "A hint that helps you find the answer yourself.",
+              "explanation": "Mây gives a hint, not the answer.",
+              "correct": true
+            },
+            {
+              "text": "A longer video to watch.",
+              "explanation": "Mây helps you with the question in front of you."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "What does every Onda lesson end with?",
+      "back": "Something small to try today, in your real work."
+    },
+    {
+      "front": "Who is Mây?",
+      "back": "Your learning companion. Mây gives a hint, not the answer."
+    },
+    {
+      "front": "What is microlearning?",
+      "back": "Small lessons you can use right away."
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "key": "c2-a-hint-not-the-answer",
+  "title": "Gợi ý, không phải đáp án",
+  "goal": "Xin Mây một gợi ý khi bạn bí một câu hỏi.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=x71cdky47x4",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Bạn bí một câu hỏi và hỏi Mây đáp án. Mây làm gì?",
+          "choices": [
+            {
+              "text": "Mây đưa bạn đáp án.",
+              "explanation": "Mây không đưa đáp án trước khi bạn kiểm tra câu trả lời của mình."
+            },
+            {
+              "text": "Mây đưa một gợi ý, thường là hỏi ngược lại bạn.",
+              "explanation": "Gợi ý giúp bạn tìm. Bạn là người chọn đáp án.",
+              "correct": true
+            },
+            {
+              "text": "Mây đưa bạn về đầu bài học.",
+              "explanation": "Mây giúp bạn với chính câu hỏi đang làm."
+            }
+          ]
+        },
+        {
+          "prompt": "Vì sao Mây chưa nói đáp án?",
+          "choices": [
+            {
+              "text": "Để câu hỏi khó hơn.",
+              "explanation": "Mục đích không phải là làm khó bạn."
+            },
+            {
+              "text": "Vì lúc bạn động não để tìm ra mới là lúc bạn học.",
+              "explanation": "Đáp án được đưa sẵn thì chẳng dạy bạn điều gì.",
+              "correct": true
+            },
+            {
+              "text": "Vì Mây đang để dành gợi ý cho bạn.",
+              "explanation": "Mỗi câu bạn có hai gợi ý, và dùng chúng không mất gì."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn đang xem video và muốn được giải thích một đoạn. Mây làm gì?",
+          "choices": [
+            {
+              "text": "Mây đưa một gợi ý, không hơn.",
+              "explanation": "Khi xem video, không ai kiểm tra bạn cả."
+            },
+            {
+              "text": "Mây giải thích, hoặc cho bạn thêm một ví dụ.",
+              "explanation": "Bạn hỏi là Mây giải thích.",
+              "correct": true
+            },
+            {
+              "text": "Không làm gì. Mây chỉ giúp ở phần câu hỏi.",
+              "explanation": "Thẻ của Mây cũng có ở phần video."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Mỗi câu hỏi bạn xin được mấy gợi ý?",
+      "back": "Hai."
+    },
+    {
+      "front": "Mây giúp gì ở phần câu hỏi, và ở phần video?",
+      "back": "Ở phần câu hỏi, một gợi ý. Ở phần video, một lời giải thích hoặc một ví dụ khác."
+    }
+  ]
+}

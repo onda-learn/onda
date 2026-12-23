@@ -1,0 +1,84 @@
+{
+  "key": "c2-a-hint-not-the-answer",
+  "title": "A hint, not the answer",
+  "goal": "Ask Mây for a hint when a question has you stuck.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=TWDc37OaFe0",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "You are stuck on a quiz question, and you ask Mây for the answer. What does she do?",
+          "choices": [
+            {
+              "text": "She gives you the answer.",
+              "explanation": "Mây does not hand over the answer before you check yours."
+            },
+            {
+              "text": "She gives you a hint, often a question back to you.",
+              "explanation": "The hint helps you look. You choose the answer.",
+              "correct": true
+            },
+            {
+              "text": "She sends you back to the start of the lesson.",
+              "explanation": "Mây helps you with the question in front of you."
+            }
+          ]
+        },
+        {
+          "prompt": "Why does Mây hold back the answer?",
+          "choices": [
+            {
+              "text": "To make the quiz harder.",
+              "explanation": "The point is not difficulty."
+            },
+            {
+              "text": "Because the work your mind does to find it is the learning.",
+              "explanation": "An answer handed over teaches nothing.",
+              "correct": true
+            },
+            {
+              "text": "Because she is saving your hints.",
+              "explanation": "You get two hints for each question, and they cost nothing."
+            }
+          ]
+        },
+        {
+          "prompt": "You are watching a video, and you want one part explained. What does Mây do?",
+          "choices": [
+            {
+              "text": "She gives a hint and nothing more.",
+              "explanation": "On a video, nothing is being tested."
+            },
+            {
+              "text": "She explains it, or gives you another example.",
+              "explanation": "Ask, and she explains.",
+              "correct": true
+            },
+            {
+              "text": "Nothing. She only helps on quizzes.",
+              "explanation": "Mây's card is on the video too."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "How many hints can you ask for on one question?",
+      "back": "Two."
+    },
+    {
+      "front": "How does Mây help on a quiz, and how on a video?",
+      "back": "On a quiz, a hint. On a video, an explanation or another example."
+    }
+  ]
+}

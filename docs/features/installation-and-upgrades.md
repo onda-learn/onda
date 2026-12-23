@@ -4,10 +4,10 @@ type: feature
 status: draft
 created: 2026-12-23
 updated: 2026-12-23
-description: "What an organization runs to have its own Onda, what a release holds and what an upgrade keeps."
+description: "What an organization runs to have its own Onda, what a release holds, what an upgrade keeps and the course a new installation can start with."
 audience: [operator]
 shipped: true
-related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md]
+related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, release, upgrade, operator]
 ---
 
@@ -45,6 +45,19 @@ The image is the same for every organization. The operator owns the servers, the
 - Onda is unavailable for the minutes an upgrade takes.
 
 [Install Onda](../workflows/install-onda.md) and [Upgrade Onda](../workflows/upgrade-onda.md) hold the steps.
+
+## The starter course
+
+A new installation holds no lesson. The image carries one course to start with: "Getting to know Onda", and "Làm quen với Onda" in Vietnamese.
+
+- The operator loads it with [one command](../workflows/install-onda.md), in English, in Vietnamese or in both. With no choice, it loads the installation's default language.
+- Each course has three lectures and eleven published lessons. A lesson has a video, its transcript, captions in the other language, a quiz and flashcards.
+- The videos are links to YouTube. A learner whose network blocks YouTube cannot play them.
+- The lessons are published by the admin who has been a member longest. With no admin, the command loads nothing.
+- Running the command again changes nothing. It skips a course whose title is already there.
+- An upgrade does not change a loaded course. An admin can remove its lessons like any other lesson.
+
+[ADR-0039](../adr/0039-starter-course.md) holds the reasons.
 
 ## A modified Onda
 

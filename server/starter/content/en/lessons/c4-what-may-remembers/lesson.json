@@ -1,0 +1,84 @@
+{
+  "key": "c4-what-may-remembers",
+  "title": "What Mây remembers",
+  "goal": "Read what Mây remembers about you, and remove what you do not want kept.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=JEfIvsoRdls",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Which of these would Mây keep a note about?",
+          "choices": [
+            {
+              "text": "That you have a doctor's appointment on Friday.",
+              "explanation": "Mây keeps nothing about your health."
+            },
+            {
+              "text": "That you lead a small team and want to listen more patiently.",
+              "explanation": "Mây keeps lasting things about your work and how you learn.",
+              "correct": true
+            },
+            {
+              "text": "What you earn.",
+              "explanation": "Mây keeps nothing about your money."
+            }
+          ]
+        },
+        {
+          "prompt": "Mây remembers something about you that is no longer true. What can you do?",
+          "choices": [
+            {
+              "text": "Nothing. A note stays for good.",
+              "explanation": "You are in charge of every note."
+            },
+            {
+              "text": "Ask an admin to delete it.",
+              "explanation": "An admin cannot read your notes. Only you can."
+            },
+            {
+              "text": "Open What Mây remembers and tap Remove, or tell Mây to forget it.",
+              "explanation": "Either way, Mây no longer uses it.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Who can read what Mây remembers about you?",
+          "choices": [
+            {
+              "text": "Your team lead.",
+              "explanation": "Nobody on your team can read it."
+            },
+            {
+              "text": "Only you.",
+              "explanation": "The notes are yours to see, and yours to remove.",
+              "correct": true
+            },
+            {
+              "text": "Everyone taking the same course.",
+              "explanation": "The notes are about you, and for you."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Where do you see what Mây remembers about you?",
+      "back": "Tap Me, then open What Mây remembers."
+    },
+    {
+      "front": "What does Mây keep notes about?",
+      "back": "Lasting things about your work and how you learn. Nothing about health, family or money."
+    }
+  ]
+}

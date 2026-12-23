@@ -1,0 +1,84 @@
+{
+  "key": "a2-why-small-lessons-work",
+  "title": "Why small lessons work",
+  "goal": "Explain microlearning to a colleague in one sentence.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=x63gi_17cC8",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "A colleague says: \"My lessons are only three minutes, so I'll remember them.\" What is missing?",
+          "choices": [
+            {
+              "text": "Nothing. Short lessons are easy to remember.",
+              "explanation": "Short alone does nothing. A short lesson you never return to is soon gone."
+            },
+            {
+              "text": "Coming back to the idea, and using it.",
+              "explanation": "A small lesson stays when it comes back and when you use it.",
+              "correct": true
+            },
+            {
+              "text": "More ideas in each lesson.",
+              "explanation": "With many ideas at once, most slip away."
+            }
+          ]
+        },
+        {
+          "prompt": "On Monday you learned \"ask, then wait\". On Tuesday, Onda shows you a question about it. Why?",
+          "choices": [
+            {
+              "text": "Because you got it wrong on Monday.",
+              "explanation": "A question comes back whether or not you got it right."
+            },
+            {
+              "text": "To check that you opened the app.",
+              "explanation": "The question is there for your memory, not to check on you."
+            },
+            {
+              "text": "Because pulling an idea out of your memory helps it stay.",
+              "explanation": "Each time you recall an idea, it stays a little longer.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Which of these is microlearning, as this video describes it?",
+          "choices": [
+            {
+              "text": "A forty-minute recording, cut into eight parts.",
+              "explanation": "Cutting something long does not make each part one idea you can use."
+            },
+            {
+              "text": "Three minutes on one idea, with something to try today.",
+              "explanation": "A few minutes, one idea, something you can use right away.",
+              "correct": true
+            },
+            {
+              "text": "A one-page summary of a whole course.",
+              "explanation": "That is many ideas at once, and most slip away."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "What is microlearning?",
+      "back": "Learning in small pieces: a few minutes, one idea, something you can use right away."
+    },
+    {
+      "front": "What three things make a small lesson stay?",
+      "back": "One idea. It comes back. You use it."
+    }
+  ]
+}

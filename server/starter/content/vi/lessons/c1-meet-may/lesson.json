@@ -1,0 +1,84 @@
+{
+  "key": "c1-meet-may",
+  "title": "Gặp Mây",
+  "goal": "Mở Mây trong một bài học và hỏi một câu.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=jaPrs3xS65s",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Ý tưởng làm nên Mây đến từ đâu?",
+          "choices": [
+            {
+              "text": "Một công cụ tìm kiếm biết mọi thứ.",
+              "explanation": "Mây chỉ gắn với bài học của bạn và cách dùng Onda."
+            },
+            {
+              "text": "Đôi bạn cùng tiến, như học sinh Việt Nam vẫn học cùng nhau ở trường.",
+              "explanation": "Bạn này giảng, bạn kia hỏi, và cả hai cùng giỏi lên.",
+              "correct": true
+            },
+            {
+              "text": "Một giáo viên chấm bài cho bạn.",
+              "explanation": "Mây không phải thầy cô, và không chấm điểm bạn."
+            }
+          ]
+        },
+        {
+          "prompt": "Một đoạn video trôi qua nhanh quá. Bạn làm gì được?",
+          "choices": [
+            {
+              "text": "Bỏ qua. Chắc không quan trọng.",
+              "explanation": "Bạn không cần để lại lỗ hổng. Chỉ cần một lần chạm là có người giúp."
+            },
+            {
+              "text": "Chạm vào thẻ của Mây và nhờ Mây giải thích đoạn đó.",
+              "explanation": "Mây giảng lại đoạn đó theo cách khác.",
+              "correct": true
+            },
+            {
+              "text": "Nhờ Mây tra trên mạng.",
+              "explanation": "Mây trả lời từ bài học của bạn, không phải từ mạng."
+            }
+          ]
+        },
+        {
+          "prompt": "Ai đọc được điều bạn hỏi Mây?",
+          "choices": [
+            {
+              "text": "Quản trị viên.",
+              "explanation": "Không quản trị viên nào đọc được cuộc trò chuyện của bạn."
+            },
+            {
+              "text": "Đồng nghiệp của bạn.",
+              "explanation": "Đồng nghiệp cũng không đọc được."
+            },
+            {
+              "text": "Chỉ mình bạn.",
+              "explanation": "Điều bạn hỏi Mây chỉ hai bên biết.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Tên Mây nghĩa là gì?",
+      "back": "Đám mây."
+    },
+    {
+      "front": "Mây trả lời về những gì?",
+      "back": "Bài học của bạn, và cách dùng Onda."
+    }
+  ]
+}

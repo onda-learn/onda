@@ -1,0 +1,84 @@
+{
+  "key": "a4-something-to-teach",
+  "title": "Everyone has something to teach",
+  "goal": "Name one thing you could teach a colleague.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=TJNQnP5feRk",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "A colleague says: \"I'm no expert. I have nothing to teach.\" What would you ask them?",
+          "choices": [
+            {
+              "text": "\"Which courses have you finished?\"",
+              "explanation": "What is worth passing on rarely comes from a course."
+            },
+            {
+              "text": "\"What do people come to you for?\"",
+              "explanation": "What others ask you for is a sign of what you could teach.",
+              "correct": true
+            },
+            {
+              "text": "\"How many years have you worked here?\"",
+              "explanation": "A small, useful thing can come from anyone, at any time."
+            }
+          ]
+        },
+        {
+          "prompt": "You found that on a video call, saying \"take your time\" helps people answer. What do you do with that?",
+          "choices": [
+            {
+              "text": "Keep it. It's too small to matter.",
+              "explanation": "Small discoveries are often what the next person needs."
+            },
+            {
+              "text": "Wait until you can write a full guide.",
+              "explanation": "Two minutes with one colleague is already a lesson."
+            },
+            {
+              "text": "Tell one colleague today.",
+              "explanation": "Share it while it is fresh, in two minutes.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Which of these is worth passing on to a colleague?",
+          "choices": [
+            {
+              "text": "Only something you hold a certificate in.",
+              "explanation": "Teaching is not only for experts."
+            },
+            {
+              "text": "A shortcut you use every day without thinking.",
+              "explanation": "The best things to pass on are often the ones you do without thinking.",
+              "correct": true
+            },
+            {
+              "text": "Only something nobody else knows.",
+              "explanation": "It does not have to be new to everyone. It has to help the next person."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Three questions to find what you could teach",
+      "back": "What do people come to me for? What do I do easily that others find hard? What did I learn the hard way?"
+    },
+    {
+      "front": "What is the smallest way to share what you know?",
+      "back": "Tell one colleague. Two minutes, over coffee."
+    }
+  ]
+}

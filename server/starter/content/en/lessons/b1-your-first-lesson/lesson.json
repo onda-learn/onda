@@ -1,0 +1,84 @@
+{
+  "key": "b1-your-first-lesson",
+  "title": "Your first lesson",
+  "goal": "Finish a lesson, and pick up one you left.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=F45ERtCDrLA",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "You answer a quiz question, and you get it wrong. What happens?",
+          "choices": [
+            {
+              "text": "The lesson ends, and you start over.",
+              "explanation": "A wrong answer ends nothing."
+            },
+            {
+              "text": "Onda tells you why, and you can try again.",
+              "explanation": "Try again as often as you like. There is no pass mark.",
+              "correct": true
+            },
+            {
+              "text": "Your team lead is told.",
+              "explanation": "Your answers are visible to you only."
+            }
+          ]
+        },
+        {
+          "prompt": "You stop in the middle of a lesson. The next day, how do you get back to it?",
+          "choices": [
+            {
+              "text": "Find it in the list and start from the beginning.",
+              "explanation": "You do not have to search, and you do not start over."
+            },
+            {
+              "text": "Tap Keep learning on Home.",
+              "explanation": "It takes you back to the step you left.",
+              "correct": true
+            },
+            {
+              "text": "You cannot. An unfinished lesson is reset.",
+              "explanation": "Onda keeps your place."
+            }
+          ]
+        },
+        {
+          "prompt": "When is a lesson finished?",
+          "choices": [
+            {
+              "text": "When you get every answer right the first time.",
+              "explanation": "There is no pass mark."
+            },
+            {
+              "text": "When you have watched the video and answered every question.",
+              "explanation": "A lesson is finished when each of its steps is done.",
+              "correct": true
+            },
+            {
+              "text": "When three minutes have passed.",
+              "explanation": "Time is not what counts."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Where do you pick up a lesson you left?",
+      "back": "On Home, tap Keep learning."
+    },
+    {
+      "front": "What happens when you get a quiz question wrong?",
+      "back": "Onda tells you why. Try again as often as you like. There is no pass mark."
+    }
+  ]
+}
