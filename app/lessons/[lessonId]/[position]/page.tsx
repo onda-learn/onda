@@ -9,6 +9,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -45,6 +46,11 @@ export default async function Page({ params, searchParams }: Props) {
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
+    const byline = (view.author || view.notReviewed) && (
+      <div className="mb-3">
+        <LessonAuthorNote author={view.author} notReviewed={view.notReviewed} />
+      </div>
+    )
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
     const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}</StateNotice>
 
@@ -53,6 +59,7 @@ export default async function Page({ params, searchParams }: Props) {
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
       return withMay(
         <ScreenShell exitHref="/lessons" width="media">
+          {byline}
           {preview}
           {leftNotice}
           <LessonVideoActivity
@@ -72,6 +79,7 @@ export default async function Page({ params, searchParams }: Props) {
       if (activity.slides.length === 0) return lessonFailure('not_found')
       return withMay(
         <ScreenShell exitHref="/lessons">
+          {byline}
           {preview}
           {leftNotice}
           <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} />
@@ -88,7 +96,8 @@ export default async function Page({ params, searchParams }: Props) {
     const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind !== 'quiz')
     return withMay(
       <ScreenShell exitHref="/lessons">
-        {preview}
+        {byline}
+          {preview}
         {leftNotice}
         <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
         <LessonQuizActivity

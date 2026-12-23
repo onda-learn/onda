@@ -63,6 +63,29 @@ describe('getLessonView', () => {
     expect(await getLessonView(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
   })
 
+  it('opens a shared lesson for any member as a lesson to learn, with its mark and its author (E11-REQ-42)', async () => {
+    await service.from('members').update({ display_name: 'Lan', avatar: 'turtle' }).eq('id', c.member.id)
+    const t = await lessonTree({ authorId: c.member.id, shared: true })
+    for (const who of [c.other, c.member]) {
+      const r = await getLessonView(who.client, who.id, t.lessonId)
+      expect(r).toMatchObject({ success: true, data: { preview: false, notReviewed: true, author: { displayName: 'Lan', avatar: 'turtle' } } })
+    }
+    expect(await getLessonView(c.suspended.client, c.suspended.id, t.lessonId)).toEqual({ success: false, error: 'forbidden' })
+  })
+
+  it('keeps showing the author of a published lesson a member wrote, without the mark (E11-REQ-48)', async () => {
+    const t = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
+    expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toMatchObject({ success: true, data: { notReviewed: false, author: { displayName: 'Lan' } } })
+    const seeded = await lessonTree({ publishedBy: c.admin.id })
+    expect(await getLessonView(c.other.client, c.other.id, seeded.lessonId)).toMatchObject({ success: true, data: { notReviewed: false, author: null } })
+  })
+
+  it('refuses a removed shared lesson as not found, to a member who learned it', async () => {
+    const t = await lessonTree({ authorId: c.member.id, shared: true })
+    await update('lessons', { id: t.lessonId }, { is_deleted: true })
+    expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
+  })
+
   it('reads Slides whose content fails the schema as a step with no slides, without failing', async () => {
     const lessonId = await draftLesson({ created_by: c.admin.id })
     await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ layout: 'gallery' }] } })

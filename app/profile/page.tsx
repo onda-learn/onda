@@ -5,6 +5,7 @@ import { removeAllMayMemoryAction, removeMayMemoryAction } from '@/features/comp
 import { MayMemory } from '@/features/companion/components/may-memory'
 import { mayMemoryForProfile } from '@/features/companion/services/may-memory'
 import { deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { copyLessonAction, removeSharedLessonAction, shareLessonAction } from '@/features/lessons/actions/lesson-sharing-mutation-actions'
 import { MyLessons } from '@/features/lessons/components/my-lessons'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -19,7 +20,7 @@ export default function Page() {
       <ScreenShell nav={{ current: 'me' }}>
         <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
-          {lessons.success && <MyLessons initial={lessons.data} remove={deleteDraftAction} />}
+          {lessons.success && <MyLessons initial={lessons.data} actions={{ remove: deleteDraftAction, share: shareLessonAction, copy: copyLessonAction, removeShared: removeSharedLessonAction }} />}
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}
         </ProfileScreen>
       </ScreenShell>

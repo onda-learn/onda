@@ -24,8 +24,18 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   'lessons-empty': 'idle',
   'lessons-long': 'idle',
   'lessons-confirm': 'idle',
+  'lessons-share': 'idle',
+  'lessons-unmet': 'idle',
+  'lessons-remove': 'idle',
   'lessons-failed': 'idle',
   may: 'idle',
+}
+
+// The lesson each confirmation asks about: the first draft, the one waiting for review.
+const CONFIRMING: Partial<Record<StateOf<'profile'>, { kind: 'delete' | 'share' | 'remove'; id: string }>> = {
+  'lessons-confirm': { kind: 'delete', id: lessons[0]!.id },
+  'lessons-share': { kind: 'share', id: lessons[0]!.id },
+  'lessons-remove': { kind: 'remove', id: lessons[2]!.id },
 }
 
 // `form` is the profile with no model configured: the section stays out. The memory states show it.
@@ -37,7 +47,9 @@ export default async function Page({ searchParams }: StudioProps) {
       {state === 'may' && <MayCorner><MayControl /></MayCorner>}
       <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
         {state.startsWith('lessons') && (
-          <MockMyLessons initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={state === 'lessons-confirm' ? lessons[0]!.id : null} />
+          <MockMyLessons initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={CONFIRMING[state] ?? null}
+            unmet={state === 'lessons-unmet' ? ['lesson_has_quiz', 'question_two_choices'] : null}
+          />
         )}
         {state.startsWith('memory') && (
           <MockMayMemory initial={initial} failed={state === 'memory-failed'} confirming={state === 'memory-confirm'} />

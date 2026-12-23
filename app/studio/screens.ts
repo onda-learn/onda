@@ -5,7 +5,7 @@ const defs = {
   home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island', 'may', 'review'] },
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
-  video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'from-review', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript'] },
+  video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'from-review', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript', 'not-reviewed', 'by-member'] },
   slides: { title: 'Lesson slides', states: ['title', 'points', 'image', 'quote', 'comparison', 'steps', 'last', 'save-failed', 'card', 'card-reply'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed', 'card', 'hint', 'hint-last'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus', 'card', 'role-play'] },
@@ -15,7 +15,7 @@ const defs = {
   'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done', 'done-star'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
-  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error', 'memory', 'memory-long', 'memory-empty', 'memory-confirm', 'memory-failed', 'lessons', 'lessons-empty', 'lessons-long', 'lessons-confirm', 'lessons-failed', 'may'] },
+  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error', 'memory', 'memory-long', 'memory-empty', 'memory-confirm', 'memory-failed', 'lessons', 'lessons-empty', 'lessons-long', 'lessons-confirm', 'lessons-share', 'lessons-unmet', 'lessons-remove', 'lessons-failed', 'may'] },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const
 

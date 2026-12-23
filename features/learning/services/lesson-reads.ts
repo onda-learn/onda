@@ -23,6 +23,10 @@ export type LessonView = {
   title: string
   goal: string
   preview: boolean
+  // A shared lesson that no admin has approved. Its mark reads "not reviewed".
+  notReviewed: boolean
+  // A member who shared the lesson, shown while it waits and after it is published. Nothing else of the member.
+  author: { displayName: string; avatar: string | null } | null
   lectureTitle: string | null
   activities: LessonActivity[]
   completed: string[]
@@ -67,18 +71,19 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
   if (!active.success) return active
   if (!isId(lessonId)) return fail('not_found')
 
-  const lesson = await client.from('lessons').select('id, title, goal, status').eq('id', lessonId).maybeSingle()
+  const lesson = await client.from('lessons').select('id, title, goal, status, shared_at').eq('id', lessonId).maybeSingle()
   if (lesson.error) return failure('getLessonView lesson', lesson.error)
   if (!lesson.data) return fail('not_found')
 
-  const [activities, questions, progress, attempts, placement] = await Promise.all([
+  const [activities, questions, progress, attempts, placement, author] = await Promise.all([
     client.from('lesson_activities').select('id, kind, position, content').eq('lesson_id', lessonId).order('position'),
     client.from('quiz_questions').select('id, activity_id, position, content').eq('lesson_id', lessonId).order('position'),
     client.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId),
     client.from('question_attempts').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId),
     client.from('lecture_lessons').select('lecture_id').eq('lesson_id', lessonId).limit(1).maybeSingle(),
+    lesson.data.shared_at ? client.rpc('lesson_author', { p_lesson: lessonId }) : null,
   ])
-  for (const r of [activities, questions, progress, attempts, placement]) if (r.error) return failure('getLessonView', r.error)
+  for (const r of [activities, questions, progress, attempts, placement, author]) if (r?.error) return failure('getLessonView', r.error)
   if (activities.data!.length === 0) return fail('not_found')
 
   const lecture = placement.data
@@ -90,8 +95,10 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
     id: lesson.data.id,
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
-    // RLS shows a draft to its author only, and a shared lesson to any member: neither records progress.
-    preview: lesson.data.status !== 'published',
+    // RLS shows a draft to its author only. A preview records nothing; a shared lesson records like a published one.
+    preview: lesson.data.status === 'draft',
+    notReviewed: lesson.data.status === 'shared',
+    author: author?.data?.[0] ? { displayName: author.data[0].display_name, avatar: author.data[0].avatar } : null,
     lectureTitle: lecture?.data?.title ?? null,
     // The table's CHECK allows no other kind, so a row of an unknown one is not a step.
     activities: activities.data!.flatMap((a) => {
