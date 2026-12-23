@@ -67,6 +67,8 @@ test('an author edits the title, a slide and the correct choice, adds, moves and
 
   await slideField(page, 1, m('draft.fieldTitle')).fill('Slide A, changed')
   await form.getByRole('radio', { name: new RegExp(m('draft.isCorrect')) }).nth(1).check()
+  // The old explanations may contradict the new key: one line asks the author to check them, until one is edited.
+  await expect(form.getByText(m('draft.checkExplanations'))).toBeVisible()
 
   // Add a points slide at the end, move it to the top, delete the old second slide.
   await form.getByLabel(m('draft.newSlideLayout')).selectOption({ label: m('draft.layoutPoints') })
@@ -249,4 +251,34 @@ test('a file that is not an image, a file over 5 MB and the 21st image of the da
   expect((await service.from('files').insert(rows)).error).toBeNull()
   await input.setInputFiles(PNG)
   await expect(refused).toHaveText(m('draft.imageDaily'))
+})
+
+test('copying a shared lesson takes the author to the new draft, and My lessons holds one start control (E11-REQ-20, 47)', async ({ page }) => {
+  const who = await newMember()
+  await signInAs(page, who)
+  await page.goto('/profile')
+  const section = page.getByRole('region', { name: m('myLessons.title') })
+  await expect(section.getByRole('button', { name: m('draft.share') })).toHaveCount(1)
+  const d = await draft(who.id)
+  await update('lessons', { id: d.id }, { status: 'shared', shared_at: new Date().toISOString() })
+  await page.reload()
+  await expect(section.getByRole('button', { name: m('draft.share') })).toHaveCount(1)
+  await section.getByRole('button', { name: m('myLessons.copyDraft') }).click()
+  await page.waitForURL(/\/lessons\/[0-9a-f-]{36}\/draft$/)
+  expect(page.url()).not.toContain(d.id)
+  await expect(draftPanel(page)).toBeVisible()
+})
+
+test('an empty draft names no list that is not there; a written one does (E11-REQ-35)', async ({ page }) => {
+  const who = await newMember()
+  const empty = (await insert('lessons', { content_language: 'en', created_by: who.id })).id as string
+  const written = await draft(who.id, { quiz: false })
+  await signInAs(page, who)
+  await page.goto(`/lessons/${empty}/draft`)
+  await expect(draftPanel(page)).toBeVisible()
+  await expect(page.getByText(m('draft.shareWait'))).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: m('draft.readyTitle') })).toHaveCount(0)
+  await page.goto(`/lessons/${written.id}/draft`)
+  await expect(page.getByText(m('draft.shareWait'))).toBeVisible()
+  await expect(page.getByRole('heading', { name: m('draft.readyTitle') })).toBeVisible()
 })

@@ -2,11 +2,13 @@
 title: "The admin review screen does not show a slide's image"
 type: bug-report
 severity: medium
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-share-what-you-know-session.md"
 commit: b54391e
 ---
+
+> Fixed: The review screen reads the signed image links the way the learner screen does, so an admin sees each slide's picture.
 
 # The admin review screen does not show a slide's image
 

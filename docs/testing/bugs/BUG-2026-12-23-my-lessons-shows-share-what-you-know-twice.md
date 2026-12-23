@@ -2,11 +2,13 @@
 title: "My lessons shows the \"Share what you know\" control twice"
 type: bug-report
 severity: low
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-share-what-you-know-session.md"
 commit: b54391e
 ---
+
+> Fixed: My lessons renders the start control once.
 
 # My lessons shows the "Share what you know" control twice
 

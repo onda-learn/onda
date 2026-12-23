@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
 import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
 import { RULE_KEYS } from '@/features/lessons/components/my-lessons'
-import type { EditDraft } from '@/features/lessons/draft-form'
+import { isBlankDraft, type EditDraft } from '@/features/lessons/draft-form'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -41,7 +41,7 @@ export function DraftPanel({ draft, locked = false, actions, start = {} }: { dra
     )
   }
 
-  const blank = !draft.title && !draft.goal && draft.slides.length === 0 && draft.questions.length === 0
+  const blank = isBlankDraft(draft)
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
       <button

@@ -8,6 +8,7 @@ import type { DeclinedTexts } from '@/features/companion/services/declined-texts
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 import { getDraftAction } from '@/features/lessons/actions/lesson-fetch-actions'
 import { confirmImageUploadAction, requestImageUploadAction, saveDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { isBlankDraft } from '@/features/lessons/draft-form'
 import { uploadImage } from '@/features/lessons/upload-image'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
 import type { DraftView } from '@/features/lessons/services/draft-view'
@@ -44,5 +45,5 @@ export function DraftScreen({ initial, conversation, declined, share }: { initia
   })
   const context: MessageContext = { step: 'home', language }
   const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file) }
-  return <DraftLayout header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} />} draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
+  return <DraftLayout header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} hint={!isBlankDraft(draft)} />} draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }

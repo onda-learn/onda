@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import type { ShareOutcome } from '@/features/lessons/services/lesson-sharing'
@@ -70,10 +71,11 @@ export function MyLessons({
 }) {
   const t = useTranslations('myLessons')
   const redirectOnLoss = useAccessRedirect()
+  const router = useRouter()
   const ids = useId()
   const [lessons, setLessons] = useState(initial)
   const [error, setError] = useState(failed)
-  const [notice, setNotice] = useState<'sharedNotice' | 'publishedNotice' | 'linkCopied' | null>(null)
+  const [notice, setNotice] = useState<'sharedNotice' | 'publishedNotice' | 'linkCopied' | 'copiedNotice' | null>(null)
   const [dialog, setDialog] = useState<Dialogue | null>(unmet ? { kind: 'unmet', rules: unmet } : confirming)
   const heading = useRef<HTMLHeadingElement>(null)
   const canSend = useSyncExternalStore(noopSubscribe, canSendLink, () => false)
@@ -109,8 +111,11 @@ export function MyLessons({
     begin()
     const result = await actions.copy(id)
     if (!result.success) return void (redirectOnLoss(result.error) || setError(true))
+    // With a model, the author lands in the new draft; without one, the row and a notice say it was made.
+    if (openHref) return router.push(openHref.replace('{id}', result.data.id))
     const source = lessons.find((l) => l.id === id)
     setLessons([{ id: result.data.id, title: source?.title ?? '', state: 'draft' }, ...lessons])
+    setNotice('copiedNotice')
   }
 
   async function copyLink(id: string) {
@@ -140,7 +145,6 @@ export function MyLessons({
       <h2 ref={heading} id={`${ids}-title`} tabIndex={-1} className="text-lg font-bold outline-none">
         {t('title')}
       </h2>
-      {share && <div className="mt-1">{share}</div>}
       {share && <div className="mt-1">{share}</div>}
       {error && (
         <div className="mt-3">

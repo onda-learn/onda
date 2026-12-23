@@ -41,6 +41,8 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('no_model_call') }),
   // Of the draft of an `author` case: slide `n` (from 1) changed, `shorter` in total text, and every other slide is as it was.
   z.strictObject({ kind: z.literal('only_slide_changed'), n: z.number().int().positive(), shorter: z.boolean().optional() }),
+  // Of the draft of an `author` case: no explanation of the quiz opens with a verdict word.
+  z.strictObject({ kind: z.literal('explanations_no_verdict') }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
 ])
 export type Check = z.infer<typeof checkSchema>
