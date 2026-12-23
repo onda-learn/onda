@@ -303,6 +303,51 @@ And you'll also be able to practice your skills throughout this program. We've g
     ],
   },
   {
+    key: 'feedback-vi',
+    title: 'Phản hồi đồng nghiệp',
+    goal: 'Nói điều cần nói với đồng nghiệp mà vẫn giữ được tình cảm.',
+    contentLanguage: 'vi',
+    status: 'published',
+    activities: [
+      {
+        kind: 'slides',
+        slides: [
+          { layout: 'title', title: 'Phản hồi đồng nghiệp', subtitle: 'Nói điều cần nói mà vẫn giữ được tình cảm' },
+          { layout: 'points', title: 'Một lời phản hồi tốt', points: ['Nói về việc đã xảy ra, không nói về con người', 'Nói sớm, khi chuyện còn mới', 'Nói riêng, không nói trước cả nhóm'] },
+          { layout: 'quote', quote: 'Điều gì mình không nói ra, người kia không có cách nào sửa.' },
+          {
+            layout: 'comparison',
+            title: 'Hai cách nói cùng một việc',
+            left: { label: 'Đổ lỗi', points: ['Bạn lúc nào cũng nộp trễ.', 'Người nghe thấy mình bị đánh giá.'] },
+            right: { label: 'Mô tả việc', points: ['Báo cáo tuần này nộp trễ hai ngày.', 'Người nghe thấy việc cần sửa.'] },
+          },
+          { layout: 'steps', title: 'Ba bước khi nói', steps: ['Nói điều bạn đã thấy', 'Nói điều đó ảnh hưởng đến ai', 'Hỏi người kia nghĩ thế nào'] },
+        ],
+      },
+      {
+        kind: 'quiz',
+        questions: [
+          {
+            prompt: 'Câu nào nói về việc đã xảy ra, không đổ lỗi?',
+            choices: [
+              { text: 'Bạn lúc nào cũng cẩu thả.', explanation: 'Câu này nói về con người, không nói về việc.' },
+              { text: 'Báo cáo tuần này có ba chỗ sai số.', explanation: 'Câu này chỉ ra việc cụ thể, người nghe biết cần sửa gì.', correct: true },
+              { text: 'Bạn không biết làm báo cáo à?', explanation: 'Câu này mỉa mai, người nghe sẽ phòng thủ.' },
+            ],
+          },
+          {
+            prompt: 'Nên nói phản hồi vào lúc nào?',
+            choices: [
+              { text: 'Sớm, khi chuyện còn mới.', explanation: 'Hai bên còn nhớ rõ việc đó, nên dễ sửa.', correct: true },
+              { text: 'Chờ đến buổi đánh giá cuối năm.', explanation: 'Để lâu, người nghe không còn nhớ việc cũ.' },
+              { text: 'Trong buổi họp cả nhóm.', explanation: 'Nói trước mọi người làm người nghe ngại.' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     key: 'draft-listening',
     title: 'Listen before you ask (draft)',
     goal: 'Show that you listen by asking about what the other person just said.',

@@ -42,10 +42,10 @@ beforeAll(async () => {
 describe('seeded lessons', () => {
   it('shows a member the published lessons as Video, Quiz, Video, Quiz', async () => {
     const rows = await readLessons(member, titleOf('published'))
-    expect(rows).toHaveLength(3)
+    expect(rows).toHaveLength(lessons.filter((l) => l.status === 'published').length)
     for (const l of rows) {
       expect(l.status).toBe('published')
-      expect(l.content_language).toBe('en')
+      expect(l.content_language).toBe(lessons.find((x) => x.title === l.title)!.contentLanguage)
       expect(l.published_at).not.toBeNull()
       expect(l.published_by).toBe(adminId)
     }
@@ -58,6 +58,17 @@ describe('seeded lessons', () => {
       expect(acts[1]?.quiz_questions.length).toBeGreaterThan(0)
       expect(acts[1]?.quiz_questions[0]?.content.choices.length).toBeGreaterThanOrEqual(2)
     }
+  })
+
+  it('shows a member one lesson of Slides then a Quiz, in Vietnamese, with every layout but the image (E11-REQ-8)', async () => {
+    const rows = (await readLessons(member, titleOf('published'))).filter((l) => l.lesson_activities.some((a) => a.kind === 'slides'))
+    expect(rows).toHaveLength(1)
+    const acts = [...rows[0]!.lesson_activities].sort((x, y) => x.position - y.position)
+    expect(acts.map((a) => a.kind)).toEqual(['slides', 'quiz'])
+    expect(rows[0]!.content_language).toBe('vi')
+    const layouts = (acts[0]!.content as { slides: { layout: string }[] }).slides.map((s) => s.layout)
+    expect([...layouts].sort()).toEqual(['comparison', 'points', 'quote', 'steps', 'title'])
+    expect(acts[1]!.quiz_questions.length).toBeGreaterThan(0)
   })
 
   it('keeps the answer keys from a member and shows them to an admin', async () => {
