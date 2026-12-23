@@ -71,6 +71,7 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(page).toHaveURL(new RegExp(`/courses/${await courseId()}$`))
 
   await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
+  await expect(page.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopCurrent'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopUpcoming'))
   await expect(proceed(page, 1)).toContainText(FIRST)
@@ -83,6 +84,7 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(page).toHaveURL(/\/$/)
   await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
   await page.getByRole('link', { name: COURSE }).first().click()
+  await expect(page.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopCurrent'))
   await expect(proceed(page, 2)).toBeVisible()

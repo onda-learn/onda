@@ -18,7 +18,7 @@ test('smoke: a member signs in, reaches the home page and signs out', async ({ p
   const bar = page.getByRole('navigation', { name: en.nav!.label! })
   await expect(bar).toBeVisible()
 
-  await page.getByRole('link', { name: en.home!.profileLink!, exact: true }).click()
+  await page.locator('[data-learner]').click()
   await page.getByRole('button', { name: en.profile!.signOut! }).click()
   await expect(page).toHaveURL(/\/sign-in$/)
 })

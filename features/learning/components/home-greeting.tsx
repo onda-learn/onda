@@ -10,9 +10,10 @@ export function HomeGreeting({ avatar, displayName, line, may, profileHref }: { 
   return (
     <section data-greeting className="mb-3 flex items-center justify-between gap-3 wide:col-start-2">
       {/* The learner, on the left: avatar and name are one link to Me. */}
-      <a href={profileHref} aria-label={t('profileLink')} data-learner className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5">
+      <a href={profileHref} data-learner className="flex min-h-14 min-w-0 flex-1 items-center gap-2.5">
         <Avatar avatar={avatar} displayName={displayName} size={56} />
         <h1 className="min-w-0 break-words text-xl font-extrabold leading-tight">{displayName}</h1>
+        <span className="sr-only">{t('profileLink')}</span>
       </a>
       {/* Mây, on the right. */}
       <p data-may className="flex w-[44%] shrink-0 items-start gap-1.5 text-sm text-muted">

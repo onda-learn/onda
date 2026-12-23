@@ -236,7 +236,11 @@ test('home lists each of my courses as a card that opens its map; the Lessons ta
   const row = page.getByRole('list', { name: m('home.courses') })
   const card = row.getByRole('listitem').filter({ hasText: COURSE })
   await expect(card.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()
-  await expect(card.locator('img')).toHaveAttribute('alt', '')
+  // The seed course has a cover, so the card shows it and not a journey backdrop.
+  const cover = card.locator('img')
+  await expect(cover).toHaveAttribute('alt', '')
+  await expect(cover).not.toHaveAttribute('src', /^\/journey\//)
+  await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
   // The row scrolls sideways inside itself, never the page.
   expect(await row.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
@@ -326,7 +330,7 @@ for (const width of [390, 761]) {
     expect(l.x + l.width).toBeLessThanOrEqual(r.x + 0.5)
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     expect(await bar(page).getByRole('link').allInnerTexts()).toEqual([m('nav.home'), m('nav.explore'), m('nav.lessons'), m('nav.review')])
-    await page.getByRole('link', { name: m('home.profileLink'), exact: true }).click()
+    await page.locator('[data-learner]').click()
     await expect(page).toHaveURL(/\/profile$/)
     await expect(bar(page).locator('[aria-current]')).toHaveCount(0)
   })
