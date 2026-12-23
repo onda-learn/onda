@@ -24,7 +24,7 @@ export default async function HomePage() {
           displayName={profile.display_name ?? ''}
           target={home.data.target}
           courses={home.data.courses}
-          hasLessons={home.data.courses.length + home.data.otherLessons.length > 0}
+          hasLessons={home.data.hasLessons}
           // A failed read of today's session leaves out the offer; the rest of the page stands.
           links={{ ocean: '/ocean', lessons: '/lessons', profile: '/profile', review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined }}
           share={isModelConfigured(undefined, 'tool-heavy') ? <ShareLesson create={createDraftAction} /> : undefined}

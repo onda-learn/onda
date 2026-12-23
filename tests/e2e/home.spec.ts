@@ -228,8 +228,11 @@ test('with reduced motion a press on the reef lifts no bubbles', async ({ page }
 })
 
 // E06-REQ-09.1, 09.2
-test('home lists each course as a card that opens its map; the Lessons tab holds the full grouped list', async ({ page }) => {
-  await signInAs(page, await newMember())
+test('home lists each of my courses as a card that opens its map; the Lessons tab holds the full grouped list', async ({ page }) => {
+  const who = await newMember()
+  const course = (await service.from('courses').select('id').eq('title', COURSE).single()).data!.id as string
+  expect((await service.from('course_members').insert({ course_id: course, member_id: who.id })).error).toBeNull()
+  await signInAs(page, who)
   const row = page.getByRole('list', { name: m('home.courses') })
   const card = row.getByRole('listitem').filter({ hasText: COURSE })
   await expect(card.getByText(m('courseMap.progress').replace('{done}', '0').replace('{total}', '2'))).toBeVisible()

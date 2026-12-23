@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { courseCoverUrl } from '@/server/privileged/course-covers'
+import { courseCoverUrl, courseCoverUrls } from '@/server/privileged/course-covers'
 import { storeObject } from '@/server/privileged/storage'
 import { fakeEmbedding } from '@/tests/support/fake-model'
 import { piece } from '@/tests/support/passages'
@@ -319,5 +319,17 @@ describe('the course cover', () => {
     expect(await url(other, free)).toEqual({ success: true, data: null })
     await update('courses', { id: courseId }, { status: 'unpublished' })
     expect(await url(courseMember, courseId)).toEqual({ success: true, data: null })
+  })
+
+  it('is signed in one call only for the courses the caller reads', async () => {
+    const mine = await newCourse('invited', 'published')
+    const hidden = await newCourse('invited', 'published', false)
+    const open = await newCourse('everyone', 'published', false)
+    for (const id of [mine, hidden]) await update('courses', { id }, { cover_file_id: await cover() })
+    const urls = await courseCoverUrls({ member: courseMember.client, service }, courseMember.id, [mine, hidden, open])
+    expect(urls.success && [...urls.data.keys()]).toEqual([mine])
+    expect(await fetch(urls.success ? urls.data.get(mine)! : '').then((r) => r.status)).toBe(200)
+    const none = await courseCoverUrls({ member: other.client, service }, other.id, [mine, hidden, open])
+    expect(none.success && none.data.size).toBe(0)
   })
 })

@@ -24,3 +24,25 @@ export async function courseCoverUrl(deps: Pick<Deps, 'member' | 'service'>, mem
   if (!urls.success) return urls
   return ok(urls.data.get(file.id) ?? null)
 }
+
+// Signed cover URLs for many courses in two reads and one signing. Courses are read through the member client, so RLS decides
+// which the caller may read; a course the caller cannot read, or one without a verified cover, has no entry.
+export async function courseCoverUrls(deps: Pick<Deps, 'member' | 'service'>, memberId: string, courseIds: string[]): Promise<Result<Map<string, string>>> {
+  const active = await requireActiveMember(deps.member, memberId)
+  if (!active.success) return active
+  if (courseIds.length === 0) return ok(new Map())
+  const { data: courses, error } = await deps.member.from('courses').select('id, cover_file_id').in('id', courseIds).not('cover_file_id', 'is', null)
+  if (error) {
+    console.error(`course-covers courses: ${error.code}: ${error.message}`)
+    return fail('unavailable')
+  }
+  if (courses.length === 0) return ok(new Map())
+  const { data: files, error: fileError } = await deps.service.from('files').select('id').in('id', courses.map((c) => c.cover_file_id!)).eq('purpose', 'course_cover').eq('status', 'verified').eq('is_deleted', false)
+  if (fileError) {
+    console.error(`course-covers files: ${fileError.code}: ${fileError.message}`)
+    return fail('unavailable')
+  }
+  const urls = await signReads(deps.service, files.map((f) => ({ id: f.id, purpose: 'course_cover' as const })), READ_URL_SECONDS)
+  if (!urls.success) return urls
+  return ok(new Map(courses.flatMap((c) => (urls.data.has(c.cover_file_id!) ? [[c.id, urls.data.get(c.cover_file_id!)!] as const] : []))))
+}
