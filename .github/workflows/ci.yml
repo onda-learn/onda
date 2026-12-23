@@ -76,3 +76,8 @@ jobs:
           for i in $(seq 1 20); do curl -fsS localhost:3000 >/dev/null && exit 0; sleep 1; done
           docker logs onda
           exit 1
+      - name: Worker starts from the image
+        run: |
+          out=$(docker run --rm -e DATABASE_URL=postgres://u:p@127.0.0.1:1/x onda:ci node server/worker/main.ts 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q 'worker: cannot start' && ! echo "$out" | grep -q 'Cannot find'
