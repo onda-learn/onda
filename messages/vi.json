@@ -216,6 +216,25 @@
     "confirmBody": "Xóa rồi không lấy lại được.",
     "error": "Chưa xóa được. Bạn thử lại nhé."
   },
+  "draft": {
+    "share": "Chia sẻ điều bạn biết",
+    "shareFailed": "Chưa tạo được bài học. Bạn thử lại nhé.",
+    "opening": "Bạn muốn chia sẻ điều gì? Cứ kể mình nghe bạn biết gì, mình giúp bạn soạn thành một bài học ngắn.",
+    "view": "Xem",
+    "chat": "Trò chuyện",
+    "lesson": "Bản nháp",
+    "back": "Về bài học của tôi",
+    "untitled": "Chưa có tên",
+    "goal": "Mục tiêu",
+    "noGoal": "Chưa có mục tiêu",
+    "slides": "Slide",
+    "quiz": "Quiz",
+    "empty": "Bài học của bạn sẽ hiện ở đây khi mình trò chuyện.",
+    "noSlides": "Chưa có slide.",
+    "noQuiz": "Chưa có câu hỏi.",
+    "question": "Câu hỏi {n}",
+    "correct": "Đúng"
+  },
   "mayMemory": {
     "title": "Mây nhớ gì về bạn",
     "private": "Chỉ bạn đọc được những điều này.",

@@ -102,3 +102,17 @@ test('a member with no lesson reads the one line, and a shared lesson has no del
   await expect(section.getByText(m('myLessons.shared'), { exact: true })).toBeVisible()
   await expect(section.getByRole('button')).toHaveCount(0)
 })
+
+// This project's app copy has no model configured (E11-REQ-28).
+test('with no model configured, "Share what you know" shows on neither the home page nor My lessons (E11-REQ-28)', async ({ page }) => {
+  const who = await newMember()
+  await lesson(who.id, { title: 'A draft' })
+  await signInAs(page, who)
+  await page.goto('/profile')
+  await expect(page.getByRole('region', { name: m('myLessons.title') })).toBeVisible()
+  await expect(page.getByRole('button', { name: m('draft.share') })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'A draft' })).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('button', { name: m('draft.share') })).toHaveCount(0)
+})

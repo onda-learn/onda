@@ -56,8 +56,8 @@ function refusal(where: string, error: { code?: string; message: string }): Resu
 export async function startRun(client: Client, input: StartRunInput): Promise<Result<{ runId: string }>> {
   const parsed = startSchema.safeParse(input)
   if (!parsed.success) return fail('invalid')
-  if (!isModelConfigured()) return fail('no_model')
   const { messageId, agentKey, lessonId, text, context, entrySkill } = parsed.data
+  if (!isModelConfigured(undefined, agents[agentKey]!.modelClass)) return fail('no_model')
   const { data, error } = await client.rpc('start_agent_run', {
     p_message_id: messageId,
     p_agent_key: agentKey,

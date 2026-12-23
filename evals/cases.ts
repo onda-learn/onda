@@ -39,6 +39,8 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('journal_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('no_journal_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('no_model_call') }),
+  // Of the draft of an `author` case: slide `n` (from 1) changed, `shorter` in total text, and every other slide is as it was.
+  z.strictObject({ kind: z.literal('only_slide_changed'), n: z.number().int().positive(), shorter: z.boolean().optional() }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
 ])
 export type Check = z.infer<typeof checkSchema>
@@ -67,11 +69,13 @@ const turnSchema = z
 const awaySchema = z.strictObject({ days: z.number().int().min(1).max(3650), due: z.number().int().min(0).max(50) })
 const seedSchema = z.strictObject({ daysAgo: z.number().int().min(1).max(3650), title: z.string().min(1).max(80), body: z.string().min(1).max(600) })
 
+// `agent: 'author'` runs the turns with the agent that drafts a lesson, in the conversation of a draft the member wrote: `draft` is empty, or holds slides and a quiz. `lesson` is then unused.
 // `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, slides has Slides and a quiz, none has no lesson.
 // `every`: the case's checks also apply to the reply of every other case.
 const caseSchema = z
-  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), away: awaySchema.optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
+  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'), agent: z.literal('author').optional(), draft: z.enum(['empty', 'drafted']).optional(), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), away: awaySchema.optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
   .refine((c) => c.every || c.turns.length > 0, 'a case has a turn')
+  .refine((c) => (c.agent === 'author') === (c.draft !== undefined), 'an author case names its draft, and only an author case does')
 export type Turn = z.infer<typeof turnSchema>
 export type Case = z.infer<typeof caseSchema>
 

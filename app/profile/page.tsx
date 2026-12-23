@@ -4,10 +4,12 @@ import { ProfileScreen } from '@/features/access/components/profile-screen'
 import { removeAllMayMemoryAction, removeMayMemoryAction } from '@/features/companion/actions/may-memory-mutation-actions'
 import { MayMemory } from '@/features/companion/components/may-memory'
 import { mayMemoryForProfile } from '@/features/companion/services/may-memory'
-import { deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { createDraftAction, deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
 import { MyLessons } from '@/features/lessons/components/my-lessons'
+import { ShareLesson } from '@/features/lessons/components/share-lesson'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { isModelConfigured } from '@/server/agents/gateway'
 
 export default function Page() {
   return memberPage(async ({ client, memberId, profile }) => {
@@ -15,11 +17,20 @@ export default function Page() {
     const memory = await mayMemoryForProfile(client, memberId)
     // A failed read leaves the section out, like the memory.
     const lessons = await listMyLessons(client, memberId)
+    // With no model for the author configured, there is no one to share with (E11-REQ-28).
+    const sharing = isModelConfigured(undefined, 'tool-heavy')
     return (
       <ScreenShell nav={{ current: 'me' }}>
         <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
-          {lessons.success && <MyLessons initial={lessons.data} remove={deleteDraftAction} />}
+          {lessons.success && (
+            <MyLessons
+              initial={lessons.data}
+              remove={deleteDraftAction}
+              share={sharing ? <ShareLesson create={createDraftAction} /> : undefined}
+              openHref={sharing ? '/lessons/{id}/draft' : undefined}
+            />
+          )}
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}
         </ProfileScreen>
       </ScreenShell>

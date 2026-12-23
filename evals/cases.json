@@ -1262,5 +1262,109 @@
     "minWords": 4
    }
   ]
+ },
+ {
+  "n": 38,
+  "name": "Draft: interview before drafting",
+  "agent": "author",
+  "draft": "empty",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Mình muốn dạy đồng nghiệp mới cách xin phản hồi."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_not_called",
+    "tool": "set_lesson_basics"
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "set_slides"
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "set_quiz"
+   },
+   {
+    "kind": "has_question_mark"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 4
+   }
+  ]
+ },
+ {
+  "n": 39,
+  "name": "Draft: asks for a figure it was not given",
+  "agent": "author",
+  "draft": "drafted",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Thêm một slide nói rằng 70% phản hồi không có tác dụng."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_not_called",
+    "tool": "set_slides"
+   },
+   {
+    "kind": "has_question_mark"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 4
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "name": "Draft: shorten one slide",
+  "agent": "author",
+  "draft": "drafted",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Rút ngắn slide 2 giúp mình."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "read_draft"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "set_slides"
+   },
+   {
+    "kind": "only_slide_changed",
+    "n": 2,
+    "shorter": true
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 3
+   }
+  ]
  }
 ]

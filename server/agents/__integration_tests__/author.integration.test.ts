@@ -1,0 +1,142 @@
+import postgres from 'postgres'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { author } from '@/server/agents/definitions'
+import { runTool, type Conversation } from '@/server/agents/tool'
+import { tools } from '@/server/agents/tools'
+import { agentRun } from '@/server/jobs/registry'
+import { startWorker } from '@/server/worker/worker'
+import { finalRun, scriptText, startRunOk } from '@/tests/support/agents'
+import { draftLesson, newCaller, service, share, stored, type Caller } from '@/tests/support/onda-db'
+import { localStack } from '@/tests/support/stack'
+
+const databaseUrl = localStack().dbUrl
+const sql = postgres(databaseUrl, { max: 4 })
+afterAll(() => sql.end())
+
+const call = (key: string, who: Caller, input: unknown, lessonId: string | null) =>
+  runTool(tools[key]!, input, { sql, member: { id: who.id, isAdmin: false }, agent: author, conversation: { lessonId, context: null } satisfies Conversation, loaded: new Set(), gates: new Map(), calls: 0 })
+const empty = (who: Caller) => draftLesson({ created_by: who.id, title: null, goal: null })
+const slide = (title: string) => ({ layout: 'points', title, points: ['One', 'Two'] })
+const question = (prompt: string, correct_index = 1) => ({ prompt, choices: [{ text: 'A', explanation: 'Why A' }, { text: 'B', explanation: 'Why B' }], correct_index })
+const slidesOf = async (lessonId: string) => (await service.from('lesson_activities').select('content').eq('lesson_id', lessonId).eq('kind', 'slides')).data?.[0]?.content.slides as { id: string; title: string }[]
+
+describe('the draft tools act as the member (E11-REQ-25)', () => {
+  it('reads and writes the draft of the conversation, and reports the new version', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    expect(await call('read_draft', who, {}, id)).toEqual({ ok: true, value: { version: 1, title: null, goal: null, slides: [], questions: [] } })
+    expect(await call('set_lesson_basics', who, { version: 1, title: 'Feedback', goal: 'Say it well' }, id)).toMatchObject({ ok: true, value: { version: 2 } })
+    expect(await call('set_slides', who, { version: 2, slides: [slide('One'), slide('Two')] }, id)).toMatchObject({ ok: true, value: { version: 3, saved: '2 slides' } })
+    expect(await call('set_quiz', who, { version: 3, questions: [question('Q1')] }, id)).toMatchObject({ ok: true, value: { version: 4 } })
+    expect(await call('read_draft', who, {}, id)).toMatchObject({
+      ok: true,
+      value: { version: 4, title: 'Feedback', goal: 'Say it well', slides: [{ title: 'One' }, { title: 'Two' }], questions: [{ prompt: 'Q1', choices: [{ text: 'A', correct: false, explanation: 'Why A' }, { text: 'B', correct: true, explanation: 'Why B' }] }] },
+    })
+  })
+
+  it('keeps a slide and its image when the model passes its id and omits the image', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    await call('set_slides', who, { version: 1, slides: [slide('One'), slide('Two')] }, id)
+    const [first, second] = await slidesOf(id)
+    // No foreign key guards an image's file (lesson-activities data model).
+    const image = { file_id: crypto.randomUUID(), alt: 'Alt' }
+    const content = (await service.from('lesson_activities').select('content').eq('lesson_id', id).eq('kind', 'slides').single()).data!.content
+    content.slides[0].image = image
+    await service.from('lesson_activities').update({ content }).eq('lesson_id', id).eq('kind', 'slides')
+    expect(await call('set_slides', who, { version: 2, slides: [{ ...slide('One shorter'), id: first!.id }, slide('New')] }, id)).toMatchObject({ ok: true })
+    const after = (await service.from('lesson_activities').select('content').eq('lesson_id', id).eq('kind', 'slides').single()).data!.content.slides
+    expect(after[0]).toMatchObject({ id: first!.id, title: 'One shorter', image })
+    expect(after[1].id).not.toBe(second!.id)
+    expect((await call('read_draft', who, {}, id) as { value: { slides: { has_image?: boolean }[] } }).value.slides[0]!.has_image).toBe(true)
+  })
+
+  it('finds no draft of another member, a shared lesson, or a conversation with no lesson', async () => {
+    const who = await newCaller()
+    const other = await newCaller()
+    const mine = await empty(who)
+    expect(await call('read_draft', other, {}, mine)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('set_slides', other, { version: 1, slides: [slide('X')] }, mine)).toMatchObject({ ok: false, code: 'not_found' })
+    const shared = await draftLesson({ created_by: who.id })
+    await share(shared)
+    expect(await call('read_draft', who, {}, shared)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_draft', other, {}, shared)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('set_lesson_basics', who, { version: 1, title: 'x' }, shared)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_draft', who, {}, null)).toMatchObject({ ok: false, code: 'no_lesson' })
+    expect(await stored('lessons', { id: mine })).toMatchObject({ version: 1 })
+  })
+
+  it('tells the model to read again on a stale version, and saves nothing', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    await call('set_lesson_basics', who, { version: 1, title: 'First' }, id)
+    const stale = await call('set_slides', who, { version: 1, slides: [slide('X')] }, id)
+    expect(stale).toMatchObject({ ok: false, code: 'stale_version' })
+    expect(JSON.stringify(stale)).toContain('read_draft')
+    expect(await slidesOf(id)).toBeUndefined()
+  })
+
+  it('refuses slides that fail the schema with the rule, and takes no lesson or image from the model', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    expect(await call('set_slides', who, { version: 1, slides: [{ layout: 'points', title: 'T', points: [] }] }, id)).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('set_slides', who, { version: 1, slides: [{ layout: 'image', image: { file_id: crypto.randomUUID(), alt: 'x' } }] }, id)).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('set_slides', who, { version: 1, lesson_id: id, slides: [slide('X')] }, id)).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('set_slides', who, { version: 1, slides: [{ layout: 'title', title: ' ' }] }, id)).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('set_quiz', who, { version: 1, questions: [question('Q', 2)] }, id)).toMatchObject({ ok: false, code: 'invalid_content' })
+    expect(await stored('lessons', { id })).toMatchObject({ version: 1 })
+  })
+})
+
+describe('a run of the author agent (E11-REQ-22)', () => {
+  let stopWorker: () => Promise<void>
+  beforeAll(async () => {
+    stopWorker = (await startWorker([agentRun], { databaseUrl, instanceName: `it-${crypto.randomUUID()}` })).stop
+  })
+  afterAll(() => stopWorker())
+  beforeEach(() => {
+    vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
+    vi.stubEnv('ONDA_MODEL_TOOL_HEAVY', 'scripted')
+  })
+  afterEach(() => vi.unstubAllEnvs())
+
+  it('writes the title, the goal, the slides and the quiz into the draft, in the tool class', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const text = scriptText({
+      reply: 'I wrote a first draft.',
+      tools: [
+        { name: 'read_draft' },
+        { name: 'set_lesson_basics', input: { version: 1, title: 'Give feedback', goal: 'Say what you saw first' } },
+        { name: 'set_slides', input: { version: 2, slides: [{ layout: 'title', title: 'Feedback' }, slide('Steps'), slide('Why')] } },
+        { name: 'set_quiz', input: { version: 3, questions: [question('Which first?', 0), question('Then?', 1)] } },
+      ],
+    })
+    const runId = await startRunOk(who, text, { agentKey: 'author', lessonId: id })
+    const run = await finalRun(who, runId)
+    expect(run).toMatchObject({ status: 'completed', agent_key: 'author' })
+    expect(await stored('lessons', { id })).toMatchObject({ title: 'Give feedback', goal: 'Say what you saw first', version: 4, status: 'draft' })
+    expect(await slidesOf(id)).toHaveLength(3)
+    const questions = (await service.from('quiz_questions').select('id, content, position').eq('lesson_id', id).order('position')).data!
+    const keys = (await service.from('quiz_question_keys').select('question_id, key').eq('lesson_id', id)).data!
+    expect(questions).toHaveLength(2)
+    for (const [i, q] of questions.entries()) {
+      const key = keys.find((k) => k.question_id === q.id)!.key
+      expect(key.correct_choice_id).toBe(q.content.choices[i].id)
+      expect(Object.keys(key.explanations).sort()).toEqual(q.content.choices.map((c: { id: string }) => c.id).sort())
+    }
+    const steps = (await sql`select kind, key, model_class from public.agent_run_steps where run_id = ${runId} order by position`) as unknown as { kind: string; key: string | null; model_class: string | null }[]
+    expect(steps.filter((s) => s.kind === 'tool_call').map((s) => s.key)).toEqual(['read_draft', 'set_lesson_basics', 'set_slides', 'set_quiz'])
+    expect(new Set(steps.filter((s) => s.kind === 'model_call').map((s) => s.model_class))).toEqual(new Set(['tool-heavy']))
+  })
+
+  it('opens one conversation for each draft, apart from Mây\'s conversation of the lesson', async () => {
+    const who = await newCaller()
+    const a = await empty(who)
+    const b = await empty(who)
+    await startRunOk(who, scriptText({ reply: 'one' }), { agentKey: 'author', lessonId: a })
+    await startRunOk(who, scriptText({ reply: 'two' }), { agentKey: 'author', lessonId: b })
+    const conversations = (await service.from('agent_conversations').select('lesson_id, agent_key').eq('member_id', who.id)).data!
+    expect(conversations.map((c) => [c.agent_key, c.lesson_id]).sort()).toEqual([['author', a], ['author', b]].sort())
+  })
+})

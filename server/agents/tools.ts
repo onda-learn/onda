@@ -9,6 +9,7 @@ import { learnerPath } from './learner-path.ts'
 import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
 import { findDeclined } from './term-check.ts'
+import { draftTools } from './draft-tools.ts'
 import { defineTool, ToolError, type BodyContext, type Tool } from './tool.ts'
 
 // Every tool of every agent. An agent lists the keys it may use.
@@ -317,7 +318,7 @@ const readJournal = defineTool({
 })
 
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, readSlides, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, readSlides, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal, ...draftTools].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

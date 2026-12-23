@@ -6,7 +6,7 @@ const dev = 3101
 // configured, so no other test sees the invitation.
 const mayApp = 3102
 const model = 3103
-const mayEnv = { ONDA_MODEL_DIALOGUE: 'openai-compatible:fake-model', ONDA_MODEL_BASE_URL: `http://127.0.0.1:${model}/v1` }
+const mayEnv = { ONDA_MODEL_DIALOGUE: 'openai-compatible:fake-model', ONDA_MODEL_TOOL_HEAVY: 'openai-compatible:fake-model', ONDA_MODEL_BASE_URL: `http://127.0.0.1:${model}/v1` }
 
 export default defineConfig({
   testDir: 'tests/e2e',

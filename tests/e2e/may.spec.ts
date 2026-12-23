@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
-import { FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
+import { FAKE_DRAFT, FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
 import { service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
@@ -343,4 +343,62 @@ test('on a slide, Mây offers to explain it and the message carries the slide (E
   expect(stored).toMatchObject({ context: { step: 'slides', position: 2, choice: 'explain' } })
   const slidesId = (await service.from('lesson_activities').select('id').eq('kind', 'slides').eq('lesson_id', /lessons\/([0-9a-f-]{36})/.exec(page.url())![1]!).single()).data!.id
   expect((stored!.context as { activity_id: string }).activity_id).toBe(slidesId)
+})
+
+test('a member shares what they know: two taps make two drafts, Mây interviews then writes one, and the screen shows both (E11-REQ-20, 22, 26)', async ({ page }) => {
+  const who = await newMember()
+  await signInAs(page, who)
+  await page.goto('/')
+  const share = page.getByRole('button', { name: m('draft.share') })
+  await share.click()
+  await page.waitForURL(/\/lessons\/[0-9a-f-]{36}\/draft$/)
+  const first = page.url()
+
+  // A second tab: its own draft, so two drafts.
+  const other = await page.context().newPage()
+  await other.goto('/')
+  await other.getByRole('button', { name: m('draft.share') }).click()
+  await other.waitForURL(/\/lessons\/[0-9a-f-]{36}\/draft$/)
+  expect(other.url()).not.toBe(first)
+  await other.close()
+  expect(((await service.from('lessons').select('id').eq('created_by', who.id)).data ?? []).length).toBe(2)
+
+  // Phone: the conversation is in front, with Mây's fixed first line and no draft yet.
+  const chat = page.getByRole('region', { name: m('draft.chat') })
+  const lesson = page.getByRole('region', { name: m('draft.lesson') })
+  await expect(chat).toBeVisible()
+  await expect(lesson).toBeHidden()
+  await expect(chat).toContainText(m('draft.opening'))
+  const field = chat.getByRole('textbox', { name: m('companion.message') })
+  await field.fill('I know a lot about feedback')
+  await field.press('Enter')
+  await expect(chat).toContainText(FAKE_DRAFT.ask)
+  await field.fill('Please write the draft')
+  await field.press('Enter')
+  await expect(chat).toContainText(FAKE_DRAFT.reply)
+  await expect(chat.getByRole('button', { name: m('companion.send') })).toBeVisible()
+
+  // The draft shows after the run, behind the switch.
+  await page.getByRole('button', { name: m('draft.lesson'), exact: true }).click()
+  await expect(lesson).toBeVisible()
+  await expect(chat).toBeHidden()
+  await expect(lesson).toContainText(FAKE_DRAFT.title)
+  await expect(lesson).toContainText(FAKE_DRAFT.slide)
+  await expect(lesson).toContainText(FAKE_DRAFT.question)
+  await expect(lesson.locator('[data-correct]')).toContainText(FAKE_DRAFT.correct)
+  expect(await lesson.locator('[data-correct]').count()).toBe(1)
+
+  // Wide: both side by side, and a reload keeps the conversation and the draft.
+  await page.setViewportSize({ width: 1100, height: 900 })
+  await page.reload()
+  await expect(chat).toBeVisible()
+  await expect(lesson).toBeVisible()
+  await expect(chat).toContainText(FAKE_DRAFT.reply)
+  await expect(lesson).toContainText(FAKE_DRAFT.title)
+
+  // My lessons opens the same conversation.
+  await page.goto('/profile')
+  await page.getByRole('region', { name: m('myLessons.title') }).getByRole('link', { name: FAKE_DRAFT.title }).click()
+  await page.waitForURL(first)
+  await expect(page.getByRole('region', { name: m('draft.chat') })).toContainText(FAKE_DRAFT.reply)
 })

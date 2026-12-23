@@ -139,3 +139,35 @@ export async function seedAway(stack: Stack, member: Member, away: { days: numbe
   must(cards, 'cards')
   must(await service.from('review_items').insert(cards.data!.map((c) => ({ member_id: member.id, lesson_id: lesson.lessonId, flashcard_id: c.id, due_at: at }))), 'review items')
 }
+
+// A draft of the member, as Mây's author agent leaves one: Slides first, then a Quiz. `empty` holds nothing but the language. Slide 2 is long on purpose.
+const DRAFT_SLIDES = [
+  { layout: 'title', title: 'Xin phản hồi một cách dễ chịu', subtitle: 'Ba bước, một phút' },
+  { layout: 'points', title: 'Vì sao nên xin phản hồi', points: ['Bạn thấy được điều mình chưa nhìn ra', 'Đồng nghiệp biết bạn muốn nghe góp ý thật', 'Lỗi nhỏ được sửa trước khi thành lỗi lớn', 'Mỗi lần xin là một lần học thêm một cách làm khác'] },
+  { layout: 'steps', title: 'Ba bước', steps: ['Nói bạn muốn cải thiện điều gì', 'Hỏi một câu cụ thể', 'Cảm ơn và nói bạn sẽ thử gì'] },
+]
+
+export type DraftFixture = { lessonId: string; slides: unknown[] }
+
+export async function createDraftFixture(stack: Stack, authorId: string, kind: 'empty' | 'drafted'): Promise<DraftFixture> {
+  const service = serviceClient(stack)
+  const lessonId = crypto.randomUUID()
+  const drafted = kind === 'drafted'
+  must(await service.from('lessons').insert({ id: lessonId, content_language: 'vi', created_by: authorId, ...(drafted ? { title: 'Xin phản hồi', goal: 'Biết cách xin phản hồi từ đồng nghiệp.' } : {}) }), 'draft')
+  if (!drafted) return { lessonId, slides: [] }
+  const slides = DRAFT_SLIDES.map((s) => ({ id: crypto.randomUUID(), ...s }))
+  must(await service.from('lesson_activities').insert({ lesson_id: lessonId, kind: 'slides', position: 1, content: { slides } }), 'draft slides')
+  const quizId = crypto.randomUUID()
+  must(await service.from('lesson_activities').insert({ id: quizId, lesson_id: lessonId, kind: 'quiz', position: 2 }), 'draft quiz')
+  const questionId = crypto.randomUUID()
+  const choices = ['Nói rõ điều muốn cải thiện', 'Hỏi chung chung "bạn thấy sao?"'].map((text) => ({ id: crypto.randomUUID(), text }))
+  must(await service.from('quiz_questions').insert({ id: questionId, activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Bước đầu tiên là gì?', choices } }), 'draft question')
+  must(await service.from('quiz_question_keys').insert({ question_id: questionId, lesson_id: lessonId, key: { correct_choice_id: choices[0]!.id, explanations: { [choices[0]!.id]: 'Người kia biết nên góp ý về điều gì.', [choices[1]!.id]: 'Câu hỏi chung chung khó có câu trả lời hữu ích.' } } }), 'draft key')
+  return { lessonId, slides }
+}
+
+export async function draftSlides(stack: Stack, lessonId: string): Promise<unknown[]> {
+  const { data, error } = await serviceClient(stack).from('lesson_activities').select('content').eq('lesson_id', lessonId).eq('kind', 'slides').maybeSingle()
+  if (error) throw new Error(`fixture draft slides: ${error.message}`)
+  return (data?.content as { slides?: unknown[] } | undefined)?.slides ?? []
+}

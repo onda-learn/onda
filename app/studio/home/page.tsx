@@ -2,6 +2,7 @@ import { MayControl } from '@/features/companion/components/may-control'
 import { HomeView } from '@/features/learning/components/home-view'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { MockShare } from '../_lib/mock-share'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { oceans, onDay } from '../ocean/_data/oceans'
 import { statesOf, type StateOf } from '../screens'
@@ -27,6 +28,8 @@ const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof ocean
   may: { ocean: oceans.small, list: { courses, otherLessons } },
   // Items wait: the offer of today's review stands beside the keep-learning card.
   review: { ocean: oceans.small, list: { courses, otherLessons } },
+  // "Share what you know" shows when a model is configured.
+  share: { ocean: oceans.small, list: { courses, otherLessons } },
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -43,6 +46,7 @@ export default async function Page({ searchParams }: StudioProps) {
         courses={list.courses}
         hasLessons={list.courses.length + list.otherLessons.length > 0}
         links={state === 'review' ? { ...links, review: '/studio/daily-review' } : links}
+        share={state === 'share' ? <MockShare /> : undefined}
         may={state === 'may' ? <MayControl /> : undefined}
       />
     </ScreenShell>

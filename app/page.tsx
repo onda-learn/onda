@@ -1,6 +1,9 @@
 import { Unavailable, memberPage } from '@/features/access/components/member-page'
 import { HomeMay } from '@/features/companion/components/home-may'
 import { mayForHome } from '@/features/companion/services/may-for-home'
+import { createDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { ShareLesson } from '@/features/lessons/components/share-lesson'
+import { isModelConfigured } from '@/server/agents/gateway'
 import { HomeView } from '@/features/learning/components/home-view'
 import { getHome } from '@/features/learning/services/home-reads'
 import { getOcean } from '@/features/ocean/services/ocean-reads'
@@ -24,6 +27,7 @@ export default async function HomePage() {
           hasLessons={home.data.courses.length + home.data.otherLessons.length > 0}
           // A failed read of today's session leaves out the offer; the rest of the page stands.
           links={{ ocean: '/ocean', lessons: '/lessons', review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined }}
+          share={isModelConfigured(undefined, 'tool-heavy') ? <ShareLesson create={createDraftAction} /> : undefined}
           may={may ? <HomeMay conversation={may} meet={may.messages.length === 0 && !may.activeRunId && !may.failed} /> : undefined}
         />
       </ScreenShell>
