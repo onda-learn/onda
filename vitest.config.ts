@@ -16,6 +16,7 @@ const workerTests = [
   'server/agents/__integration_tests__/find-in-lessons.integration.test.ts',
   'server/agents/__integration_tests__/tidy-up-queue.integration.test.ts',
   'server/agents/__integration_tests__/journal.integration.test.ts',
+  'server/agents/__integration_tests__/memories.integration.test.ts',
   'server/agents/__integration_tests__/opener.integration.test.ts',
   'features/companion/__integration_tests__/home-conversation.integration.test.ts',
   'features/companion/__integration_tests__/may-memory.integration.test.ts',
