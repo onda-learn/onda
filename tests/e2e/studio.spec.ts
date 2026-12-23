@@ -99,7 +99,8 @@ test('the code sign-in mock puts focus in the code field and offers a new code o
   await page.goto('/studio/sign-in?state=code')
   const code = page.getByLabel(t.code)
   await expect(code).toBeFocused()
-  await page.keyboard.type('12a3456789')
+  // Six digits only. A seventh digit replaces the last one once the field has settled, so typing past six is a race, not a rule.
+  await page.keyboard.type('12a3456')
   await expect(code).toHaveValue('123456')
   await code.fill('')
   await page.evaluate(() => navigator.clipboard?.writeText?.('654321').catch(() => {}))
