@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { ModelClass } from './gateway.ts'
 import { readSkill } from './skills.ts'
 import { modelTool, type Member } from './tool.ts'
 import { toolsOf, type ToolRegistry, tools as registry } from './tools.ts'
@@ -12,6 +13,8 @@ export type AgentDefinition = {
   promptFile: string
   tools: readonly string[]
   skills: readonly string[]
+  // The class of model the agent's main loop uses (ADR-0008). Settings map the class to a model.
+  modelClass: ModelClass
   maxSteps: number
   maxOutputTokens: number
   // Which members may use the agent. A run of any other member fails without a model call.
@@ -25,9 +28,12 @@ const prompt = (file: string) => readFileSync(join(process.cwd(), 'server/agents
 
 export const safetyRules = prompt('safety-rules.md')
 
-export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'read_slides', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'], maxSteps: 12, maxOutputTokens: 1024, allow: () => true }
+export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'read_slides', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'], modelClass: 'dialogue', maxSteps: 12, maxOutputTokens: 1024, allow: () => true }
 
-export const agents: Record<string, AgentDefinition> = { may }
+// The member meets this agent as Mây, in the conversation of one draft. Its main loop chooses tools over several steps.
+export const author: AgentDefinition = { key: 'author', promptFile: 'author.md', tools: ['get_learner', 'read_draft', 'set_lesson_basics', 'set_slides', 'set_quiz'], skills: [], modelClass: 'tool-heavy', maxSteps: 14, maxOutputTokens: 4096, allow: () => true }
+
+export const agents: Record<string, AgentDefinition> = { may, author }
 
 // One line for each skill the agent lists, from the skill's own description.
 const skillIndex = (agent: AgentDefinition) => {

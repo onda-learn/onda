@@ -207,7 +207,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       try {
         const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id), await journalOf(sql, member.id, organizationTimeZone()), await removedOf(sql, member.id, windowOf(messages)[0]?.created_at))
         reply = await callModel(request, {
-          modelClass: 'dialogue',
+          modelClass: agent.modelClass,
           maxOutputTokens: agent.maxOutputTokens,
           signal: AbortSignal.any([stop.signal, halt.signal]),
           onText: (text) => {
@@ -229,7 +229,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       await sql.begin(async (tx) => {
         await tx`
           insert into public.agent_run_steps (run_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
-          values (${runId}, ${position}, 'model_call', 'dialogue', ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
+          values (${runId}, ${position}, 'model_call', ${agent.modelClass}, ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
         // The reply that matched is never stored: the fixed reply takes its place.
         if (matched) await flag(tx, matched, position + 1)
         else if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)

@@ -36,10 +36,10 @@ export function resolveModel(cls: ModelClass, env: Env = process.env): string {
   throw new ModelError('no_model', false)
 }
 
-// True when a conversation can run: the dialogue class resolves.
-export function isModelConfigured(env: Env = process.env): boolean {
+// True when a conversation can run: the class resolves. Mây's is the dialogue class.
+export function isModelConfigured(env: Env = process.env, cls: ModelClass = 'dialogue'): boolean {
   try {
-    resolveModel('dialogue', env)
+    resolveModel(cls, env)
     return true
   } catch {
     return false
