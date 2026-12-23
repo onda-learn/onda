@@ -45,7 +45,7 @@
     "home": "Trang chủ",
     "lessons": "Bài học",
     "review": "Ôn tập",
-    "me": "Tôi"
+    "explore": "Khám phá"
   },
   "home": {
     "keepLearning": "Học tiếp",
@@ -55,6 +55,7 @@
     "greetingToday": "Hôm nay bạn học tốt lắm.",
     "greetingPlain": "Rất vui được gặp lại bạn.",
     "greetingBack": "Chào bạn quay lại, rạn san hô vẫn như cũ.",
+    "profileLink": "Hồ sơ của bạn",
     "progress": "Đã xong {done}/{total} bước",
     "courses": "Khóa học"
   },

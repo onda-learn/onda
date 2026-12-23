@@ -45,7 +45,7 @@
     "home": "Home",
     "lessons": "Lessons",
     "review": "Review",
-    "me": "Me"
+    "explore": "Explore"
   },
   "home": {
     "keepLearning": "Keep learning",
@@ -55,6 +55,7 @@
     "greetingToday": "Lovely work today.",
     "greetingPlain": "Good to see you again.",
     "greetingBack": "Welcome back, your reef is just as you left it.",
+    "profileLink": "Your profile",
     "progress": "{done} of {total} steps done",
     "courses": "Courses"
   },

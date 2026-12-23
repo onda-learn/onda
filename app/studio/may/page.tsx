@@ -50,7 +50,7 @@ export default async function Page({ searchParams }: StudioProps) {
     }
     if (stored.behind === 'profile') {
       return (
-        <ScreenShell nav={{ current: 'me', base: '/studio' }}>
+        <ScreenShell nav={{ base: '/studio' }}>
           <MayCorner><MayControl /></MayCorner>
           <ProfileForm status="idle" displayName="Lan" nickname={null} avatar={null} avatarError={false} languageHref="/studio/language" privacyHref="/studio/privacy" />
           {dialog}
@@ -59,7 +59,7 @@ export default async function Page({ searchParams }: StudioProps) {
     }
     return (
       <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons' }} may={<MayControl />} />
+        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }} may={<MayControl />} />
         {dialog}
       </ScreenShell>
     )
@@ -71,7 +71,7 @@ export default async function Page({ searchParams }: StudioProps) {
   if (state === 'home') {
     return (
       <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons' }} may={<MayControl />} />
+        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }} may={<MayControl />} />
         <MayHomeDialog defaultOpen items={items} status={status} />
       </ScreenShell>
     )

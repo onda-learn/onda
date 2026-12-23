@@ -9,7 +9,7 @@ import { statesOf, type StateOf } from '../screens'
 import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
 import { longCourses, longName } from './_data/long-names'
 
-const links = { ocean: '/studio/ocean', lessons: '/studio/lessons' }
+const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }
 
 // The home page. The first four states differ by greeting; the others change what the card and the row hold.
 // `reef-failed` is the reef read failing.

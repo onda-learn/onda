@@ -11,7 +11,7 @@ import { greetingKey } from '@/features/ocean/services/greeting-key'
 import { QuietAction } from '@/features/shared/components/actions'
 
 // `review` is set only while items wait: it is the offer of today's review.
-export type HomeLinks = { ocean: string; lessons: string; review?: string }
+export type HomeLinks = { ocean: string; lessons: string; profile: string; review?: string }
 
 // The learner's first screen answers one question, "what do I learn today?" (E06-REQ-08): a greeting from Mây,
 // the reef and one keep-learning card, then the courses. The full lesson list lives on its own tab (E06-REQ-09.2).
@@ -44,7 +44,7 @@ export function HomeView({
   const oceanText = useTranslations('ocean')
   return (
     <div className="wide:grid wide:grid-cols-[58fr_42fr] wide:items-start wide:gap-x-10">
-      <HomeGreeting avatar={avatar} displayName={displayName} line={ocean ? greetingKey(ocean) : 'greetingPlain'} may={may} />
+      <HomeGreeting avatar={avatar} displayName={displayName} line={ocean ? greetingKey(ocean) : 'greetingPlain'} may={may} profileHref={links.profile} />
       {ocean ? (
         <HomeReef view={ocean} oceanHref={links.ocean} />
       ) : (

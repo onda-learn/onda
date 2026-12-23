@@ -611,7 +611,7 @@ test('the review mock for a question never answered says so and opens its lesson
 
 
 // E08-REQ-25: from 761 px the bottom bar becomes a left rail; below it nothing changes.
-for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review'], ['profile', 'Me']] as const) {
+for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review']] as const) {
   test(`the ${slug} mock shows the rail on a wide screen and the bottom bar on a phone (E08-REQ-25)`, async ({ page }) => {
     const en = messages('en')
     const nav = page.getByRole('navigation', { name: en.nav.label })
@@ -622,7 +622,7 @@ for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['revie
     expect(box.height).toBeGreaterThanOrEqual(790)
     expect(box.width).toBeLessThan(200)
     await expect(nav.getByRole('link', { name: current, exact: true })).toHaveAttribute('aria-current', 'page')
-    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.lessons, en.nav.review, en.nav.me])
+    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.explore, en.nav.lessons, en.nav.review])
     await expect(nav.getByRole('img', { name: en.shell.brand })).toBeVisible()
     await page.setViewportSize({ width: 390, height: 844 })
     const bar = (await nav.boundingBox())!

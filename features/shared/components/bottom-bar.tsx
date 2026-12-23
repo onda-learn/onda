@@ -1,9 +1,10 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
-export type NavItem = 'home' | 'lessons' | 'review' | 'me'
+export type NavItem = 'home' | 'explore' | 'lessons' | 'review'
 // `base` puts the links under another path, so a mock links to mocks.
-export type Nav = { current: NavItem; base?: string }
+// A screen that is no item of the bar, such as Me, passes no `current`: no item is marked.
+export type Nav = { current?: NavItem; base?: string }
 
 // Small original icons in the ink color of the label. Decorative: the label beside each carries the name.
 const ICONS: Record<NavItem, React.ReactNode> = {
@@ -30,22 +31,22 @@ const ICONS: Record<NavItem, React.ReactNode> = {
       <path d="M20 20v-4h-4" />
     </>
   ),
-  me: (
+  explore: (
     <>
-      <circle cx="12" cy="8.5" r="3.5" />
-      <path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" />
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </>
   ),
 }
 
-const ORDER: NavItem[] = ['home', 'lessons', 'review', 'me']
+const ORDER: NavItem[] = ['home', 'explore', 'lessons', 'review']
 
-// The four places a learner returns to (E06-REQ-10.1). Fixed to the bottom edge. The screen shell keeps its content clear of it.
+// The places a learner returns to (E06-REQ-10.1). Fixed to the bottom edge. The screen shell keeps its content clear of it.
 // From 761 px the same links stand in a left rail under the Onda mark (E08-REQ-25).
 export function BottomBar({ current, base = '' }: Nav) {
   const t = useTranslations('nav')
   const brand = useTranslations('shell')
-  const hrefs: Record<NavItem, string> = { home: base ? `${base}/home` : '/', lessons: `${base}/lessons`, review: `${base}/review`, me: `${base}/profile` }
+  const hrefs: Record<NavItem, string> = { home: base ? `${base}/home` : '/', explore: `${base}/explore`, lessons: `${base}/lessons`, review: `${base}/review` }
   return (
     <nav aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-20 wide:inset-y-0 wide:right-auto wide:flex wide:w-28 wide:flex-col wide:border-r-2 wide:border-line wide:bg-surface">
       <Image src="/brand/onda.svg" alt={brand('brand')} width={93} height={31} unoptimized className="mx-auto mb-6 mt-5 hidden wide:block" />

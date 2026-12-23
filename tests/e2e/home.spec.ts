@@ -62,7 +62,7 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 const reefLink = (page: Page) => page.getByRole('link', { name: m('ocean.link'), exact: true })
 const keepLearning = (page: Page) => page.getByRole('link', { name: m('home.keepLearning'), exact: true })
 const bar = (page: Page) => page.getByRole('navigation', { name: m('nav.label') })
-const tab = (page: Page, key: 'home' | 'lessons' | 'review' | 'me') => bar(page).getByRole('link', { name: m(`nav.${key}`), exact: true })
+const tab = (page: Page, key: 'home' | 'explore' | 'lessons' | 'review') => bar(page).getByRole('link', { name: m(`nav.${key}`), exact: true })
 
 // True when `a` comes before `b` in the document, which is the reading order of a screen reader.
 const precedes = async (a: Locator, b: Locator) => a.evaluate((x, y) => !!(x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING), await b.elementHandle())
@@ -262,8 +262,9 @@ test('home lists each course as a card that opens its map; the Lessons tab holds
 test('the bottom bar sits on the five screens with the current item marked, and on no lesson, review question or first-run screen', async ({ page }) => {
   const who = await memberMidway()
   await signInAs(page, who)
-  const items = ['home', 'lessons', 'review', 'me'] as const
-  const screens: [string, (typeof items)[number]][] = [['/', 'home'], ['/lessons', 'lessons'], ['/review', 'review'], ['/profile', 'me'], ['/ocean', 'home']]
+  const items = ['home', 'explore', 'lessons', 'review'] as const
+  // Me is no item of the bar: on it, no item is current.
+  const screens: [string, (typeof items)[number] | null][] = [['/', 'home'], ['/lessons', 'lessons'], ['/review', 'review'], ['/profile', null], ['/ocean', 'home']]
 
   for (const [url, current] of screens) {
     await page.goto(url)
@@ -279,6 +280,8 @@ test('the bottom bar sits on the five screens with the current item marked, and 
     }
     // A text label, an icon, fixed to the bottom edge.
     expect(await tab(page, 'home').locator('svg').count(), url).toBe(1)
+    expect(await bar(page).getByRole('link').count(), url).toBe(items.length)
+    await expect(bar(page).locator('[aria-current]'), url).toHaveCount(current ? 1 : 0)
     const viewport = page.viewportSize()!
     const box = (await bar(page).boundingBox())!
     expect(Math.round(box.y + box.height), url).toBe(viewport.height)
@@ -308,6 +311,24 @@ test('the bottom bar sits on the five screens with the current item marked, and 
   await page.goto('/set-password')
   await expect(page.getByRole('navigation')).toHaveCount(0)
 })
+
+// E13-REQ-40, 41: the learner is on the left, Mây on the right; the avatar opens Me.
+for (const width of [390, 761]) {
+  test(`the greeting shows the learner left of Mây, and the avatar link opens Me at ${width} px (E13-REQ-40, 41)`, async ({ page }) => {
+    await signInAs(page, await newMember())
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/')
+    const learner = page.locator('[data-greeting] [data-learner]')
+    const may = page.locator('[data-greeting] [data-may]')
+    const [l, r] = [(await learner.boundingBox())!, (await may.boundingBox())!]
+    expect(l.x + l.width).toBeLessThanOrEqual(r.x + 0.5)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    expect(await bar(page).getByRole('link').allInnerTexts()).toEqual([m('nav.home'), m('nav.explore'), m('nav.lessons'), m('nav.review')])
+    await page.getByRole('link', { name: m('home.profileLink'), exact: true }).click()
+    await expect(page).toHaveURL(/\/profile$/)
+    await expect(bar(page).locator('[aria-current]')).toHaveCount(0)
+  })
+}
 
 // E06-REQ-10.2
 test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links lead to the Lessons tab', async ({ page }) => {
@@ -475,6 +496,7 @@ test('every real screen fits wide displays: a rail, no sideways scroll, stock si
   const nav = page.getByRole('navigation', { name: m('nav.label') })
   expect((await nav.boundingBox())!.x).toBe(0)
   await expect(nav.getByRole('link', { name: m('nav.home'), exact: true })).toHaveAttribute('aria-current', 'page')
+  expect(await nav.getByRole('link').allInnerTexts()).toEqual([m('nav.home'), m('nav.explore'), m('nav.lessons'), m('nav.review')])
   const reef = (await page.locator('[data-home-reef]').boundingBox())!
   const card = (await page.getByRole('link', { name: m('home.keepLearning'), exact: true }).boundingBox())!
   expect(reef.y + reef.height).toBeLessThanOrEqual(800)

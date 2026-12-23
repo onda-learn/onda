@@ -25,7 +25,7 @@ export default function Page() {
     // With no model for the author configured, there is no one to share with (E11-REQ-28).
     const sharing = isModelConfigured(undefined, 'tool-heavy')
     return (
-      <ScreenShell nav={{ current: 'me' }}>
+      <ScreenShell nav={{}}>
         <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
           {toReview.success && <LessonsToReview lessons={toReview.data} />}
