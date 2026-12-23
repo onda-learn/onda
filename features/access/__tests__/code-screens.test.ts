@@ -6,8 +6,9 @@ import en from '@/messages/en.json'
 import { SetPasswordForm } from '@/features/access/components/set-password-form'
 import { SignInCodeForm } from '@/features/access/components/sign-in-form'
 
-// eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
-const render = (node: React.ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
+const render = (node: React.ReactNode) =>
+  // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
+  renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
 const email = 'lan@example.test'
 
 describe('code sign-in screens', () => {

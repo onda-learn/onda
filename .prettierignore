@@ -1,0 +1,18 @@
+# Installed tooling and planning files
+_bmad/
+_bmad-output/
+.agents/
+.claude/
+skills-lock.json
+
+# Generated
+server/supabase/database.types.ts
+features/ocean/scenes/scene-svg.generated.ts
+
+# Prose is hand-formatted. `npm run check:docs` checks it.
+*.md
+
+# Artwork, prototypes and email templates, where white space can change the result
+assets/
+docs/
+supabase/templates/

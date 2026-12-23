@@ -91,8 +91,9 @@ describe('the choice kept on the device', () => {
 })
 
 describe('the captions on the video step', () => {
-  // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
-  const render = (node: React.ReactNode) => renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
+  const render = (node: React.ReactNode) =>
+    // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
+    renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
   const lesson = { lessonTitle: 'L', videoTitle: 'V', activityIndex: 1, activityCount: 2 }
   const captions = (language: string | null) => render(createElement(LessonCaptions, { languages: ['en', 'vi'], language, text: 'Xin chào', onChoose: () => {} }))
 

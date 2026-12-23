@@ -13,10 +13,11 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm ci` | Install from the lockfile |
 | `npm run dev` | Start the app at `http://localhost:3000` |
 | `npm run build` | Production build, no credentials needed |
+| `npm run format` | Format code, styles and settings with Prettier. Markdown stays hand-formatted. `npm run check:format` only checks |
 | `npm run lint` | ESLint with the import-boundary rules |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run check:messages` | Fail when `messages/en.json` and `messages/vi.json` differ in keys |
-| `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read |
+| `npm run check:docs` | Fail when a feature or workflow page lacks the front matter that agents read, a relative link leads nowhere, two ADRs share a number or a table has no page |
 | `npm run check:agents` | Fail when an agent skill breaks the rules of ADR-0024 |
 | `npm run check:migrations` | Fail when a migration released in the newest `v*.*.*` tag changed or was removed, or when a new one is not after the newest on `main` or is dated in the future |
 | `npm run check:release -- vX.Y.Z [notes-file]` | Fail when the tag differs from `package.json`, `CHANGELOG.md` lacks the version or the Vercel worker names another image; write its notes |

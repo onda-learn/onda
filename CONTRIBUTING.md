@@ -24,7 +24,7 @@ Code changes reach `main` through a pull request.
 1. Create a branch from `main`: in your fork, or in the repository if you are a maintainer.
 2. Keep each pull request to one purpose.
 3. Update the documentation your change affects. Follow the [docs rules](docs/README.md).
-4. Run the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
+4. Run `npm run format`, then the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
 5. Fill in the pull request template, including how you checked the change.
 6. A maintainer reviews the pull request and merges it when CI passes.
 
@@ -45,6 +45,8 @@ Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)
 4. Run `npm run db:reset`. It applies the migrations and seeds the local accounts. Run `npm run db:seed` alone to reset the accounts to their seeded state.
 5. Run `npm run dev` and open `http://localhost:3000`.
 6. Stop the stack with `npm run db:stop`.
+
+To hide the bulk formatting commit from `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
 ### Worker
 
@@ -91,7 +93,7 @@ A failed call ends the run with a code and no provider text: `model_unauthorized
 
 ### Run the eval of Mây
 
-The eval runs Mây's cases on a real model and prints a table of passes and failures ([the eval](docs/testing/README.md#the-eval-of-may)).
+The eval runs Mây's cases on a real model and prints a table of passes and failures ([the eval](docs/testing/README.md#the-eval-of-mây)).
 
 1. Start the local stack and reset it: `npm run db:start`, `npm run db:reset`.
 2. Put the model settings in `.env.ai.local` at the repository root: `ONDA_MODEL_BASE_URL`, `ONDA_MODEL_API_KEY`, `ONDA_MODEL_DIALOGUE` and `ONDA_MODEL_EMBEDDING`. Git ignores the file. The command loads `.env.local`, then `.env.ai.local`.
