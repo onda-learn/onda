@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "regions": ["sin1"],
+  "git": { "deploymentEnabled": { "**": false, "production": true } },
+  "daemons": {
+    "worker": {
+      "root": "deploy/vercel-worker",
+      "entrypoint": "Dockerfile",
+      "instances": { "sin1": 1 },
+      "resources": { "requests": { "memory": "1Gi" } },
+      "terminationGracePeriodSeconds": 60
+    }
+  }
+}
