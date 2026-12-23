@@ -13,6 +13,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
+  // CI uploads test-results/, so a failure can be opened with `npx playwright show-trace`.
+  use: { trace: 'on-first-retry' },
   // The browser band runs at a phone viewport (ADR-0018).
   projects: [
     { name: 'phone', testIgnore: /studio\.spec|smoke\.spec|may\.spec|may-memory\.spec|draft-editor\.spec/, use: { ...devices['Pixel 7'], baseURL: `http://localhost:${prod}` } },
