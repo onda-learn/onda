@@ -26,7 +26,7 @@ Code changes reach `main` through a pull request.
 3. Update the documentation your change affects. Follow the [docs rules](docs/README.md).
 4. Run `pnpm format`, then the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
 5. Fill in the pull request template, including how you checked the change.
-6. A maintainer reviews the pull request and merges it when CI passes.
+6. A maintainer reviews the pull request and merges it when CI passes. The maintainer can comment `@claude review` for an AI review. The comment does nothing for anyone else.
 
 ## Releases
 
