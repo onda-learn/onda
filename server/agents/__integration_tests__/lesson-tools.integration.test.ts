@@ -90,6 +90,16 @@ describe('read_slides (E11-REQ-6)', () => {
     expect(await call('read_slides', member, {}, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
   })
 
+  it('finds no slides in content that fails the schema', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const lessonId = await draftLesson()
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ layout: 'gallery' }] } })
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })
+    await publish(lessonId, admin.id)
+    expect(await call('read_slides', member, {}, at(lessonId))).toMatchObject({ ok: false, code: 'not_found' })
+  })
+
   it('takes neither a lesson nor a slide from the model', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()

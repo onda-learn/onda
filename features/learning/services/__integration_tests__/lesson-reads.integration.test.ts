@@ -43,6 +43,14 @@ describe('getLessonView', () => {
     expect(await getLessonView(c.member.client, c.member.id, id)).toEqual({ success: false, error: 'not_found' })
   })
 
+  it('reads Slides whose content fails the schema as a step with no slides, without failing', async () => {
+    const lessonId = await draftLesson()
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ layout: 'gallery' }] } })
+    const r = await getLessonView(c.admin.client, c.admin.id, lessonId)
+    if (!r.success) throw new Error('lesson expected')
+    expect(r.data.activities.map((a) => [a.kind, a.slides.length])).toEqual([['slides', 0]])
+  })
+
   it('returns the activities in order with questions and no key', async () => {
     const id = await idOf('Open and closed questions')
     const r = await getLessonView(c.member.client, c.member.id, id)

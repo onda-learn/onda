@@ -10,7 +10,6 @@ export const videoContentSchema = z.discriminatedUnion('source', [
 export const quizContentSchema = z.strictObject({})
 
 // Slides (docs/data-models/public/lesson-activities.md). Every value is plain text: nothing here is read as HTML or Markdown.
-// The database holds the same rules in private.is_slides; change both together.
 const plain = (max: number) => z.string().max(max).refine((s) => s.trim() !== '', 'must not be blank')
 const list = (min: number, max: number) => z.array(plain(140)).min(min).max(max)
 const image = z.strictObject({ file_id: z.uuid(), alt: plain(200) })

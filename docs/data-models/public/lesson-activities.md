@@ -69,7 +69,6 @@ An ordered array of passages.
 - `file_id` is set only when `kind` is `video`.
 - `content` is a JSON object of at most 16 KiB.
 - `transcript` and `file_id` stay `NULL` when `kind` is `slides`.
-- `content` follows the slide shape when `kind` is `slides`: 1 to 10 slides with different ids, each with only the fields of its layout, within its limits. The database refuses any other content on every write.
 - `(id, lesson_id)` is unique, so a child row can reference the activity and its lesson together.
 
 ## CRUD permissions
