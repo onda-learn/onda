@@ -64,7 +64,7 @@ Each kind of work has a model class, and one variable maps a class to a model ([
 
 - An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
 - With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
-- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 - The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
 
 | Variable | Meaning |
@@ -174,12 +174,12 @@ This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app
 4. Run `npx supabase login`, then `npx supabase link --project-ref <ref>`.
 5. Run `npx supabase db push`. It applies every migration in `supabase/migrations/`.
 6. On your host, set these variables. The names are in [.env.example](.env.example).
-   - `NEXT_PUBLIC_SUPABASE_URL`: the API URL.
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the `anon` key.
+   - `SUPABASE_URL`: the API URL.
+   - `SUPABASE_ANON_KEY`: the `anon` key. The server hands both values to the browser. They are public by design.
    - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key. Server only. Never give it a `NEXT_PUBLIC_` name.
    - `ONDA_DEFAULT_LOCALE`: `vi` or `en`.
    - `ONDA_TIME_ZONE`: the organization's IANA time zone, such as `Asia/Ho_Chi_Minh`. Optional, default `UTC`. An invalid name stops My Ocean with an error.
-7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build --build-arg NEXT_PUBLIC_SUPABASE_URL=... --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=...`, then `docker run -p 3000:3000` with `SUPABASE_SERVICE_ROLE_KEY`, `ONDA_DEFAULT_LOCALE` and optionally `ONDA_TIME_ZONE` set), or your host's Next.js build (`npm run build`, then `npx next start`). The `NEXT_PUBLIC_` values are fixed at build time.
+7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build .`, then `docker run -p 3000:3000` with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `ONDA_DEFAULT_LOCALE` and optionally `ONDA_TIME_ZONE` set), or your host's Next.js build (`npm run build`, then `npx next start`). The image holds no setting of an installation. The server stops at start when `SUPABASE_URL` or `SUPABASE_ANON_KEY` is missing.
 8. Put HTTPS in front of the process, on the URL from step 3.
 9. Seed test accounts from your machine. Export the three Supabase variables from step 6 plus `DATABASE_URL` (any value, the seed does not use it), then run `npm run db:seed`. The accounts and their shared password are in [supabase/seed.ts](supabase/seed.ts).
 10. Run the smoke test: `BASE_URL=https://<your-url> npm run test:smoke`. It signs in at a phone viewport. It uses `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.

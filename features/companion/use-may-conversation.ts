@@ -5,6 +5,7 @@ import { loadOlderMessagesAction } from '@/features/companion/actions/agent-run-
 import { openMayAction, startAgentRunAction, stopAgentRunAction } from '@/features/companion/actions/agent-run-mutation-actions'
 import { initialThread, threadReducer, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
 import { entrySkill } from '@/features/companion/quick-choices'
+import { useSupabaseSettings } from '@/features/shared/supabase-settings'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
@@ -23,6 +24,7 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
 // `agentKey`: the agent that answers. A draft's conversation is with `author`, whom the member meets as Mây.
 export function useMayConversation(lessonId: string | null, loaded: LoadedConversation, agentKey = 'may') {
   const leave = useLearningFailure()
+  const supabase = useSupabaseSettings()
   const [state, dispatch] = useReducer(threadReducer, loaded, initialThread)
   const { runId, status } = state
 
@@ -32,14 +34,14 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     void (async () => {
       // The Supabase client is about 90 KB. It loads when a run starts, not with every lesson screen.
       const [{ browserClient }, { followRun }] = await Promise.all([import('@/features/companion/browser-client'), import('@/features/companion/run-stream')])
-      for await (const part of followRun(browserClient(), runId, stop.signal)) {
+      for await (const part of followRun(browserClient(supabase), runId, stop.signal)) {
         dispatch(part.ended ? { type: 'ended', status: part.ended.status, text: part.text, declined: part.declined, declinedLanguage: part.declinedLanguage } : { type: 'text', text: part.text })
       }
     })().catch(() => {
       if (!stop.signal.aborted) dispatch({ type: 'refused' })
     })
     return () => stop.abort()
-  }, [runId])
+  }, [runId, supabase])
 
   // One run at a time: the screen disables its controls while a run is open, and a late tap does nothing.
   const send = useCallback(

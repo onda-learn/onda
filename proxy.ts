@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
+import { supabaseSettings } from '@/server/settings/supabase'
 import { contentSecurityPolicy } from '@/server/security/csp'
 
 // Every response carries the policy whose frame hosts come from the video allow-list (ADR-0013 decision 8).
@@ -10,12 +11,10 @@ const withPolicy = (response: NextResponse) => {
 
 // Refreshes the Supabase session cookies on each request (spine: session check).
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  const { url, anonKey } = supabaseSettings()
   let response = NextResponse.next({ request })
-  if (!url || !key) return withPolicy(response)
 
-  const supabase = createServerClient(url, key, {
+  const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {

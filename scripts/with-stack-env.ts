@@ -2,11 +2,11 @@ import { spawnSync } from 'node:child_process'
 import { localStack } from '../tests/support/stack.ts'
 
 // Runs a shell command with the running local stack's URL and keys in its environment.
-// The production build inlines NEXT_PUBLIC_* values, so it needs them before it starts.
+// The server reads these at start, so a command that starts it needs them first.
 const stack = localStack()
 const env = {
-  NEXT_PUBLIC_SUPABASE_URL: stack.url,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: stack.anonKey,
+  SUPABASE_URL: stack.url,
+  SUPABASE_ANON_KEY: stack.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: stack.serviceKey,
   DATABASE_URL: stack.dbUrl,
   ...process.env,

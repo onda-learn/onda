@@ -163,7 +163,7 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
   if (picked.some((c) => c.agent) && !isModelConfigured(env, author.modelClass)) return log('eval: a case needs the tool-heavy model class. Set ONDA_MODEL_TOOL_HEAVY in .env.ai.local, or pick other cases.'), 1
   const needsImage = picked.find((c) => c.checks.some((k) => k.kind === 'tool_called' && k.tool === 'generate_slide_image'))
   if (needsImage && !isImageModelConfigured(env)) return log(`eval: case ${needsImage.n} needs the image model. Set ONDA_MODEL_IMAGE in .env.ai.local, or pick other cases.`), 1
-  const stack = overrides.stack ?? { url: env.NEXT_PUBLIC_SUPABASE_URL ?? '', anonKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '', serviceKey: env.SUPABASE_SERVICE_ROLE_KEY ?? '', databaseUrl: env.DATABASE_URL ?? '' }
+  const stack = overrides.stack ?? { url: env.SUPABASE_URL ?? '', anonKey: env.SUPABASE_ANON_KEY ?? '', serviceKey: env.SUPABASE_SERVICE_ROLE_KEY ?? '', databaseUrl: env.DATABASE_URL ?? '' }
   if (!stack.url || !stack.anonKey || !stack.serviceKey || !stack.databaseUrl) return log('eval: the local stack is not set. Start it (npm run db:start) and run the command with npm run eval.'), 1
 
   const model = resolveModel('dialogue', env)
