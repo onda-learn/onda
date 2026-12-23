@@ -19,6 +19,7 @@ function build(lesson: SeedLesson, adminId: string) {
   const activities: Row[] = []
   const questions: Row[] = []
   const keys: Row[] = []
+  const captions: Row[] = []
   const flashcards = (lesson.flashcards ?? []).map((f, i) => ({ id: crypto.randomUUID(), lesson_id: id, position: i + 1, front: f.front, back: f.back }))
   const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [], imageFiles: [seedImageFact] }
 
@@ -30,10 +31,14 @@ function build(lesson: SeedLesson, adminId: string) {
       check.content = { source: 'upload' }
       check.file_id = SEED_VIDEO_FILE_ID
     } else if (a.kind === 'video') {
-      if (a.transcript !== undefined) {
-        const parsed = parseTranscript(a.transcript)
-        if (!parsed.ok) throw new Error(`seed "${lesson.title}": transcript ${parsed.reason}`)
-        transcript = parsed.passages
+      const passagesOf = (text: string, what: string) => {
+        const parsed = parseTranscript(text)
+        if (!parsed.ok) throw new Error(`seed "${lesson.title}": ${what} ${parsed.reason}`)
+        return parsed.passages
+      }
+      if (a.transcript !== undefined) transcript = passagesOf(a.transcript, 'transcript')
+      for (const [language, text] of Object.entries(a.captions ?? {})) {
+        captions.push({ activity_id: activityId, lesson_id: id, language, passages: passagesOf(text, `captions ${language}`) })
       }
       const found = classifyVideoUrl(a.url)
       // A rejected link still goes to the validator, which names the rule.
@@ -63,7 +68,7 @@ function build(lesson: SeedLesson, adminId: string) {
   })
 
   const row = { id, title: lesson.title, goal: lesson.goal, content_language: lesson.contentLanguage, created_by: adminId }
-  return { lesson, row, activities, questions, keys, flashcards, forValidation }
+  return { lesson, row, activities, questions, keys, captions, flashcards, forValidation }
 }
 
 const must = ({ error }: { error: { message: string } | null }, what: string) => {
@@ -106,6 +111,7 @@ export async function seedContent(client: SupabaseClient, adminId: string, conte
   await seedVideo(client, adminId)
   must(await client.from('lessons').insert(built.map((b) => b.row)), 'lessons')
   must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
+  must(await client.from('lesson_captions').insert(built.flatMap((b) => b.captions)), 'captions')
   must(await client.from('quiz_questions').insert(built.flatMap((b) => b.questions)), 'questions')
   must(await client.from('quiz_question_keys').insert(built.flatMap((b) => b.keys)), 'keys')
   must(await client.from('lesson_flashcards').insert(built.flatMap((b) => b.flashcards)), 'flashcards')

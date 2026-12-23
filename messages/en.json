@@ -87,6 +87,8 @@
   "lesson": {
     "progress": "Step {current} of {total}",
     "videoLabel": "Video: {title}",
+    "captions": "Captions",
+    "captionsOff": "Off",
     "openActivity": "Open step {n}",
     "playNext": "Next video",
     "preview": "Preview. Nothing you do here is saved.",

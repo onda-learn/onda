@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-related: [README.md, lessons.md, files.md, quiz-questions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
+related: [README.md, lessons.md, files.md, quiz-questions.md, lesson-captions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
 
@@ -78,13 +78,14 @@ An ordered array of passages.
 | **Create** | Creator | The creator of the lesson, while it is a draft. |
 | **Read** | Creator, Member | As the lesson. |
 | **Update** | Creator | The creator of the lesson, while it is a draft. |
-| **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. The questions of a deleted activity go with it. |
+| **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. The questions and caption tracks of a deleted activity go with it. |
 
 ## Notes
 
 - The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - The server sets `file_id` exactly when `source` is `upload`. The file is verified and has the purpose `video`.
 - A reorder changes `position` only. The `id` stays ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
+- `transcript` is also the captions in the lesson's language. The other languages are rows of [`lesson_captions`](lesson-captions.md) ([ADR-0038](../../adr/0038-video-captions.md)).
 - The questions of a Quiz are rows of [`quiz_questions`](quiz-questions.md).
 - The server checks that each `image.file_id` names a verified file with the purpose `slide_image`. No foreign key guards it.
 - A slide's text is shown as text. No value is read as HTML or Markdown.

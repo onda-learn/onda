@@ -3,7 +3,7 @@ title: "public.lesson_sources"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 related: [README.md, lessons.md, files.md, ../../adr/0007-document-ingestion.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, sources, notes]
 ---
@@ -47,5 +47,5 @@ One document or note kept with a lesson. **Built.**
 
 - A lesson can hold several documents and several notes.
 - The file of a document is verified and has the purpose `source_document`.
-- A source is no learner step. It has no position among the activities ([lesson media](../../features/lesson-media.md#supporting-material)).
+- A source is no learner step. It has no position among the activities ([lesson media](../../features/lesson-media.md#planned-supporting-material)).
 - v0.1 only stores a source. Later use is in [ADR-0007](../../adr/0007-document-ingestion.md).

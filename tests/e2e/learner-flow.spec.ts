@@ -37,10 +37,10 @@ async function signOut(page: Page) {
 const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
 const SAMPLE = 'Open and closed questions'
 
-// The test player (NEXT_PUBLIC_ONDA_E2E) exposes the three events a real player reports.
-const player = async (page: Page, event: 'ready' | 'ended' | 'error') => {
+// The test player (NEXT_PUBLIC_ONDA_E2E) exposes the events a real player reports. `time` takes the playback second.
+const player = async (page: Page, event: 'ready' | 'ended' | 'error' | 'time', seconds?: number) => {
   await page.waitForFunction(() => Reflect.get(window, '__ondaPlayer') !== undefined)
-  await page.evaluate((e) => Reflect.get(window, '__ondaPlayer')[e](), event)
+  await page.evaluate(([e, s]) => Reflect.get(window, '__ondaPlayer')[e!](s), [event, seconds] as const)
 }
 
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
@@ -88,6 +88,16 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
 
   // Activity 1: position, then the video ends and the first question takes focus.
   await expect(page.getByText('Step 1 of 4')).toBeVisible()
+
+  // Captions follow the playback in the interface language, and the learner switches to the other seeded one.
+  await player(page, 'ready')
+  await player(page, 'time', 13)
+  await expect(page.getByText('Try it. Ask what went well')).toBeVisible()
+  await page.getByRole('combobox', { name: m('lesson.captions') }).selectOption('vi')
+  await expect(page.getByText('Hãy hỏi điều gì đã diễn ra tốt')).toBeVisible()
+  await player(page, 'time', 26)
+  await expect(page.getByText('Dùng câu hỏi đóng để xác nhận')).toBeVisible()
+
   await player(page, 'ended')
   const first = heading(page, 'Which one is an open question?')
   await expect(first).toBeFocused()

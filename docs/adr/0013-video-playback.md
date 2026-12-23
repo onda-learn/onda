@@ -7,8 +7,8 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
-related: [README.md, 0003-file-storage.md, ../features/lesson-media.md, ../features/learning-progress.md, ../workflows/take-lesson.md]
+updated: 2026-12-23
+related: [README.md, 0003-file-storage.md, ../features/lesson-media.md, ../features/learning-progress.md, ../workflows/take-lesson.md, 0038-video-captions.md]
 tags: [video, playback, security, csp]
 ---
 
@@ -17,6 +17,8 @@ tags: [video, playback, security, csp]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
+
+[ADR-0038](0038-video-captions.md) extends decision 4: the component also reports the playback time.
 
 ## Context
 

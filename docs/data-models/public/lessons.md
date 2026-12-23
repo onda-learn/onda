@@ -32,7 +32,7 @@ One lesson with one learning goal. **Built.**
 - A `shared` or `published` lesson has a non-blank `title` and a non-blank `goal`.
 - `published_at` and `published_by` are set exactly when `status` is `published`.
 - `version` is at least 1.
-- `content_language` matches a language tag.
+- `content_language` matches a language tag. It is not the language of a [caption track](lesson-captions.md) of the lesson.
 - `status` moves from `draft` to `shared` or `published`, and from `shared` to `published`. It never moves back.
 - `shared_at` is set when `status` is `shared`. It stays when the lesson is published.
 - `declined_at`, `declined_by` and `decline_note` are set together, only while `status` is `shared`. `decline_note` is 1 to 500 characters.
@@ -57,7 +57,7 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.approve_lesson(lesson)` | An admin | Moves a shared lesson that nobody declined to `published`, with the moment and the admin. Refuses any other lesson. |
 | `public.decline_lesson(lesson, note)` | An admin | Sets `declined_at`, `declined_by` and the trimmed `decline_note` of a shared lesson that nobody declined. The lesson stays `shared`. Refuses a note that is not 1 to 500 characters. |
 | `public.lessons_to_review()` | An admin | Returns the shared lessons that nobody declined, the oldest `shared_at` first, with title and the author's name. Refuses a caller who is not an admin now. |
-| `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards and sources. Choice ids and files stay. Returns the new id. |
+| `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards, sources and [caption tracks](lesson-captions.md). Choice ids and files stay. Returns the new id. |
 | `public.lesson_author(lesson)` | A member | Returns the display name and avatar of the member who shared a lesson the caller may read. Returns nothing for a lesson never shared. |
 
 ## Notes

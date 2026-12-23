@@ -25,6 +25,7 @@ const tables = [
   'agent_run_steps',
   'lesson_passages',
   'lesson_flashcards',
+  'lesson_captions',
   'review_items',
   'review_ratings',
   'companion_memories',
@@ -35,7 +36,7 @@ const tables = [
 const noPolicy = ['agent_run_steps']
 
 describe('public schema', () => {
-  it('holds exactly the twenty-two tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the twenty-three tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace

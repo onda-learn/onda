@@ -266,7 +266,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** A Video activity holds either an external HTTPS URL or one uploaded file.
 - **Rule:** One server function classifies a URL: YouTube, Vimeo, direct MP4 or on-demand HLS. It rejects every other input.
 - **Rule:** The server never fetches the URL.
-- **Rule:** One client component plays every source, in preview and in lessons. It reports `ended` and `error` only.
+- **Rule:** One client component plays every source, in preview and in lessons. It reports `ready`, the playback time, `ended` and `error` only ([ADR-0038](../../../docs/adr/0038-video-captions.md)).
 - **Rule:** The browser reports a finished video. The server records it as progress, never as a score.
 - **Rule:** The manual quiz action stays visible on every video. No flow depends on `ended` alone.
 - **Rule:** The Content Security Policy lists the frame hosts of the allow-list. A new provider changes the classifier and the policy together.

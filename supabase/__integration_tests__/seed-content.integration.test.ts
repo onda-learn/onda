@@ -115,6 +115,18 @@ describe('seeded transcripts', () => {
   })
 })
 
+describe('seeded captions', () => {
+  it('gives a member the added languages of a published Video, and only those the seed names', async () => {
+    const ids = (await readLessons(member, titleOf('published'))).map((l) => l.id)
+    const { data, error } = await member.from('lesson_captions').select('language, passages').in('lesson_id', ids)
+    expect(error).toBeNull()
+    const named = lessons.filter((l) => l.status === 'published').flatMap((l) => l.activities.flatMap((a) => (a.kind === 'video' && 'url' in a ? Object.keys(a.captions ?? {}) : [])))
+    expect(named).not.toEqual([])
+    expect(data?.map((d) => d.language).sort()).toEqual(named.sort())
+    for (const d of data ?? []) expect((d.passages as unknown[]).length).toBeGreaterThan(1)
+  })
+})
+
 describe('seeded flashcards (E09-REQ-9)', () => {
   it('gives at least two lessons flashcards and at least one none, and shows a member those of a published lesson', async () => {
     const withCards = lessons.filter((l) => (l.flashcards?.length ?? 0) > 0)

@@ -5,6 +5,7 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { cardFor } from '../may/_data/may'
 import { statesOf } from '../screens'
+import { StudioCaptions } from './_components/studio-captions'
 import { lesson } from './_data/lesson'
 
 // The card states show the lesson ready, with Mây's card over it.
@@ -22,10 +23,11 @@ export default async function Page({ searchParams }: StudioProps) {
       )}
       <LessonVideoView
         lesson={lesson}
-        state={isCard(state) || state === 'from-review' || state === 'not-reviewed' || state === 'by-member' ? 'ready' : state}
+        state={isCard(state) || state === 'from-review' || state === 'captions' || state === 'not-reviewed' || state === 'by-member' ? 'ready' : state}
         reviewHref={state === 'from-review' ? '/studio/daily-review' : undefined}
         quizHref="/studio/quiz"
         playNextHref="/studio/video"
+        captions={state === 'captions' ? <StudioCaptions /> : undefined}
         companion={may && <MayChat key={state} {...may} />}
       />
     </ScreenShell>
