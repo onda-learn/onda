@@ -1,0 +1,84 @@
+{
+  "key": "b3-a-minute-a-day",
+  "title": "Mỗi ngày một phút",
+  "goal": "Ngày mai quay lại và ôn một lượt.",
+  "contentLanguage": "vi",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=oca3cD_6P6A",
+      "transcript": "transcript.srt",
+      "captions": { "en": "captions.en.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Bạn vắng mười ngày. Phần ôn tập có gì đang chờ bạn?",
+          "choices": [
+            {
+              "text": "Ba mươi câu hỏi.",
+              "explanation": "Khi bạn vắng, không có gì dồn lại."
+            },
+            {
+              "text": "Nhiều nhất ba câu.",
+              "explanation": "Mỗi lượt ôn nhiều nhất ba câu, dù bạn vắng bao lâu.",
+              "correct": true
+            },
+            {
+              "text": "Không có gì. Phần ôn tập bắt đầu lại từ đầu.",
+              "explanation": "Các câu hỏi của bạn vẫn còn đó. Chúng chỉ không dồn lại."
+            }
+          ]
+        },
+        {
+          "prompt": "Một thẻ hiện ra. Bạn nhớ câu trả lời, nhưng phải cố mới nhớ. Bạn chạm gì?",
+          "choices": [
+            {
+              "text": "Dễ.",
+              "explanation": "Dễ làm thẻ lâu hơn mới quay lại, mà thẻ này cần gặp lại sớm."
+            },
+            {
+              "text": "Khó.",
+              "explanation": "Khó đưa thẻ quay lại sớm hơn, khi bạn còn cần tập thêm.",
+              "correct": true
+            },
+            {
+              "text": "Chọn gì cũng như nhau.",
+              "explanation": "Lựa chọn của bạn quyết định khi nào thẻ quay lại."
+            }
+          ]
+        },
+        {
+          "prompt": "Bạn bỏ ba ngày. Rạn san hô của bạn ra sao?",
+          "choices": [
+            {
+              "text": "Mất vài mảnh.",
+              "explanation": "Rạn san hô không bao giờ nhỏ đi."
+            },
+            {
+              "text": "Không sao cả. Vẫn như lúc bạn rời đi.",
+              "explanation": "Chuỗi ngày học bắt đầu lại, còn rạn san hô thì ở nguyên.",
+              "correct": true
+            },
+            {
+              "text": "Bắt đầu lại từ đầu.",
+              "explanation": "Chỉ chuỗi ngày học bắt đầu lại."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "Một lượt ôn có bao nhiêu câu hỏi?",
+      "back": "Nhiều nhất ba câu."
+    },
+    {
+      "front": "Khi ôn, chọn Khó và Dễ thì khác gì nhau?",
+      "back": "Khó thì gặp lại sớm hơn. Dễ thì lâu hơn mới gặp lại."
+    }
+  ]
+}

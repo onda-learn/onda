@@ -1,0 +1,84 @@
+{
+  "key": "c1-meet-may",
+  "title": "Meet Mây",
+  "goal": "Open Mây in a lesson and ask one question.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=2bAWk1qd4CQ",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "Where does the idea behind Mây come from?",
+          "choices": [
+            {
+              "text": "A search engine that knows everything.",
+              "explanation": "Mây stays with your lessons and with how Onda works."
+            },
+            {
+              "text": "Two friends who move forward together, as children do at school in Vietnam.",
+              "explanation": "One explains, the other asks, and both get better.",
+              "correct": true
+            },
+            {
+              "text": "A teacher who grades your work.",
+              "explanation": "Mây is not a teacher, and she does not grade you."
+            }
+          ]
+        },
+        {
+          "prompt": "One part of a video goes by too fast. What can you do?",
+          "choices": [
+            {
+              "text": "Skip it. It will not matter.",
+              "explanation": "You do not have to leave a gap. Help is one tap away."
+            },
+            {
+              "text": "Tap Mây's card and ask her to explain that part.",
+              "explanation": "Mây explains it another way.",
+              "correct": true
+            },
+            {
+              "text": "Ask Mây to look it up on the internet.",
+              "explanation": "Mây answers from your lessons, not from the internet."
+            }
+          ]
+        },
+        {
+          "prompt": "Who can read what you ask Mây?",
+          "choices": [
+            {
+              "text": "Your admin.",
+              "explanation": "No admin can read your conversation."
+            },
+            {
+              "text": "Your colleagues.",
+              "explanation": "No colleague can read it either."
+            },
+            {
+              "text": "Only you.",
+              "explanation": "What you ask Mây stays between the two of you.",
+              "correct": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "What does the name Mây mean?",
+      "back": "Cloud, in Vietnamese."
+    },
+    {
+      "front": "What does Mây answer about?",
+      "back": "Your lessons, and how Onda works."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { SeedCourse, SeedLesson } from './types.ts'
+import type { SeedCourse, SeedLesson } from '../../server/content/types.ts'
 
 // Sample content for the first runnable version: workplace communication, in English.
 // Every video is published on YouTube under Creative Commons Attribution (CC BY), checked 2026-12-21.

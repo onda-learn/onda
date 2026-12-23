@@ -1,0 +1,84 @@
+{
+  "key": "a3-learn-try",
+  "title": "Learn this morning, try this afternoon",
+  "goal": "Pick one small thing to try today.",
+  "contentLanguage": "en",
+  "status": "published",
+  "activities": [
+    {
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=IRnNiwuNNKM",
+      "transcript": "transcript.srt",
+      "captions": { "vi": "captions.vi.srt" }
+    },
+    {
+      "kind": "quiz",
+      "questions": [
+        {
+          "prompt": "You finish a lesson with five good tips. What do you do next?",
+          "choices": [
+            {
+              "text": "Try all five today.",
+              "explanation": "Five things at once is too much to notice. Pick one."
+            },
+            {
+              "text": "Pick one tip and decide when you will try it today.",
+              "explanation": "One thing, and one moment for it.",
+              "correct": true
+            },
+            {
+              "text": "Save the lesson and wait for the right occasion.",
+              "explanation": "Without a chosen moment, the lesson stays at knowing."
+            }
+          ]
+        },
+        {
+          "prompt": "You tried \"ask, then wait\" in a meeting. The silence felt awkward, and nobody spoke. What now?",
+          "choices": [
+            {
+              "text": "It failed, so drop it.",
+              "explanation": "One try tells you something. It does not settle the question."
+            },
+            {
+              "text": "Watch the lesson again from the start.",
+              "explanation": "The lesson can't tell you what happened in your meeting."
+            },
+            {
+              "text": "Notice what happened, and what you might change next time.",
+              "explanation": "Noticing is part of the lesson, also when it does not go well.",
+              "correct": true
+            }
+          ]
+        },
+        {
+          "prompt": "Which \"one thing\" is small enough to try today?",
+          "choices": [
+            {
+              "text": "Become a better listener.",
+              "explanation": "That is a goal for a year, not one thing for today."
+            },
+            {
+              "text": "In my two o'clock meeting, count to five after I ask a question.",
+              "explanation": "One thing, small enough for a minute, with a moment chosen.",
+              "correct": true
+            },
+            {
+              "text": "Use everything from the lesson this week.",
+              "explanation": "That is not one thing, and it has no moment."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "front": "What are the three steps to try what you learn?",
+      "back": "Pick one thing. Pick the moment. Notice what happened."
+    },
+    {
+      "front": "How small should your \"one thing\" be?",
+      "back": "Small enough to do in a minute."
+    }
+  ]
+}

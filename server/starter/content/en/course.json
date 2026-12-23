@@ -1,0 +1,33 @@
+{
+  "title": "Getting to know Onda",
+  "theme": "islands",
+  "description": "What Onda is for, how a lesson works, and how Mây, your learning companion, helps along the way.",
+  "lectures": [
+    {
+      "title": "Why Onda",
+      "lessons": [
+        "a1-what-is-onda",
+        "a2-why-small-lessons-work",
+        "a3-learn-try",
+        "a4-something-to-teach"
+      ]
+    },
+    {
+      "title": "Learning with Onda",
+      "lessons": [
+        "b1-your-first-lesson",
+        "b2-courses-and-the-map",
+        "b3-a-minute-a-day"
+      ]
+    },
+    {
+      "title": "Meet Mây",
+      "lessons": [
+        "c1-meet-may",
+        "c2-a-hint-not-the-answer",
+        "c3-rehearse-with-may",
+        "c4-what-may-remembers"
+      ]
+    }
+  ]
+}
