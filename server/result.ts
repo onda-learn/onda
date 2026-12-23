@@ -1,5 +1,5 @@
 // AD-10: every action and service function returns this shape.
-export const errorCodes = ['unauthenticated', 'forbidden', 'not_found', 'conflict', 'invalid', 'unavailable', 'no_model'] as const
+export const errorCodes = ['unauthenticated', 'forbidden', 'not_found', 'conflict', 'invalid', 'unavailable', 'no_model', 'daily_limit'] as const
 export type ErrorCode = (typeof errorCodes)[number]
 
 export type Result<T> = { success: true; data: T } | { success: false; error: ErrorCode }

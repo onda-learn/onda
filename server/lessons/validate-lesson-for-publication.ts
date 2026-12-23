@@ -1,4 +1,5 @@
 import { quizContentSchema, singleChoiceKeySchema, singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema } from './lesson-content.ts'
+import { unusableImageIds, type ImageFileFact } from './slide-image-refs.ts'
 import { classifyVideoUrl } from './video-url.ts'
 
 // The rules of docs/features/lesson-publication.md, by name.
@@ -8,6 +9,7 @@ export type PublicationRule =
   | 'lesson_has_video_or_slides'
   | 'lesson_has_quiz'
   | 'video_source'
+  | 'slide_image'
   | 'quiz_has_question'
   | 'question_two_choices'
   | 'question_one_correct'
@@ -25,6 +27,8 @@ export type LessonForPublication = {
     file_id?: string | null
     questions?: { content: unknown; key: unknown }[]
   }[]
+  // The `files` rows that the Slides name. Without them a slide that names an image is refused.
+  imageFiles?: ImageFileFact[]
 }
 
 const blank = (s: string | null) => s === null || s.trim() === ''
@@ -52,7 +56,9 @@ export function validateLessonForPublication(lesson: LessonForPublication): Unme
       return
     }
     if (activity.kind === 'slides') {
-      if (!slidesContentSchema.safeParse(activity.content).success) add('content_shape', at)
+      const slides = slidesContentSchema.safeParse(activity.content)
+      if (!slides.success) return add('content_shape', at)
+      if (unusableImageIds(slides.data, lesson.imageFiles ?? []).length > 0) add('slide_image', at)
       return
     }
     if (!quizContentSchema.safeParse(activity.content).success) add('content_shape', at)

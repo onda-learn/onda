@@ -1,5 +1,5 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { APICallError, embedMany, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
+import { APICallError, embedMany, generateImage, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
 import { callScripted } from './scripted-model.ts'
 import { ModelError, type ModelMessage, type ModelReply, type ModelRequest, type ToolCall } from './model-types.ts'
 
@@ -177,4 +177,40 @@ export async function embed(texts: string[], opts: { signal?: AbortSignal; env?:
     throw toModelError(error)
   }
   return { model, vectors }
+}
+
+// The image model, as `openai-compatible:<model id>`. It inherits from no class (ADR-0036): an unset setting means no
+// image tool and no screen that generates, and nothing else is lost.
+export function imageModel(env: Env = process.env): string | undefined {
+  const value = env.ONDA_MODEL_IMAGE?.trim()
+  return value && (value !== 'scripted' || scriptedAllowed(env)) ? value : undefined
+}
+
+export const isImageModelConfigured = (env: Env = process.env) => imageModel(env) !== undefined
+
+// What the scripted image model returns: one pixel, a valid PNG, so tests need no network.
+const SCRIPTED_PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'))
+
+// A generation ends when the endpoint stays silent this long; a local image model can be slow.
+const IMAGE_MS = 120_000
+
+// One image for one prompt: its bytes, and the setting that made it (for the step that records the call). The caller
+// checks the bytes; the declared type is not trusted.
+export async function generateImageBytes(prompt: string, opts: { signal?: AbortSignal; env?: Env } = {}): Promise<{ model: string; bytes: Uint8Array }> {
+  const env = opts.env ?? process.env
+  const model = imageModel(env)
+  if (!model) throw new ModelError('no_model', false)
+  if (model === 'scripted') return { model, bytes: SCRIPTED_PNG }
+  const [provider, ...rest] = model.split(':')
+  const modelId = rest.join(':')
+  if (provider !== 'openai-compatible' || !modelId) throw new ModelError('unknown_provider', false)
+  const baseURL = env.ONDA_MODEL_BASE_URL?.trim()
+  if (!baseURL) throw new ModelError('provider_not_configured', false)
+  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined })
+  try {
+    const result = await generateImage({ model: endpoint.imageModel(modelId), prompt, n: 1, maxRetries: 0, abortSignal: AbortSignal.any([AbortSignal.timeout(IMAGE_MS), ...(opts.signal ? [opts.signal] : [])]) })
+    return { model, bytes: result.image.uint8Array }
+  } catch (error) {
+    throw toModelError(error)
+  }
 }

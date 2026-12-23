@@ -9,6 +9,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { imageUrlsBySlide } from '@/features/learning/services/slide-image-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -70,11 +71,12 @@ export default async function Page({ params, searchParams }: Props) {
 
     if (activity.kind === 'slides') {
       if (activity.slides.length === 0) return lessonFailure('not_found')
+      const imageUrls = await imageUrlsBySlide(client, memberId, lessonId, activity.slides)
       return withMay(
         <ScreenShell exitHref="/lessons">
           {preview}
           {leftNotice}
-          <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} />
+          <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} imageUrls={imageUrls} />
         </ScreenShell>,
       )
     }

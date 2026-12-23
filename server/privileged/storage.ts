@@ -1,0 +1,57 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+// Relative imports: the seed script runs this file without the `@/` alias.
+import { fail, ok, type Result } from '../result.ts'
+
+// The only module that calls the Storage API (ADR-0015, ADR-0003). Every call takes a `files` row; the bucket and the
+// object path derive from its purpose and id, so no column holds a path or a URL. The caller has already proved the right.
+// Only the Storage part of a client: any typed or untyped service client fits.
+type Client = Pick<SupabaseClient, 'storage'>
+export type StoredFile = { id: string; purpose: 'video' | 'source_document' | 'slide_image' }
+
+const buckets: Record<StoredFile['purpose'], string> = { video: 'lesson-videos', source_document: 'lesson-sources', slide_image: 'slide-images' }
+const placeOf = (file: StoredFile) => ({ bucket: buckets[file.purpose], path: file.id })
+
+// A message from Storage can name a bucket or a path: it stays in the log, and the caller gets a code.
+function failure(where: string, error: { message: string }): Result<never> {
+  console.error(`storage ${where}: ${error.message}`)
+  return fail('unavailable')
+}
+
+// A target for one upload by the browser. The token works once for this path and never replaces an object.
+export async function signUpload(service: Client, file: StoredFile): Promise<Result<{ bucket: string; path: string; token: string; url: string }>> {
+  const { bucket, path } = placeOf(file)
+  const { data, error } = await service.storage.from(bucket).createSignedUploadUrl(path)
+  return error ? failure('signUpload', error) : ok({ bucket, path, token: data.token, url: data.signedUrl })
+}
+
+// The object's bytes, or `not_found` while nothing was uploaded.
+export async function readObject(service: Client, file: StoredFile): Promise<Result<Uint8Array>> {
+  const { bucket, path } = placeOf(file)
+  const { data, error } = await service.storage.from(bucket).download(path)
+  if (error || !data) return error && !/not found|not_found|404/i.test(error.message) ? failure('readObject', error) : fail('not_found')
+  return ok(new Uint8Array(await data.arrayBuffer()))
+}
+
+// Bytes the server already holds. It refuses to replace an object unless the caller says so.
+export async function storeObject(service: Client, file: StoredFile, bytes: Uint8Array, mediaType: string, opts: { replace?: boolean } = {}): Promise<Result<null>> {
+  const { bucket, path } = placeOf(file)
+  const { error } = await service.storage.from(bucket).upload(path, bytes, { contentType: mediaType, upsert: opts.replace === true })
+  return error ? failure('storeObject', error) : ok(null)
+}
+
+export async function removeObject(service: Client, file: StoredFile): Promise<Result<null>> {
+  const { bucket, path } = placeOf(file)
+  const { error } = await service.storage.from(bucket).remove([path])
+  return error ? failure('removeObject', error) : ok(null)
+}
+
+// Short-lived read URLs for files of one purpose, by file id. A file without an object is left out.
+export async function signReads(service: Client, files: StoredFile[], seconds: number): Promise<Result<Map<string, string>>> {
+  const urls = new Map<string, string>()
+  for (const [bucket, group] of Object.entries(Object.groupBy(files, (f) => placeOf(f).bucket))) {
+    const { data, error } = await service.storage.from(bucket).createSignedUrls(group!.map((f) => f.id), seconds)
+    if (error) return failure('signReads', error)
+    for (const item of data) if (item.signedUrl && item.path) urls.set(item.path, item.signedUrl)
+  }
+  return ok(urls)
+}

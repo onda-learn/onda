@@ -60,14 +60,14 @@ describe('seeded lessons', () => {
     }
   })
 
-  it('shows a member one lesson of Slides then a Quiz, in Vietnamese, with every layout but the image (E11-REQ-8)', async () => {
+  it('shows a member one lesson of Slides then a Quiz, in Vietnamese, with every layout (E11-REQ-8, E11-REQ-60)', async () => {
     const rows = (await readLessons(member, titleOf('published'))).filter((l) => l.lesson_activities.some((a) => a.kind === 'slides'))
     expect(rows).toHaveLength(1)
     const acts = [...rows[0]!.lesson_activities].sort((x, y) => x.position - y.position)
     expect(acts.map((a) => a.kind)).toEqual(['slides', 'quiz'])
     expect(rows[0]!.content_language).toBe('vi')
     const layouts = (acts[0]!.content as { slides: { layout: string }[] }).slides.map((s) => s.layout)
-    expect([...layouts].sort()).toEqual(['comparison', 'points', 'quote', 'steps', 'title'])
+    expect([...layouts].sort()).toEqual(['comparison', 'image', 'points', 'quote', 'steps', 'title'])
     expect(acts[1]!.quiz_questions.length).toBeGreaterThan(0)
   })
 

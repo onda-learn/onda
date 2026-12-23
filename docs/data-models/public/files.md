@@ -45,6 +45,7 @@ One object in private storage. **Built.**
 - The cleanup job removes the object of a deleted row. The row stays.
 - A file is linked when a row of `lesson_activities` or `lesson_sources` references it, or when a slide names it. The table stores no link flag.
 - A `slide_image` is a PNG, JPEG or WebP file of at most 5 MiB. The server signs its URL for a caller who may read a lesson whose slide names it.
-- The bucket and the object path derive from `purpose` and `id`. No column stores a path or a URL.
+- The bucket and the object path derive from `purpose` and `id`: `lesson-videos`, `lesson-sources` and `slide-images`. The `slide-images` bucket also refuses an object over 5 MiB or of another type. No column stores a path or a URL.
+- An index on `created_by` and `created_at` serves the daily count of `slide_image` files.
 - A member never reads this table. The server signs each playback URL ([ADR-0003](../../adr/0003-file-storage.md)).
 - Only one server module calls the Storage API ([ADR-0015](../../adr/0015-cloud-and-self-hosted.md)).
