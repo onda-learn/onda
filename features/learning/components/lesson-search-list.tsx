@@ -57,7 +57,7 @@ export function LessonSearchList({ lessons, initialQuery = '' }: { lessons: Sear
                     <ul className="flex flex-wrap gap-x-3 px-4 pb-2 text-sm">
                       {l.courses.map((c) => (
                         <li key={c.id}>
-                          <a href={c.href} className="inline-flex min-h-8 items-center font-bold text-primary">
+                          <a href={c.href} className="inline-flex min-h-11 items-center font-bold text-primary">
                             {c.title}
                           </a>
                         </li>

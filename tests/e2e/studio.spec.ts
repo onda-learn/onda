@@ -658,7 +658,7 @@ test('the lesson flow and the reading screens have no rail and sit in a readable
 test('the lessons mock lists lessons in a grid and the ocean mock puts the island beside the finished ones (E08-REQ-25)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/studio/lessons')
-  const cards = page.locator('main ul > li > a')
+  const cards = page.locator('main a[href="/studio/video"]')
   const a = (await cards.nth(0).boundingBox())!
   const b = (await cards.nth(1).boundingBox())!
   expect(b.y).toBe(a.y)
