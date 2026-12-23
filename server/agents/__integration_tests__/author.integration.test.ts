@@ -123,7 +123,8 @@ describe('the image tool of the author agent (E11-REQ-62, 63, 64)', () => {
   const stack = localStack()
   beforeEach(() => {
     vi.stubEnv('ONDA_MODEL_IMAGE', 'scripted')
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', stack.url)
+    vi.stubEnv('SUPABASE_URL', stack.url)
+    vi.stubEnv('SUPABASE_ANON_KEY', stack.anonKey)
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', stack.serviceKey)
   })
   afterEach(() => vi.unstubAllEnvs())
@@ -261,7 +262,8 @@ describe('a run of the author agent (E11-REQ-22)', () => {
 
   it('makes an image when the model asks, and stores the image call as a step of its own (ADR-0036 decision 7)', async () => {
     vi.stubEnv('ONDA_MODEL_IMAGE', 'scripted')
-    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', localStack().url)
+    vi.stubEnv('SUPABASE_URL', localStack().url)
+    vi.stubEnv('SUPABASE_ANON_KEY', localStack().anonKey)
     vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', localStack().serviceKey)
     const who = await newCaller()
     const id = await empty(who)

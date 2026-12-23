@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_call:
   push:
     branches: [main]
 
@@ -17,6 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
@@ -25,6 +27,7 @@ jobs:
       - run: npm run check:messages
       - run: npm run check:docs
       - run: npm run check:agents
+      - run: npm run check:migrations
 
   unit:
     name: Unit
@@ -72,7 +75,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker build -t onda:ci .
       - run: |
-          docker run -d --name onda -p 3000:3000 onda:ci
+          docker run -d --name onda -p 3000:3000 -e SUPABASE_URL=http://127.0.0.1:1 -e SUPABASE_ANON_KEY=ci onda:ci
           for i in $(seq 1 20); do curl -fsS localhost:3000 >/dev/null && exit 0; sleep 1; done
           docker logs onda
           exit 1
@@ -81,3 +84,8 @@ jobs:
           out=$(docker run --rm -e DATABASE_URL=postgres://u:p@127.0.0.1:1/x onda:ci node server/worker/main.ts 2>&1 || true)
           echo "$out"
           echo "$out" | grep -q 'worker: cannot start' && ! echo "$out" | grep -q 'Cannot find'
+      - name: Database command starts from the image
+        run: |
+          out=$(docker run --rm -e DATABASE_URL=postgres://u:p@127.0.0.1:1/x onda:ci node server/migrations/main.ts 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q '^db:migrate: ' && ! echo "$out" | grep -q 'Cannot find'

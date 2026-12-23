@@ -35,7 +35,7 @@ const plugin = {
   },
 }
 
-const POSTGRES_MESSAGE = 'database-driver-boundary: only server/worker/ opens a Postgres connection. Elsewhere import the type only (ADR-0029).'
+const POSTGRES_MESSAGE = 'database-driver-boundary: only server/worker/ and the db:migrate command open a Postgres connection. Elsewhere import the type only (ADR-0029).'
 const code = ['**/*.{ts,tsx}']
 
 const adrRules = [
@@ -55,10 +55,10 @@ const adrRules = [
     rules: { 'adr/no-model-name': 'error' },
   },
   {
-    // Outside the rule: the worker, tests, evals and scripts. A type-only import opens nothing.
+    // Outside the rule: the worker, the database command (ADR-0037), tests, evals and scripts. A type-only import opens nothing.
     name: 'adr-rules/database-driver',
     files: code,
-    ignores: ['server/worker/**', '**/__tests__/**', '**/__integration_tests__/**', 'tests/**', 'evals/**', 'scripts/**'],
+    ignores: ['server/worker/**', 'server/migrations/main.ts', '**/__tests__/**', '**/__integration_tests__/**', 'tests/**', 'evals/**', 'scripts/**'],
     rules: { '@typescript-eslint/no-restricted-imports': ['error', { paths: [{ name: 'postgres', message: POSTGRES_MESSAGE, allowTypeImports: true }] }] },
   },
 ]

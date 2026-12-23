@@ -1,0 +1,13 @@
+# An Onda installation: the web app and the worker, from one published image.
+# Steps: docs/workflows/install-onda.md. Settings: .env, copied from .env.example.
+services:
+  web:
+    image: ghcr.io/onda-learn/onda:${ONDA_VERSION:?set ONDA_VERSION in .env}
+    env_file: .env
+    ports: ['3000:3000']
+    restart: unless-stopped
+  worker:
+    image: ghcr.io/onda-learn/onda:${ONDA_VERSION:?set ONDA_VERSION in .env}
+    env_file: .env
+    command: ['node', 'server/worker/main.ts']
+    restart: unless-stopped

@@ -51,6 +51,8 @@
     "check:messages": "node scripts/check-messages.ts",
     "check:docs": "node scripts/check-docs.ts",
     "check:agents": "node scripts/check-agents.ts",
+    "check:migrations": "node scripts/check-migrations.ts",
+    "check:release": "node scripts/check-release.ts",
     "eval": "node scripts/with-stack-env.ts node --env-file-if-exists=.env.local --env-file-if-exists=.env.ai.local evals/main.ts",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --project unit",
@@ -61,6 +63,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run db:seed",
     "db:types": "supabase gen types typescript --schema public > server/supabase/database.types.ts",
-    "db:seed": "node supabase/seed.ts"
+    "db:seed": "node supabase/seed.ts",
+    "db:migrate": "node --env-file-if-exists=.env.local server/migrations/main.ts"
   }
 }

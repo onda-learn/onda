@@ -26,6 +26,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
 | [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, summary rewards and the home page | Built |
+| [Installation and upgrades](installation-and-upgrades.md) | E12 · What an installation is, what a release holds and what an upgrade keeps | Built |
 | [Companion](companion.md) | E04, E10, E11 · What Mây answers, what it remembers, preparing a lesson, privacy of conversations and sensitive topics | Built, Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Put each planned part under a heading that starts with `Planned`.

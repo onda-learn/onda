@@ -1,12 +1,14 @@
 import 'server-only'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { supabaseSettings } from '@/server/settings/supabase'
 import type { Database } from '@/server/supabase/database.types'
 
 // The member client carries the member's session, so RLS applies (AD-3).
 export async function createMemberClient() {
   const store = await cookies()
-  return createServerClient<Database>(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  const { url, anonKey } = supabaseSettings()
+  return createServerClient<Database>(url, anonKey, {
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

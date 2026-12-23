@@ -28,6 +28,13 @@ Code changes reach `main` through a pull request.
 5. Fill in the pull request template, including how you checked the change.
 6. A maintainer reviews the pull request and merges it when CI passes.
 
+## Releases
+
+1. Set the version in `package.json`.
+2. Add a `## X.Y.Z` section to `CHANGELOG.md` with its upgrade notes and the Supabase versions tested.
+3. Merge to `main`, then push the tag `vX.Y.Z`. The release workflow checks it, publishes the image and creates the release.
+4. A released migration never changes. Add a new file instead ([ADR-0037](docs/adr/0037-one-image-and-database-command.md)).
+
 ## Set up
 
 Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). You need Node.js 24, npm and Docker.
@@ -64,7 +71,7 @@ Each kind of work has a model class, and one variable maps a class to a model ([
 
 - An unset class uses the next stronger one, in the order above. `reasoning` alone serves every class.
 - With none set, no model is configured. That is the default. A run is refused and every other feature works as before.
-- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
+- `ONDA_MODEL_IMAGE` names the optional image model, as `openai-compatible:<model id>` (the images endpoint) or `openai-compatible-chat:<model id>` (chat completions, for multimodal image models), on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` ([ADR-0036](docs/adr/0036-image-model.md)). It stands outside the class order and inherits from no class. Unset: no image is generated, and images can still be uploaded. `scripted` returns a one-pixel PNG, in `development` and `test` only. The worker stores a generated image, so it also needs `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`.
 - The value `scripted` selects a model that answers from a script in the member's message. It works only when `NODE_ENV` is `development` or `test`, so start the worker with `NODE_ENV=development` to use it. Tests use it.
 
 | Variable | Meaning |
@@ -166,24 +173,9 @@ In your pull request, list the license of every package you add. Review rejects 
 
 ## Deploy
 
-This puts Onda at a public HTTPS URL with one Supabase Cloud project and one app process. The worker is optional: run `npm run worker` as a second process when a feature needs jobs ([ADR-0006](docs/adr/0006-agent-runs.md)), with `DATABASE_URL` set to the project's direct or session connection string. The deploy differs from local only in environment variables. Tested with Supabase CLI 3.7.0, the version in `package-lock.json`. Self-hosted Supabase is not verified yet ([ADR-0015](docs/adr/0015-cloud-and-self-hosted.md)).
+An organization installs a published release: see [Install Onda](docs/workflows/install-onda.md) and [Upgrade Onda](docs/workflows/upgrade-onda.md).
 
-1. Create a Supabase Cloud project. Note its project ref, API URL, `anon` key, `service_role` key and database password.
-2. In the project, open Authentication, then Sign In / Providers, and turn off "Allow new users to sign up".
-3. In Authentication, then URL Configuration, set Site URL to your public URL. Add `<your-url>/auth/confirm` to Redirect URLs, and set the email templates and SMTP as [Email links](#email-links) describes.
-4. Run `npx supabase login`, then `npx supabase link --project-ref <ref>`.
-5. Run `npx supabase db push`. It applies every migration in `supabase/migrations/`.
-6. On your host, set these variables. The names are in [.env.example](.env.example).
-   - `NEXT_PUBLIC_SUPABASE_URL`: the API URL.
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the `anon` key.
-   - `SUPABASE_SERVICE_ROLE_KEY`: the `service_role` key. Server only. Never give it a `NEXT_PUBLIC_` name.
-   - `ONDA_DEFAULT_LOCALE`: `vi` or `en`.
-   - `ONDA_TIME_ZONE`: the organization's IANA time zone, such as `Asia/Ho_Chi_Minh`. Optional, default `UTC`. An invalid name stops My Ocean with an error.
-7. Build and run one process. Use the [Dockerfile](Dockerfile) (`docker build --build-arg NEXT_PUBLIC_SUPABASE_URL=... --build-arg NEXT_PUBLIC_SUPABASE_ANON_KEY=...`, then `docker run -p 3000:3000` with `SUPABASE_SERVICE_ROLE_KEY`, `ONDA_DEFAULT_LOCALE` and optionally `ONDA_TIME_ZONE` set), or your host's Next.js build (`npm run build`, then `npx next start`). The `NEXT_PUBLIC_` values are fixed at build time.
-8. Put HTTPS in front of the process, on the URL from step 3.
-9. Seed test accounts from your machine. Export the three Supabase variables from step 6 plus `DATABASE_URL` (any value, the seed does not use it), then run `npm run db:seed`. The accounts and their shared password are in [supabase/seed.ts](supabase/seed.ts).
-10. Run the smoke test: `BASE_URL=https://<your-url> npm run test:smoke`. It signs in at a phone viewport. It uses `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
-11. The seed password is public. In Supabase Studio, change the password of each seeded account or delete the accounts. Add real members in Studio.
+To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> npm run test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
 
 ## Conduct
 

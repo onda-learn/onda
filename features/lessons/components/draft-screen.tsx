@@ -8,6 +8,7 @@ import type { DeclinedTexts } from '@/features/companion/services/declined-texts
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 import { getDraftAction } from '@/features/lessons/actions/lesson-fetch-actions'
 import { confirmImageUploadAction, requestImageUploadAction, saveDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { useSupabaseSettings } from '@/features/shared/supabase-settings'
 import { isBlankDraft } from '@/features/lessons/draft-form'
 import { uploadImage } from '@/features/lessons/upload-image'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
@@ -21,6 +22,7 @@ export function DraftScreen({ initial, conversation, declined, share }: { initia
   const t = useTranslations('companion')
   const language = useLocale() as Locale
   const thread = useMayConversation(initial.id, conversation, 'author')
+  const { anonKey } = useSupabaseSettings()
   const [draft, setDraft] = useState(initial)
 
   // `replying` to anything else: a run has ended, and it may have saved. A failed read keeps what the screen holds.
@@ -44,6 +46,6 @@ export function DraftScreen({ initial, conversation, declined, share }: { initia
     live: thread.status === 'replying' ? thread.partial : undefined,
   })
   const context: MessageContext = { step: 'home', language }
-  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file) }
+  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file, anonKey) }
   return <DraftLayout header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} hint={!isBlankDraft(draft)} />} draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }
