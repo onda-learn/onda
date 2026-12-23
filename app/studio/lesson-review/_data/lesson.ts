@@ -1,0 +1,55 @@
+import type { LessonView } from '@/features/learning/services/lesson-reads'
+import type { ReviewKey } from '@/features/lessons/services/lesson-review'
+
+const id = (n: number) => `00000000-0000-4000-8000-0000000000${String(n).padStart(2, '0')}`
+
+export const lesson: LessonView = {
+  id: id(1),
+  title: 'Ask without leading',
+  goal: 'Ask a question that opens a story.',
+  preview: false,
+  notReviewed: true,
+  author: { displayName: 'Lan', avatar: 'turtle' },
+  lectureTitle: null,
+  completed: [],
+  attemptedQuestionIds: [],
+  activities: [
+    { id: id(2), kind: 'video', position: 1, video: { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' }, slides: [], questions: [] },
+    {
+      id: id(3),
+      kind: 'slides',
+      position: 2,
+      video: null,
+      slides: [
+        { id: id(4), layout: 'title', title: 'Ask without leading', subtitle: 'Two minutes to a better question' },
+        { id: id(5), layout: 'points', title: 'A leading question', points: ['Hands your friend the answer', 'Gets a yes or a no'] },
+      ],
+      questions: [],
+    },
+    {
+      id: id(6),
+      kind: 'quiz',
+      position: 3,
+      video: null,
+      slides: [],
+      questions: [
+        {
+          id: id(7),
+          position: 1,
+          prompt: 'Which question opens a story?',
+          choices: [
+            { id: id(8), text: 'Was the traffic bad?' },
+            { id: id(9), text: 'What happened on the way?' },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+export const keys: Record<string, ReviewKey> = {
+  [id(7)]: {
+    correctChoiceId: id(9),
+    explanations: { [id(8)]: 'It gets a yes or a no.', [id(9)]: 'It asks for what happened, so it gets a story.' },
+  },
+}

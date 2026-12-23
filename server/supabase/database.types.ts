@@ -598,6 +598,11 @@ isOneToOne: false
               "avatar": string,"display_name": string
             }[]
                            },
+"lessons_to_review":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_name": string,"id": string,"shared_at": string,"title": string
+            }[]
+                           },
 "request_agent_run_stop":
 { Args: { "p_run_id": string }; Returns: undefined
                            },

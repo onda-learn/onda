@@ -1,0 +1,21 @@
+import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { pickState, type StudioProps } from '../_lib/pick-state'
+import { statesOf } from '../screens'
+import { keys, lesson } from './_data/lesson'
+import { MockLessonReview } from './mock-review'
+
+export default async function Page({ searchParams }: StudioProps) {
+  const state = pickState(statesOf('lesson-review'), (await searchParams).state)
+  return (
+    <ScreenShell exitHref="/studio/lessons">
+      <MockLessonReview
+        key={state}
+        lesson={state === 'published' ? { ...lesson, notReviewed: false } : lesson}
+        keys={keys}
+        waiting={state !== 'published'}
+        deciding={state === 'decline' ? 'decline' : state === 'remove' ? 'remove' : null}
+        failed={state === 'failed'}
+      />
+    </ScreenShell>
+  )
+}

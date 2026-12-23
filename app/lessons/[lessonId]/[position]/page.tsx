@@ -9,7 +9,9 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
+import { QuietAction } from '@/features/shared/components/actions'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -20,6 +22,7 @@ export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
   const { q, left, from } = await searchParams
   const t = await getTranslations('lesson')
+  const tr = await getTranslations('lessonReview')
   return memberPage(async ({ client, memberId }) => {
     const found = await getLessonView(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
@@ -46,9 +49,12 @@ export default async function Page({ params, searchParams }: Props) {
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
-    const byline = (view.author || view.notReviewed) && (
-      <div className="mb-3">
+    // An admin reaches the review screen from any lesson, and removes a published lesson there (E11-REQ-55).
+    const admin = !view.preview && (await isAdminNow(client, memberId))
+    const byline = (view.author || view.notReviewed || admin) && (
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
         <LessonAuthorNote author={view.author} notReviewed={view.notReviewed} />
+        {admin && <QuietAction href={`/lessons/${lessonId}/review`}>{tr('open')}</QuietAction>}
       </div>
     )
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.

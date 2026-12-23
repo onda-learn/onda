@@ -13,9 +13,10 @@ const defs = {
   ocean: { title: 'My Ocean', states: ['empty', 'small', 'second', 'large', 'returning', 'new-coral', 'full', 'full-2', 'full-3', 'full-4', 'may'] },
   review: { title: 'Review', states: ['question', 'earlier', 'checked', 'empty', 'list', 'due', 'not-answered', 'may'] },
   'daily-review': { title: 'Daily review session', states: ['question', 'checking', 'wrong', 'wrong-last', 'correct', 'rating', 'offline', 'rate-failed', 'card', 'card-back', 'card-failed', 'done', 'done-star'] },
+  'lesson-review': { title: 'Admin review of a shared lesson', states: ['waiting', 'decline', 'remove', 'failed', 'published'] },
   'access-lost': { title: 'Access lost', states: ['lost'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
-  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error', 'memory', 'memory-long', 'memory-empty', 'memory-confirm', 'memory-failed', 'lessons', 'lessons-empty', 'lessons-long', 'lessons-confirm', 'lessons-share', 'lessons-unmet', 'lessons-remove', 'lessons-failed', 'may'] },
+  profile: { title: 'Profile', states: ['form', 'saving', 'saved', 'error', 'chosen', 'avatar-error', 'memory', 'memory-long', 'memory-empty', 'memory-confirm', 'memory-failed', 'lessons', 'lessons-empty', 'lessons-long', 'lessons-confirm', 'lessons-share', 'lessons-unmet', 'lessons-remove', 'lessons-failed', 'review-list', 'review-empty', 'may'] },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const
 

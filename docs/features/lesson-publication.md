@@ -13,7 +13,7 @@ tags: [lessons, publication, permissions]
 
 # Lesson publication
 
-An Onda admin can [publish a reviewed draft](../workflows/publish-lesson.md) directly to members. The pilot assumes one audience of invited members.
+A member prepares a lesson and [shares it by link](../workflows/share-lesson.md). An admin [reviews](../workflows/review-shared-lesson.md) shared lessons and publishes the good ones. An admin's own lesson is published when they share it. The pilot assumes one audience of invited members.
 
 ## From draft to published lesson
 
@@ -32,7 +32,7 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 | Question | Has at least two choices and exactly one correct choice. Every choice has an explanation. |
  The preview follows the [activity order](lesson-activities.md) learners will see. [Supporting material](lesson-media.md) is optional.
 
-Onda checks publication permission when the admin publishes. The pilot has no separate approval queue. Members with access can then open the lesson directly without joining a course.
+Onda checks the admin right in the database when an admin approves a lesson or shares their own. Members with access can then open the lesson directly without joining a course.
 
 An admin can delete a published lesson. Onda hides a deleted lesson from admins and members, and keeps its record. Learners keep their attempts and progress for it.
 
@@ -50,12 +50,22 @@ How future revisions affect past attempts and course references remains open. If
 - A shared lesson appears in no list, search or index, and Mây does not find it. Only its author sees it, in My lessons.
 - A shared lesson counts like any lesson for attempts, progress, review items and stars. Its author's own visit is a normal learner visit. Only a draft is a preview.
 - Sharing a lesson of an admin who wrote it publishes the lesson at once.
-- My lessons shows each lesson's state: draft, waiting for review, or published.
+- My lessons shows each lesson's state: draft, waiting for review, declined with its note, or published.
+
+## Review
+
+- An admin's profile shows "Lessons to review": the shared lessons that nobody declined, the oldest first, each with its title, author and day. A member who is not an admin sees no such section.
+- An admin opens a waiting lesson on a review screen. It shows the lesson as a learner reads it and, for each question, the correct choice and every explanation. An admin can also open the lesson as a learner does. An admin reads no draft.
+- An admin approves or declines. A decline needs a note of 1 to 500 characters, which the author reads in My lessons.
+- An approved lesson is published: every member finds it, and the mark goes. A declined lesson leaves the review list, stays reachable by its link and is never published. Its author copies it into a new draft.
+- Onda checks the admin right in the database on every approval, decline and removal. An admin whose right was revoked is refused, even in an open session.
+- Onda sends no notice. The author sees the outcome in My lessons.
 
 ## After sharing
 
 - A shared or published lesson does not change. Its author copies it into a new draft with its slides, quiz, answer keys and images, corrects the copy and shares it. The copy has a new link. Only the author copies a lesson.
 - The author removes their own shared lesson after one confirmation. Its link then opens the usual not-available screen. Members keep their records.
+- An admin removes any shared or published lesson from its review screen, after one confirmation. Members keep their records.
 
 ## Planned: every member prepares and shares lessons
 
@@ -64,18 +74,5 @@ Every member can [prepare a lesson with Mây](companion.md#planned-preparing-a-l
 ### Drafts
 
 - Every member starts a draft from My lessons.
-
-### Review
-
-- Sharing sends the lesson to the admins for review.
-- Each admin sees the shared lessons that wait, the oldest first.
-- An admin opens a waiting lesson as a learner does, and also sees each question's correct answer and explanations.
-- An admin approves or declines. A decline needs a note of at most 500 characters, which the author reads.
-- An approved lesson is published: every member finds it, and the mark goes. A declined lesson stays reachable by its link and is never published.
-- The author sees the state of each of their lessons: draft, waiting for review, declined with its note, or published.
-
-### After sharing
-
-- An admin can remove any shared or published lesson. Learners keep their records.
 
 Mây never shares, publishes or removes a lesson.

@@ -6,7 +6,8 @@ import { statesOf, type StateOf } from '../screens'
 import { longMemory, memory } from './_data/memory'
 import { MockMayMemory } from './mock-memory'
 import { MockMyLessons } from './mock-lessons'
-import { lessons, longLessons } from './_data/lessons'
+import { lessons, longLessons, toReview } from './_data/lessons'
+import { LessonsToReview } from '@/features/lessons/components/lessons-to-review'
 
 const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   form: 'idle',
@@ -28,6 +29,8 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   'lessons-unmet': 'idle',
   'lessons-remove': 'idle',
   'lessons-failed': 'idle',
+  'review-list': 'idle',
+  'review-empty': 'idle',
   may: 'idle',
 }
 
@@ -46,6 +49,7 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell nav={{ current: 'me', base: '/studio' }}>
       {state === 'may' && <MayCorner><MayControl /></MayCorner>}
       <ProfileForm status={STATUS[state]} displayName="Lan" nickname={null} avatar={state === 'chosen' ? 'turtle' : null} avatarError={state === 'avatar-error'} languageHref="/studio/language" privacyHref="/studio/privacy">
+        {state.startsWith('review') && <LessonsToReview lessons={state === 'review-empty' ? [] : toReview} reviewHref={() => '/studio/lesson-review'} />}
         {state.startsWith('lessons') && (
           <MockMyLessons initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons} failed={state === 'lessons-failed'} confirming={CONFIRMING[state] ?? null}
             unmet={state === 'lessons-unmet' ? ['lesson_has_quiz', 'question_two_choices'] : null}

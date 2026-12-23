@@ -6,7 +6,9 @@ import { MayMemory } from '@/features/companion/components/may-memory'
 import { mayMemoryForProfile } from '@/features/companion/services/may-memory'
 import { deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
 import { copyLessonAction, removeSharedLessonAction, shareLessonAction } from '@/features/lessons/actions/lesson-sharing-mutation-actions'
+import { LessonsToReview } from '@/features/lessons/components/lessons-to-review'
 import { MyLessons } from '@/features/lessons/components/my-lessons'
+import { listLessonsToReview } from '@/features/lessons/services/lesson-review'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
@@ -16,10 +18,13 @@ export default function Page() {
     const memory = await mayMemoryForProfile(client, memberId)
     // A failed read leaves the section out, like the memory.
     const lessons = await listMyLessons(client, memberId)
+    // Only an admin's call succeeds: the database refuses anyone else, and the section stays out.
+    const toReview = await listLessonsToReview(client, memberId)
     return (
       <ScreenShell nav={{ current: 'me' }}>
         <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
+          {toReview.success && <LessonsToReview lessons={toReview.data} />}
           {lessons.success && <MyLessons initial={lessons.data} actions={{ remove: deleteDraftAction, share: shareLessonAction, copy: copyLessonAction, removeShared: removeSharedLessonAction }} />}
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}
         </ProfileScreen>

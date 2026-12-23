@@ -1,0 +1,173 @@
+'use client'
+
+import { useId, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useTranslations } from 'next-intl'
+import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
+import type { LessonView } from '@/features/learning/services/lesson-reads'
+import { SlideCard } from '@/features/learning/components/slide-card'
+import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
+import type { ReviewKey } from '@/features/lessons/services/lesson-review'
+import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
+import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StateNotice } from '@/features/shared/components/state-notice'
+import { Dialog, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
+import { Label } from '@/features/shared/components/ui/label'
+import type { Result } from '@/server/result'
+
+export type ReviewActions = {
+  approve: (id: string) => Promise<Result<null>>
+  decline: (id: string, note: string) => Promise<Result<null>>
+  remove: (id: string) => Promise<Result<null>>
+}
+
+const MAX_NOTE = 500
+
+// A waiting lesson as a learner reads it, with the correct choice and every explanation of each question, and the
+// admin's three answers: approve, decline with a note, remove after one confirmation.
+export function LessonReviewScreen({
+  lesson,
+  keys,
+  waiting,
+  actions,
+  learnerHref,
+  backHref = '/profile',
+  deciding = null,
+  failed = false,
+}: {
+  lesson: LessonView
+  keys: Record<string, ReviewKey>
+  waiting: boolean
+  actions: ReviewActions
+  learnerHref: string
+  backHref?: string
+  // The step that shows first. For a mock.
+  deciding?: 'decline' | 'remove' | null
+  failed?: boolean
+}) {
+  const t = useTranslations('lessonReview')
+  const router = useRouter()
+  const redirectOnLoss = useAccessRedirect()
+  const ids = useId()
+  const [step, setStep] = useState(deciding)
+  const [note, setNote] = useState('')
+  const [error, setError] = useState(failed)
+  const [gone, setGone] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function answer(run: () => Promise<Result<null>>) {
+    setBusy(true)
+    setError(false)
+    const result = await run()
+    setBusy(false)
+    if (result.success) return router.push(backHref)
+    if (redirectOnLoss(result.error)) return
+    // A lesson another admin answered first, or one that is gone, is not a failure to retry.
+    if (result.error === 'not_found') return setGone(true)
+    setError(true)
+    setStep(null)
+  }
+
+  const trimmed = note.trim()
+  return (
+    <>
+      <ScreenHeading title={lesson.title} intro={lesson.goal || undefined} />
+      <LessonAuthorNote author={lesson.author} notReviewed={waiting} />
+      <div className="mt-3 flex flex-col gap-3">
+        {error && (
+          <StateNotice tone="error" alert>
+            {t('error')}
+          </StateNotice>
+        )}
+        {gone && <StateNotice tone="warning">{t('gone')}</StateNotice>}
+      </div>
+
+      <ol className="mt-4 flex flex-col gap-6">
+        {lesson.activities.map((a) => (
+          <li key={a.id} className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">{t(a.kind)}</h2>
+            {a.kind === 'video' && <p className="text-base break-all">{a.video?.source === 'link' ? a.video.url : t('uploadedVideo')}</p>}
+            {a.kind === 'slides' &&
+              a.slides.map((s) => (
+                <div key={s.id} className="rounded-lg bg-tile p-4">
+                  <SlideCard slide={s} />
+                </div>
+              ))}
+            {a.kind === 'quiz' &&
+              a.questions.map((q) => {
+                const key = keys[q.id]
+                return (
+                  <div key={q.id} className="flex flex-col gap-2">
+                    <p className="text-base font-bold break-words">{q.prompt}</p>
+                    <ul className="flex flex-col gap-2">
+                      {q.choices.map((c) => {
+                        const right = key?.correctChoiceId === c.id
+                        return (
+                          <li key={c.id} className={`rounded-lg px-3 py-2 text-base ${right ? 'bg-success text-success-ink' : 'bg-tile'}`} data-correct={right}>
+                            <p className="break-words">
+                              {c.text}
+                              {right && <span className="ml-2 text-sm font-bold">{t('correct')}</span>}
+                            </p>
+                            {key?.explanations[c.id] && <p className="mt-1 text-sm break-words">{key.explanations[c.id]}</p>}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                )
+              })}
+          </li>
+        ))}
+      </ol>
+
+      <Footer>
+        {waiting && step !== 'decline' && <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>{t('approve')}</PrimaryAction>}
+        {step === 'decline' ? (
+          <form
+            className="flex flex-col gap-1.5"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (trimmed) void answer(() => actions.decline(lesson.id, trimmed))
+            }}
+          >
+            <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>
+            <textarea
+              id={`${ids}-note`}
+              rows={4}
+              value={note}
+              maxLength={MAX_NOTE}
+              aria-describedby={`${ids}-hint`}
+              autoFocus
+              onChange={(e) => setNote(e.target.value)}
+              className="w-full rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 text-base"
+            />
+            <p id={`${ids}-hint`} className="text-sm text-muted">
+              {t('noteHint')}
+            </p>
+            <PrimaryAction submit disabled={busy || !trimmed}>
+              {t('send')}
+            </PrimaryAction>
+            <QuietAction onClick={() => setStep(null)}>{t('cancel')}</QuietAction>
+          </form>
+        ) : (
+          waiting && <QuietAction onClick={() => setStep('decline')}>{t('decline')}</QuietAction>
+        )}
+        <QuietAction href={learnerHref}>{t('tryIt')}</QuietAction>
+        <QuietAction onClick={() => setStep('remove')}>{t('remove')}</QuietAction>
+      </Footer>
+
+      <Dialog open={step === 'remove'} onOpenChange={(open) => !open && setStep(null)}>
+        <DialogContent className="bg-surface p-5">
+          <DialogTitle className="text-lg font-bold">{t('removeTitle')}</DialogTitle>
+          <p className="mt-2 text-base">{t('removeBody')}</p>
+          <div className="mt-4 flex flex-col gap-1">
+            <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.remove(lesson.id))}>
+              {t('remove')}
+            </PrimaryAction>
+            <QuietAction onClick={() => setStep(null)}>{t('cancel')}</QuietAction>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
+}
