@@ -3,7 +3,7 @@ title: "public.lessons"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-23
 related: [README.md, lesson-activities.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
@@ -18,36 +18,41 @@ One lesson with one learning goal. **Built.**
 | `title` | `text` | _Nullable._ The lesson title. |
 | `goal` | `text` | _Nullable._ The one learning goal. |
 | `content_language` | `text` | Language of the lesson content, as a language tag such as `vi` or `en`. An admin can change it while the lesson is a draft. |
-| `status` | `text` | `text` + `CHECK`: `draft`, `published`. Default `draft`. See [Publish a lesson](../../workflows/publish-lesson.md). |
+| `status` | `text` | `text` + `CHECK`: `draft`, `shared`, `published`. Default `draft`. See [Lesson publication](../../features/lesson-publication.md). |
 | `version` | `integer` | Default `1`. Each save raises it by one. The database stores the value it is given and does not raise or compare it. |
+| `shared_at` | `timestamptz` | _Nullable._ When the author shared the lesson. |
+| `declined_at`, `declined_by`, `decline_note` | Multiple | _Nullable._ The moment an admin declined the lesson, that admin and their note. `declined_by` is a FK to `public.members`. |
 | `published_at`, `published_by` | Multiple | _Nullable._ The moment of publication and the admin who published. `published_by` is a FK to `public.members`. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
-| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. `created_by` is a FK to `public.members`. |
+| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. `created_by` is a FK to `public.members`: the lesson's author. |
 
 ## Constraints
 
 - `title` is at most 120 characters. `goal` is at most 500 characters.
-- A `published` lesson has a non-blank `title` and a non-blank `goal`.
+- A `shared` or `published` lesson has a non-blank `title` and a non-blank `goal`.
 - `published_at` and `published_by` are set exactly when `status` is `published`.
 - `version` is at least 1.
 - `content_language` matches a language tag.
-- `status` never returns from `published` to `draft`.
+- `status` moves from `draft` to `shared` or `published`, and from `shared` to `published`. It never moves back.
+- `shared_at` is set when `status` is `shared`. It stays when the lesson is published.
+- `declined_at`, `declined_by` and `decline_note` are set together, only while `status` is `shared`. `decline_note` is 1 to 500 characters.
+- `created_by` never changes.
 
 ## CRUD permissions
 
-Profile `lesson-content`.
-
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Per profile. |
-| **Read** | Admin, Member | Per profile. No read returns a deleted lesson. |
-| **Update** | Admin | Per profile. The write names the `version` it read. The publishing write changes only `status`, `published_at`, `published_by` and `version`. |
-| **Delete** | Admin | Soft delete only, for a draft or a published lesson. |
+| **Create** | Member | A draft whose `created_by` is the caller. |
+| **Read** | Creator, Member | The creator reads their lesson in every status. Every member reads a shared or published lesson. No read returns a deleted lesson. |
+| **Update** | Creator, Admin | The creator changes a draft, and the write names the `version` it read. The creator shares it. An admin publishes or declines a shared lesson. Each of these writes changes only its status columns and `version`. |
+| **Delete** | Creator, Admin | Soft delete only. The creator deletes their draft or shared lesson. An admin deletes a shared or published lesson. |
 
 ## Notes
 
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
-- A published lesson never changes, except for its soft-delete trio ([ADR-0017](../../adr/0017-soft-delete.md)).
+- A shared or published lesson never changes, except for its status columns and its soft-delete trio ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md)).
+- A declined lesson is never published. Its author copies it into a new draft.
+- A list or a search returns published lessons only. The creator's own list and the admins' review list name their statuses.
 - The parts of a deleted lesson stay as rows. The lesson's flag hides them.
 - The write that deletes a lesson is the last one that can see it.
 - The attempts and progress of a deleted lesson stay.

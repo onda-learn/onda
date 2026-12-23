@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 related: [README.md, 0009-agent-workspace.md, 0010-member-rights.md, 0011-database-clients.md, 0016-json-for-kind-content.md, 0017-soft-delete.md, ../features/lesson-publication.md, ../features/lesson-activities.md, ../workflows/publish-lesson.md]
 tags: [lessons, publication, versioning, concurrency]
 ---
@@ -21,6 +21,8 @@ tags: [lessons, publication, versioning, concurrency]
 [ADR-0016](0016-json-for-kind-content.md) settles the open point about rows or one stored document.
 
 [ADR-0017](0017-soft-delete.md) permits one write on a published lesson: its deletion, which changes no content.
+
+[ADR-0035](0035-member-drafts-and-shared-lessons.md) replaces decisions 4 and 5: a draft belongs to its author, and a lesson locks when it is shared or published.
 
 ## Context
 

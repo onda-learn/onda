@@ -3,7 +3,7 @@ title: Companion
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 description: "What Mây, the learner's AI companion, answers, what it remembers, where a learner meets it and which topics it declines."
 audience: [learner]
 shipped: true
@@ -165,6 +165,21 @@ On every other subject outside its two jobs, such as politics, religion, advice 
 - The learner is not reported to anyone. The operator sees how often each topic was declined, never who asked or what was written.
 
 [ADR-0022](../adr/0022-agent-reply-guardrails.md) holds the mechanism.
+
+## Planned: preparing a lesson
+
+A member prepares a lesson by talking with Mây. [Lesson publication](lesson-publication.md) holds the rules for sharing and review.
+
+- "Share what you know" starts a draft and opens its conversation. Each draft has its own conversation with Mây.
+- Mây asks what the member knows, who it is for and what a learner should remember. It asks one or two questions at a time.
+- Mây then drafts the title, the goal, the [slides](lesson-activities.md#planned-slides) and a quiz. Each question has its choices, the correct one and an explanation for every choice.
+- The lesson says what the author told Mây. Mây proposes wording, order and questions. It adds no fact the author did not give, and asks when something is missing.
+- The author changes the draft by asking Mây, or by hand. Mây reads the draft as it is now before each change.
+- Mây reports each change in one line. It never shares, publishes or removes a lesson.
+- The screen shows the conversation and the draft. On a phone the author switches between them.
+- The conversation is private to the author. The sensitive topics and the fixed replies apply as in every conversation.
+- Mây uses what it remembers about the member, as in every conversation.
+- With no AI model configured, a member cannot start a lesson.
 
 ## Planned: sources
 

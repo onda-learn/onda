@@ -3,7 +3,7 @@ title: "Data Models — public schema"
 type: index
 status: draft
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-23
 related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
@@ -17,10 +17,10 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
-| [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Admins. Members, once it is published. | Admins, while it is a draft. An admin can delete it at any time. |
-| [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson, a Video or a Quiz. | As its lesson | As its lesson |
+| [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Members, once it is shared or published. | Its creator, while it is a draft. An admin publishes or declines it. |
+| [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
 | [`quiz_questions`](quiz-questions.md) | Built | One question of a Quiz activity. | As its lesson | As its lesson |
-| [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Admins | As its lesson |
+| [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
 | [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published. | Admins |
@@ -94,6 +94,6 @@ erDiagram
 - Only the server writes the four `agent_` tables, and no admin reads them ([ADR-0006](../../adr/0006-agent-runs.md)).
 - Only the server writes `question_attempts`, `activity_progress`, `review_items`, `review_ratings`, `lesson_passages` and `files` ([ADR-0011](../../adr/0011-database-clients.md), [ADR-0003](../../adr/0003-file-storage.md)).
 - `members`, `lessons`, `courses` and `files` take the soft-delete trio. A part of a draft lesson is hard-deleted, because no record points at it yet ([ADR-0017](../../adr/0017-soft-delete.md)).
-- The server stores an attempt, progress or a review item only for a published lesson ([ADR-0011](../../adr/0011-database-clients.md)).
+- The server stores an attempt, progress or a review item only for a shared or published lesson ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md)).
 - A moment that a screen shows or sorts by has its own `<event>_at` and `<event>_by` columns, such as `published_at`.
 - The system stores no saved position or lesson completion. Each is read from `activity_progress`. The day's review list is read from `review_items` and `review_ratings`.

@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0007-document-ingestion.md]
 tags: [ai, models, byok, settings]
 ---
@@ -23,6 +23,8 @@ tags: [ai, models, byok, settings]
 This record replaces decisions 9 and 10 of [ADR-0004](0004-agent-runtime.md), which set and tested one chat model.
 
 [ADR-0023](0023-dialogue-model-class.md) renames the class `coach` to `dialogue`.
+
+[ADR-0036](0036-image-model.md) adds the optional setting `image`.
 
 ## Context
 

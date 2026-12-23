@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-23
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -19,14 +19,14 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | Page | Covers | Status |
 | --- | --- | --- |
 | [Account access](account-access.md) | E08 · Operator, admin and member permissions | Built (sign-in, invitation, recovery), Planned |
-| [Lessons and learning activities](lesson-activities.md) | E02 · One goal and an ordered sequence of videos and quizzes | Planned |
-| [Video and lesson sources](lesson-media.md) | E02 · Playback, uploads and optional source material | Planned |
-| [Lesson publication](lesson-publication.md) | E03 · Draft access, preview and direct publication | Planned |
+| [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Planned |
+| [Video and lesson sources](lesson-media.md) | E02, E11 · Playback, uploads, slide images and optional source material | Planned |
+| [Lesson publication](lesson-publication.md) | E03, E11 · Draft access, preview, sharing by link and review | Planned |
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
 | [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, summary rewards and the home page | Built |
-| [Companion](companion.md) | E04, E10 · What Mây answers, what it remembers, privacy of conversations and sensitive topics | Built, Planned |
+| [Companion](companion.md) | E04, E10, E11 · What Mây answers, what it remembers, preparing a lesson, privacy of conversations and sensitive topics | Built, Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Put each planned part under a heading that starts with `Planned`.
 

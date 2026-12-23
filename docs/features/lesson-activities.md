@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 description: "How an admin builds a lesson from one learning goal and an ordered sequence of videos and quizzes."
 audience: [admin]
 shipped: false
@@ -39,6 +39,18 @@ A lesson records the language of its content. A new draft takes the admin's inte
 Each choice of a question has its own explanation. The lesson form can let an admin enter one explanation and reuse it for several choices.
 
 A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.
+
+## Planned: Slides
+
+Slides are a second way to teach, beside Video. A learner reads them one at a time on a phone.
+
+- One Slides activity holds 1 to 10 slides.
+- Each slide uses one layout: title, points, image, quote, comparison or steps. Any slide can carry one image with a text description.
+- A slide holds plain text. Onda draws every slide itself and stores no HTML.
+- The learner moves forward and back by a tap, a swipe or the keyboard, and sees their place, such as "3 of 6". The activity is complete when the learner reaches the last slide.
+- A lesson needs at least one Video or one Slides activity, and at least one Quiz.
+- [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the card offers to explain it or give another example.
+- The search over lessons covers slide text of published lessons.
 
 ## Planned: quizzes for a lecture or a course
 

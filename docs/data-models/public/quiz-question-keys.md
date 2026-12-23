@@ -3,7 +3,7 @@ title: "public.quiz_question_keys"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-23
 related: [README.md, quiz-questions.md, ../../adr/0011-database-clients.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md]
 tags: [data-model, quiz, answer-key]
 ---
@@ -35,16 +35,14 @@ The shape follows the `kind` of the question.
 
 ## CRUD permissions
 
-Profile `admin-only`.
-
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Per profile. |
-| **Read** | Admin | Per profile. |
-| **Update** | Admin | Per profile. |
-| **Delete** | Admin | Hard delete with its question, while the lesson is a draft. |
+| **Create** | Creator | The creator of the lesson, while it is a draft. |
+| **Read** | Creator, Admin | The creator of the lesson, in every status. An admin, once the lesson is shared or published. |
+| **Update** | Creator | The creator of the lesson, while it is a draft. |
+| **Delete** | Creator | Hard delete with its question, while the lesson is a draft. |
 
 ## Notes
 
-- A member never reads this table. The server reads one key to score an answer ([ADR-0011](../../adr/0011-database-clients.md)).
+- A member who is neither the creator nor an admin never reads this table. The server reads one key to score an answer ([ADR-0011](../../adr/0011-database-clients.md)).
 - The server checks at publication that each question has a key and one correct choice ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
