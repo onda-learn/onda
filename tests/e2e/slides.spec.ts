@@ -11,7 +11,7 @@ const m = (key: string) => {
 }
 
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport: { width: 390, height: 844 } })
-// It reads the sample lesson that `npm run db:reset` seeds, and makes its own members. It never seeds: a seed resets the
+// It reads the sample lesson that `pnpm db:reset` seeds, and makes its own members. It never seeds: a seed resets the
 // accounts the other files sign in as, so one more seeding in parallel could fail their sign-in.
 
 const SAMPLE = 'Phản hồi đồng nghiệp'

@@ -1,0 +1,5 @@
+# These packages work without their install scripts.
+allowBuilds:
+  '@parcel/watcher': false
+  '@swc/core': false
+  fsevents: false

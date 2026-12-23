@@ -73,7 +73,7 @@ async function command(argv: string[], cases = makeCases()) {
   return { code, lines, text: lines.join('\n'), dir: o.resultsDir }
 }
 
-describe('npm run eval', () => {
+describe('pnpm eval', () => {
   it('prints a line for each case, names the failed checks with the reply, exits 1 and writes a result file without a key', async () => {
     const { code, lines, text, dir } = await command([])
     expect(code).toBe(1)

@@ -24,7 +24,7 @@ Code changes reach `main` through a pull request.
 1. Create a branch from `main`: in your fork, or in the repository if you are a maintainer.
 2. Keep each pull request to one purpose.
 3. Update the documentation your change affects. Follow the [docs rules](docs/README.md).
-4. Run `npm run format`, then the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
+4. Run `pnpm format`, then the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
 5. Fill in the pull request template, including how you checked the change.
 6. A maintainer reviews the pull request and merges it when CI passes.
 
@@ -37,14 +37,14 @@ Code changes reach `main` through a pull request.
 
 ## Set up
 
-Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). You need Node.js 24, npm and Docker.
+Onda uses Next.js and Supabase ([ADR-0001](docs/adr/0001-nextjs-and-supabase.md)). You need Node.js 24, [pnpm](https://pnpm.io/installation) and Docker.
 
-1. Clone the repository and run `npm ci`.
-2. Start the local Supabase stack with `npm run db:start`. The first run pulls Docker images.
-3. Copy `.env.example` to `.env.local`. Fill in the keys that `npx supabase status -o env` prints: `PUBLISHABLE_KEY` and `SECRET_KEY`.
-4. Run `npm run db:reset`. It applies the migrations and seeds the local accounts. Run `npm run db:seed` alone to reset the accounts to their seeded state.
-5. Run `npm run dev` and open `http://localhost:3000`.
-6. Stop the stack with `npm run db:stop`.
+1. Clone the repository and run `pnpm install`.
+2. Start the local Supabase stack with `pnpm db:start`. The first run pulls Docker images.
+3. Copy `.env.example` to `.env.local`. Fill in the keys that `pnpm exec supabase status -o env` prints: `PUBLISHABLE_KEY` and `SECRET_KEY`.
+4. Run `pnpm db:reset`. It applies the migrations and seeds the local accounts. Run `pnpm db:seed` alone to reset the accounts to their seeded state.
+5. Run `pnpm dev` and open `http://localhost:3000`.
+6. Stop the stack with `pnpm db:stop`.
 
 To hide the bulk formatting commit from `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once.
 
@@ -52,9 +52,9 @@ To hide the bulk formatting commit from `git blame`, run `git config blame.ignor
 
 The worker is a second Node process. It runs queued jobs from a pg-boss queue in the same Postgres ([ADR-0006](docs/adr/0006-agent-runs.md)). The web app works without it.
 
-- Start it with `npm run worker`, beside `npm run dev`. It reads `DATABASE_URL` from `.env.local` and logs `worker ready`.
+- Start it with `pnpm worker`, beside `pnpm dev`. It reads `DATABASE_URL` from `.env.local` and logs `worker ready`.
 - Stop it with Ctrl+C. It finishes the running job, within 30 seconds, and exits with code 0.
-- Check that it runs with `npm run worker:check`. It prints `worker alive` and exits 0, or prints `worker not alive` and exits 1. Heartbeats arrive every 30 seconds, so a stopped worker reads as dead after about 90 seconds.
+- Check that it runs with `pnpm worker:check`. It prints `worker alive` and exits 0, or prints `worker not alive` and exits 1. Heartbeats arrive every 30 seconds, so a stopped worker reads as dead after about 90 seconds.
 - Start the worker once before any code enqueues a job. The worker creates the queues.
 - `DATABASE_URL` must be a direct or session connection, never a transaction pooler.
 - The same Docker image runs it: `docker run --env-file <file> <image> node server/worker/main.ts`. Set `DATABASE_URL` and the model variables. `docker exec <container> node server/worker/check.ts` runs the check.
@@ -89,16 +89,16 @@ A failed call ends the run with a code and no provider text: `model_unauthorized
 
 1. Start an OpenAI-compatible server, for example `ollama serve` after `ollama pull llama3.2`. Ollama serves `http://127.0.0.1:11434/v1`.
 2. In `.env.local`, set `ONDA_MODEL_DIALOGUE=openai-compatible:llama3.2` and `ONDA_MODEL_BASE_URL=http://127.0.0.1:11434/v1`. Leave `ONDA_MODEL_API_KEY` unset.
-3. Start the worker with `npm run worker`, and start a run.
+3. Start the worker with `pnpm worker`, and start a run.
 
 ### Run the eval of Mây
 
 The eval runs Mây's cases on a real model and prints a table of passes and failures ([the eval](docs/testing/README.md#the-eval-of-mây)).
 
-1. Start the local stack and reset it: `npm run db:start`, `npm run db:reset`.
+1. Start the local stack and reset it: `pnpm db:start`, `pnpm db:reset`.
 2. Put the model settings in `.env.ai.local` at the repository root: `ONDA_MODEL_BASE_URL`, `ONDA_MODEL_API_KEY`, `ONDA_MODEL_DIALOGUE` and `ONDA_MODEL_EMBEDDING`. Git ignores the file. The command loads `.env.local`, then `.env.ai.local`.
 3. Stop the worker, so it does not take the eval's jobs.
-4. Run `npm run eval`. Pick cases with `--cases 4,5` and repeat each with `--repeat 3`. A case passes only when every repeat passes.
+4. Run `pnpm eval`. Pick cases with `--cases 4,5` and repeat each with `--repeat 3`. A case passes only when every repeat passes.
 
 The command prints one line for each case, then each failed check with the reply, then the totals. It exits 1 when a case fails. It writes the full result to `evals/results/`, which Git ignores. With no model set it stops and runs nothing. It leaves its members and lessons behind, so use a local or a dedicated database.
 
@@ -110,8 +110,8 @@ Mây finds lesson text by meaning and by words ([ADR-0007](docs/adr/0007-documen
 | --- | --- |
 | `ONDA_MODEL_EMBEDDING` | The embedding model, as `openai-compatible:<model id>`, on the same `ONDA_MODEL_BASE_URL` and `ONDA_MODEL_API_KEY` as above. It stands outside the class order. Unset: nothing is indexed and search is unavailable. |
 
-- The worker runs the indexing job every five minutes. It indexes each published lesson that has no pieces, or whose pieces another embedding model made. Run `npm run index:lessons` to do the same once, with `DATABASE_URL` and the settings from `.env.local`. It exits 1 when no model is set or a lesson failed.
-- Run `npm run index:lessons` after you set the model for the first time, so lessons are searchable at once.
+- The worker runs the indexing job every five minutes. It indexes each published lesson that has no pieces, or whose pieces another embedding model made. Run `pnpm index:lessons` to do the same once, with `DATABASE_URL` and the settings from `.env.local`. It exits 1 when no model is set or a lesson failed.
+- Run `pnpm index:lessons` after you set the model for the first time, so lessons are searchable at once.
 - A change of embedding model is handled only by indexing again. Set the new value, then let the job run or run the command. Until the job finishes, lessons not yet indexed again are missing from results, because vectors of two models are never compared.
 - The search compares vectors exactly and uses no index, so any vector size works. Add an index when measurements show a need.
 - Tests use a fake endpoint with vectors a test can predict. No test calls a real provider.
@@ -132,7 +132,7 @@ To add a skill:
 1. Create `server/agents/skills/<name>/SKILL.md`. The front matter holds `name`, equal to the folder, and `description`, which says when to load it. Add `metadata:` with an indented `tools:` line, a space-separated list, for each tool the skill unlocks. A tool that a skill names is refused until the model loads that skill.
 2. Write the body in English. Add no script and no executable file.
 3. List the name in the agent's `skills`. The agent must list every tool that the skill names.
-4. Run `npm run check:agents`. CI runs it too.
+4. Run `pnpm check:agents`. CI runs it too.
 
 An entry point that already knows the task passes `entrySkill` to `startRun`, and the run loads that skill before the first model call.
 
@@ -167,11 +167,11 @@ Content for the first runnable version comes from the seed. It loads sample less
 
 Sample videos are YouTube links published under Creative Commons Attribution. The seed file credits each one. Add only videos with that licence, and credit them the same way.
 
-The starter course is different content. Its files are in [server/starter/content/](server/starter/content/), one folder for each language, and its videos are the project's own. `npm run starter:load -- en vi` loads it into the local stack. It uses the same loader as the seed.
+The starter course is different content. Its files are in [server/starter/content/](server/starter/content/), one folder for each language, and its videos are the project's own. `pnpm starter:load en vi` loads it into the local stack. It uses the same loader as the seed.
 
-For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
+For browser tests, run `pnpm exec playwright install chromium` once, then `pnpm test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 
-To check that a change did not alter the look, compare every studio screen at 390 and 1280 px before and after. On the code before your change, run `ONDA_VISUAL=1 npm run test:e2e -- visual-studio --update-snapshots`. On your change, run it again without `--update-snapshots`. The baselines are local and not committed.
+To check that a change did not alter the look, compare every studio screen at 390 and 1280 px before and after. On the code before your change, run `ONDA_VISUAL=1 pnpm test:e2e visual-studio --update-snapshots`. On your change, run it again without `--update-snapshots`. The baselines are local and not committed.
 
 In your pull request, list the license of every package you add. Review rejects GPL and AGPL packages.
 
@@ -179,7 +179,7 @@ In your pull request, list the license of every package you add. Review rejects 
 
 An organization installs a published release: see [Install Onda](docs/workflows/install-onda.md) and [Upgrade Onda](docs/workflows/upgrade-onda.md).
 
-To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> npm run test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
+To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> pnpm test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
 
 ## Conduct
 

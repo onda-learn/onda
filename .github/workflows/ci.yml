@@ -24,27 +24,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
+      - run: corepack enable
       - uses: actions/setup-node@v7
-        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
-      - run: npm ci
-      - run: npm run check:format
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run check:react
-      - run: npm run check:messages
-      - run: npm run check:docs
-      - run: npm run check:agents
-      - run: npm run check:migrations
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install
+      - run: pnpm check:format
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm check:react
+      - run: pnpm check:messages
+      - run: pnpm check:docs
+      - run: pnpm check:agents
+      - run: pnpm check:migrations
 
   unit:
     name: Unit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: corepack enable
       - uses: actions/setup-node@v7
-        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
-      - run: npm ci
-      - run: npm run test:unit
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install
+      - run: pnpm test:unit
 
   integration:
     name: Integration (local Supabase)
@@ -55,14 +57,15 @@ jobs:
           cat /proc/sys/net/ipv4/ip_local_port_range
           sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v7
+      - run: corepack enable
       - uses: actions/setup-node@v7
-        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
-      - run: npm ci
-      - run: npm run db:start
-      - run: npm run db:reset
-      - run: npm run test:integration
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install
+      - run: pnpm db:start
+      - run: pnpm db:reset
+      - run: pnpm test:integration
       - if: always()
-        run: npm run db:stop
+        run: pnpm db:stop
 
   e2e:
     name: Browser (production build)
@@ -73,18 +76,19 @@ jobs:
           cat /proc/sys/net/ipv4/ip_local_port_range
           sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       - uses: actions/checkout@v7
+      - run: corepack enable
       - uses: actions/setup-node@v7
-        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run db:start
-      - run: npm run db:reset
-      - run: npm run test:e2e
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm db:start
+      - run: pnpm db:reset
+      - run: pnpm test:e2e
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with: { name: playwright-traces, path: test-results/, retention-days: 7, if-no-files-found: ignore }
       - if: always()
-        run: npm run db:stop
+        run: pnpm db:stop
 
   image:
     name: Docker image

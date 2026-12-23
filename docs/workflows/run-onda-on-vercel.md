@@ -3,7 +3,7 @@ title: Run Onda on Vercel
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How an operator installs and upgrades Onda on Vercel with Supabase Cloud, without a server."
 audience: [operator]
 shipped: false
@@ -47,7 +47,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
    ```
 
 6. Set up Supabase Auth as in step 6 of [Install Onda](install-onda.md#flow).
-7. In Vercel, import the fork. Keep the root directory at the repository root. Add every setting of `.env` except `ONDA_VERSION`, for the Production environment only. Deploy.
+7. In Vercel, import the fork. Keep the root directory at the repository root. Add every setting of `.env` except `ONDA_VERSION`, for the Production environment only. Add `ENABLE_EXPERIMENTAL_COREPACK` with the value `1`, so that Vercel uses the pnpm version in `package.json`. Deploy.
 8. In the project settings, check that the production branch is `production`. Add the domain, and use it as the Site URL in Supabase Auth.
 9. Check that `https://<address>/api/health` answers `{"version":"0.1.0","database":"match"}`.
 10. Check that the project's Daemons page shows one running `worker`, and that its log says `worker ready`.

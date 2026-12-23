@@ -1,15 +1,15 @@
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 FROM node:24-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Keep what the worker imports. Web-only packages stay in the standalone trace.
-RUN npm ci --omit=dev && npm uninstall --omit=dev --no-audit --no-fund next next-intl react react-dom react-player radix-ui input-otp class-variance-authority cn streamdown @supabase/ssr
+RUN corepack enable && pnpm remove --lockfile-only next next-intl react react-dom react-player radix-ui input-otp class-variance-authority cn streamdown @supabase/ssr && pnpm install --prod --frozen-lockfile
 
 FROM node:24-alpine
 WORKDIR /app

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seedAccounts } from '@/supabase/seed'
 
-// Runs against any deployment: `BASE_URL=<url> npm run test:smoke`. Needs no local stack.
+// Runs against any deployment: `BASE_URL=<url> pnpm test:smoke`. Needs no local stack.
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Record<string, Record<string, string>>
 const email = process.env.ONDA_SMOKE_EMAIL ?? seedAccounts.member.email
 const password = process.env.ONDA_SMOKE_PASSWORD ?? seedAccounts.member.password
