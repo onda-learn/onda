@@ -36,7 +36,7 @@ The activity kind `slides`: its schema, its screen for a learner, its completion
 - **E11-REQ-5 — Publication rule:** A lesson shall be publishable with at least one Video or one Slides activity and at least one Quiz.
 - **E11-REQ-6 — Mây:** On a slide, Mây's card shall offer to explain the slide and to give another example. Mây reads the slides of the conversation's lesson through a tool that acts as the learner.
 - **E11-REQ-7 — Search:** The index of a published lesson shall hold its slide text, one piece for each slide.
-- **E11-REQ-8 — Sample:** The seed shall load one published lesson that uses every layout, with Slides, then a Quiz.
+- **E11-REQ-8 — Sample:** The seed shall load one published lesson with Slides, then a Quiz. It uses every layout but `image`, which story 7 adds.
 
 ## Invariants & Boundaries
 
