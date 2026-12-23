@@ -2,7 +2,13 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { LessonToReview } from '@/features/lessons/services/lesson-review'
 
 // The profile section an admin sees: the shared lessons that wait, the oldest first. Each opens its review screen.
-export function LessonsToReview({ lessons, reviewHref = (id: string) => `/lessons/${id}/review` }: { lessons: LessonToReview[]; reviewHref?: (id: string) => string }) {
+export function LessonsToReview({
+  lessons,
+  reviewHref = (id: string) => `/lessons/${id}/review`,
+}: {
+  lessons: LessonToReview[]
+  reviewHref?: (id: string) => string
+}) {
   const t = useTranslations('lessonReview')
   const format = useFormatter()
   return (
@@ -19,8 +25,12 @@ export function LessonsToReview({ lessons, reviewHref = (id: string) => `/lesson
             return (
               <li key={l.id} className="border-t border-line">
                 <a href={reviewHref(l.id)} className="block py-3">
-                  <span className={`block text-base break-words ${l.title ? 'font-bold' : 'text-muted'}`}>{l.title || t('untitled')}</span>
-                  <span className="block text-sm text-muted break-words">{l.author ? t('sharedBy', { author: l.author, date }) : t('sharedOn', { date })}</span>
+                  <span className={`block text-base break-words ${l.title ? 'font-bold' : 'text-muted'}`}>
+                    {l.title || t('untitled')}
+                  </span>
+                  <span className="block text-sm text-muted break-words">
+                    {l.author ? t('sharedBy', { author: l.author, date }) : t('sharedOn', { date })}
+                  </span>
                 </a>
               </li>
             )

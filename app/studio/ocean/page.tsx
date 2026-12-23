@@ -11,7 +11,11 @@ export default async function Page({ searchParams }: StudioProps) {
   return (
     <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
       {/* With a model configured, Mây's control sits above the screen. */}
-      {state === 'may' && <MayCorner><MayControl /></MayCorner>}
+      {state === 'may' && (
+        <MayCorner>
+          <MayControl />
+        </MayCorner>
+      )}
       <MyOceanView
         view={onDay(state === 'new-coral' || state === 'may' ? oceans.small : oceans[state], day)}
         homeHref="/studio/home"

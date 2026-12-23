@@ -26,7 +26,11 @@ function withExtras(extras: Record<string, string>) {
   for (const [file, text] of Object.entries(extras)) writeFileSync(join(dir, file), text)
   return dir
 }
-const command = (dir: string) => spawnSync('node', ['server/migrations/main.ts', dir], { encoding: 'utf8', env: { ...process.env, DATABASE_URL: stack.dbUrl } })
+const command = (dir: string) =>
+  spawnSync('node', ['server/migrations/main.ts', dir], {
+    encoding: 'utf8',
+    env: { ...process.env, DATABASE_URL: stack.dbUrl },
+  })
 
 afterEach(async () => {
   await sql`delete from supabase_migrations.schema_migrations where version like '2998%' or version like '2999%'`
@@ -61,7 +65,9 @@ describe('db:migrate', () => {
     const dir = withExtras({ [BAD]: 'create table public.onda_migrate_probe (id int); select 1/0;' })
     expect(command(dir).status).toBe(1)
     expect(await sql`select to_regclass('public.onda_migrate_probe') as t`).toEqual([{ t: null }])
-    expect(await sql`select 1 from supabase_migrations.schema_migrations where version = '29990101000001'`).toHaveLength(0)
+    expect(
+      await sql`select 1 from supabase_migrations.schema_migrations where version = '29990101000001'`,
+    ).toHaveLength(0)
   })
 
   it('refuses a database that records a version the image does not hold (E12-REQ-12)', async () => {

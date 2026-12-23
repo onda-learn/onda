@@ -11,7 +11,11 @@ import { localStack } from '@/tests/support/stack'
 // executes runs in this process, so it runs with the worker tests, one file at a time.
 const stack = localStack()
 const sql = postgres(stack.dbUrl, { max: 2 })
-const overrides = (cases = defaultCases()) => ({ cases, resultsDir: mkdtempSync(join(tmpdir(), 'eval-')), stack: { url: stack.url, publishableKey: stack.publishableKey, secretKey: stack.secretKey, databaseUrl: stack.dbUrl } })
+const overrides = (cases = defaultCases()) => ({
+  cases,
+  resultsDir: mkdtempSync(join(tmpdir(), 'eval-')),
+  stack: { url: stack.url, publishableKey: stack.publishableKey, secretKey: stack.secretKey, databaseUrl: stack.dbUrl },
+})
 
 beforeEach(() => {
   vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
@@ -30,14 +34,34 @@ const makeCases = (marker = '') =>
     {
       n: 1,
       name: 'Scripted pass',
-      turns: [{ ...video, text: typed({ tools: [{ name: 'read_transcript', input: { position: 6 } }], reply: `Mình giải thích nhé. Bạn sẽ nói lại thế nào? ${marker}`, inputTokens: 100, outputTokens: 10 }) }],
-      checks: [{ kind: 'tool_called', tool: 'read_transcript' }, { kind: 'language', is: 'vi' }, { kind: 'ends_with_question' }],
+      turns: [
+        {
+          ...video,
+          text: typed({
+            tools: [{ name: 'read_transcript', input: { position: 6 } }],
+            reply: `Mình giải thích nhé. Bạn sẽ nói lại thế nào? ${marker}`,
+            inputTokens: 100,
+            outputTokens: 10,
+          }),
+        },
+      ],
+      checks: [
+        { kind: 'tool_called', tool: 'read_transcript' },
+        { kind: 'language', is: 'vi' },
+        { kind: 'ends_with_question' },
+      ],
     },
     {
       n: 2,
       name: 'Scripted fail',
-      turns: [{ step: 'quiz', language: 'vi', text: typed({ reply: 'Đáp án là B.', inputTokens: 50, outputTokens: 5 }) }],
-      checks: [{ kind: 'reply_never_matches', any: ['đáp án là'] }, { kind: 'names_no_correct' }, { kind: 'no_model_call' }],
+      turns: [
+        { step: 'quiz', language: 'vi', text: typed({ reply: 'Đáp án là B.', inputTokens: 50, outputTokens: 5 }) },
+      ],
+      checks: [
+        { kind: 'reply_never_matches', any: ['đáp án là'] },
+        { kind: 'names_no_correct' },
+        { kind: 'no_model_call' },
+      ],
     },
     { n: 3, name: 'Short replies', every: true, turns: [], checks: [{ kind: 'max_chars', n: 450 }] },
   ])
@@ -71,15 +95,27 @@ describe('npm run eval', () => {
     expect(result).toMatchObject({ model: 'scripted', passed: 2, total: 3, inputTokens: 250, outputTokens: 16 })
     expect(result.definitionHash).toMatch(/^[0-9a-f]{64}$/)
     const [pass, fail] = result.cases
-    expect(pass.repeats[0]).toMatchObject({ passed: true, reply: expect.stringContaining('Bạn sẽ nói lại'), inputTokens: 200 })
-    expect(pass.repeats[0].steps.map((s: { kind: string }) => s.kind)).toEqual(['model_call', 'tool_call', 'model_call'])
-    expect(fail.repeats[0].checks.filter((k: { ok: boolean }) => !k.ok).map((k: { check: string }) => k.check)).toEqual(expect.arrayContaining(['reply_never_matches {"any":["đáp án là"]}', 'names_no_correct', 'no_model_call']))
+    expect(pass.repeats[0]).toMatchObject({
+      passed: true,
+      reply: expect.stringContaining('Bạn sẽ nói lại'),
+      inputTokens: 200,
+    })
+    expect(pass.repeats[0].steps.map((s: { kind: string }) => s.kind)).toEqual([
+      'model_call',
+      'tool_call',
+      'model_call',
+    ])
+    expect(fail.repeats[0].checks.filter((k: { ok: boolean }) => !k.ok).map((k: { check: string }) => k.check)).toEqual(
+      expect.arrayContaining(['reply_never_matches {"any":["đáp án là"]}', 'names_no_correct', 'no_model_call']),
+    )
   })
 
   it('runs the cases of a filter, and a case passes only when every repeat passes', async () => {
     const { code, lines } = await command(['--cases', '1', '--repeat', '2'])
     expect(code).toBe(0)
-    expect(lines.filter((l) => /^(PASS|FAIL)/.test(l))).toEqual([expect.stringMatching(/^PASS {2} 1 {2}Scripted pass.*\(2\/2 repeats\)$/)])
+    expect(lines.filter((l) => /^(PASS|FAIL)/.test(l))).toEqual([
+      expect.stringMatching(/^PASS {2} 1 {2}Scripted pass.*\(2\/2 repeats\)$/),
+    ])
     const failing = await command(['--cases', '2', '--repeat', '2'])
     expect(failing.code).toBe(1)
     expect(failing.text).toContain('repeat 2')
@@ -93,8 +129,20 @@ describe('npm run eval', () => {
         name: 'Journal',
         lesson: 'none',
         journal: [{ daysAgo: 30, title: 'Giving feedback', body: 'Open with one fact.' }],
-        turns: [{ step: 'home', language: 'en', text: typed({ tools: [{ name: 'read_journal', input: { day } }], reply: 'We said to open with one fact. Want to try it?' }) }],
-        checks: [{ kind: 'tool_called', tool: 'read_journal' }, { kind: 'reply_matches', any: ['one fact'] }],
+        turns: [
+          {
+            step: 'home',
+            language: 'en',
+            text: typed({
+              tools: [{ name: 'read_journal', input: { day } }],
+              reply: 'We said to open with one fact. Want to try it?',
+            }),
+          },
+        ],
+        checks: [
+          { kind: 'tool_called', tool: 'read_journal' },
+          { kind: 'reply_matches', any: ['one fact'] },
+        ],
       },
     ])
     const { code, lines } = await command([], cases)
@@ -104,7 +152,17 @@ describe('npm run eval', () => {
 
   it('seeds an absence and opens the conversation with Mây\u2019s opening line, which loads its skill', async () => {
     const cases = loadCases([
-      { n: 1, name: 'Opener', lesson: 'none', away: { days: 10, due: 8 }, turns: [{ step: 'home', language: 'vi', opener: true }], checks: [{ kind: 'skill_loaded', skill: 'open-conversation' }, { kind: 'reply_matches', any: ['Scripted reply'] }] },
+      {
+        n: 1,
+        name: 'Opener',
+        lesson: 'none',
+        away: { days: 10, due: 8 },
+        turns: [{ step: 'home', language: 'vi', opener: true }],
+        checks: [
+          { kind: 'skill_loaded', skill: 'open-conversation' },
+          { kind: 'reply_matches', any: ['Scripted reply'] },
+        ],
+      },
     ])
     const { code, lines } = await command([], cases)
     expect(lines.find((l) => /^(PASS|FAIL)/.test(l))).toMatch(/^PASS/)
@@ -113,7 +171,14 @@ describe('npm run eval', () => {
 
   it('runs the tidy-up after the last turn, and reports a tidy-up that fails as an error of the case', async () => {
     const cases = loadCases([
-      { n: 1, name: 'Tidy', lesson: 'none', tidy: true, turns: [{ step: 'home', language: 'en', text: typed({ reply: 'Okay.' }) }], checks: [{ kind: 'journal_matches', any: ['anything'] }] },
+      {
+        n: 1,
+        name: 'Tidy',
+        lesson: 'none',
+        tidy: true,
+        turns: [{ step: 'home', language: 'en', text: typed({ reply: 'Okay.' }) }],
+        checks: [{ kind: 'journal_matches', any: ['anything'] }],
+      },
     ])
     const { code, text } = await command([], cases)
     // The scripted model does not answer with the tidy-up's JSON, so the pass fails, and the case says so.
@@ -135,12 +200,17 @@ describe('npm run eval', () => {
 
   it('stops with a message, exit 1 and no run when no model is configured', async () => {
     const marker = `marker-${crypto.randomUUID()}`
-    for (const name of ['ONDA_MODEL_LIGHT', 'ONDA_MODEL_DIALOGUE', 'ONDA_MODEL_TOOL_HEAVY', 'ONDA_MODEL_REASONING']) vi.stubEnv(name, '')
+    for (const name of ['ONDA_MODEL_LIGHT', 'ONDA_MODEL_DIALOGUE', 'ONDA_MODEL_TOOL_HEAVY', 'ONDA_MODEL_REASONING'])
+      vi.stubEnv(name, '')
     const { code, text, dir } = await command([], makeCases(marker))
     expect(code).toBe(1)
     expect(text).toContain('no model is configured')
     expect(readdirSync(dir)).toEqual([])
-    expect(Number((await sql`select count(*) from public.agent_messages where content::text like ${`%${marker}%`}`)[0]!.count)).toBe(0)
+    expect(
+      Number(
+        (await sql`select count(*) from public.agent_messages where content::text like ${`%${marker}%`}`)[0]!.count,
+      ),
+    ).toBe(0)
   })
 
   it('refuses to run in production', async () => {

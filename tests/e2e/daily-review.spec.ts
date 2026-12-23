@@ -1,7 +1,16 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
-import { draftLesson, insert, makeReviewItemsDue, newFlashcard, publish, service, update, videoContent } from '@/tests/support/onda-db'
+import {
+  draftLesson,
+  insert,
+  makeReviewItemsDue,
+  newFlashcard,
+  publish,
+  service,
+  update,
+  videoContent,
+} from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
@@ -20,15 +29,35 @@ test.beforeAll(async () => {
 async function newLesson() {
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
   const lessonId = await draftLesson()
-  const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
+  const videoId = (
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
+  ).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const prompts: string[] = []
   for (const position of [1, 2]) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
     const prompt = `Question ${position} ${crypto.randomUUID().slice(0, 8)}`
     prompts.push(prompt)
-    const id = (await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position, content: { prompt, choices: [{ id: right, text: 'Right' }, { id: wrong, text: 'Wrong' }] } })).id as string
-    await insert('quiz_question_keys', { question_id: id, lesson_id: lessonId, key: { correct_choice_id: right, explanations: { [right]: 'Yes', [wrong]: 'No' } } })
+    const id = (
+      await insert('quiz_questions', {
+        activity_id: quizId,
+        lesson_id: lessonId,
+        kind: 'single_choice',
+        position,
+        content: {
+          prompt,
+          choices: [
+            { id: right, text: 'Right' },
+            { id: wrong, text: 'Wrong' },
+          ],
+        },
+      })
+    ).id as string
+    await insert('quiz_question_keys', {
+      question_id: id,
+      lesson_id: lessonId,
+      key: { correct_choice_id: right, explanations: { [right]: 'Yes', [wrong]: 'No' } },
+    })
   }
   const cardId = await newFlashcard(lessonId, 1, { front: `Front ${crypto.randomUUID().slice(0, 8)}` })
   await publish(lessonId, admin)
@@ -45,18 +74,26 @@ async function newMember() {
 }
 
 // The star total on the reef chip.
-const stars = async (page: Page) => Number((await page.locator('[data-chip="stars"] [aria-hidden]').first().textContent())!.trim())
+const stars = async (page: Page) =>
+  Number((await page.locator('[data-chip="stars"] [aria-hidden]').first().textContent())!.trim())
 
 const invite = (page: Page) => page.getByRole('region', { name: m('dailyReview.inviteTitle') })
 
 // E09-REQ-20..24
-test('a learner does the daily review: one wrong, one right and rated, one flashcard turned and rated', async ({ page }) => {
+test('a learner does the daily review: one wrong, one right and rated, one flashcard turned and rated', async ({
+  page,
+}) => {
   const who = await newMember()
   const lesson = await newLesson()
   // The lesson is finished today: its items return tomorrow.
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
   for (const activity of lesson.activities) {
-    const done = await service.rpc('complete_activity', { p_member: who.id, p_activity: activity, p_lesson: lesson.lessonId, p_due_at: tomorrow })
+    const done = await service.rpc('complete_activity', {
+      p_member: who.id,
+      p_activity: activity,
+      p_lesson: lesson.lessonId,
+      p_due_at: tomorrow,
+    })
     expect(done.error).toBeNull()
   }
   await signInAs(page, who)
@@ -69,7 +106,9 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
   await makeReviewItemsDue(who.id)
   await page.goto('/')
   await expect(invite(page)).toBeVisible()
-  await invite(page).getByRole('link', { name: m('dailyReview.start') }).click()
+  await invite(page)
+    .getByRole('link', { name: m('dailyReview.start') })
+    .click()
   await expect(page).toHaveURL(/\/review\/daily$/)
 
   const h1 = page.getByRole('heading', { level: 1 })
@@ -93,11 +132,17 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
       await page.getByRole('button', { name: /Wrong/ }).click()
       await page.getByRole('button', { name: m('quiz.check'), exact: true }).click()
       // The video before that quiz, then the next item.
-      await expect(page.getByRole('link', { name: new RegExp(m('dailyReview.watchVideo')) })).toHaveAttribute('href', `/lessons/${lesson.lessonId}/1?from=review`)
+      await expect(page.getByRole('link', { name: new RegExp(m('dailyReview.watchVideo')) })).toHaveAttribute(
+        'href',
+        `/lessons/${lesson.lessonId}/1?from=review`,
+      )
       // That video offers the way back to the review. Another tab keeps this session as it is.
       const video = await page.context().newPage()
       await video.goto(`/lessons/${lesson.lessonId}/1?from=review`)
-      await expect(video.getByRole('link', { name: m('dailyReview.backToReview') })).toHaveAttribute('href', '/review/daily')
+      await expect(video.getByRole('link', { name: m('dailyReview.backToReview') })).toHaveAttribute(
+        'href',
+        '/review/daily',
+      )
       await video.goto(`/lessons/${lesson.lessonId}/1`)
       await expect(video.getByRole('link', { name: m('lesson.startQuiz') })).toBeVisible()
       await expect(video.getByRole('link', { name: m('dailyReview.backToReview') })).toHaveCount(0)
@@ -118,10 +163,19 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
   await expect(page.getByText(m('dailyReview.rewardReview'))).toBeVisible()
 
   // Three ratings, each as the server decided it.
-  const stored = (await service.from('review_ratings').select('rating, review_item_id').eq('member_id', who.id)).data ?? []
+  const stored =
+    (await service.from('review_ratings').select('rating, review_item_id').eq('member_id', who.id)).data ?? []
   expect(stored.map((r) => r.rating).sort()).toEqual(['again', 'good', 'hard'])
-  expect((await service.from('review_ratings').select('ends_review').eq('member_id', who.id).eq('ends_review', true)).data).toHaveLength(1)
-  const hardItem = (await service.from('review_items').select('flashcard_id').eq('id', stored.find((r) => r.rating === 'hard')!.review_item_id).single()).data
+  expect(
+    (await service.from('review_ratings').select('ends_review').eq('member_id', who.id).eq('ends_review', true)).data,
+  ).toHaveLength(1)
+  const hardItem = (
+    await service
+      .from('review_items')
+      .select('flashcard_id')
+      .eq('id', stored.find((r) => r.rating === 'hard')!.review_item_id)
+      .single()
+  ).data
   expect(hardItem?.flashcard_id).toBe(lesson.cardId)
 
   // Nothing is offered now, and a reload keeps it so. The finished review added one star: the day was already a learning day.

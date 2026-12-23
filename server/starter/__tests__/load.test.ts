@@ -31,10 +31,26 @@ describe.each(['en', 'vi'] as const)('the %s starter course', (language) => {
 
   it('holds three lectures of 4, 3 and 4 lessons, in order', () => {
     expect(content.courses).toHaveLength(1)
-    expect(lectures.map((l) => l.title)).toEqual(language === 'en' ? ['Why Onda', 'Learning with Onda', 'Meet Mây'] : ['Vì sao có Onda', 'Học cùng Onda', 'Gặp Mây'])
+    expect(lectures.map((l) => l.title)).toEqual(
+      language === 'en'
+        ? ['Why Onda', 'Learning with Onda', 'Meet Mây']
+        : ['Vì sao có Onda', 'Học cùng Onda', 'Gặp Mây'],
+    )
     expect(lectures.map((l) => l.lessons.length)).toEqual([4, 3, 4])
     expect(lectures.flatMap((l) => l.lessons)).toEqual(content.lessons.map((l) => l.key))
-    expect(content.lessons.map((l) => l.key.slice(0, 2))).toEqual(['a1', 'a2', 'a3', 'a4', 'b1', 'b2', 'b3', 'c1', 'c2', 'c3', 'c4'])
+    expect(content.lessons.map((l) => l.key.slice(0, 2))).toEqual([
+      'a1',
+      'a2',
+      'a3',
+      'a4',
+      'b1',
+      'b2',
+      'b3',
+      'c1',
+      'c2',
+      'c3',
+      'c4',
+    ])
   })
 
   it('passes the publication rules, with a transcript and captions in the other language', () => {

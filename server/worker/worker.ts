@@ -7,9 +7,16 @@ export const STOP_LIMIT_MS = 30_000
 export const INSTANCE_NAME = 'onda-worker'
 
 // The job list is a parameter so tests can run a worker over their own jobs.
-export async function startWorker(jobs: JobDef[], opts: { databaseUrl: string; instanceName?: string; boss?: ConstructorOptions }) {
+export async function startWorker(
+  jobs: JobDef[],
+  opts: { databaseUrl: string; instanceName?: string; boss?: ConstructorOptions },
+) {
   // Direct or session connection: a transaction pooler delays job pickup (ADR-0006).
-  const boss = new PgBoss({ connectionString: opts.databaseUrl, instanceName: opts.instanceName ?? INSTANCE_NAME, ...opts.boss })
+  const boss = new PgBoss({
+    connectionString: opts.databaseUrl,
+    instanceName: opts.instanceName ?? INSTANCE_NAME,
+    ...opts.boss,
+  })
   // The handlers' own connection, for run bookkeeping. It connects on first use.
   const sql = postgres(opts.databaseUrl, { max: 2 })
   const registered = new Set<string>()
@@ -18,7 +25,10 @@ export async function startWorker(jobs: JobDef[], opts: { databaseUrl: string; i
     registered.add(job.name)
     // The dead-letter queue must exist before a queue names it.
     if (job.deadLetter) await register(job.deadLetter)
-    await boss.createQueue(job.name, { ...(job.deadLetter ? { deadLetter: job.deadLetter.name } : {}), ...(job.policy ? { policy: job.policy } : {}) })
+    await boss.createQueue(job.name, {
+      ...(job.deadLetter ? { deadLetter: job.deadLetter.name } : {}),
+      ...(job.policy ? { policy: job.policy } : {}),
+    })
     // The registry owns the limits, so a changed limit reaches an existing queue.
     await boss.updateQueue(job.name, { retryLimit: job.retryLimit, heartbeatSeconds: job.heartbeatSeconds ?? null })
     // Every worker states the same schedule, so a changed expression reaches an existing one.
@@ -29,7 +39,9 @@ export async function startWorker(jobs: JobDef[], opts: { databaseUrl: string; i
         await job.run(item.data, { sql, retryCount: item.retryCount, retryLimit: job.retryLimit })
       } catch (error) {
         // Never log the payload: it can hold member text.
-        console.error(`job failed kind=${job.name} id=${item.id} error=${error instanceof Error ? error.message : String(error)}`)
+        console.error(
+          `job failed kind=${job.name} id=${item.id} error=${error instanceof Error ? error.message : String(error)}`,
+        )
         throw error
       }
     })

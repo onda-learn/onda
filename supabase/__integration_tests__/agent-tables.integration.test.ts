@@ -1,7 +1,19 @@
 import postgres from 'postgres'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { modelCall, newConversation, newRun, newThread, textParts } from '@/tests/support/agents'
-import { callers, canRead, deleters, draftLesson, inserters, only, readers, service, updaters, type Callers, type Row } from '@/tests/support/onda-db'
+import {
+  callers,
+  canRead,
+  deleters,
+  draftLesson,
+  inserters,
+  only,
+  readers,
+  service,
+  updaters,
+  type Callers,
+  type Row,
+} from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 let c: Callers
@@ -14,13 +26,21 @@ afterAll(() => sql.end())
 const code = async (table: string, row: Row) => (await service.from(table).insert(row)).error?.code ?? null
 
 describe('agent tables: read', () => {
-  it.each(['agent_conversations', 'agent_messages', 'agent_runs'] as const)('lets only the owning member read their rows in %s', async (table) => {
-    const mine = await newThread(c.member.id)
-    const admins = await newThread(c.admin.id)
-    const key = (t: typeof mine) => ({ agent_conversations: { id: t.conversationId }, agent_messages: { id: t.messageId }, agent_runs: { id: t.runId } })[table]
-    expect(await readers(c, table, key(mine))).toEqual(only('member'))
-    expect(await readers(c, table, key(admins))).toEqual(only('admin'))
-  })
+  it.each(['agent_conversations', 'agent_messages', 'agent_runs'] as const)(
+    'lets only the owning member read their rows in %s',
+    async (table) => {
+      const mine = await newThread(c.member.id)
+      const admins = await newThread(c.admin.id)
+      const key = (t: typeof mine) =>
+        ({
+          agent_conversations: { id: t.conversationId },
+          agent_messages: { id: t.messageId },
+          agent_runs: { id: t.runId },
+        })[table]
+      expect(await readers(c, table, key(mine))).toEqual(only('member'))
+      expect(await readers(c, table, key(admins))).toEqual(only('admin'))
+    },
+  )
 
   it('hides a suspended or removed member’s own rows from them', async () => {
     for (const who of [c.suspended, c.removed]) {
@@ -33,7 +53,8 @@ describe('agent tables: read', () => {
 
   it('gives no API role a read of a step, and leaves the operator one', async () => {
     const t = await newThread(c.member.id)
-    const id = (await service.from('agent_run_steps').insert(modelCall(t.runId, 1)).select('id').single()).data?.id as string
+    const id = (await service.from('agent_run_steps').insert(modelCall(t.runId, 1)).select('id').single()).data
+      ?.id as string
     for (const caller of Object.values(c)) {
       const read = await caller.client.from('agent_run_steps').select().eq('id', id)
       expect(read.error?.code === '42501' || read.data?.length === 0).toBe(true)
@@ -47,7 +68,15 @@ describe('agent tables: write', () => {
     agent_conversations: async () => ({ id: await newConversation(c.member.id) }),
     agent_messages: async () => ({ id: (await newThread(c.member.id)).messageId }),
     agent_runs: async () => ({ id: (await newThread(c.member.id)).runId }),
-    agent_run_steps: async () => ({ id: (await service.from('agent_run_steps').insert(modelCall((await newThread(c.member.id)).runId, 1)).select('id').single()).data!.id }),
+    agent_run_steps: async () => ({
+      id: (
+        await service
+          .from('agent_run_steps')
+          .insert(modelCall((await newThread(c.member.id)).runId, 1))
+          .select('id')
+          .single()
+      ).data!.id,
+    }),
   }
 
   it.each(Object.keys(tables))('gives no caller an insert, update or delete right on %s', async (table) => {
@@ -75,7 +104,11 @@ describe('agent tables: write', () => {
 
   it('gives the server no delete right', async () => {
     const t = await newThread(c.member.id)
-    for (const [table, key] of [['agent_conversations', t.conversationId], ['agent_messages', t.messageId], ['agent_runs', t.runId]] as const) {
+    for (const [table, key] of [
+      ['agent_conversations', t.conversationId],
+      ['agent_messages', t.messageId],
+      ['agent_runs', t.runId],
+    ] as const) {
       expect((await service.from(table).delete().eq('id', key)).error?.code).toBe('42501')
     }
   })
@@ -84,10 +117,18 @@ describe('agent tables: write', () => {
 describe('agent_conversations: constraints', () => {
   it('stores one thread per member, agent and lesson', async () => {
     const lesson = await draftLesson()
-    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: lesson })).toBeNull()
-    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: lesson })).toBe('23505')
-    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'other', lesson_id: lesson })).toBeNull()
-    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: await draftLesson() })).toBeNull()
+    expect(
+      await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: lesson }),
+    ).toBeNull()
+    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: lesson })).toBe(
+      '23505',
+    )
+    expect(
+      await code('agent_conversations', { member_id: c.member.id, agent_key: 'other', lesson_id: lesson }),
+    ).toBeNull()
+    expect(
+      await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: await draftLesson() }),
+    ).toBeNull()
   })
 
   it('stores one thread without a lesson for each member and agent', async () => {
@@ -98,21 +139,32 @@ describe('agent_conversations: constraints', () => {
   })
 
   it('requires an existing lesson', async () => {
-    expect(await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: crypto.randomUUID() })).toBe('23503')
+    expect(
+      await code('agent_conversations', { member_id: c.member.id, agent_key: 'may', lesson_id: crypto.randomUUID() }),
+    ).toBe('23503')
   })
 })
 
 describe('agent_runs: constraints', () => {
-  const run = (conversationId: string, extra: Row = {}) => ({ conversation_id: conversationId, member_id: c.member.id, agent_key: 'may', definition_hash: 'h', ...extra })
+  const run = (conversationId: string, extra: Row = {}) => ({
+    conversation_id: conversationId,
+    member_id: c.member.id,
+    agent_key: 'may',
+    definition_hash: 'h',
+    ...extra,
+  })
   const now = () => new Date().toISOString()
 
-  it.each(['queued', 'running', 'waiting'])('refuses a second %s run in one conversation, and allows one after it ends', async (status) => {
-    const conversation = await newConversation(c.member.id)
-    const first = await newRun(c.member.id, conversation, status === 'queued' ? {} : { status })
-    expect(await code('agent_runs', run(conversation))).toBe('23505')
-    await service.from('agent_runs').update({ status: 'completed', finished_at: now() }).eq('id', first)
-    expect(await code('agent_runs', run(conversation))).toBeNull()
-  })
+  it.each(['queued', 'running', 'waiting'])(
+    'refuses a second %s run in one conversation, and allows one after it ends',
+    async (status) => {
+      const conversation = await newConversation(c.member.id)
+      const first = await newRun(c.member.id, conversation, status === 'queued' ? {} : { status })
+      expect(await code('agent_runs', run(conversation))).toBe('23505')
+      await service.from('agent_runs').update({ status: 'completed', finished_at: now() }).eq('id', first)
+      expect(await code('agent_runs', run(conversation))).toBeNull()
+    },
+  )
 
   it('allows a run in each of two conversations', async () => {
     expect(await code('agent_runs', run(await newConversation(c.member.id)))).toBeNull()
@@ -134,8 +186,12 @@ describe('agent_runs: constraints', () => {
   it('sets error_code exactly when the run failed', async () => {
     const conversation = async () => newConversation(c.member.id)
     expect(await code('agent_runs', run(await conversation(), { status: 'failed', finished_at: now() }))).toBe('23514')
-    expect(await code('agent_runs', run(await conversation(), { status: 'completed', finished_at: now(), error_code: 'x' }))).toBe('23514')
-    expect(await code('agent_runs', run(await conversation(), { status: 'failed', finished_at: now(), error_code: 'x' }))).toBeNull()
+    expect(
+      await code('agent_runs', run(await conversation(), { status: 'completed', finished_at: now(), error_code: 'x' })),
+    ).toBe('23514')
+    expect(
+      await code('agent_runs', run(await conversation(), { status: 'failed', finished_at: now(), error_code: 'x' })),
+    ).toBeNull()
   })
 
   it('requires the conversation to belong to the member', async () => {
@@ -168,7 +224,12 @@ describe('agent_messages: constraints', () => {
     const [a, b] = [message(), message()]
     expect(await code('agent_messages', a)).toBeNull()
     expect(await code('agent_messages', b)).toBeNull()
-    const rows = (await service.from('agent_messages').select('id, seq').in('id', [a.id as string, b.id as string])).data!
+    const rows = (
+      await service
+        .from('agent_messages')
+        .select('id, seq')
+        .in('id', [a.id as string, b.id as string])
+    ).data!
     const seq = (id: unknown) => Number(rows.find((r) => r.id === id)!.seq)
     expect(seq(b.id)).toBeGreaterThan(seq(a.id))
     expect(await code('agent_messages', message({ seq: 1 }))).toBe('428C9')
@@ -210,7 +271,17 @@ describe('agent_run_steps: constraints', () => {
   })
   let position = 0
   const step = (extra: Row = {}): Row => ({ ...modelCall(runId, ++position), ...extra })
-  const bare = (kind: string, extra: Row = {}): Row => ({ ...step({ kind, model_class: null, model: null, input_tokens: null, output_tokens: null, cached_input_tokens: null }), ...extra })
+  const bare = (kind: string, extra: Row = {}): Row => ({
+    ...step({
+      kind,
+      model_class: null,
+      model: null,
+      input_tokens: null,
+      output_tokens: null,
+      cached_input_tokens: null,
+    }),
+    ...extra,
+  })
 
   it('stores one step for each run and position, counted from 1', async () => {
     const s = step()
@@ -230,7 +301,9 @@ describe('agent_run_steps: constraints', () => {
   it('sets the class and the model exactly when the step is a model call', async () => {
     expect(await code('agent_run_steps', step({ model: null }))).toBe('23514')
     expect(await code('agent_run_steps', step({ model_class: null }))).toBe('23514')
-    expect(await code('agent_run_steps', bare('tool_call', { key: 'k', model: 'm', model_class: 'dialogue' }))).toBe('23514')
+    expect(await code('agent_run_steps', bare('tool_call', { key: 'k', model: 'm', model_class: 'dialogue' }))).toBe(
+      '23514',
+    )
     expect(await code('agent_run_steps', bare('tool_call', { key: 'k' }))).toBeNull()
   })
 
@@ -263,17 +336,25 @@ describe('agent_run_steps: constraints', () => {
 
 describe('stop of a run: callers', () => {
   it('refuses a signed-out caller', async () => {
-    expect((await c.anon.client.rpc('request_agent_run_stop', { p_run_id: crypto.randomUUID() })).error?.code).toBe('42501')
+    expect((await c.anon.client.rpc('request_agent_run_stop', { p_run_id: crypto.randomUUID() })).error?.code).toBe(
+      '42501',
+    )
   })
 
   it('lets only the owner ask to stop a run', async () => {
     const t = await newThread(c.member.id)
     const stop = (who: Callers['member']) => who.client.rpc('request_agent_run_stop', { p_run_id: t.runId })
-    for (const who of [c.admin, c.other, c.suspended, c.removed]) expect((await stop(who)).error?.code).toBe(who === c.suspended || who === c.removed ? 'ON002' : 'ON007')
-    expect((await service.from('agent_runs').select('cancel_requested_at').eq('id', t.runId).single()).data?.cancel_requested_at).toBeNull()
+    for (const who of [c.admin, c.other, c.suspended, c.removed])
+      expect((await stop(who)).error?.code).toBe(who === c.suspended || who === c.removed ? 'ON002' : 'ON007')
+    expect(
+      (await service.from('agent_runs').select('cancel_requested_at').eq('id', t.runId).single()).data
+        ?.cancel_requested_at,
+    ).toBeNull()
     expect((await stop(c.member)).error).toBeNull()
     expect(await canRead(c.member, 'agent_runs', { id: t.runId })).toBe(true)
-    expect((await c.member.client.from('agent_runs').select('cancel_requested_at').eq('id', t.runId).single()).data?.cancel_requested_at).not.toBeNull()
+    expect(
+      (await c.member.client.from('agent_runs').select('cancel_requested_at').eq('id', t.runId).single()).data
+        ?.cancel_requested_at,
+    ).not.toBeNull()
   })
 })
-

@@ -24,7 +24,10 @@ const clean = (line: string) =>
 // Turns WebVTT, SRT, or a transcript copied from a video page into passages in time order.
 // Text before the first time mark is dropped. Passages that start together are joined.
 export function parseTranscript(input: string): TranscriptResult {
-  const lines = input.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).map((l) => l.trim())
+  const lines = input
+    .replace(/^\uFEFF/, '')
+    .split(/\r\n|\r|\n/)
+    .map((l) => l.trim())
   const found: { start: number; lines: string[] }[] = []
   let open: (typeof found)[number] | null = null
   let inCue = false
@@ -37,7 +40,13 @@ export function parseTranscript(input: string): TranscriptResult {
     const c = cue.exec(line)
     const a = alone.exec(line)
     const t = inline.exec(line)
-    const start = c ? seconds(c[1], c[2], c[3], c[4]) : a ? seconds(a[1], a[2], a[3], a[4]) : t ? seconds(t[1], t[2], t[3]) : null
+    const start = c
+      ? seconds(c[1], c[2], c[3], c[4])
+      : a
+        ? seconds(a[1], a[2], a[3], a[4])
+        : t
+          ? seconds(t[1], t[2], t[3])
+          : null
     if (start !== null) {
       open = { start, lines: !c && !a && t ? [clean(t[4]!)] : [] }
       inCue = c !== null

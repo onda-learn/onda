@@ -1,5 +1,19 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { activeMembers, callers, courseTree, deleters, draftLesson, errorCode, insert, inserters, only, readers, stored, updaters, type Callers } from '@/tests/support/onda-db'
+import {
+  activeMembers,
+  callers,
+  courseTree,
+  deleters,
+  draftLesson,
+  errorCode,
+  insert,
+  inserters,
+  only,
+  readers,
+  stored,
+  updaters,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -38,14 +52,20 @@ describe('lectures: read', () => {
 
 describe('lectures: update', () => {
   it('lets only an active admin change a lecture at any time', async () => {
-    expect(await updaters(c, table, async () => ({ id: (await tree()).lectureId }), { title: 'Changed' })).toEqual(only('admin'))
-    expect(await updaters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }), { position: 3 })).toEqual(only('admin'))
+    expect(await updaters(c, table, async () => ({ id: (await tree()).lectureId }), { title: 'Changed' })).toEqual(
+      only('admin'),
+    )
+    expect(
+      await updaters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }), { position: 3 }),
+    ).toEqual(only('admin'))
   })
 })
 
 describe('lectures: delete', () => {
   it('lets only an active admin hard-delete a lecture, with its placements', async () => {
-    expect(await deleters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }))).toEqual(only('admin'))
+    expect(await deleters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }))).toEqual(
+      only('admin'),
+    )
     const t = await tree()
     await c.admin.client.from(table).delete().eq('id', t.lectureId)
     expect(await stored('lecture_lessons', { id: t.placementId })).toBeNull()
@@ -55,7 +75,8 @@ describe('lectures: delete', () => {
 describe('lectures: constraints', () => {
   it('keeps positions unique within a course and at least 1, and title 1 to 120 characters', async () => {
     const t = await tree()
-    const code = (row: Record<string, unknown>) => errorCode(c.admin.client.from(table).insert({ course_id: t.courseId, title: 'L', ...row }))
+    const code = (row: Record<string, unknown>) =>
+      errorCode(c.admin.client.from(table).insert({ course_id: t.courseId, title: 'L', ...row }))
     expect(await code({ position: 1 })).toBe('23505')
     expect(await code({ position: 0 })).toBe('23514')
     expect(await code({ position: 2, title: '' })).toBe('23514')

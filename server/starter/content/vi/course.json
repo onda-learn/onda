@@ -5,29 +5,15 @@
   "lectures": [
     {
       "title": "Vì sao có Onda",
-      "lessons": [
-        "a1-what-is-onda",
-        "a2-why-small-lessons-work",
-        "a3-learn-try",
-        "a4-something-to-teach"
-      ]
+      "lessons": ["a1-what-is-onda", "a2-why-small-lessons-work", "a3-learn-try", "a4-something-to-teach"]
     },
     {
       "title": "Học cùng Onda",
-      "lessons": [
-        "b1-your-first-lesson",
-        "b2-courses-and-the-map",
-        "b3-a-minute-a-day"
-      ]
+      "lessons": ["b1-your-first-lesson", "b2-courses-and-the-map", "b3-a-minute-a-day"]
     },
     {
       "title": "Gặp Mây",
-      "lessons": [
-        "c1-meet-may",
-        "c2-a-hint-not-the-answer",
-        "c3-rehearse-with-may",
-        "c4-what-may-remembers"
-      ]
+      "lessons": ["c1-meet-may", "c2-a-hint-not-the-answer", "c3-rehearse-with-may", "c4-what-may-remembers"]
     }
   ]
 }

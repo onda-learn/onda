@@ -4,7 +4,11 @@
 export function releasedMigrationProblems(atTag: Record<string, string> | null, now: Record<string, string>): string[] {
   if (!atTag) return []
   return Object.entries(atTag).flatMap(([name, text]) =>
-    !(name in now) ? [`${name} was removed since the release`] : now[name] !== text ? [`${name} changed since the release`] : [],
+    !(name in now)
+      ? [`${name} was removed since the release`]
+      : now[name] !== text
+        ? [`${name} changed since the release`]
+        : [],
   )
 }
 
@@ -14,7 +18,10 @@ export function changelogSection(changelog: string, version: string): string | n
   const start = lines.indexOf(`## ${version}`)
   if (start < 0) return null
   const end = lines.findIndex((line, i) => i > start && line.startsWith('## '))
-  return lines.slice(start + 1, end < 0 ? undefined : end).join('\n').trim()
+  return lines
+    .slice(start + 1, end < 0 ? undefined : end)
+    .join('\n')
+    .trim()
 }
 
 export function releaseTagProblems(tag: string, packageVersion: string, changelog: string): string[] {
@@ -28,5 +35,7 @@ export function releaseTagProblems(tag: string, packageVersion: string, changelo
 // The Vercel worker runs the published image, which must be the version of the web app beside it (ADR-0041).
 export function workerImageProblems(dockerfile: string, version: string): string[] {
   const image = `ghcr.io/onda-learn/onda:${version}`
-  return dockerfile.split('\n').includes(`FROM ${image}`) ? [] : [`deploy/vercel-worker/Dockerfile must start FROM ${image}`]
+  return dockerfile.split('\n').includes(`FROM ${image}`)
+    ? []
+    : [`deploy/vercel-worker/Dockerfile must start FROM ${image}`]
 }

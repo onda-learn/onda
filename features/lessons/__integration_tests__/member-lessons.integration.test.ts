@@ -11,7 +11,14 @@ describe('createDraft (E11-REQ-11)', () => {
   it('creates an empty draft whose author is the caller, in the given content language', async () => {
     const r = await createDraft(c.member.client, c.member.id, 'vi')
     if (!r.success) throw new Error('draft expected')
-    expect(await stored('lessons', { id: r.data.id })).toMatchObject({ created_by: c.member.id, status: 'draft', title: null, goal: null, content_language: 'vi', version: 1 })
+    expect(await stored('lessons', { id: r.data.id })).toMatchObject({
+      created_by: c.member.id,
+      status: 'draft',
+      title: null,
+      goal: null,
+      content_language: 'vi',
+      version: 1,
+    })
   })
 
   it('works for an admin as for any member, and refuses a suspended and a removed member', async () => {
@@ -22,7 +29,7 @@ describe('createDraft (E11-REQ-11)', () => {
 })
 
 describe('listMyLessons (E11-REQ-13)', () => {
-  it('lists only the member\'s own lessons, the newest first, in every status', async () => {
+  it("lists only the member's own lessons, the newest first, in every status", async () => {
     const author = c.other
     const older = await draftLesson({ created_by: author.id, title: 'Older' })
     const newer = await draftLesson({ created_by: author.id, title: null })
@@ -51,7 +58,7 @@ describe('listMyLessons (E11-REQ-13)', () => {
 })
 
 describe('deleteDraft (E11-REQ-14)', () => {
-  it('deletes the author\'s own draft, which no list returns afterwards', async () => {
+  it("deletes the author's own draft, which no list returns afterwards", async () => {
     const id = await draftLesson({ created_by: c.member.id })
     expect(await deleteDraft(c.member.client, c.member.id, id)).toEqual({ success: true, data: null })
     expect(await stored('lessons', { id })).toMatchObject({ is_deleted: true, deleted_by: c.member.id })
@@ -60,7 +67,7 @@ describe('deleteDraft (E11-REQ-14)', () => {
     expect(await deleteDraft(c.member.client, c.member.id, id)).toEqual({ success: false, error: 'not_found' })
   })
 
-  it('refuses another member\'s draft, an admin\'s too, and a lesson that has left draft', async () => {
+  it("refuses another member's draft, an admin's too, and a lesson that has left draft", async () => {
     const id = await draftLesson({ created_by: c.member.id })
     expect(await deleteDraft(c.other.client, c.other.id, id)).toEqual({ success: false, error: 'not_found' })
     expect(await deleteDraft(c.admin.client, c.admin.id, id)).toEqual({ success: false, error: 'not_found' })

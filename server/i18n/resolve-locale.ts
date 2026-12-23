@@ -4,13 +4,22 @@ export type Locale = (typeof locales)[number]
 export const isLocale = (v: string | null | undefined): v is Locale => locales.includes(v as Locale)
 
 // Order of ADR-0005: the member's saved choice, the browser language, then the installation default.
-export function resolveLocale(saved: string | null, acceptLanguage: string | null, installationDefault: string | undefined): Locale {
+export function resolveLocale(
+  saved: string | null,
+  acceptLanguage: string | null,
+  installationDefault: string | undefined,
+): Locale {
   if (isLocale(saved)) return saved
   const ranked = (acceptLanguage ?? '')
     .split(',')
     .map((part) => {
       const [tag = '', ...params] = part.trim().split(';')
-      const q = Number(params.find((p) => p.trim().startsWith('q='))?.trim().slice(2) ?? 1)
+      const q = Number(
+        params
+          .find((p) => p.trim().startsWith('q='))
+          ?.trim()
+          .slice(2) ?? 1,
+      )
       return { lang: tag.trim().toLowerCase().split('-')[0], q: Number.isNaN(q) ? 0 : q }
     })
     .filter(({ lang, q }) => q > 0 && isLocale(lang))

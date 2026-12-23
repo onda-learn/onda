@@ -14,7 +14,12 @@ const nickname = z
 export const signInSchema = z.object({ email: z.email(), password: z.string().min(1) })
 export const PASSWORD_MIN = 8
 // First run: the name and password are required; the nickname and the avatar are optional and Onda never picks them.
-export const firstRunSchema = z.object({ displayName, nickname: nickname.optional(), avatar: avatarSchema.optional(), password: z.string().min(PASSWORD_MIN).max(72) })
+export const firstRunSchema = z.object({
+  displayName,
+  nickname: nickname.optional(),
+  avatar: avatarSchema.optional(),
+  password: z.string().min(PASSWORD_MIN).max(72),
+})
 
 // The form shows one message per field, so it asks which field failed. A password failure is the default.
 export function firstRunField(input: unknown, withPassword = true): 'displayName' | 'nickname' | 'password' {
@@ -24,7 +29,13 @@ export function firstRunField(input: unknown, withPassword = true): 'displayName
 }
 // The code sign-in: the email asks for a code, and the six digits come back with it.
 export const codeRequestSchema = signInSchema.pick({ email: true })
-export const codeSchema = z.object({ email: z.email(), code: z.string().trim().regex(/^\d{6}$/) })
+export const codeSchema = z.object({
+  email: z.email(),
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/),
+})
 // First run without a password: only the name is new.
 export const nameSchema = firstRunSchema.pick({ displayName: true, nickname: true, avatar: true })
 // A recovering member already has a name, so only the password is new.

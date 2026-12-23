@@ -9,11 +9,29 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { TextField } from '@/features/shared/components/text-field'
 
-export type SetPasswordStatus = 'idle' | 'submitting' | 'name-error' | 'nickname-error' | 'password-error' | 'same-password' | 'unavailable' | 'expired-link'
+export type SetPasswordStatus =
+  | 'idle'
+  | 'submitting'
+  | 'name-error'
+  | 'nickname-error'
+  | 'password-error'
+  | 'same-password'
+  | 'unavailable'
+  | 'expired-link'
 
 // The display name comes first: the member enters it when they first set a password. A recovering member has one already.
 // `nameOnly` is the code sign-in: there is no password to ask. The nickname and the avatar are optional, and none is picked for the member.
-export function SetPasswordForm({ status, recovery = false, nameOnly = false, onSubmit }: { status: SetPasswordStatus; recovery?: boolean; nameOnly?: boolean; onSubmit?: (form: FormData) => void }) {
+export function SetPasswordForm({
+  status,
+  recovery = false,
+  nameOnly = false,
+  onSubmit,
+}: {
+  status: SetPasswordStatus
+  recovery?: boolean
+  nameOnly?: boolean
+  onSubmit?: (form: FormData) => void
+}) {
   const t = useTranslations('setPassword')
   const tp = useTranslations('profile')
   const tu = useTranslations('unavailable')
@@ -22,7 +40,9 @@ export function SetPasswordForm({ status, recovery = false, nameOnly = false, on
     return (
       <>
         <ScreenHeading title={t('expiredTitle')} />
-        <StateNotice tone="warning" alert>{t('expiredBody')}</StateNotice>
+        <StateNotice tone="warning" alert>
+          {t('expiredBody')}
+        </StateNotice>
       </>
     )
   }
@@ -53,7 +73,12 @@ export function SetPasswordForm({ status, recovery = false, nameOnly = false, on
           />
         )}
         {!recovery && (
-          <TextField label={tp('nickname')} name="nickname" disabled={busy} error={status === 'nickname-error' ? t('errorNickname') : undefined} />
+          <TextField
+            label={tp('nickname')}
+            name="nickname"
+            disabled={busy}
+            error={status === 'nickname-error' ? t('errorNickname') : undefined}
+          />
         )}
         {!recovery && <AvatarPicker value={avatar} onPick={setAvatar} />}
         {!nameOnly && (
@@ -65,7 +90,13 @@ export function SetPasswordForm({ status, recovery = false, nameOnly = false, on
             autoFocus={recovery}
             hint={t('passwordHint')}
             disabled={busy}
-            error={status === 'password-error' ? t('error', { min: PASSWORD_MIN }) : status === 'same-password' ? t('errorSamePassword') : undefined}
+            error={
+              status === 'password-error'
+                ? t('error', { min: PASSWORD_MIN })
+                : status === 'same-password'
+                  ? t('errorSamePassword')
+                  : undefined
+            }
           />
         )}
       </div>

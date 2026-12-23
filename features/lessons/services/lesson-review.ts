@@ -23,7 +23,11 @@ export async function listLessonsToReview(client: Client, memberId: string): Pro
 
 // The lesson as a learner reads it, and the answer key of each question. An admin reads the keys of a shared or
 // published lesson through RLS; the current members row decides who is an admin.
-export async function readLessonForReview(client: Client, memberId: string, lessonId: string): Promise<Result<LessonForReview>> {
+export async function readLessonForReview(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+): Promise<Result<LessonForReview>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   if (!(await isAdminNow(client, memberId))) return fail('forbidden')
@@ -37,7 +41,8 @@ export async function readLessonForReview(client: Client, memberId: string, less
   const parsed: Record<string, ReviewKey> = {}
   for (const row of keys.data) {
     const key = singleChoiceKeySchema.safeParse(row.key)
-    if (key.success) parsed[row.question_id] = { correctChoiceId: key.data.correct_choice_id, explanations: key.data.explanations }
+    if (key.success)
+      parsed[row.question_id] = { correctChoiceId: key.data.correct_choice_id, explanations: key.data.explanations }
   }
   return ok({ view: view.data, keys: parsed, waiting: meta.data.status === 'shared' && meta.data.declined_at === null })
 }
@@ -49,7 +54,12 @@ export async function approveLesson(client: Client, memberId: string, lessonId: 
   return error ? moveFailure('approveLesson', error) : ok(null)
 }
 
-export async function declineLesson(client: Client, memberId: string, lessonId: string, note: string): Promise<Result<null>> {
+export async function declineLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  note: string,
+): Promise<Result<null>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   const { error } = await client.rpc('decline_lesson', { p_lesson: lessonId, p_note: note })

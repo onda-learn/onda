@@ -27,9 +27,21 @@ async function lesson(admin: Caller, o: { transcript?: unknown[] | null; publish
 }
 
 const call = (key: string, who: Caller, input: unknown, conversation: Conversation, isAdmin = false) =>
-  runTool(tools[key]!, input, { sql, member: { id: who.id, isAdmin }, agent: may, conversation, loaded: new Set(), gates: new Map(), calls: 0 })
-const at = (lessonId: string | null, context: Record<string, unknown> | null = null): Conversation => ({ lessonId, context })
-const starts = (outcome: Awaited<ReturnType<typeof call>>) => (outcome.ok ? (outcome.value as { passages: { start: number }[] }).passages.map((p) => p.start) : outcome)
+  runTool(tools[key]!, input, {
+    sql,
+    member: { id: who.id, isAdmin },
+    agent: may,
+    conversation,
+    loaded: new Set(),
+    gates: new Map(),
+    calls: 0,
+  })
+const at = (lessonId: string | null, context: Record<string, unknown> | null = null): Conversation => ({
+  lessonId,
+  context,
+})
+const starts = (outcome: Awaited<ReturnType<typeof call>>) =>
+  outcome.ok ? (outcome.value as { passages: { start: number }[] }).passages.map((p) => p.start) : outcome
 
 describe('get_lesson', () => {
   it('reads the lesson of the conversation for its learner, not a draft, and nothing when the conversation has no lesson', async () => {
@@ -37,7 +49,10 @@ describe('get_lesson', () => {
     const member = await newCaller()
     const published = await lesson(admin)
     const draft = await lesson(admin, { publish: false })
-    expect(await call('get_lesson', member, {}, at(published.lessonId))).toMatchObject({ ok: true, value: { title: 'Lesson', goal: 'Goal', content_language: 'en' } })
+    expect(await call('get_lesson', member, {}, at(published.lessonId))).toMatchObject({
+      ok: true,
+      value: { title: 'Lesson', goal: 'Goal', content_language: 'en' },
+    })
     expect(await call('get_lesson', member, {}, at(draft.lessonId))).toMatchObject({ ok: false, code: 'not_found' })
     expect(await call('get_lesson', admin, {}, at(draft.lessonId), true)).toMatchObject({ ok: true })
     expect(await call('get_lesson', member, {}, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
@@ -49,16 +64,25 @@ describe('get_lesson', () => {
     const mine = await lesson(admin)
     const other = await draftLesson({ title: 'Other' })
     await publish(other, admin.id)
-    expect(await call('get_lesson', member, { lesson_id: other }, at(mine.lessonId))).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('get_lesson', member, { lesson_id: other }, at(mine.lessonId))).toMatchObject({
+      ok: false,
+      code: 'invalid_arguments',
+    })
   })
 })
 
 describe('read_slides (E11-REQ-6)', () => {
   const id = () => crypto.randomUUID()
-  const content = { slides: [{ id: id(), layout: 'title', title: 'Welcome', subtitle: 'Start here' }, { id: id(), layout: 'points', title: 'Why', points: ['One', 'Two'] }] }
+  const content = {
+    slides: [
+      { id: id(), layout: 'title', title: 'Welcome', subtitle: 'Start here' },
+      { id: id(), layout: 'points', title: 'Why', points: ['One', 'Two'] },
+    ],
+  }
   async function deck(admin: Caller, o: { publish?: boolean } = {}) {
     const lessonId = await draftLesson()
-    const slidesId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content })).id as string
+    const slidesId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content }))
+      .id as string
     await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })
     if (o.publish !== false) await publish(lessonId, admin.id)
     return { lessonId, slidesId }
@@ -68,22 +92,42 @@ describe('read_slides (E11-REQ-6)', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await deck(admin)
-    const outcome = await call('read_slides', member, {}, at(tree.lessonId, { step: 'slides', activity_id: tree.slidesId, position: 2 }))
-    expect(outcome).toEqual({ ok: true, value: { current: 2, slides: [{ n: 1, text: 'Welcome\nStart here' }, { n: 2, text: 'Why\nOne\nTwo' }] } })
+    const outcome = await call(
+      'read_slides',
+      member,
+      {},
+      at(tree.lessonId, { step: 'slides', activity_id: tree.slidesId, position: 2 }),
+    )
+    expect(outcome).toEqual({
+      ok: true,
+      value: {
+        current: 2,
+        slides: [
+          { n: 1, text: 'Welcome\nStart here' },
+          { n: 2, text: 'Why\nOne\nTwo' },
+        ],
+      },
+    })
   })
 
   it('reads every Slides step of the lesson when the context names none', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await deck(admin)
-    expect(await call('read_slides', member, {}, at(tree.lessonId))).toMatchObject({ ok: true, value: { slides: [{ n: 1 }, { n: 2 }] } })
+    expect(await call('read_slides', member, {}, at(tree.lessonId))).toMatchObject({
+      ok: true,
+      value: { slides: [{ n: 1 }, { n: 2 }] },
+    })
   })
 
   it('finds nothing in a lesson the learner may not open, in a lesson with no slides, or outside a lesson', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const draft = await deck(admin, { publish: false })
-    expect(await call('read_slides', member, {}, at(draft.lessonId, { activity_id: draft.slidesId }))).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_slides', member, {}, at(draft.lessonId, { activity_id: draft.slidesId }))).toMatchObject({
+      ok: false,
+      code: 'not_found',
+    })
     const noSlides = await lesson(admin)
     expect(await call('read_slides', member, {}, at(noSlides.lessonId))).toMatchObject({ ok: false, code: 'not_found' })
     expect(await call('read_slides', member, {}, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
@@ -93,7 +137,12 @@ describe('read_slides (E11-REQ-6)', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const lessonId = await draftLesson()
-    await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ layout: 'gallery' }] } })
+    await insert('lesson_activities', {
+      lesson_id: lessonId,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ layout: 'gallery' }] },
+    })
     await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })
     await publish(lessonId, admin.id)
     expect(await call('read_slides', member, {}, at(lessonId))).toMatchObject({ ok: false, code: 'not_found' })
@@ -103,18 +152,30 @@ describe('read_slides (E11-REQ-6)', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await deck(admin)
-    expect(await call('read_slides', member, { lesson_id: tree.lessonId }, at(null))).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('read_slides', member, { lesson_id: tree.lessonId }, at(null))).toMatchObject({
+      ok: false,
+      code: 'invalid_arguments',
+    })
   })
 })
 
 describe('read_transcript', () => {
-  const video = (tree: { videoId: string; lessonId: string }, extra: Record<string, unknown> = {}) => at(tree.lessonId, { step: 'video', activity_id: tree.videoId, ...extra })
+  const video = (tree: { videoId: string; lessonId: string }, extra: Record<string, unknown> = {}) =>
+    at(tree.lessonId, { step: 'video', activity_id: tree.videoId, ...extra })
 
   it('returns the passages within a minute of the position, with their start times', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await lesson(admin)
-    expect(await call('read_transcript', member, { position: 0 }, video(tree))).toMatchObject({ ok: true, value: { passages: [{ start: 0, text: 'first' }, { start: 30, text: 'second' }] } })
+    expect(await call('read_transcript', member, { position: 0 }, video(tree))).toMatchObject({
+      ok: true,
+      value: {
+        passages: [
+          { start: 0, text: 'first' },
+          { start: 30, text: 'second' },
+        ],
+      },
+    })
     expect(starts(await call('read_transcript', member, { position: 60 }, video(tree)))).toEqual([0, 30, 90])
     expect(starts(await call('read_transcript', member, { position: 200 }, video(tree)))).toEqual([200])
   })
@@ -131,7 +192,10 @@ describe('read_transcript', () => {
     const member = await newCaller()
     for (const transcript of [null, []]) {
       const tree = await lesson(admin, { transcript })
-      expect(await call('read_transcript', member, { position: 5 }, video(tree))).toEqual({ ok: true, value: { no_transcript: true } })
+      expect(await call('read_transcript', member, { position: 5 }, video(tree))).toEqual({
+        ok: true,
+        value: { no_transcript: true },
+      })
     }
   })
 
@@ -143,18 +207,33 @@ describe('read_transcript', () => {
     const draft = await lesson(admin, { publish: false })
     expect(await call('read_transcript', member, { position: 0 }, video(tree))).toMatchObject({ ok: true })
     // The Video of another lesson, the Quiz of this one, and a step with no Video.
-    expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: elsewhere.videoId }))).toMatchObject({ ok: false, code: 'not_found' })
-    expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: tree.quizId }))).toMatchObject({ ok: false, code: 'not_found' })
-    expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { step: 'quiz' }))).toMatchObject({ ok: false, code: 'no_video' })
-    expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: 'not-an-id' }))).toMatchObject({ ok: false, code: 'no_video' })
-    expect(await call('read_transcript', member, { position: 0 }, at(null, { activity_id: tree.videoId }))).toMatchObject({ ok: false, code: 'no_lesson' })
+    expect(
+      await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: elsewhere.videoId })),
+    ).toMatchObject({ ok: false, code: 'not_found' })
+    expect(
+      await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: tree.quizId })),
+    ).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { step: 'quiz' }))).toMatchObject({
+      ok: false,
+      code: 'no_video',
+    })
+    expect(
+      await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { activity_id: 'not-an-id' })),
+    ).toMatchObject({ ok: false, code: 'no_video' })
+    expect(
+      await call('read_transcript', member, { position: 0 }, at(null, { activity_id: tree.videoId })),
+    ).toMatchObject({ ok: false, code: 'no_lesson' })
     // A draft is not found for a learner, and found for its author.
-    expect(await call('read_transcript', member, { position: 0 }, video(draft))).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_transcript', member, { position: 0 }, video(draft))).toMatchObject({
+      ok: false,
+      code: 'not_found',
+    })
     expect(await call('read_transcript', admin, { position: 0 }, video(draft), true)).toMatchObject({ ok: true })
   })
 
   describe('on a quiz step', () => {
-    const quiz = (tree: { lessonId: string; questionId: string }) => at(tree.lessonId, { step: 'quiz', question_id: tree.questionId })
+    const quiz = (tree: { lessonId: string; questionId: string }) =>
+      at(tree.lessonId, { step: 'quiz', question_id: tree.questionId })
 
     it('reads the Video before the Quiz: the first passages for the position 0 a quiz has, and the window for a real one', async () => {
       const admin = await newCaller({ is_admin: true })
@@ -167,7 +246,9 @@ describe('read_transcript', () => {
     it('limits the first passages to five', async () => {
       const admin = await newCaller({ is_admin: true })
       const member = await newCaller()
-      const tree = await lesson(admin, { transcript: Array.from({ length: 8 }, (_, i) => ({ start: i * 10, text: `p${i}` })) })
+      const tree = await lesson(admin, {
+        transcript: Array.from({ length: 8 }, (_, i) => ({ start: i * 10, text: `p${i}` })),
+      })
       expect(starts(await call('read_transcript', member, { position: 0 }, quiz(tree)))).toEqual([0, 10, 20, 30, 40])
     })
 
@@ -176,14 +257,27 @@ describe('read_transcript', () => {
       const member = await newCaller()
       const tree = await lesson(admin, { publish: false })
       // The first Video stays, a nearer one comes before the Quiz, and one after the Quiz does not count.
-      const video = (position: number, text: string) => insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'video', position, content: { source: 'link', url: 'https://example.com/v.mp4', provider: 'mp4' }, transcript: [{ start: 0, text }] })
+      const video = (position: number, text: string) =>
+        insert('lesson_activities', {
+          lesson_id: tree.lessonId,
+          kind: 'video',
+          position,
+          content: { source: 'link', url: 'https://example.com/v.mp4', provider: 'mp4' },
+          transcript: [{ start: 0, text }],
+        })
       await update('lesson_activities', { id: tree.quizId }, { position: 5 })
       await video(2, 'nearest')
       await video(7, 'after')
       await publish(tree.lessonId, admin.id)
-      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toEqual({ ok: true, value: { passages: [{ start: 0, text: 'nearest' }] } })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toEqual({
+        ok: true,
+        value: { passages: [{ start: 0, text: 'nearest' }] },
+      })
       const bare = await lesson(admin, { transcript: null })
-      expect(await call('read_transcript', member, { position: 0 }, quiz(bare))).toEqual({ ok: true, value: { no_transcript: true } })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(bare))).toEqual({
+        ok: true,
+        value: { no_transcript: true },
+      })
     })
 
     it('finds no video when no Video comes before the Quiz', async () => {
@@ -192,7 +286,10 @@ describe('read_transcript', () => {
       const tree = await lesson(admin, { publish: false })
       await update('lesson_activities', { id: tree.videoId }, { position: 10 })
       await publish(tree.lessonId, admin.id)
-      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toMatchObject({ ok: false, code: 'no_video' })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(tree))).toMatchObject({
+        ok: false,
+        code: 'no_video',
+      })
     })
 
     it('does not find a question of another lesson, nor one a learner may not read', async () => {
@@ -201,8 +298,18 @@ describe('read_transcript', () => {
       const tree = await lesson(admin)
       const elsewhere = await lesson(admin)
       const draft = await lesson(admin, { publish: false })
-      expect(await call('read_transcript', member, { position: 0 }, at(tree.lessonId, { step: 'quiz', question_id: elsewhere.questionId }))).toMatchObject({ ok: false, code: 'not_found' })
-      expect(await call('read_transcript', member, { position: 0 }, quiz(draft))).toMatchObject({ ok: false, code: 'not_found' })
+      expect(
+        await call(
+          'read_transcript',
+          member,
+          { position: 0 },
+          at(tree.lessonId, { step: 'quiz', question_id: elsewhere.questionId }),
+        ),
+      ).toMatchObject({ ok: false, code: 'not_found' })
+      expect(await call('read_transcript', member, { position: 0 }, quiz(draft))).toMatchObject({
+        ok: false,
+        code: 'not_found',
+      })
       expect(await call('read_transcript', admin, { position: 0 }, quiz(draft), true)).toMatchObject({ ok: true })
     })
   })
@@ -211,14 +318,37 @@ describe('read_transcript', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await lesson(admin)
-    for (const position of [-1, 'six', null]) expect(await call('read_transcript', member, { position }, video(tree))).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    for (const position of [-1, 'six', null])
+      expect(await call('read_transcript', member, { position }, video(tree))).toMatchObject({
+        ok: false,
+        code: 'invalid_arguments',
+      })
   })
 })
 
 describe('get_question', () => {
-  const attempt = (member: Caller, tree: { lessonId: string; questionId: string }, choiceId: string, correct: boolean, created?: string) =>
-    insert('question_attempts', { id: crypto.randomUUID(), member_id: member.id, question_id: tree.questionId, lesson_id: tree.lessonId, response: { choice_id: choiceId }, is_correct: correct, ...(created ? { created_at: created } : {}) })
-  const choices = async (questionId: string) => ((await sql`select content from public.quiz_questions where id = ${questionId}`)[0]!.content as { choices: { id: string; text: string }[] }).choices
+  const attempt = (
+    member: Caller,
+    tree: { lessonId: string; questionId: string },
+    choiceId: string,
+    correct: boolean,
+    created?: string,
+  ) =>
+    insert('question_attempts', {
+      id: crypto.randomUUID(),
+      member_id: member.id,
+      question_id: tree.questionId,
+      lesson_id: tree.lessonId,
+      response: { choice_id: choiceId },
+      is_correct: correct,
+      ...(created ? { created_at: created } : {}),
+    })
+  const choices = async (questionId: string) =>
+    (
+      (await sql`select content from public.quiz_questions where id = ${questionId}`)[0]!.content as {
+        choices: { id: string; text: string }[]
+      }
+    ).choices
 
   it('returns the question and its choices before the learner checks, never the key or an explanation', async () => {
     const admin = await newCaller({ is_admin: true })
@@ -238,13 +368,22 @@ describe('get_question', () => {
     const tree = await lesson(admin)
     const [right, wrong] = await choices(tree.questionId)
     await attempt(member, tree, wrong!.id, false, '2026-01-01T00:00:00Z')
-    expect(await call('get_question', member, { question_id: tree.questionId }, at(tree.lessonId))).toEqual({ ok: true, value: { question: 'Pick one', choices: ['A', 'B'], checked: { choice: 'B', correct: false } } })
+    expect(await call('get_question', member, { question_id: tree.questionId }, at(tree.lessonId))).toEqual({
+      ok: true,
+      value: { question: 'Pick one', choices: ['A', 'B'], checked: { choice: 'B', correct: false } },
+    })
     await attempt(member, tree, right!.id, true, '2026-01-02T00:00:00Z')
     const after = await call('get_question', member, { question_id: tree.questionId }, at(tree.lessonId))
-    expect(after).toEqual({ ok: true, value: { question: 'Pick one', choices: ['A', 'B'], checked: { choice: 'A', correct: true } } })
+    expect(after).toEqual({
+      ok: true,
+      value: { question: 'Pick one', choices: ['A', 'B'], checked: { choice: 'A', correct: true } },
+    })
     expect(JSON.stringify(after)).not.toContain('explanation')
     // Another learner's answer is not this learner's.
-    expect(await call('get_question', other, { question_id: tree.questionId }, at(tree.lessonId))).toEqual({ ok: true, value: { question: 'Pick one', choices: ['A', 'B'] } })
+    expect(await call('get_question', other, { question_id: tree.questionId }, at(tree.lessonId))).toEqual({
+      ok: true,
+      value: { question: 'Pick one', choices: ['A', 'B'] },
+    })
   })
 
   it('finds a question of the conversation lesson, not one of another lesson, and not one of a draft for a learner', async () => {
@@ -253,10 +392,23 @@ describe('get_question', () => {
     const tree = await lesson(admin)
     const elsewhere = await lesson(admin)
     const draft = await lesson(admin, { publish: false })
-    expect(await call('get_question', member, { question_id: tree.questionId }, at(tree.lessonId))).toMatchObject({ ok: true })
-    expect(await call('get_question', member, { question_id: elsewhere.questionId }, at(tree.lessonId))).toMatchObject({ ok: false, code: 'not_found' })
-    expect(await call('get_question', member, { question_id: draft.questionId }, at(draft.lessonId))).toMatchObject({ ok: false, code: 'not_found' })
-    expect(await call('get_question', admin, { question_id: draft.questionId }, at(draft.lessonId), true)).toMatchObject({ ok: true })
-    expect(await call('get_question', member, { question_id: tree.questionId }, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
+    expect(await call('get_question', member, { question_id: tree.questionId }, at(tree.lessonId))).toMatchObject({
+      ok: true,
+    })
+    expect(await call('get_question', member, { question_id: elsewhere.questionId }, at(tree.lessonId))).toMatchObject({
+      ok: false,
+      code: 'not_found',
+    })
+    expect(await call('get_question', member, { question_id: draft.questionId }, at(draft.lessonId))).toMatchObject({
+      ok: false,
+      code: 'not_found',
+    })
+    expect(
+      await call('get_question', admin, { question_id: draft.questionId }, at(draft.lessonId), true),
+    ).toMatchObject({ ok: true })
+    expect(await call('get_question', member, { question_id: tree.questionId }, at(null))).toMatchObject({
+      ok: false,
+      code: 'no_lesson',
+    })
   })
 })

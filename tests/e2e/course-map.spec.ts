@@ -30,7 +30,8 @@ async function newMember() {
   return { id: created.data.user.id, email, password }
 }
 
-const courseId = async () => (await service.from('courses').select('id').eq('title', COURSE).single()).data!.id as string
+const courseId = async () =>
+  (await service.from('courses').select('id').eq('title', COURSE).single()).data!.id as string
 const player = async (page: Page, event: 'ready' | 'ended') => {
   await page.waitForFunction(() => Reflect.get(window, '__ondaPlayer') !== undefined)
   await page.evaluate((e) => Reflect.get(window, '__ondaPlayer')[e](), event)
@@ -38,9 +39,11 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
 // Inside the map list only: the pinned action names its lesson too.
-const stop = (page: Page, title: string) => page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('link', { name: new RegExp(title) })
+const stop = (page: Page, title: string) =>
+  page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('link', { name: new RegExp(title) })
 // The pinned action names the current lesson by its position.
-const proceed = (page: Page, n: number) => page.getByRole('link', { name: m('courseMap.continue').replace('{n}', String(n)) })
+const proceed = (page: Page, n: number) =>
+  page.getByRole('link', { name: m('courseMap.continue').replace('{n}', String(n)) })
 const proceedAny = (page: Page) => page.getByRole('link', { name: m('courseMap.continue').split(' ')[0]! })
 // The numbers in the header chips, as on the home page: the stars, and whether the streak shows.
 const counters = async (page: Page) => ({
@@ -64,7 +67,9 @@ async function finishFirstLesson(page: Page) {
   await expect(page).toHaveURL(/\/summary$/)
 }
 
-test('list, map, continue, finish a lesson, return: the marker moves and the count grows (E05-REQ-01, 02.2, 03.1)', async ({ page }) => {
+test('list, map, continue, finish a lesson, return: the marker moves and the count grows (E05-REQ-01, 02.2, 03.1)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await page.goto('/lessons')
   await page.getByRole('link', { name: COURSE }).first().click()
@@ -82,7 +87,10 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
 
   await page.getByRole('link', { name: m('summary.back') }).click()
   await expect(page).toHaveURL(/\/$/)
-  await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
+  await page
+    .getByRole('navigation', { name: m('nav.label') })
+    .getByRole('link', { name: m('nav.lessons') })
+    .click()
   await page.getByRole('link', { name: COURSE }).first().click()
   await expect(page.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
@@ -103,7 +111,9 @@ test('a phone 320 px wide has no horizontal scroll on the map', async ({ page })
   await page.setViewportSize({ width: 320, height: 640 })
   await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0)
 })
 
 test('a member opens a later stop directly from the map (E05-REQ-03.2)', async ({ page }) => {
@@ -114,7 +124,9 @@ test('a member opens a later stop directly from the map (E05-REQ-03.2)', async (
   await expect(page.getByRole('heading', { level: 1, name: SECOND })).toBeVisible()
 })
 
-test('keyboard order follows course order and each stop names its lesson and state (E05-REQ-05.1)', async ({ page }) => {
+test('keyboard order follows course order and each stop names its lesson and state (E05-REQ-05.1)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const list = page.getByRole('list', { name: m('courseMap.mapLabel') })
@@ -141,7 +153,9 @@ test('keyboard order follows course order and each stop names its lesson and sta
   expect(headings.map((h) => h.trim())).toEqual(['Open questions', 'Follow-up questions'])
 })
 
-test('a long map opens scrolled to the current stop, and the continue action stays on screen (E05-REQ-05.2)', async ({ page }) => {
+test('a long map opens scrolled to the current stop, and the continue action stays on screen (E05-REQ-05.2)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const who = await newMember()
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
@@ -155,14 +169,17 @@ test('a long map opens scrolled to the current stop, and the continue action sta
     trees.push(t)
   }
   for (const t of trees.slice(0, 9))
-    for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
+    for (const activityId of [t.videoId, t.quizId])
+      await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
 
   await signInAs(page, who)
   await page.goto(`/courses/${id}`)
   await expect(stop(page, 'Long stop 10')).toBeInViewport()
   await expect(stop(page, 'Long stop 1$')).not.toBeInViewport()
   await expect(proceed(page, 10)).toBeInViewport()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0)
 })
 
 test('a finished course shows the completed state and no continue action (E05-REQ-02.4)', async ({ page }) => {
@@ -193,15 +210,25 @@ test('a draft course, a deleted course and an unknown id show the not-found stat
   }
 })
 
-const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
-const landmark = (page: Page, title: string) => page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('button', { name: title })
-const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+const lessonId = async (title: string) =>
+  (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
+const landmark = (page: Page, title: string) =>
+  page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('button', { name: title })
+const sideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
-test('a landmark opens its stage as a dialog that holds focus, closes with Escape and gives focus back (E05-REQ-06.1–06.5)', async ({ page }) => {
+test('a landmark opens its stage as a dialog that holds focus, closes with Escape and gives focus back (E05-REQ-06.1–06.5)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const first = landmark(page, 'Open questions')
-  await expect(page.getByRole('list', { name: m('courseMap.mapLabel') }).getByText('1/2').first()).toBeVisible()
+  await expect(
+    page
+      .getByRole('list', { name: m('courseMap.mapLabel') })
+      .getByText('1/2')
+      .first(),
+  ).toBeVisible()
   // The open dialog hides the page behind it from assistive technology, so read the stop's link first.
   const firstHref = (await stop(page, FIRST).getAttribute('href'))!
   await first.click()
@@ -216,7 +243,10 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
   await expect(rows.first()).toContainText(m('courseMap.stopCurrent'))
   await expect(rows.first()).toContainText('+3')
   await expect(rows.first()).toHaveAttribute('href', firstHref)
-  await expect(dialog.getByRole('link', { name: m('courseMap.continue').replace('{n}', '1') })).toHaveAttribute('href', (await rows.first().getAttribute('href'))!)
+  await expect(dialog.getByRole('link', { name: m('courseMap.continue').replace('{n}', '1') })).toHaveAttribute(
+    'href',
+    (await rows.first().getAttribute('href'))!,
+  )
 
   // Focus stays inside while tabbing around.
   for (let i = 0; i < 6; i++) {
@@ -233,7 +263,9 @@ test('a landmark opens its stage as a dialog that holds focus, closes with Escap
   await expect(first).toBeFocused()
 })
 
-test('a stage that does not hold the current stop opens its first stop; a later row carries no lock (E05-REQ-06.3, 06.4)', async ({ page }) => {
+test('a stage that does not hold the current stop opens its first stop; a later row carries no lock (E05-REQ-06.3, 06.4)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   const secondHref = (await stop(page, SECOND).getAttribute('href'))!
@@ -247,7 +279,9 @@ test('a stage that does not hold the current stop opens its first stop; a later 
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
 })
 
-test('the position control brings the current stop back into view and is absent on a finished course (E05-REQ-07.1)', async ({ page }) => {
+test('the position control brings the current stop back into view and is absent on a finished course (E05-REQ-07.1)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const who = await newMember()
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
@@ -261,7 +295,9 @@ test('the position control brings the current stop back into view and is absent 
     trees.push(t)
   }
   const complete = async (from: number, to: number) => {
-    for (const t of trees.slice(from, to)) for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
+    for (const t of trees.slice(from, to))
+      for (const activityId of [t.videoId, t.quizId])
+        await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
   }
   await complete(0, 2)
   await signInAs(page, who)
@@ -278,7 +314,9 @@ test('the position control brings the current stop back into view and is absent 
   await expect(page.getByRole('button', { name: m('courseMap.here') })).toHaveCount(0)
 })
 
-test('the marker travels once after a finished lesson; a reload, a tampered link or reduced motion leaves it still (E05-REQ-08)', async ({ page }) => {
+test('the marker travels once after a finished lesson; a reload, a tampered link or reduced motion leaves it still (E05-REQ-08)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   const id = await courseId()
   await page.goto(`/courses/${id}`)
@@ -313,13 +351,19 @@ test('a summary that earned nothing new links back to the map without a travel',
   const who = await newMember()
   const id = await courseId()
   const first = await lessonId(FIRST)
-  for (const a of (await service.from('lesson_activities').select('id').eq('lesson_id', first)).data!) await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id: first })
+  for (const a of (await service.from('lesson_activities').select('id').eq('lesson_id', first)).data!)
+    await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id: first })
   await signInAs(page, who)
   await page.goto(`/lessons/${first}/summary`)
-  await expect(page.getByRole('link', { name: m('summary.map') })).toHaveAttribute('href', new RegExp(`^/courses/${id}(\\?from=${first})?$`))
+  await expect(page.getByRole('link', { name: m('summary.map') })).toHaveAttribute(
+    'href',
+    new RegExp(`^/courses/${id}(\\?from=${first})?$`),
+  )
 })
 
-test('from 761 px the map shows two columns, no pinned action, and a landmark changes the left card (E05-REQ-09.1–09.3)', async ({ page }) => {
+test('from 761 px the map shows two columns, no pinned action, and a landmark changes the left card (E05-REQ-09.1–09.3)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await page.goto(`/courses/${await courseId()}`)
   for (const width of [761, 1024, 1280, 1440]) {
@@ -340,7 +384,9 @@ test('from 761 px the map shows two columns, no pinned action, and a landmark ch
   await expect(page.getByRole('region', { name: 'Open questions' }).getByRole('link', { name: FIRST })).toBeVisible()
   await landmark(page, 'Follow-up questions').click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Follow-up questions' }).getByRole('link', { name: SECOND })).toBeVisible()
+  await expect(
+    page.getByRole('region', { name: 'Follow-up questions' }).getByRole('link', { name: SECOND }),
+  ).toBeVisible()
   await expect(page.getByRole('region', { name: 'Open questions' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: m('courseMap.open').replace('{n}', '2') })).toBeVisible()
 

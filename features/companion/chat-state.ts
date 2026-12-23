@@ -9,11 +9,20 @@ export type LessonPlace = Place & { step: MayStep }
 
 // `opened` is the divider and Mây's opening line. Their words come from message keys, not from the item.
 // `day` is the line above the first message of a day; its words are resolved by the caller.
-export type ThreadItem = { id: string; kind: 'opened'; lesson: string; place: Place } | { id: string; kind: 'day'; label: string } | { id: string; kind: 'learner' | 'may'; text: string }
+export type ThreadItem =
+  | { id: string; kind: 'opened'; lesson: string; place: Place }
+  | { id: string; kind: 'day'; label: string }
+  | { id: string; kind: 'learner' | 'may'; text: string }
 
 // The open state and the unsent text live above the dialog, which unmounts when it closes.
 export type ChatState = { open: boolean; expanded: boolean; draft: string }
-export type ChatEvent = { type: 'open' } | { type: 'close' } | { type: 'expand' } | { type: 'collapse' } | { type: 'type'; text: string } | { type: 'sent' }
+export type ChatEvent =
+  | { type: 'open' }
+  | { type: 'close' }
+  | { type: 'expand' }
+  | { type: 'collapse' }
+  | { type: 'type'; text: string }
+  | { type: 'sent' }
 
 export const initialChat: ChatState = { open: false, expanded: false, draft: '' }
 
@@ -37,7 +46,8 @@ export function chatReducer(state: ChatState, event: ChatEvent): ChatState {
 export const canSend = (draft: string, status: MayStatus) => status !== 'replying' && draft.trim() !== ''
 
 // Enter sends and Shift+Enter adds a line. A key that confirms an input-method composition is not a send.
-export const submitsOnKey = (e: { key: string; shiftKey: boolean; isComposing?: boolean }) => e.key === 'Enter' && !e.shiftKey && !e.isComposing
+export const submitsOnKey = (e: { key: string; shiftKey: boolean; isComposing?: boolean }) =>
+  e.key === 'Enter' && !e.shiftKey && !e.isComposing
 
 export const contextLine = (parts: (string | undefined)[]) => parts.filter(Boolean).join(' · ')
 
@@ -69,4 +79,7 @@ export function latestExchange(items: ThreadItem[]): { learner: string | null; m
 
 // Where the return control leads. A later entry, such as the home page, passes its own.
 export type ReturnTarget = 'video' | 'slides' | 'quiz' | 'lesson' | 'home' | 'ocean' | 'review' | 'profile'
-export const returnTarget = (step: MayStep): ReturnTarget => ({ video: 'video', slides: 'slides', quiz: 'quiz', summary: 'lesson' } satisfies Record<MayStep, ReturnTarget>)[step]
+export const returnTarget = (step: MayStep): ReturnTarget =>
+  (({ video: 'video', slides: 'slides', quiz: 'quiz', summary: 'lesson' }) satisfies Record<MayStep, ReturnTarget>)[
+    step
+  ]

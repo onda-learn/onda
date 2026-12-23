@@ -2,14 +2,31 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { answerReviewAction, rateReviewAnswerAction, rateReviewCardAction } from '@/features/learning/actions/review-mutation-actions'
-import { ReviewCardView, ReviewDoneView, ReviewQuestionView, type QuestionPhase, type RatingName } from '@/features/learning/components/review-session-views'
+import {
+  answerReviewAction,
+  rateReviewAnswerAction,
+  rateReviewCardAction,
+} from '@/features/learning/actions/review-mutation-actions'
+import {
+  ReviewCardView,
+  ReviewDoneView,
+  ReviewQuestionView,
+  type QuestionPhase,
+  type RatingName,
+} from '@/features/learning/components/review-session-views'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
 
 export type SessionCard =
-  | { itemId: string; kind: 'question'; questionId: string; prompt: string; choices: { id: string; text: string }[]; replayHref: string }
+  | {
+      itemId: string
+      kind: 'question'
+      questionId: string
+      prompt: string
+      choices: { id: string; text: string }[]
+      replayHref: string
+    }
   | { itemId: string; kind: 'flashcard'; front: string; back: string }
 
 // A lost connection becomes a value, so the choice or the rating stays on screen (AD-10).
@@ -34,7 +51,15 @@ function useStep() {
   }
 }
 
-function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { kind: 'question' }>; isLast: boolean; onNext: (star: boolean) => void }) {
+function QuestionStep({
+  card,
+  isLast,
+  onNext,
+}: {
+  card: Extract<SessionCard, { kind: 'question' }>
+  isLast: boolean
+  onNext: (star: boolean) => void
+}) {
   const leave = useStep()
   const [phase, setPhase] = useState<QuestionPhase>('question')
   const [selected, setSelected] = useState<number | null>(null)
@@ -48,7 +73,9 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
     const choice = selected === null ? undefined : card.choices[selected]
     if (!choice) return
     setPhase('checking')
-    const r = await attempt(() => answerReviewAction({ itemId: card.itemId, attemptId: ids.current.attempt, choiceId: choice.id }))
+    const r = await attempt(() =>
+      answerReviewAction({ itemId: card.itemId, attemptId: ids.current.attempt, choiceId: choice.id }),
+    )
     if (r.success) {
       setFeedback(r.data.explanation)
       setStar(r.data.starEarned)
@@ -58,7 +85,9 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
 
   async function rate(rating: 'hard' | 'good' | 'easy') {
     setPhase('rating')
-    const r = await attempt(() => rateReviewAnswerAction({ ratingId: ids.current.rating, attemptId: ids.current.attempt, rating }))
+    const r = await attempt(() =>
+      rateReviewAnswerAction({ ratingId: ids.current.rating, attemptId: ids.current.attempt, rating }),
+    )
     if (r.success) onNext(r.data.starEarned)
     else if (!leave(r.error)) setPhase('rate-failed')
   }
@@ -80,7 +109,13 @@ function QuestionStep({ card, isLast, onNext }: { card: Extract<SessionCard, { k
   )
 }
 
-function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashcard' }>; onNext: (star: boolean) => void }) {
+function CardStep({
+  card,
+  onNext,
+}: {
+  card: Extract<SessionCard, { kind: 'flashcard' }>
+  onNext: (star: boolean) => void
+}) {
   const leave = useStep()
   const [turned, setTurned] = useState(false)
   const [state, setState] = useState<'idle' | 'saving' | 'failed'>('idle')
@@ -93,7 +128,17 @@ function CardStep({ card, onNext }: { card: Extract<SessionCard, { kind: 'flashc
     else setState(leave(r.error) ? 'saving' : 'failed')
   }
 
-  return <ReviewCardView front={card.front} back={card.back} turned={turned} busy={state === 'saving'} failed={state === 'failed'} onTurn={() => setTurned(true)} onRate={(r) => void rate(r)} />
+  return (
+    <ReviewCardView
+      front={card.front}
+      back={card.back}
+      turned={turned}
+      busy={state === 'saving'}
+      failed={state === 'failed'}
+      onTurn={() => setTurned(true)}
+      onRate={(r) => void rate(r)}
+    />
+  )
 }
 
 // The items of one session, one after the other. The server returned them; the browser only moves on once it

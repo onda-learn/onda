@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { isPlayable, mayRenew } from '@/features/learning/services/video-source'
 
-const signedUrl = 'http://127.0.0.1:54321/storage/v1/object/sign/lesson-videos/5eed0000-0000-4000-8000-000000000002?token=abc'
+const signedUrl =
+  'http://127.0.0.1:54321/storage/v1/object/sign/lesson-videos/5eed0000-0000-4000-8000-000000000002?token=abc'
 
 describe('isPlayable', () => {
   it('refuses a typed link that the classifier refuses, and accepts the server signed link', () => {

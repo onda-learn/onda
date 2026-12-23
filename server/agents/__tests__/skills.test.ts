@@ -5,12 +5,25 @@ const file = (front: string, body = 'Do the thing.') => `---\n${front}\n---\n${b
 
 describe('parsing a skill file', () => {
   it('reads the name, the description, the tools and the body', () => {
-    const skill = parseSkill(file('name: self-check\ndescription: Check a lesson.\nmetadata:\n  tools: get_lesson  other_tool', '# Title\nStep one.'))
-    expect(skill).toEqual({ name: 'self-check', description: 'Check a lesson.', tools: ['get_lesson', 'other_tool'], body: '# Title\nStep one.' })
+    const skill = parseSkill(
+      file(
+        'name: self-check\ndescription: Check a lesson.\nmetadata:\n  tools: get_lesson  other_tool',
+        '# Title\nStep one.',
+      ),
+    )
+    expect(skill).toEqual({
+      name: 'self-check',
+      description: 'Check a lesson.',
+      tools: ['get_lesson', 'other_tool'],
+      body: '# Title\nStep one.',
+    })
   })
 
   it('takes no tools when the skill names none, and strips quotes', () => {
-    expect(parseSkill(file('name: a-b\ndescription: "Quoted: yes."'))).toMatchObject({ description: 'Quoted: yes.', tools: [] })
+    expect(parseSkill(file('name: a-b\ndescription: "Quoted: yes."'))).toMatchObject({
+      description: 'Quoted: yes.',
+      tools: [],
+    })
   })
 
   it.each([
@@ -37,7 +50,8 @@ describe('parsing a skill file', () => {
     expect(readSkill('role-play')).toMatchObject({ name: 'role-play', tools: [] })
     expect(readSkill('explain-passage').tools).toEqual(['read_transcript', 'read_slides'])
     expect(readSkill('guide-with-questions').tools).toEqual(['get_question', 'read_transcript', 'read_slides'])
-    for (const name of ['explain-passage', 'guide-with-questions', 'role-play']) expect(readSkill(name).body.startsWith('SKILL')).toBe(true)
+    for (const name of ['explain-passage', 'guide-with-questions', 'role-play'])
+      expect(readSkill(name).body.startsWith('SKILL')).toBe(true)
     expect(() => readSkill('../prompts')).toThrow()
   })
 })

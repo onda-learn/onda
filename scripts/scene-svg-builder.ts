@@ -11,7 +11,20 @@ type Composition = [name: string, top: string, mid: string, deep: string, seabed
 export type PieceKind = 'rock' | 'coral' | 'plant' | 'detail' | 'fish' | 'friend'
 
 const KINDS: Record<Exclude<PieceKind, 'rock' | 'fish'>, string[]> = {
-  coral: ['antler', 'lightning', 'fingers', 'blossom', 'pearls', 'sunburst', 'trumpets', 'chimneys', 'cups', 'shelves', 'rosebud', 'anemone'],
+  coral: [
+    'antler',
+    'lightning',
+    'fingers',
+    'blossom',
+    'pearls',
+    'sunburst',
+    'trumpets',
+    'chimneys',
+    'cups',
+    'shelves',
+    'rosebud',
+    'anemone',
+  ],
   plant: ['ribbon', 'eelgrass', 'paddle', 'fern', 'grape', 'flame'],
   detail: ['starfish', 'sun-star', 'scallop', 'clam', 'conch', 'pebbles', 'pearls-small', 'urchin'],
   friend: ['turtle', 'jelly', 'octopus', 'crab', 'ray', 'seahorse'],
@@ -43,7 +56,10 @@ function art(file: string, box: { x: number; y: number; width: number; height: n
   const prefix = `p${++pieces}-`
   let body = squeeze(parts[2]!)
   for (const [, id] of body.matchAll(/ id="([^"]+)"/g)) {
-    body = body.replaceAll(`id="${id}"`, `id="${prefix}${id}"`).replaceAll(`url(#${id})`, `url(#${prefix}${id})`).replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`)
+    body = body
+      .replaceAll(`id="${id}"`, `id="${prefix}${id}"`)
+      .replaceAll(`url(#${id})`, `url(#${prefix}${id})`)
+      .replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`)
   }
   const attrs = parts[1]!.replace(/xmlns="[^"]*"\s*/, '').trim()
   return `<svg x="${n(box.x)}" y="${n(box.y)}" width="${n(box.width)}" height="${n(box.height)}" ${attrs}>${body}</svg>`
@@ -53,7 +69,10 @@ function art(file: string, box: { x: number; y: number; width: number; height: n
 function piece([file, x, y, width, slot]: Item): string {
   const kind = kindOf(file)
   const w = Math.abs(width)
-  const shadow = y >= 310 ? `<ellipse cx="${x}" cy="${n(y - w * 0.05)}" rx="${n(w * 0.43)}" ry="${n(w * 0.07)}" fill="#422265" opacity=".17"/>` : ''
+  const shadow =
+    y >= 310
+      ? `<ellipse cx="${x}" cy="${n(y - w * 0.05)}" rx="${n(w * 0.43)}" ry="${n(w * 0.07)}" fill="#422265" opacity=".17"/>`
+      : ''
   const drawing = `<g transform="translate(${x} ${y}) scale(${Math.sign(width)} 1)">${art(file, { x: -w / 2, y: -w, width: w, height: w })}</g>`
   const id = `data-kind="${kind}" data-piece="${file}"`
   if (kind === 'rock' || slot === undefined) return `<g ${id}>${shadow}${drawing}</g>`
@@ -67,14 +86,21 @@ function piece([file, x, y, width, slot]: Item): string {
 // `small` one a small swimmer.
 export type SpotClass = 'floor' | 'large' | 'small'
 const isCreature = (file: string) => ['fish', 'friend'].includes(kindOf(file))
-const classOf = (file: string): SpotClass => (file === 'crab' || file === 'octopus' ? 'floor' : file === 'turtle' || file === 'ray' ? 'large' : 'small')
+const classOf = (file: string): SpotClass =>
+  file === 'crab' || file === 'octopus' ? 'floor' : file === 'turtle' || file === 'ray' ? 'large' : 'small'
 const heightOf = (file: string, w: number) => (kindOf(file) === 'fish' ? (w * 7) / 12 : w)
 // A swimmer's spot is the centre of the drawing; a floor spot is its bottom. `s` staggers the motion: a fixed spot takes a number above any slot.
 type Spot = { x: number; y: number; cls: SpotClass; slot: number | null; s: number }
 
 function spotOf([file, x, y, width, slot]: Item, fixed: number): Spot {
   const cls = classOf(file)
-  return { x, y: cls === 'floor' ? y : Math.round(y - heightOf(file, Math.abs(width)) / 2), cls, slot: slot ?? null, s: slot ?? 30 + fixed }
+  return {
+    x,
+    y: cls === 'floor' ? y : Math.round(y - heightOf(file, Math.abs(width)) / 2),
+    cls,
+    slot: slot ?? null,
+    s: slot ?? 30 + fixed,
+  }
 }
 
 const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]!
@@ -87,8 +113,23 @@ function creatureLibrary(items: Item[]) {
       const w = median(items.filter((it) => it[0] === file).map((it) => Math.abs(it[3])))
       const parts = /<svg ([^>]*)>([\s\S]*)<\/svg>/.exec(readFileSync(`${DIR}/${file}.svg`, 'utf8'))
       if (!parts) throw new Error(`${file}.svg has no svg element`)
-      const swim = file.startsWith('fish-') ? Math.round(30 + w * 0.5) : file === 'turtle' || file === 'ray' ? Math.round(w * 0.45) : 0
-      return [file, { kind: kindOf(file), cls: classOf(file), w, h: Math.round(heightOf(file, w)), swim, attrs: parts[1]!.replace(/xmlns="[^"]*"\s*/, '').trim(), body: squeeze(parts[2]!) }]
+      const swim = file.startsWith('fish-')
+        ? Math.round(30 + w * 0.5)
+        : file === 'turtle' || file === 'ray'
+          ? Math.round(w * 0.45)
+          : 0
+      return [
+        file,
+        {
+          kind: kindOf(file),
+          cls: classOf(file),
+          w,
+          h: Math.round(heightOf(file, w)),
+          swim,
+          attrs: parts[1]!.replace(/xmlns="[^"]*"\s*/, '').trim(),
+          body: squeeze(parts[2]!),
+        },
+      ]
     }),
   )
 }
@@ -98,13 +139,26 @@ type Scene = { name: string; slots: number; spots: Spot[]; svg: string }
 function scene(c: Composition, i: number): Scene {
   const [name, top, mid, deep, seabed, items] = c
   const slug = slugOf(name)
-  const repeat = (count: number, draw: (j: number) => string) => Array.from({ length: count }, (_, j) => draw(j)).join('')
+  const repeat = (count: number, draw: (j: number) => string) =>
+    Array.from({ length: count }, (_, j) => draw(j)).join('')
   const slots = items.filter((it) => it[4] !== undefined).length
   const spots: Spot[] = []
-  const reef = items.map((it) => (isCreature(it[0]) ? `<!--spot:${spots.push(spotOf(it, spots.filter((p) => p.slot === null).length + 1)) - 1}-->` : piece(it))).join('\n')
-  const rays = [94, 166, 230, 360, 394, 611, 704].map((x, j) => `<rect x="${x}" width="${[57, 12, 29, 13, 89, 62, 26][j]}" height="318"/>`).join('')
+  const reef = items
+    .map((it) =>
+      isCreature(it[0])
+        ? `<!--spot:${spots.push(spotOf(it, spots.filter((p) => p.slot === null).length + 1)) - 1}-->`
+        : piece(it),
+    )
+    .join('\n')
+  const rays = [94, 166, 230, 360, 394, 611, 704]
+    .map((x, j) => `<rect x="${x}" width="${[57, 12, 29, 13, 89, 62, 26][j]}" height="318"/>`)
+    .join('')
   const bubbles = repeat(3, (j) =>
-    repeat(4, (k) => `<g><circle cx="${n(81 + j * 220 + 13 * Math.sin(k * 2 + i))}" cy="${85 + j * 61 - k * 19}" r="${[7, 3, 5, 2][k]}"/></g>`),
+    repeat(
+      4,
+      (k) =>
+        `<g><circle cx="${n(81 + j * 220 + 13 * Math.sin(k * 2 + i))}" cy="${85 + j * 61 - k * 19}" r="${[7, 3, 5, 2][k]}"/></g>`,
+    ),
   )
   const svg = [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">`,

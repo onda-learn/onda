@@ -14,7 +14,13 @@ const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/s
 
 // The home page. The first four states differ by greeting; the others change what the card and the row hold.
 // `reef-failed` is the reef read failing.
-const SHOWS: Record<StateOf<'home'>, { ocean: (typeof oceans)[keyof typeof oceans] | null; list: { courses: typeof courses; otherLessons: typeof otherLessons } }> = {
+const SHOWS: Record<
+  StateOf<'home'>,
+  {
+    ocean: (typeof oceans)[keyof typeof oceans] | null
+    list: { courses: typeof courses; otherLessons: typeof otherLessons }
+  }
+> = {
   courses: { ocean: oceans.small, list: { courses, otherLessons } },
   plain: { ocean: { ...oceans.small, lastDay: oceans.small.today - 1 }, list: { courses, otherLessons } },
   back: { ocean: oceans.returning, list: { courses, otherLessons } },

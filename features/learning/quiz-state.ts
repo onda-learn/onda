@@ -21,18 +21,33 @@ export type QuizEvent =
   | { type: 'saved' }
   | { type: 'tryAgain' }
 
-export const initialQuizState: QuizState = { phase: 'question', selected: null, attemptId: null, outcome: null, feedback: null, saved: false }
+export const initialQuizState: QuizState = {
+  phase: 'question',
+  selected: null,
+  attemptId: null,
+  outcome: null,
+  feedback: null,
+  saved: false,
+}
 
 export function quizReducer(state: QuizState, event: QuizEvent): QuizState {
   switch (event.type) {
     case 'select':
       return state.phase === 'question' ? { ...state, selected: event.index } : state
     case 'check':
-      return state.phase === 'question' && state.selected !== null ? { ...state, phase: 'checking', attemptId: event.attemptId } : state
+      return state.phase === 'question' && state.selected !== null
+        ? { ...state, phase: 'checking', attemptId: event.attemptId }
+        : state
     case 'scored': {
       if (state.phase !== 'checking') return state
       const outcome = event.isCorrect ? 'correct' : 'wrong'
-      return { ...state, phase: event.progressSaved ? outcome : 'save-failed', outcome, feedback: event.explanation, saved: event.progressSaved }
+      return {
+        ...state,
+        phase: event.progressSaved ? outcome : 'save-failed',
+        outcome,
+        feedback: event.explanation,
+        saved: event.progressSaved,
+      }
     }
     case 'failed':
       return state.phase === 'checking' ? { ...state, phase: 'offline' } : state

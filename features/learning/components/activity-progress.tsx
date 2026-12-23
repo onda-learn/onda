@@ -2,7 +2,17 @@ import { useTranslations } from 'next-intl'
 
 // One segment per activity, plus the same fact in words. With `hrefs` each segment opens its activity in any order.
 // With `completed` a segment is mint when the server confirmed that activity. The current one is violet.
-export function ActivityProgress({ current, total, completed, hrefs }: { current: number; total: number; completed?: boolean[]; hrefs?: string[] }) {
+export function ActivityProgress({
+  current,
+  total,
+  completed,
+  hrefs,
+}: {
+  current: number
+  total: number
+  completed?: boolean[]
+  hrefs?: string[]
+}) {
   const t = useTranslations('lesson')
   return (
     <div className="mb-5">
@@ -11,14 +21,26 @@ export function ActivityProgress({ current, total, completed, hrefs }: { current
           const isCurrent = i === current - 1
           const filled = completed ? completed[i] === true || isCurrent : i < current
           // Violet marks where the learner is, mint what is done, grey what is left.
-          const bar = <span className={`block h-[7px] rounded-full ${isCurrent ? 'bg-primary' : filled ? 'bg-progress' : 'bg-track'}`} />
+          const bar = (
+            <span
+              className={`block h-[7px] rounded-full ${isCurrent ? 'bg-primary' : filled ? 'bg-progress' : 'bg-track'}`}
+            />
+          )
           const href = hrefs?.[i]
           return href ? (
-            <a key={i} href={href} aria-label={t('openActivity', { n: i + 1 })} aria-current={i === current - 1 ? 'step' : undefined} className="flex min-h-11 flex-1 items-center">
+            <a
+              key={i}
+              href={href}
+              aria-label={t('openActivity', { n: i + 1 })}
+              aria-current={i === current - 1 ? 'step' : undefined}
+              className="flex min-h-11 flex-1 items-center"
+            >
               <span className="w-full">{bar}</span>
             </a>
           ) : (
-            <span key={i} aria-hidden className="flex-1">{bar}</span>
+            <span key={i} aria-hidden className="flex-1">
+              {bar}
+            </span>
           )
         })}
       </div>

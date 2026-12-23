@@ -9,7 +9,10 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('explore'), (await searchParams).state)
   return (
     <ScreenShell nav={{ current: 'explore', base: '/studio' }} width="wide">
-      <ExploreView courses={state === 'none' ? [] : state === 'few' ? few : many} initialQuery={state === 'no-match' ? 'zzz' : ''} />
+      <ExploreView
+        courses={state === 'none' ? [] : state === 'few' ? few : many}
+        initialQuery={state === 'no-match' ? 'zzz' : ''}
+      />
     </ScreenShell>
   )
 }

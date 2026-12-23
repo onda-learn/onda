@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { learnerPath } from '../learner-path.ts'
 
 const day = (n: number) => new Date(Date.UTC(2026, 11, n, 9)).toISOString()
-const base = { timeZone: 'UTC', now: day(22), ratings: [], reviewWaits: false, lessonTitles: {}, questionPrompts: {}, activityCounts: {} }
+const base = {
+  timeZone: 'UTC',
+  now: day(22),
+  ratings: [],
+  reviewWaits: false,
+  lessonTitles: {},
+  questionPrompts: {},
+  activityCounts: {},
+}
 
 describe('learnerPath', () => {
   it('lists finished lessons newest first, at most 20, and hides a lesson with no title (removed or unpublished)', () => {
@@ -25,17 +33,35 @@ describe('learnerPath', () => {
     const attempts = [
       { questionId: 'q0', lessonId: 'l', isCorrect: false, at: day(1) },
       { questionId: 'q0', lessonId: 'l', isCorrect: true, at: day(2) },
-      ...Array.from({ length: 11 }, (_, i) => ({ questionId: `w${i}`, lessonId: 'l', isCorrect: false, at: day(i + 3) })),
+      ...Array.from({ length: 11 }, (_, i) => ({
+        questionId: `w${i}`,
+        lessonId: 'l',
+        isCorrect: false,
+        at: day(i + 3),
+      })),
     ]
     const questionPrompts = Object.fromEntries(attempts.map((a) => [a.questionId, `Prompt ${a.questionId}`]))
-    const { weakQuestions } = learnerPath({ ...base, completions: [], attempts, lessonTitles: { l: 'Open' }, questionPrompts })
+    const { weakQuestions } = learnerPath({
+      ...base,
+      completions: [],
+      attempts,
+      lessonTitles: { l: 'Open' },
+      questionPrompts,
+    })
     expect(weakQuestions).toHaveLength(10)
     expect(weakQuestions[0]).toEqual({ question: 'Prompt w10', lesson: 'Open' })
     expect(weakQuestions.map((q) => q.question)).not.toContain('Prompt q0')
   })
 
   it('holds no count of waiting items and no count of missed days (E10-REQ-3)', () => {
-    const path = learnerPath({ ...base, reviewWaits: true, completions: [{ lessonId: 'l', activityId: 'a', at: day(10) }], attempts: [], lessonTitles: { l: 'Open' }, activityCounts: { l: 1 } })
+    const path = learnerPath({
+      ...base,
+      reviewWaits: true,
+      completions: [{ lessonId: 'l', activityId: 'a', at: day(10) }],
+      attempts: [],
+      lessonTitles: { l: 'Open' },
+      activityCounts: { l: 1 },
+    })
     expect(path.reviewWaits).toBe(true)
     expect(path.streak).toBe(0)
     expect(Object.keys(path).toSorted()).toEqual(['lessons', 'reviewWaits', 'stars', 'streak', 'weakQuestions'])
@@ -44,7 +70,13 @@ describe('learnerPath', () => {
 
   it('reports stars and streak from the My Ocean rule', () => {
     const completions = [{ lessonId: 'l', activityId: 'a', at: day(21) }]
-    const path = learnerPath({ ...base, completions, attempts: [], lessonTitles: { l: 'Open' }, activityCounts: { l: 1 } })
+    const path = learnerPath({
+      ...base,
+      completions,
+      attempts: [],
+      lessonTitles: { l: 'Open' },
+      activityCounts: { l: 1 },
+    })
     expect(path).toMatchObject({ stars: 4, streak: 1 })
   })
 })

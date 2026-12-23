@@ -19,7 +19,13 @@ export type VideoLesson = {
 // `ended` and `save-failed` follow a video that ran to its end: the first once the server confirmed the save.
 export type VideoViewState = VideoSlotState | 'ended' | 'save-failed'
 
-const SLOT: Record<VideoViewState, VideoSlotState> = { ready: 'ready', loading: 'loading', error: 'error', ended: 'ready', 'save-failed': 'ready' }
+const SLOT: Record<VideoViewState, VideoSlotState> = {
+  ready: 'ready',
+  loading: 'loading',
+  error: 'error',
+  ended: 'ready',
+  'save-failed': 'ready',
+}
 
 // The quiz action stays visible on every video state (AD-9).
 export function LessonVideoView({
@@ -53,17 +59,38 @@ export function LessonVideoView({
   const td = useTranslations('dailyReview')
   return (
     <>
-      <ActivityProgress current={lesson.activityIndex} total={lesson.activityCount} completed={lesson.completed} hrefs={lesson.activityHrefs} />
+      <ActivityProgress
+        current={lesson.activityIndex}
+        total={lesson.activityCount}
+        completed={lesson.completed}
+        hrefs={lesson.activityHrefs}
+      />
       <ScreenHeading title={lesson.lessonTitle} />
       {/* On a wide, low screen a full-width video would push the captions behind the pinned action. */}
-      <div className={captions !== undefined ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]' : undefined}>
-        <VideoSlot title={lesson.videoTitle} state={SLOT[state]}>{children}</VideoSlot>
+      <div
+        className={
+          captions !== undefined
+            ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
+            : undefined
+        }
+      >
+        <VideoSlot title={lesson.videoTitle} state={SLOT[state]}>
+          {children}
+        </VideoSlot>
       </div>
       {captions}
       <div className="mt-5 flex flex-col gap-4">
         {state === 'loading' && <StateNotice>{t('loading')}</StateNotice>}
-        {state === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
-        {state === 'save-failed' && <StateNotice tone="error" alert>{tq('saveFailed')}</StateNotice>}
+        {state === 'error' && (
+          <StateNotice tone="error" alert>
+            {t('error')}
+          </StateNotice>
+        )}
+        {state === 'save-failed' && (
+          <StateNotice tone="error" alert>
+            {tq('saveFailed')}
+          </StateNotice>
+        )}
         {state === 'ready' && lesson.hint && <StateNotice>{lesson.hint}</StateNotice>}
       </div>
       {companion && <div className="mt-4">{companion}</div>}
@@ -86,7 +113,9 @@ export function LessonVideoView({
             <QuietAction href={quizHref}>{t('startQuiz')}</QuietAction>
           </>
         )}
-        {(state === 'ready' || state === 'loading') && <PrimaryAction href={quizHref}>{t('startQuiz')} →</PrimaryAction>}
+        {(state === 'ready' || state === 'loading') && (
+          <PrimaryAction href={quizHref}>{t('startQuiz')} →</PrimaryAction>
+        )}
         {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
       </Footer>
     </>

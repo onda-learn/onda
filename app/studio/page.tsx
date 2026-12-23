@@ -12,7 +12,10 @@ export default function StudioHub() {
             <ul className="mt-2 flex flex-wrap gap-2">
               {s.states.map((state) => (
                 <li key={state}>
-                  <a href={`/studio/${s.slug}?state=${state}`} className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-sm font-semibold">
+                  <a
+                    href={`/studio/${s.slug}?state=${state}`}
+                    className="inline-flex min-h-11 items-center rounded-full border-2 border-line px-4 text-sm font-semibold"
+                  >
                     {state}
                   </a>
                 </li>

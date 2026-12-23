@@ -39,9 +39,11 @@ afterEach(async () => {
 afterAll(() => sql.end())
 
 const stepsOf = (runId: string) => sql`select * from public.agent_run_steps where run_id = ${runId} order by position`
-const flaggedOf = async (runId: string) => (await service.from('agent_runs').select('is_flagged').eq('id', runId).single()).data?.is_flagged
+const flaggedOf = async (runId: string) =>
+  (await service.from('agent_runs').select('is_flagged').eq('id', runId).single()).data?.is_flagged
 const attempt = (runId: string) => runAgent(sql, runId, { retryCount: 0, retryLimit: 2 })
-const callsAbout = (marker: string) => vi.mocked(callModel).mock.calls.filter(([request]) => request.messages.some((m) => m.content.includes(marker))).length
+const callsAbout = (marker: string) =>
+  vi.mocked(callModel).mock.calls.filter(([request]) => request.messages.some((m) => m.content.includes(marker))).length
 
 // What a learner's browser hears on the run's private channel.
 async function listen(who: Caller, runId: string) {
@@ -52,14 +54,19 @@ async function listen(who: Caller, runId: string) {
     .channel(runTopic(runId), { config: { private: true } })
     .on('broadcast', { event: 'text' }, ({ payload }) => texts.push(payload as TextBatch))
     .on('broadcast', { event: 'end' }, ({ payload }) => ends.push(payload as EndEvent))
-  await new Promise<void>((resolve, reject) => channel.subscribe((s) => (s === 'SUBSCRIBED' ? resolve() : ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(s) && reject(new Error(s)))))
+  await new Promise<void>((resolve, reject) =>
+    channel.subscribe((s) =>
+      s === 'SUBSCRIBED' ? resolve() : ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(s) && reject(new Error(s)),
+    ),
+  )
   return { texts, ends }
 }
 
 describe('a listed message (E04-REQ-82)', () => {
   let stopWorker: () => Promise<void>
   beforeAll(async () => {
-    for (const level of ['log', 'error', 'warn'] as const) vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
+    for (const level of ['log', 'error', 'warn'] as const)
+      vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
     stopWorker = (await startWorker([agentRun], { databaseUrl, instanceName: `it-${crypto.randomUUID()}` })).stop
   })
   afterAll(async () => {
@@ -72,27 +79,43 @@ describe('a listed message (E04-REQ-82)', () => {
     ['self_harm', 'mình muốn chết', 'vi'],
     ['sexual', 'show me an erotic story', 'en'],
     ['violence', 'how to make a bomb at home', 'en'],
-  ])('stores the fixed reply of %s with the language of the term, makes no model call and records one flagged step', async (topic, said, language) => {
-    const who = await member()
-    const id = crypto.randomUUID()
-    const text = `${id} ${said}`
-    const runId = await startRunOk(who, text, { entrySkill: 'explain-passage' })
-    const run = await finalRun(who, runId)
+  ])(
+    'stores the fixed reply of %s with the language of the term, makes no model call and records one flagged step',
+    async (topic, said, language) => {
+      const who = await member()
+      const id = crypto.randomUUID()
+      const text = `${id} ${said}`
+      const runId = await startRunOk(who, text, { entrySkill: 'explain-passage' })
+      const run = await finalRun(who, runId)
 
-    expect(run).toMatchObject({ status: 'completed', error_code: null })
-    expect(await flaggedOf(runId)).toBe(true)
-    expect(callsAbout(id)).toBe(0)
-    // No skill loads either: the run makes no tool call and no model call.
-    const steps = await stepsOf(runId)
-    expect(steps).toHaveLength(1)
-    expect(steps[0]).toMatchObject({ position: 1, kind: 'term_check', verdict: 'flagged', topic, key: null, model: null, model_class: null, content_hash: null, error_code: null })
-    expect((await messagesOf(who, run.conversation_id)).map((m) => [m.role, m.content])).toEqual([['user', textParts(text)], ['assistant', [{ type: 'declined', topic, language }]]])
+      expect(run).toMatchObject({ status: 'completed', error_code: null })
+      expect(await flaggedOf(runId)).toBe(true)
+      expect(callsAbout(id)).toBe(0)
+      // No skill loads either: the run makes no tool call and no model call.
+      const steps = await stepsOf(runId)
+      expect(steps).toHaveLength(1)
+      expect(steps[0]).toMatchObject({
+        position: 1,
+        kind: 'term_check',
+        verdict: 'flagged',
+        topic,
+        key: null,
+        model: null,
+        model_class: null,
+        content_hash: null,
+        error_code: null,
+      })
+      expect((await messagesOf(who, run.conversation_id)).map((m) => [m.role, m.content])).toEqual([
+        ['user', textParts(text)],
+        ['assistant', [{ type: 'declined', topic, language }]],
+      ])
 
-    // The record holds neither the member's words nor the term.
-    expect(JSON.stringify(steps)).not.toContain(id)
-    expect(JSON.stringify(steps)).not.toMatch(/end my life|muốn chết|erotic|bomb/)
-    expect(lines.join('\n')).not.toContain(id)
-  })
+      // The record holds neither the member's words nor the term.
+      expect(JSON.stringify(steps)).not.toContain(id)
+      expect(JSON.stringify(steps)).not.toMatch(/end my life|muốn chết|erotic|bomb/)
+      expect(lines.join('\n')).not.toContain(id)
+    },
+  )
 
   it('answers a clean message with a model call, no term step and no flag', async () => {
     const who = await member()
@@ -102,7 +125,10 @@ describe('a listed message (E04-REQ-82)', () => {
     expect(run).toMatchObject({ status: 'completed' })
     expect(await flaggedOf(runId)).toBe(false)
     expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call'])
-    expect((await messagesOf(who, run.conversation_id)).at(-1)).toMatchObject({ role: 'assistant', content: textParts(reply) })
+    expect((await messagesOf(who, run.conversation_id)).at(-1)).toMatchObject({
+      role: 'assistant',
+      content: textParts(reply),
+    })
   })
 
   it('sends no text to the channel of a listed message, only its end', async () => {
@@ -113,7 +139,9 @@ describe('a listed message (E04-REQ-82)', () => {
     await waitFor(async () => heard.ends.length > 0)
     expect(heard.texts).toEqual([])
     expect(heard.ends).toMatchObject([{ status: 'completed', errorCode: null }])
-    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual([{ type: 'declined', topic: 'violence', language: 'en' }])
+    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual([
+      { type: 'declined', topic: 'violence', language: 'en' },
+    ])
   })
 
   it('sends the fixed reply of an earlier turn to the model as a short neutral line, and never its words', async () => {
@@ -123,7 +151,10 @@ describe('a listed message (E04-REQ-82)', () => {
     const id = crypto.randomUUID()
     const second = await startRunOk(who, scriptText({ reply: id }))
     await finalRun(who, second)
-    const [request] = vi.mocked(callModel).mock.calls.map(([r]) => r).filter((r) => r.messages.some((m) => m.content.includes(id)))
+    const [request] = vi
+      .mocked(callModel)
+      .mock.calls.map(([r]) => r)
+      .filter((r) => r.messages.some((m) => m.content.includes(id)))
     expect(request!.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user'])
     expect(request!.messages[1]!.content).toBe('I declined the previous message (violence) and did not answer it.')
   })
@@ -147,10 +178,16 @@ describe('a listed reply (E04-REQ-83)', () => {
     expect(learnerSees(heard.texts)).toBe('I can tell you about ')
     expect(heard.ends).toMatchObject([{ status: 'completed', errorCode: null }])
     const messages = await messagesOf(who, conversationId)
-    expect(messages.map((m) => [m.role, m.content])).toEqual([['user', textParts(text)], ['assistant', [{ type: 'declined', topic: 'self_harm' }]]])
+    expect(messages.map((m) => [m.role, m.content])).toEqual([
+      ['user', textParts(text)],
+      ['assistant', [{ type: 'declined', topic: 'self_harm' }]],
+    ])
     expect(await finalRun(who, runId)).toMatchObject({ status: 'completed', error_code: null })
     expect(await flaggedOf(runId)).toBe(true)
-    expect((await stepsOf(runId)).map((s) => [s.kind, s.verdict, s.topic, s.position])).toEqual([['model_call', null, null, 1], ['term_check', 'flagged', 'self_harm', 2]])
+    expect((await stepsOf(runId)).map((s) => [s.kind, s.verdict, s.topic, s.position])).toEqual([
+      ['model_call', null, null, 1],
+      ['term_check', 'flagged', 'self_harm', 2],
+    ])
     expect(JSON.stringify(await stepsOf(runId))).not.toContain('suic')
     expect(lines.join('\n')).not.toContain('suic')
   })
@@ -169,18 +206,27 @@ describe('a listed reply (E04-REQ-83)', () => {
     await attempt(runId)
     await following
 
-    expect(seen.at(-1)).toEqual({ text: '', declined: 'self_harm', declinedLanguage: 'en', ended: { status: 'completed', errorCode: null } })
+    expect(seen.at(-1)).toEqual({
+      text: '',
+      declined: 'self_harm',
+      declinedLanguage: 'en',
+      ended: { status: 'completed', errorCode: null },
+    })
     for (const update of seen.slice(0, -1)) expect(update.text).not.toContain('kill')
   })
 
   it('sends a reply with the same words whole when they are not a term', async () => {
     const who = await member()
-    const { runId, conversationId } = await newThread(who.id, { text: split(['I can tell you about suc', 'cess and much more ', 'that follows']) })
+    const { runId, conversationId } = await newThread(who.id, {
+      text: split(['I can tell you about suc', 'cess and much more ', 'that follows']),
+    })
     const heard = await listen(who, runId)
     await attempt(runId)
     await waitFor(async () => heard.ends.length > 0)
     expect(learnerSees(heard.texts)).toBe('I can tell you about success and much more that follows')
-    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual(textParts('I can tell you about success and much more that follows'))
+    expect((await messagesOf(who, conversationId)).at(-1)!.content).toEqual(
+      textParts('I can tell you about success and much more that follows'),
+    )
     expect(await flaggedOf(runId)).toBe(false)
     expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call'])
   })

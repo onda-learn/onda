@@ -1,7 +1,14 @@
 import type { SearchLesson } from '@/features/learning/components/lesson-search-list'
 
 const map = (id: string, title: string, href = '/studio/course-map') => ({ id, title, href })
-const lesson = (id: string, title: string, activityCount: number, done: boolean, completed: number, courses: SearchLesson['courses']): SearchLesson => ({
+const lesson = (
+  id: string,
+  title: string,
+  activityCount: number,
+  done: boolean,
+  completed: number,
+  courses: SearchLesson['courses'],
+): SearchLesson => ({
   id,
   title,
   activityCount,
@@ -24,5 +31,9 @@ export const flat: SearchLesson[] = [
   lesson('welcome', 'Welcome to Onda', 1, true, 1, [onda]),
   lesson('tour', 'Find your way around', 3, false, 2, [onda]),
   lesson('short-breaks', 'Take a short break', 2, false, 0, []),
-  lesson('long', 'Turn a hard conversation into a shared plan everyone can follow', 5, false, 0, [talk, feedback, onda]),
+  lesson('long', 'Turn a hard conversation into a shared plan everyone can follow', 5, false, 0, [
+    talk,
+    feedback,
+    onda,
+  ]),
 ]

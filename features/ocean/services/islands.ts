@@ -18,7 +18,12 @@ export function islandsFor(lessonIds: string[], growLessonId?: string): Island[]
     let last = islands.at(-1)!
     if (last.filled === SLOTS[last.scene]) {
       last.grownSlot = null
-      last = { number: last.number + 1, scene: SCENE_ORDER[last.number % SCENE_ORDER.length]!, filled: 0, grownSlot: null }
+      last = {
+        number: last.number + 1,
+        scene: SCENE_ORDER[last.number % SCENE_ORDER.length]!,
+        filled: 0,
+        grownSlot: null,
+      }
       islands.push(last)
     }
     last.filled += 1

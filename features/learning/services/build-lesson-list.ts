@@ -13,7 +13,10 @@ type Input = {
 
 // Pure grouping, so the order rules (E01-REQ-01.1, 01.2) are testable. Only published lessons appear.
 // A lesson placed only in a course the member cannot see counts as loose.
-export function buildLessonList({ courses, lectures, placements, lessons, activityCounts, completedCounts }: Input): { courses: Course[]; otherLessons: LessonListItem[] } {
+export function buildLessonList({ courses, lectures, placements, lessons, activityCounts, completedCounts }: Input): {
+  courses: Course[]
+  otherLessons: LessonListItem[]
+} {
   const published = new Map(
     lessons
       .filter((l) => l.status === 'published')
@@ -45,9 +48,23 @@ export function buildLessonList({ courses, lectures, placements, lessons, activi
       })
     const stops = lecs.flatMap((l) => l.lessons)
     const done = stops.filter((l) => isLessonDone(activityCounts[l.id] ?? 0, completedCounts[l.id] ?? 0)).length
-    return lecs.length > 0 ? [{ id: c.id, title: c.title, theme: toTheme(c.theme), lectures: lecs, done, total: stops.length, href: `/courses/${c.id}` }] : []
+    return lecs.length > 0
+      ? [
+          {
+            id: c.id,
+            title: c.title,
+            theme: toTheme(c.theme),
+            lectures: lecs,
+            done,
+            total: stops.length,
+            href: `/courses/${c.id}`,
+          },
+        ]
+      : []
   })
 
-  const otherLessons = [...published.values()].filter((l) => !placed.has(l.id)).sort((a, b) => a.title.localeCompare(b.title))
+  const otherLessons = [...published.values()]
+    .filter((l) => !placed.has(l.id))
+    .sort((a, b) => a.title.localeCompare(b.title))
   return { courses: built, otherLessons }
 }

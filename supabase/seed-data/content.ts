@@ -23,7 +23,10 @@ export const lessons: SeedLesson[] = [
       { front: 'What does a closed question get?', back: 'A short answer, often one word, such as yes or no.' },
       { front: 'What does an open question ask for?', back: "A description in the person's own words." },
       { front: 'When is a closed question useful?', back: 'To confirm a fact, such as a date.' },
-      { front: 'What is a good way to turn a closed question into an open one?', back: 'Ask what or how, such as "What went well?" instead of "Did it go well?"' },
+      {
+        front: 'What is a good way to turn a closed question into an open one?',
+        back: 'Ask what or how, such as "What went well?" instead of "Did it go well?"',
+      },
     ],
     activities: [
       {
@@ -63,15 +66,26 @@ Dùng câu hỏi mở khi bạn muốn biết thêm điều mới.`,
             prompt: 'Which one is an open question?',
             choices: [
               { text: 'Did the release go well?', explanation: 'It can be answered with one word, so it is closed.' },
-              { text: 'What went well in the release?', explanation: 'It asks for a description, so it invites a full answer.', correct: true },
+              {
+                text: 'What went well in the release?',
+                explanation: 'It asks for a description, so it invites a full answer.',
+                correct: true,
+              },
               { text: 'Was the release on time?', explanation: 'Yes or no is enough, so it is closed.' },
             ],
           },
           {
             prompt: 'A teammate gives one-word answers in a meeting. What is the best next step?',
             choices: [
-              { text: 'Ask another yes or no question.', explanation: 'Another closed question gets another short answer.' },
-              { text: 'Ask "How do you see it?"', explanation: 'An open question gives room to explain.', correct: true },
+              {
+                text: 'Ask another yes or no question.',
+                explanation: 'Another closed question gets another short answer.',
+              },
+              {
+                text: 'Ask "How do you see it?"',
+                explanation: 'An open question gives room to explain.',
+                correct: true,
+              },
               { text: 'Move on to the next topic.', explanation: 'You lose the chance to learn what they think.' },
             ],
           },
@@ -129,7 +143,11 @@ So, a list of all of these questions is your interview guide. It will be more th
             prompt: 'You give feedback to a colleague. Which opening keeps the talk open?',
             choices: [
               { text: 'You missed the deadline, right?', explanation: 'It pushes toward a yes and sounds like blame.' },
-              { text: 'What got in the way of the deadline?', explanation: 'It asks for their view and points to causes, not blame.', correct: true },
+              {
+                text: 'What got in the way of the deadline?',
+                explanation: 'It asks for their view and points to causes, not blame.',
+                correct: true,
+              },
               { text: 'Will you meet the next one?', explanation: 'It is closed and only asks for a promise.' },
             ],
           },
@@ -145,7 +163,10 @@ So, a list of all of these questions is your interview guide. It will be more th
     status: 'published',
     flashcards: [
       { front: 'What is a follow-up question for?', back: 'To understand the answer you just heard.' },
-      { front: 'What makes a follow-up question work?', back: 'It builds on the last answer and asks for something concrete.' },
+      {
+        front: 'What makes a follow-up question work?',
+        back: 'It builds on the last answer and asks for something concrete.',
+      },
       { front: 'Name one short follow-up to a vague answer.', back: '"Can you give me an example?"' },
     ],
     activities: [
@@ -171,9 +192,16 @@ A short question keeps the other person talking.`,
           {
             prompt: 'A client says, "The process is confusing." Which follow-up is best?',
             choices: [
-              { text: 'Which step confused you most?', explanation: 'It narrows a vague remark to a concrete step.', correct: true },
+              {
+                text: 'Which step confused you most?',
+                explanation: 'It narrows a vague remark to a concrete step.',
+                correct: true,
+              },
               { text: 'Is that all?', explanation: 'It closes the talk and adds no detail.' },
-              { text: 'Everyone else finds it easy.', explanation: 'It is a statement, not a question, and it shuts the client down.' },
+              {
+                text: 'Everyone else finds it easy.',
+                explanation: 'It is a statement, not a question, and it shuts the client down.',
+              },
             ],
           },
         ],
@@ -220,15 +248,29 @@ Remember that "Do you understand?" isn't useful. That's a yes or no or a closed 
             prompt: 'Which swap turns "Are you happy with the plan?" into an open question?',
             choices: [
               { text: 'Do you like the plan?', explanation: 'It is still a yes or no question.' },
-              { text: 'What would you change in the plan?', explanation: 'It asks for ideas, not a verdict.', correct: true },
+              {
+                text: 'What would you change in the plan?',
+                explanation: 'It asks for ideas, not a verdict.',
+                correct: true,
+              },
             ],
           },
           {
             prompt: 'A colleague tells you they are worried about their manager. Which reply is a neutral follow-up?',
             choices: [
-              { text: 'You said you were concerned about your manager.', explanation: 'It restates what you heard and lets them go on.', correct: true },
-              { text: 'Don’t worry about it. They are on their way out anyhow.', explanation: 'It adds your opinion, which is the opposite of neutral.' },
-              { text: 'Do you think you should talk to them?', explanation: 'A question with "do you think" leads to yes or no, so it is closed.' },
+              {
+                text: 'You said you were concerned about your manager.',
+                explanation: 'It restates what you heard and lets them go on.',
+                correct: true,
+              },
+              {
+                text: 'Don’t worry about it. They are on their way out anyhow.',
+                explanation: 'It adds your opinion, which is the opposite of neutral.',
+              },
+              {
+                text: 'Do you think you should talk to them?',
+                explanation: 'A question with "do you think" leads to yes or no, so it is closed.',
+              },
             ],
           },
         ],
@@ -282,7 +324,11 @@ You can see everything we do on the website leducleadership.com. And if your tea
             prompt: 'Which question does the video tell you to ask in a first one-on-one?',
             choices: [
               { text: 'Is everything fine?', explanation: 'A yes ends the talk before it starts.' },
-              { text: 'What is slowing you down?', explanation: 'It is one of the three questions, and the meeting belongs to the other person.', correct: true },
+              {
+                text: 'What is slowing you down?',
+                explanation: 'It is one of the three questions, and the meeting belongs to the other person.',
+                correct: true,
+              },
             ],
           },
         ],
@@ -316,9 +362,16 @@ And you'll also be able to practice your skills throughout this program. We've g
           {
             prompt: 'What will you be able to do by the end of the course in the video?',
             choices: [
-              { text: 'Plan, prepare and lead one-on-one meetings with confidence.', explanation: 'The trainer names planning, preparing and conducting the meetings.', correct: true },
+              {
+                text: 'Plan, prepare and lead one-on-one meetings with confidence.',
+                explanation: 'The trainer names planning, preparing and conducting the meetings.',
+                correct: true,
+              },
               { text: 'Run large team meetings.', explanation: 'The course is about meetings between two people.' },
-              { text: 'Replace one-on-one meetings with written updates.', explanation: 'The course teaches how to hold these meetings, not how to drop them.' },
+              {
+                text: 'Replace one-on-one meetings with written updates.',
+                explanation: 'The course teaches how to hold these meetings, not how to drop them.',
+              },
             ],
           },
         ],
@@ -336,16 +389,36 @@ And you'll also be able to practice your skills throughout this program. We've g
         kind: 'slides',
         slides: [
           { layout: 'title', title: 'Phản hồi đồng nghiệp', subtitle: 'Nói điều cần nói mà vẫn giữ được tình cảm' },
-          { layout: 'points', title: 'Một lời phản hồi tốt', points: ['Nói về việc đã xảy ra, không nói về con người', 'Nói sớm, khi chuyện còn mới', 'Nói riêng, không nói trước cả nhóm'] },
+          {
+            layout: 'points',
+            title: 'Một lời phản hồi tốt',
+            points: [
+              'Nói về việc đã xảy ra, không nói về con người',
+              'Nói sớm, khi chuyện còn mới',
+              'Nói riêng, không nói trước cả nhóm',
+            ],
+          },
           { layout: 'quote', quote: 'Điều gì mình không nói ra, người kia không có cách nào sửa.' },
           {
             layout: 'comparison',
             title: 'Hai cách nói cùng một việc',
             left: { label: 'Đổ lỗi', points: ['Bạn lúc nào cũng nộp trễ.', 'Người nghe thấy mình bị đánh giá.'] },
-            right: { label: 'Mô tả việc', points: ['Báo cáo tuần này nộp trễ hai ngày.', 'Người nghe thấy việc cần sửa.'] },
+            right: {
+              label: 'Mô tả việc',
+              points: ['Báo cáo tuần này nộp trễ hai ngày.', 'Người nghe thấy việc cần sửa.'],
+            },
           },
-          { layout: 'steps', title: 'Ba bước khi nói', steps: ['Nói điều bạn đã thấy', 'Nói điều đó ảnh hưởng đến ai', 'Hỏi người kia nghĩ thế nào'] },
-          { layout: 'image', title: 'Nói xong, lắng nghe', caption: 'Sau khi nói, hãy để người kia trả lời.', image: { file_id: SEED_IMAGE_FILE_ID, alt: 'Sóng biển nhẹ dưới bầu trời sáng' } },
+          {
+            layout: 'steps',
+            title: 'Ba bước khi nói',
+            steps: ['Nói điều bạn đã thấy', 'Nói điều đó ảnh hưởng đến ai', 'Hỏi người kia nghĩ thế nào'],
+          },
+          {
+            layout: 'image',
+            title: 'Nói xong, lắng nghe',
+            caption: 'Sau khi nói, hãy để người kia trả lời.',
+            image: { file_id: SEED_IMAGE_FILE_ID, alt: 'Sóng biển nhẹ dưới bầu trời sáng' },
+          },
         ],
       },
       {
@@ -355,14 +428,22 @@ And you'll also be able to practice your skills throughout this program. We've g
             prompt: 'Câu nào nói về việc đã xảy ra, không đổ lỗi?',
             choices: [
               { text: 'Bạn lúc nào cũng cẩu thả.', explanation: 'Câu này nói về con người, không nói về việc.' },
-              { text: 'Báo cáo tuần này có ba chỗ sai số.', explanation: 'Câu này chỉ ra việc cụ thể, người nghe biết cần sửa gì.', correct: true },
+              {
+                text: 'Báo cáo tuần này có ba chỗ sai số.',
+                explanation: 'Câu này chỉ ra việc cụ thể, người nghe biết cần sửa gì.',
+                correct: true,
+              },
               { text: 'Bạn không biết làm báo cáo à?', explanation: 'Câu này mỉa mai, người nghe sẽ phòng thủ.' },
             ],
           },
           {
             prompt: 'Nên nói phản hồi vào lúc nào?',
             choices: [
-              { text: 'Sớm, khi chuyện còn mới.', explanation: 'Hai bên còn nhớ rõ việc đó, nên dễ sửa.', correct: true },
+              {
+                text: 'Sớm, khi chuyện còn mới.',
+                explanation: 'Hai bên còn nhớ rõ việc đó, nên dễ sửa.',
+                correct: true,
+              },
               { text: 'Chờ đến buổi đánh giá cuối năm.', explanation: 'Để lâu, người nghe không còn nhớ việc cũ.' },
               { text: 'Trong buổi họp cả nhóm.', explanation: 'Nói trước mọi người làm người nghe ngại.' },
             ],
@@ -385,7 +466,11 @@ And you'll also be able to practice your skills throughout this program. We've g
           {
             prompt: 'Where does this video play from?',
             choices: [
-              { text: 'The organization’s own storage.', explanation: 'A signed link lets only a member who may read the lesson play it.', correct: true },
+              {
+                text: 'The organization’s own storage.',
+                explanation: 'A signed link lets only a member who may read the lesson play it.',
+                correct: true,
+              },
               { text: 'YouTube.', explanation: 'A link to YouTube is the other way to add a video.' },
             ],
           },
@@ -455,7 +540,11 @@ And you'll also be able to practice your skills throughout this program. We've g
           {
             prompt: 'What shows that you listened?',
             choices: [
-              { text: 'A question that builds on the last answer.', explanation: 'It proves you took in what was said.', correct: true },
+              {
+                text: 'A question that builds on the last answer.',
+                explanation: 'It proves you took in what was said.',
+                correct: true,
+              },
               { text: 'A question from your prepared list.', explanation: 'It can ignore what the person just said.' },
             ],
           },

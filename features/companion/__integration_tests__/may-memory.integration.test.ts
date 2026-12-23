@@ -1,7 +1,12 @@
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { callModel } from '@/server/agents/gateway'
-import { listMayMemory, mayMemoryForProfile, removeAllMayMemory, removeMayMemory } from '@/features/companion/services/may-memory'
+import {
+  listMayMemory,
+  mayMemoryForProfile,
+  removeAllMayMemory,
+  removeMayMemory,
+} from '@/features/companion/services/may-memory'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
 import { finalRun, scriptText, startRunOk } from '@/tests/support/agents'
@@ -28,14 +33,30 @@ afterAll(async () => {
 })
 
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10)
-const memory = async (who: Caller, body: string, created: string) => (await insert('companion_memories', { member_id: who.id, body, created_at: created })).id as string
+const memory = async (who: Caller, body: string, created: string) =>
+  (await insert('companion_memories', { member_id: who.id, body, created_at: created })).id as string
 const entry = async (who: Caller, back: number, extra: Record<string, unknown> = {}) =>
-  (await insert('companion_journal_entries', { member_id: who.id, day: daysAgo(back), title: `Title ${back}`, body: `Body ${back}`, read_through_seq: 1, ...extra })).id as string
-const inputOf = (marker: string) => vi.mocked(callModel).mock.calls.map(([r]) => r).findLast((r) => r.messages.some((m) => m.content.includes(marker)))
+  (
+    await insert('companion_journal_entries', {
+      member_id: who.id,
+      day: daysAgo(back),
+      title: `Title ${back}`,
+      body: `Body ${back}`,
+      read_through_seq: 1,
+      ...extra,
+    })
+  ).id as string
+const inputOf = (marker: string) =>
+  vi
+    .mocked(callModel)
+    .mock.calls.map(([r]) => r)
+    .findLast((r) => r.messages.some((m) => m.content.includes(marker)))
 const runText = async (who: Caller) => {
   const marker = crypto.randomUUID()
   await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
-  return inputOf(marker)!.messages.map((m) => m.content).join('\n')
+  return inputOf(marker)!
+    .messages.map((m) => m.content)
+    .join('\n')
 }
 
 describe('listMayMemory (E10-REQ-30)', () => {
@@ -56,8 +77,14 @@ describe('listMayMemory (E10-REQ-30)', () => {
     expect(read).toEqual({
       success: true,
       data: {
-        memories: [{ id: fresh, body: 'Newer' }, { id: old, body: 'Older' }],
-        journal: [{ id: d1, day: daysAgo(1), title: 'Title 1', body: 'Body 1' }, { id: d3, day: daysAgo(3), title: 'Title 3', body: 'Body 3' }],
+        memories: [
+          { id: fresh, body: 'Newer' },
+          { id: old, body: 'Older' },
+        ],
+        journal: [
+          { id: d1, day: daysAgo(1), title: 'Title 1', body: 'Body 1' },
+          { id: d3, day: daysAgo(3), title: 'Title 3', body: 'Body 3' },
+        ],
       },
     })
   })
@@ -69,7 +96,8 @@ describe('removeMayMemory (E10-REQ-31)', () => {
     const id = await memory(who, 'Secret removed fact', new Date().toISOString())
     const kept = await memory(who, 'Kept fact', new Date().toISOString())
     expect(await removeMayMemory(who.client, who.id, { kind: 'memory', id })).toEqual({ success: true, data: null })
-    const [row] = (await service.from('companion_memories').select('is_deleted, deleted_at, deleted_by').eq('id', id)).data!
+    const [row] = (await service.from('companion_memories').select('is_deleted, deleted_at, deleted_by').eq('id', id))
+      .data!
     expect(row).toMatchObject({ is_deleted: true, deleted_by: who.id })
     expect(row!.deleted_at).not.toBeNull()
     const read = await listMayMemory(who.client, who.id)
@@ -83,7 +111,9 @@ describe('removeMayMemory (E10-REQ-31)', () => {
     const who = await newCaller()
     const id = await entry(who, 1, { title: 'Secret removed title', body: 'Secret removed body' })
     expect(await removeMayMemory(who.client, who.id, { kind: 'journal', id })).toEqual({ success: true, data: null })
-    expect(await service.from('companion_journal_entries').select('is_deleted, deleted_by').eq('id', id).single()).toMatchObject({ data: { is_deleted: true, deleted_by: who.id } })
+    expect(
+      await service.from('companion_journal_entries').select('is_deleted, deleted_by').eq('id', id).single(),
+    ).toMatchObject({ data: { is_deleted: true, deleted_by: who.id } })
     const read = await listMayMemory(who.client, who.id)
     expect(read.success && read.data.journal).toEqual([])
     expect(await runText(who)).not.toContain('Secret removed')
@@ -93,13 +123,22 @@ describe('removeMayMemory (E10-REQ-31)', () => {
     const [who, other] = [await newCaller(), await newCaller()]
     const theirs = await memory(other, 'Theirs', new Date().toISOString())
     const theirDay = await entry(other, 1)
-    expect(await removeMayMemory(who.client, who.id, { kind: 'memory', id: theirs })).toEqual({ success: false, error: 'not_found' })
-    expect(await removeMayMemory(who.client, who.id, { kind: 'journal', id: theirDay })).toEqual({ success: false, error: 'not_found' })
+    expect(await removeMayMemory(who.client, who.id, { kind: 'memory', id: theirs })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
+    expect(await removeMayMemory(who.client, who.id, { kind: 'journal', id: theirDay })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     const read = await listMayMemory(other.client, other.id)
     expect(read.success && [read.data.memories.length, read.data.journal.length]).toEqual([1, 1])
     const mine = await memory(who, 'Mine', new Date().toISOString())
     await removeMayMemory(who.client, who.id, { kind: 'memory', id: mine })
-    expect(await removeMayMemory(who.client, who.id, { kind: 'memory', id: mine })).toEqual({ success: false, error: 'not_found' })
+    expect(await removeMayMemory(who.client, who.id, { kind: 'memory', id: mine })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
   })
 })
 

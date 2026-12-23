@@ -1,10 +1,17 @@
-import { ReviewCardView, ReviewDoneView, ReviewQuestionView, type QuestionPhase } from '@/features/learning/components/review-session-views'
+import {
+  ReviewCardView,
+  ReviewDoneView,
+  ReviewQuestionView,
+  type QuestionPhase,
+} from '@/features/learning/components/review-session-views'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf, type StateOf } from '../screens'
 import { flashcard, question } from './_data/items'
 
-const QUESTION: Partial<Record<StateOf<'daily-review'>, { phase: QuestionPhase; selected: number | null; last?: boolean }>> = {
+const QUESTION: Partial<
+  Record<StateOf<'daily-review'>, { phase: QuestionPhase; selected: number | null; last?: boolean }>
+> = {
   question: { phase: 'question', selected: null },
   checking: { phase: 'checking', selected: 0 },
   wrong: { phase: 'wrong', selected: 0 },
@@ -34,9 +41,18 @@ export default async function Page({ searchParams }: StudioProps) {
         />
       )}
       {(state === 'card' || state === 'card-back' || state === 'card-failed') && (
-        <ReviewCardView key={state} front={flashcard.front} back={flashcard.back} turned={state !== 'card'} busy={false} failed={state === 'card-failed'} />
+        <ReviewCardView
+          key={state}
+          front={flashcard.front}
+          back={flashcard.back}
+          turned={state !== 'card'}
+          busy={false}
+          failed={state === 'card-failed'}
+        />
       )}
-      {(state === 'done' || state === 'done-star') && <ReviewDoneView lessonsHref="/studio/lessons" starEarned={state === 'done-star'} />}
+      {(state === 'done' || state === 'done-star') && (
+        <ReviewDoneView lessonsHref="/studio/lessons" starEarned={state === 'done-star'} />
+      )}
     </ScreenShell>
   )
 }

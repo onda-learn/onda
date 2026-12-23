@@ -23,5 +23,11 @@ export async function getCaptions(client: SupabaseClient<Database>, activityId: 
   if (error) console.error(`caption-reads getCaptions: ${error.code}: ${error.message}`)
   if (!data?.lessons) return { lessonLanguage: '', tracks: [] }
   const lessonLanguage = data.lessons.content_language
-  return { lessonLanguage, tracks: [...toTrack(lessonLanguage, data.transcript), ...data.lesson_captions.flatMap((c) => toTrack(c.language, c.passages))] }
+  return {
+    lessonLanguage,
+    tracks: [
+      ...toTrack(lessonLanguage, data.transcript),
+      ...data.lesson_captions.flatMap((c) => toTrack(c.language, c.passages)),
+    ],
+  }
 }

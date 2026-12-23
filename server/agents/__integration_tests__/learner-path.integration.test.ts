@@ -9,9 +9,27 @@ import { localStack } from '@/tests/support/stack'
 const sql = postgres(localStack().dbUrl, { max: 2 })
 afterAll(() => sql.end())
 
-type Path = { lessons: { lesson: string; day: string }[]; weakQuestions: { question: string; lesson: string }[]; reviewWaits: boolean; stars: number; streak: number }
+type Path = {
+  lessons: { lesson: string; day: string }[]
+  weakQuestions: { question: string; lesson: string }[]
+  reviewWaits: boolean
+  stars: number
+  streak: number
+}
 const call = async (key: string, who: Caller, conversation = { lessonId: null, context: null }) => {
-  const outcome = await runTool(tools[key]!, {}, { sql, member: { id: who.id, isAdmin: false }, agent: may, conversation, loaded: new Set(), gates: new Map(), calls: 0 })
+  const outcome = await runTool(
+    tools[key]!,
+    {},
+    {
+      sql,
+      member: { id: who.id, isAdmin: false },
+      agent: may,
+      conversation,
+      loaded: new Set(),
+      gates: new Map(),
+      calls: 0,
+    },
+  )
   if (!outcome.ok) throw new Error(`${key}: ${outcome.code}`)
   return outcome.value as Path
 }
@@ -22,13 +40,25 @@ async function finished(who: Caller, admin: Caller, title: string) {
   await update('lessons', { id: tree.lessonId }, { title })
   await publish(tree.lessonId, admin.id)
   for (const activity of [tree.videoId, tree.quizId]) {
-    const { error } = await service.rpc('complete_activity', { p_member: who.id, p_activity: activity, p_lesson: tree.lessonId, p_due_at: new Date(Date.now() - 60_000).toISOString() })
+    const { error } = await service.rpc('complete_activity', {
+      p_member: who.id,
+      p_activity: activity,
+      p_lesson: tree.lessonId,
+      p_due_at: new Date(Date.now() - 60_000).toISOString(),
+    })
     if (error) throw new Error(error.message)
   }
   return tree
 }
 const answer = (who: Caller, tree: { lessonId: string; questionId: string }, isCorrect: boolean) =>
-  insert('question_attempts', { id: crypto.randomUUID(), member_id: who.id, question_id: tree.questionId, lesson_id: tree.lessonId, response: { choice_id: crypto.randomUUID() }, is_correct: isCorrect })
+  insert('question_attempts', {
+    id: crypto.randomUUID(),
+    member_id: who.id,
+    question_id: tree.questionId,
+    lesson_id: tree.lessonId,
+    response: { choice_id: crypto.randomUUID() },
+    is_correct: isCorrect,
+  })
 
 describe('get_learner', () => {
   it('returns the name, the nickname and the language, and no nickname when there is none', async () => {
@@ -61,7 +91,13 @@ describe('get_learning_path', () => {
     const other = await newCaller()
     const tree = await finished(member, admin, 'Mine')
     await answer(member, tree, false)
-    expect(await call('get_learning_path', other)).toEqual({ lessons: [], weakQuestions: [], reviewWaits: false, stars: 0, streak: 0 })
+    expect(await call('get_learning_path', other)).toEqual({
+      lessons: [],
+      weakQuestions: [],
+      reviewWaits: false,
+      stars: 0,
+      streak: 0,
+    })
   })
 
   it('leaves out a lesson since deleted, and holds no key or explanation', async () => {

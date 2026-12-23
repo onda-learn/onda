@@ -8,13 +8,38 @@ import { localDate } from '@/server/review/local-day'
 // The stored messages are the record: the thread, the card's choices and the hint count all come from them.
 
 // What a stored message says about where the learner was. The database holds the same shape (`agent_messages.context`).
-export type MessageContext = { step: MayStep | 'home'; position?: number; question_id?: string; activity_id?: string; choice?: string; language?: Locale }
+export type MessageContext = {
+  step: MayStep | 'home'
+  position?: number
+  question_id?: string
+  activity_id?: string
+  choice?: string
+  language?: Locale
+}
 // A fixed reply stores its topic and the language of the term, and no text. Without a language it reads in the interface language.
 // `at` is when the server stored the message (ISO), for the day lines. `seq` orders the conversation and pages the read of older messages.
-export type StoredMessage = { id: string; role: 'user' | 'assistant'; text: string; context: MessageContext | null; declined?: Topic; declinedLanguage?: string; at?: string; seq?: number }
-export const DECLINED_KEY = { self_harm: 'declinedSelfHarm', sexual: 'declinedSexual', violence: 'declinedViolence' } as const satisfies Record<Topic, string>
+export type StoredMessage = {
+  id: string
+  role: 'user' | 'assistant'
+  text: string
+  context: MessageContext | null
+  declined?: Topic
+  declinedLanguage?: string
+  at?: string
+  seq?: number
+}
+export const DECLINED_KEY = {
+  self_harm: 'declinedSelfHarm',
+  sexual: 'declinedSexual',
+  violence: 'declinedViolence',
+} as const satisfies Record<Topic, string>
 // `hasMore` is present, and true, when messages older than the first one are still to load.
-export type LoadedConversation = { messages: StoredMessage[]; activeRunId: string | null; failed: boolean; hasMore?: true }
+export type LoadedConversation = {
+  messages: StoredMessage[]
+  activeRunId: string | null
+  failed: boolean
+  hasMore?: true
+}
 
 // Where the learner is now. `position` is playback seconds on a video, and the slide number on slides.
 export type Here = { step: MayStep; position?: number; questionId?: string }
@@ -27,7 +52,11 @@ export function formatPosition(seconds: number): string {
 }
 
 // The context a message sends: where the learner is, the quick choice they took and the interface language.
-export const messageContext = (here: Here & { activityId?: string }, language: Locale, choice?: string): MessageContext => ({
+export const messageContext = (
+  here: Here & { activityId?: string },
+  language: Locale,
+  choice?: string,
+): MessageContext => ({
   step: here.step,
   ...(here.position === undefined ? {} : { position: Math.floor(here.position) }),
   ...(here.questionId ? { question_id: here.questionId } : {}),
@@ -36,18 +65,25 @@ export const messageContext = (here: Here & { activityId?: string }, language: L
   language,
 })
 
-const isStep = (step: MessageContext['step']): step is MayStep => step === 'video' || step === 'slides' || step === 'quiz' || step === 'summary'
+const isStep = (step: MessageContext['step']): step is MayStep =>
+  step === 'video' || step === 'slides' || step === 'quiz' || step === 'summary'
 
 // A new question is a new place; a moving playback position is not.
 const placeKey = (step: MayStep, questionId?: string) => (step === 'quiz' ? `quiz:${questionId ?? ''}` : step)
 
 const hereOf = (context: MessageContext | null): Here | null =>
-  context && isStep(context.step) ? { step: context.step, position: context.position, questionId: context.question_id } : null
+  context && isStep(context.step)
+    ? { step: context.step, position: context.position, questionId: context.question_id }
+    : null
 
 // The day lines of a thread (E10-REQ-41). A day is a calendar day in the organization's time zone. The words come from the caller.
 export type DayOptions = { timeZone?: string; dayLine?: (day: string) => string }
 export const dayKind = (day: string, today: string): 'today' | 'yesterday' | 'date' =>
-  day === today ? 'today' : day === new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10) ? 'yesterday' : 'date'
+  day === today
+    ? 'today'
+    : day === new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10)
+      ? 'yesterday'
+      : 'date'
 
 // Pushes the line of the message's day when the thread has not shown it yet. A message with no time has none.
 function dayAware(o: DayOptions) {
@@ -64,12 +100,20 @@ function dayAware(o: DayOptions) {
 const withoutResent = (messages: StoredMessage[]) =>
   messages.filter((m, i) => {
     const next = messages[i + 1]
-    return !(m.role === 'user' && next?.role === 'user' && next.text === m.text && next.context?.choice === m.context?.choice && next.context?.question_id === m.context?.question_id)
+    return !(
+      m.role === 'user' &&
+      next?.role === 'user' &&
+      next.text === m.text &&
+      next.context?.choice === m.context?.choice &&
+      next.context?.question_id === m.context?.question_id
+    )
   })
 
 // A hint that failed and was asked again counts once.
 export const hintsUsed = (messages: StoredMessage[], questionId: string) =>
-  withoutResent(messages).filter((m) => m.role === 'user' && m.context?.choice === 'hint' && m.context.question_id === questionId).length
+  withoutResent(messages).filter(
+    (m) => m.role === 'user' && m.context?.choice === 'hint' && m.context.question_id === questionId,
+  ).length
 
 export function threadItems(
   messages: StoredMessage[],
@@ -105,7 +149,8 @@ export function threadItems(
     }
     items.push({ id: m.id, kind: 'learner', text: (m.context?.choice && o.label(m.context.choice, n)) || m.text })
   }
-  if (placeKey(here.step, here.questionId) !== at) items.push({ id: 'opened', kind: 'opened', lesson: o.lesson, place: o.where(here) })
+  if (placeKey(here.step, here.questionId) !== at)
+    items.push({ id: 'opened', kind: 'opened', lesson: o.lesson, place: o.where(here) })
   return items
 }
 
@@ -114,12 +159,27 @@ export function threadItems(
 // The first message of the whole conversation is `messages[0]` only when `earlier` is off.
 // `live`: Mây is writing a reply no learner message asked for or that is still open. Its text so far (`''` before any) comes last,
 // under today's line.
-export const homeItems = (messages: StoredMessage[], o: { declined: (topic: Topic, language?: string) => string; earlier?: boolean; live?: string; now?: Date } & DayOptions): ThreadItem[] => {
+export const homeItems = (
+  messages: StoredMessage[],
+  o: {
+    declined: (topic: Topic, language?: string) => string
+    earlier?: boolean
+    live?: string
+    now?: Date
+  } & DayOptions,
+): ThreadItem[] => {
   const days = dayAware(o)
   // Mây spoke first, in the first meeting: her greeting is the opening, so the fixed line and its suggestion stay out.
   const greeted = messages[0] ? messages[0].role === 'assistant' : o.live !== undefined
-  const items: ThreadItem[] = o.earlier || greeted ? [] : [{ id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } }]
-  for (const m of withoutResent(messages)) items.push(...days.before(m), m.role === 'assistant' ? { id: m.id, kind: 'may', text: m.declined ? o.declined(m.declined, m.declinedLanguage) : m.text } : { id: m.id, kind: 'learner', text: m.text })
+  const items: ThreadItem[] =
+    o.earlier || greeted ? [] : [{ id: 'opened', kind: 'opened', lesson: '', place: { step: 'home' } }]
+  for (const m of withoutResent(messages))
+    items.push(
+      ...days.before(m),
+      m.role === 'assistant'
+        ? { id: m.id, kind: 'may', text: m.declined ? o.declined(m.declined, m.declinedLanguage) : m.text }
+        : { id: m.id, kind: 'learner', text: m.text },
+    )
   if (o.live !== undefined) {
     items.push(...days.line(o.timeZone ? localDate(o.now ?? new Date(), o.timeZone) : null))
     if (o.live !== '') items.push({ id: 'streaming', kind: 'may', text: o.live })
@@ -128,7 +188,11 @@ export const homeItems = (messages: StoredMessage[], o: { declined: (topic: Topi
 }
 
 // What the card offers, from the stored messages of this step.
-export function cardState(step: MayStep, messages: StoredMessage[], o: { questionId?: string; checked?: boolean; transcript?: boolean }): CardState {
+export function cardState(
+  step: MayStep,
+  messages: StoredMessage[],
+  o: { questionId?: string; checked?: boolean; transcript?: boolean },
+): CardState {
   const mine = messages.filter((m) => m.role === 'user' && m.context?.step === step)
   if (step === 'video') {
     const asked = mine.at(-1)?.context?.choice
@@ -138,11 +202,18 @@ export function cardState(step: MayStep, messages: StoredMessage[], o: { questio
     const asked = mine.at(-1)?.context?.choice
     return { step, asked: asked === 'explain' || asked === 'another' ? asked : null }
   }
-  if (step === 'quiz') return { step, hints: o.questionId ? hintsUsed(messages, o.questionId) : 0, checked: o.checked ?? false }
+  if (step === 'quiz')
+    return { step, hints: o.questionId ? hintsUsed(messages, o.questionId) : 0, checked: o.checked ?? false }
   return { step, play: mine.some((m) => m.context?.choice === 'rolePlay') ? 'playing' : 'idle' }
 }
 
-export type ThreadState = { messages: StoredMessage[]; status: MayStatus; runId: string | null; partial: string; hasMore: boolean }
+export type ThreadState = {
+  messages: StoredMessage[]
+  status: MayStatus
+  runId: string | null
+  partial: string
+  hasMore: boolean
+}
 export type ThreadEvent =
   | { type: 'older'; messages: StoredMessage[]; hasMore: boolean }
   // A run that Mây started with no learner message: her opening line.
@@ -150,7 +221,13 @@ export type ThreadEvent =
   | { type: 'send'; message: StoredMessage }
   | { type: 'started'; runId: string }
   | { type: 'text'; text: string }
-  | { type: 'ended'; status: 'completed' | 'failed' | 'cancelled'; text: string; declined?: Topic; declinedLanguage?: string }
+  | {
+      type: 'ended'
+      status: 'completed' | 'failed' | 'cancelled'
+      text: string
+      declined?: Topic
+      declinedLanguage?: string
+    }
   | { type: 'refused' }
 
 export const initialThread = (loaded: LoadedConversation): ThreadState => ({
@@ -165,7 +242,11 @@ export function threadReducer(state: ThreadState, event: ThreadEvent): ThreadSta
   switch (event.type) {
     case 'older': {
       const held = new Set(state.messages.map((m) => m.id))
-      return { ...state, messages: [...event.messages.filter((m) => !held.has(m.id)), ...state.messages], hasMore: event.hasMore }
+      return {
+        ...state,
+        messages: [...event.messages.filter((m) => !held.has(m.id)), ...state.messages],
+        hasMore: event.hasMore,
+      }
     }
     case 'opened':
       return { ...state, status: 'replying', runId: event.runId, partial: '' }
@@ -181,9 +262,26 @@ export function threadReducer(state: ThreadState, event: ThreadEvent): ThreadSta
       const declined = event.status === 'failed' ? undefined : event.declined
       const reply: StoredMessage[] =
         (text || declined) && state.runId
-          ? [{ id: `run-${state.runId}`, role: 'assistant', text, context: null, at: new Date().toISOString(), ...(declined ? { declined, ...(event.declinedLanguage ? { declinedLanguage: event.declinedLanguage } : {}) } : {}) }]
+          ? [
+              {
+                id: `run-${state.runId}`,
+                role: 'assistant',
+                text,
+                context: null,
+                at: new Date().toISOString(),
+                ...(declined
+                  ? { declined, ...(event.declinedLanguage ? { declinedLanguage: event.declinedLanguage } : {}) }
+                  : {}),
+              },
+            ]
           : []
-      return { ...state, messages: [...state.messages, ...reply], status: event.status === 'failed' ? 'failed' : 'idle', runId: null, partial: '' }
+      return {
+        ...state,
+        messages: [...state.messages, ...reply],
+        status: event.status === 'failed' ? 'failed' : 'idle',
+        runId: null,
+        partial: '',
+      }
     }
     case 'refused':
       return { ...state, status: 'failed', runId: null, partial: '' }

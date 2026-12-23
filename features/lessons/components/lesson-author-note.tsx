@@ -2,7 +2,13 @@ import { useTranslations } from 'next-intl'
 import { Avatar } from '@/features/shared/components/avatar'
 
 // Who wrote a lesson a member shared, and for a lesson no admin has approved yet, the mark that says so (E11-REQ-42, E11-REQ-48).
-export function LessonAuthorNote({ author, notReviewed }: { author: { displayName: string; avatar: string | null } | null; notReviewed: boolean }) {
+export function LessonAuthorNote({
+  author,
+  notReviewed,
+}: {
+  author: { displayName: string; avatar: string | null } | null
+  notReviewed: boolean
+}) {
   const t = useTranslations('lesson')
   if (!author && !notReviewed) return null
   return (

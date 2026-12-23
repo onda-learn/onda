@@ -26,14 +26,29 @@ export async function listMyLessons(client: Client, memberId: string): Promise<R
     .order('created_at', { ascending: false })
     .order('id')
   if (error) return unavailable('listMyLessons', error)
-  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', state: stateOf(l), ...(l.decline_note ? { note: l.decline_note } : {}) })))
+  return ok(
+    data.map((l) => ({
+      id: l.id,
+      title: l.title ?? '',
+      state: stateOf(l),
+      ...(l.decline_note ? { note: l.decline_note } : {}),
+    })),
+  )
 }
 
 // The database sets the author from the session, so the member id is only for the active check.
-export async function createDraft(client: Client, memberId: string, contentLanguage: string): Promise<Result<{ id: string }>> {
+export async function createDraft(
+  client: Client,
+  memberId: string,
+  contentLanguage: string,
+): Promise<Result<{ id: string }>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
-  const { data, error } = await client.from('lessons').insert({ content_language: contentLanguage }).select('id').single()
+  const { data, error } = await client
+    .from('lessons')
+    .insert({ content_language: contentLanguage })
+    .select('id')
+    .single()
   if (error) return unavailable('createDraft', error)
   return ok({ id: data.id })
 }

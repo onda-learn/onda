@@ -37,13 +37,19 @@ describe('buildLessonList', () => {
   // E06-REQ-06.3
   it('marks each lesson done or not from the member progress', () => {
     const lessons = buildLessonList(input).courses[0]!.lectures[0]!.lessons
-    expect(lessons.map((l) => [l.id, l.done])).toEqual([['l1', true], ['l2', false]])
+    expect(lessons.map((l) => [l.id, l.done])).toEqual([
+      ['l1', true],
+      ['l2', false],
+    ])
   })
 
   // E06-REQ-08.5
   it('carries the completed-activity count of each lesson', () => {
     const lessons = buildLessonList(input).courses[0]!.lectures[0]!.lessons
-    expect(lessons.map((l) => [l.id, l.completed])).toEqual([['l1', 4], ['l2', 1]])
+    expect(lessons.map((l) => [l.id, l.completed])).toEqual([
+      ['l1', 4],
+      ['l2', 1],
+    ])
     expect(buildLessonList(input).otherLessons[0]).toMatchObject({ id: 'l3', completed: 0 })
   })
 

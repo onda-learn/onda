@@ -10,7 +10,15 @@ import type { Result } from '@/server/result'
 
 // "Share what you know" (E11-REQ-20): creates a draft and opens its conversation with Mây. The caller shows it only when a model
 // is configured (E11-REQ-28). A second tap while the first is on its way does nothing.
-export function ShareLesson({ create, hrefOf = (id) => `/lessons/${id}/draft`, failed = false }: { create: () => Promise<Result<{ id: string }>>; hrefOf?: (id: string) => string; failed?: boolean }) {
+export function ShareLesson({
+  create,
+  hrefOf = (id) => `/lessons/${id}/draft`,
+  failed = false,
+}: {
+  create: () => Promise<Result<{ id: string }>>
+  hrefOf?: (id: string) => string
+  failed?: boolean
+}) {
   const t = useTranslations('draft')
   const router = useRouter()
   const redirectOnLoss = useAccessRedirect()

@@ -12,8 +12,18 @@ describe('mayForLesson (E04-REQ-75)', () => {
     const tree = await lessonTree()
     const text = `secret-${crypto.randomUUID()}`
     await update('lesson_activities', { id: tree.videoId }, { transcript: [{ start: 0, text }] })
-    const bare = (await insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'video', position: 3, content: videoContent })).id as string
-    const empty = (await insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'video', position: 4, content: videoContent, transcript: [] })).id as string
+    const bare = (
+      await insert('lesson_activities', { lesson_id: tree.lessonId, kind: 'video', position: 3, content: videoContent })
+    ).id as string
+    const empty = (
+      await insert('lesson_activities', {
+        lesson_id: tree.lessonId,
+        kind: 'video',
+        position: 4,
+        content: videoContent,
+        transcript: [],
+      })
+    ).id as string
     await publish(tree.lessonId, admin.id)
 
     const may = await mayForLesson(member.client, member.id, { id: tree.lessonId, title: 'T', activities: [] })

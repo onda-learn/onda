@@ -66,7 +66,16 @@ const WIDE = '(min-width: 761px)'
 const TEXT = '[text-shadow:0_1px_8px_rgb(0_0_0/0.7)]'
 
 const Check = ({ className }: { className: string }) => (
-  <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" className={className}>
+  <svg
+    aria-hidden
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={3.5}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className={className}
+  >
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </svg>
 )
@@ -80,7 +89,13 @@ const Play = ({ className }: { className: string }) => (
 // One curve from this point up to the next, drawn behind the points. The map climbs: the course starts at the bottom.
 function Segment({ from, to, height, reached }: { from: number; to: number; height: number; reached: boolean }) {
   return (
-    <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute bottom-1/2 left-0 w-full overflow-visible" style={{ height }}>
+    <svg
+      aria-hidden
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      className="absolute bottom-1/2 left-0 w-full overflow-visible"
+      style={{ height }}
+    >
       <path
         d={`M${from} 100C${from} 50 ${to} 50 ${to} 0`}
         fill="none"
@@ -94,7 +109,8 @@ function Segment({ from, to, height, reached }: { from: number; to: number; heig
   )
 }
 
-const side = (x: number, near = false) => (x > 50 ? `right-full text-right ${near ? 'mr-1' : 'mr-3'}` : `left-full ${near ? 'ml-1' : 'ml-3'}`)
+const side = (x: number, near = false) =>
+  x > 50 ? `right-full text-right ${near ? 'mr-1' : 'mr-3'}` : `left-full ${near ? 'ml-1' : 'ml-3'}`
 
 // The title is the button. The picture opens the same stage for a pointer, so it stays out of the focus order.
 function Landmark({
@@ -119,8 +135,19 @@ function Landmark({
   const choose = () => title.current && onChoose(title.current)
   return (
     <div className="absolute top-1/2 size-24 -translate-x-1/2 -translate-y-1/2" style={{ left: `${x}%` }}>
-      <div aria-hidden onClick={choose} className={`relative size-full cursor-pointer rounded-full ${selected ? 'wide:ring-2 wide:ring-white/80' : ''}`}>
-        <Image src={art} alt="" width={96} height={96} unoptimized className={lecture.state === 'upcoming' ? 'opacity-70' : ''} />
+      <div
+        aria-hidden
+        onClick={choose}
+        className={`relative size-full cursor-pointer rounded-full ${selected ? 'wide:ring-2 wide:ring-white/80' : ''}`}
+      >
+        <Image
+          src={art}
+          alt=""
+          width={96}
+          height={96}
+          unoptimized
+          className={lecture.state === 'upcoming' ? 'opacity-70' : ''}
+        />
         {lecture.state === 'completed' && (
           <span className="absolute bottom-1 right-1 grid size-7 place-items-center rounded-full border-[3px] border-(--sky) bg-(--accent) text-[#101537]">
             <Check className="size-4" />
@@ -129,7 +156,12 @@ function Landmark({
       </div>
       <div className={`absolute top-1/2 w-max max-w-40 -translate-y-1/2 min-[366px]:max-w-44 ${TEXT} ${side(x, true)}`}>
         <h2 className="text-lg font-bold leading-tight text-white">
-          <button ref={title} type="button" onClick={choose} className="flex min-h-11 items-center text-inherit [text-align:inherit]">
+          <button
+            ref={title}
+            type="button"
+            onClick={choose}
+            className="flex min-h-11 items-center text-inherit [text-align:inherit]"
+          >
             {lecture.title}
           </button>
         </h2>
@@ -146,7 +178,8 @@ function Landmark({
 
 const CIRCLE = {
   done: 'size-12 bg-(--accent) text-[#101537] shadow-[0_4px_rgb(0_0_0/0.35)]',
-  current: 'size-16 border-4 border-(--accent) bg-[#183563] shadow-[0_0_0_6px_rgb(255_255_255/0.14),0_0_28px_rgb(99_240_210/0.5)]',
+  current:
+    'size-16 border-4 border-(--accent) bg-[#183563] shadow-[0_0_0_6px_rgb(255_255_255/0.14),0_0_28px_rgb(99_240_210/0.5)]',
   upcoming: 'size-12 border-2 border-[#9996ed] bg-[#454586] text-white shadow-[0_4px_#282764]',
 }
 
@@ -165,11 +198,22 @@ function StopLink({ stop, x, marker, waiting }: { stop: Stop; x: number; marker:
       {stop.state === 'done' && <Check className="size-6" />}
       {stop.state === 'upcoming' && <Play className="size-5" />}
       {stop.state === 'current' && (
-        <Image src={`/journey/${marker}`} alt="" width={40} height={40} unoptimized className={`size-10 motion-safe:animate-marker-float ${waiting ? 'motion-safe:invisible' : ''}`} />
+        <Image
+          src={`/journey/${marker}`}
+          alt=""
+          width={40}
+          height={40}
+          unoptimized
+          className={`size-10 motion-safe:animate-marker-float ${waiting ? 'motion-safe:invisible' : ''}`}
+        />
       )}
       <span className={`absolute top-1/2 w-max max-w-40 -translate-y-1/2 min-[366px]:max-w-44 ${TEXT} ${side(x)}`}>
         <span className="sr-only">{state}: </span>
-        <span className={`block text-sm font-bold uppercase tracking-wide ${stop.state === 'upcoming' ? 'text-[#c9cdf0]' : 'text-(--accent)'}`}>{t('lesson', { n: stop.number })}</span>
+        <span
+          className={`block text-sm font-bold uppercase tracking-wide ${stop.state === 'upcoming' ? 'text-[#c9cdf0]' : 'text-(--accent)'}`}
+        >
+          {t('lesson', { n: stop.number })}
+        </span>
         <span className="block text-sm font-bold leading-tight text-white">{stop.title}</span>
       </span>
     </a>
@@ -215,12 +259,23 @@ export type CourseMapViewProps = {
 // Course order is the reading and keyboard order. The path climbs, so the list is laid out from the bottom up. No stop is locked (INV-2).
 // Below 761 px the page scrolls and one action is pinned. From 761 px it is two columns: the summary and the selected stage's card on the
 // left, the map on the right in its own scroll (E05-REQ-09). The grid below places the same elements for both.
-export function CourseMapView({ title, theme, map, counters, links = { home: '/', lessons: '/lessons' }, travelFrom = null, showStage = false }: CourseMapViewProps) {
+export function CourseMapView({
+  title,
+  theme,
+  map,
+  counters,
+  links = { home: '/', lessons: '/lessons' },
+  travelFrom = null,
+  showStage = false,
+}: CourseMapViewProps) {
   const t = useTranslations('courseMap')
   const shell = useTranslations('shell')
   const { sky, landmarks, marker } = THEMES[theme]
   const backdrop = BACKDROPS[theme]
-  const still = backdrop && { backgroundImage: `url(/journey/${theme}/${backdrop.still.file}),${gradient(backdrop.stops)}`, backgroundSize: `${backdrop.still.size.join('px ')}px,auto` }
+  const still = backdrop && {
+    backgroundImage: `url(/journey/${theme}/${backdrop.still.file}),${gradient(backdrop.stops)}`,
+    backgroundSize: `${backdrop.still.size.join('px ')}px,auto`,
+  }
   const points = toPoints(map.lectures)
   const hereAt = points.findIndex((p) => p.kind === 'stop' && p.stop.state === 'current')
   const percent = map.total === 0 ? 0 : Math.round((map.done / map.total) * 100)
@@ -258,18 +313,32 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
   }
 
   const locate = () =>
-    list.current?.querySelector('[data-here]')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+    list.current?.querySelector('[data-here]')?.scrollIntoView({
+      block: 'center',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    })
 
   const card = (props: Pick<ComponentProps<typeof StageCard>, 'titleId' | 'Title'>) =>
-    stage && <StageCard lecture={stage} place={selected + 1} total={map.lectures.length} current={map.current} {...props} />
+    stage && (
+      <StageCard lecture={stage} place={selected + 1} total={map.lectures.length} current={map.current} {...props} />
+    )
 
   return (
-    <main className="relative isolate flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden" style={{ ...sky, ...still }}>
+    <main
+      className="relative isolate flex min-h-dvh flex-col text-white wide:h-dvh wide:overflow-hidden"
+      style={{ ...sky, ...still }}
+    >
       {backdrop && (
         <div
           aria-hidden
           className="sky-drift pointer-events-none absolute inset-0 -z-10"
-          style={{ backgroundImage: `url(/journey/${theme}/${backdrop.drift.file})`, backgroundSize: `${backdrop.drift.size.join('px ')}px`, '--drift': `${backdrop.drift.size[0]}px 0` } as CSSProperties}
+          style={
+            {
+              backgroundImage: `url(/journey/${theme}/${backdrop.drift.file})`,
+              backgroundSize: `${backdrop.drift.size.join('px ')}px`,
+              '--drift': `${backdrop.drift.size[0]}px 0`,
+            } as CSSProperties
+          }
         />
       )}
       <div className="flex flex-1 flex-col wide:mx-auto wide:grid wide:min-h-0 wide:w-full wide:max-w-[1190px] wide:grid-cols-[38%_1fr] wide:grid-rows-[4rem_minmax(0,1fr)_auto] wide:gap-x-[5%] wide:px-9">
@@ -301,7 +370,14 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
                 aria-label={t('here')}
                 className="absolute right-compact top-0 grid size-11 place-items-center rounded-full border border-white/25 bg-white/5 text-(--accent) min-[366px]:right-gutter wide:static wide:mt-4 wide:inline-flex wide:w-auto wide:gap-2 wide:rounded-md wide:px-4"
               >
-                <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="size-6">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  className="size-6"
+                >
                   <circle cx="12" cy="12" r="9" />
                   <circle cx="12" cy="12" r="4" />
                 </svg>
@@ -317,8 +393,14 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
               // The path is lit up to the current stop, or to the end when the course is done.
               const reached = map.complete || n < hereAt
               return (
-                <li key={p.kind === 'lecture' ? p.lecture.id : p.stop.lessonId} className="relative shrink-0" style={{ height: rowHeight(p) }}>
-                  {next && <Segment from={xOf(p, n)} to={xOf(next, n + 1)} height={segmentHeight(p, next)} reached={reached} />}
+                <li
+                  key={p.kind === 'lecture' ? p.lecture.id : p.stop.lessonId}
+                  className="relative shrink-0"
+                  style={{ height: rowHeight(p) }}
+                >
+                  {next && (
+                    <Segment from={xOf(p, n)} to={xOf(next, n + 1)} height={segmentHeight(p, next)} reached={reached} />
+                  )}
                   {p.kind === 'lecture' ? (
                     <Landmark
                       lecture={p.lecture}
@@ -346,12 +428,21 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
                 className="pointer-events-none absolute z-10 -translate-x-1/2 translate-y-1/2 motion-reduce:hidden"
                 style={{ left: `${pointAlong(points, originAt).left}%`, bottom: pointAlong(points, originAt).bottom }}
               >
-                <Image src={`/journey/${theme}/${marker}.svg`} alt="" width={40} height={40} unoptimized className="size-10" />
+                <Image
+                  src={`/journey/${theme}/${marker}.svg`}
+                  alt=""
+                  width={40}
+                  height={40}
+                  unoptimized
+                  className="size-10"
+                />
               </li>
             )}
           </ol>
         </div>
-        <div className={`sticky bottom-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:static wide:col-start-1 wide:row-start-3 wide:bg-transparent wide:backdrop-blur-none ${map.current ? 'wide:hidden' : ''}`}>
+        <div
+          className={`sticky bottom-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:static wide:col-start-1 wide:row-start-3 wide:bg-transparent wide:backdrop-blur-none ${map.current ? 'wide:hidden' : ''}`}
+        >
           <div className="mx-auto w-full max-w-column px-compact pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 min-[366px]:px-gutter wide:max-w-none wide:px-0 wide:pb-6">
             {map.current ? (
               <a
@@ -369,7 +460,10 @@ export function CourseMapView({ title, theme, map, counters, links = { home: '/'
                     <Check className="size-6" />
                     {t('completeTitle')}
                   </p>
-                  <a href={links.lessons} className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)">
+                  <a
+                    href={links.lessons}
+                    className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)"
+                  >
                     {t('allLessons')}
                   </a>
                 </div>

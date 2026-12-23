@@ -4,8 +4,15 @@ import { buildSearchLessons } from '@/features/learning/services/build-search-le
 // E13-REQ-33
 describe('buildSearchLessons', () => {
   const input = {
-    courses: [{ id: 'c1', title: 'Alpha' }, { id: 'c2', title: 'Beta' }],
-    lectures: [{ id: 'lec1', course_id: 'c1' }, { id: 'lec2', course_id: 'c2' }, { id: 'lec3', course_id: 'hidden' }],
+    courses: [
+      { id: 'c1', title: 'Alpha' },
+      { id: 'c2', title: 'Beta' },
+    ],
+    lectures: [
+      { id: 'lec1', course_id: 'c1' },
+      { id: 'lec2', course_id: 'c2' },
+      { id: 'lec3', course_id: 'hidden' },
+    ],
     placements: [
       { lecture_id: 'lec1', lesson_id: 'l1' },
       { lecture_id: 'lec2', lesson_id: 'l1' },

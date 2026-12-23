@@ -32,7 +32,8 @@ const member = async (state: Parameters<typeof newCaller>[0] = {}) => {
 
 beforeAll(async () => {
   fake = await startFakeModel((request) => reply(request.body.messages.at(-1)!.content))
-  for (const level of ['log', 'error', 'warn'] as const) vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
+  for (const level of ['log', 'error', 'warn'] as const)
+    vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
 })
 beforeEach(() => {
   vi.stubEnv('ONDA_MODEL_DIALOGUE', 'openai-compatible:test-model')
@@ -54,8 +55,10 @@ afterAll(async () => {
 })
 
 const stepsOf = (runId: string) => sql`select * from public.agent_run_steps where run_id = ${runId} order by position`
-const statusOf = async (runId: string) => (await service.from('agent_runs').select('status, error_code').eq('id', runId).single()).data
-const attempt = (runId: string, extra: Partial<Parameters<typeof runAgent>[2]> = {}) => runAgent(sql, runId, { retryCount: 0, retryLimit: 2, ...extra })
+const statusOf = async (runId: string) =>
+  (await service.from('agent_runs').select('status, error_code').eq('id', runId).single()).data
+const attempt = (runId: string, extra: Partial<Parameters<typeof runAgent>[2]> = {}) =>
+  runAgent(sql, runId, { retryCount: 0, retryLimit: 2, ...extra })
 // A reply is chosen by the marker in the last member message.
 const marked = (marker: string, then: FakeReply) => {
   const before = reply
@@ -75,21 +78,39 @@ describe('a run through the real model path', () => {
     const who = await member()
     const answer = unique('answer')
     secrets.push(answer)
-    const text = marked('plain', { parts: [answer.slice(0, 5), answer.slice(5)], model: 'answering-model', usage: { prompt: 21, completion: 6, cached: 8 } })
+    const text = marked('plain', {
+      parts: [answer.slice(0, 5), answer.slice(5)],
+      model: 'answering-model',
+      usage: { prompt: 21, completion: 6, cached: 8 },
+    })
     const runId = await startRunOk(who, text)
     const run = await finalRun(who, runId)
 
     expect(run).toMatchObject({ status: 'completed', error_code: null })
     const messages = await messagesOf(who, run.conversation_id)
-    expect(messages.map((m) => [m.role, m.content])).toEqual([['user', textParts(text)], ['assistant', textParts(answer)]])
+    expect(messages.map((m) => [m.role, m.content])).toEqual([
+      ['user', textParts(text)],
+      ['assistant', textParts(answer)],
+    ])
     const [step] = await stepsOf(runId)
-    expect(step).toMatchObject({ kind: 'model_call', model_class: 'dialogue', model: 'answering-model', input_tokens: 21, output_tokens: 6, cached_input_tokens: 8, error_code: null })
+    expect(step).toMatchObject({
+      kind: 'model_call',
+      model_class: 'dialogue',
+      model: 'answering-model',
+      input_tokens: 21,
+      output_tokens: 6,
+      cached_input_tokens: 8,
+      error_code: null,
+    })
     expect(step!.started_at.getTime()).toBeLessThanOrEqual(step!.first_token_at.getTime())
     expect(step!.first_token_at.getTime()).toBeLessThanOrEqual(step!.ended_at.getTime())
 
     const [sent] = fake.requests.filter((r) => r.body.messages.some((m) => m.content === text))
     expect(sent!.body.max_tokens).toBe(may.maxOutputTokens)
-    expect(sent!.body.messages).toEqual([{ role: 'system', content: systemText(may) }, { role: 'user', content: text }])
+    expect(sent!.body.messages).toEqual([
+      { role: 'system', content: systemText(may) },
+      { role: 'user', content: text },
+    ])
     expect(sent!.authorization).toBe(`Bearer ${FAKE_KEY}`)
   })
 
@@ -117,7 +138,10 @@ describe('a run through the real model path', () => {
     expect(await stopRun(who.client, runId)).toEqual({ success: true, data: null })
     const run = await finalRun(who, runId)
     expect(run).toMatchObject({ status: 'cancelled', error_code: null })
-    expect((await messagesOf(who, run.conversation_id)).at(-1)).toMatchObject({ role: 'assistant', content: textParts('one ') })
+    expect((await messagesOf(who, run.conversation_id)).at(-1)).toMatchObject({
+      role: 'assistant',
+      content: textParts('one '),
+    })
   })
 
   it.each([
@@ -194,16 +218,31 @@ async function listen(who: Caller, runId: string): Promise<Listener> {
     .on('broadcast', { event: 'text' }, ({ payload }) => texts.push(payload as TextBatch))
     .on('broadcast', { event: 'end' }, ({ payload }) => ends.push(payload as EndEvent))
     .on('broadcast', { event: 'forged' }, ({ payload }) => texts.push(payload as TextBatch))
-  const status = new Promise<string>((resolve) => channel.subscribe((s) => ['SUBSCRIBED', ...NO_ACCESS].includes(s) && resolve(s)))
-  return { texts, ends, status, send: async () => channel.send({ type: 'broadcast', event: 'forged', payload: { attempt: 9, seq: 0, text: 'forged' } }) }
+  const status = new Promise<string>((resolve) =>
+    channel.subscribe((s) => ['SUBSCRIBED', ...NO_ACCESS].includes(s) && resolve(s)),
+  )
+  return {
+    texts,
+    ends,
+    status,
+    send: async () =>
+      channel.send({ type: 'broadcast', event: 'forged', payload: { attempt: 9, seq: 0, text: 'forged' } }),
+  }
 }
 
-const longReply = (): FakeReply => ({ parts: Array.from({ length: 8 }, (_, i) => `part-${i} ${'w'.repeat(150)} `), pauseMs: 100 })
+const longReply = (): FakeReply => ({
+  parts: Array.from({ length: 8 }, (_, i) => `part-${i} ${'w'.repeat(150)} `),
+  pauseMs: 100,
+})
 
 describe('the channel of a run', () => {
   it('delivers ordered batches and the end event to the owner, and nothing to anyone else', async () => {
     const owner = await member()
-    const [other, admin, suspended] = await Promise.all([member(), member({ is_admin: true }), member({ status: 'suspended' })])
+    const [other, admin, suspended] = await Promise.all([
+      member(),
+      member({ is_admin: true }),
+      member({ status: 'suspended' }),
+    ])
     const { runId, conversationId } = await newThread(owner.id, { text: marked('channel', longReply()) })
 
     const heard = await Promise.all([owner, other, admin, suspended, signedOut()].map((who) => listen(who, runId)))
@@ -246,7 +285,9 @@ describe('the channel of a run', () => {
     const owner = await member()
     await owner.client.realtime.setAuth()
     const status = await new Promise<string>((resolve) =>
-      owner.client.channel('agent-run:not-a-uuid', { config: { private: true } }).subscribe((s) => ['SUBSCRIBED', ...NO_ACCESS].includes(s) && resolve(s)),
+      owner.client
+        .channel('agent-run:not-a-uuid', { config: { private: true } })
+        .subscribe((s) => ['SUBSCRIBED', ...NO_ACCESS].includes(s) && resolve(s)),
     )
     expect(NO_ACCESS).toContain(status)
   })
@@ -258,13 +299,28 @@ describe('the channel of a run', () => {
     await attempt(withSends.runId)
     const broken = await newThread((await member()).id, { text })
     const failing = new Proxy(sql, {
-      apply: (target, self, args: [TemplateStringsArray]) => (String(args[0]?.[0]).includes('realtime.send') ? Promise.reject(new Error('down')) : Reflect.apply(target, self, args)),
+      apply: (target, self, args: [TemplateStringsArray]) =>
+        String(args[0]?.[0]).includes('realtime.send')
+          ? Promise.reject(new Error('down'))
+          : Reflect.apply(target, self, args),
     })
     const started = Date.now()
     await runAgent(failing, broken.runId, { retryCount: 0, retryLimit: 2 })
     expect(Date.now() - started).toBeLessThan(5000)
     expect(await statusOf(broken.runId)).toEqual({ status: 'completed', error_code: null })
-    const [a, b] = await Promise.all([withSends, broken].map(async (t) => (await service.from('agent_messages').select('content').eq('run_id', t.runId).eq('role', 'assistant').single()).data))
+    const [a, b] = await Promise.all(
+      [withSends, broken].map(
+        async (t) =>
+          (
+            await service
+              .from('agent_messages')
+              .select('content')
+              .eq('run_id', t.runId)
+              .eq('role', 'assistant')
+              .single()
+          ).data,
+      ),
+    )
     expect(b).toEqual(a)
   })
 })
@@ -322,7 +378,10 @@ describe('following a run in the browser', () => {
     await owner.client.realtime.disconnect()
     await running
     await owner.client.realtime.connect()
-    await Promise.race([following, new Promise((_, fail) => setTimeout(() => fail(new Error('the follower never saw the end')), 20_000))])
+    await Promise.race([
+      following,
+      new Promise((_, fail) => setTimeout(() => fail(new Error('the follower never saw the end')), 20_000)),
+    ])
 
     const final = seen.at(-1)!
     expect(final.ended).toEqual({ status: 'completed', errorCode: null })
@@ -333,12 +392,17 @@ describe('following a run in the browser', () => {
 
 describe('the logs and the stored errors of these runs', () => {
   it('hold no key, prompt, reply or provider text', async () => {
-    const stored = JSON.stringify((await service.from('agent_runs').select('error_code, status').like('definition_hash', '%')).data)
+    const stored = JSON.stringify(
+      (await service.from('agent_runs').select('error_code, status').like('definition_hash', '%')).data,
+    )
     for (const secret of [FAKE_KEY, PROVIDER_TEXT, ...secrets]) {
       expect(logged()).not.toContain(secret)
       expect(stored).not.toContain(secret)
     }
-    for (const text of fake.requests.flatMap((r) => r.body.messages.map((m) => m.content)).filter((c) => /^[a-z0-9]+ [0-9a-f-]{36}$/.test(c))) expect(logged()).not.toContain(text)
+    for (const text of fake.requests
+      .flatMap((r) => r.body.messages.map((m) => m.content))
+      .filter((c) => /^[a-z0-9]+ [0-9a-f-]{36}$/.test(c)))
+      expect(logged()).not.toContain(text)
     expect(logged()).toMatch(/code=model_unauthorized/)
   })
 })

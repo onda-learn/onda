@@ -15,7 +15,13 @@ const passages = [
 
 describe('captionAt', () => {
   it('shows a passage from its start until the next one starts', () => {
-    expect([1.9, 2, 6.4, 6.5, 19.9].map((s) => captionAt(passages, s)?.text)).toEqual([undefined, 'one', 'one', 'two', 'two'])
+    expect([1.9, 2, 6.4, 6.5, 19.9].map((s) => captionAt(passages, s)?.text)).toEqual([
+      undefined,
+      'one',
+      'one',
+      'two',
+      'two',
+    ])
   })
 
   it('shows the last passage for one second per 15 characters', () => {
@@ -58,8 +64,12 @@ describe('trackToShow', () => {
   })
 
   it('counts a regional track as its language, after an exact match', () => {
-    expect(trackToShow({ tracks: [track('en-GB'), track('fr')], lessonLanguage: 'fr' }, 'en', null)?.language).toBe('en-GB')
-    expect(trackToShow({ tracks: [track('en-GB'), track('en')], lessonLanguage: 'fr' }, 'en', null)?.language).toBe('en')
+    expect(trackToShow({ tracks: [track('en-GB'), track('fr')], lessonLanguage: 'fr' }, 'en', null)?.language).toBe(
+      'en-GB',
+    )
+    expect(trackToShow({ tracks: [track('en-GB'), track('en')], lessonLanguage: 'fr' }, 'en', null)?.language).toBe(
+      'en',
+    )
   })
 
   it('shows nothing without a track', () => {
@@ -72,7 +82,10 @@ describe('the choice kept on the device', () => {
 
   it('is none at first, then the last choice', () => {
     const kept = new Map<string, string>()
-    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => kept.set(k, v) })
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => kept.set(k, v),
+    })
     expect(captionChoice()).toBeNull()
     rememberCaptionChoice('off')
     expect(captionChoice()).toBe('off')
@@ -95,18 +108,30 @@ describe('the captions on the video step', () => {
     // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
     renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
   const lesson = { lessonTitle: 'L', videoTitle: 'V', activityIndex: 1, activityCount: 2 }
-  const captions = (language: string | null) => render(createElement(LessonCaptions, { languages: ['en', 'vi'], language, text: 'Xin chào', onChoose: () => {} }))
+  const captions = (language: string | null) =>
+    render(createElement(LessonCaptions, { languages: ['en', 'vi'], language, text: 'Xin chào', onChoose: () => {} }))
 
   it('offer off and each language by its own name, and mark the language of the text', () => {
     const html = captions('vi')
     expect(html).toMatch(/<p[^>]*lang="vi"[^>]*>Xin chào<\/p>/)
-    expect([...html.matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1])).toEqual([en.lesson.captionsOff, 'English', 'Tiếng Việt'])
+    expect([...html.matchAll(/<option[^>]*>([^<]*)</g)].map((m) => m[1])).toEqual([
+      en.lesson.captionsOff,
+      'English',
+      'Tiếng Việt',
+    ])
     expect(captions(null)).not.toContain('Xin chào')
   })
 
   it('come right after the player frame, with no live region that reads them out', () => {
     expect(captions('vi')).not.toMatch(/aria-live|role="(status|alert|log)"/)
-    const html = render(createElement(LessonVideoView, { lesson, state: 'ready', quizHref: '/q', captions: createElement('i', null, 'CAP') }))
+    const html = render(
+      createElement(LessonVideoView, {
+        lesson,
+        state: 'ready',
+        quizHref: '/q',
+        captions: createElement('i', null, 'CAP'),
+      }),
+    )
     expect(html).toMatch(/aria-label="Video: V"[^>]*>.*<\/div><i>CAP<\/i>/)
   })
 })

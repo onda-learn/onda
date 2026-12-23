@@ -6,7 +6,13 @@ import { buildLessonList } from '@/features/learning/services/build-lesson-list'
 import { buildSearchLessons } from '@/features/learning/services/build-search-lessons'
 import type { SearchLesson } from '@/features/learning/components/lesson-search-list'
 import { requireActiveMember } from '@/server/auth/active-member'
-import { singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema, type Slide, type VideoContent } from '@/server/lessons/lesson-content'
+import {
+  singleChoiceQuestionSchema,
+  slidesContentSchema,
+  videoContentSchema,
+  type Slide,
+  type VideoContent,
+} from '@/server/lessons/lesson-content'
 import { z } from 'zod'
 import { fail, ok, type Result } from '@/server/result'
 import { readAll } from '@/server/supabase/read-all'
@@ -20,7 +26,14 @@ type Client = SupabaseClient<Database>
 
 export type LessonQuestion = { id: string; position: number; prompt: string; choices: { id: string; text: string }[] }
 const KINDS = ['video', 'slides', 'quiz'] as const
-export type LessonActivity = { id: string; kind: (typeof KINDS)[number]; position: number; video: VideoContent | null; slides: Slide[]; questions: LessonQuestion[] }
+export type LessonActivity = {
+  id: string
+  kind: (typeof KINDS)[number]
+  position: number
+  video: VideoContent | null
+  slides: Slide[]
+  questions: LessonQuestion[]
+}
 export type LessonView = {
   id: string
   title: string
@@ -43,20 +56,32 @@ function failure(where: string, error: { code?: string; message: string }): Resu
 
 const toQuestion = (row: { id: string; position: number; content: unknown }): LessonQuestion[] => {
   const parsed = singleChoiceQuestionSchema.safeParse(row.content)
-  return parsed.success ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }] : []
+  return parsed.success
+    ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }]
+    : []
 }
 
-export async function listLessons(client: Client, memberId: string): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
+export async function listLessons(
+  client: Client,
+  memberId: string,
+): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
   const [courses, lectures, placements, lessons, progress] = await Promise.all([
     client.from('courses').select('id, title, theme').eq('status', 'published').order('published_at').order('title'),
     client.from('lectures').select('id, course_id, title, position'),
     client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
     client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),
     readAll((from, to) =>
-      client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+      client
+        .from('activity_progress')
+        .select('lesson_id, activity_id')
+        .eq('member_id', memberId)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
     ),
   ])
-  for (const r of [courses, lectures, placements, lessons, progress]) if (r.error) return failure('listLessons', r.error)
+  for (const r of [courses, lectures, placements, lessons, progress])
+    if (r.error) return failure('listLessons', r.error)
 
   const activityCounts = Object.fromEntries(lessons.data!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
   return ok(
@@ -77,12 +102,26 @@ export async function listSearchLessons(client: Client, memberId: string): Promi
     client.from('courses').select('id, title').eq('status', 'published'),
     client.from('lectures').select('id, course_id'),
     readAll((from, to) => client.from('lecture_lessons').select('lecture_id, lesson_id').order('id').range(from, to)),
-    readAll((from, to) => client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published').order('id').range(from, to)),
     readAll((from, to) =>
-      client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+      client
+        .from('lessons')
+        .select('id, title, status, lesson_activities(count)')
+        .eq('status', 'published')
+        .order('id')
+        .range(from, to),
+    ),
+    readAll((from, to) =>
+      client
+        .from('activity_progress')
+        .select('lesson_id, activity_id')
+        .eq('member_id', memberId)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
     ),
   ])
-  for (const r of [courses, lectures, placements, lessons, progress]) if (r.error) return failure('listSearchLessons', r.error)
+  for (const r of [courses, lectures, placements, lessons, progress])
+    if (r.error) return failure('listSearchLessons', r.error)
   return ok(
     buildSearchLessons({
       courses: courses.data!,
@@ -100,19 +139,28 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
   if (!active.success) return active
   if (!isId(lessonId)) return fail('not_found')
 
-  const lesson = await client.from('lessons').select('id, title, goal, status, shared_at').eq('id', lessonId).maybeSingle()
+  const lesson = await client
+    .from('lessons')
+    .select('id, title, goal, status, shared_at')
+    .eq('id', lessonId)
+    .maybeSingle()
   if (lesson.error) return failure('getLessonView lesson', lesson.error)
   if (!lesson.data) return fail('not_found')
 
   const [activities, questions, progress, attempts, placement, author] = await Promise.all([
     client.from('lesson_activities').select('id, kind, position, content').eq('lesson_id', lessonId).order('position'),
-    client.from('quiz_questions').select('id, activity_id, position, content').eq('lesson_id', lessonId).order('position'),
+    client
+      .from('quiz_questions')
+      .select('id, activity_id, position, content')
+      .eq('lesson_id', lessonId)
+      .order('position'),
     client.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId),
     client.from('question_attempts').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId),
     client.from('lecture_lessons').select('lecture_id').eq('lesson_id', lessonId).limit(1).maybeSingle(),
     lesson.data.shared_at ? client.rpc('lesson_author', { p_lesson: lessonId }) : null,
   ])
-  for (const r of [activities, questions, progress, attempts, placement, author]) if (r?.error) return failure('getLessonView', r.error)
+  for (const r of [activities, questions, progress, attempts, placement, author])
+    if (r?.error) return failure('getLessonView', r.error)
   if (activities.data!.length === 0) return fail('not_found')
 
   const lecture = placement.data
@@ -164,7 +212,10 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   if (questionIds.length === 0) return ok([])
 
   // A question of a deleted lesson is hidden by RLS and drops out here.
-  const questions = await client.from('quiz_questions').select('id, lesson_id, activity_id, position, content').in('id', questionIds)
+  const questions = await client
+    .from('quiz_questions')
+    .select('id, lesson_id, activity_id, position, content')
+    .in('id', questionIds)
   if (questions.error) return failure('listReview questions', questions.error)
   const lessonIds = [...new Set(questions.data.map((q) => q.lesson_id))]
   const [lessons, activities, list] = await Promise.all([
@@ -176,7 +227,10 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   if (activities.error) return failure('listReview activities', activities.error)
   if (!list.success) return list
   // The review follows the lesson list: courses, lectures and lessons in order, then the loose lessons.
-  const listed = [...list.data.courses.flatMap((c) => c.lectures.flatMap((l) => l.lessons)), ...list.data.otherLessons].map((l) => l.id)
+  const listed = [
+    ...list.data.courses.flatMap((c) => c.lectures.flatMap((l) => l.lessons)),
+    ...list.data.otherLessons,
+  ].map((l) => l.id)
   const rank = (id: string) => {
     const i = listed.indexOf(id)
     return i < 0 ? listed.length : i
@@ -190,7 +244,11 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
         title: l.title ?? '',
         questions: questions.data
           .filter((q) => q.lesson_id === l.id)
-          .sort((a, b) => (activityPosition.get(a.activity_id) ?? 0) - (activityPosition.get(b.activity_id) ?? 0) || a.position - b.position)
+          .sort(
+            (a, b) =>
+              (activityPosition.get(a.activity_id) ?? 0) - (activityPosition.get(b.activity_id) ?? 0) ||
+              a.position - b.position,
+          )
           .flatMap((q) => toQuestion(q).map((x) => ({ id: x.id, prompt: x.prompt }))),
       }))
       .filter((l) => l.questions.length > 0)
@@ -209,25 +267,47 @@ export type ReviewQuestion = {
 }
 
 // A question the member has answered before, with the choice they gave last. Never the key.
-export async function getReviewQuestion(client: Client, memberId: string, questionId: string): Promise<Result<ReviewQuestion>> {
+export async function getReviewQuestion(
+  client: Client,
+  memberId: string,
+  questionId: string,
+): Promise<Result<ReviewQuestion>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   if (!isId(questionId)) return fail('not_found')
 
   const [attempt, question] = await Promise.all([
-    client.from('question_attempts').select('response').eq('member_id', memberId).eq('question_id', questionId).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    client.from('quiz_questions').select('id, lesson_id, activity_id, position, content').eq('id', questionId).maybeSingle(),
+    client
+      .from('question_attempts')
+      .select('response')
+      .eq('member_id', memberId)
+      .eq('question_id', questionId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    client
+      .from('quiz_questions')
+      .select('id, lesson_id, activity_id, position, content')
+      .eq('id', questionId)
+      .maybeSingle(),
   ])
   if (attempt.error) return failure('getReviewQuestion attempt', attempt.error)
   if (question.error) return failure('getReviewQuestion question', question.error)
   const earlier = attempt.data?.response
-  const earlierChoiceId = typeof earlier === 'object' && earlier !== null && 'choice_id' in earlier && typeof earlier.choice_id === 'string' ? earlier.choice_id : null
+  const earlierChoiceId =
+    typeof earlier === 'object' && earlier !== null && 'choice_id' in earlier && typeof earlier.choice_id === 'string'
+      ? earlier.choice_id
+      : null
   const [parsed] = question.data ? toQuestion(question.data) : []
   if (!question.data || !parsed) return fail('not_found')
 
   const [lesson, activities] = await Promise.all([
     client.from('lessons').select('title').eq('id', question.data.lesson_id).maybeSingle(),
-    client.from('lesson_activities').select('id, kind, position').eq('lesson_id', question.data.lesson_id).order('position'),
+    client
+      .from('lesson_activities')
+      .select('id, kind, position')
+      .eq('lesson_id', question.data.lesson_id)
+      .order('position'),
   ])
   if (lesson.error) return failure('getReviewQuestion lesson', lesson.error)
   if (activities.error) return failure('getReviewQuestion activities', activities.error)
@@ -235,5 +315,12 @@ export async function getReviewQuestion(client: Client, memberId: string, questi
   const quizPosition = activities.data.find((a) => a.id === activity_id)?.position ?? 1
   const replayPosition = replayPositionOf(activities.data, quizPosition)
 
-  return ok({ lessonId: lesson_id, lessonTitle: lesson.data?.title ?? '', activityId: activity_id, question: parsed, earlierChoiceId, replayPosition })
+  return ok({
+    lessonId: lesson_id,
+    lessonTitle: lesson.data?.title ?? '',
+    activityId: activity_id,
+    question: parsed,
+    earlierChoiceId,
+    replayPosition,
+  })
 }

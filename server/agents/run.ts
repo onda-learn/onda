@@ -22,10 +22,22 @@ type Sql = postgres.Sql
 // How often a running call proves it is alive and looks for a stop request.
 const TICK_MS = 1000
 
-export type RunOptions = { retryCount: number; retryLimit: number; agents?: Record<string, AgentDefinition>; tools?: ToolRegistry; tickMs?: number; idleMs?: number }
+export type RunOptions = {
+  retryCount: number
+  retryLimit: number
+  agents?: Record<string, AgentDefinition>
+  tools?: ToolRegistry
+  tickMs?: number
+  idleMs?: number
+}
 
 // Ends a run that has not ended. Returns whether this call ended it.
-async function endRun(sql: postgres.Sql | postgres.TransactionSql, runId: string, status: 'completed' | 'failed' | 'cancelled', errorCode: string | null) {
+async function endRun(
+  sql: postgres.Sql | postgres.TransactionSql,
+  runId: string,
+  status: 'completed' | 'failed' | 'cancelled',
+  errorCode: string | null,
+) {
   const rows = await sql`
     update public.agent_runs set status = ${status}, error_code = ${errorCode}, finished_at = now()
     where id = ${runId} and status in ('queued', 'running', 'waiting') returning id`
@@ -41,7 +53,8 @@ export async function failRun(sql: Sql, runId: string, code: string) {
 
 type Stored = { run_id: string; role: string; content: unknown; context: unknown; created_at: Date }
 const callPart = (c: ToolCall) => ({ type: 'tool-call', toolCallId: c.id, toolName: c.name, input: c.input })
-const partsOf = (content: unknown): Record<string, unknown>[] => (Array.isArray(content) ? (content as Record<string, unknown>[]) : [])
+const partsOf = (content: unknown): Record<string, unknown>[] =>
+  Array.isArray(content) ? (content as Record<string, unknown>[]) : []
 
 // The calls of the last assistant message that have no result yet. A retry finds them here and runs them: no
 // finished call repeats, and no call is lost.
@@ -63,30 +76,46 @@ const loadedSkills = (messages: Stored[]) =>
       .flatMap((m) => partsOf(m.content))
       .flatMap((p) => {
         const output = p.output as { type?: string; value?: { skill?: unknown } } | undefined
-        return p.toolName === LOAD_SKILL && output?.type === 'json' && typeof output.value?.skill === 'string' ? [output.value.skill] : []
+        return p.toolName === LOAD_SKILL && output?.type === 'json' && typeof output.value?.skill === 'string'
+          ? [output.value.skill]
+          : []
       }),
   )
 
 // For each tool a skill names, the skills that name it. Such a tool is refused until one of them is loaded.
 export function gatesOf(agent: AgentDefinition) {
   const gates = new Map<string, string[]>()
-  for (const name of agent.skills) for (const tool of readSkill(name, agent.skillsDir).tools) gates.set(tool, [...(gates.get(tool) ?? []), name])
+  for (const name of agent.skills)
+    for (const tool of readSkill(name, agent.skillsDir).tools) gates.set(tool, [...(gates.get(tool) ?? []), name])
   return gates
 }
 
 // The member's live memories, newest first, read as the member. Read again before each model call, so a memory written or removed in this run counts.
 const memoriesOf = (sql: Sql, memberId: string) =>
-  asMember(sql, memberId, true, (tx) => tx<{ id: string; text: string }[]>`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at desc, id`)
+  asMember(
+    sql,
+    memberId,
+    true,
+    (tx) =>
+      tx<
+        { id: string; text: string }[]
+      >`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at desc, id`,
+  )
 
 // What the learner removed since the oldest message the model is sent, newest first, text only. Without it the model finds the
 // removed fact again in that message and calls it remembered.
 const removedOf = (sql: Sql, memberId: string, since: Date | undefined) =>
   since
-    ? asMember(sql, memberId, true, async (tx) => (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 20)`).map((r) => r.body))
+    ? asMember(sql, memberId, true, async (tx) =>
+        (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 20)`).map(
+          (r) => r.body,
+        ),
+      )
     : []
 
 async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
-  const [run] = await sql`select conversation_id, member_id, agent_key, entry_skill, status, (select lesson_id from public.agent_conversations c where c.id = agent_runs.conversation_id) as lesson_id from public.agent_runs where id = ${runId}`
+  const [run] =
+    await sql`select conversation_id, member_id, agent_key, entry_skill, status, (select lesson_id from public.agent_conversations c where c.id = agent_runs.conversation_id) as lesson_id from public.agent_runs where id = ${runId}`
   // The queue delivers at least once, so a run that has ended can arrive again.
   if (!run || (run.status !== 'queued' && run.status !== 'running')) return
   const agent = (opts.agents ?? registry)[run.agent_key]
@@ -104,7 +133,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   }
 
   // Anyone can call the start function with any agent key and skill name, so the worker checks both before a model call.
-  const [row] = await sql`select is_admin from public.members where id = ${run.member_id} and status = 'active' and not is_deleted`
+  const [row] =
+    await sql`select is_admin from public.members where id = ${run.member_id} and status = 'active' and not is_deleted`
   if (!row) return failRun(sql, runId, 'member_not_active')
   const member: Member = { id: run.member_id, isAdmin: row.is_admin }
   if (!agent.allow(member)) return failRun(sql, runId, 'agent_not_allowed')
@@ -118,11 +148,18 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const gates = gatesOf(agent)
   const conversation = (): Conversation => {
     const context = messages.findLast((m) => m.role === 'user')?.context
-    return { lessonId: run.lesson_id, context: context && typeof context === 'object' ? (context as Record<string, unknown>) : null }
+    return {
+      lessonId: run.lesson_id,
+      context: context && typeof context === 'object' ? (context as Record<string, unknown>) : null,
+    }
   }
 
-  let [{ next: position }] = (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [{ next: number }]
-  const messages = (await sql`select run_id, role, content, context, created_at from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
+  let [{ next: position }] =
+    (await sql`select coalesce(max(position), 0) + 1 as next from public.agent_run_steps where run_id = ${runId}`) as [
+      { next: number },
+    ]
+  const messages =
+    (await sql`select run_id, role, content, context, created_at from public.agent_messages where conversation_id = ${run.conversation_id} order by seq`) as unknown as Stored[]
   const append = async (tx: postgres.Sql | postgres.TransactionSql, role: 'assistant' | 'tool', content: unknown[]) => {
     await tx`
       insert into public.agent_messages (id, conversation_id, member_id, run_id, role, content)
@@ -152,13 +189,32 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const toolStep = async (call: ToolCall) => {
     const startedAt = new Date()
     const tool = listed.find((t) => t.key === call.name)
-    const calls = tool?.maxCalls === undefined ? 0 : ((await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${runId} and key = ${call.name}`) as unknown as [{ n: number }])[0].n
+    const calls =
+      tool?.maxCalls === undefined
+        ? 0
+        : (
+            (await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${runId} and key = ${call.name}`) as unknown as [
+              { n: number },
+            ]
+          )[0].n
     const imageSteps: ImageStep[] = []
     const outcome: ToolOutcome = tool
-      ? await runTool(tool, call.input, { sql, member, agent, conversation: conversation(), loaded: loadedSkills(messages), gates, calls, imageSteps })
+      ? await runTool(tool, call.input, {
+          sql,
+          member,
+          agent,
+          conversation: conversation(),
+          loaded: loadedSkills(messages),
+          gates,
+          calls,
+          imageSteps,
+        })
       : { ok: false, code: 'unknown_tool', message: 'No such tool.' }
-    const loaded = call.name === LOAD_SKILL && outcome.ok ? (outcome.value as { skill: string; instructions: string }) : null
-    const output = outcome.ok ? { type: 'json', value: outcome.value } : { type: 'error-json', value: { error: outcome.code, message: outcome.message } }
+    const loaded =
+      call.name === LOAD_SKILL && outcome.ok ? (outcome.value as { skill: string; instructions: string }) : null
+    const output = outcome.ok
+      ? { type: 'json', value: outcome.value }
+      : { type: 'error-json', value: { error: outcome.code, message: outcome.message } }
     await sql.begin(async (tx) => {
       // A call to the image model is a model call of its own, before the tool step that made it (ADR-0036 decision 7).
       for (const image of imageSteps) {
@@ -213,7 +269,14 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       const halt = new AbortController()
       const guard = guardStream((text) => stream.push(text))
       try {
-        const request = buildRequest(agent, messages, modelTools, await memoriesOf(sql, member.id), await journalOf(sql, member.id, organizationTimeZone()), await removedOf(sql, member.id, windowOf(messages)[0]?.created_at))
+        const request = buildRequest(
+          agent,
+          messages,
+          modelTools,
+          await memoriesOf(sql, member.id),
+          await journalOf(sql, member.id, organizationTimeZone()),
+          await removedOf(sql, member.id, windowOf(messages)[0]?.created_at),
+        )
         reply = await callModel(request, {
           modelClass: agent.modelClass,
           maxOutputTokens: agent.maxOutputTokens,
@@ -233,7 +296,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
       const more = status === 'completed' && reply.toolCalls.length > 0
       const matched = guard.topic()
-      const parts = [...(reply.text ? [{ type: 'text', text: reply.text }] : []), ...(status === 'cancelled' ? [] : reply.toolCalls.map(callPart))]
+      const parts = [
+        ...(reply.text ? [{ type: 'text', text: reply.text }] : []),
+        ...(status === 'cancelled' ? [] : reply.toolCalls.map(callPart)),
+      ]
       await sql.begin(async (tx) => {
         await tx`
           insert into public.agent_run_steps (run_id, position, kind, model_class, model, input_tokens, output_tokens, cached_input_tokens, started_at, first_token_at, ended_at)
@@ -241,7 +307,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         // The reply that matched is never stored: the fixed reply takes its place.
         if (matched) await flag(tx, matched, position + 1)
         else if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)
-        if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null))) throw new Error('the run ended elsewhere')
+        if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null)))
+          throw new Error('the run ended elsewhere')
       })
       position += matched ? 2 : 1
       // After the commit, so a reader who gets the end event finds the stored message.
@@ -271,7 +338,8 @@ async function queueTidy(sql: Sql, runId: string) {
   try {
     const [run] = await sql`select member_id, agent_key, entry_skill from public.agent_runs where id = ${runId}`
     // An opening line and a greeting hold nothing the learner said, so they move no tidy-up.
-    if (run?.agent_key === 'may' && run.entry_skill !== OPENING_SKILL && run.entry_skill !== FIRST_MEETING_SKILL) await queueTidyUp(sql, run.member_id)
+    if (run?.agent_key === 'may' && run.entry_skill !== OPENING_SKILL && run.entry_skill !== FIRST_MEETING_SKILL)
+      await queueTidyUp(sql, run.member_id)
   } catch (error) {
     console.error(`tidy-up not queued run=${runId} error=${error instanceof Error ? error.name : 'unknown'}`)
   }

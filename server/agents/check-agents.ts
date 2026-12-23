@@ -35,7 +35,10 @@ export function checkAgents(agents: Declared[], root: string): string[] {
     for (const name of agent.skills) {
       const skill = skills.get(name)
       if (!skill) faults.push(`agent ${agent.key} lists the missing skill ${name}`)
-      else for (const tool of skill.tools) if (!agent.tools.includes(tool)) faults.push(`skill ${name} names the tool ${tool}, which agent ${agent.key} does not list`)
+      else
+        for (const tool of skill.tools)
+          if (!agent.tools.includes(tool))
+            faults.push(`skill ${name} names the tool ${tool}, which agent ${agent.key} does not list`)
     }
   }
   return faults

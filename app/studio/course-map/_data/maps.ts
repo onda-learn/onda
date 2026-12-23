@@ -4,12 +4,32 @@ import { buildCourseMap } from '@/features/learning/services/build-course-map'
 const titles = ['Asking', 'Listening', 'Following up', 'Feedback', 'Closing']
 
 function course(lectureCount: number, perLecture: number) {
-  const lectures = Array.from({ length: lectureCount }, (_, i) => ({ id: `lecture-${i}`, title: titles[i % titles.length]!, position: i + 1 }))
-  const lessons = lectures.flatMap((l, i) => Array.from({ length: perLecture }, (_, k) => ({ id: `lesson-${i}-${k}`, title: `${l.title} ${k + 1}`, status: 'published' })))
-  const placements = lessons.map((l, n) => ({ lecture_id: `lecture-${Math.floor(n / perLecture)}`, lesson_id: l.id, position: (n % perLecture) + 1 }))
+  const lectures = Array.from({ length: lectureCount }, (_, i) => ({
+    id: `lecture-${i}`,
+    title: titles[i % titles.length]!,
+    position: i + 1,
+  }))
+  const lessons = lectures.flatMap((l, i) =>
+    Array.from({ length: perLecture }, (_, k) => ({
+      id: `lesson-${i}-${k}`,
+      title: `${l.title} ${k + 1}`,
+      status: 'published',
+    })),
+  )
+  const placements = lessons.map((l, n) => ({
+    lecture_id: `lecture-${Math.floor(n / perLecture)}`,
+    lesson_id: l.id,
+    position: (n % perLecture) + 1,
+  }))
   const activityCounts = Object.fromEntries(lessons.map((l) => [l.id, 2]))
   return (done: number) =>
-    buildCourseMap({ lectures, placements, lessons, activityCounts, completedCounts: Object.fromEntries(lessons.slice(0, done).map((l) => [l.id, 2])) })
+    buildCourseMap({
+      lectures,
+      placements,
+      lessons,
+      activityCounts,
+      completedCounts: Object.fromEntries(lessons.slice(0, done).map((l) => [l.id, 2])),
+    })
 }
 
 const short = course(5, 2)

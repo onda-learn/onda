@@ -9,7 +9,9 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
   return (
     <>
       <nav className="bg-ink px-4 py-1 text-sm text-white">
-        <a href="/studio" className="inline-flex min-h-8 items-center font-bold">← Studio</a>
+        <a href="/studio" className="inline-flex min-h-8 items-center font-bold">
+          ← Studio
+        </a>
       </nav>
       {children}
     </>

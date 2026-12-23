@@ -23,7 +23,10 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     const found = await getLessonView(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
     const { activities, completed, preview, title } = found.data
-    const target = resumeTarget(activities.map((a) => a.id), completed)
+    const target = resumeTarget(
+      activities.map((a) => a.id),
+      completed,
+    )
     if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}?left=1`)
     // A failed reward read leaves the lines out. The summary itself still stands.
     const rewards = preview ? null : await getSummaryRewards(client, memberId, lessonId)
@@ -32,7 +35,11 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     const may = await mayForLesson(client, memberId, found.data)
     const earned = rewards?.success === true && rewards.data.lesson > 0
     const screen = (
-      <ScreenShell {...(preview ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' })}>
+      <ScreenShell
+        {...(preview
+          ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }
+          : { exitHref: '/lessons' })}
+      >
         <LessonSummary
           summary={{ headline: t('headline', { title }) }}
           homeHref="/"

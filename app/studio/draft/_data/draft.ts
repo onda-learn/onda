@@ -3,7 +3,16 @@ import type { DraftView } from '@/features/lessons/services/draft-view'
 
 const id = (n: number) => `5b1c0f3e-0000-4000-8000-${String(n).padStart(12, '0')}`
 
-export const empty: DraftView = { id: id(1), version: 1, title: '', goal: '', slides: [], questions: [], unmet: ['lesson_title', 'lesson_goal', 'lesson_has_video_or_slides', 'lesson_has_quiz'], imageUrls: {} }
+export const empty: DraftView = {
+  id: id(1),
+  version: 1,
+  title: '',
+  goal: '',
+  slides: [],
+  questions: [],
+  unmet: ['lesson_title', 'lesson_goal', 'lesson_has_video_or_slides', 'lesson_has_quiz'],
+  imageUrls: {},
+}
 
 export const drafted: DraftView = {
   id: id(2),
@@ -14,8 +23,19 @@ export const drafted: DraftView = {
   goal: 'Say what you saw, what it caused, and ask a question.',
   slides: [
     { id: id(10), layout: 'title', title: 'Giving feedback that helps', subtitle: 'Three steps, one minute' },
-    { id: id(11), layout: 'steps', title: 'Three steps', steps: ['Say what you saw', 'Say what it caused', 'Ask a question'] },
-    { id: id(12), layout: 'comparison', title: 'Two ways to say it', left: { label: 'Judging', points: ['You were rude.'] }, right: { label: 'Describing', points: ['You spoke over Minh twice.'] } },
+    {
+      id: id(11),
+      layout: 'steps',
+      title: 'Three steps',
+      steps: ['Say what you saw', 'Say what it caused', 'Ask a question'],
+    },
+    {
+      id: id(12),
+      layout: 'comparison',
+      title: 'Two ways to say it',
+      left: { label: 'Judging', points: ['You were rude.'] },
+      right: { label: 'Describing', points: ['You spoke over Minh twice.'] },
+    },
     { id: id(13), layout: 'quote', quote: 'Describe what you saw. Leave the verdict out.' },
   ],
   questions: [
@@ -23,8 +43,18 @@ export const drafted: DraftView = {
       id: id(20),
       prompt: 'Which sentence describes what you saw?',
       choices: [
-        { id: id(21), text: 'You were rude in the meeting.', correct: false, explanation: 'That is a verdict, not what happened.' },
-        { id: id(22), text: 'You spoke over Minh twice in the meeting.', correct: true, explanation: 'It states what happened, so the other person can agree.' },
+        {
+          id: id(21),
+          text: 'You were rude in the meeting.',
+          correct: false,
+          explanation: 'That is a verdict, not what happened.',
+        },
+        {
+          id: id(22),
+          text: 'You spoke over Minh twice in the meeting.',
+          correct: true,
+          explanation: 'It states what happened, so the other person can agree.',
+        },
       ],
     },
     {
@@ -45,7 +75,13 @@ export const noQuiz: DraftView = { ...drafted, questions: [], unmet: ['lesson_ha
 // The first slide carries a picture, served from the app's own assets in the studio.
 export const withImage: DraftView = {
   ...drafted,
-  slides: [{ ...drafted.slides[0]!, image: { file_id: id(30), alt: 'A whale holding a small sign' } } as DraftView['slides'][number], ...drafted.slides.slice(1)],
+  slides: [
+    {
+      ...drafted.slides[0]!,
+      image: { file_id: id(30), alt: 'A whale holding a small sign' },
+    } as DraftView['slides'][number],
+    ...drafted.slides.slice(1),
+  ],
   imageUrls: { [id(10)]: '/brand/may.svg' },
 }
 

@@ -34,22 +34,33 @@ const expectAt = async (page: Page, n: number) => {
   await expect(slide(page)).toHaveAttribute('data-slide', LAYOUTS[n - 1]!)
   await expect(place(page)).toHaveText(new RegExp(`^${n}\\D+${LAYOUTS.length}$`))
 }
-const noSidewaysScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+const noSidewaysScroll = async (page: Page) =>
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
+    true,
+  )
 const swipe = async (page: Page, from: number, to: number) => {
   const target = slide(page)
   await target.dispatchEvent('pointerdown', { pointerType: 'touch', clientX: from, clientY: 300, bubbles: true })
   await target.dispatchEvent('pointerup', { pointerType: 'touch', clientX: to, clientY: 305, bubbles: true })
 }
 
-test('a learner reads the slides by control, swipe and keys, finishes them once and resumes at the quiz (E11-REQ-2, 4)', async ({ page }) => {
+test('a learner reads the slides by control, swipe and keys, finishes them once and resumes at the quiz (E11-REQ-2, 4)', async ({
+  page,
+}) => {
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   const lessonId = /lessons\/([0-9a-f-]{36})\/1/.exec(page.url())![1]!
-  const slidesId = (await service.from('lesson_activities').select('id').eq('lesson_id', lessonId).eq('kind', 'slides').single()).data!.id as string
-  const progress = async () => ((await service.from('activity_progress').select('id').eq('member_id', who.id).eq('activity_id', slidesId)).data ?? []).length
+  const slidesId = (
+    await service.from('lesson_activities').select('id').eq('lesson_id', lessonId).eq('kind', 'slides').single()
+  ).data!.id as string
+  const progress = async () =>
+    (
+      (await service.from('activity_progress').select('id').eq('member_id', who.id).eq('activity_id', slidesId)).data ??
+      []
+    ).length
 
   // Each slide is a named region, and the place is announced.
   await expectAt(page, 1)
@@ -105,7 +116,9 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   // A learner who returns resumes after the slides: at the quiz.
   await page.goto(`/lessons/${lessonId}`)
   await expect(page).toHaveURL(/\/2$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Câu nào nói về việc đã xảy ra, không đổ lỗi?' })).toBeVisible()
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Câu nào nói về việc đã xảy ra, không đổ lỗi?' }),
+  ).toBeVisible()
 })
 
 test('a wide screen keeps a readable column for a slide (E11-REQ-2)', async ({ page }) => {

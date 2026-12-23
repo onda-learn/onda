@@ -42,7 +42,11 @@ describe('code sign-in screens', () => {
   })
 
   it('the code field locks while the code is checked', () => {
-    expect(render(createElement(SignInCodeForm, { step: 'code', email, status: 'submitting' })).match(/<input[^>]*name="code"[^>]*>/)?.[0]).toContain('disabled=""')
+    expect(
+      render(createElement(SignInCodeForm, { step: 'code', email, status: 'submitting' })).match(
+        /<input[^>]*name="code"[^>]*>/,
+      )?.[0],
+    ).toContain('disabled=""')
   })
 
   it('never says OTP', () => {

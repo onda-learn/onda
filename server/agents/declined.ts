@@ -5,7 +5,11 @@ export type Topic = (typeof TOPICS)[number]
 
 // `language` is the language of the matched term, so the reply reads in the language the learner wrote in.
 // A reply the model's own text triggered, and an older row, have none: the interface language picks the words.
-export const declinedPart = (topic: Topic, language?: string) => ({ type: 'declined', topic, ...(language ? { language } : {}) })
+export const declinedPart = (topic: Topic, language?: string) => ({
+  type: 'declined',
+  topic,
+  ...(language ? { language } : {}),
+})
 
 export function declinedLanguage(content: unknown): string | null {
   const part = (Array.isArray(content) ? content : []).find((p) => p?.type === 'declined')

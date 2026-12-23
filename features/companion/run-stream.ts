@@ -19,14 +19,24 @@ async function stored(client: SupabaseClient, runId: string): Promise<RunText> {
   const [{ data: run }, { data: message }] = await Promise.all([
     client.from('agent_runs').select('status, error_code').eq('id', runId).maybeSingle(),
     // A run that called a tool wrote several assistant messages. The last one is the reply.
-    client.from('agent_messages').select('content').eq('run_id', runId).eq('role', 'assistant').order('seq', { ascending: false }).limit(1).maybeSingle(),
+    client
+      .from('agent_messages')
+      .select('content')
+      .eq('run_id', runId)
+      .eq('role', 'assistant')
+      .order('seq', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ])
   const parts = Array.isArray(message?.content) ? (message.content as { type: string; text?: string }[]) : []
   const text = parts.map((part) => (part.type === 'text' ? (part.text ?? '') : '')).join('')
   const declined = declinedTopic(message?.content)
   const language = declinedLanguage(message?.content)
   const status = run?.status as EndEvent['status'] | undefined
-  const ended = status === 'completed' || status === 'failed' || status === 'cancelled' ? { status, errorCode: (run?.error_code as string | null) ?? null } : null
+  const ended =
+    status === 'completed' || status === 'failed' || status === 'cancelled'
+      ? { status, errorCode: (run?.error_code as string | null) ?? null }
+      : null
   return { text, ...(declined ? { declined, ...(language ? { declinedLanguage: language } : {}) } : {}), ended }
 }
 

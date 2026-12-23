@@ -6,7 +6,12 @@ export type Stack = { url: string; publishableKey: string; secretKey: string; db
 export function localStack(): Stack {
   const e = process.env
   if (e.SUPABASE_URL && e.SUPABASE_PUBLISHABLE_KEY && e.SUPABASE_SECRET_KEY && e.DATABASE_URL) {
-    return { url: e.SUPABASE_URL, publishableKey: e.SUPABASE_PUBLISHABLE_KEY, secretKey: e.SUPABASE_SECRET_KEY, dbUrl: e.DATABASE_URL }
+    return {
+      url: e.SUPABASE_URL,
+      publishableKey: e.SUPABASE_PUBLISHABLE_KEY,
+      secretKey: e.SUPABASE_SECRET_KEY,
+      dbUrl: e.DATABASE_URL,
+    }
   }
   const out = execFileSync('npx', ['supabase', 'status', '-o', 'env'], { encoding: 'utf8' })
   const vars = Object.fromEntries(

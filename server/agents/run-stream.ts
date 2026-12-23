@@ -9,7 +9,12 @@ export const FLUSH_CHARS = 500
 // The end event is the last thing a run waits for, and never for longer than this.
 const END_WAIT_MS = 2000
 
-export async function broadcast(sql: postgres.Sql, runId: string, event: 'text' | 'end', payload: TextBatch | EndEvent) {
+export async function broadcast(
+  sql: postgres.Sql,
+  runId: string,
+  event: 'text' | 'end',
+  payload: TextBatch | EndEvent,
+) {
   // realtime.send writes to realtime.messages, and the Realtime service delivers it to the channel's subscribers.
   await sql`select realtime.send(${sql.json(payload)}, ${event}, ${runTopic(runId)}, true)`
 }
@@ -22,10 +27,12 @@ export function openRunStream(sql: postgres.Sql, runId: string, attempt: number)
   let reported = false
 
   const send = (event: 'text' | 'end', payload: TextBatch | EndEvent) => {
-    chain = chain.then(() => broadcast(sql, runId, event, payload)).catch(() => {
-      if (!reported) console.error(`run stream send failed run=${runId}`)
-      reported = true
-    })
+    chain = chain
+      .then(() => broadcast(sql, runId, event, payload))
+      .catch(() => {
+        if (!reported) console.error(`run stream send failed run=${runId}`)
+        reported = true
+      })
   }
   const flush = () => {
     clearTimeout(timer)

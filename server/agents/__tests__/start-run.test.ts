@@ -4,7 +4,14 @@ import { startRun, stopRun, MAX_MESSAGE_CHARACTERS } from '../start-run.ts'
 // A client that fails the test if the function reaches the database.
 const rpc = vi.fn(() => Promise.reject(new Error('reached the database')))
 const untouched = { rpc } as never
-const input = (extra: object = {}) => ({ messageId: crypto.randomUUID(), agentKey: 'may', lessonId: null, text: 'hello', context: null, ...extra })
+const input = (extra: object = {}) => ({
+  messageId: crypto.randomUUID(),
+  agentKey: 'may',
+  lessonId: null,
+  text: 'hello',
+  context: null,
+  ...extra,
+})
 
 afterEach(() => {
   vi.unstubAllEnvs()
@@ -24,7 +31,11 @@ describe('startRun input', () => {
       { context: { step: 'nowhere' } },
       { context: { step: 'quiz', extra: 1 } },
     ]
-    for (const extra of bad) expect(await startRun(untouched, input(extra) as never), JSON.stringify(extra)).toEqual({ success: false, error: 'invalid' })
+    for (const extra of bad)
+      expect(await startRun(untouched, input(extra) as never), JSON.stringify(extra)).toEqual({
+        success: false,
+        error: 'invalid',
+      })
     expect(rpc).not.toHaveBeenCalled()
   })
 
@@ -38,8 +49,14 @@ describe('startRun input', () => {
   it('counts characters, not bytes or UTF-16 units', async () => {
     vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
     const ok = { rpc: vi.fn(async () => ({ data: 'run-1', error: null })) } as never
-    expect(await startRun(ok, input({ text: '😀'.repeat(MAX_MESSAGE_CHARACTERS) }) as never)).toEqual({ success: true, data: { runId: 'run-1' } })
-    expect(await startRun(ok, input({ text: '😀'.repeat(MAX_MESSAGE_CHARACTERS + 1) }) as never)).toEqual({ success: false, error: 'invalid' })
+    expect(await startRun(ok, input({ text: '😀'.repeat(MAX_MESSAGE_CHARACTERS) }) as never)).toEqual({
+      success: true,
+      data: { runId: 'run-1' },
+    })
+    expect(await startRun(ok, input({ text: '😀'.repeat(MAX_MESSAGE_CHARACTERS + 1) }) as never)).toEqual({
+      success: false,
+      error: 'invalid',
+    })
   })
 })
 
@@ -55,7 +72,8 @@ describe('startRun with an entry skill', () => {
 
   it('refuses an empty skill name and one over 64 characters before any database call', async () => {
     vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
-    for (const entrySkill of ['', 'x'.repeat(65)]) expect(await startRun(untouched, input({ entrySkill }) as never)).toEqual({ success: false, error: 'invalid' })
+    for (const entrySkill of ['', 'x'.repeat(65)])
+      expect(await startRun(untouched, input({ entrySkill }) as never)).toEqual({ success: false, error: 'invalid' })
     expect(rpc).not.toHaveBeenCalled()
   })
 })
@@ -72,12 +90,21 @@ describe('startRun with no model configured', () => {
 })
 
 describe('database refusals', () => {
-  const refuse = (code: string) => ({ rpc: vi.fn(async () => ({ data: null, error: { code, message: 'raw sql text' } })) }) as never
+  const refuse = (code: string) =>
+    ({ rpc: vi.fn(async () => ({ data: null, error: { code, message: 'raw sql text' } })) }) as never
 
   it('maps each refusal to a registry code and hides the raw message', async () => {
     vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const expected = { ON002: 'forbidden', ON003: 'invalid', ON004: 'not_found', ON005: 'conflict', '42501': 'unauthenticated', '23514': 'invalid', XX000: 'unavailable' }
+    const expected = {
+      ON002: 'forbidden',
+      ON003: 'invalid',
+      ON004: 'not_found',
+      ON005: 'conflict',
+      '42501': 'unauthenticated',
+      '23514': 'invalid',
+      XX000: 'unavailable',
+    }
     for (const [state, error] of Object.entries(expected)) {
       const result = await startRun(refuse(state), input() as never)
       expect(result).toEqual({ success: false, error })

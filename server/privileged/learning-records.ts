@@ -35,10 +35,16 @@ async function lessonStatus({ member }: Deps, lessonId: string): Promise<Result<
 }
 
 const choiceOf = (response: unknown) =>
-  typeof response === 'object' && response !== null && 'choice_id' in response && typeof response.choice_id === 'string' ? response.choice_id : null
+  typeof response === 'object' && response !== null && 'choice_id' in response && typeof response.choice_id === 'string'
+    ? response.choice_id
+    : null
 
 async function readKey({ service }: Deps, questionId: string) {
-  const { data, error } = await service.from('quiz_question_keys').select('key').eq('question_id', questionId).maybeSingle()
+  const { data, error } = await service
+    .from('quiz_question_keys')
+    .select('key')
+    .eq('question_id', questionId)
+    .maybeSingle()
   if (error) return dbFailure('readKey', error)
   const key = singleChoiceKeySchema.safeParse(data?.key)
   return key.success ? ok(key.data) : fail('unavailable')
@@ -56,19 +62,38 @@ async function storedAttempt({ member }: Deps, memberId: string, attemptId: stri
 
 // One transaction stores the completion and, when it finishes the lesson, the member's review items of that lesson,
 // due at the start of the next day in the organization's time zone (E09-REQ-3).
-async function insertProgress({ service, clock = systemClock() }: Deps, memberId: string, activityId: string, lessonId: string): Promise<Result<null>> {
+async function insertProgress(
+  { service, clock = systemClock() }: Deps,
+  memberId: string,
+  activityId: string,
+  lessonId: string,
+): Promise<Result<null>> {
   const dueAt = localMidnight(clock.now(), clock.timeZone, 1).toISOString()
-  const { error } = await service.rpc('complete_activity', { p_member: memberId, p_activity: activityId, p_lesson: lessonId, p_due_at: dueAt })
+  const { error } = await service.rpc('complete_activity', {
+    p_member: memberId,
+    p_activity: activityId,
+    p_lesson: lessonId,
+    p_due_at: dueAt,
+  })
   return error ? dbFailure('insertProgress', error) : ok(null)
 }
 
 // Stores the Quiz's progress once every question has an attempt by the member (E01-REQ-12.2).
 // Returns true when the Quiz is complete and stored, false while a question is unanswered.
-async function completeQuizIfAnswered(deps: Deps, memberId: string, activityId: string, lessonId: string): Promise<Result<boolean>> {
+async function completeQuizIfAnswered(
+  deps: Deps,
+  memberId: string,
+  activityId: string,
+  lessonId: string,
+): Promise<Result<boolean>> {
   const questions = await deps.member.from('quiz_questions').select('id').eq('activity_id', activityId)
   if (questions.error) return dbFailure('completeQuiz questions', questions.error)
   const ids = questions.data.map((q) => q.id)
-  const attempts = await deps.member.from('question_attempts').select('question_id').eq('member_id', memberId).in('question_id', ids)
+  const attempts = await deps.member
+    .from('question_attempts')
+    .select('question_id')
+    .eq('member_id', memberId)
+    .in('question_id', ids)
   if (attempts.error) return dbFailure('completeQuiz attempts', attempts.error)
   const answered = new Set(attempts.data.map((a) => a.question_id))
   if (ids.length === 0 || !ids.every((id) => answered.has(id))) return ok(false)
@@ -76,11 +101,19 @@ async function completeQuizIfAnswered(deps: Deps, memberId: string, activityId: 
   return stored.success ? ok(true) : stored
 }
 
-export async function scoreAnswer(deps: Deps, memberId: string, { attemptId, questionId, choiceId }: ScoreInput): Promise<Result<ScoreResult>> {
+export async function scoreAnswer(
+  deps: Deps,
+  memberId: string,
+  { attemptId, questionId, choiceId }: ScoreInput,
+): Promise<Result<ScoreResult>> {
   const active = await requireActive(deps, memberId)
   if (!active.success) return active
 
-  const found = await deps.member.from('quiz_questions').select('activity_id, lesson_id, content').eq('id', questionId).maybeSingle()
+  const found = await deps.member
+    .from('quiz_questions')
+    .select('activity_id, lesson_id, content')
+    .eq('id', questionId)
+    .maybeSingle()
   if (found.error) return dbFailure('scoreAnswer question', found.error)
   if (!found.data) return fail('not_found')
   const { activity_id: activityId, lesson_id: lessonId } = found.data
@@ -104,9 +137,14 @@ export async function scoreAnswer(deps: Deps, memberId: string, { attemptId, que
   if (lesson.data.preview) return ok({ ...result, progressSaved: true })
 
   if (!stored.data) {
-    const { error } = await deps.service
-      .from('question_attempts')
-      .insert({ id: attemptId, member_id: memberId, question_id: questionId, lesson_id: lessonId, response: { choice_id: choiceId }, is_correct: isCorrect })
+    const { error } = await deps.service.from('question_attempts').insert({
+      id: attemptId,
+      member_id: memberId,
+      question_id: questionId,
+      lesson_id: lessonId,
+      response: { choice_id: choiceId },
+      is_correct: isCorrect,
+    })
     if (error) {
       // The id may belong to another member, or a twin request may have won the race.
       if (error.code !== UNIQUE_VIOLATION) return dbFailure('scoreAnswer insert', error)
@@ -122,10 +160,18 @@ export async function scoreAnswer(deps: Deps, memberId: string, { attemptId, que
 }
 
 // Video: the browser reported `ended` (E01-REQ-12.1). Quiz: used to retry a failed save.
-export async function completeActivity(deps: Deps, memberId: string, { activityId }: { activityId: string }): Promise<Result<{ saved: boolean }>> {
+export async function completeActivity(
+  deps: Deps,
+  memberId: string,
+  { activityId }: { activityId: string },
+): Promise<Result<{ saved: boolean }>> {
   const active = await requireActive(deps, memberId)
   if (!active.success) return active
-  const { data, error } = await deps.member.from('lesson_activities').select('kind, lesson_id').eq('id', activityId).maybeSingle()
+  const { data, error } = await deps.member
+    .from('lesson_activities')
+    .select('kind, lesson_id')
+    .eq('id', activityId)
+    .maybeSingle()
   if (error) return dbFailure('completeActivity', error)
   if (!data) return fail('not_found')
   const lesson = await lessonStatus(deps, data.lesson_id)

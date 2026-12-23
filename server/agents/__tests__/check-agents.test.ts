@@ -15,7 +15,8 @@ const fixture = (skills: Record<string, Record<string, string>>) => {
   }
   return root
 }
-const skillFile = (name: string, tools = '') => `---\nname: ${name}\ndescription: d\n${tools ? `metadata:\n  tools: ${tools}\n` : ''}---\nBody.\n`
+const skillFile = (name: string, tools = '') =>
+  `---\nname: ${name}\ndescription: d\n${tools ? `metadata:\n  tools: ${tools}\n` : ''}---\nBody.\n`
 const agent = { key: 'a', tools: ['t1'], skills: ['one'] }
 const sound = () => fixture({ one: { 'SKILL.md': skillFile('one', 't1') } })
 
@@ -48,13 +49,17 @@ describe('the skill check', () => {
   })
 
   it('fails when an agent lists a skill with no folder', () => {
-    expect(checkAgents([{ ...agent, skills: ['one', 'gone'] }], sound())).toContain('agent a lists the missing skill gone')
+    expect(checkAgents([{ ...agent, skills: ['one', 'gone'] }], sound())).toContain(
+      'agent a lists the missing skill gone',
+    )
   })
 
   it('fails when a skill names a tool its agent does not list, and passes when it does', () => {
     const root = fixture({ one: { 'SKILL.md': skillFile('one', 't1 t2') } })
     expect(checkAgents([agent], root)).toContain('skill one names the tool t2, which agent a does not list')
-    expect(checkAgents([{ ...agent, tools: ['t1', 't2'] }], root).filter((f) => f.includes('names the tool'))).toEqual([])
+    expect(checkAgents([{ ...agent, tools: ['t1', 't2'] }], root).filter((f) => f.includes('names the tool'))).toEqual(
+      [],
+    )
   })
 
   it('fails on a skill file it cannot read', () => {

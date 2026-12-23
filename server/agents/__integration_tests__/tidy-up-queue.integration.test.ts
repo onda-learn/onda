@@ -12,7 +12,8 @@ const databaseUrl = localStack().dbUrl
 const sql = postgres(databaseUrl, { max: 4 })
 let stopWorker: () => Promise<void>
 beforeAll(async () => {
-  stopWorker = (await startWorker([tidyUpJob, agentRun], { databaseUrl, instanceName: `it-${crypto.randomUUID()}` })).stop
+  stopWorker = (await startWorker([tidyUpJob, agentRun], { databaseUrl, instanceName: `it-${crypto.randomUUID()}` }))
+    .stop
 })
 beforeEach(() => void vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted'))
 afterEach(() => void vi.unstubAllEnvs())
@@ -21,7 +22,8 @@ afterAll(async () => {
   await sql.end()
 })
 
-const jobsOf = (memberId: string) => sql`select id, state, start_after from pgboss.job where name = 'tidy-up' and data ->> 'memberId' = ${memberId} order by created_on`
+const jobsOf = (memberId: string) =>
+  sql`select id, state, start_after from pgboss.job where name = 'tidy-up' and data ->> 'memberId' = ${memberId} order by created_on`
 const t0 = new Date('2026-12-22T09:00:00Z')
 
 describe('queueing the tidy-up', () => {

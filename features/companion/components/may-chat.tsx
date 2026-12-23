@@ -1,7 +1,14 @@
 'use client'
 
 import { useEffect, useReducer, useRef } from 'react'
-import { chatReducer, initialChat, type LessonPlace, type MayStatus, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
+import {
+  chatReducer,
+  initialChat,
+  type LessonPlace,
+  type MayStatus,
+  type ReturnTarget,
+  type ThreadItem,
+} from '@/features/companion/chat-state'
 import { MayCard } from '@/features/companion/components/may-card'
 import { MayConversation } from '@/features/companion/components/may-conversation'
 import { MayInvitation } from '@/features/companion/components/may-invitation'
@@ -53,13 +60,21 @@ export function MayChat({
   onOpen?: () => void
   onClose?: () => void
 }) {
-  const [chat, dispatch] = useReducer(chatReducer, { ...initialChat, expanded: defaultExpanded || defaultOpen, open: defaultOpen, draft: initialDraft })
+  const [chat, dispatch] = useReducer(chatReducer, {
+    ...initialChat,
+    expanded: defaultExpanded || defaultOpen,
+    open: defaultOpen,
+    draft: initialDraft,
+  })
   // Focus follows the learner's own expand and collapse, never a first render.
   const focusNext = useRef<'card' | 'row' | null>(null)
   const card = useRef<HTMLElement>(null)
   const row = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    if (focusNext.current === 'card') (card.current?.querySelector<HTMLElement>('[data-choice]') ?? card.current?.querySelector<HTMLElement>('button'))?.focus()
+    if (focusNext.current === 'card')
+      (
+        card.current?.querySelector<HTMLElement>('[data-choice]') ?? card.current?.querySelector<HTMLElement>('button')
+      )?.focus()
     if (focusNext.current === 'row') row.current?.focus()
     focusNext.current = null
   }, [chat.expanded])

@@ -8,7 +8,19 @@ import { BottomBar, type Nav } from '@/features/shared/components/bottom-bar'
 // `column` (640 px), the `media` width of a lesson video (820 px, so the action stays in view at 800 px tall) or the `wide` container (1190 px).
 const WIDTH = { column: 'wide:max-w-[640px]', media: 'wide:max-w-[900px]', wide: 'wide:max-w-[1190px]' }
 
-export function ScreenShell({ children, exitHref, exitLabel, nav, width = 'column' }: { children: React.ReactNode; exitHref?: string; exitLabel?: string; nav?: Nav; width?: keyof typeof WIDTH }) {
+export function ScreenShell({
+  children,
+  exitHref,
+  exitLabel,
+  nav,
+  width = 'column',
+}: {
+  children: React.ReactNode
+  exitHref?: string
+  exitLabel?: string
+  nav?: Nav
+  width?: keyof typeof WIDTH
+}) {
   const t = useTranslations('shell')
   return (
     <div className={`min-h-dvh bg-page min-[600px]:py-6 ${nav ? 'wide:pl-28' : ''}`}>

@@ -26,7 +26,12 @@ for (const size of SIZES) {
         await page.goto(`/studio/${s.slug}?state=${state}`)
         await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
-        await expect(page).toHaveScreenshot(`${s.slug}-${state}-${size.name}.png`, { fullPage: true, animations: 'disabled', maxDiffPixelRatio: 0.001, threshold: 0.02 })
+        await expect(page).toHaveScreenshot(`${s.slug}-${state}-${size.name}.png`, {
+          fullPage: true,
+          animations: 'disabled',
+          maxDiffPixelRatio: 0.001,
+          threshold: 0.02,
+        })
       })
     }
   }

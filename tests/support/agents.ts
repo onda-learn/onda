@@ -9,16 +9,35 @@ export const textParts = (text: string) => [{ type: 'text', text }]
 
 // A fresh agent key keeps each fixture thread apart: a member has one thread per agent and lesson.
 export const newConversation = async (memberId: string, extra: Row = {}) =>
-  (await insert('agent_conversations', { member_id: memberId, agent_key: `t-${crypto.randomUUID()}`, ...extra })).id as string
+  (await insert('agent_conversations', { member_id: memberId, agent_key: `t-${crypto.randomUUID()}`, ...extra }))
+    .id as string
 
 export const newRun = async (memberId: string, conversationId: string, extra: Row = {}) =>
-  (await insert('agent_runs', { conversation_id: conversationId, member_id: memberId, agent_key: 'may', definition_hash: 'h', ...extra })).id as string
+  (
+    await insert('agent_runs', {
+      conversation_id: conversationId,
+      member_id: memberId,
+      agent_key: 'may',
+      definition_hash: 'h',
+      ...extra,
+    })
+  ).id as string
 
-export async function newThread(memberId: string, extra: { conversation?: Row; run?: Row; text?: string } = {}): Promise<Thread> {
+export async function newThread(
+  memberId: string,
+  extra: { conversation?: Row; run?: Row; text?: string } = {},
+): Promise<Thread> {
   const conversationId = await newConversation(memberId, extra.conversation)
   const runId = await newRun(memberId, conversationId, extra.run)
   const messageId = crypto.randomUUID()
-  await insert('agent_messages', { id: messageId, conversation_id: conversationId, member_id: memberId, run_id: runId, role: 'user', content: textParts(extra.text ?? 'hello') })
+  await insert('agent_messages', {
+    id: messageId,
+    conversation_id: conversationId,
+    member_id: memberId,
+    run_id: runId,
+    role: 'user',
+    content: textParts(extra.text ?? 'hello'),
+  })
   return { conversationId, runId, messageId }
 }
 
@@ -49,7 +68,8 @@ export async function waitFor<T>(read: () => Promise<T | undefined | false | nul
 export const isFinal = (status: string) => ['completed', 'failed', 'cancelled'].includes(status)
 
 // The member reads their own run, as the app does.
-export const runOf = async (who: Caller, runId: string) => (await who.client.from('agent_runs').select().eq('id', runId).maybeSingle()).data
+export const runOf = async (who: Caller, runId: string) =>
+  (await who.client.from('agent_runs').select().eq('id', runId).maybeSingle()).data
 
 export const finalRun = (who: Caller, runId: string, ms?: number) =>
   waitFor(async () => {
@@ -58,7 +78,13 @@ export const finalRun = (who: Caller, runId: string, ms?: number) =>
   }, ms)
 
 export const messagesOf = async (who: Caller, conversationId: string) =>
-  (await who.client.from('agent_messages').select('id, role, content, context, run_id').eq('conversation_id', conversationId).order('seq')).data ?? []
+  (
+    await who.client
+      .from('agent_messages')
+      .select('id, role, content, context, run_id')
+      .eq('conversation_id', conversationId)
+      .order('seq')
+  ).data ?? []
 
 // One member message that the scripted model reads as a script. The id keeps each script's state apart.
 export const scriptText = (script: Script) => JSON.stringify({ ...script, id: crypto.randomUUID() })

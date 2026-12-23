@@ -22,7 +22,12 @@ const MESSAGE_CHARS = 1500
 
 // Queues the tidy-up of a member to start 30 minutes after `now`. The member's waiting job, if there is one, moves later:
 // the queue's `upsert` by `singletonKey` edits a job that has not started and inserts one otherwise.
-export async function queueTidyUp(sql: Sql, memberId: string, now = new Date(), env: Record<string, string | undefined> = process.env) {
+export async function queueTidyUp(
+  sql: Sql,
+  memberId: string,
+  now = new Date(),
+  env: Record<string, string | undefined> = process.env,
+) {
   if (!isModelConfigured(env)) return
   await enqueueLater(sql, TIDY_UP_JOB, { memberId }, memberId, new Date(now.getTime() + TIDY_DELAY_MS))
 }
@@ -82,7 +87,13 @@ function parseOutput(text: string) {
 
 const clip = (text: string, max: number) => Array.from(text.trim()).slice(0, max).join('')
 
-type Read = { cursor: number; messages: { seq: number; role: string; content: unknown; created_at: Date }[]; memories: { id: string; text: string }[]; removed: { text: string; at: Date }[]; entries: { day: string; title: string; body: string }[] }
+type Read = {
+  cursor: number
+  messages: { seq: number; role: string; content: unknown; created_at: Date }[]
+  memories: { id: string; text: string }[]
+  removed: { text: string; at: Date }[]
+  entries: { day: string; title: string; body: string }[]
+}
 
 // Everything one pass reads, as the member. The cursor is the highest `read_through_seq` of the member, deleted entries included.
 // A message is read when it is the learner's or Mây's text in a conversation with Mây, its turn got no fixed reply, it is not
@@ -90,7 +101,11 @@ type Read = { cursor: number; messages: { seq: number; role: string; content: un
 // unfinished run of the member began before it (the message of a turn in progress is read with its reply).
 const readPass = (sql: Sql, memberId: string): Promise<Read> =>
   asMember(sql, memberId, true, async (tx) => {
-    const [{ cursor }] = (await tx<{ cursor: string }[]>`select coalesce(max(read_through_seq), 0)::text as cursor from public.companion_journal_entries where member_id = ${memberId}`) as unknown as [{ cursor: string }]
+    const [{ cursor }] = (await tx<
+      { cursor: string }[]
+    >`select coalesce(max(read_through_seq), 0)::text as cursor from public.companion_journal_entries where member_id = ${memberId}`) as unknown as [
+      { cursor: string },
+    ]
     const messages = await tx<{ seq: string; role: string; content: unknown; created_at: Date }[]>`
       select m.seq::text, m.role, m.content, m.created_at
       from public.agent_messages m join public.agent_conversations c on c.id = m.conversation_id
@@ -104,10 +119,16 @@ const readPass = (sql: Sql, memberId: string): Promise<Read> =>
     return {
       cursor: Number(cursor),
       messages: messages.map((m) => ({ ...m, seq: Number(m.seq) })),
-      memories: await tx<{ id: string; text: string }[]>`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at, id`,
+      memories: await tx<
+        { id: string; text: string }[]
+      >`select id, body as text from public.companion_memories where member_id = ${memberId} and not is_deleted order by created_at, id`,
       // What the learner removed since the first message of the pass: the model must not bring it back from an older line.
-      removed: await tx<Read['removed']>`select body as text, deleted_at as at from public.companion_removed_memories(${messages[0]!.created_at}, 200)`,
-      entries: await tx<Read['entries']>`select day::text, title, body from public.companion_journal_entries where member_id = ${memberId} and not is_deleted`,
+      removed: await tx<
+        Read['removed']
+      >`select body as text, deleted_at as at from public.companion_removed_memories(${messages[0]!.created_at}, 200)`,
+      entries: await tx<
+        Read['entries']
+      >`select day::text, title, body from public.companion_journal_entries where member_id = ${memberId} and not is_deleted`,
     }
   })
 
@@ -127,9 +148,17 @@ export async function tidyUp(sql: Sql, memberId: string, opts: TidyOptions = {})
     const days = new Map<string, { from: string; text: string }[]>()
     const messageDays = new Set(read.messages.map((m) => localDate(m.created_at, timeZone)))
     const events = [
-      ...read.messages.map((m) => ({ at: m.created_at, line: { from: m.role === 'user' ? 'learner' : 'may', text: clip(textOf(m.content), MESSAGE_CHARS) } })),
-      ...read.removed.map((r) => ({ at: r.at, line: { from: 'onda', text: `The learner removed this memory: "${clip(r.text, MESSAGE_CHARS)}"` } })),
-    ].sort((a, b) => a.at.getTime() - b.at.getTime() || (a.line.from === 'onda' ? 1 : 0) - (b.line.from === 'onda' ? 1 : 0))
+      ...read.messages.map((m) => ({
+        at: m.created_at,
+        line: { from: m.role === 'user' ? 'learner' : 'may', text: clip(textOf(m.content), MESSAGE_CHARS) },
+      })),
+      ...read.removed.map((r) => ({
+        at: r.at,
+        line: { from: 'onda', text: `The learner removed this memory: "${clip(r.text, MESSAGE_CHARS)}"` },
+      })),
+    ].sort(
+      (a, b) => a.at.getTime() - b.at.getTime() || (a.line.from === 'onda' ? 1 : 0) - (b.line.from === 'onda' ? 1 : 0),
+    )
     for (const { at, line } of events) {
       const own = localDate(at, timeZone)
       const day = line.from !== 'onda' || messageDays.has(own) ? own : [...days.keys()].at(-1)!
@@ -137,10 +166,19 @@ export async function tidyUp(sql: Sql, memberId: string, opts: TidyOptions = {})
     }
     const content = [
       `Memories now: ${mark('memories', read.memories)}`,
-      `Journal entries that already exist for these days: ${mark('journal', read.entries.filter((e) => days.has(e.day)))}`,
-      `What was said since the last time, by day: ${mark('conversation', [...days].map(([day, lines]) => ({ day, lines })))}`,
+      `Journal entries that already exist for these days: ${mark(
+        'journal',
+        read.entries.filter((e) => days.has(e.day)),
+      )}`,
+      `What was said since the last time, by day: ${mark(
+        'conversation',
+        [...days].map(([day, lines]) => ({ day, lines })),
+      )}`,
     ].join('\n\n')
-    const reply = await call({ system: SYSTEM, messages: [{ role: 'user', content }] }, { modelClass: 'light', maxOutputTokens: 4096, signal: new AbortController().signal })
+    const reply = await call(
+      { system: SYSTEM, messages: [{ role: 'user', content }] },
+      { modelClass: 'light', maxOutputTokens: 4096, signal: new AbortController().signal },
+    )
     if (reply.finish !== 'stop') throw new ModelError('model_invalid_output', true)
     // The call is recorded before the output is judged: the model was paid for either way.
     await sql`
@@ -156,7 +194,14 @@ export async function tidyUp(sql: Sql, memberId: string, opts: TidyOptions = {})
 // holds no text of the member's, so the cursor has a place to live.
 const PLACEHOLDER = '-'
 
-function write(sql: Sql, memberId: string, days: string[], output: ReturnType<typeof parseOutput>, through: number, known: Set<string>) {
+function write(
+  sql: Sql,
+  memberId: string,
+  days: string[],
+  output: ReturnType<typeof parseOutput>,
+  through: number,
+  known: Set<string>,
+) {
   return asMember(sql, memberId, false, async (tx) => {
     // Removals first, then replacements, then additions, so a removal makes room for an addition. A refused operation is
     // skipped alone: the savepoint undoes it, and the rest still apply (the 41st live memory is the only error the database raises).

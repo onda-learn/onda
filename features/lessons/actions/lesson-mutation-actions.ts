@@ -33,19 +33,33 @@ const partsSchema = z.strictObject({
 })
 
 // E11-REQ-32: the author saves what they changed, with the version the form read.
-export async function saveDraftAction(lessonId: string, version: number, parts: DraftParts): Promise<SaveResult | Extract<Result<never>, { success: false }>> {
+export async function saveDraftAction(
+  lessonId: string,
+  version: number,
+  parts: DraftParts,
+): Promise<SaveResult | Extract<Result<never>, { success: false }>> {
   const session = await requireSession()
   if (!session.success) return session
-  const input = z.object({ lessonId: z.uuid(), version: z.number().int().min(1), parts: partsSchema }).safeParse({ lessonId, version, parts })
+  const input = z
+    .object({ lessonId: z.uuid(), version: z.number().int().min(1), parts: partsSchema })
+    .safeParse({ lessonId, version, parts })
   if (!input.success) return fail('invalid')
-  return saveMemberDraft(session.data.client, input.data.lessonId, input.data.version, input.data.parts as DraftParts, checkImagesOfContent)
+  return saveMemberDraft(
+    session.data.client,
+    input.data.lessonId,
+    input.data.version,
+    input.data.parts as DraftParts,
+    checkImagesOfContent,
+  )
 }
 
 // E11-REQ-61: step 1 of an image upload, for the author's slide. The server signs a target and checks the declared type and size.
 export async function requestImageUploadAction(input: UploadInput): Promise<Result<UploadTarget>> {
   const session = await requireSession()
   if (!session.success) return session
-  const parsed = z.strictObject({ filename: z.string().min(1).max(255), mediaType: z.string().max(100), sizeBytes: z.number().int() }).safeParse(input)
+  const parsed = z
+    .strictObject({ filename: z.string().min(1).max(255), mediaType: z.string().max(100), sizeBytes: z.number().int() })
+    .safeParse(input)
   if (!parsed.success) return fail('invalid')
   return requestImageUpload(session.data.client, session.data.memberId, parsed.data)
 }

@@ -16,15 +16,35 @@ afterEach(() => {
 })
 
 const FAKE_KEY = 'not-a-real-key'
-const request = { system: 'the system text', messages: [{ role: 'user' as const, content: 'first' }, { role: 'assistant' as const, content: 'second' }, { role: 'user' as const, content: 'third' }] }
-const call = (over: { maxOutputTokens?: number; signal?: AbortSignal; idleMs?: number; onText?: (t: string) => void; apiKey?: string } = {}) =>
+const request = {
+  system: 'the system text',
+  messages: [
+    { role: 'user' as const, content: 'first' },
+    { role: 'assistant' as const, content: 'second' },
+    { role: 'user' as const, content: 'third' },
+  ],
+}
+const call = (
+  over: {
+    maxOutputTokens?: number
+    signal?: AbortSignal
+    idleMs?: number
+    onText?: (t: string) => void
+    apiKey?: string
+  } = {},
+) =>
   callModel(request, {
     modelClass: 'dialogue',
     maxOutputTokens: over.maxOutputTokens ?? 50,
     signal: over.signal ?? new AbortController().signal,
     idleMs: over.idleMs,
     onText: over.onText,
-    env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:requested-model', ONDA_MODEL_BASE_URL: fake.baseUrl, ...(over.apiKey ? { ONDA_MODEL_API_KEY: over.apiKey } : {}) },
+    env: {
+      NODE_ENV: 'test',
+      ONDA_MODEL_DIALOGUE: 'openai-compatible:requested-model',
+      ONDA_MODEL_BASE_URL: fake.baseUrl,
+      ...(over.apiKey ? { ONDA_MODEL_API_KEY: over.apiKey } : {}),
+    },
   })
 
 describe('an openai-compatible model', () => {
@@ -32,7 +52,14 @@ describe('an openai-compatible model', () => {
     next = { parts: ['Hel', 'lo'], model: 'answering-model', usage: { prompt: 12, completion: 4, cached: 5 } }
     const seen: string[] = []
     const reply = await call({ onText: (t) => seen.push(t), apiKey: FAKE_KEY })
-    expect(reply).toMatchObject({ text: 'Hello', model: 'answering-model', finish: 'stop', inputTokens: 12, outputTokens: 4, cachedInputTokens: 5 })
+    expect(reply).toMatchObject({
+      text: 'Hello',
+      model: 'answering-model',
+      finish: 'stop',
+      inputTokens: 12,
+      outputTokens: 4,
+      cachedInputTokens: 5,
+    })
     expect(seen).toEqual(['Hel', 'lo'])
     expect(reply.startedAt.getTime()).toBeLessThanOrEqual(reply.firstTokenAt!.getTime())
     expect(reply.firstTokenAt!.getTime()).toBeLessThanOrEqual(reply.endedAt.getTime())
@@ -49,7 +76,13 @@ describe('an openai-compatible model', () => {
 
   it('completes with zero counts when the provider reports no usage', async () => {
     next = { usage: null }
-    expect(await call()).toMatchObject({ text: 'Fake reply.', finish: 'stop', inputTokens: 0, outputTokens: 0, cachedInputTokens: 0 })
+    expect(await call()).toMatchObject({
+      text: 'Fake reply.',
+      finish: 'stop',
+      inputTokens: 0,
+      outputTokens: 0,
+      cachedInputTokens: 0,
+    })
   })
 
   it('reports the output limit when the provider cuts the reply', async () => {
@@ -102,22 +135,52 @@ describe('a provider failure', () => {
     const down = await startFakeModel()
     const baseUrl = down.baseUrl
     await down.close()
-    const error = await callModel(request, { modelClass: 'dialogue', maxOutputTokens: 5, signal: new AbortController().signal, env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:m', ONDA_MODEL_BASE_URL: baseUrl } }).catch((e: unknown) => e)
+    const error = await callModel(request, {
+      modelClass: 'dialogue',
+      maxOutputTokens: 5,
+      signal: new AbortController().signal,
+      env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:m', ONDA_MODEL_BASE_URL: baseUrl },
+    }).catch((e: unknown) => e)
     expect(error).toMatchObject({ code: 'model_unavailable', retryable: true })
   })
 })
 
 describe('an openai-compatible model with tools', () => {
-  const tools = [{ name: 'get_lesson', description: 'Reads a lesson.', inputSchema: { type: 'object', properties: { lesson_id: { type: 'string' } }, required: ['lesson_id'] } }]
+  const tools = [
+    {
+      name: 'get_lesson',
+      description: 'Reads a lesson.',
+      inputSchema: { type: 'object', properties: { lesson_id: { type: 'string' } }, required: ['lesson_id'] },
+    },
+  ]
   const run = (messages: Parameters<typeof callModel>[0]['messages']) =>
-    callModel({ system: 's', messages, tools }, { modelClass: 'dialogue', maxOutputTokens: 50, signal: new AbortController().signal, env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:m', ONDA_MODEL_BASE_URL: fake.baseUrl } })
+    callModel(
+      { system: 's', messages, tools },
+      {
+        modelClass: 'dialogue',
+        maxOutputTokens: 50,
+        signal: new AbortController().signal,
+        env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:m', ONDA_MODEL_BASE_URL: fake.baseUrl },
+      },
+    )
 
-  it('sends the tool definitions, returns the model\'s call without running it, then sends the result back', async () => {
+  it("sends the tool definitions, returns the model's call without running it, then sends the result back", async () => {
     next = { parts: [], toolCalls: [{ id: 'call-1', name: 'get_lesson', arguments: '{"lesson_id":"abc"}' }] }
     const first = await run([{ role: 'user', content: 'what is it about?' }])
-    expect(first).toMatchObject({ text: '', finish: 'stop', toolCalls: [{ id: 'call-1', name: 'get_lesson', input: { lesson_id: 'abc' } }] })
+    expect(first).toMatchObject({
+      text: '',
+      finish: 'stop',
+      toolCalls: [{ id: 'call-1', name: 'get_lesson', input: { lesson_id: 'abc' } }],
+    })
     expect(fake.requests[0]!.body.tools).toEqual([
-      { type: 'function', function: { name: 'get_lesson', description: 'Reads a lesson.', parameters: expect.objectContaining({ type: 'object', required: ['lesson_id'] }) } },
+      {
+        type: 'function',
+        function: {
+          name: 'get_lesson',
+          description: 'Reads a lesson.',
+          parameters: expect.objectContaining({ type: 'object', required: ['lesson_id'] }),
+        },
+      },
     ])
 
     next = { parts: ['It teaches X.'] }
@@ -128,7 +191,10 @@ describe('an openai-compatible model with tools', () => {
     ])
     expect(second).toMatchObject({ text: 'It teaches X.', toolCalls: [] })
     const [, , assistant, tool] = fake.requests[1]!.body.messages
-    expect(assistant).toMatchObject({ role: 'assistant', tool_calls: [{ id: 'call-1', function: { name: 'get_lesson', arguments: '{"lesson_id":"abc"}' } }] })
+    expect(assistant).toMatchObject({
+      role: 'assistant',
+      tool_calls: [{ id: 'call-1', function: { name: 'get_lesson', arguments: '{"lesson_id":"abc"}' } }],
+    })
     expect(tool).toMatchObject({ role: 'tool', tool_call_id: 'call-1', content: '{"title":"T"}' })
   })
 
@@ -148,7 +214,11 @@ describe('an openai-compatible model with tools', () => {
       { role: 'assistant', content: '', toolCalls: [{ id: 'c', name: 'load_skill', input: {} }] },
       { role: 'tool', content: 'SKILL: Do it.', toolCallId: 'c', toolName: 'load_skill' },
     ])
-    expect(fake.requests[0]!.body.messages.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'c', content: 'SKILL: Do it.' })
+    expect(fake.requests[0]!.body.messages.at(-1)).toMatchObject({
+      role: 'tool',
+      tool_call_id: 'c',
+      content: 'SKILL: Do it.',
+    })
   })
 
   it('sends no tools when it is given none', async () => {

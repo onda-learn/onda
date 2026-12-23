@@ -25,7 +25,11 @@ export default async function Page({ searchParams }: StudioProps) {
   const code = CODE[state]
   return (
     <ScreenShell>
-      {code ? <SignInCodeForm step={code[0]} email="lan@example.com" status={code[1]} /> : <SignInForm status={STATUS[state] ?? 'idle'} />}
+      {code ? (
+        <SignInCodeForm step={code[0]} email="lan@example.com" status={code[1]} />
+      ) : (
+        <SignInForm status={STATUS[state] ?? 'idle'} />
+      )}
     </ScreenShell>
   )
 }

@@ -14,7 +14,14 @@ export type Caller = { client: SupabaseClient; id: string }
 export type Callers = Record<Who, Caller>
 export type Row = Record<string, unknown>
 
-type MemberState = { is_admin?: boolean; status?: 'active' | 'suspended'; is_deleted?: boolean; display_name?: string; nickname?: string; locale?: string }
+type MemberState = {
+  is_admin?: boolean
+  status?: 'active' | 'suspended'
+  is_deleted?: boolean
+  display_name?: string
+  nickname?: string
+  locale?: string
+}
 
 export async function setMember(id: string, state: MemberState) {
   const { error } = await service.from('members').update(state).eq('id', id)
@@ -48,7 +55,10 @@ export async function callers(): Promise<Callers> {
 }
 
 const forEachCaller = async (c: Callers, fn: (caller: Caller, name: Who) => Promise<boolean>) =>
-  Object.fromEntries(await Promise.all(who.map(async (name) => [name, await fn(c[name], name)] as const))) as Record<Who, boolean>
+  Object.fromEntries(await Promise.all(who.map(async (name) => [name, await fn(c[name], name)] as const))) as Record<
+    Who,
+    boolean
+  >
 
 // --- service-side reads and writes ---
 
@@ -76,7 +86,8 @@ export async function canRead(caller: Caller, table: string, key: Row) {
   return (data?.length ?? 0) > 0
 }
 
-export const readers = (c: Callers, table: string, key: Row) => forEachCaller(c, (caller) => canRead(caller, table, key))
+export const readers = (c: Callers, table: string, key: Row) =>
+  forEachCaller(c, (caller) => canRead(caller, table, key))
 
 // The write counts as allowed only when the stored row shows it.
 export async function canInsert(caller: Caller, table: string, row: Row, key: Row) {
@@ -108,7 +119,8 @@ export const updaters = (c: Callers, table: string, make: () => Promise<Row>, pa
 export const deleters = (c: Callers, table: string, make: () => Promise<Row>) =>
   forEachCaller(c, async (caller) => canDelete(caller, table, await make()))
 
-export const only = (...allowed: Who[]) => Object.fromEntries(who.map((w) => [w, allowed.includes(w)])) as Record<Who, boolean>
+export const only = (...allowed: Who[]) =>
+  Object.fromEntries(who.map((w) => [w, allowed.includes(w)])) as Record<Who, boolean>
 export const activeMembers = only('admin', 'member', 'other')
 
 // --- fixtures, written through the service client ---
@@ -126,11 +138,16 @@ export const draftLesson = async (extra: Row = {}) =>
   (await insert('lessons', { title: 'Lesson', goal: 'Goal', content_language: 'en', ...extra })).id as string
 
 export async function publish(lessonId: string, publisherId: string) {
-  await update('lessons', { id: lessonId }, { status: 'published', published_at: new Date().toISOString(), published_by: publisherId })
+  await update(
+    'lessons',
+    { id: lessonId },
+    { status: 'published', published_at: new Date().toISOString(), published_by: publisherId },
+  )
 }
 
 // The owner connection moves a lesson to `shared`, as the function of a later story will.
-export const share = (lessonId: string) => update('lessons', { id: lessonId }, { status: 'shared', shared_at: new Date().toISOString() })
+export const share = (lessonId: string) =>
+  update('lessons', { id: lessonId }, { status: 'shared', shared_at: new Date().toISOString() })
 
 export async function newFile(purpose: 'video' | 'source_document' = 'video') {
   return (await insert('files', { purpose, filename: 'a.mp4', media_type: 'video/mp4', size_bytes: 10 })).id as string
@@ -140,18 +157,34 @@ export type Tree = { lessonId: string; videoId: string; quizId: string; question
 
 // A lesson with a Video, a Quiz with one question and its key, and one note.
 // `authorId` is the lesson's author. Without one the lesson has no author, so no member reads it while it is a draft.
-export async function lessonTree(state: { authorId?: string; publishedBy?: string; shared?: boolean; deleted?: boolean } = {}): Promise<Tree> {
+export async function lessonTree(
+  state: { authorId?: string; publishedBy?: string; shared?: boolean; deleted?: boolean } = {},
+): Promise<Tree> {
   const lessonId = await draftLesson(state.authorId ? { created_by: state.authorId } : {})
-  const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
+  const videoId = (
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
+  ).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const content = questionContent()
-  const questionId = (await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content })).id as string
+  const questionId = (
+    await insert('quiz_questions', {
+      activity_id: quizId,
+      lesson_id: lessonId,
+      kind: 'single_choice',
+      position: 1,
+      content,
+    })
+  ).id as string
   await insert('quiz_question_keys', {
     question_id: questionId,
     lesson_id: lessonId,
-    key: { correct_choice_id: content.choices[0]!.id, explanations: { [content.choices[0]!.id]: 'Yes', [content.choices[1]!.id]: 'No' } },
+    key: {
+      correct_choice_id: content.choices[0]!.id,
+      explanations: { [content.choices[0]!.id]: 'Yes', [content.choices[1]!.id]: 'No' },
+    },
   })
-  const sourceId = (await insert('lesson_sources', { lesson_id: lessonId, kind: 'note', content: { text: 'Note' } })).id as string
+  const sourceId = (await insert('lesson_sources', { lesson_id: lessonId, kind: 'note', content: { text: 'Note' } }))
+    .id as string
   if (state.shared) await share(lessonId)
   if (state.publishedBy) await publish(lessonId, state.publishedBy)
   if (state.deleted) await update('lessons', { id: lessonId }, { is_deleted: true })
@@ -160,18 +193,36 @@ export async function lessonTree(state: { authorId?: string; publishedBy?: strin
 
 // A flashcard of a lesson, written through the service client.
 export const newFlashcard = async (lessonId: string, position = 1, extra: Row = {}) =>
-  (await insert('lesson_flashcards', { lesson_id: lessonId, position, front: `Front ${position}`, back: `Back ${position}`, ...extra })).id as string
+  (
+    await insert('lesson_flashcards', {
+      lesson_id: lessonId,
+      position,
+      front: `Front ${position}`,
+      back: `Back ${position}`,
+      ...extra,
+    })
+  ).id as string
 
 // A caption track of a draft lesson's Video, written through the service client.
-export const newCaptions = async (t: { lessonId: string; videoId: string }, language = 'vi', passages: unknown = [{ start: 0, text: 'Xin chào.' }]) =>
+export const newCaptions = async (
+  t: { lessonId: string; videoId: string },
+  language = 'vi',
+  passages: unknown = [{ start: 0, text: 'Xin chào.' }],
+) =>
   (await insert('lesson_captions', { lesson_id: t.lessonId, activity_id: t.videoId, language, passages })).id as string
 
 export type CourseTree = { courseId: string; lectureId: string; placementId: string }
 
-export async function courseTree(lessonId: string, state: { published?: boolean; deleted?: boolean } = {}): Promise<CourseTree> {
-  const courseId = (await insert('courses', { title: 'Course', status: state.published ? 'published' : 'draft' })).id as string
+export async function courseTree(
+  lessonId: string,
+  state: { published?: boolean; deleted?: boolean } = {},
+): Promise<CourseTree> {
+  const courseId = (await insert('courses', { title: 'Course', status: state.published ? 'published' : 'draft' }))
+    .id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
-  const placementId = (await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: 1 })).id as string
+  const placementId = (
+    await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: 1 })
+  ).id as string
   if (state.deleted) await update('courses', { id: courseId }, { is_deleted: true })
   return { courseId, lectureId, placementId }
 }
@@ -184,6 +235,9 @@ export async function errorCode(q: PromiseLike<{ error: { code?: string } | null
 
 // Makes every review item of a member due now, without waiting a day. A test that needs a clock moved uses the injected clock instead.
 export async function makeReviewItemsDue(memberId: string) {
-  const { error } = await service.from('review_items').update({ due_at: new Date(Date.now() - 60_000).toISOString() }).eq('member_id', memberId)
+  const { error } = await service
+    .from('review_items')
+    .update({ due_at: new Date(Date.now() - 60_000).toISOString() })
+    .eq('member_id', memberId)
   if (error) throw new Error(`makeReviewItemsDue: ${error.message}`)
 }

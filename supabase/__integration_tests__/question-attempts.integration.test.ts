@@ -1,5 +1,19 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { callers, canRead, deleters, insert, inserters, lessonTree, only, readers, service, update, updaters, type Callers, type Tree } from '@/tests/support/onda-db'
+import {
+  callers,
+  canRead,
+  deleters,
+  insert,
+  inserters,
+  lessonTree,
+  only,
+  readers,
+  service,
+  update,
+  updaters,
+  type Callers,
+  type Tree,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 let published: Tree
@@ -36,7 +50,7 @@ describe('question_attempts: create', () => {
 })
 
 describe('question_attempts: read', () => {
-  it("lets only the member read their own attempts; admins and other members read none", async () => {
+  it('lets only the member read their own attempts; admins and other members read none', async () => {
     expect(await readers(c, table, await attemptOf(c.member.id))).toEqual(only('member'))
     expect(await readers(c, table, await attemptOf(c.admin.id))).toEqual(only('admin'))
   })

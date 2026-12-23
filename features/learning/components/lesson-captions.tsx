@@ -16,7 +16,17 @@ function nameOf(tag: string) {
 // What the video is saying, under the player, so it never covers the player's own controls.
 // It is plain text and no live region: a screen reader would otherwise talk over the video.
 // The height is fixed at four lines, so nothing below moves while passages change. A longer passage scrolls inside.
-export function LessonCaptions({ languages, language, text, onChoose }: { languages: string[]; language: string | null; text?: string; onChoose: (choice: string) => void }) {
+export function LessonCaptions({
+  languages,
+  language,
+  text,
+  onChoose,
+}: {
+  languages: string[]
+  language: string | null
+  text?: string
+  onChoose: (choice: string) => void
+}) {
   const t = useTranslations('lesson')
   const id = useId()
   const area = useRef<HTMLDivElement>(null)
@@ -36,7 +46,12 @@ export function LessonCaptions({ languages, language, text, onChoose }: { langua
         <label htmlFor={id} className="text-sm font-semibold text-ink">
           {t('captions')}
         </label>
-        <select id={id} value={language ?? OFF} onChange={(e) => onChoose(e.target.value)} className="min-h-11 min-w-0 rounded-md border-2 border-line bg-surface px-2 text-base text-ink">
+        <select
+          id={id}
+          value={language ?? OFF}
+          onChange={(e) => onChoose(e.target.value)}
+          className="min-h-11 min-w-0 rounded-md border-2 border-line bg-surface px-2 text-base text-ink"
+        >
           <option value={OFF}>{t('captionsOff')}</option>
           {languages.map((tag) => (
             <option key={tag} value={tag} lang={tag}>

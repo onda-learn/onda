@@ -88,7 +88,9 @@ export function LessonReviewScreen({
         {lesson.activities.map((a) => (
           <li key={a.id} className="flex flex-col gap-3">
             <h2 className="text-lg font-bold">{t(a.kind)}</h2>
-            {a.kind === 'video' && <p className="text-base break-all">{a.video?.source === 'link' ? a.video.url : t('uploadedVideo')}</p>}
+            {a.kind === 'video' && (
+              <p className="text-base break-all">{a.video?.source === 'link' ? a.video.url : t('uploadedVideo')}</p>
+            )}
             {a.kind === 'slides' &&
               a.slides.map((s) => (
                 <div key={s.id} className="rounded-lg bg-tile p-4">
@@ -105,12 +107,18 @@ export function LessonReviewScreen({
                       {q.choices.map((c) => {
                         const right = key?.correctChoiceId === c.id
                         return (
-                          <li key={c.id} className={`rounded-lg px-3 py-2 text-base ${right ? 'bg-success text-success-ink' : 'bg-tile'}`} data-correct={right}>
+                          <li
+                            key={c.id}
+                            className={`rounded-lg px-3 py-2 text-base ${right ? 'bg-success text-success-ink' : 'bg-tile'}`}
+                            data-correct={right}
+                          >
                             <p className="break-words">
                               {c.text}
                               {right && <span className="ml-2 text-sm font-bold">{t('correct')}</span>}
                             </p>
-                            {key?.explanations[c.id] && <p className="mt-1 text-sm break-words">{key.explanations[c.id]}</p>}
+                            {key?.explanations[c.id] && (
+                              <p className="mt-1 text-sm break-words">{key.explanations[c.id]}</p>
+                            )}
                           </li>
                         )
                       })}
@@ -123,7 +131,11 @@ export function LessonReviewScreen({
       </ol>
 
       <Footer>
-        {waiting && step !== 'decline' && <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>{t('approve')}</PrimaryAction>}
+        {waiting && step !== 'decline' && (
+          <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>
+            {t('approve')}
+          </PrimaryAction>
+        )}
         {step === 'decline' ? (
           <form
             className="flex flex-col gap-1.5"

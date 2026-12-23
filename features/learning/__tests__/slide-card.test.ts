@@ -15,15 +15,24 @@ describe('SlideCard (E11-REQ-3)', () => {
     { id, layout: 'points', title: risky, points: [risky] },
     { id, layout: 'image', title: risky, caption: risky, image: { file_id: id, alt: 'A chart' } },
     { id, layout: 'quote', quote: risky, attribution: risky },
-    { id, layout: 'comparison', title: risky, left: { label: risky, points: [risky] }, right: { label: 'Open', points: [risky] } },
+    {
+      id,
+      layout: 'comparison',
+      title: risky,
+      left: { label: risky, points: [risky] },
+      right: { label: 'Open', points: [risky] },
+    },
     { id, layout: 'steps', title: risky, steps: [risky, risky] },
   ]
 
-  it.each(every.map((s) => [s.layout, s] as const))('shows the characters of a %s slide as written, with no bold or image element', (_, slide) => {
-    const out = html(slide)
-    expect(out).toContain(escaped)
-    expect(out).not.toMatch(/<b>|<img/)
-  })
+  it.each(every.map((s) => [s.layout, s] as const))(
+    'shows the characters of a %s slide as written, with no bold or image element',
+    (_, slide) => {
+      const out = html(slide)
+      expect(out).toContain(escaped)
+      expect(out).not.toMatch(/<b>|<img/)
+    },
+  )
 
   it('draws no image without a url, and one with it', () => {
     const slide = every[2]!

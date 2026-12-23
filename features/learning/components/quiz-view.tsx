@@ -77,11 +77,17 @@ export function QuizView({
   useEffect(() => {
     const before = seen.current
     seen.current = { phase, earlierRevealed }
-    if ((before.phase !== phase || before.earlierRevealed !== earlierRevealed) && FEEDBACK.includes(phase)) feedbackBox.current?.focus()
+    if ((before.phase !== phase || before.earlierRevealed !== earlierRevealed) && FEEDBACK.includes(phase))
+      feedbackBox.current?.focus()
   }, [phase, earlierRevealed])
 
   const locked = LOCKED.includes(phase)
-  const resultByPhase: Partial<Record<QuizPhase, Result>> = { wrong: 'wrong', correct: 'correct', 'save-failed': outcome, earlier: 'earlier' }
+  const resultByPhase: Partial<Record<QuizPhase, Result>> = {
+    wrong: 'wrong',
+    correct: 'correct',
+    'save-failed': outcome,
+    earlier: 'earlier',
+  }
   const result = resultByPhase[phase]
   const shown = phase === 'earlier' && earlier ? earlier.index : selected
   const pick = (i: number) => {
@@ -90,7 +96,11 @@ export function QuizView({
   }
 
   const primary = {
-    question: <PrimaryAction disabled={selected === null} onClick={onPrimary}>{t('check')}</PrimaryAction>,
+    question: (
+      <PrimaryAction disabled={selected === null} onClick={onPrimary}>
+        {t('check')}
+      </PrimaryAction>
+    ),
     checking: <PrimaryAction disabled>{t('check')}</PrimaryAction>,
     wrong: <PrimaryAction onClick={onPrimary}>{t('tryAgain')}</PrimaryAction>,
     correct: <PrimaryAction href={nextHref}>{t('continue')}</PrimaryAction>,
@@ -102,33 +112,76 @@ export function QuizView({
   return (
     <>
       <div className="flex items-center justify-between gap-2">
-        {mode === 'practice' && <p className="text-sm font-extrabold uppercase tracking-wide text-primary">{t('tag', { current: quiz.questionIndex, total: quiz.questionCount })}</p>}
-        <span className="ml-auto"><QuietAction href={replayHref}>↺ {t('replay')}</QuietAction></span>
+        {mode === 'practice' && (
+          <p className="text-sm font-extrabold uppercase tracking-wide text-primary">
+            {t('tag', { current: quiz.questionIndex, total: quiz.questionCount })}
+          </p>
+        )}
+        <span className="ml-auto">
+          <QuietAction href={replayHref}>↺ {t('replay')}</QuietAction>
+        </span>
       </div>
-      <h1 ref={heading} tabIndex={-1} className="mt-1 text-lg font-extrabold leading-[1.3] outline-none">{quiz.prompt}</h1>
+      <h1 ref={heading} tabIndex={-1} className="mt-1 text-lg font-extrabold leading-[1.3] outline-none">
+        {quiz.prompt}
+      </h1>
 
       <ChoiceRows choices={quiz.choices} shown={shown} result={result} locked={locked} onPick={pick} />
 
       <div className="mt-4 flex flex-col gap-3">
         {phase === 'checking' && <StateNotice>{t('checking')}</StateNotice>}
-        {phase === 'wrong' && <StateNotice ref={lead} tone="warning" title={t('wrongTitle')}>{feedback}</StateNotice>}
-        {phase === 'earlier' && earlier && (
-          <StateNotice ref={lead} tone={earlier.correct ? 'success' : 'warning'} title={earlier.correct ? t('correctTitle') : t('wrongTitle')}>{earlier.feedback}</StateNotice>
+        {phase === 'wrong' && (
+          <StateNotice ref={lead} tone="warning" title={t('wrongTitle')}>
+            {feedback}
+          </StateNotice>
         )}
-        {phase === 'correct' && <StateNotice ref={lead} tone="success" title={t('correctTitle')}>{feedback}</StateNotice>}
+        {phase === 'earlier' && earlier && (
+          <StateNotice
+            ref={lead}
+            tone={earlier.correct ? 'success' : 'warning'}
+            title={earlier.correct ? t('correctTitle') : t('wrongTitle')}
+          >
+            {earlier.feedback}
+          </StateNotice>
+        )}
+        {phase === 'correct' && (
+          <StateNotice ref={lead} tone="success" title={t('correctTitle')}>
+            {feedback}
+          </StateNotice>
+        )}
         {phase === 'save-failed' && (
-          <StateNotice ref={lead} tone={outcome === 'correct' ? 'success' : 'warning'} title={outcome === 'correct' ? t('correctTitle') : t('wrongTitle')}>{feedback}</StateNotice>
+          <StateNotice
+            ref={lead}
+            tone={outcome === 'correct' ? 'success' : 'warning'}
+            title={outcome === 'correct' ? t('correctTitle') : t('wrongTitle')}
+          >
+            {feedback}
+          </StateNotice>
         )}
         {phase === 'offline' && (
-          <StateNotice ref={lead} tone="warning" alert title={t('offline')}>{t('offlineHint')}</StateNotice>
+          <StateNotice ref={lead} tone="warning" alert title={t('offline')}>
+            {t('offlineHint')}
+          </StateNotice>
         )}
-        {phase === 'save-failed' && <StateNotice tone="error" alert>{t('saveFailed')}</StateNotice>}
+        {phase === 'save-failed' && (
+          <StateNotice tone="error" alert>
+            {t('saveFailed')}
+          </StateNotice>
+        )}
         {earlierRevealed && earlier && (
-          <StateNotice ref={feedbackBox} tone={earlier.correct ? 'success' : 'warning'} title={tr('earlierTitle', { answer: quiz.choices[earlier.index] ?? '' })}>{earlier.feedback}</StateNotice>
+          <StateNotice
+            ref={feedbackBox}
+            tone={earlier.correct ? 'success' : 'warning'}
+            title={tr('earlierTitle', { answer: quiz.choices[earlier.index] ?? '' })}
+          >
+            {earlier.feedback}
+          </StateNotice>
         )}
-        {mode === 'review' && canReveal && !earlierRevealed && (phase === 'question' || phase === 'wrong' || phase === 'correct') && (
-          <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>
-        )}
+        {mode === 'review' &&
+          canReveal &&
+          !earlierRevealed &&
+          (phase === 'question' || phase === 'wrong' || phase === 'correct') && (
+            <QuietAction onClick={onReveal}>{tr('reveal')}</QuietAction>
+          )}
       </div>
       {companion && <div className="mt-4">{companion}</div>}
       <Footer pinned>
@@ -140,7 +193,19 @@ export function QuizView({
 }
 
 // The answer rows of a question. Review of a day uses them too, so the two read the same.
-export function ChoiceRows({ choices, shown, result, locked, onPick }: { choices: string[]; shown: number | null; result?: Result; locked: boolean; onPick: (index: number) => void }) {
+export function ChoiceRows({
+  choices,
+  shown,
+  result,
+  locked,
+  onPick,
+}: {
+  choices: string[]
+  shown: number | null
+  result?: Result
+  locked: boolean
+  onPick: (index: number) => void
+}) {
   const t = useTranslations('quiz')
   const resultLabel = { wrong: t('rowWrong'), correct: t('rowCorrect'), earlier: t('rowEarlier') }
   return (
@@ -148,7 +213,11 @@ export function ChoiceRows({ choices, shown, result, locked, onPick }: { choices
       {choices.map((text, i) => {
         const on = shown === i
         const mark = on ? result : undefined
-        const tone = mark ? ROW_TONE[mark] : on ? 'border-selected-line bg-selected shadow-[0_3px_var(--color-selected-lip)]' : 'border-line bg-surface shadow-[0_3px_var(--color-lip)]'
+        const tone = mark
+          ? ROW_TONE[mark]
+          : on
+            ? 'border-selected-line bg-selected shadow-[0_3px_var(--color-selected-lip)]'
+            : 'border-line bg-surface shadow-[0_3px_var(--color-lip)]'
         return (
           <button
             key={i}
@@ -158,14 +227,20 @@ export function ChoiceRows({ choices, shown, result, locked, onPick }: { choices
             onClick={() => onPick(i)}
             className={`flex min-h-14 w-full items-start gap-[13px] rounded-lg border-2 p-[13px] text-left font-semibold leading-snug disabled:opacity-100 ${tone}`}
           >
-            <span className={`grid size-[33px] shrink-0 place-items-center rounded-sm ${on ? 'bg-primary text-white' : 'bg-tile text-tile-ink'}`}>
+            <span
+              className={`grid size-[33px] shrink-0 place-items-center rounded-sm ${on ? 'bg-primary text-white' : 'bg-tile text-tile-ink'}`}
+            >
               {'ABCDEF'[i]}
             </span>
             <span className="min-w-0 flex-1 break-words pt-[5px]">
               {text}
               {mark && <span className="mt-0.5 block text-sm font-bold">{resultLabel[mark]}</span>}
             </span>
-            {on && !mark && <span aria-hidden className="pt-2 text-base font-bold leading-none">✓</span>}
+            {on && !mark && (
+              <span aria-hidden className="pt-2 text-base font-bold leading-none">
+                ✓
+              </span>
+            )}
           </button>
         )
       })}

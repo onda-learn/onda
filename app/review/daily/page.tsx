@@ -16,7 +16,14 @@ export default async function Page() {
     const cards = session.data.map<SessionCard>((c) =>
       c.kind === 'flashcard'
         ? { itemId: c.itemId, kind: 'flashcard', front: c.front, back: c.back }
-        : { itemId: c.itemId, kind: 'question', questionId: c.question.id, prompt: c.question.prompt, choices: c.question.choices, replayHref: links.data.get(c.question.id) ?? `/lessons/${c.lessonId}/1?from=review` },
+        : {
+            itemId: c.itemId,
+            kind: 'question',
+            questionId: c.question.id,
+            prompt: c.question.prompt,
+            choices: c.question.choices,
+            replayHref: links.data.get(c.question.id) ?? `/lessons/${c.lessonId}/1?from=review`,
+          },
     )
     return (
       <ScreenShell exitHref="/lessons">

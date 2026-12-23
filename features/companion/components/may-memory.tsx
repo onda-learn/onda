@@ -39,12 +39,17 @@ export function MayMemory({
   const heading = useRef<HTMLHeadingElement>(null)
   const emptied = useRef(false)
 
-  const rows: Target[] = [...data.memories.map((m) => ({ kind: 'memory' as const, id: m.id })), ...data.journal.map((j) => ({ kind: 'journal' as const, id: j.id }))]
+  const rows: Target[] = [
+    ...data.memories.map((m) => ({ kind: 'memory' as const, id: m.id })),
+    ...data.journal.map((j) => ({ kind: 'journal' as const, id: j.id })),
+  ]
 
   useEffect(() => {
     emptied.current = data.memories.length + data.journal.length === 0
     if (focusKey.current === undefined) return
-    const button = focusKey.current ? root.current?.querySelector<HTMLElement>(`[data-remove="${focusKey.current}"] button`) : null
+    const button = focusKey.current
+      ? root.current?.querySelector<HTMLElement>(`[data-remove="${focusKey.current}"] button`)
+      : null
     ;(button ?? heading.current)?.focus()
     focusKey.current = undefined
   }, [data])
@@ -54,7 +59,10 @@ export function MayMemory({
     const at = rows.findIndex((r) => r.id === target.id)
     const next = rows[at + 1] ?? rows[at - 1]
     setError(false)
-    setData({ memories: data.memories.filter((m) => m.id !== target.id), journal: data.journal.filter((j) => j.id !== target.id) })
+    setData({
+      memories: data.memories.filter((m) => m.id !== target.id),
+      journal: data.journal.filter((j) => j.id !== target.id),
+    })
     focusKey.current = next?.id ?? null
     const result = await remove(target)
     // A row already gone is gone.
@@ -74,7 +82,8 @@ export function MayMemory({
     if (!redirectOnLoss(result.error)) setError(true)
   }
 
-  const day = (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value))
+  const day = (value: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(value))
   const row = (target: Target, content: React.ReactNode) => {
     const text = `${ids}-${target.id}`
     return (
@@ -149,7 +158,10 @@ export function MayMemory({
           onCloseAutoFocus={(e) => {
             e.preventDefault()
             // The opener is gone once everything is removed.
-            ;(emptied.current ? heading.current : root.current?.querySelector<HTMLElement>('[data-remove-all] button'))?.focus()
+            ;(emptied.current
+              ? heading.current
+              : root.current?.querySelector<HTMLElement>('[data-remove-all] button')
+            )?.focus()
           }}
         >
           <DialogTitle className="text-lg font-bold">{t('confirmTitle')}</DialogTitle>

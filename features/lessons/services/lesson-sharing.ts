@@ -51,8 +51,16 @@ export async function shareLesson(
   if (!lesson.data) return fail('not_found')
 
   const [activities, questions, keys] = await Promise.all([
-    client.from('lesson_activities').select('id, kind, position, content, file_id').eq('lesson_id', lessonId).order('position'),
-    client.from('quiz_questions').select('id, activity_id, position, content').eq('lesson_id', lessonId).order('position'),
+    client
+      .from('lesson_activities')
+      .select('id, kind, position, content, file_id')
+      .eq('lesson_id', lessonId)
+      .order('position'),
+    client
+      .from('quiz_questions')
+      .select('id, activity_id, position, content')
+      .eq('lesson_id', lessonId)
+      .order('position'),
     client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId),
   ])
   for (const r of [activities, questions, keys]) if (r.error) return moveFailure('shareLesson parts', r.error)
@@ -71,7 +79,9 @@ export async function shareLesson(
               kind: a.kind,
               content: a.content,
               file_id: a.file_id,
-              questions: questions.data!.filter((q) => q.activity_id === a.id).map((q) => ({ content: q.content, key: keyOf.get(q.id) })),
+              questions: questions
+                .data!.filter((q) => q.activity_id === a.id)
+                .map((q) => ({ content: q.content, key: keyOf.get(q.id) })),
             },
           ]
         : [],

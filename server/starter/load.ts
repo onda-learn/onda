@@ -34,9 +34,20 @@ export function readStarterCourse(language: Locale): SeedContent {
 
 // The admin who has been a member longest publishes the lessons.
 async function firstAdmin(client: SupabaseClient) {
-  const { data, error } = await client.from('members').select('id, display_name').eq('is_admin', true).eq('status', 'active').eq('is_deleted', false).order('created_at').limit(1).maybeSingle()
+  const { data, error } = await client
+    .from('members')
+    .select('id, display_name')
+    .eq('is_admin', true)
+    .eq('status', 'active')
+    .eq('is_deleted', false)
+    .order('created_at')
+    .limit(1)
+    .maybeSingle()
   if (error) throw new Error(`admin lookup: ${error.message}`)
-  if (!data) throw new Error('no admin yet. Invite the first member and grant admin rights first: docs/workflows/install-onda.md, step 9.')
+  if (!data)
+    throw new Error(
+      'no admin yet. Invite the first member and grant admin rights first: docs/workflows/install-onda.md, step 9.',
+    )
   return data as { id: string; display_name: string | null }
 }
 
@@ -56,7 +67,12 @@ async function takeBack(client: SupabaseClient, prepared: ReturnType<typeof prep
 }
 
 // Loads each language's course unless a course of that title is already there.
-export async function loadStarter(client: SupabaseClient, languages: Locale[], log: (line: string) => void, read = readStarterCourse): Promise<void> {
+export async function loadStarter(
+  client: SupabaseClient,
+  languages: Locale[],
+  log: (line: string) => void,
+  read = readStarterCourse,
+): Promise<void> {
   const admin = await firstAdmin(client)
   log(`publishing as ${admin.display_name ?? admin.id}`)
   // Every language is checked before the first write.
@@ -65,18 +81,26 @@ export async function loadStarter(client: SupabaseClient, languages: Locale[], l
   for (const { language, prepared } of loads) {
     const course = prepared.courses[0]!
     const name = `"${course.title}" (${language})`
-    const found = await client.from('courses').select('status').eq('title', course.title).eq('is_deleted', false).limit(1)
+    const found = await client
+      .from('courses')
+      .select('status')
+      .eq('title', course.title)
+      .eq('is_deleted', false)
+      .limit(1)
     if (found.error) throw new Error(`course lookup: ${found.error.message}`)
     if (found.data.length > 0) {
       const status = found.data[0]!.status
-      const draft = status === 'published' ? '' : ` It is ${status === 'draft' ? 'a draft' : 'unpublished'}: members do not see it.`
+      const draft =
+        status === 'published' ? '' : ` It is ${status === 'draft' ? 'a draft' : 'unpublished'}: members do not see it.`
       log(`skipped ${name}: a course with this title is already there.${draft}`)
       continue
     }
     try {
       await insertContent(client, prepared)
     } catch (error) {
-      throw new Error(`${name} failed: ${error instanceof Error ? error.message : error}\n${await takeBack(client, prepared)}`)
+      throw new Error(
+        `${name} failed: ${error instanceof Error ? error.message : error}\n${await takeBack(client, prepared)}`,
+      )
     }
     log(`loaded ${name}: ${course.lectures.length} lectures, ${prepared.lessons.length} lessons`)
   }

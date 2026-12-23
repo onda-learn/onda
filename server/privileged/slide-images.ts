@@ -44,17 +44,36 @@ async function checkDailyLimit(deps: Deps, memberId: string): Promise<Result<nul
   return (count ?? 0) >= DAILY_IMAGE_LIMIT ? fail('daily_limit') : ok(null)
 }
 
-async function addFile(service: Client, memberId: string, row: { filename: string; mediaType: string; sizeBytes: number }): Promise<Result<StoredFile>> {
+async function addFile(
+  service: Client,
+  memberId: string,
+  row: { filename: string; mediaType: string; sizeBytes: number },
+): Promise<Result<StoredFile>> {
   const { data, error } = await service
     .from('files')
-    .insert({ purpose: 'slide_image', filename: row.filename, media_type: row.mediaType, size_bytes: row.sizeBytes, created_by: memberId })
+    .insert({
+      purpose: 'slide_image',
+      filename: row.filename,
+      media_type: row.mediaType,
+      size_bytes: row.sizeBytes,
+      created_by: memberId,
+    })
     .select('id')
     .single()
   return error ? failure('addFile', error) : ok({ id: data.id, purpose: 'slide_image' })
 }
 
 const verify = (service: Client, file: StoredFile, bytes: Uint8Array, mediaType: string) =>
-  service.from('files').update({ status: 'verified', verified_at: new Date().toISOString(), size_bytes: bytes.length, media_type: mediaType }).eq('id', file.id).eq('status', 'pending')
+  service
+    .from('files')
+    .update({
+      status: 'verified',
+      verified_at: new Date().toISOString(),
+      size_bytes: bytes.length,
+      media_type: mediaType,
+    })
+    .eq('id', file.id)
+    .eq('status', 'pending')
 
 // A row that will never be verified. The row stays, as every deleted row does (ADR-0017).
 const discard = async (service: Client, file: StoredFile) => {
@@ -69,14 +88,30 @@ export type UploadTarget = { fileId: string; bucket: string; path: string; token
 
 // Step 1 of an upload: a pending row and a signed target for the browser. The declared type and size are a first
 // refusal only; `confirmSlideImageUpload` checks the bytes.
-export async function requestSlideImageUpload(deps: Deps, memberId: string, input: UploadInput): Promise<Result<UploadTarget>> {
+export async function requestSlideImageUpload(
+  deps: Deps,
+  memberId: string,
+  input: UploadInput,
+): Promise<Result<UploadTarget>> {
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
   const named = input.filename.trim()
-  if (named.length < 1 || named.length > 255 || !(imageTypes as readonly string[]).includes(input.mediaType) || !Number.isInteger(input.sizeBytes) || input.sizeBytes < 1 || input.sizeBytes > MAX_IMAGE_BYTES) return fail('invalid')
+  if (
+    named.length < 1 ||
+    named.length > 255 ||
+    !(imageTypes as readonly string[]).includes(input.mediaType) ||
+    !Number.isInteger(input.sizeBytes) ||
+    input.sizeBytes < 1 ||
+    input.sizeBytes > MAX_IMAGE_BYTES
+  )
+    return fail('invalid')
   const limit = await checkDailyLimit(deps, memberId)
   if (!limit.success) return limit
-  const file = await addFile(deps.service, memberId, { filename: named, mediaType: input.mediaType, sizeBytes: input.sizeBytes })
+  const file = await addFile(deps.service, memberId, {
+    filename: named,
+    mediaType: input.mediaType,
+    sizeBytes: input.sizeBytes,
+  })
   if (!file.success) return file
   const target = await signUpload(deps.service, file.data)
   if (!target.success) {
@@ -88,7 +123,11 @@ export async function requestSlideImageUpload(deps: Deps, memberId: string, inpu
 
 // Step 2: the server finds the object, reads its bytes, and verifies the row only when they are an image within the limit.
 // A repeat on a verified file is the same answer. Only the member who asked for the upload confirms it.
-export async function confirmSlideImageUpload(deps: Deps, memberId: string, fileId: string): Promise<Result<{ fileId: string }>> {
+export async function confirmSlideImageUpload(
+  deps: Deps,
+  memberId: string,
+  fileId: string,
+): Promise<Result<{ fileId: string }>> {
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
   const { data: row, error } = await deps.service
@@ -120,7 +159,13 @@ export type ImageCallRecord = { model: string; prompt: string; fileId: string; s
 
 // One image for one prompt, as a verified file of the member. It returns the file id, never a URL. The prompt holds
 // only the author's own text (ADR-0036 decision 5): the caller builds it, this function adds nothing.
-export async function generateSlideImage(deps: Deps, memberId: string, prompt: string, record?: (call: ImageCallRecord) => Promise<void>, signal?: AbortSignal): Promise<Result<{ fileId: string }>> {
+export async function generateSlideImage(
+  deps: Deps,
+  memberId: string,
+  prompt: string,
+  record?: (call: ImageCallRecord) => Promise<void>,
+  signal?: AbortSignal,
+): Promise<Result<{ fileId: string }>> {
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
   const text = prompt.trim()
@@ -141,7 +186,11 @@ export async function generateSlideImage(deps: Deps, memberId: string, prompt: s
   const type = detectImageType(made.bytes)
   if (!type || !isStorableImage(made.bytes)) return fail('invalid')
 
-  const file = await addFile(deps.service, memberId, { filename: `generated.${extension[type]}`, mediaType: type, sizeBytes: made.bytes.length })
+  const file = await addFile(deps.service, memberId, {
+    filename: `generated.${extension[type]}`,
+    mediaType: type,
+    sizeBytes: made.bytes.length,
+  })
   if (!file.success) return file
   const stored = await storeObject(deps.service, file.data, made.bytes, type)
   if (!stored.success) {
@@ -176,10 +225,18 @@ export async function lessonImageFacts(service: Client, contents: unknown[]): Pr
 
 // E11-REQ-60: signed URLs for the images of one lesson, by file id. The lesson's slides are read through the member
 // client, so a member who may not read the lesson gets `not_found` and nothing is signed.
-export async function slideImageUrls(deps: Deps, memberId: string, lessonId: string): Promise<Result<Record<string, string>>> {
+export async function slideImageUrls(
+  deps: Deps,
+  memberId: string,
+  lessonId: string,
+): Promise<Result<Record<string, string>>> {
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
-  const { data, error } = await deps.member.from('lesson_activities').select('content').eq('lesson_id', lessonId).eq('kind', 'slides')
+  const { data, error } = await deps.member
+    .from('lesson_activities')
+    .select('content')
+    .eq('lesson_id', lessonId)
+    .eq('kind', 'slides')
   if (error) return failure('slideImageUrls', error)
   if (data.length === 0) return fail('not_found')
   const ids = [...new Set(data.flatMap((a) => slideImageIds(a.content)))]
@@ -188,6 +245,10 @@ export async function slideImageUrls(deps: Deps, memberId: string, lessonId: str
   if (!facts.success) return facts
   // A file that is not a verified slide image has no URL, whatever the content says.
   const usable = facts.data.filter(isUsableSlideImage)
-  const urls = await signReads(deps.service, usable.map(({ id }) => ({ id, purpose: 'slide_image' as const })), READ_URL_SECONDS)
+  const urls = await signReads(
+    deps.service,
+    usable.map(({ id }) => ({ id, purpose: 'slide_image' as const })),
+    READ_URL_SECONDS,
+  )
   return urls.success ? ok(Object.fromEntries(urls.data)) : urls
 }

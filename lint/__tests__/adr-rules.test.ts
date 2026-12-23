@@ -12,22 +12,38 @@ describe('tool factory (ADR-0004)', () => {
   const cast = "import type { Tool } from './tool.ts'\nexport const t = { key: 'x' } as unknown as Tool\n"
   it('rejects a cast to Tool outside tool.ts', async () => {
     expect(await messages('server/agents/tools.ts', cast)).toContain('tool-factory')
-    expect(await messages('server/agents/tools.ts', "import type { Tool } from './tool.ts'\nexport const t = { key: 'x' } satisfies Tool\n")).toContain('tool-factory')
+    expect(
+      await messages(
+        'server/agents/tools.ts',
+        "import type { Tool } from './tool.ts'\nexport const t = { key: 'x' } satisfies Tool\n",
+      ),
+    ).toContain('tool-factory')
   })
   it('allows the cast inside tool.ts and a tool built with defineTool', async () => {
     expect(await messages('server/agents/tool.ts', cast)).toBe('')
-    expect(await messages('server/agents/tools.ts', "import { defineTool } from './tool.ts'\nexport const t = defineTool({} as never)\n")).toBe('')
+    expect(
+      await messages(
+        'server/agents/tools.ts',
+        "import { defineTool } from './tool.ts'\nexport const t = defineTool({} as never)\n",
+      ),
+    ).toBe('')
   })
 })
 
 describe('model names (ADR-0008)', () => {
-  const names = ["export const m = 'gpt-4o'\n", "export const m = 'openai-compatible:local'\n", 'export const m = `claude-${1}`\n', "export const m = 'text-embedding-3-small'\n"]
+  const names = [
+    "export const m = 'gpt-4o'\n",
+    "export const m = 'openai-compatible:local'\n",
+    'export const m = `claude-${1}`\n',
+    "export const m = 'text-embedding-3-small'\n",
+  ]
   it('rejects a model name outside the gateway', async () => {
     for (const code of names) expect(await messages('features/companion/bad.ts', code), code).toContain('model-name')
   })
   it('allows a model name in the gateway, tests, evals and plain text', async () => {
     expect(await messages('server/agents/gateway.ts', names[0]!)).toBe('')
-    for (const file of ['server/agents/__tests__/a.test.ts', 'evals/a.ts', 'scripts/a.ts', 'playwright.config.ts']) expect(await messages(file, names[1]!), file).toBe('')
+    for (const file of ['server/agents/__tests__/a.test.ts', 'evals/a.ts', 'scripts/a.ts', 'playwright.config.ts'])
+      expect(await messages(file, names[1]!), file).toBe('')
     expect(await messages('features/companion/ok.ts', "export const m = 'light'\n")).toBe('')
   })
 })

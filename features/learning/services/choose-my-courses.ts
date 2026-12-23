@@ -4,9 +4,14 @@ import { courseState } from '@/features/learning/course-state'
 // The home row (E13-REQ-32): courses the member was added to and courses they have progress in, no finished course.
 // Started courses come first, the one learned last on top; then courses not started, the newest addition first.
 // `added` is the member's undeleted course_members rows; `learned` maps a lesson id to its latest progress time.
-export function chooseMyCourses(courses: Course[], added: { course_id: string; created_at: string }[], learned: Map<string, string>): Course[] {
+export function chooseMyCourses(
+  courses: Course[],
+  added: { course_id: string; created_at: string }[],
+  learned: Map<string, string>,
+): Course[] {
   const addedAt = new Map(added.map((a) => [a.course_id, Date.parse(a.created_at)]))
-  const lastLearned = (c: Course) => Math.max(0, ...c.lectures.flatMap((l) => l.lessons.map((x) => Date.parse(learned.get(x.id) ?? '') || 0)))
+  const lastLearned = (c: Course) =>
+    Math.max(0, ...c.lectures.flatMap((l) => l.lessons.map((x) => Date.parse(learned.get(x.id) ?? '') || 0)))
   const rows = courses
     .filter((c) => courseState(c.done, c.total) !== 'done')
     .map((c) => ({ c, learned: lastLearned(c), added: addedAt.get(c.id) }))

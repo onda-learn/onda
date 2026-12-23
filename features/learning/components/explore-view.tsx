@@ -20,7 +20,12 @@ function State({ c }: { c: ExploreCourse }) {
   if (state === 'done') {
     return (
       <span className="flex items-center gap-2 text-sm font-bold text-muted">
-        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-sm text-white" aria-hidden>✓</span>
+        <span
+          className="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-sm text-white"
+          aria-hidden
+        >
+          ✓
+        </span>
         {t('done')}
       </span>
     )
@@ -30,7 +35,10 @@ function State({ c }: { c: ExploreCourse }) {
     <span className="flex flex-col gap-1.5">
       <span className="text-sm text-muted">{map('progress', { done: c.done, total: c.total })}</span>
       <span className="h-1.5 overflow-hidden rounded-full bg-track" aria-hidden>
-        <span className="block h-full rounded-full bg-progress" style={{ width: `${Math.round((c.done / c.total) * 100)}%` }} />
+        <span
+          className="block h-full rounded-full bg-progress"
+          style={{ width: `${Math.round((c.done / c.total) * 100)}%` }}
+        />
       </span>
     </span>
   )
@@ -48,14 +56,24 @@ export function ExploreView({ courses, initialQuery = '' }: { courses: ExploreCo
         <StateNotice>{t('none')}</StateNotice>
       ) : (
         <>
-          <Input type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-5" />
+          <Input
+            type="search"
+            aria-label={t('search')}
+            placeholder={t('search')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="mb-5"
+          />
           {shown.length === 0 ? (
             <StateNotice>{t('noMatch')}</StateNotice>
           ) : (
             <ul className="grid grid-cols-2 gap-3 wide:grid-cols-3 wide:gap-4 min-[1100px]:grid-cols-4">
               {shown.map((c) => (
                 <li key={c.id}>
-                  <a href={c.href} className="flex h-full flex-col overflow-hidden rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]">
+                  <a
+                    href={c.href}
+                    className="flex h-full flex-col overflow-hidden rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]"
+                  >
                     <CourseArt theme={c.theme} cover={c.cover} className="aspect-[16/10] w-full rounded-none" />
                     <span className="flex flex-1 flex-col justify-between gap-2 p-3">
                       <span className="line-clamp-2 break-words font-extrabold leading-tight">{c.title}</span>

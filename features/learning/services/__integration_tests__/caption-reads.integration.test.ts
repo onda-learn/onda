@@ -20,7 +20,11 @@ describe('getCaptions', () => {
     await publish(t.lessonId, c.admin.id)
     expect(await getCaptions(c.other.client, t.videoId)).toEqual({
       lessonLanguage: 'en',
-      tracks: [{ language: 'en', passages: transcript }, { language: 'fr', passages: vi }, { language: 'vi', passages: vi }],
+      tracks: [
+        { language: 'en', passages: transcript },
+        { language: 'fr', passages: vi },
+        { language: 'vi', passages: vi },
+      ],
     })
   })
 

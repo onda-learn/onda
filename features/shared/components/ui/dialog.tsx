@@ -14,12 +14,18 @@ const DialogTitle = DialogPrimitive.Title
 function DialogContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay data-slot="dialog-overlay" className="fixed inset-0 z-50 bg-[#060627]/75 backdrop-blur-sm" />
+      <DialogPrimitive.Overlay
+        data-slot="dialog-overlay"
+        className="fixed inset-0 z-50 bg-[#060627]/75 backdrop-blur-sm"
+      />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         // No description: the content is a card whose title names it.
         aria-describedby={undefined}
-        className={cn('fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(420px,94vw)] max-w-[calc(100%-6px-2em)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl text-ink', className)}
+        className={cn(
+          'fixed left-1/2 top-1/2 z-50 max-h-[90dvh] w-[min(420px,94vw)] max-w-[calc(100%-6px-2em)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl text-ink',
+          className,
+        )}
         {...props}
       >
         {children}

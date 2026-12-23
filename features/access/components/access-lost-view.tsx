@@ -11,7 +11,9 @@ export function AccessLostView({ lessonsHref }: { lessonsHref: string }) {
     <>
       <Mascot size={88} />
       <ScreenHeading title={t('title')} />
-      <StateNotice tone="warning" alert>{t('body')}</StateNotice>
+      <StateNotice tone="warning" alert>
+        {t('body')}
+      </StateNotice>
       <Footer>
         <PrimaryAction href={lessonsHref}>{t('back')}</PrimaryAction>
       </Footer>

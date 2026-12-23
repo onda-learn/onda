@@ -15,12 +15,20 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   const { lessonId } = await params
   return memberPage(async ({ client, memberId }) => {
     if (!isModelConfigured(undefined, 'tool-heavy')) redirect('/profile')
-    const [draft, conversation] = await Promise.all([getDraftView(client, memberId, lessonId, serverImageReads), getDraftConversation(client, memberId, lessonId)])
+    const [draft, conversation] = await Promise.all([
+      getDraftView(client, memberId, lessonId, serverImageReads),
+      getDraftConversation(client, memberId, lessonId),
+    ])
     if (!draft.success) return lessonFailure(draft.error)
     if (!conversation.success) return lessonFailure(conversation.error)
     return (
       <ScreenShell width="wide">
-        <DraftScreen initial={draft.data} conversation={conversation.data} declined={declinedTexts()} share={shareLessonAction} />
+        <DraftScreen
+          initial={draft.data}
+          conversation={conversation.data}
+          declined={declinedTexts()}
+          share={shareLessonAction}
+        />
       </ScreenShell>
     )
   })

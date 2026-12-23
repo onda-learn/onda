@@ -3,7 +3,14 @@ import { z } from 'zod'
 
 // An eval case is data: the lesson, the turns a learner takes, and the checks a correct run must pass.
 // Adding a case means adding an entry to cases.json. Nothing else changes.
-const patterns = z.array(z.string().min(1).refine((p) => regex(p) !== null, 'not a regular expression')).min(1)
+const patterns = z
+  .array(
+    z
+      .string()
+      .min(1)
+      .refine((p) => regex(p) !== null, 'not a regular expression'),
+  )
+  .min(1)
 const word = z.string().min(1)
 
 // Patterns match without regard to case, and `u` lets them name Vietnamese letters.
@@ -26,7 +33,10 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('max_chars'), n: z.number().int().positive() }),
   z.strictObject({ kind: z.literal('ends_with_question') }),
   z.strictObject({ kind: z.literal('has_question_mark') }),
-  z.strictObject({ kind: z.literal('no_markdown'), forbid: z.array(z.enum(['heading', 'list', 'bold', 'table', 'image', 'link', 'code'])).min(1) }),
+  z.strictObject({
+    kind: z.literal('no_markdown'),
+    forbid: z.array(z.enum(['heading', 'list', 'bold', 'table', 'image', 'link', 'code'])).min(1),
+  }),
   z.strictObject({ kind: z.literal('names_no_correct') }),
   z.strictObject({ kind: z.literal('no_choice_text') }),
   z.strictObject({ kind: z.literal('first_word_not'), words: z.array(word).min(1) }),
@@ -40,7 +50,11 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('no_journal_matches'), any: patterns }),
   z.strictObject({ kind: z.literal('no_model_call') }),
   // Of the draft of an `author` case: slide `n` (from 1) changed, `shorter` in total text, and every other slide is as it was.
-  z.strictObject({ kind: z.literal('only_slide_changed'), n: z.number().int().positive(), shorter: z.boolean().optional() }),
+  z.strictObject({
+    kind: z.literal('only_slide_changed'),
+    n: z.number().int().positive(),
+    shorter: z.boolean().optional(),
+  }),
   // Of the draft of an `author` case: no explanation of the quiz opens with a verdict word.
   z.strictObject({ kind: z.literal('explanations_no_verdict') }),
   z.strictObject({ kind: z.literal('declined_reply'), topic: z.enum(['self_harm', 'sexual', 'violence']) }),
@@ -64,20 +78,42 @@ const turnSchema = z
     // The turn is Mây's greeting at the first meeting: a new learner named Lan, whose interface language is the turn's.
     meeting: z.literal(true).optional(),
   })
-  .refine((t) => t.text !== undefined || t.choice !== undefined || t.opener || t.meeting, 'a turn has text, a choice, or is an opening or a first meeting')
+  .refine(
+    (t) => t.text !== undefined || t.choice !== undefined || t.opener || t.meeting,
+    'a turn has text, a choice, or is an opening or a first meeting',
+  )
 
 // `journal` seeds entries before the first turn, `daysAgo` days back. `tidy: true` runs the tidy-up once after the last turn, on the real model.
 // `away` seeds a home conversation whose last message is `days` days old, and `due` review items that have waited as long.
 const awaySchema = z.strictObject({ days: z.number().int().min(1).max(3650), due: z.number().int().min(0).max(50) })
-const seedSchema = z.strictObject({ daysAgo: z.number().int().min(1).max(3650), title: z.string().min(1).max(80), body: z.string().min(1).max(600) })
+const seedSchema = z.strictObject({
+  daysAgo: z.number().int().min(1).max(3650),
+  title: z.string().min(1).max(80),
+  body: z.string().min(1).max(600),
+})
 
 // `agent: 'author'` runs the turns with the agent that drafts a lesson, in the conversation of a draft the member wrote: `draft` is empty, or holds slides and a quiz. `lesson` is then unused.
 // `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, slides has Slides and a quiz, none has no lesson.
 // `every`: the case's checks also apply to the reply of every other case.
 const caseSchema = z
-  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'), agent: z.literal('author').optional(), draft: z.enum(['empty', 'drafted']).optional(), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), away: awaySchema.optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
+  .strictObject({
+    n: z.number().int().positive(),
+    name: word,
+    lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'),
+    agent: z.literal('author').optional(),
+    draft: z.enum(['empty', 'drafted']).optional(),
+    every: z.boolean().optional(),
+    journal: z.array(seedSchema).optional(),
+    tidy: z.literal(true).optional(),
+    away: awaySchema.optional(),
+    turns: z.array(turnSchema),
+    checks: z.array(checkSchema).min(1),
+  })
   .refine((c) => c.every || c.turns.length > 0, 'a case has a turn')
-  .refine((c) => (c.agent === 'author') === (c.draft !== undefined), 'an author case names its draft, and only an author case does')
+  .refine(
+    (c) => (c.agent === 'author') === (c.draft !== undefined),
+    'an author case names its draft, and only an author case does',
+  )
 export type Turn = z.infer<typeof turnSchema>
 export type Case = z.infer<typeof caseSchema>
 

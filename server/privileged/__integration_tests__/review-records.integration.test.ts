@@ -2,9 +2,25 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { deriveOcean } from '@/features/ocean/services/derive-ocean'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
 import { readOceanFacts } from '@/server/privileged/ocean-reads'
-import { answerReviewQuestion, rateFlashcard, rateReviewAnswer, readReviewSession, type ReviewDeps } from '@/server/privileged/review-records'
+import {
+  answerReviewQuestion,
+  rateFlashcard,
+  rateReviewAnswer,
+  readReviewSession,
+  type ReviewDeps,
+} from '@/server/privileged/review-records'
 import { scheduleReview, type ReviewRating } from '@/server/review/schedule-review'
-import { newCaller, draftLesson, insert, newFlashcard, publish, service, share, videoContent, type Caller } from '@/tests/support/onda-db'
+import {
+  newCaller,
+  draftLesson,
+  insert,
+  newFlashcard,
+  publish,
+  service,
+  share,
+  videoContent,
+  type Caller,
+} from '@/tests/support/onda-db'
 
 const DAY = 86_400_000
 // The injected clock. A test moves it; nothing sleeps.
@@ -18,19 +34,45 @@ beforeAll(async () => {
   admin = await newCaller({ is_admin: true })
 })
 
-type Lesson = { lessonId: string; videoId: string; quizId: string; questions: { id: string; right: string; wrong: string }[]; flashcards: string[] }
+type Lesson = {
+  lessonId: string
+  videoId: string
+  quizId: string
+  questions: { id: string; right: string; wrong: string }[]
+  flashcards: string[]
+}
 
 // A published lesson with a Video, a Quiz of `questions` questions and `flashcards` flashcards.
 async function lesson(questions: number, flashcards = 0, shared = false): Promise<Lesson> {
   const lessonId = await draftLesson()
-  const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
+  const videoId = (
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
+  ).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const qs: Lesson['questions'] = []
   for (let position = 1; position <= questions; position++) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
-    const content = { prompt: `Question ${position}`, choices: [{ id: right, text: 'Right' }, { id: wrong, text: 'Wrong' }] }
-    const id = (await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position, content })).id as string
-    await insert('quiz_question_keys', { question_id: id, lesson_id: lessonId, key: { correct_choice_id: right, explanations: { [right]: 'yes', [wrong]: 'no' } } })
+    const content = {
+      prompt: `Question ${position}`,
+      choices: [
+        { id: right, text: 'Right' },
+        { id: wrong, text: 'Wrong' },
+      ],
+    }
+    const id = (
+      await insert('quiz_questions', {
+        activity_id: quizId,
+        lesson_id: lessonId,
+        kind: 'single_choice',
+        position,
+        content,
+      })
+    ).id as string
+    await insert('quiz_question_keys', {
+      question_id: id,
+      lesson_id: lessonId,
+      key: { correct_choice_id: right, explanations: { [right]: 'yes', [wrong]: 'no' } },
+    })
     qs.push({ id, right, wrong })
   }
   const cards: string[] = []
@@ -41,7 +83,11 @@ async function lesson(questions: number, flashcards = 0, shared = false): Promis
 }
 
 const answer = (who: Caller, l: Lesson, q: number, right: boolean, days = 0) =>
-  scoreAnswer(deps(who, days), who.id, { attemptId: crypto.randomUUID(), questionId: l.questions[q]!.id, choiceId: right ? l.questions[q]!.right : l.questions[q]!.wrong })
+  scoreAnswer(deps(who, days), who.id, {
+    attemptId: crypto.randomUUID(),
+    questionId: l.questions[q]!.id,
+    choiceId: right ? l.questions[q]!.right : l.questions[q]!.wrong,
+  })
 
 // Finishes a lesson in the lesson flow: the video ends, every question is answered right.
 async function finish(who: Caller, l: Lesson, days = 0) {
@@ -50,10 +96,20 @@ async function finish(who: Caller, l: Lesson, days = 0) {
 }
 
 const items = async (who: Caller, l?: Lesson) => {
-  const q = service.from('review_items').select('id, question_id, flashcard_id, due_at, schedule, last_rated_at').eq('member_id', who.id)
+  const q = service
+    .from('review_items')
+    .select('id, question_id, flashcard_id, due_at, schedule, last_rated_at')
+    .eq('member_id', who.id)
   return (await (l ? q.eq('lesson_id', l.lessonId) : q)).data ?? []
 }
-const ratings = async (who: Caller) => (await service.from('review_ratings').select('id, review_item_id, rating, attempt_id, created_at').eq('member_id', who.id).order('created_at')).data ?? []
+const ratings = async (who: Caller) =>
+  (
+    await service
+      .from('review_ratings')
+      .select('id, review_item_id, rating, attempt_id, created_at')
+      .eq('member_id', who.id)
+      .order('created_at')
+  ).data ?? []
 const itemOf = async (who: Caller, target: { question_id?: string; flashcard_id?: string }) =>
   (await service.from('review_items').select('id, due_at').eq('member_id', who.id).match(target).single()).data!
 const session = async (who: Caller, days: number) => {
@@ -70,7 +126,12 @@ describe('items on completion (E09-REQ-3)', () => {
     const first = await items(who, l)
     expect(first).toHaveLength(5)
     for (const i of first) expect(new Date(i.due_at as string)).toEqual(midnightAfter(0))
-    expect(first.filter((i) => i.flashcard_id).map((i) => i.flashcard_id).sort()).toEqual([...l.flashcards].sort())
+    expect(
+      first
+        .filter((i) => i.flashcard_id)
+        .map((i) => i.flashcard_id)
+        .sort(),
+    ).toEqual([...l.flashcards].sort())
     await finish(who, l, 1)
     expect(await items(who, l)).toHaveLength(5)
     expect(await items(await newCaller(), l)).toHaveLength(0)
@@ -96,9 +157,17 @@ describe('items on completion (E09-REQ-3)', () => {
   it('follows the organization time zone', async () => {
     const who = await newCaller()
     const l = await lesson(1)
-    const tz = { member: who.client, service, clock: { now: () => new Date('2026-01-01T20:00:00Z'), timeZone: 'Asia/Ho_Chi_Minh' } }
+    const tz = {
+      member: who.client,
+      service,
+      clock: { now: () => new Date('2026-01-01T20:00:00Z'), timeZone: 'Asia/Ho_Chi_Minh' },
+    }
     await completeActivity(tz, who.id, { activityId: l.videoId })
-    await scoreAnswer(tz, who.id, { attemptId: crypto.randomUUID(), questionId: l.questions[0]!.id, choiceId: l.questions[0]!.right })
+    await scoreAnswer(tz, who.id, {
+      attemptId: crypto.randomUUID(),
+      questionId: l.questions[0]!.id,
+      choiceId: l.questions[0]!.right,
+    })
     expect(new Date((await items(who, l))[0]!.due_at as string).toISOString()).toBe('2026-01-02T17:00:00.000Z')
   })
 
@@ -125,16 +194,34 @@ describe('today’s session (E09-REQ-4)', () => {
     const first = await session(who, 1)
     expect(first).toHaveLength(3)
     const text = JSON.stringify(first)
-    for (const forbidden of ['correct_choice_id', 'explanations', 'is_correct', 'key']) expect(text).not.toContain(forbidden)
+    for (const forbidden of ['correct_choice_id', 'explanations', 'is_correct', 'key'])
+      expect(text).not.toContain(forbidden)
     for (const card of first) {
-      if (card.kind === 'question') expect(card.question.choices.map((x) => Object.keys(x).sort())).toEqual([['id', 'text'], ['id', 'text']])
-      else expect(card).toMatchObject({ front: expect.stringContaining('Front'), back: expect.stringContaining('Back') })
+      if (card.kind === 'question')
+        expect(card.question.choices.map((x) => Object.keys(x).sort())).toEqual([
+          ['id', 'text'],
+          ['id', 'text'],
+        ])
+      else
+        expect(card).toMatchObject({ front: expect.stringContaining('Front'), back: expect.stringContaining('Back') })
     }
 
     const flash = first.filter((x) => x.kind === 'flashcard')
-    const pickTwo = flash.length >= 2 ? flash.slice(0, 2) : [...flash, ...first.filter((x) => x.kind === 'question')].slice(0, 2)
+    const pickTwo =
+      flash.length >= 2 ? flash.slice(0, 2) : [...flash, ...first.filter((x) => x.kind === 'question')].slice(0, 2)
     for (const card of pickTwo) {
-      const r = card.kind === 'flashcard' ? await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: card.itemId, rating: 'good' }) : await answerReviewQuestion(deps(who, 1), who.id, { itemId: card.itemId, attemptId: crypto.randomUUID(), choiceId: card.question.choices[0]!.id })
+      const r =
+        card.kind === 'flashcard'
+          ? await rateFlashcard(deps(who, 1), who.id, {
+              ratingId: crypto.randomUUID(),
+              itemId: card.itemId,
+              rating: 'good',
+            })
+          : await answerReviewQuestion(deps(who, 1), who.id, {
+              itemId: card.itemId,
+              attemptId: crypto.randomUUID(),
+              choiceId: card.question.choices[0]!.id,
+            })
       expect(r.success).toBe(true)
     }
     // Two items rated today (a question answered wrong or right-without-rating may not count): count the stored ratings.
@@ -150,12 +237,26 @@ describe('today’s session (E09-REQ-4)', () => {
     const first = await session(who, 1)
     expect(first).toHaveLength(3)
     const card = first[0]!
-    const done = card.kind === 'flashcard'
-      ? await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: card.itemId, rating: 'good' })
-      : await answerReviewQuestion(deps(who, 1), who.id, { itemId: card.itemId, attemptId: crypto.randomUUID(), choiceId: l.questions[0]!.wrong })
+    const done =
+      card.kind === 'flashcard'
+        ? await rateFlashcard(deps(who, 1), who.id, {
+            ratingId: crypto.randomUUID(),
+            itemId: card.itemId,
+            rating: 'good',
+          })
+        : await answerReviewQuestion(deps(who, 1), who.id, {
+            itemId: card.itemId,
+            attemptId: crypto.randomUUID(),
+            choiceId: l.questions[0]!.wrong,
+          })
     expect(done.success).toBe(true)
     const back = await session(who, 1)
-    expect(back.map((c) => c.itemId).sort()).toEqual(first.slice(1).map((c) => c.itemId).sort())
+    expect(back.map((c) => c.itemId).sort()).toEqual(
+      first
+        .slice(1)
+        .map((c) => c.itemId)
+        .sort(),
+    )
   })
 
   it('brings the longest-waiting items first', async () => {
@@ -196,7 +297,11 @@ describe('today’s session (E09-REQ-4)', () => {
     expect(await items(who, l)).toHaveLength(3)
     const got = await session(who, 1)
     expect(got).toHaveLength(3)
-    const rated = await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: got.find((x) => x.kind === 'flashcard')!.itemId, rating: 'good' })
+    const rated = await rateFlashcard(deps(who, 1), who.id, {
+      ratingId: crypto.randomUUID(),
+      itemId: got.find((x) => x.kind === 'flashcard')!.itemId,
+      rating: 'good',
+    })
     expect(rated.success).toBe(true)
   })
 
@@ -220,7 +325,11 @@ describe('rating a question (E09-REQ-5)', () => {
   it('stores again for a wrong answer in the same call and moves the item to a later day', async () => {
     const { who, l, item } = await setup()
     const attemptId = crypto.randomUUID()
-    const r = await answerReviewQuestion(deps(who, 1), who.id, { itemId: item.id as string, attemptId, choiceId: choose(l, false) })
+    const r = await answerReviewQuestion(deps(who, 1), who.id, {
+      itemId: item.id as string,
+      attemptId,
+      choiceId: choose(l, false),
+    })
     expect(r).toMatchObject({ success: true, data: { isCorrect: false, explanation: 'no', rating: 'again' } })
     expect(await ratings(who)).toMatchObject([{ rating: 'again', attempt_id: attemptId }])
     const after = await itemOf(who, { question_id: l.questions[0]!.id })
@@ -230,13 +339,20 @@ describe('rating a question (E09-REQ-5)', () => {
   it('keeps a correct answer due until it is rated, then stores hard with its attempt', async () => {
     const { who, l, item } = await setup()
     const attemptId = crypto.randomUUID()
-    const r = await answerReviewQuestion(deps(who, 1), who.id, { itemId: item.id as string, attemptId, choiceId: choose(l, true) })
+    const r = await answerReviewQuestion(deps(who, 1), who.id, {
+      itemId: item.id as string,
+      attemptId,
+      choiceId: choose(l, true),
+    })
     expect(r).toMatchObject({ success: true, data: { isCorrect: true, rating: null } })
     expect(await ratings(who)).toEqual([])
     expect((await session(who, 1)).map((x) => x.itemId)).toContain(item.id)
 
     const ratingId = crypto.randomUUID()
-    expect(await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'hard' })).toMatchObject({ success: true, data: { rating: 'hard' } })
+    expect(await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'hard' })).toMatchObject({
+      success: true,
+      data: { rating: 'hard' },
+    })
     expect(await ratings(who)).toMatchObject([{ id: ratingId, rating: 'hard', attempt_id: attemptId }])
     expect((await session(who, 1)).map((x) => x.itemId)).not.toContain(item.id)
   })
@@ -244,8 +360,13 @@ describe('rating a question (E09-REQ-5)', () => {
   it('refuses a rating of a wrong attempt, of an unknown attempt and of another member’s attempt', async () => {
     const { who, l, item } = await setup()
     const wrongId = crypto.randomUUID()
-    await answerReviewQuestion(deps(who, 1), who.id, { itemId: item.id as string, attemptId: wrongId, choiceId: choose(l, false) })
-    const rate = (w: Caller, attemptId: string) => rateReviewAnswer(deps(w, 1), w.id, { ratingId: crypto.randomUUID(), attemptId, rating: 'good' })
+    await answerReviewQuestion(deps(who, 1), who.id, {
+      itemId: item.id as string,
+      attemptId: wrongId,
+      choiceId: choose(l, false),
+    })
+    const rate = (w: Caller, attemptId: string) =>
+      rateReviewAnswer(deps(w, 1), w.id, { ratingId: crypto.randomUUID(), attemptId, rating: 'good' })
     expect(await rate(who, wrongId)).toEqual({ success: false, error: 'invalid' })
     expect(await rate(who, crypto.randomUUID())).toEqual({ success: false, error: 'not_found' })
     const stranger = await newCaller()
@@ -255,7 +376,13 @@ describe('rating a question (E09-REQ-5)', () => {
   it('refuses an answer for an item that is not due, and stores no attempt', async () => {
     const { who, l, item } = await setup()
     const attemptId = crypto.randomUUID()
-    expect(await answerReviewQuestion(deps(who, 0), who.id, { itemId: item.id as string, attemptId, choiceId: choose(l, false) })).toEqual({ success: false, error: 'conflict' })
+    expect(
+      await answerReviewQuestion(deps(who, 0), who.id, {
+        itemId: item.id as string,
+        attemptId,
+        choiceId: choose(l, false),
+      }),
+    ).toEqual({ success: false, error: 'conflict' })
     expect((await service.from('question_attempts').select('id').eq('id', attemptId)).data).toEqual([])
   })
 
@@ -264,7 +391,13 @@ describe('rating a question (E09-REQ-5)', () => {
     const l = await lesson(1, 1)
     await finish(who, l)
     const card = await itemOf(who, { flashcard_id: l.flashcards[0]! })
-    expect(await answerReviewQuestion(deps(who, 1), who.id, { itemId: card.id as string, attemptId: crypto.randomUUID(), choiceId: l.questions[0]!.right })).toEqual({ success: false, error: 'invalid' })
+    expect(
+      await answerReviewQuestion(deps(who, 1), who.id, {
+        itemId: card.id as string,
+        attemptId: crypto.randomUUID(),
+        choiceId: l.questions[0]!.right,
+      }),
+    ).toEqual({ success: false, error: 'invalid' })
   })
 })
 
@@ -277,7 +410,11 @@ describe('rating a flashcard (E09-REQ-6)', () => {
     // Only three distinct items fit in one day, so the fourth is rated the next day.
     for (const [i, rating] of ratingsInOrder.entries()) {
       const item = await itemOf(who, { flashcard_id: l.flashcards[i]! })
-      const r = await rateFlashcard(deps(who, i < 3 ? 1 : 2), who.id, { ratingId: crypto.randomUUID(), itemId: item.id as string, rating })
+      const r = await rateFlashcard(deps(who, i < 3 ? 1 : 2), who.id, {
+        ratingId: crypto.randomUUID(),
+        itemId: item.id as string,
+        rating,
+      })
       expect(r).toMatchObject({ success: true, data: { rating } })
       const after = await itemOf(who, { flashcard_id: l.flashcards[i]! })
       expect(new Date(after.due_at as string).getTime()).toBeGreaterThan(midnightAfter(i < 3 ? 1 : 2).getTime() - 1)
@@ -290,9 +427,21 @@ describe('rating a flashcard (E09-REQ-6)', () => {
     const l = await lesson(1, 1)
     await finish(who, l)
     const q = await itemOf(who, { question_id: l.questions[0]!.id })
-    expect(await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: q.id as string, rating: 'good' })).toEqual({ success: false, error: 'invalid' })
+    expect(
+      await rateFlashcard(deps(who, 1), who.id, {
+        ratingId: crypto.randomUUID(),
+        itemId: q.id as string,
+        rating: 'good',
+      }),
+    ).toEqual({ success: false, error: 'invalid' })
     const card = await itemOf(who, { flashcard_id: l.flashcards[0]! })
-    expect(await rateFlashcard(deps(who, 1), who.id, { ratingId: crypto.randomUUID(), itemId: card.id as string, rating: 'perfect' as ReviewRating })).toEqual({ success: false, error: 'invalid' })
+    expect(
+      await rateFlashcard(deps(who, 1), who.id, {
+        ratingId: crypto.randomUUID(),
+        itemId: card.id as string,
+        rating: 'perfect' as ReviewRating,
+      }),
+    ).toEqual({ success: false, error: 'invalid' })
   })
 })
 
@@ -304,7 +453,8 @@ describe('one write per rating (E09-REQ-7)', () => {
     const ids = await Promise.all(l.flashcards.map(async (f) => (await itemOf(who, { flashcard_id: f })).id as string))
     return { who, ids }
   }
-  const rate = (who: Caller, itemId: string, days = 1, ratingId = crypto.randomUUID()) => rateFlashcard(deps(who, days), who.id, { ratingId, itemId, rating: 'good' })
+  const rate = (who: Caller, itemId: string, days = 1, ratingId = crypto.randomUUID()) =>
+    rateFlashcard(deps(who, days), who.id, { ratingId, itemId, rating: 'good' })
 
   it('stores one row and returns the stored result when the same id arrives twice, even at once', async () => {
     const { who, ids } = await cards(2)
@@ -344,7 +494,10 @@ describe('one write per rating (E09-REQ-7)', () => {
     expect(await rate(who, ids[0]!, 0)).toEqual({ success: false, error: 'conflict' })
     expect((await rate(who, ids[0]!, 1)).success).toBe(true)
     expect(await rate(who, ids[0]!, 1)).toEqual({ success: false, error: 'conflict' })
-    await service.from('review_items').update({ due_at: new Date(T0.getTime() + 7 * DAY).toISOString() }).eq('id', ids[1]!)
+    await service
+      .from('review_items')
+      .update({ due_at: new Date(T0.getTime() + 7 * DAY).toISOString() })
+      .eq('id', ids[1]!)
     expect(await rate(who, ids[1]!, 3)).toEqual({ success: false, error: 'conflict' })
   })
 
@@ -378,10 +531,20 @@ describe('the schedule (E09-REQ-2)', () => {
     for (const [n, item] of all.entries()) {
       let day = 1
       for (const rating of [plan[n]!, 'good', 'good'] as ReviewRating[]) {
-        const current = (await service.from('review_items').select('due_at').eq('id', item.id as string).single()).data!
+        const current = (
+          await service
+            .from('review_items')
+            .select('due_at')
+            .eq('id', item.id as string)
+            .single()
+        ).data!
         day = Math.max(day, Math.ceil((new Date(current.due_at as string).getTime() - T0.getTime()) / DAY))
         const r = item.flashcard_id
-          ? await rateFlashcard(deps(who, day), who.id, { ratingId: crypto.randomUUID(), itemId: item.id as string, rating })
+          ? await rateFlashcard(deps(who, day), who.id, {
+              ratingId: crypto.randomUUID(),
+              itemId: item.id as string,
+              rating,
+            })
           : await rateQuestion(who, l, item.question_id as string, item.id as string, rating, day)
         expect(r.success).toBe(true)
       }
@@ -392,7 +555,13 @@ describe('the schedule (E09-REQ-2)', () => {
       let state: unknown = {}
       let dueAt = new Date(0)
       for (const r of rows.filter((x) => x.review_item_id === item.id)) {
-        const next = await scheduleReview({ itemId: item.id as string, state, rating: r.rating as ReviewRating, now: new Date(r.created_at as string), timeZone: 'UTC' })
+        const next = await scheduleReview({
+          itemId: item.id as string,
+          state,
+          rating: r.rating as ReviewRating,
+          now: new Date(r.created_at as string),
+          timeZone: 'UTC',
+        })
         state = next.schedule
         dueAt = next.dueAt
       }
@@ -401,10 +570,18 @@ describe('the schedule (E09-REQ-2)', () => {
     }
   })
 
-  async function rateQuestion(who: Caller, l: Lesson, questionId: string, itemId: string, rating: ReviewRating, day: number) {
+  async function rateQuestion(
+    who: Caller,
+    l: Lesson,
+    questionId: string,
+    itemId: string,
+    rating: ReviewRating,
+    day: number,
+  ) {
     const q = l.questions.find((x) => x.id === questionId)!
     const attemptId = crypto.randomUUID()
-    if (rating === 'again') return answerReviewQuestion(deps(who, day), who.id, { itemId, attemptId, choiceId: q.wrong })
+    if (rating === 'again')
+      return answerReviewQuestion(deps(who, day), who.id, { itemId, attemptId, choiceId: q.wrong })
     await answerReviewQuestion(deps(who, day), who.id, { itemId, attemptId, choiceId: q.right })
     return rateReviewAnswer(deps(who, day), who.id, { ratingId: crypto.randomUUID(), attemptId, rating })
   }
@@ -416,7 +593,11 @@ describe('the learning day (E09-REQ-8)', () => {
     const l = await lesson(1, 1)
     await finish(who, l)
     const card = await itemOf(who, { flashcard_id: l.flashcards[0]! })
-    await rateFlashcard(deps(who, 4), who.id, { ratingId: crypto.randomUUID(), itemId: card.id as string, rating: 'good' })
+    await rateFlashcard(deps(who, 4), who.id, {
+      ratingId: crypto.randomUUID(),
+      itemId: card.id as string,
+      rating: 'good',
+    })
     const facts = await readOceanFacts({ member: who.client, service }, who.id)
     if (!facts.success) throw new Error(facts.error)
     const now = clockAt(4).now().toISOString()
@@ -434,13 +615,19 @@ describe('the review star (E09)', () => {
     const l = await lesson(1, n - 1)
     await finish(who, l)
     const question = (await itemOf(who, { question_id: l.questions[0]!.id })).id as string
-    const cards = await Promise.all(l.flashcards.map(async (f) => (await itemOf(who, { flashcard_id: f })).id as string))
+    const cards = await Promise.all(
+      l.flashcards.map(async (f) => (await itemOf(who, { flashcard_id: f })).id as string),
+    )
     return { who, l, question, cards }
   }
-  const rateCard = (who: Caller, itemId: string, ratingId = crypto.randomUUID()) => rateFlashcard(deps(who, 1), who.id, { ratingId, itemId, rating: 'good' })
-  const wrong = (who: Caller, l: Lesson, itemId: string, attemptId: string) => answerReviewQuestion(deps(who, 1), who.id, { itemId, attemptId, choiceId: l.questions[0]!.wrong })
-  const flagOf = async (id: string) => (await service.from('review_ratings').select('ends_review').eq('id', id).single()).data!.ends_review
-  const flagged = async (who: Caller) => (await service.from('review_ratings').select('id').eq('member_id', who.id).eq('ends_review', true)).data ?? []
+  const rateCard = (who: Caller, itemId: string, ratingId = crypto.randomUUID()) =>
+    rateFlashcard(deps(who, 1), who.id, { ratingId, itemId, rating: 'good' })
+  const wrong = (who: Caller, l: Lesson, itemId: string, attemptId: string) =>
+    answerReviewQuestion(deps(who, 1), who.id, { itemId, attemptId, choiceId: l.questions[0]!.wrong })
+  const flagOf = async (id: string) =>
+    (await service.from('review_ratings').select('ends_review').eq('id', id).single()).data!.ends_review
+  const flagged = async (who: Caller) =>
+    (await service.from('review_ratings').select('id').eq('member_id', who.id).eq('ends_review', true)).data ?? []
   const star = (r: { success: boolean; data?: { starEarned: boolean } }) => (r.success ? r.data!.starEarned : null)
 
   it('flags the third of three due items only', async () => {
@@ -448,7 +635,10 @@ describe('the review star (E09)', () => {
     const ids = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()]
     expect(star(await rateCard(who, cards[0]!, ids[0]))).toBe(false)
     expect(star(await rateCard(who, cards[1]!, ids[1]))).toBe(false)
-    expect(await wrong(who, l, question, ids[2]!)).toMatchObject({ success: true, data: { rating: 'again', starEarned: true } })
+    expect(await wrong(who, l, question, ids[2]!)).toMatchObject({
+      success: true,
+      data: { rating: 'again', starEarned: true },
+    })
     expect([await flagOf(ids[0]!), await flagOf(ids[1]!), await flagOf(ids[2]!)]).toEqual([false, false, true])
   })
 
@@ -470,14 +660,21 @@ describe('the review star (E09)', () => {
   it('does not flag while a correct answer waits for its rating, and flags the rating that follows', async () => {
     const { who, l, question, cards } = await due(2)
     const attemptId = crypto.randomUUID()
-    const answered = await answerReviewQuestion(deps(who, 1), who.id, { itemId: question, attemptId, choiceId: l.questions[0]!.right })
+    const answered = await answerReviewQuestion(deps(who, 1), who.id, {
+      itemId: question,
+      attemptId,
+      choiceId: l.questions[0]!.right,
+    })
     expect(answered).toMatchObject({ success: true, data: { isCorrect: true, starEarned: false } })
     const cardRating = crypto.randomUUID()
     expect(star(await rateCard(who, cards[0]!, cardRating))).toBe(false)
     expect(await flagged(who)).toEqual([])
 
     const ratingId = crypto.randomUUID()
-    expect(await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'good' })).toMatchObject({ success: true, data: { starEarned: true } })
+    expect(await rateReviewAnswer(deps(who, 1), who.id, { ratingId, attemptId, rating: 'good' })).toMatchObject({
+      success: true,
+      data: { starEarned: true },
+    })
     expect(await flagOf(ratingId)).toBe(true)
   })
 
@@ -502,7 +699,11 @@ describe('the review star (E09)', () => {
     const other = await lesson(1)
     await finish(who, other, 0)
     const extra = (await itemOf(who, { question_id: other.questions[0]!.id })).id as string
-    const second = await answerReviewQuestion(deps(who, 1), who.id, { itemId: extra, attemptId: crypto.randomUUID(), choiceId: other.questions[0]!.wrong })
+    const second = await answerReviewQuestion(deps(who, 1), who.id, {
+      itemId: extra,
+      attemptId: crypto.randomUUID(),
+      choiceId: other.questions[0]!.wrong,
+    })
     expect(second).toMatchObject({ success: true, data: { starEarned: false } })
     expect(await flagged(who)).toHaveLength(2)
     const facts = await readOceanFacts({ member: who.client, service }, who.id)

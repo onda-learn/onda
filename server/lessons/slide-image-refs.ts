@@ -10,7 +10,8 @@ export function slideImageIds(content: unknown): string[] {
   return parsed.success ? [...new Set(parsed.data.slides.flatMap((s) => (s.image ? [s.image.file_id] : [])))] : []
 }
 
-export const isUsableSlideImage = (fact: ImageFileFact | undefined) => fact?.purpose === 'slide_image' && fact.status === 'verified' && !fact.is_deleted
+export const isUsableSlideImage = (fact: ImageFileFact | undefined) =>
+  fact?.purpose === 'slide_image' && fact.status === 'verified' && !fact.is_deleted
 
 // The named files that are not usable, including a file that does not exist.
 export function unusableImageIds(content: unknown, facts: readonly ImageFileFact[]): string[] {

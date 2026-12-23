@@ -4,7 +4,21 @@ import boundaries from './lint/import-boundaries.mjs'
 import adrRules from './lint/adr-rules.mjs'
 
 const config = [
-  { ignores: ['_bmad/**', '_bmad-output/**', '.agents/**', '.claude/**', '.research-library/**', 'docs/**', '.next/**', 'node_modules/**', 'next-env.d.ts', 'playwright-report/**', 'test-results/**'] },
+  {
+    ignores: [
+      '_bmad/**',
+      '_bmad-output/**',
+      '.agents/**',
+      '.claude/**',
+      '.research-library/**',
+      'docs/**',
+      '.next/**',
+      'node_modules/**',
+      'next-env.d.ts',
+      'playwright-report/**',
+      'test-results/**',
+    ],
+  },
   ...nextCoreWebVitals,
   ...nextTypescript,
   ...boundaries,

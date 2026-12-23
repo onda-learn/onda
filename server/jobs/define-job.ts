@@ -27,7 +27,13 @@ export function defineJob<S extends z.ZodType>(
   schema: S,
   handler: (payload: z.output<S>, ctx: JobContext) => Promise<void>,
   retryLimit: number,
-  options: { heartbeatSeconds?: number; pollingSeconds?: number; policy?: 'short'; cron?: string; deadLetter?: JobDef } = {},
+  options: {
+    heartbeatSeconds?: number
+    pollingSeconds?: number
+    policy?: 'short'
+    cron?: string
+    deadLetter?: JobDef
+  } = {},
 ): JobDef<S> {
   return { name, schema, retryLimit, ...options, run: async (payload, ctx) => handler(schema.parse(payload), ctx) }
 }

@@ -13,7 +13,21 @@ const BADGE = {
 
 // A stage on the map: its stops in order, each one a link to its lesson (INV-2), and one action. It sits on a light card in the theme's sky.
 // A done stop shows a check, any other its number: no lock. The state is also text for assistive technology.
-export function StageCard({ lecture, place, total, current, titleId, Title = 'h2' }: { lecture: MapLecture; place: number; total: number; current: Stop | null; titleId?: string; Title?: ElementType }) {
+export function StageCard({
+  lecture,
+  place,
+  total,
+  current,
+  titleId,
+  Title = 'h2',
+}: {
+  lecture: MapLecture
+  place: number
+  total: number
+  current: Stop | null
+  titleId?: string
+  Title?: ElementType
+}) {
   const t = useTranslations('courseMap')
   const reward = useTranslations('summary')
   const { stop, continues } = stageTarget(lecture, current)
@@ -26,14 +40,27 @@ export function StageCard({ lecture, place, total, current, titleId, Title = 'h2
         </span>
         <span className="sr-only">{t('stage', { n: place, total })}</span>
       </p>
-      <Title id={titleId} className="mb-3 mt-1 text-xl font-bold leading-tight">{lecture.title}</Title>
+      <Title id={titleId} className="mb-3 mt-1 text-xl font-bold leading-tight">
+        {lecture.title}
+      </Title>
       <ul>
         {lecture.stops.map((s) => (
           <li key={s.lessonId}>
             <a href={s.href} className="flex min-h-12 items-center gap-3 border-t border-line py-1 text-base">
-              <span aria-hidden className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${BADGE[s.state]}`}>
+              <span
+                aria-hidden
+                className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${BADGE[s.state]}`}
+              >
                 {s.state === 'done' ? (
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" className="size-4">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-4"
+                  >
                     <path d="M5 12.5l4.5 4.5L19 7.5" />
                   </svg>
                 ) : (
@@ -44,7 +71,9 @@ export function StageCard({ lecture, place, total, current, titleId, Title = 'h2
                 <span className="sr-only">{state[s.state]}: </span>
                 {s.title}
               </span>
-              {s.state === 'current' && <StarCount label={reward('rewardStars', { count: LESSON_STARS })}>{`+${LESSON_STARS}`}</StarCount>}
+              {s.state === 'current' && (
+                <StarCount label={reward('rewardStars', { count: LESSON_STARS })}>{`+${LESSON_STARS}`}</StarCount>
+              )}
             </a>
           </li>
         ))}

@@ -26,10 +26,15 @@ export function captionAt(passages: Passage[], seconds: number): Passage | null 
 export const OFF = 'off'
 
 // The track to show: the learner's choice, else the interface language, else the lesson's language, else none.
-export function trackToShow({ tracks, lessonLanguage }: Captions, interfaceLanguage: string, choice: string | null): CaptionTrack | null {
+export function trackToShow(
+  { tracks, lessonLanguage }: Captions,
+  interfaceLanguage: string,
+  choice: string | null,
+): CaptionTrack | null {
   if (choice === OFF) return null
   const base = (tag: string) => tag.split('-')[0]
-  const find = (tag: string) => tracks.find((t) => t.language === tag) ?? tracks.find((t) => base(t.language) === base(tag))
+  const find = (tag: string) =>
+    tracks.find((t) => t.language === tag) ?? tracks.find((t) => base(t.language) === base(tag))
   return (choice ? find(choice) : undefined) ?? find(interfaceLanguage) ?? find(lessonLanguage) ?? null
 }
 

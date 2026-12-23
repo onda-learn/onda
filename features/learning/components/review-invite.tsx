@@ -9,10 +9,14 @@ export function ReviewInvite({ href }: { href: string }) {
   return (
     <Card asChild className="mb-6 border-2 border-line p-4 shadow-[0_3px_var(--color-lip)] wide:col-start-2">
       <section aria-labelledby="review-invite-title">
-        <h2 id="review-invite-title" className="text-lg font-extrabold leading-tight">{t('inviteTitle')}</h2>
+        <h2 id="review-invite-title" className="text-lg font-extrabold leading-tight">
+          {t('inviteTitle')}
+        </h2>
         <p className="mt-1 text-base text-muted">{t('inviteBody')}</p>
         <div className="mt-2">
-          <QuietAction href={href} describedBy="review-invite-title">{t('start')}</QuietAction>
+          <QuietAction href={href} describedBy="review-invite-title">
+            {t('start')}
+          </QuietAction>
         </div>
       </section>
     </Card>

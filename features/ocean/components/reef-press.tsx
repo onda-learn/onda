@@ -36,7 +36,16 @@ export function ReefPress({ children, className = '' }: { children: React.ReactN
             key={b.id}
             data-burst
             className="pointer-events-none absolute animate-bubble-burst rounded-full border border-white/80 bg-white/30"
-            style={{ left: b.x - b.size / 2, top: b.y - b.size / 2, width: b.size, height: b.size, animationDelay: `${b.delay}ms`, '--drift': `${b.drift}px` } as React.CSSProperties}
+            style={
+              {
+                left: b.x - b.size / 2,
+                top: b.y - b.size / 2,
+                width: b.size,
+                height: b.size,
+                animationDelay: `${b.delay}ms`,
+                '--drift': `${b.drift}px`,
+              } as React.CSSProperties
+            }
           />
         ))}
       </span>

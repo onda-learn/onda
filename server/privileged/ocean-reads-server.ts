@@ -5,4 +5,5 @@ import { createServiceClient } from '@/server/privileged/service-client'
 import type { Database } from '@/server/supabase/database.types'
 
 // Binds the service client for the app. Tests call ocean-reads.ts with their own clients.
-export const oceanFacts = (member: SupabaseClient<Database>, memberId: string) => readOceanFacts({ member, service: createServiceClient() }, memberId)
+export const oceanFacts = (member: SupabaseClient<Database>, memberId: string) =>
+  readOceanFacts({ member, service: createServiceClient() }, memberId)

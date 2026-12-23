@@ -97,7 +97,10 @@ describe('public.learning_return_counts', () => {
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: c.member.id, role: 'authenticated' })}, true)`
         await tx`select * from public.learning_return_counts()`
       })
-      .then(() => null, (e: { code?: string }) => e.code)
+      .then(
+        () => null,
+        (e: { code?: string }) => e.code,
+      )
     expect(code).toBe(sqlstates.telemetryRefused)
   })
 })

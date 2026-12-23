@@ -5,7 +5,12 @@ import { useTranslations } from 'next-intl'
 export function MayControl(props: React.ComponentProps<'button'>) {
   const t = useTranslations('companion')
   return (
-    <button type="button" aria-label={t('askTitle')} {...props} className="-mx-2.5 -my-3 grid size-11 shrink-0 place-items-center rounded-full">
+    <button
+      type="button"
+      aria-label={t('askTitle')}
+      {...props}
+      className="-mx-2.5 -my-3 grid size-11 shrink-0 place-items-center rounded-full"
+    >
       <Image src="/brand/may.svg" alt="" width={22} height={22} unoptimized />
     </button>
   )

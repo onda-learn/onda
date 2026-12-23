@@ -53,15 +53,29 @@ describe('quiz_questions: create', () => {
 
 describe('quiz_questions: read', () => {
   it('follows its lesson: draft for its author, published for active members, deleted for no one', async () => {
-    expect(await readers(c, table, { id: (await lessonTree({ authorId: c.member.id })).questionId })).toEqual(only('member'))
-    expect(await readers(c, table, { id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).questionId })).toEqual(activeMembers)
-    expect(await readers(c, table, { id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id, deleted: true })).questionId })).toEqual(only())
+    expect(await readers(c, table, { id: (await lessonTree({ authorId: c.member.id })).questionId })).toEqual(
+      only('member'),
+    )
+    expect(
+      await readers(c, table, {
+        id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).questionId,
+      }),
+    ).toEqual(activeMembers)
+    expect(
+      await readers(c, table, {
+        id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id, deleted: true })).questionId,
+      }),
+    ).toEqual(only())
   })
 })
 
 describe('quiz_questions: update', () => {
   it('lets only the author change a question of a draft', async () => {
-    expect(await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).questionId }), { position: 4 })).toEqual(only('member'))
+    expect(
+      await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).questionId }), {
+        position: 4,
+      }),
+    ).toEqual(only('member'))
   })
 
   it('refuses every change to a question of a published lesson', async () => {
@@ -72,14 +86,20 @@ describe('quiz_questions: update', () => {
 
 describe('quiz_questions: delete', () => {
   it('lets only the author hard-delete a question of a draft, with its key', async () => {
-    expect(await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).questionId }))).toEqual(only('member'))
+    expect(
+      await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).questionId })),
+    ).toEqual(only('member'))
     const t = await lessonTree({ authorId: c.member.id })
     await c.member.client.from(table).delete().eq('id', t.questionId)
     expect(await stored('quiz_question_keys', { question_id: t.questionId })).toBeNull()
   })
 
   it('refuses deleting a question of a published lesson', async () => {
-    expect(await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).questionId }))).toEqual(only())
+    expect(
+      await deleters(c, table, async () => ({
+        id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).questionId,
+      })),
+    ).toEqual(only())
   })
 })
 
@@ -98,15 +118,25 @@ describe('quiz_questions: constraints', () => {
 
   it('accepts only single_choice as kind, and never changes it', async () => {
     const t = await lessonTree({ authorId: c.member.id })
-    expect(await errorCode(c.member.client.from(table).insert({ ...questionRow(t.quizId, t.lessonId), kind: 'free_text' }))).toBe('23514')
+    expect(
+      await errorCode(c.member.client.from(table).insert({ ...questionRow(t.quizId, t.lessonId), kind: 'free_text' })),
+    ).toBe('23514')
     const { error } = await service.from(table).update({ kind: 'multiple_choice' }).eq('id', t.questionId)
     expect(error?.code).toBe('23514')
   })
 
   it('keeps content a JSON object of at most 32 KiB', async () => {
     const t = await lessonTree({ authorId: c.member.id })
-    expect(await errorCode(c.member.client.from(table).insert({ ...questionRow(t.quizId, t.lessonId), content: 'text' }))).toBe('23514')
-    expect(await errorCode(c.member.client.from(table).insert({ ...questionRow(t.quizId, t.lessonId, 3), content: { pad: 'x'.repeat(32 * 1024) } }))).toBe('23514')
+    expect(
+      await errorCode(c.member.client.from(table).insert({ ...questionRow(t.quizId, t.lessonId), content: 'text' })),
+    ).toBe('23514')
+    expect(
+      await errorCode(
+        c.member.client
+          .from(table)
+          .insert({ ...questionRow(t.quizId, t.lessonId, 3), content: { pad: 'x'.repeat(32 * 1024) } }),
+      ),
+    ).toBe('23514')
     const ok = { ...questionRow(t.quizId, t.lessonId, 4), content: { pad: 'x'.repeat(30 * 1024) } }
     expect(await canInsert(c.member, table, ok, { id: ok.id })).toBe(true)
   })

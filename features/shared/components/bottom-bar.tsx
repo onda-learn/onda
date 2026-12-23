@@ -46,10 +46,25 @@ const ORDER: NavItem[] = ['home', 'explore', 'lessons', 'review']
 export function BottomBar({ current, base = '' }: Nav) {
   const t = useTranslations('nav')
   const brand = useTranslations('shell')
-  const hrefs: Record<NavItem, string> = { home: base ? `${base}/home` : '/', explore: `${base}/explore`, lessons: `${base}/lessons`, review: `${base}/review` }
+  const hrefs: Record<NavItem, string> = {
+    home: base ? `${base}/home` : '/',
+    explore: `${base}/explore`,
+    lessons: `${base}/lessons`,
+    review: `${base}/review`,
+  }
   return (
-    <nav aria-label={t('label')} className="fixed inset-x-0 bottom-0 z-20 wide:inset-y-0 wide:right-auto wide:flex wide:w-28 wide:flex-col wide:border-r-2 wide:border-line wide:bg-surface">
-      <Image src="/brand/onda.svg" alt={brand('brand')} width={93} height={31} unoptimized className="mx-auto mb-6 mt-5 hidden wide:block" />
+    <nav
+      aria-label={t('label')}
+      className="fixed inset-x-0 bottom-0 z-20 wide:inset-y-0 wide:right-auto wide:flex wide:w-28 wide:flex-col wide:border-r-2 wide:border-line wide:bg-surface"
+    >
+      <Image
+        src="/brand/onda.svg"
+        alt={brand('brand')}
+        width={93}
+        height={31}
+        unoptimized
+        className="mx-auto mb-6 mt-5 hidden wide:block"
+      />
       <ul className="mx-auto flex max-w-column border-t-2 border-line bg-surface pb-[env(safe-area-inset-bottom)] wide:mx-0 wide:max-w-none wide:flex-col wide:gap-1 wide:border-t-0 wide:pb-0">
         {ORDER.map((item) => (
           <li key={item} className="flex-1 wide:flex-none">
@@ -58,8 +73,20 @@ export function BottomBar({ current, base = '' }: Nav) {
               aria-current={item === current ? 'page' : undefined}
               className={`flex min-h-14 flex-col items-center justify-center gap-0.5 px-1 text-sm ${item === current ? 'font-extrabold text-ink' : 'font-bold text-muted'}`}
             >
-              <span className={`flex h-7 w-12 items-center justify-center rounded-full ${item === current ? 'bg-selected' : ''}`}>
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <span
+                className={`flex h-7 w-12 items-center justify-center rounded-full ${item === current ? 'bg-selected' : ''}`}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="22"
+                  height="22"
+                  aria-hidden
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
                   {ICONS[item]}
                 </svg>
               </span>

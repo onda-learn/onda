@@ -35,7 +35,18 @@ async function attempt<T>(call: () => Promise<Result<T>>): Promise<Result<T>> {
   }
 }
 
-export function LessonQuizActivity({ mode, questionId, prompt, choices, questionIndex, questionCount, activityId, replayHref, nextHref, earlier: earlierNow }: Props) {
+export function LessonQuizActivity({
+  mode,
+  questionId,
+  prompt,
+  choices,
+  questionIndex,
+  questionCount,
+  activityId,
+  replayHref,
+  nextHref,
+  earlier: earlierNow,
+}: Props) {
   const router = useRouter()
   const may = useMay()
   const leave = useLearningFailure()
@@ -100,7 +111,11 @@ export function LessonQuizActivity({ mode, questionId, prompt, choices, question
       onSelect={(index) => dispatch({ type: 'select', index })}
       onPrimary={onPrimary}
       onReveal={() => setRevealed(true)}
-      companion={mode === 'practice' && may ? <LessonMay step="quiz" question={{ id: questionId }} checked={state.phase !== 'question'} /> : undefined}
+      companion={
+        mode === 'practice' && may ? (
+          <LessonMay step="quiz" question={{ id: questionId }} checked={state.phase !== 'question'} />
+        ) : undefined
+      }
     />
   )
 }

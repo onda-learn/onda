@@ -1,7 +1,8 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
-const CHIP = 'pointer-events-none inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-sm font-extrabold text-ink shadow-[0_2px_var(--color-lip)]'
+const CHIP =
+  'pointer-events-none inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface px-3 text-sm font-extrabold text-ink shadow-[0_2px_var(--color-lip)]'
 
 function Icon({ src }: { src: string }) {
   return <Image src={src} alt="" width={20} height={20} unoptimized className="shrink-0" />

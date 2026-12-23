@@ -19,7 +19,11 @@ import {
 } from '@/features/companion/conversation'
 import { quickChoices } from '@/features/companion/quick-choices'
 
-const user = (id: string, text: string, context: MessageContext | null = { step: 'video', position: 6 }): StoredMessage => ({ id, role: 'user', text, context })
+const user = (
+  id: string,
+  text: string,
+  context: MessageContext | null = { step: 'video', position: 6 },
+): StoredMessage => ({ id, role: 'user', text, context })
 const may = (id: string, text: string): StoredMessage => ({ id, role: 'assistant', text, context: null })
 const q1: Here = { step: 'quiz', questionId: 'q1' }
 const q2: Here = { step: 'quiz', questionId: 'q2' }
@@ -30,7 +34,8 @@ const options = {
   label: (choice: string, n?: number) => (choice === 'hint' ? `Hint ${n}/2` : `label:${choice}`),
   declined: (topic: string) => `declined:${topic}`,
 }
-const build = (messages: StoredMessage[], here: Here = { step: 'video', position: 6 }) => threadItems(messages, here, options)
+const build = (messages: StoredMessage[], here: Here = { step: 'video', position: 6 }) =>
+  threadItems(messages, here, options)
 const kinds = (items: { kind: string }[]) => items.map((i) => i.kind)
 
 describe('formatPosition', () => {
@@ -40,9 +45,16 @@ describe('formatPosition', () => {
 })
 
 describe('hintsUsed (E04-REQ-20)', () => {
-  const asked = (id: string, question: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: question, choice: 'hint' })
+  const asked = (id: string, question: string) =>
+    user(id, 'Give me a hint', { step: 'quiz', question_id: question, choice: 'hint' })
   it('counts the hints of one question from the stored messages', () => {
-    const messages = [asked('a', 'q1'), may('r', '…'), asked('b', 'q1'), asked('c', 'q2'), user('d', 'typed', { step: 'quiz', question_id: 'q1' })]
+    const messages = [
+      asked('a', 'q1'),
+      may('r', '…'),
+      asked('b', 'q1'),
+      asked('c', 'q2'),
+      user('d', 'typed', { step: 'quiz', question_id: 'q1' }),
+    ]
     expect(hintsUsed(messages, 'q1')).toBe(2)
     expect(hintsUsed(messages, 'q2')).toBe(1)
     expect(hintsUsed(messages, 'q3')).toBe(0)
@@ -61,22 +73,44 @@ describe('hintsUsed (E04-REQ-20)', () => {
 
 describe('messageContext (E04-REQ-74)', () => {
   it('carries the interface language of every message, with where the learner is', () => {
-    expect(messageContext({ step: 'video', position: 6.9, activityId: 'a1' }, 'vi', 'explain')).toEqual({ step: 'video', position: 6, activity_id: 'a1', choice: 'explain', language: 'vi' })
-    expect(messageContext({ step: 'quiz', questionId: 'q1' }, 'en')).toEqual({ step: 'quiz', question_id: 'q1', language: 'en' })
+    expect(messageContext({ step: 'video', position: 6.9, activityId: 'a1' }, 'vi', 'explain')).toEqual({
+      step: 'video',
+      position: 6,
+      activity_id: 'a1',
+      choice: 'explain',
+      language: 'vi',
+    })
+    expect(messageContext({ step: 'quiz', questionId: 'q1' }, 'en')).toEqual({
+      step: 'quiz',
+      question_id: 'q1',
+      language: 'en',
+    })
   })
 
   it('stays well under the 1 KiB the database allows', () => {
     const id = crypto.randomUUID()
-    expect(JSON.stringify(messageContext({ step: 'video', position: 99999, questionId: id, activityId: id }, 'vi', 'another')).length).toBeLessThan(300)
+    expect(
+      JSON.stringify(
+        messageContext({ step: 'video', position: 99999, questionId: id, activityId: id }, 'vi', 'another'),
+      ).length,
+    ).toBeLessThan(300)
   })
 })
 
 describe('cardState on slides', () => {
-  const asked = (choice: string) => [{ id: 'm1', role: 'user' as const, text: 'x', context: { step: 'slides' as const, position: 2, choice } }]
+  const asked = (choice: string) => [
+    { id: 'm1', role: 'user' as const, text: 'x', context: { step: 'slides' as const, position: 2, choice } },
+  ]
   it('offers the first two choices, then the other one and a way back', () => {
     expect(cardState('slides', [], {})).toEqual({ step: 'slides', asked: null })
     expect(cardState('slides', asked('explain'), {})).toEqual({ step: 'slides', asked: 'explain' })
-    expect(messageContext({ step: 'slides', position: 2, activityId: 'a1' }, 'en', 'explain')).toEqual({ step: 'slides', position: 2, activity_id: 'a1', choice: 'explain', language: 'en' })
+    expect(messageContext({ step: 'slides', position: 2, activityId: 'a1' }, 'en', 'explain')).toEqual({
+      step: 'slides',
+      position: 2,
+      activity_id: 'a1',
+      choice: 'explain',
+      language: 'en',
+    })
   })
 })
 
@@ -87,19 +121,32 @@ describe('cardState', () => {
 
   it('remembers the last quick question on a video', () => {
     expect(cardState('video', [], {})).toEqual({ step: 'video', asked: null, transcript: false })
-    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'another' })], {})).toEqual({ step: 'video', asked: 'another', transcript: false })
-    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'explain' }), user('b', 'typed')], {})).toEqual({ step: 'video', asked: null, transcript: false })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'another' })], {})).toEqual({
+      step: 'video',
+      asked: 'another',
+      transcript: false,
+    })
+    expect(cardState('video', [user('a', 'x', { step: 'video', choice: 'explain' }), user('b', 'typed')], {})).toEqual({
+      step: 'video',
+      asked: null,
+      transcript: false,
+    })
   })
 
   it('shows the role play as started once a learner began it', () => {
     expect(cardState('summary', [], {})).toEqual({ step: 'summary', play: 'idle' })
-    expect(cardState('summary', [user('a', 'x', { step: 'summary', choice: 'rolePlay' })], {})).toEqual({ step: 'summary', play: 'playing' })
+    expect(cardState('summary', [user('a', 'x', { step: 'summary', choice: 'rolePlay' })], {})).toEqual({
+      step: 'summary',
+      play: 'playing',
+    })
   })
 })
 
 describe('threadItems (E04-REQ-22, 26)', () => {
   it('opens an empty conversation with one divider for the current place', () => {
-    expect(build([])).toEqual([{ id: 'opened', kind: 'opened', lesson: 'Lesson', place: { step: 'video', position: '0:06' } }])
+    expect(build([])).toEqual([
+      { id: 'opened', kind: 'opened', lesson: 'Lesson', place: { step: 'video', position: '0:06' } },
+    ])
   })
 
   it('keeps one divider while the learner stays on a step', () => {
@@ -116,8 +163,20 @@ describe('threadItems (E04-REQ-22, 26)', () => {
 
   it('shows a quick choice by its message key and a hint with its number', () => {
     const hint = (id: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: 'q1', choice: 'hint' })
-    const items = build([user('a', 'Explain this part', { step: 'video', choice: 'explain' }), may('b', 'r'), hint('c'), may('x', 'r'), hint('d'), user('e', 'my own words', { step: 'video' })])
-    expect(items.flatMap((i) => (i.kind === 'learner' ? [i.text] : []))).toEqual(['label:explain', 'Hint 1/2', 'Hint 2/2', 'my own words'])
+    const items = build([
+      user('a', 'Explain this part', { step: 'video', choice: 'explain' }),
+      may('b', 'r'),
+      hint('c'),
+      may('x', 'r'),
+      hint('d'),
+      user('e', 'my own words', { step: 'video' }),
+    ])
+    expect(items.flatMap((i) => (i.kind === 'learner' ? [i.text] : []))).toEqual([
+      'label:explain',
+      'Hint 1/2',
+      'Hint 2/2',
+      'my own words',
+    ])
   })
 
   it('shows a message that was sent again once', () => {
@@ -131,8 +190,14 @@ describe('threadReducer (E04-REQ-25, 27)', () => {
   const sent = threadReducer(idle, { type: 'send', message: user('a', 'hi') })
 
   it('starts from what is stored', () => {
-    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: 'r1', failed: false })).toMatchObject({ status: 'replying', runId: 'r1' })
-    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: null, failed: true })).toMatchObject({ status: 'failed', runId: null })
+    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: 'r1', failed: false })).toMatchObject({
+      status: 'replying',
+      runId: 'r1',
+    })
+    expect(initialThread({ messages: [user('a', 'hi')], activeRunId: null, failed: true })).toMatchObject({
+      status: 'failed',
+      runId: null,
+    })
     expect(idle.status).toBe('idle')
   })
 
@@ -156,13 +221,20 @@ describe('threadReducer (E04-REQ-25, 27)', () => {
   })
 
   it('adds no empty reply when a run is stopped before any text', () => {
-    const done = threadReducer(threadReducer(sent, { type: 'started', runId: 'r1' }), { type: 'ended', status: 'cancelled', text: '' })
+    const done = threadReducer(threadReducer(sent, { type: 'started', runId: 'r1' }), {
+      type: 'ended',
+      status: 'cancelled',
+      text: '',
+    })
     expect(done.messages).toHaveLength(1)
   })
 
   it('fails with the learner message kept, for a failed run and for a refused start', () => {
     const live = threadReducer(sent, { type: 'started', runId: 'r1' })
-    for (const state of [threadReducer(live, { type: 'ended', status: 'failed', text: '' }), threadReducer(sent, { type: 'refused' })]) {
+    for (const state of [
+      threadReducer(live, { type: 'ended', status: 'failed', text: '' }),
+      threadReducer(sent, { type: 'refused' }),
+    ]) {
       expect(state).toMatchObject({ status: 'failed', runId: null, partial: '' })
       expect(state.messages.map((m) => m.text)).toEqual(['hi'])
     }
@@ -171,7 +243,12 @@ describe('threadReducer (E04-REQ-25, 27)', () => {
 
 describe('a fixed reply (E04-REQ-84)', () => {
   const declined: StoredMessage = { id: 'm', role: 'assistant', text: '', context: null, declined: 'self_harm' }
-  const shown = (keys: Record<string, string>) => threadItems([user('a', 'hi'), declined], { step: 'video', position: 6 }, { ...options, declined: (topic) => keys[DECLINED_KEY[topic]]! }).at(-1)
+  const shown = (keys: Record<string, string>) =>
+    threadItems(
+      [user('a', 'hi'), declined],
+      { step: 'video', position: 6 },
+      { ...options, declined: (topic) => keys[DECLINED_KEY[topic]]! },
+    ).at(-1)
 
   it('stores the topic and shows its words from the message keys, in each language', () => {
     expect(shown(en.companion)).toEqual({ id: 'm', kind: 'may', text: en.companion.declinedSelfHarm })
@@ -180,15 +257,34 @@ describe('a fixed reply (E04-REQ-84)', () => {
   })
 
   it('shows the words in the language the learner wrote in, whatever the interface language', () => {
-    const texts = { vi: Object.values(DECLINED_KEY).map((k) => vi.companion[k]), en: Object.values(DECLINED_KEY).map((k) => en.companion[k]) }
-    const items = threadItems([user('a', 'hi'), { ...declined, declinedLanguage: 'vi' }], { step: 'video', position: 6 }, { ...options, declined: (topic, language) => (language === 'vi' ? vi : en).companion[DECLINED_KEY[topic]] })
+    const texts = {
+      vi: Object.values(DECLINED_KEY).map((k) => vi.companion[k]),
+      en: Object.values(DECLINED_KEY).map((k) => en.companion[k]),
+    }
+    const items = threadItems(
+      [user('a', 'hi'), { ...declined, declinedLanguage: 'vi' }],
+      { step: 'video', position: 6 },
+      { ...options, declined: (topic, language) => (language === 'vi' ? vi : en).companion[DECLINED_KEY[topic]] },
+    )
     expect(items.at(-1)).toEqual({ id: 'm', kind: 'may', text: vi.companion.declinedSelfHarm })
     expect(texts.vi).not.toEqual(texts.en)
   })
 
   it('keeps the language from the live end of a run', () => {
-    const live = threadReducer(threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), { type: 'send', message: user('a', 'hi') }), { type: 'started', runId: 'r1' })
-    const done = threadReducer(live, { type: 'ended', status: 'completed', text: '', declined: 'self_harm', declinedLanguage: 'vi' })
+    const live = threadReducer(
+      threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), {
+        type: 'send',
+        message: user('a', 'hi'),
+      }),
+      { type: 'started', runId: 'r1' },
+    )
+    const done = threadReducer(live, {
+      type: 'ended',
+      status: 'completed',
+      text: '',
+      declined: 'self_harm',
+      declinedLanguage: 'vi',
+    })
     expect(done.messages.at(-1)).toMatchObject({ declined: 'self_harm', declinedLanguage: 'vi' })
   })
 
@@ -201,8 +297,19 @@ describe('a fixed reply (E04-REQ-84)', () => {
   })
 
   it('keeps a fixed reply as Mây’s message when the run ends with one', () => {
-    const live = threadReducer(threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), { type: 'send', message: user('a', 'hi') }), { type: 'started', runId: 'r1' })
-    const done = threadReducer(threadReducer(live, { type: 'text', text: 'I will tell you about ' }), { type: 'ended', status: 'completed', text: '', declined: 'violence' })
+    const live = threadReducer(
+      threadReducer(initialThread({ messages: [], activeRunId: null, failed: false }), {
+        type: 'send',
+        message: user('a', 'hi'),
+      }),
+      { type: 'started', runId: 'r1' },
+    )
+    const done = threadReducer(threadReducer(live, { type: 'text', text: 'I will tell you about ' }), {
+      type: 'ended',
+      status: 'completed',
+      text: '',
+      declined: 'violence',
+    })
     expect(done).toMatchObject({ status: 'idle', partial: '' })
     expect(done.messages.at(-1)).toMatchObject({ role: 'assistant', text: '', declined: 'violence' })
   })
@@ -218,18 +325,29 @@ describe('homeItems', () => {
 
   it('keeps the opening first, then the messages in order, with no divider between them', () => {
     const items = homeItems([asked('a', 'Which lesson?'), may('b', 'This one.'), asked('c', 'And another?')], opts)
-    expect(items.map((i) => [i.kind, 'text' in i ? i.text : ''])).toEqual([['opened', ''], ['learner', 'Which lesson?'], ['may', 'This one.'], ['learner', 'And another?']])
+    expect(items.map((i) => [i.kind, 'text' in i ? i.text : ''])).toEqual([
+      ['opened', ''],
+      ['learner', 'Which lesson?'],
+      ['may', 'This one.'],
+      ['learner', 'And another?'],
+    ])
   })
 
   it('shows a fixed reply in words from the key, and a message sent again after a failure once', () => {
-    const items = homeItems([asked('a', 'x'), { ...may('b', ''), declined: 'violence' }, asked('c', 'same'), asked('d', 'same')], opts)
+    const items = homeItems(
+      [asked('a', 'x'), { ...may('b', ''), declined: 'violence' }, asked('c', 'same'), asked('d', 'same')],
+      opts,
+    )
     expect(items.map((i) => ('text' in i ? i.text : ''))).toEqual(['', 'x', 'declined:violence', 'same'])
   })
 
   it('has no fixed opening line when Mây spoke first: a greeting being written, or a stored first message from Mây', () => {
     expect(homeItems([], { ...opts, live: '' })).toEqual([])
     expect(homeItems([], { ...opts, live: 'Chào' })).toEqual([{ id: 'streaming', kind: 'may', text: 'Chào' }])
-    expect(homeItems([may('a', 'Chào Lan!'), asked('b', 'Mình làm kế toán')], opts).map((i) => i.kind)).toEqual(['may', 'learner'])
+    expect(homeItems([may('a', 'Chào Lan!'), asked('b', 'Mình làm kế toán')], opts).map((i) => i.kind)).toEqual([
+      'may',
+      'learner',
+    ])
     // A lesson-less thread that starts with the learner keeps its opening.
     expect(homeItems([asked('a', 'Hi')], opts)[0]).toMatchObject({ kind: 'opened' })
   })
@@ -245,12 +363,19 @@ describe('homeItems', () => {
 describe('the hint count and the window of a run (E10-REQ-25)', () => {
   it('counts every hint of the stored conversation, however far back, and labels the third message "Hint 2/2"', () => {
     const asked = (id: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: 'q1', choice: 'hint' })
-    const filler = Array.from({ length: 30 }, (_, i) => [user(`u${i}`, `typed ${i}`, { step: 'quiz', question_id: 'q1' }), may(`m${i}`, 'ok')]).flat()
+    const filler = Array.from({ length: 30 }, (_, i) => [
+      user(`u${i}`, `typed ${i}`, { step: 'quiz', question_id: 'q1' }),
+      may(`m${i}`, 'ok'),
+    ]).flat()
     const messages = [asked('h1'), may('r1', 'x'), asked('h2'), may('r2', 'y'), ...filler]
     // A run sends only the last 20 messages, and none of the hints is among them.
     expect(messages.slice(-20).some((m) => m.context?.choice === 'hint')).toBe(false)
     expect(hintsUsed(messages, 'q1')).toBe(2)
-    expect(build(messages, q1).filter((i) => i.kind === 'learner' && i.text.startsWith('Hint')).map((i) => (i as { text: string }).text)).toEqual(['Hint 1/2', 'Hint 2/2'])
+    expect(
+      build(messages, q1)
+        .filter((i) => i.kind === 'learner' && i.text.startsWith('Hint'))
+        .map((i) => (i as { text: string }).text),
+    ).toEqual(['Hint 1/2', 'Hint 2/2'])
   })
 })
 
@@ -266,31 +391,84 @@ describe('day lines (E10-REQ-41)', () => {
   const lines = (items: { kind: string; label?: string }[]) => items.flatMap((i) => (i.kind === 'day' ? [i.label] : []))
 
   it('puts one line above the first message of each day, in the given time zone', () => {
-    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
-    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'Asia/Ho_Chi_Minh', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
-    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'America/Los_Angeles', dayLine }))).toEqual(['day:2026-12-20', 'day:2026-12-21'])
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine }))).toEqual([
+      'day:2026-12-20',
+      'day:2026-12-21',
+      'day:2026-12-22',
+    ])
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'Asia/Ho_Chi_Minh', dayLine }))).toEqual([
+      'day:2026-12-20',
+      'day:2026-12-21',
+      'day:2026-12-22',
+    ])
+    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'America/Los_Angeles', dayLine }))).toEqual([
+      'day:2026-12-20',
+      'day:2026-12-21',
+    ])
   })
 
   it('puts each line right before its first message, after the opening line', () => {
     const items = homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine })
-    expect(items.map((i) => (i.kind === 'day' ? 'day' : i.kind))).toEqual(['opened', 'day', 'learner', 'may', 'day', 'learner', 'day', 'may'])
+    expect(items.map((i) => (i.kind === 'day' ? 'day' : i.kind))).toEqual([
+      'opened',
+      'day',
+      'learner',
+      'may',
+      'day',
+      'learner',
+      'day',
+      'may',
+    ])
   })
 
   it('leaves out the opening line while older messages are still to load', () => {
-    expect(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine, earlier: true })[0]).toMatchObject({ kind: 'day' })
+    expect(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine, earlier: true })[0]).toMatchObject({
+      kind: 'day',
+    })
   })
 
   it('adds a line for today before a reply that is being written, once', () => {
-    const items = homeItems(messages.slice(0, 2), { declined: () => '', timeZone: 'UTC', dayLine, live: 'Hel', now: new Date('2026-12-22T07:00:00Z') })
-    expect(items.slice(-2)).toEqual([{ id: 'day-2026-12-22', kind: 'day', label: 'day:2026-12-22' }, { id: 'streaming', kind: 'may', text: 'Hel' }])
+    const items = homeItems(messages.slice(0, 2), {
+      declined: () => '',
+      timeZone: 'UTC',
+      dayLine,
+      live: 'Hel',
+      now: new Date('2026-12-22T07:00:00Z'),
+    })
+    expect(items.slice(-2)).toEqual([
+      { id: 'day-2026-12-22', kind: 'day', label: 'day:2026-12-22' },
+      { id: 'streaming', kind: 'may', text: 'Hel' },
+    ])
     // Nothing yet from Mây: the line stands alone, for the waiting dots below it.
-    expect(homeItems(messages.slice(0, 2), { declined: () => '', timeZone: 'UTC', dayLine, live: '', now: new Date('2026-12-22T07:00:00Z') }).at(-1)).toMatchObject({ kind: 'day' })
+    expect(
+      homeItems(messages.slice(0, 2), {
+        declined: () => '',
+        timeZone: 'UTC',
+        dayLine,
+        live: '',
+        now: new Date('2026-12-22T07:00:00Z'),
+      }).at(-1),
+    ).toMatchObject({ kind: 'day' })
     // The last message is from today already.
-    expect(lines(homeItems(messages, { declined: () => '', timeZone: 'UTC', dayLine, live: 'x', now: new Date('2026-12-22T07:00:00Z') }))).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
+    expect(
+      lines(
+        homeItems(messages, {
+          declined: () => '',
+          timeZone: 'UTC',
+          dayLine,
+          live: 'x',
+          now: new Date('2026-12-22T07:00:00Z'),
+        }),
+      ),
+    ).toEqual(['day:2026-12-20', 'day:2026-12-21', 'day:2026-12-22'])
   })
 
   it('shows lines in a lesson conversation too, above the divider of the first message of a day', () => {
-    const inLesson = [at('2026-12-20T09:00:00Z', user('a', 'one')), at('2026-12-20T09:01:00Z', may('b', 'two')), at('2026-12-21T08:00:00Z', user('c', 'three'))]
+    const inLesson = [
+      at('2026-12-20T09:00:00Z', user('a', 'one')),
+      at('2026-12-20T09:01:00Z', may('b', 'two')),
+      at('2026-12-21T08:00:00Z', user('c', 'three')),
+    ]
     const items = threadItems(inLesson, { step: 'video', position: 6 }, { ...options, timeZone: 'UTC', dayLine })
     expect(items.map((i) => i.kind)).toEqual(['day', 'opened', 'learner', 'may', 'day', 'learner'])
   })
@@ -307,7 +485,8 @@ describe('day lines (E10-REQ-41)', () => {
   })
 
   it('has day words in both languages', () => {
-    for (const keys of [en.companion, vi.companion] as Record<string, string>[]) for (const key of ['dayToday', 'dayYesterday']) expect(keys[key]).toBeTruthy()
+    for (const keys of [en.companion, vi.companion] as Record<string, string>[])
+      for (const key of ['dayToday', 'dayYesterday']) expect(keys[key]).toBeTruthy()
   })
 })
 
@@ -317,22 +496,40 @@ describe('older messages and the opening line in the thread', () => {
   it('starts with the flag of the stored conversation, and puts older messages first', () => {
     const state = initialThread(loaded)
     expect(state.hasMore).toBe(true)
-    const next = threadReducer(state, { type: 'older', messages: [user('a', 'old'), may('b', 'older reply')], hasMore: false })
+    const next = threadReducer(state, {
+      type: 'older',
+      messages: [user('a', 'old'), may('b', 'older reply')],
+      hasMore: false,
+    })
     expect(next.messages.map((m) => m.id)).toEqual(['a', 'b', 'c'])
     expect(next.hasMore).toBe(false)
   })
 
   it('takes an older message once, whatever the order of arrival', () => {
     const state = initialThread(loaded)
-    const next = threadReducer(threadReducer(state, { type: 'older', messages: [user('a', 'old')], hasMore: true }), { type: 'older', messages: [user('a', 'old')], hasMore: true })
+    const next = threadReducer(threadReducer(state, { type: 'older', messages: [user('a', 'old')], hasMore: true }), {
+      type: 'older',
+      messages: [user('a', 'old')],
+      hasMore: true,
+    })
     expect(next.messages.map((m) => m.id)).toEqual(['a', 'c'])
   })
 
   it('waits for a run that no learner message started, and stores its text as Mây’s message', () => {
-    const state = threadReducer(initialThread({ messages: [user('a', 'old')], activeRunId: null, failed: false }), { type: 'opened', runId: 'r9' })
+    const state = threadReducer(initialThread({ messages: [user('a', 'old')], activeRunId: null, failed: false }), {
+      type: 'opened',
+      runId: 'r9',
+    })
     expect(state).toMatchObject({ status: 'replying', runId: 'r9', partial: '' })
-    const done = threadReducer(threadReducer(state, { type: 'text', text: 'Hi' }), { type: 'ended', status: 'completed', text: 'Hi there' })
-    expect(done.messages.map((m) => [m.role, m.text])).toEqual([['user', 'old'], ['assistant', 'Hi there']])
+    const done = threadReducer(threadReducer(state, { type: 'text', text: 'Hi' }), {
+      type: 'ended',
+      status: 'completed',
+      text: 'Hi there',
+    })
+    expect(done.messages.map((m) => [m.role, m.text])).toEqual([
+      ['user', 'old'],
+      ['assistant', 'Hi there'],
+    ])
     expect(done.status).toBe('idle')
   })
 })

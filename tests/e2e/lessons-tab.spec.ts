@@ -22,19 +22,30 @@ async function newMember() {
   return { email, password }
 }
 
-const lessonLink = (page: Page, name: string) => page.getByRole('link', { name, exact: false }).filter({ has: page.locator('span') }).first()
+const lessonLink = (page: Page, name: string) =>
+  page
+    .getByRole('link', { name, exact: false })
+    .filter({ has: page.locator('span') })
+    .first()
 const search = (page: Page) => page.getByRole('searchbox', { name: en.lessonList!.search })
 
 // E13-REQ-33
-test('a course member finds the invited course’s lesson with the course name, and a retired lesson is absent', async ({ page }) => {
+test('a course member finds the invited course’s lesson with the course name, and a retired lesson is absent', async ({
+  page,
+}) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
   await expect(page.getByRole('heading', { level: 1, name: en.lessonList!.title })).toBeVisible()
   await expect(lessonLink(page, 'Welcome to the team')).toBeVisible()
   await expect(page.getByText('A retired topic')).toHaveCount(0)
-  await expect(page.getByRole('navigation', { name: en.nav!.label }).getByRole('link', { name: en.nav!.lessons, exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(
+    page.getByRole('navigation', { name: en.nav!.label }).getByRole('link', { name: en.nav!.lessons, exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
 
-  const card = page.getByRole('listitem').filter({ has: lessonLink(page, 'Welcome to the team') }).first()
+  const card = page
+    .getByRole('listitem')
+    .filter({ has: lessonLink(page, 'Welcome to the team') })
+    .first()
   await card.getByRole('link', { name: 'Team onboarding' }).click()
   await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Team onboarding' })).toBeVisible()
@@ -53,7 +64,9 @@ test('a member outside the invited course does not see its lesson', async ({ pag
 test('the search narrows the list, ignores accents, and says when nothing matches', async ({ page }) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
-  const items = page.locator('main > ul > li, main ul.flex-col > li').filter({ has: page.locator('a[href^="/lessons/"]') })
+  const items = page
+    .locator('main > ul > li, main ul.flex-col > li')
+    .filter({ has: page.locator('a[href^="/lessons/"]') })
   const before = await items.count()
   expect(before).toBeGreaterThan(1)
   await search(page).fill('WELCÓME to the')
@@ -72,8 +85,16 @@ for (const width of [390, 761]) {
     await signInAs(page, seedAccounts.member)
     await page.goto('/lessons')
     await expect(page.getByRole('heading', { level: 1, name: en.lessonList!.title })).toBeVisible()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-    const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))])
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0)
+    const sizes = await page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('main *')]
+          .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+          .map((e) => getComputedStyle(e).fontSize),
+      ),
+    ])
     for (const size of sizes) expect(['14px', '16px', '18px', '20px']).toContain(size)
   })
 }

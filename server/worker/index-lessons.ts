@@ -11,7 +11,8 @@ if (!databaseUrl) {
 const sql = postgres(databaseUrl, { max: 2 })
 try {
   const { indexed, failed, unavailable } = await indexLessons(sql)
-  if (!unavailable) console.log(`index:lessons: indexed ${indexed} ${indexed === 1 ? 'lesson' : 'lessons'}, ${failed} failed`)
+  if (!unavailable)
+    console.log(`index:lessons: indexed ${indexed} ${indexed === 1 ? 'lesson' : 'lessons'}, ${failed} failed`)
   process.exitCode = unavailable || failed > 0 ? 1 : 0
 } catch (error) {
   console.error(`index:lessons: ${error instanceof Error ? error.message : error}`)

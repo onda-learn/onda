@@ -7,7 +7,11 @@ import { useMay } from '@/features/companion/components/may-provider'
 import { completeActivityAction, renewVideoUrlAction } from '@/features/learning/actions/learning-mutation-actions'
 import type { Captions } from '@/features/learning/captions'
 import { LessonCaptions } from '@/features/learning/components/lesson-captions'
-import { LessonVideoView, type VideoLesson, type VideoViewState } from '@/features/learning/components/lesson-video-view'
+import {
+  LessonVideoView,
+  type VideoLesson,
+  type VideoViewState,
+} from '@/features/learning/components/lesson-video-view'
 import { VideoPlayer } from '@/features/learning/components/video-player'
 import { mayRenew } from '@/features/learning/services/video-source'
 import { useCaptions } from '@/features/learning/use-captions'
@@ -38,7 +42,17 @@ async function saveCompletion(activityId: string): Promise<Result<{ saved: boole
   }
 }
 
-export function LessonVideoActivity({ lesson, url: first, signed = false, activityId, captions, quizHref, nextHref, nextIsVideo, reviewHref }: Props) {
+export function LessonVideoActivity({
+  lesson,
+  url: first,
+  signed = false,
+  activityId,
+  captions,
+  quizHref,
+  nextHref,
+  nextIsVideo,
+  reviewHref,
+}: Props) {
   const router = useRouter()
   const leave = useLearningFailure()
   const [state, setState] = useState<VideoViewState>('loading')
@@ -99,11 +113,38 @@ export function LessonVideoActivity({ lesson, url: first, signed = false, activi
   const captionArea =
     captions.tracks.length === 0
       ? undefined
-      : state !== 'loading' && state !== 'error' && <LessonCaptions languages={captions.tracks.map((c) => c.language)} language={caption.language} text={caption.text} onChoose={caption.choose} />
+      : state !== 'loading' &&
+        state !== 'error' && (
+          <LessonCaptions
+            languages={captions.tracks.map((c) => c.language)}
+            language={caption.language}
+            text={caption.text}
+            onChoose={caption.choose}
+          />
+        )
 
   return (
-    <LessonVideoView lesson={lesson} state={state} quizHref={quizHref} playNextHref={nextHref} reviewHref={reviewHref} captions={captionArea} companion={may && <LessonMay step="video" activityId={activityId} media={media} />} onRetry={retry} onRetrySave={finish}>
-      <VideoPlayer key={attempt} mediaRef={media} url={url} signed={signed} onReady={onReady} onEnded={finish} onError={onError} onTime={caption.onTime} />
+    <LessonVideoView
+      lesson={lesson}
+      state={state}
+      quizHref={quizHref}
+      playNextHref={nextHref}
+      reviewHref={reviewHref}
+      captions={captionArea}
+      companion={may && <LessonMay step="video" activityId={activityId} media={media} />}
+      onRetry={retry}
+      onRetrySave={finish}
+    >
+      <VideoPlayer
+        key={attempt}
+        mediaRef={media}
+        url={url}
+        signed={signed}
+        onReady={onReady}
+        onEnded={finish}
+        onError={onError}
+        onTime={caption.onTime}
+      />
     </LessonVideoView>
   )
 }

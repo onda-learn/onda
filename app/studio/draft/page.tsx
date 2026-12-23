@@ -13,20 +13,129 @@ export default async function Page({ searchParams }: StudioProps) {
       {state === 'empty' && <DraftMock key={state} draft={empty} items={[]} status="idle" />}
       {state === 'interviewing' && <DraftMock key={state} draft={empty} items={interviewing} status="idle" />}
       {state === 'drafted' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" />}
-      {state === 'draft-tab' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" />}
-      {state === 'not-ready' && <DraftMock key={state} draft={noQuiz} items={afterDraft} status="idle" initialTab="draft" />}
-      {state === 'edit' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true }} />}
-      {state === 'edit-invalid' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, attempted: true, edit: { ...toEdit(drafted), title: '', slides: [{ ...drafted.slides[0]!, title: '' } as never, ...drafted.slides.slice(1)] } }} />}
-      {state === 'edit-conflict' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'conflict', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
-      {state === 'edit-failed' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'failed', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
-      {state === 'edit-locked' && <DraftMock key={state} draft={drafted} items={afterDraft} status="replying" initialTab="draft" start={{ editing: true }} />}
-      {state === 'image' && <DraftMock key={state} draft={withImage} items={afterDraft} status="idle" initialTab="draft" />}
-      {state === 'edit-image' && <DraftMock key={state} draft={withImage} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true }} />}
-      {state === 'edit-image-type' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'type' }} />}
-      {state === 'edit-image-size' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'size' }} />}
-      {state === 'edit-image-daily' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'daily_limit' }} />}
-      {state === 'running' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="replying" />}
-      {state === 'failed' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="failed" />}
+      {state === 'draft-tab' && (
+        <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" />
+      )}
+      {state === 'not-ready' && (
+        <DraftMock key={state} draft={noQuiz} items={afterDraft} status="idle" initialTab="draft" />
+      )}
+      {state === 'edit' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true }}
+        />
+      )}
+      {state === 'edit-invalid' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{
+            editing: true,
+            attempted: true,
+            edit: {
+              ...toEdit(drafted),
+              title: '',
+              slides: [{ ...drafted.slides[0]!, title: '' } as never, ...drafted.slides.slice(1)],
+            },
+          }}
+        />
+      )}
+      {state === 'edit-conflict' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true, status: 'conflict', edit: { ...toEdit(drafted), title: 'My own title' } }}
+        />
+      )}
+      {state === 'edit-failed' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true, status: 'failed', edit: { ...toEdit(drafted), title: 'My own title' } }}
+        />
+      )}
+      {state === 'edit-locked' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="replying"
+          initialTab="draft"
+          start={{ editing: true }}
+        />
+      )}
+      {state === 'image' && (
+        <DraftMock key={state} draft={withImage} items={afterDraft} status="idle" initialTab="draft" />
+      )}
+      {state === 'edit-image' && (
+        <DraftMock
+          key={state}
+          draft={withImage}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true }}
+        />
+      )}
+      {state === 'edit-image-type' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true, imageNotice: 'type' }}
+        />
+      )}
+      {state === 'edit-image-size' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true, imageNotice: 'size' }}
+        />
+      )}
+      {state === 'edit-image-daily' && (
+        <DraftMock
+          key={state}
+          draft={drafted}
+          items={afterDraft}
+          status="idle"
+          initialTab="draft"
+          start={{ editing: true, imageNotice: 'daily_limit' }}
+        />
+      )}
+      {state === 'running' && (
+        <DraftMock
+          key={state}
+          draft={empty}
+          items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]}
+          status="replying"
+        />
+      )}
+      {state === 'failed' && (
+        <DraftMock
+          key={state}
+          draft={empty}
+          items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]}
+          status="failed"
+        />
+      )}
     </ScreenShell>
   )
 }

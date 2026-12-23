@@ -176,7 +176,9 @@ export function MyLessons({
                     l.title || t('untitled')
                   )}
                 </p>
-                <p className="text-sm text-muted break-words">{l.state === 'declined' && l.note ? t('declinedNote', { note: l.note }) : t(l.state)}</p>
+                <p className="text-sm text-muted break-words">
+                  {l.state === 'declined' && l.note ? t('declinedNote', { note: l.note }) : t(l.state)}
+                </p>
                 <div className="mt-1 flex flex-wrap gap-x-1">
                   {l.state === 'draft' && (
                     <>

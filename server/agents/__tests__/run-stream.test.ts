@@ -34,7 +34,10 @@ describe('a run stream', () => {
     stream.push('x'.repeat(FLUSH_CHARS))
     stream.push('tail')
     await vi.advanceTimersByTimeAsync(FLUSH_MS)
-    expect(sent.map((s) => [s.payload.attempt, s.payload.seq, (s.payload.text as string).length])).toEqual([[2, 0, FLUSH_CHARS], [2, 1, 4]])
+    expect(sent.map((s) => [s.payload.attempt, s.payload.seq, (s.payload.text as string).length])).toEqual([
+      [2, 0, FLUSH_CHARS],
+      [2, 1, 4],
+    ])
   })
 
   it('bounds the sends: a hundred small parts in one second make at most five batches', async () => {

@@ -4,12 +4,22 @@ import { acceptedVideoUrls, rejectedVideoUrls } from './video-url-cases.ts'
 
 const a = crypto.randomUUID()
 const b = crypto.randomUUID()
-const video = { kind: 'video', content: { source: 'link', url: 'https://youtu.be/dQw4w9WgXcQ', provider: 'youtube' } } as const
+const video = {
+  kind: 'video',
+  content: { source: 'link', url: 'https://youtu.be/dQw4w9WgXcQ', provider: 'youtube' },
+} as const
 const question = () => ({
-  content: { prompt: 'Which?', choices: [{ id: a, text: 'One' }, { id: b, text: 'Two' }] },
+  content: {
+    prompt: 'Which?',
+    choices: [
+      { id: a, text: 'One' },
+      { id: b, text: 'Two' },
+    ],
+  },
   key: { correct_choice_id: a, explanations: { [a]: 'Right.', [b]: 'Wrong.' } },
 })
-const quiz = (questions: { content: unknown; key: unknown }[] = [question()]) => ({ kind: 'quiz', content: {}, questions }) as const
+const quiz = (questions: { content: unknown; key: unknown }[] = [question()]) =>
+  ({ kind: 'quiz', content: {}, questions }) as const
 const lesson = (over: Partial<LessonForPublication> = {}): LessonForPublication => ({
   title: 'Ask open questions',
   goal: 'Ask a question that starts a conversation.',
@@ -17,7 +27,8 @@ const lesson = (over: Partial<LessonForPublication> = {}): LessonForPublication 
   ...over,
 })
 const rules = (l: LessonForPublication) => validateLessonForPublication(l).map((u) => u.rule)
-const withQuestion = (q: { content: unknown; key: unknown }): LessonForPublication => lesson({ activities: [video, quiz([q])] })
+const withQuestion = (q: { content: unknown; key: unknown }): LessonForPublication =>
+  lesson({ activities: [video, quiz([q])] })
 
 describe('validateLessonForPublication', () => {
   it('returns nothing for a publishable lesson', () => {
@@ -40,13 +51,19 @@ describe('validateLessonForPublication', () => {
   })
   it('names Slides whose content breaks the slide shape', () => {
     const bad = { kind: 'slides', content: { slides: [{ id: a, layout: 'points', title: 'x', points: [] }] } } as const
-    expect(validateLessonForPublication(lesson({ activities: [bad, quiz()] }))).toEqual([{ rule: 'content_shape', at: 'activities[0]' }])
+    expect(validateLessonForPublication(lesson({ activities: [bad, quiz()] }))).toEqual([
+      { rule: 'content_shape', at: 'activities[0]' },
+    ])
   })
   it('refuses a slide that names a file that is not a verified, kept slide image (E11-REQ-66)', () => {
     const file = crypto.randomUUID()
-    const withImage = { kind: 'slides', content: { slides: [{ id: a, layout: 'image', image: { file_id: file, alt: 'A lighthouse' } }] } } as const
+    const withImage = {
+      kind: 'slides',
+      content: { slides: [{ id: a, layout: 'image', image: { file_id: file, alt: 'A lighthouse' } }] },
+    } as const
     const fact = { id: file, purpose: 'slide_image', status: 'verified', is_deleted: false }
-    const refused = (imageFiles?: LessonForPublication['imageFiles']) => validateLessonForPublication(lesson({ activities: [withImage, quiz()], imageFiles }))
+    const refused = (imageFiles?: LessonForPublication['imageFiles']) =>
+      validateLessonForPublication(lesson({ activities: [withImage, quiz()], imageFiles }))
     expect(refused([fact])).toEqual([])
     const unmet = [{ rule: 'slide_image', at: 'activities[0]' }]
     expect(refused([{ ...fact, purpose: 'video' }])).toEqual(unmet)
@@ -64,7 +81,10 @@ describe('validateLessonForPublication', () => {
     expect(rules(lesson({ activities: [bad, quiz()] }))).toEqual(['video_source'])
   })
   it('names a Video whose provider differs from its link', () => {
-    const bad = { kind: 'video', content: { source: 'link', url: 'https://vimeo.com/76979871', provider: 'youtube' } } as const
+    const bad = {
+      kind: 'video',
+      content: { source: 'link', url: 'https://vimeo.com/76979871', provider: 'youtube' },
+    } as const
     expect(rules(lesson({ activities: [bad, quiz()] }))).toEqual(['video_source'])
   })
   it('names an upload with no file', () => {
@@ -79,17 +99,26 @@ describe('validateLessonForPublication', () => {
     expect(rules(lesson({ activities: [video, quiz([])] }))).toEqual(['quiz_has_question'])
   })
   it('names a question with one choice', () => {
-    const q = { content: { prompt: 'Q', choices: [{ id: a, text: 'One' }] }, key: { correct_choice_id: a, explanations: { [a]: 'x' } } }
+    const q = {
+      content: { prompt: 'Q', choices: [{ id: a, text: 'One' }] },
+      key: { correct_choice_id: a, explanations: { [a]: 'x' } },
+    }
     expect(rules(withQuestion(q))).toEqual(['question_two_choices'])
   })
   it('names a question whose correct choice is not one of its choices', () => {
     const q = question()
-    expect(rules(withQuestion({ ...q, key: { ...q.key, correct_choice_id: crypto.randomUUID() } }))).toEqual(['question_one_correct'])
+    expect(rules(withQuestion({ ...q, key: { ...q.key, correct_choice_id: crypto.randomUUID() } }))).toEqual([
+      'question_one_correct',
+    ])
   })
   it('names a choice with no explanation', () => {
     const q = question()
-    expect(rules(withQuestion({ ...q, key: { correct_choice_id: a, explanations: { [a]: 'Right.' } } }))).toEqual(['question_choice_explanations'])
-    expect(rules(withQuestion({ ...q, key: { correct_choice_id: a, explanations: { [a]: 'Right.', [b]: ' ' } } }))).toEqual(['question_choice_explanations'])
+    expect(rules(withQuestion({ ...q, key: { correct_choice_id: a, explanations: { [a]: 'Right.' } } }))).toEqual([
+      'question_choice_explanations',
+    ])
+    expect(
+      rules(withQuestion({ ...q, key: { correct_choice_id: a, explanations: { [a]: 'Right.', [b]: ' ' } } })),
+    ).toEqual(['question_choice_explanations'])
   })
   it('names content that fails its schema', () => {
     const bad = { ...quiz(), content: { extra: 1 } }

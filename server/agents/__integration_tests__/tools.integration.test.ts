@@ -40,7 +40,8 @@ const logged = () => lines.join('\n')
 
 beforeAll(() => {
   // Every console line, so a test can search the logs for text that must never reach them.
-  for (const level of ['log', 'error', 'warn'] as const) vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
+  for (const level of ['log', 'error', 'warn'] as const)
+    vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
 })
 beforeEach(() => {
   vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
@@ -55,20 +56,58 @@ afterAll(async () => {
 
 const stepsOf = (runId: string) => sql`select * from public.agent_run_steps where run_id = ${runId} order by position`
 const idOf = (text: string) => (JSON.parse(text) as { id: string }).id
-const requestsAbout = (text: string) => vi.mocked(callModel).mock.calls.map(([request]) => request).filter((r) => r.messages.some((m) => m.content.includes(idOf(text))))
+const requestsAbout = (text: string) =>
+  vi
+    .mocked(callModel)
+    .mock.calls.map(([request]) => request)
+    .filter((r) => r.messages.some((m) => m.content.includes(idOf(text))))
 
 // Tools that only tests need.
 let pings = 0
-const ping = defineTool({ key: 'ping', description: 'Does nothing.', level: 'read', schema: z.strictObject({}), allow: () => true, run: async () => ({ pings: ++pings }) })
-const boom = defineTool({ key: 'boom', description: 'Always fails.', level: 'read', schema: z.strictObject({}), allow: () => true, run: async () => Promise.reject(new Error('secret-row-data')) })
-const adminProbe = defineTool({ key: 'admin_probe', description: 'For admins.', level: 'read', schema: z.strictObject({}), allow: (m) => m.isAdmin, run: async () => 'seen' })
+const ping = defineTool({
+  key: 'ping',
+  description: 'Does nothing.',
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  run: async () => ({ pings: ++pings }),
+})
+const boom = defineTool({
+  key: 'boom',
+  description: 'Always fails.',
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  run: async () => Promise.reject(new Error('secret-row-data')),
+})
+const adminProbe = defineTool({
+  key: 'admin_probe',
+  description: 'For admins.',
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: (m) => m.isAdmin,
+  run: async () => 'seen',
+})
 const registry = { ...tools, ping, boom, admin_probe: adminProbe }
-const wide: AgentDefinition = { ...may, key: 'wide', tools: ['get_lesson', 'ping', 'boom', 'admin_probe'], maxSteps: 12 }
+const wide: AgentDefinition = {
+  ...may,
+  key: 'wide',
+  tools: ['get_lesson', 'ping', 'boom', 'admin_probe'],
+  maxSteps: 12,
+}
 
 const attempt = (runId: string, agent: AgentDefinition = wide, extra: Partial<Parameters<typeof runAgent>[2]> = {}) =>
   runAgent(sql, runId, { retryCount: 0, retryLimit: 2, agents: { [agent.key]: agent }, tools: registry, ...extra })
-const thread = (who: Caller, script: Script, extra: { agent?: AgentDefinition; entry_skill?: string; lessonId?: string } = {}) =>
-  newThread(who.id, { ...(extra.lessonId ? { conversation: { lesson_id: extra.lessonId } } : {}), run: { agent_key: (extra.agent ?? wide).key, ...(extra.entry_skill ? { entry_skill: extra.entry_skill } : {}) }, text: scriptText(script) })
+const thread = (
+  who: Caller,
+  script: Script,
+  extra: { agent?: AgentDefinition; entry_skill?: string; lessonId?: string } = {},
+) =>
+  newThread(who.id, {
+    ...(extra.lessonId ? { conversation: { lesson_id: extra.lessonId } } : {}),
+    run: { agent_key: (extra.agent ?? wide).key, ...(extra.entry_skill ? { entry_skill: extra.entry_skill } : {}) },
+    text: scriptText(script),
+  })
 
 const publishedLesson = async (admin: Caller, extra: Record<string, unknown> = {}) => {
   const id = await draftLesson({ title: `T-${crypto.randomUUID()}`, ...extra })
@@ -78,7 +117,19 @@ const publishedLesson = async (admin: Caller, extra: Record<string, unknown> = {
 const asRun = (member: Caller, isAdmin = false): Member => ({ id: member.id, isAdmin })
 const noConversation = { lessonId: null, context: null }
 const callGetLesson = (who: Caller, lessonId: string, conn: postgres.Sql = sql) =>
-  runTool(tools.get_lesson!, {}, { sql: conn, member: asRun(who), agent: may, conversation: { lessonId, context: null }, loaded: new Set(), gates: new Map(), calls: 0 })
+  runTool(
+    tools.get_lesson!,
+    {},
+    {
+      sql: conn,
+      member: asRun(who),
+      agent: may,
+      conversation: { lessonId, context: null },
+      loaded: new Set(),
+      gates: new Map(),
+      calls: 0,
+    },
+  )
 
 describe('a tool acts as the member', () => {
   it('finds a published lesson for a member, and not a draft or a deleted lesson', async () => {
@@ -89,7 +140,10 @@ describe('a tool acts as the member', () => {
     const deleted = await publishedLesson(admin)
     await update('lessons', { id: deleted }, { is_deleted: true })
 
-    expect(await callGetLesson(member, published)).toMatchObject({ ok: true, value: { content_language: 'en', goal: 'Goal' } })
+    expect(await callGetLesson(member, published)).toMatchObject({
+      ok: true,
+      value: { content_language: 'en', goal: 'Goal' },
+    })
     expect(await callGetLesson(member, draft)).toMatchObject({ ok: false, code: 'not_found' })
     expect(await callGetLesson(member, deleted)).toMatchObject({ ok: false, code: 'not_found' })
   })
@@ -106,7 +160,11 @@ describe('a tool acts as the member', () => {
   it('finds nothing for a suspended or a removed member, though the same lesson is found for an active one', async () => {
     const admin = await newCaller({ is_admin: true })
     const lesson = await publishedLesson(admin)
-    const [active, suspended, removed] = await Promise.all([newCaller(), newCaller({ status: 'suspended' }), newCaller({ is_deleted: true })])
+    const [active, suspended, removed] = await Promise.all([
+      newCaller(),
+      newCaller({ status: 'suspended' }),
+      newCaller({ is_deleted: true }),
+    ])
     expect(await callGetLesson(active, lesson)).toMatchObject({ ok: true })
     expect(await callGetLesson(suspended, lesson)).toMatchObject({ ok: false, code: 'not_found' })
     expect(await callGetLesson(removed, lesson)).toMatchObject({ ok: false, code: 'not_found' })
@@ -120,7 +178,9 @@ describe('a tool acts as the member', () => {
       const draft = await draftLesson({ title: 'Draft on one connection', created_by: admin.id })
       // After a set_config that reverted, Postgres keeps the setting as an empty string, which auth.uid() reads as no member.
       const state = async () =>
-        (await one`select current_user as who, coalesce(current_setting('request.jwt.claims', true), '') as claims, auth.uid() as uid, current_setting('statement_timeout') as timeout, current_setting('transaction_read_only') as read_only`)[0]
+        (
+          await one`select current_user as who, coalesce(current_setting('request.jwt.claims', true), '') as claims, auth.uid() as uid, current_setting('statement_timeout') as timeout, current_setting('transaction_read_only') as read_only`
+        )[0]
       const before = await state()
       expect(before).toMatchObject({ who: 'postgres', claims: '', uid: null })
 
@@ -131,7 +191,19 @@ describe('a tool acts as the member', () => {
       expect(await state()).toEqual(before)
 
       // A body that throws rolls back and leaves the same state.
-      const failing = await runTool(boom, {}, { sql: one, member: asRun(member), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
+      const failing = await runTool(
+        boom,
+        {},
+        {
+          sql: one,
+          member: asRun(member),
+          agent: may,
+          conversation: noConversation,
+          loaded: new Set(),
+          gates: new Map(),
+          calls: 0,
+        },
+      )
       expect(failing).toMatchObject({ ok: false, code: 'tool_failed' })
       expect(await state()).toEqual(before)
     } finally {
@@ -141,13 +213,36 @@ describe('a tool acts as the member', () => {
 
   // A course is the write only an admin may make: any member may now start a draft lesson.
   const insertCourse = (key: string, level: 'read' | 'write') =>
-    defineTool({ key, description: 'Adds a draft course.', level, schema: z.strictObject({}), allow: () => true, run: async (_a, { db }) => db((tx) => tx`insert into public.courses (title) values ('Tool draft') returning id`) })
-  const run = (tool: ReturnType<typeof insertCourse>, who: Caller) => runTool(tool, {}, { sql, member: asRun(who), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
+    defineTool({
+      key,
+      description: 'Adds a draft course.',
+      level,
+      schema: z.strictObject({}),
+      allow: () => true,
+      run: async (_a, { db }) => db((tx) => tx`insert into public.courses (title) values ('Tool draft') returning id`),
+    })
+  const run = (tool: ReturnType<typeof insertCourse>, who: Caller) =>
+    runTool(
+      tool,
+      {},
+      {
+        sql,
+        member: asRun(who),
+        agent: may,
+        conversation: noConversation,
+        loaded: new Set(),
+        gates: new Map(),
+        calls: 0,
+      },
+    )
 
   it('lets a write tool write only what the member may, and never lets a read tool write', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
-    expect(await run(insertCourse('add_course', 'write'), admin)).toMatchObject({ ok: true, value: [{ id: expect.any(String) }] })
+    expect(await run(insertCourse('add_course', 'write'), admin)).toMatchObject({
+      ok: true,
+      value: [{ id: expect.any(String) }],
+    })
     expect(await run(insertCourse('add_course', 'write'), member)).toMatchObject({ ok: false, code: 'tool_failed' })
     expect(await run(insertCourse('add_course', 'read'), admin)).toMatchObject({ ok: false, code: 'tool_failed' })
   })
@@ -183,8 +278,16 @@ describe('a run with tools', () => {
 
     const messages = await messagesOf(member, run.conversation_id)
     expect(messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'assistant'])
-    expect(messages[2]!.content).toMatchObject([{ type: 'tool-result', toolName: 'load_skill', output: { type: 'json', value: { skill: 'role-play', instructions: skill.body } } }])
-    expect(messages[4]!.content).toMatchObject([{ type: 'tool-result', toolName: 'get_lesson', output: { type: 'json', value: { title } } }])
+    expect(messages[2]!.content).toMatchObject([
+      {
+        type: 'tool-result',
+        toolName: 'load_skill',
+        output: { type: 'json', value: { skill: 'role-play', instructions: skill.body } },
+      },
+    ])
+    expect(messages[4]!.content).toMatchObject([
+      { type: 'tool-result', toolName: 'get_lesson', output: { type: 'json', value: { title } } },
+    ])
     expect(messages[5]!.content).toEqual([{ type: 'text', text: reply }])
 
     // The first model call already holds the skill, as a tool result, and the system text never does.
@@ -207,27 +310,46 @@ describe('a run with tools', () => {
     ['another', 'explain-passage'],
     ['hint', 'guide-with-questions'],
     ['rolePlay', 'role-play'],
-  ] as const)('starts the quick choice %s with a load step of %s before the first model call (E04-REQ-73)', async (kind, skill) => {
-    const admin = await newCaller({ is_admin: true })
-    const member = await newCaller()
-    const lessonId = await publishedLesson(admin)
-    const sent = choiceMessage(kind === 'hint' ? { kind, n: 1 } : { kind })!
-    const text = scriptText({ reply: 'ok' })
-    const runId = await startRunOk(member, text, { lessonId, entrySkill: entrySkill(sent.choice), context: { step: 'video', choice: sent.choice, language: 'vi' } })
-    expect(await finalRun(member, runId)).toMatchObject({ status: 'completed', entry_skill: skill })
-    const steps = await stepsOf(runId)
-    expect(steps.map((s) => [s.kind, s.key])).toEqual([['skill_load', skill], ['model_call', null]])
-    // The first model call holds the skill, and the language of the choice inside the untrusted context.
-    const [first] = requestsAbout(text)
-    expect(first!.messages.at(-1)!.content).toBe(readSkill(skill).body)
-    expect(first!.messages[0]!.content).toContain('"language":"vi"')
-  })
+  ] as const)(
+    'starts the quick choice %s with a load step of %s before the first model call (E04-REQ-73)',
+    async (kind, skill) => {
+      const admin = await newCaller({ is_admin: true })
+      const member = await newCaller()
+      const lessonId = await publishedLesson(admin)
+      const sent = choiceMessage(kind === 'hint' ? { kind, n: 1 } : { kind })!
+      const text = scriptText({ reply: 'ok' })
+      const runId = await startRunOk(member, text, {
+        lessonId,
+        entrySkill: entrySkill(sent.choice),
+        context: { step: 'video', choice: sent.choice, language: 'vi' },
+      })
+      expect(await finalRun(member, runId)).toMatchObject({ status: 'completed', entry_skill: skill })
+      const steps = await stepsOf(runId)
+      expect(steps.map((s) => [s.kind, s.key])).toEqual([
+        ['skill_load', skill],
+        ['model_call', null],
+      ])
+      // The first model call holds the skill, and the language of the choice inside the untrusted context.
+      const [first] = requestsAbout(text)
+      expect(first!.messages.at(-1)!.content).toBe(readSkill(skill).body)
+      expect(first!.messages[0]!.content).toContain('"language":"vi"')
+    },
+  )
 
   it('starts a typed message with no skill, and reads the transcript of the Video the learner is on once the skill is loaded', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const tree = await lessonTree()
-    await update('lesson_activities', { id: tree.videoId }, { transcript: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] })
+    await update(
+      'lesson_activities',
+      { id: tree.videoId },
+      {
+        transcript: [
+          { start: 0, text: 'hello' },
+          { start: 20, text: 'world' },
+        ],
+      },
+    )
     await publish(tree.lessonId, admin.id)
     const context = { step: 'video' as const, position: 6, activity_id: tree.videoId, language: 'en' as const }
 
@@ -237,18 +359,45 @@ describe('a run with tools', () => {
     expect((await stepsOf(typedRun)).map((s) => s.kind)).toEqual(['model_call'])
 
     const text = scriptText({ tools: [{ name: 'read_transcript', input: { position: 6 } }], reply: 'explained' })
-    const runId = await startRunOk(member, text, { lessonId: tree.lessonId, entrySkill: 'explain-passage', context: { ...context, choice: 'explain' } })
+    const runId = await startRunOk(member, text, {
+      lessonId: tree.lessonId,
+      entrySkill: 'explain-passage',
+      context: { ...context, choice: 'explain' },
+    })
     const run = await finalRun(member, runId)
     expect(run).toMatchObject({ status: 'completed' })
-    expect((await stepsOf(runId)).map((s) => [s.kind, s.key, s.error_code])).toEqual([['skill_load', 'explain-passage', null], ['model_call', null, null], ['tool_call', 'read_transcript', null], ['model_call', null, null]])
-    const results = (await messagesOf(member, run.conversation_id)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: unknown }[])[0]!.output)
-    expect(results[1]).toEqual({ type: 'json', value: { passages: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] } })
+    expect((await stepsOf(runId)).map((s) => [s.kind, s.key, s.error_code])).toEqual([
+      ['skill_load', 'explain-passage', null],
+      ['model_call', null, null],
+      ['tool_call', 'read_transcript', null],
+      ['model_call', null, null],
+    ])
+    const results = (await messagesOf(member, run.conversation_id))
+      .filter((m) => m.role === 'tool')
+      .map((m) => (m.content as { output: unknown }[])[0]!.output)
+    expect(results[1]).toEqual({
+      type: 'json',
+      value: {
+        passages: [
+          { start: 0, text: 'hello' },
+          { start: 20, text: 'world' },
+        ],
+      },
+    })
     // The model gets the skill bare and the lesson's own text inside a marker (E04-REQ-80).
-    const sent = requestsAbout(text).at(-1)!.messages.filter((m) => m.role === 'tool').map((m) => m.content)
+    const sent = requestsAbout(text)
+      .at(-1)!
+      .messages.filter((m) => m.role === 'tool')
+      .map((m) => m.content)
     expect(sent[0]!.startsWith('SKILL')).toBe(true)
     const open = '<untrusted source="tool-result">'
     expect(sent[1]!.startsWith(open) && sent[1]!.endsWith('</untrusted>')).toBe(true)
-    expect(JSON.parse(sent[1]!.slice(open.length, -'</untrusted>'.length))).toEqual({ passages: [{ start: 0, text: 'hello' }, { start: 20, text: 'world' }] })
+    expect(JSON.parse(sent[1]!.slice(open.length, -'</untrusted>'.length))).toEqual({
+      passages: [
+        { start: 0, text: 'hello' },
+        { start: 20, text: 'world' },
+      ],
+    })
   })
 
   it('refuses an entry skill the agent does not list, with no model call, and refuses an over-long name at the start function', async () => {
@@ -259,7 +408,14 @@ describe('a run with tools', () => {
     expect(vi.mocked(callModel).mock.calls.length).toBe(before)
     expect(await stepsOf(runId)).toHaveLength(0)
 
-    const direct = (skill: string) => member.client.rpc('start_agent_run', { p_message_id: crypto.randomUUID(), p_agent_key: 'may', p_text: 'hi', p_definition_hash: 'h', p_entry_skill: skill })
+    const direct = (skill: string) =>
+      member.client.rpc('start_agent_run', {
+        p_message_id: crypto.randomUUID(),
+        p_agent_key: 'may',
+        p_text: 'hi',
+        p_definition_hash: 'h',
+        p_entry_skill: skill,
+      })
     expect((await direct('x'.repeat(65))).error?.code).toBe('ON003')
     expect((await direct('')).error?.code).toBe('ON003')
   })
@@ -272,8 +428,20 @@ describe('the loop, called directly', () => {
     const lessonId = await publishedLesson(admin)
     // No Video is named in this thread's context, so the allowed call ends in its own coded error: what matters is that it ran.
     const get = { name: 'read_transcript', input: { position: 0 } }
-    const text = scriptText({ tools: [get, { name: 'load_skill', input: { name: 'explain-passage' } }, get, { name: 'load_skill', input: { name: 'not-a-skill' } }], reply: 'done' })
-    const { runId, conversationId } = await newThread(member.id, { conversation: { lesson_id: lessonId }, run: { agent_key: 'may' }, text })
+    const text = scriptText({
+      tools: [
+        get,
+        { name: 'load_skill', input: { name: 'explain-passage' } },
+        get,
+        { name: 'load_skill', input: { name: 'not-a-skill' } },
+      ],
+      reply: 'done',
+    })
+    const { runId, conversationId } = await newThread(member.id, {
+      conversation: { lesson_id: lessonId },
+      run: { agent_key: 'may' },
+      text,
+    })
     await attempt(runId, { ...may, maxSteps: 12 })
 
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
@@ -284,7 +452,9 @@ describe('the loop, called directly', () => {
       ['tool_call', 'read_transcript', 'no_video'],
       ['tool_call', 'load_skill', 'skill_not_listed'],
     ])
-    const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { type: string; value: { message?: string } } }[])[0]!.output)
+    const results = (await messagesOf(member, conversationId))
+      .filter((m) => m.role === 'tool')
+      .map((m) => (m.content as { output: { type: string; value: { message?: string } } }[])[0]!.output)
     expect(results[0]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_loaded' } })
     expect(results[0]!.value.message).toMatch(/explain-passage|guide-with-questions/)
     expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'explain-passage' } })
@@ -339,9 +509,17 @@ describe('the loop, called directly', () => {
 
     // The member asked for the tool anyway: the model is told there is no such tool, and the key stays clear of its text.
     const memberSteps = await stepsOf(t1.runId)
-    expect(memberSteps.filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([['ping', null], ['ping', null], ['unknown', 'unknown_tool']])
+    expect(memberSteps.filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([
+      ['ping', null],
+      ['ping', null],
+      ['unknown', 'unknown_tool'],
+    ])
     const adminSteps = await stepsOf(t2.runId)
-    expect(adminSteps.filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([['ping', null], ['ping', null], ['admin_probe', null]])
+    expect(adminSteps.filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([
+      ['ping', null],
+      ['ping', null],
+      ['admin_probe', null],
+    ])
   })
 
   it('gives the model a coded error when a tool body throws, without its text, and goes on', async () => {
@@ -353,7 +531,9 @@ describe('the loop, called directly', () => {
     expect(stored).toContain('tool_failed')
     expect(stored).not.toContain('secret-row-data')
     expect(logged()).not.toContain('secret-row-data')
-    expect((await stepsOf(runId)).filter((s) => s.kind === 'tool_call').map((s) => s.error_code)).toEqual(['tool_failed'])
+    expect((await stepsOf(runId)).filter((s) => s.kind === 'tool_call').map((s) => s.error_code)).toEqual([
+      'tool_failed',
+    ])
   })
 
   it('stops a run that calls tools without end at the step limit of its agent', async () => {
@@ -363,9 +543,22 @@ describe('the loop, called directly', () => {
     const { runId, conversationId } = await thread(member, { tools: [{ name: 'ping' }], endless: true }, { agent })
     await attempt(runId, agent)
     expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
-    expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call', 'tool_call', 'model_call', 'tool_call', 'model_call'])
+    expect((await stepsOf(runId)).map((s) => s.kind)).toEqual([
+      'model_call',
+      'tool_call',
+      'model_call',
+      'tool_call',
+      'model_call',
+    ])
     expect(pings - before).toBe(2)
-    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'assistant'])
+    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual([
+      'user',
+      'assistant',
+      'tool',
+      'assistant',
+      'tool',
+      'assistant',
+    ])
   })
 
   it('does not repeat a finished tool call when the job fails after the tool step and is retried', async () => {
@@ -385,7 +578,11 @@ describe('the loop, called directly', () => {
 
     await attempt(runId, wide, { retryCount: 1 })
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
-    expect((await stepsOf(runId)).map((s) => [s.position, s.kind])).toEqual([[1, 'model_call'], [2, 'tool_call'], [3, 'model_call']])
+    expect((await stepsOf(runId)).map((s) => [s.position, s.kind])).toEqual([
+      [1, 'model_call'],
+      [2, 'tool_call'],
+      [3, 'model_call'],
+    ])
     expect(pings - before).toBe(1)
     const messages = await messagesOf(member, conversationId)
     expect(messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant'])
@@ -403,7 +600,11 @@ describe('the loop, called directly', () => {
     const before = pings
     await attempt(runId)
     expect(pings - before).toBe(1)
-    expect((await stepsOf(runId)).map((s) => [s.position, s.kind])).toEqual([[1, 'model_call'], [2, 'tool_call'], [3, 'model_call']])
+    expect((await stepsOf(runId)).map((s) => [s.position, s.kind])).toEqual([
+      [1, 'model_call'],
+      [2, 'tool_call'],
+      [3, 'model_call'],
+    ])
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
   })
 
@@ -422,7 +623,10 @@ describe('the loop, called directly', () => {
     const gone = await newThread(suspended.id, { run: { agent_key: 'wide' } })
     await attempt(gone.runId)
     expect(await runOf(suspended, gone.runId)).toBeNull()
-    expect((await sql`select status, error_code from public.agent_runs where id = ${gone.runId}`)[0]).toEqual({ status: 'failed', error_code: 'member_not_active' })
+    expect((await sql`select status, error_code from public.agent_runs where id = ${gone.runId}`)[0]).toEqual({
+      status: 'failed',
+      error_code: 'member_not_active',
+    })
     expect(calls()).toBe(before)
 
     const allowed = await newThread(admin.id, { run: { agent_key: 'admin-only' } })
@@ -437,19 +641,68 @@ describe('the loop, called directly', () => {
     const lessonId = await publishedLesson(admin)
     const get = { name: 'get_lesson', input: {} }
     const agent = { ...wide, key: 'wide-limit', maxSteps: 20 }
-    const { runId } = await thread(member, { tools: [{ name: 'load_skill', input: { name: 'role-play' } }, get, get, get, get, { name: 'get_lesson', input: { lesson_id: 'not-a-uuid' } }], reply: 'done' }, { agent, lessonId })
+    const { runId } = await thread(
+      member,
+      {
+        tools: [
+          { name: 'load_skill', input: { name: 'role-play' } },
+          get,
+          get,
+          get,
+          get,
+          { name: 'get_lesson', input: { lesson_id: 'not-a-uuid' } },
+        ],
+        reply: 'done',
+      },
+      { agent, lessonId },
+    )
     await attempt(runId, agent)
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
-    expect((await stepsOf(runId)).filter((s) => s.key === 'get_lesson').map((s) => s.error_code)).toEqual([null, null, null, 'tool_limit', 'invalid_arguments'])
+    expect((await stepsOf(runId)).filter((s) => s.key === 'get_lesson').map((s) => s.error_code)).toEqual([
+      null,
+      null,
+      null,
+      'tool_limit',
+      'invalid_arguments',
+    ])
   })
 })
 
 describe('the page tools', () => {
-  const page = (key: string, audience: string[], shipped: boolean, body = `# ${key}\n\nBody of ${key}.`): pagesModule.Page => ({ key, title: `Title ${key}`, description: `About ${key}.`, audience, shipped, body })
-  const fixture = [page('features/learner', ['learner'], true), page('features/shared', ['learner', 'admin'], true), page('workflows/publish', ['admin'], true), page('workflows/studio', ['operator'], true), page('features/later', ['learner'], false)]
-  const call = (tool: 'list_pages' | 'read_page', input: unknown, who: Caller, isAdmin: boolean, loaded = new Set(['about-onda'])) =>
-    runTool(tools[tool]!, input, { sql, member: asRun(who, isAdmin), agent: may, conversation: noConversation, loaded, gates: new Map([['list_pages', ['about-onda']], ['read_page', ['about-onda']]]), calls: 0 })
-  const keys = (outcome: Awaited<ReturnType<typeof call>>) => (outcome.ok ? (outcome.value as { pages: { key: string }[] }).pages.map((p) => p.key) : outcome)
+  const page = (
+    key: string,
+    audience: string[],
+    shipped: boolean,
+    body = `# ${key}\n\nBody of ${key}.`,
+  ): pagesModule.Page => ({ key, title: `Title ${key}`, description: `About ${key}.`, audience, shipped, body })
+  const fixture = [
+    page('features/learner', ['learner'], true),
+    page('features/shared', ['learner', 'admin'], true),
+    page('workflows/publish', ['admin'], true),
+    page('workflows/studio', ['operator'], true),
+    page('features/later', ['learner'], false),
+  ]
+  const call = (
+    tool: 'list_pages' | 'read_page',
+    input: unknown,
+    who: Caller,
+    isAdmin: boolean,
+    loaded = new Set(['about-onda']),
+  ) =>
+    runTool(tools[tool]!, input, {
+      sql,
+      member: asRun(who, isAdmin),
+      agent: may,
+      conversation: noConversation,
+      loaded,
+      gates: new Map([
+        ['list_pages', ['about-onda']],
+        ['read_page', ['about-onda']],
+      ]),
+      calls: 0,
+    })
+  const keys = (outcome: Awaited<ReturnType<typeof call>>) =>
+    outcome.ok ? (outcome.value as { pages: { key: string }[] }).pages.map((p) => p.key) : outcome
   beforeEach(() => {
     fixturePages = fixture
   })
@@ -460,24 +713,51 @@ describe('the page tools', () => {
   it('lists the learner pages for a learner, and the admin pages too for an admin, never an operator page or a page that is not shipped', async () => {
     const who = await newCaller()
     expect(keys(await call('list_pages', {}, who, false))).toEqual(['features/learner', 'features/shared'])
-    expect(keys(await call('list_pages', {}, who, true))).toEqual(['features/learner', 'features/shared', 'workflows/publish'])
+    expect(keys(await call('list_pages', {}, who, true))).toEqual([
+      'features/learner',
+      'features/shared',
+      'workflows/publish',
+    ])
     const listed = await call('list_pages', {}, who, false)
     expect(JSON.stringify(listed)).not.toContain('Body of')
-    expect(listed).toMatchObject({ ok: true, value: { pages: [{ key: 'features/learner', title: 'Title features/learner', description: 'About features/learner.' }, expect.anything()] } })
+    expect(listed).toMatchObject({
+      ok: true,
+      value: {
+        pages: [
+          { key: 'features/learner', title: 'Title features/learner', description: 'About features/learner.' },
+          expect.anything(),
+        ],
+      },
+    })
   })
 
   it('reads a listed page, and refuses a page of another role, a page that is not shipped, an unlisted key and a path', async () => {
     const who = await newCaller()
-    expect(await call('read_page', { page: 'features/learner' }, who, false)).toEqual({ ok: true, value: { page: 'features/learner', content: '# features/learner\n\nBody of features/learner.' } })
+    expect(await call('read_page', { page: 'features/learner' }, who, false)).toEqual({
+      ok: true,
+      value: { page: 'features/learner', content: '# features/learner\n\nBody of features/learner.' },
+    })
     expect(await call('read_page', { page: 'workflows/publish' }, who, true)).toMatchObject({ ok: true })
-    for (const [key, isAdmin] of [['workflows/publish', false], ['workflows/studio', true], ['features/later', true], ['features/none', false], ['../README', false], ['/etc/passwd', false], ['features/README', false], ['docs/features/learner.md', false]] as const) {
+    for (const [key, isAdmin] of [
+      ['workflows/publish', false],
+      ['workflows/studio', true],
+      ['features/later', true],
+      ['features/none', false],
+      ['../README', false],
+      ['/etc/passwd', false],
+      ['features/README', false],
+      ['docs/features/learner.md', false],
+    ] as const) {
       expect(await call('read_page', { page: key }, who, isAdmin)).toMatchObject({ ok: false, code: 'not_found' })
     }
   })
 
   it('refuses both tools until the skill about-onda is loaded, and allows them after', async () => {
     const who = await newCaller()
-    for (const [tool, input] of [['list_pages', {}], ['read_page', { page: 'features/learner' }]] as const) {
+    for (const [tool, input] of [
+      ['list_pages', {}],
+      ['read_page', { page: 'features/learner' }],
+    ] as const) {
       const before = await call(tool, input, who, false, new Set())
       expect(before).toMatchObject({ ok: false, code: 'skill_not_loaded' })
       expect(before.ok === false && before.message).toContain('about-onda')
@@ -489,15 +769,32 @@ describe('the page tools', () => {
     fixturePages = null
     const member = await newCaller()
     const agent = { ...may, maxSteps: 12 }
-    const { runId, conversationId } = await thread(member, {
-      tools: [{ name: 'list_pages', input: {} }, { name: 'load_skill', input: { name: 'about-onda' } }, { name: 'list_pages', input: {} }, { name: 'read_page', input: { page: 'features/companion' } }, { name: 'read_page', input: { page: '../README' } }],
-      reply: 'done',
-    }, { agent })
+    const { runId, conversationId } = await thread(
+      member,
+      {
+        tools: [
+          { name: 'list_pages', input: {} },
+          { name: 'load_skill', input: { name: 'about-onda' } },
+          { name: 'list_pages', input: {} },
+          { name: 'read_page', input: { page: 'features/companion' } },
+          { name: 'read_page', input: { page: '../README' } },
+        ],
+        reply: 'done',
+      },
+      { agent },
+    )
     await attempt(runId, agent)
 
     expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
-    expect((await stepsOf(runId)).filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([['list_pages', 'skill_not_loaded'], ['list_pages', null], ['read_page', null], ['read_page', 'not_found']])
-    const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { value: Record<string, unknown> } }[])[0]!.output.value)
+    expect((await stepsOf(runId)).filter((s) => s.kind === 'tool_call').map((s) => [s.key, s.error_code])).toEqual([
+      ['list_pages', 'skill_not_loaded'],
+      ['list_pages', null],
+      ['read_page', null],
+      ['read_page', 'not_found'],
+    ])
+    const results = (await messagesOf(member, conversationId))
+      .filter((m) => m.role === 'tool')
+      .map((m) => (m.content as { output: { value: Record<string, unknown> } }[])[0]!.output.value)
     expect(results[0]).toMatchObject({ error: 'skill_not_loaded' })
     expect(JSON.stringify(results[2])).toContain('features/my-ocean')
     expect(JSON.stringify(results[2])).toContain('features/lesson-activities')

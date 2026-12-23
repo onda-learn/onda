@@ -23,7 +23,8 @@ const loadSkill = defineTool({
   schema: z.strictObject({ name: z.string().max(64) }),
   allow: () => true,
   run: async ({ name }, { agent }) => {
-    if (!agent.skills.includes(name)) throw new ToolError('skill_not_listed', 'No skill with that name is listed for you.')
+    if (!agent.skills.includes(name))
+      throw new ToolError('skill_not_listed', 'No skill with that name is listed for you.')
     return { skill: name, instructions: readSkill(name, agent.skillsDir).body }
   },
 })
@@ -44,7 +45,9 @@ const getLesson = defineTool({
   maxCalls: 3,
   run: async (_args, ctx) => {
     const lessonId = lessonOf(ctx)
-    const [lesson] = await ctx.db((tx) => tx`select title, goal, content_language from public.lessons where id = ${lessonId}`)
+    const [lesson] = await ctx.db(
+      (tx) => tx`select title, goal, content_language from public.lessons where id = ${lessonId}`,
+    )
     if (!lesson) throw new ToolError('not_found', 'The lesson is not available to you.')
     return lesson
   },
@@ -70,10 +73,13 @@ const readTranscript = defineTool({
     if (!activityId.success && !questionId.success) throw new ToolError('no_video', 'The learner is not on a video.')
     // On a video step the context names the Video. On a quiz step it names a question, and the Video is the nearest one before that Quiz.
     const [row] = await ctx.db(async (tx) => {
-      if (activityId.success) return tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`
-      const [question] = await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data!} and q.lesson_id = ${lessonId}`
+      if (activityId.success)
+        return tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`
+      const [question] =
+        await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data!} and q.lesson_id = ${lessonId}`
       if (!question) return []
-      const video = await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
+      const video =
+        await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
       if (video.length === 0) throw new ToolError('no_video', 'There is no video before this question.')
       return video
     })
@@ -84,7 +90,13 @@ const readTranscript = defineTool({
     if (!activityId.success && position === 0) return { passages: passages.slice(0, FIRST) }
     const near = passages.filter((p) => Math.abs(p.start - position) <= WINDOW_SECONDS)
     // Past the end, or in a gap: the passages nearest the position.
-    const chosen = near.length > 0 ? near : passages.toSorted((a, b) => Math.abs(a.start - position) - Math.abs(b.start - position)).slice(0, NEAREST).sort((a, b) => a.start - b.start)
+    const chosen =
+      near.length > 0
+        ? near
+        : passages
+            .toSorted((a, b) => Math.abs(a.start - position) - Math.abs(b.start - position))
+            .slice(0, NEAREST)
+            .sort((a, b) => a.start - b.start)
     return { passages: chosen }
   },
 })
@@ -93,7 +105,8 @@ const readTranscript = defineTool({
 // RLS decides what the member may read, so a draft or a lesson that is not theirs comes back as not found.
 const readSlides = defineTool({
   key: 'read_slides',
-  description: "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on.",
+  description:
+    "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on.",
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -113,38 +126,56 @@ const readSlides = defineTool({
     })
     if (slides.length === 0) throw new ToolError('not_found', 'The slides are not available to you.')
     const position = z.number().int().positive().safeParse(ctx.conversation.context?.position)
-    return { ...(activityId.success && position.success ? { current: position.data } : {}), slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })) }
+    return {
+      ...(activityId.success && position.success ? { current: position.data } : {}),
+      slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })),
+    }
   },
 })
 
 // The choices only. The key table is never read, so no part of this result says which choice is right. The learner's own latest checked answer comes with its result.
 const getQuestion = defineTool({
   key: 'get_question',
-  description: "Read one question of the lesson: its text, its choices, and the learner's latest checked answer when there is one.",
+  description:
+    "Read one question of the lesson: its text, its choices, and the learner's latest checked answer when there is one.",
   level: 'read',
   schema: z.strictObject({ question_id: z.uuid() }),
   allow: () => true,
   maxCalls: 4,
   run: async ({ question_id }, ctx) => {
     const lessonId = lessonOf(ctx)
-    const [question] = await ctx.db((tx) => tx`select content from public.quiz_questions where id = ${question_id} and lesson_id = ${lessonId}`)
+    const [question] = await ctx.db(
+      (tx) => tx`select content from public.quiz_questions where id = ${question_id} and lesson_id = ${lessonId}`,
+    )
     if (!question) throw new ToolError('not_found', 'The question is not available to you.')
     const content = question.content as { prompt: string; choices: { id: string; text: string }[] }
-    const [attempt] = await ctx.db((tx) => tx`select response, is_correct from public.question_attempts where question_id = ${question_id} and member_id = ${ctx.member.id} order by created_at desc limit 1`)
-    const chosen = content.choices.find((c) => c.id === (attempt?.response as { choice_id?: string } | undefined)?.choice_id)
-    return { question: content.prompt, choices: content.choices.map((c) => c.text), ...(attempt ? { checked: { choice: chosen?.text ?? null, correct: attempt.is_correct } } : {}) }
+    const [attempt] = await ctx.db(
+      (tx) =>
+        tx`select response, is_correct from public.question_attempts where question_id = ${question_id} and member_id = ${ctx.member.id} order by created_at desc limit 1`,
+    )
+    const chosen = content.choices.find(
+      (c) => c.id === (attempt?.response as { choice_id?: string } | undefined)?.choice_id,
+    )
+    return {
+      question: content.prompt,
+      choices: content.choices.map((c) => c.text),
+      ...(attempt ? { checked: { choice: chosen?.text ?? null, correct: attempt.is_correct } } : {}),
+    }
   },
 })
 
 // Onda's own feature and workflow pages that the member's role may read, with no body (ADR-0025).
 const listPages = defineTool({
   key: 'list_pages',
-  description: "List the pages that explain how Onda works, each with a key, a title and a description. Read one with read_page.",
+  description:
+    'List the pages that explain how Onda works, each with a key, a title and a description. Read one with read_page.',
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
   maxCalls: 2,
-  run: async (_args, { member }) => ({ pages: pagesOf(pages(), member).map(({ key, title, description }) => ({ key, title, description })) }),
+  run: async (_args, { member }) => ({
+    pages: pagesOf(pages(), member).map(({ key, title, description }) => ({ key, title, description })),
+  }),
 })
 
 // Only a key that list_pages returned to this member: a path is never opened. The largest page is about 16 KB, so it needs more room than other results.
@@ -165,12 +196,19 @@ const readPage = defineTool({
 
 // A piece of lesson text as the model sees it. `ref` is the piece's id: the model passes it back, and RLS decides whether it is readable.
 type PieceRow = { id: string; title: string; kind: string; start_seconds: string | null; text: string }
-const piece = (r: PieceRow) => ({ ref: r.id, lesson: r.title, kind: r.kind, ...(r.start_seconds === null ? {} : { start: Number(r.start_seconds) }), text: r.text })
+const piece = (r: PieceRow) => ({
+  ref: r.id,
+  lesson: r.title,
+  kind: r.kind,
+  ...(r.start_seconds === null ? {} : { start: Number(r.start_seconds) }),
+  text: r.text,
+})
 
 // At most 5 pieces of up to 2,000 characters each, so a result may reach 12,000 characters.
 const searchLessonsTool = defineTool({
   key: 'search_lessons',
-  description: "Find the pieces of the learner's lessons that fit a question. Each piece has its lesson title, its kind, where it starts in a video and a ref for read_lesson_part.",
+  description:
+    "Find the pieces of the learner's lessons that fit a question. Each piece has its lesson title, its kind, where it starts in a video and a ref for read_lesson_part.",
   level: 'read',
   schema: z.strictObject({ question: z.string().trim().min(1).max(500) }),
   allow: () => true,
@@ -180,7 +218,12 @@ const searchLessonsTool = defineTool({
     const found = await searchLessonsAs(ctx.db, question, { limit: 5 })
     if (!found.ok) return { unavailable: true }
     if (found.hits.length === 0) return { pieces: [] }
-    const rows = await ctx.db((tx) => tx<PieceRow[]>`select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join public.lessons l on l.id = p.lesson_id where p.id in ${tx(found.hits.map((h) => h.id))} and l.status = 'published'`)
+    const rows = await ctx.db(
+      (tx) =>
+        tx<
+          PieceRow[]
+        >`select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join public.lessons l on l.id = p.lesson_id where p.id in ${tx(found.hits.map((h) => h.id))} and l.status = 'published'`,
+    )
     const byId = new Map(rows.map((r) => [r.id, r]))
     return { pieces: found.hits.flatMap((h) => (byId.has(h.id) ? [piece(byId.get(h.id)!)] : [])) }
   },
@@ -189,7 +232,8 @@ const searchLessonsTool = defineTool({
 // The piece and the one before and after it in the same lesson, in order. RLS hides the pieces of a draft or a deleted lesson, so they are not found.
 const readLessonPart = defineTool({
   key: 'read_lesson_part',
-  description: 'Read one piece from search_lessons by its ref, with the piece before it and the piece after it in the same lesson.',
+  description:
+    'Read one piece from search_lessons by its ref, with the piece before it and the piece after it in the same lesson.',
   level: 'read',
   schema: z.strictObject({ ref: z.string().max(64) }),
   allow: () => true,
@@ -216,7 +260,9 @@ const getLearner = defineTool({
   allow: () => true,
   maxCalls: 2,
   run: async (_args, ctx) => {
-    const [row] = await ctx.db((tx) => tx`select display_name, nickname, locale from public.members where id = ${ctx.member.id}`)
+    const [row] = await ctx.db(
+      (tx) => tx`select display_name, nickname, locale from public.members where id = ${ctx.member.id}`,
+    )
     if (!row) throw new ToolError('not_found', 'The learner is not available.')
     return { display_name: row.display_name, ...(row.nickname ? { nickname: row.nickname } : {}), language: row.locale }
   },
@@ -226,7 +272,8 @@ const getLearner = defineTool({
 // ponytail: stars of a removed lesson are not counted, because its activity count is hidden from the member. Add a privileged count if that matters.
 const getLearningPath = defineTool({
   key: 'get_learning_path',
-  description: "Read the learner's path: the lessons they finished with the day of each, the questions they last answered wrong with their lesson, whether a daily review waits today, their stars and their streak.",
+  description:
+    "Read the learner's path: the lessons they finished with the day of each, the questions they last answered wrong with their lesson, whether a daily review waits today, their stars and their streak.",
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -237,18 +284,39 @@ const getLearningPath = defineTool({
     const now = new Date()
     const day = dayBounds(now, timeZone)
     return ctx.db(async (tx) => {
-      const progress = await tx`select lesson_id, activity_id, created_at from public.activity_progress where member_id = ${me}`
-      const answers = await tx`select question_id, lesson_id, is_correct, created_at from public.question_attempts where member_id = ${me}`
+      const progress =
+        await tx`select lesson_id, activity_id, created_at from public.activity_progress where member_id = ${me}`
+      const answers =
+        await tx`select question_id, lesson_id, is_correct, created_at from public.question_attempts where member_id = ${me}`
       const ratings = await tx`select created_at, ends_review from public.review_ratings where member_id = ${me}`
       const lessonIds = [...new Set([...progress, ...answers].map((r) => r.lesson_id as string))]
       const questionIds = [...new Set(answers.map((r) => r.question_id as string))]
-      const lessons = lessonIds.length === 0 ? [] : await tx`select id, title from public.lessons where id in ${tx(lessonIds)} and status = 'published'`
-      const counts = lessonIds.length === 0 ? [] : await tx`select lesson_id, count(*)::int as n from public.lesson_activities where lesson_id in ${tx(lessonIds)} group by lesson_id`
-      const questions = questionIds.length === 0 ? [] : await tx`select id, content->>'prompt' as prompt from public.quiz_questions where id in ${tx(questionIds)}`
-      const [due] = await tx`select 1 as waits from public.review_session(${now.toISOString()}, ${day.start.toISOString()}, ${day.end.toISOString()}) limit 1`
+      const lessons =
+        lessonIds.length === 0
+          ? []
+          : await tx`select id, title from public.lessons where id in ${tx(lessonIds)} and status = 'published'`
+      const counts =
+        lessonIds.length === 0
+          ? []
+          : await tx`select lesson_id, count(*)::int as n from public.lesson_activities where lesson_id in ${tx(lessonIds)} group by lesson_id`
+      const questions =
+        questionIds.length === 0
+          ? []
+          : await tx`select id, content->>'prompt' as prompt from public.quiz_questions where id in ${tx(questionIds)}`
+      const [due] =
+        await tx`select 1 as waits from public.review_session(${now.toISOString()}, ${day.start.toISOString()}, ${day.end.toISOString()}) limit 1`
       return learnerPath({
-        completions: progress.map((r) => ({ lessonId: r.lesson_id, activityId: r.activity_id, at: new Date(r.created_at).toISOString() })),
-        attempts: answers.map((r) => ({ questionId: r.question_id, lessonId: r.lesson_id, isCorrect: r.is_correct, at: new Date(r.created_at).toISOString() })),
+        completions: progress.map((r) => ({
+          lessonId: r.lesson_id,
+          activityId: r.activity_id,
+          at: new Date(r.created_at).toISOString(),
+        })),
+        attempts: answers.map((r) => ({
+          questionId: r.question_id,
+          lessonId: r.lesson_id,
+          isCorrect: r.is_correct,
+          at: new Date(r.created_at).toISOString(),
+        })),
         ratings: ratings.map((r) => ({ at: new Date(r.created_at).toISOString(), endsReview: r.ends_review })),
         activityCounts: Object.fromEntries(counts.map((r) => [r.lesson_id, r.n])),
         lessonTitles: Object.fromEntries(lessons.map((r) => [r.id, r.title])),
@@ -265,7 +333,8 @@ const getLearningPath = defineTool({
 // The database refuses a 41st live memory (companion_memories_live_limit).
 const remember = defineTool({
   key: 'remember',
-  description: 'Remember one lasting thing the learner said about their work, goals or how they learn, in at most 300 characters. With the id of an existing memory, replace its text instead.',
+  description:
+    'Remember one lasting thing the learner said about their work, goals or how they learn, in at most 300 characters. With the id of an existing memory, replace its text instead.',
   level: 'write',
   schema: z.strictObject({ text: z.string().trim().min(1).max(300), id: z.uuid().optional() }),
   allow: () => true,
@@ -281,7 +350,11 @@ const remember = defineTool({
       if (!row) throw new ToolError('not_found', 'No such memory.')
       return { id: row.id }
     } catch (error) {
-      if ((error as { constraint_name?: string }).constraint_name === 'companion_memories_live_limit') throw new ToolError('memory_limit', 'The learner has 40 memories. Replace an older one: call remember again with its id.')
+      if ((error as { constraint_name?: string }).constraint_name === 'companion_memories_live_limit')
+        throw new ToolError(
+          'memory_limit',
+          'The learner has 40 memories. Replace an older one: call remember again with its id.',
+        )
       throw error
     }
   },
@@ -296,7 +369,10 @@ const forget = defineTool({
   allow: () => true,
   maxCalls: 5,
   run: async ({ id }, ctx) => {
-    const rows = await ctx.db((tx) => tx`update public.companion_memories set is_deleted = true, deleted_at = now(), deleted_by = ${ctx.member.id} where id = ${id} and member_id = ${ctx.member.id} and not is_deleted returning id`)
+    const rows = await ctx.db(
+      (tx) =>
+        tx`update public.companion_memories set is_deleted = true, deleted_at = now(), deleted_by = ${ctx.member.id} where id = ${id} and member_id = ${ctx.member.id} and not is_deleted returning id`,
+    )
     if (rows.length === 0) throw new ToolError('not_found', 'No such memory.')
     return { forgotten: true }
   },
@@ -305,20 +381,42 @@ const forget = defineTool({
 // One journal entry in full, as the member. A deleted, foreign or missing day is not found: RLS keeps other members' rows out, and a removed entry is filtered here.
 const readJournal = defineTool({
   key: 'read_journal',
-  description: 'Read one journal entry in full by its day, as `YYYY-MM-DD`, when the title of an older entry matches what the learner asks about.',
+  description:
+    'Read one journal entry in full by its day, as `YYYY-MM-DD`, when the title of an older entry matches what the learner asks about.',
   level: 'read',
   schema: z.strictObject({ day: z.iso.date() }),
   allow: () => true,
   maxCalls: 3,
   run: async ({ day }, ctx) => {
-    const [row] = await ctx.db((tx) => tx`select title, body from public.companion_journal_entries where member_id = ${ctx.member.id} and day = ${day} and not is_deleted`)
+    const [row] = await ctx.db(
+      (tx) =>
+        tx`select title, body from public.companion_journal_entries where member_id = ${ctx.member.id} and day = ${day} and not is_deleted`,
+    )
     if (!row) throw new ToolError('not_found', 'No journal entry for that day.')
     return { day, title: row.title, body: row.body }
   },
 })
 
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, readSlides, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal, ...draftTools].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries(
+  [
+    loadSkill,
+    getLesson,
+    readTranscript,
+    readSlides,
+    getQuestion,
+    listPages,
+    readPage,
+    searchLessonsTool,
+    readLessonPart,
+    getLearner,
+    getLearningPath,
+    remember,
+    forget,
+    readJournal,
+    ...draftTools,
+  ].map((tool) => [tool.key, tool]),
+)
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

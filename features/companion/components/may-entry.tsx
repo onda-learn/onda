@@ -10,5 +10,9 @@ export async function MayEntry({ from }: { from: Exclude<ReturnTarget, 'video' |
   const member = await currentMember()
   if (!member.success) return null
   const conversation = await mayForHome(member.data.client, member.data.memberId)
-  return conversation ? <MayCorner><HomeMay conversation={conversation} from={from} /></MayCorner> : null
+  return conversation ? (
+    <MayCorner>
+      <HomeMay conversation={conversation} from={from} />
+    </MayCorner>
+  ) : null
 }
