@@ -7,6 +7,7 @@
 - Mây, the companion, helps learners study.
 - Members share lessons.
 - Operators install Onda and upgrade it.
+- Operators load a starter course about Onda, in English, Vietnamese or both.
 
 ### Upgrade notes
 

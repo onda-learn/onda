@@ -7,7 +7,7 @@ updated: 2026-12-23
 description: "How an operator sets up a new Onda for an organization, from an empty Supabase project to the first admin."
 audience: [operator]
 shipped: true
-related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, invite-member.md, change-admin-access.md, ../adr/0037-one-image-and-database-command.md]
+related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, invite-member.md, change-admin-access.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, operator]
 ---
 
@@ -60,6 +60,13 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
    It answers `{"version":"0.1.0","database":"match"}`.
 9. [Invite](invite-member.md) the first member and [grant them admin rights](change-admin-access.md).
+10. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
+
+    ```bash
+    docker compose run --rm web node server/starter/main.ts
+    ```
+
+    It loads the course in the language of `ONDA_DEFAULT_LOCALE`. Add `en`, `vi` or both to choose. It prints one line for each course.
 
 ## Result
 
@@ -72,3 +79,6 @@ The first admin signs in on a phone and sees the home page. The version report s
 - The version report says `behind`: run the database command of the same release.
 - The version report says `ahead`: the database belongs to a newer release. Set `ONDA_VERSION` to that release.
 - No email arrives: check SMTP and the redirect list in Supabase.
+- The starter command says there is no admin: finish step 9, then run it again. It wrote nothing.
+- The starter command stops with an error: it removed what it wrote. Fix the cause it prints and run it again.
+- The starter command says a course is a draft: an earlier run was interrupted. In Supabase Studio, mark that course and its lessons as deleted, then run it again.

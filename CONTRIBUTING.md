@@ -165,6 +165,8 @@ Content for the first runnable version comes from the seed. It loads sample less
 
 Sample videos are YouTube links published under Creative Commons Attribution. The seed file credits each one. Add only videos with that licence, and credit them the same way.
 
+The starter course is different content. Its files are in [server/starter/content/](server/starter/content/), one folder for each language, and its videos are the project's own. `npm run starter:load -- en vi` loads it into the local stack. It uses the same loader as the seed.
+
 For browser tests, run `npx playwright install chromium` once, then `npm run test:e2e`. The command list is in [AGENTS.md](AGENTS.md).
 
 To check that a change did not alter the look, compare every studio screen at 390 and 1280 px before and after. On the code before your change, run `ONDA_VISUAL=1 npm run test:e2e -- visual-studio --update-snapshots`. On your change, run it again without `--update-snapshots`. The baselines are local and not committed.

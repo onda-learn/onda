@@ -24,6 +24,7 @@ Run the narrow command for what you changed. CI runs them all.
 | `npm run worker` | Start the job worker. Needs the local stack. `npm run worker:check` reports whether one is alive |
 | `npm run index:lessons` | Index published lessons once for search. Needs `ONDA_MODEL_EMBEDDING` |
 | `npm run db:start`, `db:stop`, `db:reset` | Local Supabase stack (Docker) |
+| `npm run starter:load -- en vi` | Load the starter course into the local stack. No language loads the default one |
 | `npm run db:migrate` | Apply the pending migrations to `DATABASE_URL`. Runs again safely |
 | `npm run test:integration` | Vitest against the running local stack |
 | `BASE_URL=<url> npm run test:smoke` | Sign-in happy path against a deployed URL. No local stack |
