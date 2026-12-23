@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changelogSection, releasedMigrationProblems, releaseTagProblems } from '../release-checks.ts'
+import { changelogSection, releasedMigrationProblems, releaseTagProblems, workerImageProblems } from '../release-checks.ts'
 
 describe('releasedMigrationProblems', () => {
   const atTag = { 'a.sql': 'one', 'b.sql': 'two' }
@@ -22,4 +22,11 @@ describe('releaseTagProblems', () => {
   it('fails a tag that is not a version tag', () => expect(releaseTagProblems('0.1.0', '0.1.0', log)).toHaveLength(1))
   it('fails a tag that differs from package.json', () => expect(releaseTagProblems('v0.2.0', '0.1.0', '## 0.2.0\n\nx\n')).toHaveLength(1))
   it('fails a version without a changelog section', () => expect(releaseTagProblems('v0.1.0', '0.1.0', '## 0.0.9\n\nx\n')).toHaveLength(1))
+})
+
+describe('workerImageProblems', () => {
+  const dockerfile = (version: string) => `# comment\nFROM ghcr.io/onda-learn/onda:${version}\nCMD ["node"]\n`
+  it('passes the image of the same version', () => expect(workerImageProblems(dockerfile('0.1.0'), '0.1.0')).toEqual([]))
+  it('fails the image of another version', () => expect(workerImageProblems(dockerfile('0.1.0'), '0.2.0')).toHaveLength(1))
+  it('fails a longer version that starts the same', () => expect(workerImageProblems(dockerfile('0.1.01'), '0.1.0')).toHaveLength(1))
 })

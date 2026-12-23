@@ -56,6 +56,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0038](0038-video-captions.md) | Keep added caption languages in their own table and draw captions in Onda | Accepted |
 | [0039](0039-starter-course.md) | Ship the starter course in the image, and one command that loads it | Accepted |
 | [0040](0040-course-gate.md) | Let RLS gate a lesson by its courses | Accepted |
+| [0041](0041-vercel-deployment.md) | Run Onda on Vercel, with the worker as a daemon from the published image | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
