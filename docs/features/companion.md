@@ -167,20 +167,24 @@ On every other subject outside its two jobs, such as politics, religion, advice 
 
 [ADR-0022](../adr/0022-agent-reply-guardrails.md) holds the mechanism.
 
-## Planned: preparing a lesson
+## Preparing a lesson
 
-A member prepares a lesson by talking with Mây. [Lesson publication](lesson-publication.md) holds the rules for sharing and review.
+A member prepares a lesson by talking with Mây. **Built.** [Lesson publication](lesson-publication.md) holds the rules for sharing and review. [Prepare a lesson with Mây](../workflows/prepare-lesson-with-may.md) holds the steps.
 
-- "Share what you know" starts a draft and opens its conversation. Each draft has its own conversation with Mây.
-- Mây asks what the member knows, who it is for and what a learner should remember. It asks one or two questions at a time.
-- Mây then drafts the title, the goal, the [slides](lesson-activities.md#slides) and a quiz. Each question has its choices, the correct one and an explanation for every choice.
-- The lesson says what the author told Mây. Mây proposes wording, order and questions. It adds no fact the author did not give, and asks when something is missing.
-- The author changes the draft by asking Mây, or by hand. Mây reads the draft as it is now before each change.
-- Mây reports each change in one line. It never shares, publishes or removes a lesson.
-- The screen shows the conversation and the draft. On a phone the author switches between them.
+- "Share what you know" shows on the home page and in "My lessons". It creates a draft and opens its conversation. Each draft has its own conversation with Mây, which opens with one fixed line.
+- Mây asks what the member knows, who it is for and what a learner should remember, one or two questions at a time. It drafts only when it knows all three.
+- Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz: 5 to 8 slides and 2 to 3 questions at first. Each question has 2 to 4 choices, the correct one and an explanation for every choice.
+- The lesson says what the author told Mây. Mây adds no fact the author did not give, and asks when something is missing.
+- The author changes the draft by asking Mây. Mây reads the draft as it is now before each change, and reports the change in one line.
+- Mây writes with tools that act as the member. Each save is checked like any save and names the version Mây read. An old version fails, and Mây reads again.
+- Mây never shares, publishes, deletes or copies a lesson.
+- The screen shows the conversation and the draft, with the answer key. From 761 px they sit side by side. On a phone the author switches between them. The draft reloads when a run ends.
 - The conversation is private to the author. The sensitive topics and the fixed replies apply as in every conversation.
-- Mây uses what it remembers about the member, as in every conversation.
-- With no AI model configured, a member cannot start a lesson.
+- With no AI model configured for this work, "Share what you know" does not show.
+
+## Planned: preparing a lesson by hand
+
+- The author changes the draft by hand as well as by asking Mây.
 
 ## Planned: sources
 

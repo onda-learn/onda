@@ -50,6 +50,7 @@ One lesson with one learning goal. **Built.**
 ## Notes
 
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
+- `public.save_lesson_draft(lesson, version, basics, slides, questions)` saves a draft as the caller, so RLS decides. It locks the lesson, then replaces each part it is given: the title, goal and language, the content of the Slides activity, and the whole Quiz with its answer keys. A missing Slides activity is created first and a missing Quiz last. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or a question id from another lesson (`ON012`), and an old `version` (`ON013`). The server validates every shape before the call.
 - A shared or published lesson never changes, except for its status columns and its soft-delete trio ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md)).
 - A declined lesson is never published. Its author copies it into a new draft.
 - A list or a search returns published lessons only. The creator's own list and the admins' review list name their statuses.
