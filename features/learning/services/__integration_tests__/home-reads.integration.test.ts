@@ -1,6 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { getHome } from '@/features/learning/services/home-reads'
 import { draftLesson, insert, newCaller, publish, service } from '@/tests/support/onda-db'
+
+// Covers are signed by the server-only service client. This test reads no cover.
+vi.mock('@/server/privileged/course-covers-server', () => ({ coverUrlsOfCourses: async () => ({ success: false, error: 'unavailable' }) }))
 
 // A published course whose one lesson holds `activities` quiz activities.
 async function course(title: string, activities: number, adminId: string) {
