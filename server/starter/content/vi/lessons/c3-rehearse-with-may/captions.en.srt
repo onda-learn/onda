@@ -39,93 +39,97 @@ tap my card and choose Role play.
 I become your colleague.
 
 11
-00:00:27,460 --> 00:00:29,000
-You start the conversation.
+00:00:27,460 --> 00:00:30,970
+I set the scene and say the first line. Then it is your turn.
 
 12
-00:00:29,600 --> 00:00:30,850
+00:00:31,570 --> 00:00:32,820
 I stay in character,
 
 13
-00:00:31,300 --> 00:00:33,700
+00:00:33,270 --> 00:00:35,670
 and I answer the way a colleague might.
 
 14
-00:00:34,150 --> 00:00:36,350
+00:00:36,120 --> 00:00:38,320
 You practise what the lesson taught,
 
 15
-00:00:36,800 --> 00:00:38,200
+00:00:38,770 --> 00:00:40,170
 in your own words.
 
 16
-00:00:38,800 --> 00:00:42,080
+00:00:40,770 --> 00:00:44,050
 After three replies, I step out of the role.
 
 17
-00:00:42,480 --> 00:00:45,260
+00:00:44,450 --> 00:00:47,230
 I tell you what worked,
 
 18
-00:00:45,710 --> 00:00:47,910
+00:00:47,680 --> 00:00:49,880
 and one thing to try next time.
 
 19
-00:00:48,510 --> 00:00:50,180
+00:00:50,480 --> 00:00:52,150
 It is short on purpose.
 
 20
-00:00:50,630 --> 00:00:52,170
+00:00:52,600 --> 00:00:54,140
 And it is private.
 
 21
-00:00:52,570 --> 00:00:55,130
+00:00:54,540 --> 00:00:57,100
 Nobody hears your first try but me.
 
 22
-00:00:55,730 --> 00:00:58,290
-You have just finished: ask, then wait.
+00:00:57,700 --> 00:01:01,350
+Say you have just finished a lesson on asking questions.
 
 23
-00:00:58,790 --> 00:01:00,120
-In the role play,
+00:01:01,800 --> 00:01:05,380
+Its one idea: after you ask, wait for the answer.
 
 24
-00:01:00,570 --> 00:01:02,620
-you ask me how the launch went.
+00:01:05,880 --> 00:01:09,450
+In the role play, I am a colleague, just back from a launch.
 
 25
-00:01:03,070 --> 00:01:04,610
-I say: fine.
+00:01:09,900 --> 00:01:11,870
+You ask me how it went.
 
 26
-00:01:05,010 --> 00:01:05,900
-You wait.
+00:01:12,320 --> 00:01:13,860
+I say: fine.
 
 27
-00:01:06,500 --> 00:01:09,270
-Then I add: well, mostly.
+00:01:14,260 --> 00:01:15,150
+You wait.
 
 28
-00:01:09,720 --> 00:01:11,770
-Now you have something to ask about.
+00:01:15,750 --> 00:01:18,520
+Then I add: well, mostly.
 
 29
-00:01:12,220 --> 00:01:13,750
-That is the skill.
+00:01:18,970 --> 00:01:21,020
+Now you have something to ask about.
 
 30
-00:01:14,350 --> 00:01:17,500
-So after your next lesson, tap Role play.
+00:01:21,470 --> 00:01:23,000
+That is the skill.
 
 31
-00:01:17,950 --> 00:01:19,620
-Three replies.
+00:01:23,600 --> 00:01:26,750
+So after your next lesson, tap Role play.
 
 32
-00:01:20,020 --> 00:01:21,850
-Then go and have the real conversation.
+00:01:27,200 --> 00:01:28,870
+Three replies.
 
 33
-00:01:22,450 --> 00:01:26,100
+00:01:29,270 --> 00:01:31,100
+Then go and have the real conversation.
+
+34
+00:01:31,700 --> 00:01:35,350
 This video was about practice: try it with me first.

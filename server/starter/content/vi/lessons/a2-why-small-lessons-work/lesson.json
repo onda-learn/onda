@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=XSKxmlysdFg",
+      "url": "https://www.youtube.com/watch?v=GPEA2smrdbw",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,7 +35,7 @@
           ]
         },
         {
-          "prompt": "Thứ Hai bạn học “hỏi, rồi chờ”. Thứ Ba, Onda đưa ra một câu hỏi về điều đó. Vì sao?",
+          "prompt": "Thứ Hai, một bài học dạy bạn: hỏi xong, hãy chờ người kia trả lời. Thứ Ba, Onda đưa ra một câu hỏi về điều đó. Vì sao?",
           "choices": [
             {
               "text": "Vì thứ Hai bạn trả lời sai.",

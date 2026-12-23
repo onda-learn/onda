@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=Eq9zrXruhCw",
+      "url": "https://www.youtube.com/watch?v=fkPr-8Us-c0",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -41,7 +43,7 @@
             },
             {
               "text": "Thử một điều trong bài vào công việc hôm nay.",
-              "explanation": "Bài học nào cũng kết thúc bằng một việc nhỏ để thử.",
+              "explanation": "Bài học tốt kết thúc bằng một việc nhỏ để thử.",
               "correct": true
             },
             {
@@ -73,7 +75,7 @@
   ],
   "flashcards": [
     {
-      "front": "Bài học nào trên Onda cũng kết thúc bằng gì?",
+      "front": "Một bài học tốt trên Onda kết thúc bằng gì?",
       "back": "Một việc nhỏ để thử ngay hôm nay, trong công việc thật."
     },
     {

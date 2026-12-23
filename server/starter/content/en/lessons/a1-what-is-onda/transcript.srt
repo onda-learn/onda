@@ -1,155 +1,155 @@
 1
-00:00:03,300 --> 00:00:05,450
+00:00:03,300 --> 00:00:05,310
 Last week, a colleague showed you something.
 
 2
-00:00:05,900 --> 00:00:07,050
+00:00:05,760 --> 00:00:06,850
 It took two minutes.
 
 3
-00:00:07,500 --> 00:00:08,990
+00:00:07,300 --> 00:00:08,690
 And you still use it today.
 
 4
-00:00:09,490 --> 00:00:12,030
+00:00:09,190 --> 00:00:11,540
 Now think of the last long training you sat through.
 
 5
-00:00:12,480 --> 00:00:14,210
+00:00:11,990 --> 00:00:13,650
 How much of that do you still use?
 
 6
-00:00:14,810 --> 00:00:16,050
+00:00:14,250 --> 00:00:15,420
 In the next two minutes,
 
 7
-00:00:16,500 --> 00:00:17,780
+00:00:15,870 --> 00:00:17,090
 you'll see what Onda is,
 
 8
-00:00:18,230 --> 00:00:19,550
+00:00:17,540 --> 00:00:18,730
 and what it asks of you.
 
 9
-00:00:20,000 --> 00:00:21,070
+00:00:19,180 --> 00:00:20,160
 It isn't much.
 
 10
-00:00:21,670 --> 00:00:23,400
+00:00:20,760 --> 00:00:22,300
 Onda is where your team learns,
 
 11
-00:00:23,850 --> 00:00:25,260
+00:00:22,750 --> 00:00:24,050
 a few minutes at a time.
 
 12
-00:00:25,710 --> 00:00:27,220
+00:00:24,500 --> 00:00:25,950
 That's called microlearning.
 
 13
-00:00:27,720 --> 00:00:29,900
+00:00:26,450 --> 00:00:28,520
 Each lesson is short. One idea.
 
 14
-00:00:30,350 --> 00:00:31,370
+00:00:28,970 --> 00:00:29,930
 A short video,
 
 15
-00:00:31,820 --> 00:00:34,020
+00:00:30,380 --> 00:00:32,450
 then a few questions to check you've got it.
 
 16
-00:00:34,620 --> 00:00:36,710
-And every lesson ends the same way:
+00:00:33,050 --> 00:00:35,310
+And a good lesson always ends the same way:
 
 17
-00:00:37,160 --> 00:00:38,760
+00:00:35,760 --> 00:00:37,210
 with something small to try.
 
 18
-00:00:39,160 --> 00:00:40,740
+00:00:37,610 --> 00:00:39,060
 Today. In your real work.
 
 19
-00:00:41,340 --> 00:00:42,960
+00:00:39,660 --> 00:00:41,280
 You choose what to learn, and when.
 
 20
-00:00:43,410 --> 00:00:45,480
+00:00:41,730 --> 00:00:43,690
 No deadlines. No leaderboard.
 
 21
-00:00:45,930 --> 00:00:46,830
+00:00:44,140 --> 00:00:44,970
 Miss a day?
 
 22
-00:00:47,230 --> 00:00:48,850
+00:00:45,370 --> 00:00:46,930
 There's nothing to catch up on.
 
 23
-00:00:49,300 --> 00:00:50,350
+00:00:47,380 --> 00:00:48,360
 Just come back.
 
 24
-00:00:50,950 --> 00:00:52,040
+00:00:48,960 --> 00:00:50,030
 And you're not alone.
 
 25
-00:00:52,490 --> 00:00:54,410
+00:00:50,480 --> 00:00:52,310
 Meet Mây, your learning companion.
 
 26
-00:00:54,860 --> 00:00:56,080
+00:00:52,760 --> 00:00:53,930
 Stuck on a question?
 
 27
-00:00:56,480 --> 00:00:58,420
+00:00:54,330 --> 00:00:56,210
 Mây gives you a hint, not the answer.
 
 28
-00:00:59,020 --> 00:01:02,330
+00:00:56,810 --> 00:00:59,990
 Say this morning's lesson is about asking better questions.
 
 29
-00:01:02,780 --> 00:01:04,720
-Three minutes. You learn one thing:
+00:01:00,440 --> 00:01:02,340
+Three minutes. It teaches one thing:
 
 30
-00:01:05,170 --> 00:01:06,320
-ask, then wait.
+00:01:02,790 --> 00:01:05,480
+after you ask, stay quiet and wait for the answer.
 
 31
-00:01:06,820 --> 00:01:08,930
+00:01:05,980 --> 00:01:07,920
 This afternoon, in a meeting, you ask.
 
 32
-00:01:09,380 --> 00:01:10,300
+00:01:08,370 --> 00:01:09,220
 And you wait.
 
 33
-00:01:10,900 --> 00:01:13,350
+00:01:09,820 --> 00:01:12,170
 Someone who is usually quiet starts talking.
 
 34
-00:01:13,800 --> 00:01:15,270
+00:01:12,620 --> 00:01:13,940
 That's the lesson, working.
 
 35
-00:01:15,870 --> 00:01:17,260
+00:01:14,540 --> 00:01:15,840
 So here's your first step.
 
 36
-00:01:17,710 --> 00:01:19,160
+00:01:16,290 --> 00:01:17,660
 Open your first lesson.
 
 37
-00:01:19,610 --> 00:01:21,230
+00:01:18,110 --> 00:01:19,650
 And before you close it, decide:
 
 38
-00:01:21,530 --> 00:01:22,850
+00:01:19,950 --> 00:01:21,140
 what will I try today?
 
 39
-00:01:23,950 --> 00:01:28,220
+00:01:22,240 --> 00:01:26,250
 This video was about Onda: a few minutes to learn, something to try today.

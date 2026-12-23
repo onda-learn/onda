@@ -7,9 +7,11 @@
   "activities": [
     {
       "kind": "video",
-      "url": "https://www.youtube.com/watch?v=TsBm8z309T4",
+      "url": "https://www.youtube.com/watch?v=Isw96OTNM-E",
       "transcript": "transcript.srt",
-      "captions": { "en": "captions.en.srt" }
+      "captions": {
+        "en": "captions.en.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -33,7 +35,7 @@
           ]
         },
         {
-          "prompt": "Bạn thử “hỏi, rồi chờ” trong một cuộc họp. Khoảng lặng thật ngượng, và không ai nói gì. Giờ làm gì?",
+          "prompt": "Một bài học dạy bạn: hỏi xong, hãy chờ người kia trả lời. Bạn thử điều đó trong một cuộc họp. Khoảng lặng thật ngượng, và không ai nói gì. Giờ làm gì?",
           "choices": [
             {
               "text": "Cách này thất bại, bỏ thôi.",
