@@ -1,0 +1,51 @@
+name: Claude review
+
+# Only the maintainer can start a review: comment `@claude review` on a pull request, plus any extra request.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    name: Claude review
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.comment.user.login == 'tronghieu' &&
+      startsWith(github.event.comment.body, '@claude review')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PR: ${{ github.event.issue.number }}
+    steps:
+      # A fork's code is untrusted. Check out main only, and give Claude the change as a text file.
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - run: gh api "repos/$GITHUB_REPOSITORY/issues/comments/$COMMENT/reactions" -f content=eyes --silent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENT: ${{ github.event.comment.id }}
+      - run: |
+          git fetch origin "pull/$PR/head"
+          git diff -U20 origin/main...FETCH_HEAD -- . ':!pnpm-lock.yaml' > pr.diff
+          printf '%s\n' "$REQUEST" > request.md
+          gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json title,body --jq '.title + "\n\n" + .body' > pr.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUEST: ${{ github.event.comment.body }}
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, package-manager-cache: false }
+      # Claude can only read files in the checkout: no shell, no edits, no GitHub token.
+      - run: |
+          npx --yes @anthropic-ai/claude-code@2 --print --restricted --strict-mcp-config \
+            --tools Read,Grep,Glob --permission-mode dontAsk \
+            < .github/claude-review.md > review.md
+          test -s review.md
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file review.md
+        env:
+          GH_TOKEN: ${{ github.token }}
