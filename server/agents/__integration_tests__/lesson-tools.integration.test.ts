@@ -53,6 +53,51 @@ describe('get_lesson', () => {
   })
 })
 
+describe('read_slides (E11-REQ-6)', () => {
+  const id = () => crypto.randomUUID()
+  const content = { slides: [{ id: id(), layout: 'title', title: 'Welcome', subtitle: 'Start here' }, { id: id(), layout: 'points', title: 'Why', points: ['One', 'Two'] }] }
+  async function deck(admin: Caller, o: { publish?: boolean } = {}) {
+    const lessonId = await draftLesson()
+    const slidesId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content })).id as string
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })
+    if (o.publish !== false) await publish(lessonId, admin.id)
+    return { lessonId, slidesId }
+  }
+
+  it('returns the slides of the conversation lesson as text, with the learner place', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await deck(admin)
+    const outcome = await call('read_slides', member, {}, at(tree.lessonId, { step: 'slides', activity_id: tree.slidesId, position: 2 }))
+    expect(outcome).toEqual({ ok: true, value: { current: 2, slides: [{ n: 1, text: 'Welcome\nStart here' }, { n: 2, text: 'Why\nOne\nTwo' }] } })
+  })
+
+  it('reads every Slides step of the lesson when the context names none', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await deck(admin)
+    expect(await call('read_slides', member, {}, at(tree.lessonId))).toMatchObject({ ok: true, value: { slides: [{ n: 1 }, { n: 2 }] } })
+  })
+
+  it('finds nothing in a lesson the learner may not open, in a lesson with no slides, or outside a lesson', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const draft = await deck(admin, { publish: false })
+    expect(await call('read_slides', member, {}, at(draft.lessonId, { activity_id: draft.slidesId }))).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_slides', admin, {}, at(draft.lessonId, { activity_id: draft.slidesId }), true)).toMatchObject({ ok: true })
+    const noSlides = await lesson(admin)
+    expect(await call('read_slides', member, {}, at(noSlides.lessonId))).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_slides', member, {}, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
+  })
+
+  it('takes neither a lesson nor a slide from the model', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await deck(admin)
+    expect(await call('read_slides', member, { lesson_id: tree.lessonId }, at(null))).toMatchObject({ ok: false, code: 'invalid_arguments' })
+  })
+})
+
 describe('read_transcript', () => {
   const video = (tree: { videoId: string; lessonId: string }, extra: Record<string, unknown> = {}) => at(tree.lessonId, { step: 'video', activity_id: tree.videoId, ...extra })
 

@@ -13,7 +13,7 @@ const assistant = (text: string) => ({ role: 'assistant', content: [{ type: 'tex
 describe('the agent declaration', () => {
   it('holds the key, the prompt file, the twelve tools, the seven skills, and two limits', () => {
     expect(agents.may).toBe(may)
-    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'] })
+    expect(may).toMatchObject({ key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'read_slides', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'] })
     expect(may.maxSteps).toBeGreaterThan(0)
     expect(may.maxOutputTokens).toBeGreaterThan(0)
   })

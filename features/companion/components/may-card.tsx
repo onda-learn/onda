@@ -10,8 +10,8 @@ import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogTrigger } from '@/features/shared/components/ui/dialog'
 
-const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary' } as const
-const INTRO = { video: 'cardVideo', quiz: 'cardQuiz', summary: 'cardSummary' } as const
+const STEP = { video: 'stepVideo', slides: 'stepSlides', quiz: 'stepQuiz', summary: 'stepSummary' } as const
+const INTRO = { video: 'cardVideo', slides: 'cardSlides', quiz: 'cardQuiz', summary: 'cardSummary' } as const
 
 const choiceClass = 'min-h-11 flex-auto rounded-md border border-[#d2cefb] bg-surface px-3 py-2 text-sm font-bold leading-tight text-primary shadow-[0_2px_#d2cefb] disabled:border-line disabled:bg-disabled disabled:text-disabled-ink disabled:shadow-none'
 

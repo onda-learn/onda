@@ -95,12 +95,18 @@
     "error": "Không tải được video.",
     "retry": "Thử phát lại",
     "leftVideo": "Hãy xem hết video này để hoàn thành bài học.",
-    "leftQuiz": "Hãy làm xong câu hỏi để hoàn thành bài học."
+    "leftQuiz": "Hãy làm xong câu hỏi để hoàn thành bài học.",
+    "slidePlace": "{current}/{total}",
+    "slideLabel": "Slide {current}/{total}",
+    "slideNext": "Tiếp",
+    "slideBack": "Quay lại",
+    "slideContinue": "Tiếp tục",
+    "leftSlides": "Hãy xem hết slide để hoàn thành bài học."
   },
   "quiz": {
     "tag": "Câu {current}/{total}",
     "choices": "Các lựa chọn",
-    "replay": "Xem lại video",
+    "replay": "Xem lại",
     "check": "Kiểm tra",
     "checking": "Đang kiểm tra câu trả lời…",
     "tryAgain": "Thử lại",
@@ -292,6 +298,14 @@
     "openChat": "Nhắn cho Mây",
     "declinedSelfHarm": "Mình quan tâm đến bạn, nhưng mình không giúp được chuyện này. Bạn hãy tìm một người bạn tin tưởng, hoặc gọi dịch vụ khẩn cấp ở nơi bạn sống nhé.",
     "declinedSexual": "Mình không bàn về chuyện này được, nhưng mình sẵn sàng quay lại bài học cùng bạn.",
-    "declinedViolence": "Mình không giúp được chuyện này, nhưng mình sẵn sàng quay lại bài học cùng bạn."
+    "declinedViolence": "Mình không giúp được chuyện này, nhưng mình sẵn sàng quay lại bài học cùng bạn.",
+    "stepSlides": "Slide",
+    "cardSlides": "Có slide nào cần giải thích không? Mình đọc cùng bạn.",
+    "openingSlides": "Mình đang xem slide này cùng bạn. Bạn muốn hỏi gì?",
+    "backToSlides": "Về slide",
+    "choiceKeepReading": "Đọc tiếp",
+    "askSlides": "Giải thích slide này",
+    "suggestSlidesA": "Giải thích slide này",
+    "suggestSlidesB": "Ví dụ khác"
   }
 }

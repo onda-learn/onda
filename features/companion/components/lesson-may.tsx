@@ -13,7 +13,8 @@ import type { Locale } from '@/server/i18n/resolve-locale'
 
 // Mây on a real lesson step: the studio's chat over the stored conversation. The step passes what only it knows:
 // the question, whether the answer is checked, and the video element.
-export function LessonMay({ step, question, checked, activityId, media }: { step: MayStep; question?: { id: string }; checked?: boolean; activityId?: string; media?: React.RefObject<Media | null> }) {
+// On Slides, `slide` is the slide in view: its number and how many there are.
+export function LessonMay({ step, question, checked, activityId, media, slide }: { step: MayStep; question?: { id: string }; checked?: boolean; activityId?: string; media?: React.RefObject<Media | null>; slide?: { n: number; total: number } }) {
   const may = useMay()
   const t = useTranslations('companion')
   const language = useLocale() as Locale
@@ -23,10 +24,10 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
   if (!may) return null
   const { thread, lessonTitle, questionLabels, transcribed, declined } = may
 
-  const here: Here = { step, position: seconds, questionId: question?.id }
+  const here: Here = { step, position: step === 'slides' ? slide?.n : seconds, questionId: question?.id }
   const where = (h: Here): LessonPlace => ({
     step: h.step,
-    position: h.step === 'video' ? (h.position === undefined ? undefined : formatPosition(h.position)) : h.step === 'quiz' ? questionLabels[h.questionId ?? ''] : undefined,
+    position: h.step === 'video' ? (h.position === undefined ? undefined : formatPosition(h.position)) : h.step === 'slides' ? (slide && h.position !== undefined ? `${h.position}/${slide.total}` : undefined) : h.step === 'quiz' ? questionLabels[h.questionId ?? ''] : undefined,
   })
   const label = (choice: string, n?: number) => (choice === 'hint' ? t('choiceHint', { n: n ?? 1 }) : choice in CHOICE_KEY ? t(CHOICE_KEY[choice as keyof typeof CHOICE_KEY]) : undefined)
 
@@ -35,7 +36,7 @@ export function LessonMay({ step, question, checked, activityId, media }: { step
 
   // The playback position is read when the learner writes, not kept: it moves while the video plays.
   const context = (choice?: string): MessageContext => {
-    return messageContext({ step, position: media?.current?.currentTime, questionId: question?.id, activityId }, language, choice)
+    return messageContext({ step, position: step === 'slides' ? slide?.n : media?.current?.currentTime, questionId: question?.id, activityId }, language, choice)
   }
   const choose = (c: Choice) => {
     const m = choiceMessage(c)

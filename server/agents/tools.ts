@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { AgentDefinition } from './definitions.ts'
+import { slideText } from '../lessons/build-passages.ts'
+import { slidesContentSchema } from '../lessons/lesson-content.ts'
 import { searchLessonsAs } from '../lessons/search-lessons.ts'
 import { dayBounds } from '../review/local-day.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -83,6 +85,34 @@ const readTranscript = defineTool({
     // Past the end, or in a gap: the passages nearest the position.
     const chosen = near.length > 0 ? near : passages.toSorted((a, b) => Math.abs(a.start - position) - Math.abs(b.start - position)).slice(0, NEAREST).sort((a, b) => a.start - b.start)
     return { passages: chosen }
+  },
+})
+
+// The slides of the Slides step the learner is on, as text, or of every Slides step when the context names none.
+// RLS decides what the member may read, so a draft or a lesson that is not theirs comes back as not found.
+const readSlides = defineTool({
+  key: 'read_slides',
+  description: "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 3,
+  maxResultChars: 16_000,
+  run: async (_args, ctx) => {
+    const lessonId = lessonOf(ctx)
+    const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
+    const decks = await ctx.db((tx) =>
+      activityId.success
+        ? tx`select content from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'slides'`
+        : tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position`,
+    )
+    const slides = decks.flatMap((d) => {
+      const parsed = slidesContentSchema.safeParse(d.content)
+      return parsed.success ? parsed.data.slides : []
+    })
+    if (slides.length === 0) throw new ToolError('not_found', 'The slides are not available to you.')
+    const position = z.number().int().positive().safeParse(ctx.conversation.context?.position)
+    return { ...(activityId.success && position.success ? { current: position.data } : {}), slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })) }
   },
 })
 
@@ -287,7 +317,7 @@ const readJournal = defineTool({
 })
 
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, readSlides, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

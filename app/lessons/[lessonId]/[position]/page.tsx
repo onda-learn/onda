@@ -3,6 +3,7 @@ import { MayProvider } from '@/features/companion/components/may-provider'
 import { mayForLesson } from '@/features/companion/services/may-for-lesson'
 import { memberPage } from '@/features/access/components/member-page'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
+import { LessonSlidesActivity } from '@/features/learning/components/lesson-slides-activity'
 import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
 import { LessonVideoActivity } from '@/features/learning/components/lesson-video-activity'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
@@ -45,7 +46,7 @@ export default async function Page({ params, searchParams }: Props) {
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
-    const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : 'leftQuiz')}</StateNotice>
+    const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}</StateNotice>
 
     if (activity.kind === 'video') {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
@@ -67,13 +68,24 @@ export default async function Page({ params, searchParams }: Props) {
       )
     }
 
+    if (activity.kind === 'slides') {
+      if (activity.slides.length === 0) return lessonFailure('not_found')
+      return withMay(
+        <ScreenShell exitHref="/lessons">
+          {preview}
+          {leftNotice}
+          <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} />
+        </ScreenShell>,
+      )
+    }
+
     const questions = activity.questions
     if (questions.length === 0) return lessonFailure('not_found')
     // The question comes from the URL, not from the attempts: a refresh after Check must not move the learner on.
     const asked = Number(Array.isArray(q) ? q[0] : q)
     const index = Number.isInteger(asked) && asked >= 1 && asked <= questions.length ? asked - 1 : 0
     const question = questions[index]!
-    const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind === 'video')
+    const replay = view.activities.findLast((a, i) => i < pos - 1 && a.kind !== 'quiz')
     return withMay(
       <ScreenShell exitHref="/lessons">
         {preview}

@@ -6,6 +6,7 @@ const defs = {
   lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'from-review', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript'] },
+  slides: { title: 'Lesson slides', states: ['title', 'points', 'image', 'quote', 'comparison', 'steps', 'last', 'save-failed', 'card', 'card-reply'] },
   quiz: { title: 'Quiz question', states: ['question', 'checking', 'wrong', 'correct', 'offline', 'save-failed', 'card', 'hint', 'hint-last'] },
   summary: { title: 'Lesson summary', states: ['complete', 'daily-and-lesson', 'lesson-only', 'streak-bonus', 'card', 'role-play'] },
   may: { title: 'Mây conversation', states: ['opening', 'conversation', 'typing', 'waiting', 'replying', 'failed', 'declined', 'long', 'home', 'days', 'earlier', 'earlier-loading', 'opener', 'from-ocean', 'from-review', 'from-profile', 'meeting', 'meeting-question-one', 'meeting-question-two', 'meeting-closing', 'meeting-skipped'] },

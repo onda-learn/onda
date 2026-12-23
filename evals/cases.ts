@@ -47,7 +47,7 @@ export type Check = z.infer<typeof checkSchema>
 // goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first. `finished: true` makes the learner finish the main lesson first. `lesson: 'none'` runs the turn outside the case's lesson, in the home conversation.
 const turnSchema = z
   .strictObject({
-    step: z.enum(['video', 'quiz', 'summary', 'home']),
+    step: z.enum(['video', 'slides', 'quiz', 'summary', 'home']),
     position: z.number().nonnegative().optional(),
     language: z.enum(['vi', 'en']),
     text: z.string().min(1).optional(),

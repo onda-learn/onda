@@ -2,7 +2,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import type { MayStep } from '@/features/companion/chat-state'
 
-const LINE = { video: 'askVideo', quiz: 'askQuiz', summary: 'askSummary' } as const
+const LINE = { video: 'askVideo', slides: 'askSlides', quiz: 'askQuiz', summary: 'askSummary' } as const
 
 // The collapsed Mây card: one row. It is a plain button, and the caller makes it expand the card.
 export function MayInvitation({ step, ...props }: { step: MayStep } & React.ComponentProps<'button'>) {
