@@ -9,7 +9,8 @@ export type SeedFlashcard = { front: string; back: string }
 type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
 export type SeedSlide = WithoutId<Slide>
 // `transcript` is in the lesson's language. `captions` holds the other languages, by language tag, in the same text forms.
-export type SeedActivity = { kind: 'video'; url: string; transcript?: string; captions?: Record<string, string> } | { kind: 'slides'; slides: SeedSlide[] } | { kind: 'quiz'; questions: SeedQuestion[] }
+// A video is a link, or the sample file that the seed stores (`upload`).
+export type SeedActivity = { kind: 'video'; url: string; transcript?: string; captions?: Record<string, string> } | { kind: 'video'; upload: true } | { kind: 'slides'; slides: SeedSlide[] } | { kind: 'quiz'; questions: SeedQuestion[] }
 
 export type SeedLesson = {
   key: string

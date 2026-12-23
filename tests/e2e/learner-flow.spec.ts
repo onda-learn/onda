@@ -177,6 +177,28 @@ test('a video that ends before another video offers to play it (E01-REQ-06.1)', 
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
 })
 
+// The test player replaces the real one, so this proves the renewal flow around it, not the playback of the file.
+// The playback itself is checked against Storage in the integration tests.
+test('an uploaded video asks the server for a new link once after a playback error, then shows the error state (ADR-0013)', async ({ page }) => {
+  const id = await lessonId('Uploaded video sample')
+  await signInAs(page, await newMember())
+  await page.goto(`/lessons/${id}/1`)
+  await expect(page.getByText(m('lesson.loading'))).toBeVisible()
+  await page.waitForFunction(() => Reflect.get(window, '__ondaPlayer') !== undefined)
+  await page.evaluate(() => Reflect.set(Reflect.get(window, '__ondaPlayer'), 'first', true))
+
+  const renewed = page.waitForResponse((r) => isAction(r.request()))
+  await player(page, 'error')
+  await renewed
+  // The player is mounted again with the new link: a new registration, with no mark.
+  await page.waitForFunction(() => !Reflect.get(Reflect.get(window, '__ondaPlayer') ?? {}, 'first'))
+  await expect(page.getByRole('alert').filter({ hasText: m('lesson.error') })).toHaveCount(0)
+
+  await player(page, 'error')
+  await expect(page.getByRole('alert').filter({ hasText: m('lesson.error') })).toBeVisible()
+  await expect(page.getByRole('button', { name: m('lesson.retry') })).toBeVisible()
+})
+
 test('the video states: loading, error with Retry, save failed with Retry saving (E01-REQ-04.2, 08.1, 18.2)', async ({ page }) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)

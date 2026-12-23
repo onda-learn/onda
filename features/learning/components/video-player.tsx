@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import ReactPlayer from 'react-player'
-import { classifyVideoUrl } from '@/server/lessons/video-url'
+import { isPlayable } from '@/features/learning/services/video-source'
 
 // The one video component (AD-9). It plays only links the classifier accepts and reports four events:
 // the player is ready (so the loading state can end), the playback time moved, the video ended, or playback failed.
@@ -11,6 +11,7 @@ const TEST_HOOK = process.env.NEXT_PUBLIC_ONDA_E2E === '1'
 
 export function VideoPlayer({
   url,
+  signed = false,
   onReady,
   onEnded,
   onError,
@@ -18,6 +19,8 @@ export function VideoPlayer({
   mediaRef,
 }: {
   url: string | null
+  // The server made this link (an uploaded video). It needs no classifier check; a link an author typed does.
+  signed?: boolean
   onReady: () => void
   onEnded: () => void
   onError: () => void
@@ -26,7 +29,7 @@ export function VideoPlayer({
   // The player's media element, so the lesson can pause and resume the video around Mây's conversation.
   mediaRef?: React.Ref<HTMLVideoElement>
 }) {
-  const playable = url !== null && classifyVideoUrl(url).ok
+  const playable = isPlayable(url, signed)
 
   useEffect(() => {
     if (!playable) onError()

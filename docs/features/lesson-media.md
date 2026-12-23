@@ -17,7 +17,21 @@ Each Video of a lesson plays from one source and can show captions. A slide can 
 
 ## Playback
 
-A Video plays from the original host of its HTTPS link: YouTube, Vimeo, a direct MP4 link or on-demand HLS. The host controls access and embedding. A restricted lesson cannot make an external URL private, and learners may see the URL.
+A Video plays from one of two sources.
+
+| Source | What happens | Limit |
+| --- | --- | --- |
+| HTTPS link | The video plays from its original host: YouTube, Vimeo, a direct MP4 link or on-demand HLS. | The host controls access and embedding. A restricted lesson cannot make an external URL private, and learners may see the URL. |
+| Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. |
+
+## Uploaded video
+
+**Built.** Only a member who can open the lesson gets a link. A file that Onda has not checked, or has deleted, gets none.
+
+- Onda signs a new link each time a learner opens the video. A learner who comes back later plays without an error.
+- The link expires after one hour. When playback fails because the link expired, Onda asks for a new one once and continues from where the video stopped. If the second attempt also fails, the learner sees the usual error notice and can try again.
+- Anyone holding a signed link can use it until it expires. Onda never shows a storage path or key.
+- An operator adds the file in Supabase Studio. See [add a private video](../workflows/prepare-lesson.md#add-a-private-video-in-studio).
 
 ## Transcript
 

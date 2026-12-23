@@ -14,6 +14,8 @@ import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
 import { QuietAction } from '@/features/shared/components/actions'
 import { imageUrlsBySlide } from '@/features/learning/services/slide-image-reads'
+import { videoUrlOfActivity } from '@/server/privileged/lesson-videos-server'
+import { fail } from '@/server/result'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
@@ -68,6 +70,8 @@ export default async function Page({ params, searchParams }: Props) {
     if (activity.kind === 'video') {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
+      // A new link is signed on each visit. Without one, the player shows its error state.
+      const upload = activity.video?.source === 'upload' ? await videoUrlOfActivity(client, memberId, activity.id) : fail('not_found')
       return withMay(
         <ScreenShell {...exit} width="media">
           {byline}
@@ -75,7 +79,8 @@ export default async function Page({ params, searchParams }: Props) {
           {leftNotice}
           <LessonVideoActivity
             lesson={header}
-            url={activity.video?.source === 'link' ? activity.video.url : null}
+            url={activity.video?.source === 'link' ? activity.video.url : upload.success ? upload.data : null}
+            signed={upload.success}
             activityId={activity.id}
             captions={await getCaptions(client, activity.id)}
             quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
