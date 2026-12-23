@@ -481,7 +481,7 @@
     "search": "Find a course",
     "noMatch": "No course matches.",
     "none": "No courses yet.",
-    "stops": "{total} stops",
+    "stops": "{total, plural, one {# stop} other {# stops}}",
     "done": "Done"
   }
 }
