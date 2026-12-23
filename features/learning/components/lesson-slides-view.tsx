@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { SlideCard } from '@/features/learning/components/slide-card'
@@ -43,21 +43,19 @@ export function LessonSlidesView({
   const go = (to: number) => onIndex(Math.min(last, Math.max(0, to)))
   const slide = slides[index]!
 
-  // The keys act unless the learner is typing or a dialog, such as Mây's conversation, is open. The latest `go` is read
-  // through a ref, so the listener stays one for the life of the screen.
-  const move = useRef(go)
-  move.current = go
+  // The keys act unless the learner is typing or a dialog, such as Mây's conversation, is open.
+  const step = useEffectEvent((by: number) => go(index + by))
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       const target = e.target instanceof HTMLElement ? e.target : null
       if (target?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('[role="dialog"]')) return
-      move.current(index + (e.key === 'ArrowRight' ? 1 : -1))
+      step(e.key === 'ArrowRight' ? 1 : -1)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [index])
+  }, [])
 
   // A touch or pen drag that is mostly sideways. A mouse drag selects text instead.
   const start = useRef<{ x: number; y: number } | null>(null)

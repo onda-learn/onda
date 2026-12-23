@@ -97,7 +97,7 @@ const readSlides = defineTool({
   schema: z.strictObject({}),
   allow: () => true,
   maxCalls: 3,
-  maxResultChars: 16_000,
+  maxResultChars: 18_000,
   run: async (_args, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
@@ -146,7 +146,7 @@ const listPages = defineTool({
   run: async (_args, { member }) => ({ pages: pagesOf(pages(), member).map(({ key, title, description }) => ({ key, title, description })) }),
 })
 
-// Only a key that list_pages returned to this member: a path is never opened. The largest page is about 12 KB, so it needs more room than other results.
+// Only a key that list_pages returned to this member: a path is never opened. The largest page is about 16 KB, so it needs more room than other results.
 const readPage = defineTool({
   key: 'read_page',
   description: 'Read one whole page from list_pages by its key.',

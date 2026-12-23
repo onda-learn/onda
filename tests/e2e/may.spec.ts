@@ -318,3 +318,25 @@ test('Mây\'s reply renders as Markdown: bold and a list, no image, no sideways 
   await expect(card.locator('img[src*="tracker"]')).toHaveCount(0)
   expect(requested.filter((u) => u.includes('tracker.png'))).toEqual([])
 })
+
+test('on a slide, Mây offers to explain it and the message carries the slide (E11-REQ-6)', async ({ page }) => {
+  const who = await newMember()
+  await signInAs(page, who)
+  await page.goto('/lessons')
+  await page.getByRole('link', { name: /Phản hồi đồng nghiệp/ }).click()
+  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
+  await page.keyboard.press('ArrowRight')
+
+  await page.getByRole('button', { name: new RegExp(m('companion.askTitle')) }).click()
+  const card = page.getByRole('complementary', { name: m('companion.name') })
+  await card.getByRole('button', { name: m('companion.choiceExplain') }).click()
+  await expect(card).toContainText(FAKE_REPLY.text)
+  // After a choice the card offers the other one, and a way back to reading.
+  await expect(card.getByRole('button', { name: m('companion.choiceKeepReading') })).toBeVisible()
+  await expect(card.getByRole('button', { name: m('companion.choiceAnother') })).toBeVisible()
+
+  const [stored] = await messagesOf(who.id)
+  expect(stored).toMatchObject({ context: { step: 'slides', position: 2, choice: 'explain' } })
+  const slidesId = (await service.from('lesson_activities').select('id').eq('kind', 'slides').eq('lesson_id', /lessons\/([0-9a-f-]{36})/.exec(page.url())![1]!).single()).data!.id
+  expect((stored!.context as { activity_id: string }).activity_id).toBe(slidesId)
+})
