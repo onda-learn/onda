@@ -12,7 +12,7 @@ FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Keep what the worker imports. Web-only packages stay in the standalone trace.
-RUN npm ci --omit=dev && npm uninstall --omit=dev --no-audit --no-fund next next-intl react react-dom react-player radix-ui input-otp class-variance-authority cn @supabase/ssr
+RUN npm ci --omit=dev && npm uninstall --omit=dev --no-audit --no-fund next next-intl react react-dom react-player radix-ui input-otp class-variance-authority cn streamdown @supabase/ssr
 
 FROM node:24-alpine
 WORKDIR /app
