@@ -86,7 +86,7 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
 test('an admin sees the image of a slide on the review screen (E11-REQ-51, 60)', async ({ page }) => {
   const [admin, author] = [await newMember('Ada', true), await newMember('Lan')]
   const t = await lessonTree({ authorId: author.id })
-  const file = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 1, status: 'verified', created_by: author.id })).id as string
+  const file = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 1, status: 'verified', verified_at: new Date().toISOString(), created_by: author.id })).id as string
   const up = await storeObject(service, { id: file, purpose: 'slide_image' }, readFileSync('supabase/seed-data/sample-slide.png'), 'image/png')
   expect(up.success).toBe(true)
   const slides = { slides: [{ id: crypto.randomUUID(), layout: 'image', title: 'Look', image: { file_id: file, alt: 'A lighthouse' } }] }
