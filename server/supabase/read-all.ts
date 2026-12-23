@@ -4,7 +4,9 @@ const PAGE = 1000
 type DbError = { code?: string; message: string }
 export type Page<T> = { rows: T[]; error: null } | { rows: null; error: DbError }
 
-export async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: DbError | null }>): Promise<Page<T>> {
+export async function readAll<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: DbError | null }>,
+): Promise<Page<T>> {
   const rows: T[] = []
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await page(from, from + PAGE - 1)

@@ -7,7 +7,10 @@ const [tag = '', notesFile] = process.argv.slice(2)
 const version: string = JSON.parse(readFileSync('package.json', 'utf8')).version
 const changelog = readFileSync('CHANGELOG.md', 'utf8')
 
-const problems = [...releaseTagProblems(tag, version, changelog), ...workerImageProblems(readFileSync('deploy/vercel-worker/Dockerfile', 'utf8'), version)]
+const problems = [
+  ...releaseTagProblems(tag, version, changelog),
+  ...workerImageProblems(readFileSync('deploy/vercel-worker/Dockerfile', 'utf8'), version),
+]
 if (problems.length > 0) {
   console.error(problems.join('\n'))
   process.exit(1)

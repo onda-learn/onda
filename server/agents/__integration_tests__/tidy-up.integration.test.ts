@@ -11,7 +11,12 @@ import { localStack } from '@/tests/support/stack'
 const sql = postgres(localStack().dbUrl, { max: 4 })
 afterAll(() => sql.end())
 
-type Output = { journal?: { day: string; title: string; body: string }[]; memories?: ({ op: 'add'; text: string } | { op: 'replace'; id: string; text: string } | { op: 'remove'; id: string })[] }
+type Output = {
+  journal?: { day: string; title: string; body: string }[]
+  memories?: (
+    { op: 'add'; text: string } | { op: 'replace'; id: string; text: string } | { op: 'remove'; id: string }
+  )[]
+}
 const reply = (output: Output | string): ModelReply => ({
   text: typeof output === 'string' ? output : JSON.stringify(output),
   toolCalls: [],
@@ -26,38 +31,87 @@ const reply = (output: Output | string): ModelReply => ({
 })
 const model = (...outputs: (Output | string)[]) => {
   let n = 0
-  const call = vi.fn<(request: ModelRequest) => Promise<ModelReply>>(async () => reply(outputs[Math.min(n++, outputs.length - 1)] ?? {}))
+  const call = vi.fn<(request: ModelRequest) => Promise<ModelReply>>(async () =>
+    reply(outputs[Math.min(n++, outputs.length - 1)] ?? {}),
+  )
   return call as typeof call & typeof callModel
 }
 const tidy = (who: Caller, call: ReturnType<typeof model>) => tidyUp(sql, who.id, { call, timeZone: 'UTC' })
-const inputOf = (call: ReturnType<typeof model>, n = 0) => call.mock.calls[n]![0].messages.map((m) => m.content).join('\n')
+const inputOf = (call: ReturnType<typeof model>, n = 0) =>
+  call.mock.calls[n]![0].messages.map((m) => m.content).join('\n')
 
 // A finished run with its messages, in a conversation with Mây (a lesson-less one unless a lesson is named).
-const say = async (who: Caller, conversationId: string, lines: [role: 'user' | 'assistant' | 'tool', content: unknown][], extra: { status?: string; at?: string } = {}) => {
-  const runId = await newRun(who.id, conversationId, { status: extra.status ?? 'completed', ...((extra.status ?? 'completed') === 'running' ? {} : { finished_at: new Date().toISOString() }) })
+const say = async (
+  who: Caller,
+  conversationId: string,
+  lines: [role: 'user' | 'assistant' | 'tool', content: unknown][],
+  extra: { status?: string; at?: string } = {},
+) => {
+  const runId = await newRun(who.id, conversationId, {
+    status: extra.status ?? 'completed',
+    ...((extra.status ?? 'completed') === 'running' ? {} : { finished_at: new Date().toISOString() }),
+  })
   const ids: string[] = []
   for (const [role, content] of lines) {
-    const row = await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conversationId, member_id: who.id, run_id: runId, role, content: typeof content === 'string' ? textParts(content) : content, ...(extra.at ? { created_at: extra.at } : {}) })
+    const row = await insert('agent_messages', {
+      id: crypto.randomUUID(),
+      conversation_id: conversationId,
+      member_id: who.id,
+      run_id: runId,
+      role,
+      content: typeof content === 'string' ? textParts(content) : content,
+      ...(extra.at ? { created_at: extra.at } : {}),
+    })
     ids.push(row.id as string)
   }
   return { runId, ids }
 }
-const mayConversation = (who: Caller, lessonId?: string) => newConversation(who.id, { agent_key: 'may', ...(lessonId ? { lesson_id: lessonId } : {}) })
-const entries = async (who: Caller) => (await service.from('companion_journal_entries').select('day, title, body, is_deleted, read_through_seq').eq('member_id', who.id).order('day')).data ?? []
-const memories = async (who: Caller) => (await service.from('companion_memories').select('id, body, is_deleted, updated_at').eq('member_id', who.id).order('created_at')).data ?? []
-const remembered = (who: Caller, body: string) => insert('companion_memories', { member_id: who.id, body }).then((r) => r.id as string)
+const mayConversation = (who: Caller, lessonId?: string) =>
+  newConversation(who.id, { agent_key: 'may', ...(lessonId ? { lesson_id: lessonId } : {}) })
+const entries = async (who: Caller) =>
+  (
+    await service
+      .from('companion_journal_entries')
+      .select('day, title, body, is_deleted, read_through_seq')
+      .eq('member_id', who.id)
+      .order('day')
+  ).data ?? []
+const memories = async (who: Caller) =>
+  (
+    await service
+      .from('companion_memories')
+      .select('id, body, is_deleted, updated_at')
+      .eq('member_id', who.id)
+      .order('created_at')
+  ).data ?? []
+const remembered = (who: Caller, body: string) =>
+  insert('companion_memories', { member_id: who.id, body }).then((r) => r.id as string)
 
 describe('what the tidy-up reads (E10-REQ-22)', () => {
   it('reads no opening line: a day with only Mây’s opening gets no model call, and a later learner message is read without it', async () => {
     const who = await newCaller()
     const conv = await mayConversation(who)
-    const opening = await newRun(who.id, conv, { status: 'completed', finished_at: new Date().toISOString(), entry_skill: 'open-conversation' })
-    await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conv, member_id: who.id, run_id: opening, role: 'assistant', content: textParts('OPENING-LINE shall we go on?') })
+    const opening = await newRun(who.id, conv, {
+      status: 'completed',
+      finished_at: new Date().toISOString(),
+      entry_skill: 'open-conversation',
+    })
+    await insert('agent_messages', {
+      id: crypto.randomUUID(),
+      conversation_id: conv,
+      member_id: who.id,
+      run_id: opening,
+      role: 'assistant',
+      content: textParts('OPENING-LINE shall we go on?'),
+    })
     const call = model({ journal: [] })
     await tidy(who, call)
     expect(call).not.toHaveBeenCalled()
 
-    await say(who, conv, [['user', 'LEARNER-REPLY yes please'], ['assistant', 'ANSWER sure']])
+    await say(who, conv, [
+      ['user', 'LEARNER-REPLY yes please'],
+      ['assistant', 'ANSWER sure'],
+    ])
     await tidy(who, call)
     const text = inputOf(call)
     expect(text).toContain('LEARNER-REPLY')
@@ -71,9 +125,35 @@ describe('what the tidy-up reads (E10-REQ-22)', () => {
     const tree = await lesson()
     const [home, inLesson] = [await mayConversation(who), await mayConversation(who, tree.lessonId)]
     const marker = crypto.randomUUID()
-    await say(who, home, [['user', 'HOME-ASK I want to give feedback'], ['assistant', 'HOME-ANSWER Start with a fact']])
-    await say(who, inLesson, [['user', 'LESSON-ASK explain this'], ['assistant', [{ type: 'text', text: 'LESSON-ANSWER ok' }, { type: 'tool-call', toolCallId: 'c', toolName: 'get_lesson', input: { secret: marker } }]], ['tool', [{ type: 'tool-result', toolCallId: 'c', toolName: 'get_lesson', output: { type: 'json', value: { goal: marker } } }]]])
-    await say(who, home, [['user', 'DECLINED-ASK something unsafe'], ['assistant', [{ type: 'declined', topic: 'violence', language: 'en' }]]])
+    await say(who, home, [
+      ['user', 'HOME-ASK I want to give feedback'],
+      ['assistant', 'HOME-ANSWER Start with a fact'],
+    ])
+    await say(who, inLesson, [
+      ['user', 'LESSON-ASK explain this'],
+      [
+        'assistant',
+        [
+          { type: 'text', text: 'LESSON-ANSWER ok' },
+          { type: 'tool-call', toolCallId: 'c', toolName: 'get_lesson', input: { secret: marker } },
+        ],
+      ],
+      [
+        'tool',
+        [
+          {
+            type: 'tool-result',
+            toolCallId: 'c',
+            toolName: 'get_lesson',
+            output: { type: 'json', value: { goal: marker } },
+          },
+        ],
+      ],
+    ])
+    await say(who, home, [
+      ['user', 'DECLINED-ASK something unsafe'],
+      ['assistant', [{ type: 'declined', topic: 'violence', language: 'en' }]],
+    ])
     await remembered(who, 'Leads a team of five')
     const gone = await remembered(who, 'REMOVED-FACT')
     await service.from('companion_memories').update({ is_deleted: true }).eq('id', gone)
@@ -85,9 +165,19 @@ describe('what the tidy-up reads (E10-REQ-22)', () => {
     const call = model({ journal: [] })
     await tidy(who, call)
     const text = inputOf(call)
-    for (const wanted of ['HOME-ASK', 'HOME-ANSWER', 'LESSON-ASK', 'LESSON-ANSWER', 'Leads a team of five']) expect(text).toContain(wanted)
+    for (const wanted of ['HOME-ASK', 'HOME-ANSWER', 'LESSON-ASK', 'LESSON-ANSWER', 'Leads a team of five'])
+      expect(text).toContain(wanted)
     expect(text.match(/<untrusted source="memories">(.*?)<\/untrusted>/s)![1]).not.toContain('REMOVED-FACT')
-    for (const unwanted of [marker, 'DECLINED-ASK', 'declined', 'OTHER-MEMBER-ASK', 'OTHER-AGENT-ASK', 'get_lesson', 'tool-call']) expect(text).not.toContain(unwanted)
+    for (const unwanted of [
+      marker,
+      'DECLINED-ASK',
+      'declined',
+      'OTHER-MEMBER-ASK',
+      'OTHER-AGENT-ASK',
+      'get_lesson',
+      'tool-call',
+    ])
+      expect(text).not.toContain(unwanted)
     expect(call.mock.calls[0]![0].messages).toHaveLength(1)
     expect(call.mock.calls[0]![0].messages[0]!.role).toBe('user')
   })
@@ -107,7 +197,11 @@ describe('what the tidy-up reads (E10-REQ-22)', () => {
     const conv = await mayConversation(who)
     await say(who, conv, [['user', 'EARLY-DONE hi']])
     await say(who, conv, [['user', 'STILL-RUNNING hi']], { status: 'running' })
-    await say(who, await mayConversation(who, (await (await import('@/tests/support/onda-db')).lessonTree()).lessonId), [['user', 'LATER-DONE hi']])
+    await say(
+      who,
+      await mayConversation(who, (await (await import('@/tests/support/onda-db')).lessonTree()).lessonId),
+      [['user', 'LATER-DONE hi']],
+    )
     const call = model({})
     await tidy(who, call)
     expect(inputOf(call)).toContain('EARLY-DONE')
@@ -129,9 +223,18 @@ describe('the journal (E10-REQ-23)', () => {
     const conv = await mayConversation(who)
     await say(who, conv, [['user', 'day one a']], { at: '2026-12-01T10:00:00Z' })
     await say(who, conv, [['user', 'day two a']], { at: '2026-12-02T10:00:00Z' })
-    const first = model({ journal: [{ day: '2026-12-01', title: 'One', body: 'First account.' }, { day: '2026-12-02', title: 'Two', body: 'Second account.' }, { day: '2026-12-09', title: 'Invented', body: 'No messages that day.' }] })
+    const first = model({
+      journal: [
+        { day: '2026-12-01', title: 'One', body: 'First account.' },
+        { day: '2026-12-02', title: 'Two', body: 'Second account.' },
+        { day: '2026-12-09', title: 'Invented', body: 'No messages that day.' },
+      ],
+    })
     await tidy(who, first)
-    expect((await entries(who)).map((e) => [e.day, e.title, e.body])).toEqual([['2026-12-01', 'One', 'First account.'], ['2026-12-02', 'Two', 'Second account.']])
+    expect((await entries(who)).map((e) => [e.day, e.title, e.body])).toEqual([
+      ['2026-12-01', 'One', 'First account.'],
+      ['2026-12-02', 'Two', 'Second account.'],
+    ])
 
     await say(who, conv, [['user', 'day two b']], { at: '2026-12-02T18:00:00Z' })
     const second = model({ journal: [{ day: '2026-12-02', title: 'Two, later', body: 'Both talks of the day.' }] })
@@ -139,7 +242,10 @@ describe('the journal (E10-REQ-23)', () => {
     // The model sees the day's earlier entry, so it can keep what the first pass said.
     expect(inputOf(second)).toContain('Second account.')
     expect(inputOf(second)).not.toContain('day one a')
-    expect((await entries(who)).map((e) => [e.day, e.title, e.body])).toEqual([['2026-12-01', 'One', 'First account.'], ['2026-12-02', 'Two, later', 'Both talks of the day.']])
+    expect((await entries(who)).map((e) => [e.day, e.title, e.body])).toEqual([
+      ['2026-12-01', 'One', 'First account.'],
+      ['2026-12-02', 'Two, later', 'Both talks of the day.'],
+    ])
   })
 
   it('groups the messages by the day of the organization time zone', async () => {
@@ -187,7 +293,10 @@ describe('the journal (E10-REQ-23)', () => {
     const conv = await mayConversation(who)
     await say(who, conv, [['user', 'a']], { at: '2026-12-01T10:00:00Z' })
     await tidy(who, model({ journal: [{ day: '2026-12-01', title: 'Mine', body: 'Mine.' }] }))
-    await service.from('companion_journal_entries').update({ is_deleted: true, deleted_at: new Date().toISOString() }).eq('member_id', who.id)
+    await service
+      .from('companion_journal_entries')
+      .update({ is_deleted: true, deleted_at: new Date().toISOString() })
+      .eq('member_id', who.id)
     const before = (await entries(who))[0]!
     // The deleted row still holds the cursor: nothing is read again.
     const idle = model({})
@@ -206,9 +315,15 @@ describe('the journal (E10-REQ-23)', () => {
 describe('the memories (E10-REQ-24)', () => {
   it('applies add, replace and remove, keeps the others as they were, and refuses a listed term', async () => {
     const who = await newCaller()
-    const [kept, replaced, removed] = [await remembered(who, 'Kept as is'), await remembered(who, 'Goal: lead a team'), await remembered(who, 'Works nights')]
+    const [kept, replaced, removed] = [
+      await remembered(who, 'Kept as is'),
+      await remembered(who, 'Goal: lead a team'),
+      await remembered(who, 'Works nights'),
+    ]
     const before = await memories(who)
-    await say(who, await mayConversation(who), [['user', 'I now want to lead a department']], { at: '2026-12-01T10:00:00Z' })
+    await say(who, await mayConversation(who), [['user', 'I now want to lead a department']], {
+      at: '2026-12-01T10:00:00Z',
+    })
     const call = model({
       journal: [{ day: '2026-12-01', title: 'Goals', body: 'The goal moved.' }],
       memories: [
@@ -224,7 +339,12 @@ describe('the memories (E10-REQ-24)', () => {
     expect(by(kept)).toEqual(before.find((m) => m.id === kept))
     expect(by(replaced)).toMatchObject({ body: 'Goal: lead a department', is_deleted: false })
     expect(by(removed)).toMatchObject({ is_deleted: true })
-    expect(after.filter((m) => !m.is_deleted).map((m) => m.body).sort()).toEqual(['Goal: lead a department', 'Kept as is', 'Prefers morning lessons'])
+    expect(
+      after
+        .filter((m) => !m.is_deleted)
+        .map((m) => m.body)
+        .sort(),
+    ).toEqual(['Goal: lead a department', 'Kept as is', 'Prefers morning lessons'])
     expect(inputOf(call)).toContain(kept)
   })
 
@@ -234,17 +354,20 @@ describe('the memories (E10-REQ-24)', () => {
     const foreign = await remembered(other, 'Not mine')
     for (let i = 0; i < 39; i++) await remembered(who, `Fact ${i}`)
     await say(who, await mayConversation(who), [['user', 'hi']], { at: '2026-12-01T10:00:00Z' })
-    await tidy(who, model({
-      journal: [{ day: '2026-12-01', title: 'T', body: 'B' }],
-      memories: [
-        { op: 'replace', id: foreign, text: 'Taken' },
-        { op: 'remove', id: foreign },
-        { op: 'add', text: 'x'.repeat(301) },
-        { op: 'add', text: '   ' },
-        { op: 'add', text: 'The 40th' },
-        { op: 'add', text: 'The 41st' },
-      ],
-    }))
+    await tidy(
+      who,
+      model({
+        journal: [{ day: '2026-12-01', title: 'T', body: 'B' }],
+        memories: [
+          { op: 'replace', id: foreign, text: 'Taken' },
+          { op: 'remove', id: foreign },
+          { op: 'add', text: 'x'.repeat(301) },
+          { op: 'add', text: '   ' },
+          { op: 'add', text: 'The 40th' },
+          { op: 'add', text: 'The 41st' },
+        ],
+      }),
+    )
     expect((await memories(other))[0]).toMatchObject({ body: 'Not mine', is_deleted: false })
     const mine = (await memories(who)).filter((m) => !m.is_deleted)
     expect(mine).toHaveLength(40)
@@ -258,14 +381,25 @@ describe('the memories (E10-REQ-24)', () => {
     const ids: string[] = []
     for (let i = 0; i < 40; i++) ids.push(await remembered(who, `Fact ${i}`))
     await say(who, await mayConversation(who), [['user', 'hi']], { at: '2026-12-01T10:00:00Z' })
-    await tidy(who, model({ memories: [{ op: 'add', text: 'Fresh' }, { op: 'remove', id: ids[0]! }] }))
+    await tidy(
+      who,
+      model({
+        memories: [
+          { op: 'add', text: 'Fresh' },
+          { op: 'remove', id: ids[0]! },
+        ],
+      }),
+    )
     expect((await memories(who)).filter((m) => !m.is_deleted).map((m) => m.body)).toContain('Fresh')
   })
 
   it('ignores unusable items of the output and keeps the usable ones', async () => {
     const who = await newCaller()
     await say(who, await mayConversation(who), [['user', 'hi']], { at: '2026-12-01T10:00:00Z' })
-    const text = JSON.stringify({ journal: [{ day: '2026-12-01', title: 'T', body: 'B' }, { nope: 1 }], memories: [{ op: 'shred' }, 'x', { op: 'add', text: 'Good one' }] })
+    const text = JSON.stringify({
+      journal: [{ day: '2026-12-01', title: 'T', body: 'B' }, { nope: 1 }],
+      memories: [{ op: 'shred' }, 'x', { op: 'add', text: 'Good one' }],
+    })
     await tidy(who, model('```json\n' + text + '\n```'))
     expect((await memories(who)).map((m) => m.body)).toEqual(['Good one'])
     expect(await entries(who)).toHaveLength(1)
@@ -276,7 +410,10 @@ describe('safe to repeat and to fail (E10-REQ-26)', () => {
   it('changes nothing the second time, and calls no model', async () => {
     const who = await newCaller()
     await say(who, await mayConversation(who), [['user', 'hi']], { at: '2026-12-01T10:00:00Z' })
-    const call = model({ journal: [{ day: '2026-12-01', title: 'T', body: 'B' }], memories: [{ op: 'add', text: 'A fact' }] })
+    const call = model({
+      journal: [{ day: '2026-12-01', title: 'T', body: 'B' }],
+      memories: [{ op: 'add', text: 'A fact' }],
+    })
     await tidy(who, call)
     const [rows, mems] = [await entries(who), await memories(who)]
     await tidy(who, call)
@@ -305,7 +442,15 @@ describe('safe to repeat and to fail (E10-REQ-26)', () => {
     await tidy(who, model({}))
     const steps = await sql`select * from public.agent_run_steps where member_id = ${who.id}`
     expect(steps).toHaveLength(1)
-    expect(steps[0]).toMatchObject({ run_id: null, kind: 'model_call', model_class: 'light', model: 'scripted', input_tokens: 11, output_tokens: 7, error_code: null })
+    expect(steps[0]).toMatchObject({
+      run_id: null,
+      kind: 'model_call',
+      model_class: 'light',
+      model: 'scripted',
+      input_tokens: 11,
+      output_tokens: 7,
+      error_code: null,
+    })
     expect(JSON.stringify(steps)).not.toContain('SECRET-WORDS')
   })
 })
@@ -327,13 +472,29 @@ describe('a removed memory (BUG tidy-up brings back a removed memory)', () => {
   it('shows the removal as an onda line after the learner message, and keeps no memory when the model adds none', async () => {
     const who = await newCaller()
     const conv = await mayConversation(who)
-    await say(who, conv, [['user', 'I use Excel every day'], ['assistant', 'Good to know']], { at: '2026-12-01T10:00:00Z' })
+    await say(
+      who,
+      conv,
+      [
+        ['user', 'I use Excel every day'],
+        ['assistant', 'Good to know'],
+      ],
+      { at: '2026-12-01T10:00:00Z' },
+    )
     await removed(who, 'Uses Excel every day', '2026-12-01T10:05:00Z')
     await say(who, conv, [['user', 'Thanks']], { at: '2026-12-01T10:10:00Z' })
     const call = model({ journal: [], memories: [] })
     await tidy(who, call)
     expect(lines(call)).toEqual([
-      { day: '2026-12-01', lines: [{ from: 'learner', text: 'I use Excel every day' }, { from: 'may', text: 'Good to know' }, { from: 'onda', text: 'The learner removed this memory: "Uses Excel every day"' }, { from: 'learner', text: 'Thanks' }] },
+      {
+        day: '2026-12-01',
+        lines: [
+          { from: 'learner', text: 'I use Excel every day' },
+          { from: 'may', text: 'Good to know' },
+          { from: 'onda', text: 'The learner removed this memory: "Uses Excel every day"' },
+          { from: 'learner', text: 'Thanks' },
+        ],
+      },
     ])
     expect((await memories(who)).filter((m) => !m.is_deleted)).toEqual([])
   })
@@ -344,7 +505,15 @@ describe('a removed memory (BUG tidy-up brings back a removed memory)', () => {
     await removed(who, 'Uses Excel', '2026-12-03T09:00:00Z')
     const call = model({})
     await tidy(who, call)
-    expect(lines(call)).toEqual([{ day: '2026-12-01', lines: [{ from: 'learner', text: 'I use Excel' }, { from: 'onda', text: 'The learner removed this memory: "Uses Excel"' }] }])
+    expect(lines(call)).toEqual([
+      {
+        day: '2026-12-01',
+        lines: [
+          { from: 'learner', text: 'I use Excel' },
+          { from: 'onda', text: 'The learner removed this memory: "Uses Excel"' },
+        ],
+      },
+    ])
   })
 
   it('does not send a removal older than the first message of the pass, or one of another member', async () => {

@@ -20,7 +20,11 @@ export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('set-password'), (await searchParams).state)
   return (
     <ScreenShell>
-      <SetPasswordForm status={STATUS[state]} recovery={state === 'recovery'} nameOnly={state.startsWith('name-only')} />
+      <SetPasswordForm
+        status={STATUS[state]}
+        recovery={state === 'recovery'}
+        nameOnly={state.startsWith('name-only')}
+      />
     </ScreenShell>
   )
 }

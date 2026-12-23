@@ -26,7 +26,9 @@ export default async function Page({ params }: { params: Promise<{ questionId: s
     const explained = await explainEarlier(client, memberId, questionId)
     const index = question.choices.findIndex((c) => c.id === earlierChoiceId)
     const earlier: EarlierAnswer | undefined =
-      explained.success && index >= 0 ? { index, correct: explained.data.isCorrect, feedback: explained.data.explanation } : undefined
+      explained.success && index >= 0
+        ? { index, correct: explained.data.isCorrect, feedback: explained.data.explanation }
+        : undefined
 
     return (
       <ScreenShell exitHref="/lessons">

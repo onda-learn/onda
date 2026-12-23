@@ -1,6 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
-import { callers, draftLesson, insert, newCaller, publish, service, setMember, share, update, videoContent, type Callers } from '@/tests/support/onda-db'
+import {
+  callers,
+  draftLesson,
+  insert,
+  newCaller,
+  publish,
+  service,
+  setMember,
+  share,
+  update,
+  videoContent,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 
@@ -14,15 +26,35 @@ type Fixture = {
 // A lesson with a Video and a Quiz of two questions, each with a key.
 async function fixture(publishedBy?: string, authorId = c.admin.id): Promise<Fixture> {
   const lessonId = await draftLesson({ created_by: authorId })
-  const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
+  const videoId = (
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
+  ).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const questions: Fixture['questions'] = []
   for (const position of [1, 2]) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
-    const content = { prompt: `Question ${position}`, choices: [{ id: right, text: 'Right' }, { id: wrong, text: 'Wrong' }] }
-    const id = (await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position, content })).id as string
+    const content = {
+      prompt: `Question ${position}`,
+      choices: [
+        { id: right, text: 'Right' },
+        { id: wrong, text: 'Wrong' },
+      ],
+    }
+    const id = (
+      await insert('quiz_questions', {
+        activity_id: quizId,
+        lesson_id: lessonId,
+        kind: 'single_choice',
+        position,
+        content,
+      })
+    ).id as string
     const explanations = { [right]: `why ${position} right`, [wrong]: `why ${position} wrong` }
-    await insert('quiz_question_keys', { question_id: id, lesson_id: lessonId, key: { correct_choice_id: right, explanations } })
+    await insert('quiz_question_keys', {
+      question_id: id,
+      lesson_id: lessonId,
+      key: { correct_choice_id: right, explanations },
+    })
     questions.push({ id, right, wrong, explanations })
   }
   if (publishedBy) await publish(lessonId, publishedBy)
@@ -30,13 +62,25 @@ async function fixture(publishedBy?: string, authorId = c.admin.id): Promise<Fix
 }
 
 const attempts = async (memberId: string, lessonId: string) =>
-  (await service.from('question_attempts').select('id, question_id, is_correct, created_at').eq('member_id', memberId).eq('lesson_id', lessonId)).data ?? []
+  (
+    await service
+      .from('question_attempts')
+      .select('id, question_id, is_correct, created_at')
+      .eq('member_id', memberId)
+      .eq('lesson_id', lessonId)
+  ).data ?? []
 const progress = async (memberId: string, lessonId: string) =>
-  (await service.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId)).data ?? []
+  (await service.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId))
+    .data ?? []
 
-const answer = (who: Callers['member'], q: Fixture['questions'][number], choiceId: string, attemptId = crypto.randomUUID()) =>
-  scoreAnswer({ member: who.client, service }, who.id, { attemptId, questionId: q.id, choiceId })
-const finish = (who: Callers['member'], activityId: string) => completeActivity({ member: who.client, service }, who.id, { activityId })
+const answer = (
+  who: Callers['member'],
+  q: Fixture['questions'][number],
+  choiceId: string,
+  attemptId = crypto.randomUUID(),
+) => scoreAnswer({ member: who.client, service }, who.id, { attemptId, questionId: q.id, choiceId })
+const finish = (who: Callers['member'], activityId: string) =>
+  completeActivity({ member: who.client, service }, who.id, { activityId })
 
 beforeAll(async () => {
   c = await callers()
@@ -47,7 +91,10 @@ describe('scoreAnswer', () => {
     const f = await fixture(c.admin.id)
     const [q] = f.questions
     const wrong = await answer(c.member, q!, q!.wrong)
-    expect(wrong).toEqual({ success: true, data: { isCorrect: false, explanation: 'why 1 wrong', progressSaved: true } })
+    expect(wrong).toEqual({
+      success: true,
+      data: { isCorrect: false, explanation: 'why 1 wrong', progressSaved: true },
+    })
     const right = await answer(c.member, q!, q!.right)
     expect(right).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
     for (const r of [wrong, right]) expect(JSON.stringify(r)).not.toContain(q!.right.slice(0, 8))
@@ -75,7 +122,10 @@ describe('scoreAnswer', () => {
     const f = await fixture(c.admin.id)
     const attemptId = crypto.randomUUID()
     await answer(c.member, f.questions[0]!, f.questions[0]!.right, attemptId)
-    expect(await answer(c.other, f.questions[0]!, f.questions[0]!.right, attemptId)).toEqual({ success: false, error: 'conflict' })
+    expect(await answer(c.other, f.questions[0]!, f.questions[0]!.right, attemptId)).toEqual({
+      success: false,
+      error: 'conflict',
+    })
   })
 
   it('keeps every attempt of a member, retries included, with its time (E01-REQ-25.1)', async () => {
@@ -153,12 +203,18 @@ describe('completeActivity', () => {
   })
 })
 
-describe('the author\'s preview of a draft (E01-REQ-22.2)', () => {
+describe("the author's preview of a draft (E01-REQ-22.2)", () => {
   it('scores with the key and stores no attempt and no progress', async () => {
     const f = await fixture()
     const q = f.questions[0]!
-    expect(await answer(c.admin, q, q.right)).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
-    expect(await answer(c.admin, f.questions[1]!, f.questions[1]!.wrong)).toMatchObject({ success: true, data: { isCorrect: false } })
+    expect(await answer(c.admin, q, q.right)).toEqual({
+      success: true,
+      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+    })
+    expect(await answer(c.admin, f.questions[1]!, f.questions[1]!.wrong)).toMatchObject({
+      success: true,
+      data: { isCorrect: false },
+    })
     expect(await finish(c.admin, f.videoId)).toEqual({ success: true, data: { saved: false } })
     expect(await finish(c.admin, f.quizId)).toEqual({ success: true, data: { saved: false } })
     expect(await attempts(c.admin.id, f.lessonId)).toEqual([])
@@ -169,13 +225,21 @@ describe('the author\'s preview of a draft (E01-REQ-22.2)', () => {
   it('lets a member preview their own draft: it scores on the server and stores nothing', async () => {
     const f = await fixture(undefined, c.member.id)
     const [q1, q2] = f.questions
-    expect(await answer(c.member, q1!, q1!.right)).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
-    expect(await answer(c.member, q2!, q2!.wrong)).toMatchObject({ success: true, data: { isCorrect: false, explanation: 'why 2 wrong' } })
+    expect(await answer(c.member, q1!, q1!.right)).toEqual({
+      success: true,
+      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+    })
+    expect(await answer(c.member, q2!, q2!.wrong)).toMatchObject({
+      success: true,
+      data: { isCorrect: false, explanation: 'why 2 wrong' },
+    })
     expect(await finish(c.member, f.videoId)).toEqual({ success: true, data: { saved: false } })
     expect(await finish(c.member, f.quizId)).toEqual({ success: true, data: { saved: false } })
     expect(await attempts(c.member.id, f.lessonId)).toEqual([])
     expect(await progress(c.member.id, f.lessonId)).toEqual([])
-    expect((await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data).toEqual([])
+    expect(
+      (await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data,
+    ).toEqual([])
   })
 
   it('shows a member nothing of a draft', async () => {
@@ -199,13 +263,18 @@ describe('a shared lesson (E11-REQ-44)', () => {
     await share(f.lessonId)
     for (const who of [c.member, c.other]) {
       const [q0, q1] = f.questions
-      expect(await answer(who, q0!, q0!.right)).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
+      expect(await answer(who, q0!, q0!.right)).toEqual({
+        success: true,
+        data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+      })
       await answer(who, q1!, q1!.wrong)
       expect(await finish(who, f.videoId)).toEqual({ success: true, data: { saved: true } })
       expect(await attempts(who.id, f.lessonId)).toHaveLength(2)
       expect((await progress(who.id, f.lessonId)).map((p) => p.activity_id)).toContain(f.videoId)
     }
-    const items = (await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data ?? []
+    const items =
+      (await service.from('review_items').select('id').eq('member_id', c.member.id).eq('lesson_id', f.lessonId)).data ??
+      []
     expect(items.length).toBeGreaterThan(0)
   })
 
@@ -215,12 +284,18 @@ describe('a shared lesson (E11-REQ-44)', () => {
     await answer(c.member, f.questions[0]!, f.questions[0]!.right)
     await update('lessons', { id: f.lessonId }, { is_deleted: true })
     expect(await attempts(c.member.id, f.lessonId)).toHaveLength(1)
-    expect(await answer(c.member, f.questions[1]!, f.questions[1]!.right)).toEqual({ success: false, error: 'not_found' })
+    expect(await answer(c.member, f.questions[1]!, f.questions[1]!.right)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
   })
 
   it('refuses a suspended member', async () => {
     const f = await fixture(undefined, c.other.id)
     await share(f.lessonId)
-    expect(await answer(c.suspended, f.questions[0]!, f.questions[0]!.right)).toEqual({ success: false, error: 'forbidden' })
+    expect(await answer(c.suspended, f.questions[0]!, f.questions[0]!.right)).toEqual({
+      success: false,
+      error: 'forbidden',
+    })
   })
 })

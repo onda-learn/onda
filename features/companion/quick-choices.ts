@@ -41,15 +41,36 @@ export function quickChoices(s: CardState): Choice[] {
 // What a quick choice stores and sends to the model: one fixed English sentence, and the choice's name in `context.choice`.
 // The learner never reads this text. The thread shows the choice's message key, so it follows the interface language.
 // A choice that only leaves Mây sends nothing.
-const SENTENCE = { explain: 'Explain this part.', another: 'Give me another example.', hint: 'Give me a hint.', rolePlay: 'Let us role-play.', again: 'Let us role-play again.' } as const
+const SENTENCE = {
+  explain: 'Explain this part.',
+  another: 'Give me another example.',
+  hint: 'Give me a hint.',
+  rolePlay: 'Let us role-play.',
+  again: 'Let us role-play again.',
+} as const
 
 export function choiceMessage(c: Choice): { text: string; choice: string } | null {
   return c.kind in SENTENCE ? { text: SENTENCE[c.kind as keyof typeof SENTENCE], choice: c.kind } : null
 }
 
 // The message key of a choice's label, in the `companion` group. A hint's label carries its number.
-export const CHOICE_KEY = { explain: 'choiceExplain', another: 'choiceAnother', resume: 'choiceResume', keepReading: 'choiceKeepReading', alone: 'choiceAlone', rolePlay: 'choiceRolePlay', again: 'choiceAgain', end: 'choiceEnd' } as const
+export const CHOICE_KEY = {
+  explain: 'choiceExplain',
+  another: 'choiceAnother',
+  resume: 'choiceResume',
+  keepReading: 'choiceKeepReading',
+  alone: 'choiceAlone',
+  rolePlay: 'choiceRolePlay',
+  again: 'choiceAgain',
+  end: 'choiceEnd',
+} as const
 
 // The skill a quick choice starts its run with, by the choice's name. A typed message starts none.
-const ENTRY_SKILL: Record<string, string> = { explain: 'explain-passage', another: 'explain-passage', hint: 'guide-with-questions', rolePlay: 'role-play', again: 'role-play' }
+const ENTRY_SKILL: Record<string, string> = {
+  explain: 'explain-passage',
+  another: 'explain-passage',
+  hint: 'guide-with-questions',
+  rolePlay: 'role-play',
+  again: 'role-play',
+}
 export const entrySkill = (choice: string | undefined) => (choice ? ENTRY_SKILL[choice] : undefined)

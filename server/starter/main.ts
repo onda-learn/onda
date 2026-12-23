@@ -7,7 +7,9 @@ import { loadStarter, pickLanguages } from './load.ts'
 // Arguments: `en`, `vi` or both; none takes the installation's default language.
 try {
   const languages = pickLanguages(process.argv.slice(2), defaultLocale())
-  await loadStarter(createWorkerServiceClient() as unknown as SupabaseClient, languages, (line) => console.log(`starter: ${line}`))
+  await loadStarter(createWorkerServiceClient() as unknown as SupabaseClient, languages, (line) =>
+    console.log(`starter: ${line}`),
+  )
 } catch (error) {
   console.error(`starter: ${error instanceof Error ? error.message : error}`)
   process.exitCode = 1

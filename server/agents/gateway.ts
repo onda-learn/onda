@@ -1,5 +1,13 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { APICallError, embedMany, generateImage, jsonSchema, streamText, tool, type ModelMessage as SdkMessage } from 'ai'
+import {
+  APICallError,
+  embedMany,
+  generateImage,
+  jsonSchema,
+  streamText,
+  tool,
+  type ModelMessage as SdkMessage,
+} from 'ai'
 import { callScripted } from './scripted-model.ts'
 import { ModelError, type ModelMessage, type ModelReply, type ModelRequest, type ToolCall } from './model-types.ts'
 
@@ -49,11 +57,22 @@ export function isModelConfigured(env: Env = process.env, cls: ModelClass = 'dia
 // The silence that ends a call: no byte from the provider for this long, before or during the reply.
 const IDLE_MS = 60_000
 
-export type CallOptions = { modelClass: ModelClass; maxOutputTokens: number; signal: AbortSignal; onText?: (text: string) => void; idleMs?: number; env?: Env }
+export type CallOptions = {
+  modelClass: ModelClass
+  maxOutputTokens: number
+  signal: AbortSignal
+  onText?: (text: string) => void
+  idleMs?: number
+  env?: Env
+}
 
 // A code and nothing else: provider text can hold the prompt, the reply or a key. A refused request is
 // not retried; an outage, a timeout or a rate limit is.
-const refusals: Record<number, string> = { 401: 'model_unauthorized', 403: 'model_unauthorized', 404: 'model_not_found' }
+const refusals: Record<number, string> = {
+  401: 'model_unauthorized',
+  403: 'model_unauthorized',
+  404: 'model_not_found',
+}
 
 function toModelError(error: unknown): ModelError {
   if (error instanceof ModelError) return error
@@ -63,7 +82,8 @@ function toModelError(error: unknown): ModelError {
 
 function fromStatus(status: number): ModelError {
   if (status === 429) return new ModelError('model_rate_limited', true)
-  if (status >= 400 && status < 500 && status !== 408) return new ModelError(refusals[status] ?? 'model_bad_request', false)
+  if (status >= 400 && status < 500 && status !== 408)
+    return new ModelError(refusals[status] ?? 'model_bad_request', false)
   return new ModelError('model_unavailable', true)
 }
 
@@ -72,10 +92,31 @@ const sdkMessages = (messages: ModelMessage[]): SdkMessage[] =>
   messages.map((m): SdkMessage => {
     if (m.role === 'tool') {
       // The result is text already: a skill's body as it is, any other result inside its marker.
-      return { role: 'tool', content: [{ type: 'tool-result', toolCallId: m.toolCallId, toolName: m.toolName, output: { type: m.isError ? 'error-text' : 'text', value: m.content } }] }
+      return {
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolCallId: m.toolCallId,
+            toolName: m.toolName,
+            output: { type: m.isError ? 'error-text' : 'text', value: m.content },
+          },
+        ],
+      }
     }
     if (m.role === 'assistant' && m.toolCalls?.length) {
-      return { role: 'assistant', content: [...(m.content ? [{ type: 'text' as const, text: m.content }] : []), ...m.toolCalls.map((c) => ({ type: 'tool-call' as const, toolCallId: c.id, toolName: c.name, input: c.input }))] }
+      return {
+        role: 'assistant',
+        content: [
+          ...(m.content ? [{ type: 'text' as const, text: m.content }] : []),
+          ...m.toolCalls.map((c) => ({
+            type: 'tool-call' as const,
+            toolCallId: c.id,
+            toolName: c.name,
+            input: c.input,
+          })),
+        ],
+      }
     }
     return { role: m.role, content: m.content }
   })
@@ -83,7 +124,11 @@ const sdkMessages = (messages: ModelMessage[]): SdkMessage[] =>
 // A tool with no `execute`: the SDK reports the call and runs nothing. Onda's own loop runs each call as a step, and
 // validates its arguments, so the schema here is only what the model reads.
 const sdkTools = (tools: ModelRequest['tools']) =>
-  tools?.length ? Object.fromEntries(tools.map((t) => [t.name, tool({ description: t.description, inputSchema: jsonSchema(t.inputSchema) })])) : undefined
+  tools?.length
+    ? Object.fromEntries(
+        tools.map((t) => [t.name, tool({ description: t.description, inputSchema: jsonSchema(t.inputSchema) })]),
+      )
+    : undefined
 
 export async function callModel(request: ModelRequest, opts: CallOptions): Promise<ModelReply> {
   const env = opts.env ?? process.env
@@ -107,7 +152,12 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
     }, opts.idleMs ?? IDLE_MS)
   }
 
-  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined, includeUsage: true })
+  const endpoint = createOpenAICompatible({
+    name: 'onda',
+    baseURL,
+    apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined,
+    includeUsage: true,
+  })
   let text = ''
   const toolCalls: ToolCall[] = []
   let firstTokenAt: Date | null = null
@@ -117,7 +167,16 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
   try {
     watch()
     // The SDK retries and logs on its own; the job retries, and a log line never holds provider text.
-    const result = streamText({ model: endpoint.chatModel(modelId), system: request.system, messages: sdkMessages(request.messages), tools: sdkTools(request.tools), maxOutputTokens: opts.maxOutputTokens, maxRetries: 0, abortSignal: AbortSignal.any([opts.signal, idle.signal]), onError: () => {} })
+    const result = streamText({
+      model: endpoint.chatModel(modelId),
+      system: request.system,
+      messages: sdkMessages(request.messages),
+      tools: sdkTools(request.tools),
+      maxOutputTokens: opts.maxOutputTokens,
+      maxRetries: 0,
+      abortSignal: AbortSignal.any([opts.signal, idle.signal]),
+      onError: () => {},
+    })
     for await (const part of result.fullStream) {
       watch()
       if (part.type === 'text-delta') {
@@ -132,7 +191,11 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
       } else if (part.type === 'finish') {
         if (part.finishReason === 'length') finish = 'length'
         const total = part.totalUsage
-        usage = { inputTokens: total.inputTokens ?? 0, outputTokens: total.outputTokens ?? 0, cachedInputTokens: total.inputTokenDetails.cacheReadTokens ?? 0 }
+        usage = {
+          inputTokens: total.inputTokens ?? 0,
+          outputTokens: total.outputTokens ?? 0,
+          cachedInputTokens: total.inputTokenDetails.cacheReadTokens ?? 0,
+        }
       } else if (part.type === 'error') {
         throw part.error
       }
@@ -144,7 +207,16 @@ export async function callModel(request: ModelRequest, opts: CallOptions): Promi
   }
   if (timedOut && !opts.signal.aborted) throw new ModelError('model_timeout', true)
   if (opts.signal.aborted) finish = 'stopped'
-  return { text, toolCalls: finish === 'stop' ? toolCalls : [], model: answered, finish, ...usage, startedAt, firstTokenAt, endedAt: new Date() }
+  return {
+    text,
+    toolCalls: finish === 'stop' ? toolCalls : [],
+    model: answered,
+    finish,
+    ...usage,
+    startedAt,
+    firstTokenAt,
+    endedAt: new Date(),
+  }
 }
 
 // The embedding model, as `openai-compatible:<model id>`. It stands outside the class chain: an unset setting means
@@ -157,7 +229,10 @@ export function embeddingModel(env: Env = process.env): string | undefined {
 const EMBED_BATCH = 64
 
 // One vector per text, in order, and the setting that made them (stored with each piece, so a changed setting is seen).
-export async function embed(texts: string[], opts: { signal?: AbortSignal; env?: Env } = {}): Promise<{ model: string; vectors: number[][] }> {
+export async function embed(
+  texts: string[],
+  opts: { signal?: AbortSignal; env?: Env } = {},
+): Promise<{ model: string; vectors: number[][] }> {
   const env = opts.env ?? process.env
   const model = embeddingModel(env)
   if (!model) throw new ModelError('no_embedding_model', false)
@@ -166,13 +241,22 @@ export async function embed(texts: string[], opts: { signal?: AbortSignal; env?:
   if (provider !== 'openai-compatible' || !modelId) throw new ModelError('unknown_provider', false)
   const baseURL = env.ONDA_MODEL_BASE_URL?.trim()
   if (!baseURL) throw new ModelError('provider_not_configured', false)
-  const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined })
+  const endpoint = createOpenAICompatible({
+    name: 'onda',
+    baseURL,
+    apiKey: env.ONDA_MODEL_API_KEY?.trim() || undefined,
+  })
   const vectors: number[][] = []
   try {
     for (let i = 0; i < texts.length; i += EMBED_BATCH) {
       const batch = texts.slice(i, i + EMBED_BATCH)
       // The caller retries; a silent endpoint ends the call after a minute.
-      const result = await embedMany({ model: endpoint.embeddingModel(modelId), values: batch, maxRetries: 0, abortSignal: AbortSignal.any([AbortSignal.timeout(IDLE_MS), ...(opts.signal ? [opts.signal] : [])]) })
+      const result = await embedMany({
+        model: endpoint.embeddingModel(modelId),
+        values: batch,
+        maxRetries: 0,
+        abortSignal: AbortSignal.any([AbortSignal.timeout(IDLE_MS), ...(opts.signal ? [opts.signal] : [])]),
+      })
       if (result.embeddings.length !== batch.length) throw new ModelError('model_error', true)
       vectors.push(...result.embeddings)
     }
@@ -193,21 +277,30 @@ export function imageModel(env: Env = process.env): string | undefined {
 export const isImageModelConfigured = (env: Env = process.env) => imageModel(env) !== undefined
 
 // What the scripted image model returns: one pixel, a valid PNG, so tests need no network.
-const SCRIPTED_PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'))
+const SCRIPTED_PNG = Uint8Array.from(
+  Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    'base64',
+  ),
+)
 
 // A generation ends when the endpoint stays silent this long; a local image model can be slow.
 const IMAGE_MS = 120_000
 
 // One image for one prompt: its bytes, and the setting that made it (for the step that records the call). The caller
 // checks the bytes; the declared type is not trusted.
-export async function generateImageBytes(prompt: string, opts: { signal?: AbortSignal; env?: Env } = {}): Promise<{ model: string; bytes: Uint8Array }> {
+export async function generateImageBytes(
+  prompt: string,
+  opts: { signal?: AbortSignal; env?: Env } = {},
+): Promise<{ model: string; bytes: Uint8Array }> {
   const env = opts.env ?? process.env
   const model = imageModel(env)
   if (!model) throw new ModelError('no_model', false)
   if (model === 'scripted') return { model, bytes: SCRIPTED_PNG }
   const [provider, ...rest] = model.split(':')
   const modelId = rest.join(':')
-  if ((provider !== 'openai-compatible' && provider !== 'openai-compatible-chat') || !modelId) throw new ModelError('unknown_provider', false)
+  if ((provider !== 'openai-compatible' && provider !== 'openai-compatible-chat') || !modelId)
+    throw new ModelError('unknown_provider', false)
   const baseURL = env.ONDA_MODEL_BASE_URL?.trim()
   if (!baseURL) throw new ModelError('provider_not_configured', false)
   const apiKey = env.ONDA_MODEL_API_KEY?.trim() || undefined
@@ -218,7 +311,11 @@ export async function generateImageBytes(prompt: string, opts: { signal?: AbortS
       const res = await fetch(`${baseURL.replace(/\/+$/, '')}/chat/completions`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
-        body: JSON.stringify({ model: modelId, messages: [{ role: 'user', content: prompt }], modalities: ['text', 'image'] }),
+        body: JSON.stringify({
+          model: modelId,
+          messages: [{ role: 'user', content: prompt }],
+          modalities: ['text', 'image'],
+        }),
         signal: abortSignal,
       })
       if (!res.ok) throw fromStatus(res.status)
@@ -233,7 +330,13 @@ export async function generateImageBytes(prompt: string, opts: { signal?: AbortS
   }
   const endpoint = createOpenAICompatible({ name: 'onda', baseURL, apiKey })
   try {
-    const result = await generateImage({ model: endpoint.imageModel(modelId), prompt, n: 1, maxRetries: 0, abortSignal })
+    const result = await generateImage({
+      model: endpoint.imageModel(modelId),
+      prompt,
+      n: 1,
+      maxRetries: 0,
+      abortSignal,
+    })
     return { model, bytes: result.image.uint8Array }
   } catch (error) {
     throw toModelError(error)

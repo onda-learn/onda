@@ -32,7 +32,8 @@ export function parseSkill(text: string): Skill {
     }
   }
   const { name, description } = fields
-  if (!name || name.length > 64 || !NAME.test(name)) throw new Error('a skill name is 1 to 64 lowercase letters, digits and single hyphens')
+  if (!name || name.length > 64 || !NAME.test(name))
+    throw new Error('a skill name is 1 to 64 lowercase letters, digits and single hyphens')
   if (!description || description.length > 1024) throw new Error('a skill description is 1 to 1024 characters')
   return { name, description, tools: (metadata.tools ?? '').split(/\s+/).filter(Boolean), body: match[2]!.trim() }
 }

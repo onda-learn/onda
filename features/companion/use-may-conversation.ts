@@ -2,8 +2,17 @@
 
 import { useCallback, useEffect, useReducer, useState } from 'react'
 import { loadOlderMessagesAction } from '@/features/companion/actions/agent-run-fetch-actions'
-import { openMayAction, startAgentRunAction, stopAgentRunAction } from '@/features/companion/actions/agent-run-mutation-actions'
-import { initialThread, threadReducer, type LoadedConversation, type MessageContext } from '@/features/companion/conversation'
+import {
+  openMayAction,
+  startAgentRunAction,
+  stopAgentRunAction,
+} from '@/features/companion/actions/agent-run-mutation-actions'
+import {
+  initialThread,
+  threadReducer,
+  type LoadedConversation,
+  type MessageContext,
+} from '@/features/companion/conversation'
 import { entrySkill } from '@/features/companion/quick-choices'
 import { useSupabaseSettings } from '@/features/shared/supabase-settings'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
@@ -33,9 +42,22 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     const stop = new AbortController()
     void (async () => {
       // The Supabase client is about 90 KB. It loads when a run starts, not with every lesson screen.
-      const [{ browserClient }, { followRun }] = await Promise.all([import('@/features/companion/browser-client'), import('@/features/companion/run-stream')])
+      const [{ browserClient }, { followRun }] = await Promise.all([
+        import('@/features/companion/browser-client'),
+        import('@/features/companion/run-stream'),
+      ])
       for await (const part of followRun(browserClient(supabase), runId, stop.signal)) {
-        dispatch(part.ended ? { type: 'ended', status: part.ended.status, text: part.text, declined: part.declined, declinedLanguage: part.declinedLanguage } : { type: 'text', text: part.text })
+        dispatch(
+          part.ended
+            ? {
+                type: 'ended',
+                status: part.ended.status,
+                text: part.text,
+                declined: part.declined,
+                declinedLanguage: part.declinedLanguage,
+              }
+            : { type: 'text', text: part.text },
+        )
       }
     })().catch(() => {
       if (!stop.signal.aborted) dispatch({ type: 'refused' })
@@ -49,7 +71,16 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
       if (status === 'replying') return
       const message = { id: newAttemptId(), role: 'user' as const, text, context, at: new Date().toISOString() }
       dispatch({ type: 'send', message })
-      const started = await attempt(() => startAgentRunAction({ messageId: message.id, agentKey, lessonId, text, context, entrySkill: entrySkill(context.choice) }))
+      const started = await attempt(() =>
+        startAgentRunAction({
+          messageId: message.id,
+          agentKey,
+          lessonId,
+          text,
+          context,
+          entrySkill: entrySkill(context.choice),
+        }),
+      )
       if (started.success) dispatch({ type: 'started', runId: started.data.runId })
       else if (!leave(started.error)) dispatch({ type: 'refused' })
     },
@@ -91,5 +122,17 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
   // The first meeting's greeting is a run that the home page started: follow it like any reply.
   const follow = useCallback((started: string) => dispatch({ type: 'opened', runId: started }), [])
 
-  return { messages: state.messages, status, partial: state.partial, hasMore: state.hasMore, loadingOlder, send, stop, retry, open, loadOlder, follow }
+  return {
+    messages: state.messages,
+    status,
+    partial: state.partial,
+    hasMore: state.hasMore,
+    loadingOlder,
+    send,
+    stop,
+    retry,
+    open,
+    loadOlder,
+    follow,
+  }
 }

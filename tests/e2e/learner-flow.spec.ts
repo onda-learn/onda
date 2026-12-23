@@ -34,7 +34,8 @@ async function signOut(page: Page) {
   await expect(page).toHaveURL(/\/sign-in$/)
 }
 
-const lessonId = async (title: string) => (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
+const lessonId = async (title: string) =>
+  (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
 const SAMPLE = 'Open and closed questions'
 
 // The test player (NEXT_PUBLIC_ONDA_E2E) exposes the events a real player reports. `time` takes the playback second.
@@ -48,17 +49,28 @@ const choice = (page: Page, text: string) => page.getByRole('button', { name: ne
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
 
 // A next-action request is a Server Action call.
-const isAction = (r: { method(): string; headers(): Record<string, string> }) => r.method() === 'POST' && 'next-action' in r.headers()
+const isAction = (r: { method(): string; headers(): Record<string, string> }) =>
+  r.method() === 'POST' && 'next-action' in r.headers()
 
-const progressOf = async (memberId: string) => (await service.from('activity_progress').select('activity_id').eq('member_id', memberId)).data ?? []
-const attemptsOf = async (memberId: string) => (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
+const progressOf = async (memberId: string) =>
+  (await service.from('activity_progress').select('activity_id').eq('member_id', memberId)).data ?? []
+const attemptsOf = async (memberId: string) =>
+  (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
-test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({ page }) => {
+test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({
+  page,
+}) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
   const titles = await page.locator('main a[href^="/lessons/"] > span:first-child').allTextContents()
   expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)))
-  expect(titles).toEqual(expect.arrayContaining(['Ask follow-up questions', 'Open and closed questions', 'Questions that open a one-on-one']))
+  expect(titles).toEqual(
+    expect.arrayContaining([
+      'Ask follow-up questions',
+      'Open and closed questions',
+      'Questions that open a one-on-one',
+    ]),
+  )
   expect(titles).not.toContain('Listen before you ask (draft)')
   await expect(page.getByRole('link', { name: 'Asking better questions' }).first()).toBeVisible()
 
@@ -174,7 +186,9 @@ test('a video that ends before another video offers to play it (E01-REQ-06.1)', 
 
 // The test player replaces the real one, so this proves the renewal flow around it, not the playback of the file.
 // The playback itself is checked against Storage in the integration tests.
-test('an uploaded video asks the server for a new link once after a playback error, then shows the error state (ADR-0013)', async ({ page }) => {
+test('an uploaded video asks the server for a new link once after a playback error, then shows the error state (ADR-0013)', async ({
+  page,
+}) => {
   const id = await lessonId('Uploaded video sample')
   await signInAs(page, await newMember())
   await page.goto(`/lessons/${id}/1`)
@@ -194,7 +208,9 @@ test('an uploaded video asks the server for a new link once after a playback err
   await expect(page.getByRole('button', { name: m('lesson.retry') })).toBeVisible()
 })
 
-test('the video states: loading, error with Retry, save failed with Retry saving (E01-REQ-04.2, 08.1, 18.2)', async ({ page }) => {
+test('the video states: loading, error with Retry, save failed with Retry saving (E01-REQ-04.2, 08.1, 18.2)', async ({
+  page,
+}) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
   await signInAs(page, who)
@@ -221,7 +237,9 @@ test('the video states: loading, error with Retry, save failed with Retry saving
   expect(await progressOf(who.id)).toHaveLength(1)
 })
 
-test('the quiz states: checking blocks a second submit; offline keeps the choice and retries (E01-REQ-09.4, 18.1, 18.3)', async ({ page }) => {
+test('the quiz states: checking blocks a second submit; offline keeps the choice and retries (E01-REQ-09.4, 18.1, 18.3)', async ({
+  page,
+}) => {
   const who = await newMember()
   const id = await lessonId(SAMPLE)
   await signInAs(page, who)
@@ -269,7 +287,9 @@ test('an admin opens a draft by its link and sees the learner screens (E01-REQ-2
   await expect(page.getByText(m('lesson.preview'))).toBeVisible()
 })
 
-test('a member who loses the lesson sees the access-lost state and no lesson content (E01-REQ-19.1)', async ({ page }) => {
+test('a member who loses the lesson sees the access-lost state and no lesson content (E01-REQ-19.1)', async ({
+  page,
+}) => {
   const who = await newMember()
   const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
   const t = await lessonTree({ publishedBy: admin.data!.id as string })
@@ -283,16 +303,24 @@ test('a member who loses the lesson sees the access-lost state and no lesson con
   await expect(page.getByText('Soon gone')).toHaveCount(0)
 })
 
-test('a lesson page sets a Content-Security-Policy whose frame hosts are the allow-list (E01-REQ-04.3)', async ({ page }) => {
+test('a lesson page sets a Content-Security-Policy whose frame hosts are the allow-list (E01-REQ-04.3)', async ({
+  page,
+}) => {
   await signInAs(page, seedAccounts.member)
   const response = await page.goto('/lessons')
   const policy = response!.headers()['content-security-policy'] ?? ''
-  const frames = policy.split(';').map((d) => d.trim().split(/\s+/)).find(([n]) => n === 'frame-src')!.slice(1)
+  const frames = policy
+    .split(';')
+    .map((d) => d.trim().split(/\s+/))
+    .find(([n]) => n === 'frame-src')!
+    .slice(1)
   expect(frames.sort()).toEqual(['https://player.vimeo.com', 'https://www.youtube.com'])
 })
 
 // Item 1: the loading state ends on the player's ready signal, and no Onda mark ever takes a tap meant for the player.
-test('the video loading state ends on ready and its mark never takes pointer events (BUG video-loading-never-ends)', async ({ page }) => {
+test('the video loading state ends on ready and its mark never takes pointer events (BUG video-loading-never-ends)', async ({
+  page,
+}) => {
   const who = await newMember()
   await signInAs(page, who)
   await page.goto(`/lessons/${await lessonId(SAMPLE)}/1`)
@@ -302,12 +330,17 @@ test('the video loading state ends on ready and its mark never takes pointer eve
   await player(page, 'ready')
   await expect(page.getByText(m('lesson.loading'))).toHaveCount(0)
   const box = (await slot.boundingBox())!
-  const top = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.tagName, [box.x + box.width / 2, box.y + box.height / 2])
+  const top = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.tagName,
+    [box.x + box.width / 2, box.y + box.height / 2],
+  )
   expect(top).not.toBe('SPAN')
 })
 
 // Item 2: focus follows the learner through Check, Try again and Continue.
-test('keyboard focus lands on the feedback after Check, then Tab reaches Try again, then Continue (BUG keyboard-focus-lost-after-check)', async ({ page }) => {
+test('keyboard focus lands on the feedback after Check, then Tab reaches Try again, then Continue (BUG keyboard-focus-lost-after-check)', async ({
+  page,
+}) => {
   const who = await newMember()
   await signInAs(page, who)
   await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
@@ -345,7 +378,9 @@ test('review keeps "show my earlier answer" after Check (BUG review-reveal-missi
 })
 
 // Item 4: a Continue that leads back to an unfinished activity says so.
-test('Continue that returns to a skipped video says what is left (skipped video strands the learner)', async ({ page }) => {
+test('Continue that returns to a skipped video says what is left (skipped video strands the learner)', async ({
+  page,
+}) => {
   const who = await newMember()
   const { id } = await twoVideoLesson()
   await signInAs(page, who)
@@ -379,7 +414,10 @@ test('the progress bar tells the current segment from completed and upcoming one
   await player(page, 'ended')
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
   const colour = (n: number) =>
-    page.getByRole('link', { name: m('lesson.openActivity').replace('{n}', String(n)) }).locator('span span').evaluate((e) => getComputedStyle(e).backgroundColor)
+    page
+      .getByRole('link', { name: m('lesson.openActivity').replace('{n}', String(n)) })
+      .locator('span span')
+      .evaluate((e) => getComputedStyle(e).backgroundColor)
   const [done, current, upcoming] = [await colour(1), await colour(2), await colour(3)]
   expect(new Set([done, current, upcoming]).size).toBe(3)
 })
@@ -392,8 +430,26 @@ async function twoVideoLesson() {
   await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 2, content: videoContent })
   const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 3 })).id as string
   const [a, b] = [crypto.randomUUID(), crypto.randomUUID()]
-  const q = (await insert('quiz_questions', { activity_id: quiz, lesson_id: id, kind: 'single_choice', position: 1, content: { prompt: 'Pick', choices: [{ id: a, text: 'A' }, { id: b, text: 'B' }] } })).id as string
-  await insert('quiz_question_keys', { question_id: q, lesson_id: id, key: { correct_choice_id: a, explanations: { [a]: 'yes', [b]: 'no' } } })
+  const q = (
+    await insert('quiz_questions', {
+      activity_id: quiz,
+      lesson_id: id,
+      kind: 'single_choice',
+      position: 1,
+      content: {
+        prompt: 'Pick',
+        choices: [
+          { id: a, text: 'A' },
+          { id: b, text: 'B' },
+        ],
+      },
+    })
+  ).id as string
+  await insert('quiz_question_keys', {
+    question_id: q,
+    lesson_id: id,
+    key: { correct_choice_id: a, explanations: { [a]: 'yes', [b]: 'no' } },
+  })
   await publish(id, admin.data!.id as string)
   return { id }
 }

@@ -37,7 +37,12 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 }
 
 async function visit(browser: Browser, baseURL: string, locale: 'en' | 'vi', width: number, name: string) {
-  const context = await browser.newContext({ baseURL, locale, extraHTTPHeaders: { 'Accept-Language': locale }, viewport: { width, height: 844 } })
+  const context = await browser.newContext({
+    baseURL,
+    locale,
+    extraHTTPHeaders: { 'Accept-Language': locale },
+    viewport: { width, height: 844 },
+  })
   const page = await context.newPage()
   await page.goto('/sign-in')
   await shot(page, `sign-in-${locale}-${width}`)
@@ -47,7 +52,8 @@ async function visit(browser: Browser, baseURL: string, locale: 'en' | 'vi', wid
   await page.locator('form button[type=submit]').click()
   await expect(page).toHaveURL(/\/$/)
   if (locale === 'vi' && width === 320) await shot(page, 'home-vi-320')
-  const id = (await service.from('lessons').select('id').eq('title', 'Open and closed questions').single()).data!.id as string
+  const id = (await service.from('lessons').select('id').eq('title', 'Open and closed questions').single()).data!
+    .id as string
   await page.goto(`/lessons/${id}/2`)
   await page.locator('[role=group] button').first().click()
   await shot(page, `${name}-${locale}-${width}`)
@@ -65,15 +71,29 @@ async function wideMaps(browser: Browser, baseURL: string) {
     trees.push(t)
   }
   const who = await member()
-  for (const t of trees.slice(0, 4)) for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
-  const context = await browser.newContext({ baseURL, locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport: { width: 1280, height: 800 } })
+  for (const t of trees.slice(0, 4))
+    for (const activityId of [t.videoId, t.quizId])
+      await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
+  const context = await browser.newContext({
+    baseURL,
+    locale: 'en',
+    extraHTTPHeaders: { 'Accept-Language': 'en' },
+    viewport: { width: 1280, height: 800 },
+  })
   const page = await context.newPage()
   await signInAs(page, who, baseURL)
   for (const theme of ['space', 'islands', 'mountains']) {
-    const courseId = (await insert('courses', { title: 'Everyday conversations', status: 'published', theme })).id as string
+    const courseId = (await insert('courses', { title: 'Everyday conversations', status: 'published', theme }))
+      .id as string
     for (const [s, stage] of ['Opening', 'Listening', 'Closing'].entries()) {
       const lectureId = (await insert('lectures', { course_id: courseId, title: stage, position: s + 1 })).id as string
-      for (const k of [0, 1, 2]) await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: trees[s * 3 + k]!.lessonId, position: k + 1 })
+      for (const k of [0, 1, 2])
+        await insert('lecture_lessons', {
+          lecture_id: lectureId,
+          course_id: courseId,
+          lesson_id: trees[s * 3 + k]!.lessonId,
+          position: k + 1,
+        })
     }
     await page.goto(`/courses/${courseId}`)
     await expect(page.getByRole('heading', { level: 1, name: 'Everyday conversations' })).toBeVisible()
@@ -81,7 +101,10 @@ async function wideMaps(browser: Browser, baseURL: string) {
     await shot(page, `course-map-wide-${theme}`)
     if (theme === 'space') {
       await page.setViewportSize({ width: 390, height: 844 })
-      await page.getByRole('list', { name: m('courseMap.mapLabel') }).getByRole('button', { name: 'Listening' }).click()
+      await page
+        .getByRole('list', { name: m('courseMap.mapLabel') })
+        .getByRole('button', { name: 'Listening' })
+        .click()
       await expect(page.getByRole('dialog')).toBeVisible()
       await page.screenshot({ path: `${OUT}/course-map-stage.png` })
       await page.keyboard.press('Escape')
@@ -138,7 +161,14 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await page.getByRole('link', { name: m('summary.ocean') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   // The new coral grows in first; shoot the finished reef.
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)))
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ),
+  )
   await shot(page, 'my-ocean')
   await page.goBack()
 
@@ -146,7 +176,10 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   // The home page, with the coral this member just earned and the action naming the next lesson.
   await expect(page.getByRole('link', { name: m('home.keepLearning'), exact: true })).toBeVisible()
   await shot(page, 'home')
-  await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.lessons') }).click()
+  await page
+    .getByRole('navigation', { name: m('nav.label') })
+    .getByRole('link', { name: m('nav.lessons') })
+    .click()
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
   await shot(page, 'lesson-list')
   await page.getByRole('link', { name: 'Asking better questions' }).first().click()

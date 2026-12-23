@@ -31,7 +31,8 @@ async function invitedCourse() {
   const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
   const t = await lessonTree({ publishedBy: admin.data!.id as string })
   await update('lessons', { id: t.lessonId }, { title: 'Invited only lesson' })
-  const courseId = (await insert('courses', { title: 'Invited only course', audience: 'invited', status: 'published' })).id as string
+  const courseId = (await insert('courses', { title: 'Invited only course', audience: 'invited', status: 'published' }))
+    .id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: t.lessonId, position: 1 })
   return { courseId, lessonId: t.lessonId }

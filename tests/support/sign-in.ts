@@ -20,7 +20,13 @@ export async function signInAs(page: Page, who: Who, baseURL = test.info().proje
   if (error) throw new Error(`signInAs: ${error.message}`)
   const now = Math.floor(Date.now() / 1000)
   await page.context().addCookies(
-    [...jar].map(([name, c]) => ({ name, value: c.value, url: baseURL, sameSite: 'Lax' as const, ...(c.maxAge ? { expires: now + c.maxAge } : {}) })),
+    [...jar].map(([name, c]) => ({
+      name,
+      value: c.value,
+      url: baseURL,
+      sameSite: 'Lax' as const,
+      ...(c.maxAge ? { expires: now + c.maxAge } : {}),
+    })),
   )
   await page.goto('/')
   await expect(page).toHaveURL(/\/$/)

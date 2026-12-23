@@ -3,13 +3,24 @@ import { buildPassages, type LessonText } from '../build-passages.ts'
 import type { Slide } from '../lesson-content.ts'
 
 const word = (n: number) => `w${'x'.repeat(n)}`
-const sentence = (chars: number) => Array.from({ length: Math.ceil(chars / 10) }, () => 'abcdefghi').join(' ').slice(0, chars)
+const sentence = (chars: number) =>
+  Array.from({ length: Math.ceil(chars / 10) }, () => 'abcdefghi')
+    .join(' ')
+    .slice(0, chars)
 
 const lesson: LessonText = {
   title: 'Open questions',
   goal: 'Ask questions that start a conversation.',
   videos: [
-    { activityId: 'v1', transcript: [{ start: 0, text: 'Welcome to the lesson.' }, { start: 6, text: 'An open question starts with what or how.' }, { start: 90, text: sentence(590) }, { start: 120, text: 'Last words.' }] },
+    {
+      activityId: 'v1',
+      transcript: [
+        { start: 0, text: 'Welcome to the lesson.' },
+        { start: 6, text: 'An open question starts with what or how.' },
+        { start: 90, text: sentence(590) },
+        { start: 120, text: 'Last words.' },
+      ],
+    },
     { activityId: 'v-none', transcript: null },
     { activityId: 'v2', transcript: [{ start: 3, text: 'Second video speaks.' }] },
   ],
@@ -43,14 +54,22 @@ describe('buildPassages', () => {
 
   it('splits one over-long passage at word breaks, every part keeping its start, and never exceeds 2,000 characters', () => {
     const long = Array.from({ length: 400 }, (_, i) => word(i % 7)).join(' ')
-    const out = buildPassages({ title: 't', goal: 'g', videos: [{ activityId: 'v', transcript: [{ start: 12, text: long }] }] }).filter((p) => p.kind === 'transcript')
+    const out = buildPassages({
+      title: 't',
+      goal: 'g',
+      videos: [{ activityId: 'v', transcript: [{ start: 12, text: long }] }],
+    }).filter((p) => p.kind === 'transcript')
     expect(out.length).toBeGreaterThan(1)
     expect(out.every((p) => p.text.length <= 600 && p.startSeconds === 12)).toBe(true)
     expect(out.map((p) => p.text).join(' ')).toBe(long)
   })
 
   it('cuts a passage with no spaces at the limit', () => {
-    const out = buildPassages({ title: 't', goal: 'g', videos: [{ activityId: 'v', transcript: [{ start: 0, text: 'a'.repeat(1300) }] }] }).filter((p) => p.kind === 'transcript')
+    const out = buildPassages({
+      title: 't',
+      goal: 'g',
+      videos: [{ activityId: 'v', transcript: [{ start: 0, text: 'a'.repeat(1300) }] }],
+    }).filter((p) => p.kind === 'transcript')
     expect(out.map((p) => p.text.length)).toEqual([600, 600, 100])
   })
 
@@ -60,7 +79,12 @@ describe('buildPassages', () => {
       { id, layout: 'title', title: 'Open questions', subtitle: 'Ask, then listen' },
       { id, layout: 'points', title: 'Why', points: ['They invite a story', 'They show what matters'] },
       { id, layout: 'quote', quote: 'Ask first.', attribution: 'Lan' },
-      { id, layout: 'comparison', left: { label: 'Closed', points: ['Yes or no'] }, right: { label: 'Open', points: ['A story'] } },
+      {
+        id,
+        layout: 'comparison',
+        left: { label: 'Closed', points: ['Yes or no'] },
+        right: { label: 'Open', points: ['A story'] },
+      },
       { id, layout: 'steps', title: 'Try it', steps: ['Pick a topic', 'Ask what'] },
     ]
     const out = buildPassages({ title: 't', goal: 'g', videos: [], slides: [{ activityId: 's1', slides }] })

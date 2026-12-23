@@ -13,13 +13,57 @@ describe('getDraftView (E11-REQ-26)', () => {
     const author = await newCaller()
     const id = await draftLesson({ created_by: author.id, title: 'T', goal: 'G' })
     const slideId = crypto.randomUUID()
-    await insert('lesson_activities', { lesson_id: id, kind: 'slides', position: 1, content: { slides: [{ id: slideId, layout: 'title', title: 'Hello' }] } })
+    await insert('lesson_activities', {
+      lesson_id: id,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ id: slideId, layout: 'title', title: 'Hello' }] },
+    })
     const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2 })).id as string
     const [a, b] = [crypto.randomUUID(), crypto.randomUUID()]
-    const q = (await insert('quiz_questions', { activity_id: quiz, lesson_id: id, kind: 'single_choice', position: 1, content: { prompt: 'Q?', choices: [{ id: a, text: 'A' }, { id: b, text: 'B' }] } })).id as string
-    await insert('quiz_question_keys', { question_id: q, lesson_id: id, key: { correct_choice_id: b, explanations: { [a]: 'no', [b]: 'yes' } } })
+    const q = (
+      await insert('quiz_questions', {
+        activity_id: quiz,
+        lesson_id: id,
+        kind: 'single_choice',
+        position: 1,
+        content: {
+          prompt: 'Q?',
+          choices: [
+            { id: a, text: 'A' },
+            { id: b, text: 'B' },
+          ],
+        },
+      })
+    ).id as string
+    await insert('quiz_question_keys', {
+      question_id: q,
+      lesson_id: id,
+      key: { correct_choice_id: b, explanations: { [a]: 'no', [b]: 'yes' } },
+    })
     const view = await getDraftView(author.client, author.id, id, images)
-    expect(view).toEqual({ success: true, data: { id, version: 1, title: 'T', goal: 'G', slides: [{ id: slideId, layout: 'title', title: 'Hello' }], questions: [{ id: q, prompt: 'Q?', choices: [{ id: a, text: 'A', correct: false, explanation: 'no' }, { id: b, text: 'B', correct: true, explanation: 'yes' }] }], unmet: [], imageUrls: {} } })
+    expect(view).toEqual({
+      success: true,
+      data: {
+        id,
+        version: 1,
+        title: 'T',
+        goal: 'G',
+        slides: [{ id: slideId, layout: 'title', title: 'Hello' }],
+        questions: [
+          {
+            id: q,
+            prompt: 'Q?',
+            choices: [
+              { id: a, text: 'A', correct: false, explanation: 'no' },
+              { id: b, text: 'B', correct: true, explanation: 'yes' },
+            ],
+          },
+        ],
+        unmet: [],
+        imageUrls: {},
+      },
+    })
   })
 
   // E11-REQ-35
@@ -33,16 +77,38 @@ describe('getDraftView (E11-REQ-26)', () => {
     expect(await rules(empty)).toEqual(['lesson_goal', 'lesson_has_quiz', 'lesson_has_video_or_slides', 'lesson_title'])
 
     const noQuiz = await draftLesson({ created_by: author.id })
-    await insert('lesson_activities', { lesson_id: noQuiz, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } })
+    await insert('lesson_activities', {
+      lesson_id: noQuiz,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] },
+    })
     expect(await rules(noQuiz)).toEqual(['lesson_has_quiz'])
 
     // A quiz whose question has one choice, no correct choice and no explanations.
     const weak = await draftLesson({ created_by: author.id })
-    await insert('lesson_activities', { lesson_id: weak, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } })
+    await insert('lesson_activities', {
+      lesson_id: weak,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] },
+    })
     const quiz = (await insert('lesson_activities', { lesson_id: weak, kind: 'quiz', position: 2 })).id as string
     const a = crypto.randomUUID()
-    const q = (await insert('quiz_questions', { activity_id: quiz, lesson_id: weak, kind: 'single_choice', position: 1, content: { prompt: 'Q?', choices: [{ id: a, text: 'A' }] } })).id as string
-    await insert('quiz_question_keys', { question_id: q, lesson_id: weak, key: { correct_choice_id: crypto.randomUUID(), explanations: {} } })
+    const q = (
+      await insert('quiz_questions', {
+        activity_id: quiz,
+        lesson_id: weak,
+        kind: 'single_choice',
+        position: 1,
+        content: { prompt: 'Q?', choices: [{ id: a, text: 'A' }] },
+      })
+    ).id as string
+    await insert('quiz_question_keys', {
+      question_id: q,
+      lesson_id: weak,
+      key: { correct_choice_id: crypto.randomUUID(), explanations: {} },
+    })
     expect(await rules(weak)).toEqual(['question_choice_explanations', 'question_one_correct', 'question_two_choices'])
   })
 
@@ -50,13 +116,27 @@ describe('getDraftView (E11-REQ-26)', () => {
     const author = await newCaller()
     const slideWith = async (fileId: string) => {
       const id = await draftLesson({ created_by: author.id })
-      await insert('lesson_activities', { lesson_id: id, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: { file_id: fileId, alt: 'Alt' } }] } })
+      await insert('lesson_activities', {
+        lesson_id: id,
+        kind: 'slides',
+        position: 1,
+        content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: { file_id: fileId, alt: 'Alt' } }] },
+      })
       const view = await getDraftView(author.client, author.id, id, images)
       return view.success ? view.data.unmet : view
     }
     expect(await slideWith(await newFile('video'))).toContain('slide_image')
     expect(await slideWith(crypto.randomUUID())).toContain('slide_image')
-    const good = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, status: 'verified', verified_at: new Date().toISOString() })).id as string
+    const good = (
+      await insert('files', {
+        purpose: 'slide_image',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 10,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+      })
+    ).id as string
     expect(await slideWith(good)).not.toContain('slide_image')
   })
 
@@ -64,7 +144,10 @@ describe('getDraftView (E11-REQ-26)', () => {
     const author = await newCaller()
     const other = await newCaller()
     const empty = await draftLesson({ created_by: author.id, title: null, goal: null })
-    expect(await getDraftView(author.client, author.id, empty, images)).toMatchObject({ success: true, data: { title: '', goal: '', slides: [], questions: [] } })
+    expect(await getDraftView(author.client, author.id, empty, images)).toMatchObject({
+      success: true,
+      data: { title: '', goal: '', slides: [], questions: [] },
+    })
     expect(await getDraftView(other.client, other.id, empty, images)).toEqual({ success: false, error: 'not_found' })
     const shared = await draftLesson({ created_by: author.id })
     await share(shared)
@@ -74,13 +157,32 @@ describe('getDraftView (E11-REQ-26)', () => {
 })
 
 describe('getDraftConversation (E11-REQ-20)', () => {
-  it('reads the conversation of the draft with the author agent only, apart from Mây\'s conversation of the lesson', async () => {
+  it("reads the conversation of the draft with the author agent only, apart from Mây's conversation of the lesson", async () => {
     const author = await newCaller()
     const id = await draftLesson({ created_by: author.id })
     const make = async (agent: string, text: string) => {
-      const conversation = (await insert('agent_conversations', { member_id: author.id, agent_key: agent, lesson_id: id })).id as string
-      const run = (await insert('agent_runs', { conversation_id: conversation, member_id: author.id, agent_key: agent, definition_hash: 'h', status: 'completed', finished_at: new Date().toISOString() })).id as string
-      await service.from('agent_messages').insert({ id: crypto.randomUUID(), conversation_id: conversation, member_id: author.id, run_id: run, role: 'user', content: [{ type: 'text', text }], context: { step: 'home' } })
+      const conversation = (
+        await insert('agent_conversations', { member_id: author.id, agent_key: agent, lesson_id: id })
+      ).id as string
+      const run = (
+        await insert('agent_runs', {
+          conversation_id: conversation,
+          member_id: author.id,
+          agent_key: agent,
+          definition_hash: 'h',
+          status: 'completed',
+          finished_at: new Date().toISOString(),
+        })
+      ).id as string
+      await service.from('agent_messages').insert({
+        id: crypto.randomUUID(),
+        conversation_id: conversation,
+        member_id: author.id,
+        run_id: run,
+        role: 'user',
+        content: [{ type: 'text', text }],
+        context: { step: 'home' },
+      })
     }
     await make('author', 'about the draft')
     await make('may', 'about the lesson')

@@ -4,7 +4,11 @@ export const quiz: QuizData = {
   questionIndex: 1,
   questionCount: 1,
   prompt: 'A friend is worried about a new project. What do you ask so they say more?',
-  choices: ['Are you worried about time?', 'What worries you most about this project?', 'Have you tried making a plan?'],
+  choices: [
+    'Are you worried about time?',
+    'What worries you most about this project?',
+    'Have you tried making a plan?',
+  ],
 }
 
 // What the server returns for the chosen choice.

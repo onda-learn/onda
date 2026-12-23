@@ -96,7 +96,7 @@ Outside a lesson a learner has one conversation with Mây. Onda shows no list of
 
 ## The first meeting
 
-- With a model configured, a new learner's first home page opens Mây's conversation. Mây greets them by nickname, or display name, and asks what work they do, then what they want to get better at. Each answer becomes a [memory](#what-may-remembers). After the second Mây closes in one line.
+- With a model configured, a new learner's first home page opens Mây's conversation. Mây greets them by nickname, or display name, and asks what work they do, then what they want to get better at. Each answer becomes a [memory](#what-mây-remembers). After the second Mây closes in one line.
 - The conversation has no fixed opening line. If the learner asks something else, Mây answers and does not press.
 - "Skip for now" closes the meeting at any moment until both answers are in.
 - A learner is new when they have no conversation outside lessons and no finished activity. Onda never opens the meeting again by itself.

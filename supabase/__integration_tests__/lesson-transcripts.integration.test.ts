@@ -1,5 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { activeMembers, callers, draftLesson, errorCode, lessonTree, only, publish, readers, stored, updaters, videoContent, type Callers } from '@/tests/support/onda-db'
+import {
+  activeMembers,
+  callers,
+  draftLesson,
+  errorCode,
+  lessonTree,
+  only,
+  publish,
+  readers,
+  stored,
+  updaters,
+  videoContent,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -19,7 +32,8 @@ const videoRow = (lessonId: string, extra: Record<string, unknown> = {}) => ({
   content: videoContent,
   ...extra,
 })
-const setTranscript = (id: string, transcript: unknown) => c.member.client.from(table).update({ transcript }).eq('id', id)
+const setTranscript = (id: string, transcript: unknown) =>
+  c.member.client.from(table).update({ transcript }).eq('id', id)
 
 describe('lesson_activities.transcript: column', () => {
   it('lets the author store passages on a Video, on insert and on update', async () => {
@@ -49,8 +63,14 @@ describe('lesson_activities.transcript: column', () => {
   it('refuses passages that do not rise, a value that is not an array, and passages of the wrong shape', async () => {
     const { videoId } = await lessonTree({ authorId: c.member.id })
     const bad = [
-      [{ start: 5, text: 'b' }, { start: 2, text: 'a' }],
-      [{ start: 2, text: 'a' }, { start: 2, text: 'b' }],
+      [
+        { start: 5, text: 'b' },
+        { start: 2, text: 'a' },
+      ],
+      [
+        { start: 2, text: 'a' },
+        { start: 2, text: 'b' },
+      ],
       [{ start: -1, text: 'a' }],
       { start: 0, text: 'a' },
       'text',
@@ -74,8 +94,12 @@ describe('lesson_activities.transcript: column', () => {
 describe('lesson_activities.transcript: follows the lesson', () => {
   it('lets only the author change it, and only while the lesson is a draft', async () => {
     const patch = { transcript: passages }
-    expect(await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).videoId }), patch)).toEqual(only('member'))
-    const published = async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).videoId })
+    expect(
+      await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).videoId }), patch),
+    ).toEqual(only('member'))
+    const published = async () => ({
+      id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).videoId,
+    })
     expect(await updaters(c, table, published, patch)).toEqual(only())
   })
 

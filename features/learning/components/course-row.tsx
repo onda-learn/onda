@@ -13,10 +13,16 @@ export function CourseRow({ courses }: { courses: Course[] }) {
       <h2 id="home-courses" className="sr-only">
         {t('courses')}
       </h2>
-      <ul aria-labelledby="home-courses" className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3 pt-1 wide:snap-none wide:flex-wrap wide:overflow-visible">
+      <ul
+        aria-labelledby="home-courses"
+        className="-mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto px-2 pb-3 pt-1 wide:snap-none wide:flex-wrap wide:overflow-visible"
+      >
         {courses.map((c) => (
           <li key={c.id} className="w-40 shrink-0 snap-start wide:w-[calc(50%-0.375rem)]">
-            <a href={c.href} className="flex h-full flex-col rounded-lg border-2 border-line p-3 shadow-[0_3px_var(--color-lip)]">
+            <a
+              href={c.href}
+              className="flex h-full flex-col rounded-lg border-2 border-line p-3 shadow-[0_3px_var(--color-lip)]"
+            >
               <CourseArt theme={c.theme} cover={c.cover} className="mb-2 h-16" />
               <span className="break-words font-extrabold leading-tight">{c.title}</span>
               <span className="mt-1 text-sm text-muted">{map('progress', { done: c.done, total: c.total })}</span>

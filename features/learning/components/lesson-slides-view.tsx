@@ -10,7 +10,10 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import type { Slide } from '@/server/lessons/lesson-content'
 
-export type SlidesLesson = Pick<VideoLesson, 'lessonTitle' | 'activityIndex' | 'activityCount' | 'completed' | 'activityHrefs'>
+export type SlidesLesson = Pick<
+  VideoLesson,
+  'lessonTitle' | 'activityIndex' | 'activityCount' | 'completed' | 'activityHrefs'
+>
 
 // The slide in view, and the three ways to move: the controls, a swipe and the arrow keys. No move goes past either end.
 // The saving of completion lives with the caller: it sees `index` reach the last slide.
@@ -50,7 +53,11 @@ export function LessonSlidesView({
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
       const target = e.target instanceof HTMLElement ? e.target : null
-      if (target?.closest('input, textarea, select, [contenteditable="true"]') || document.querySelector('[role="dialog"]')) return
+      if (
+        target?.closest('input, textarea, select, [contenteditable="true"]') ||
+        document.querySelector('[role="dialog"]')
+      )
+        return
       step(e.key === 'ArrowRight' ? 1 : -1)
     }
     document.addEventListener('keydown', onKey)
@@ -62,7 +69,12 @@ export function LessonSlidesView({
 
   return (
     <>
-      <ActivityProgress current={lesson.activityIndex} total={lesson.activityCount} completed={lesson.completed} hrefs={lesson.activityHrefs} />
+      <ActivityProgress
+        current={lesson.activityIndex}
+        total={lesson.activityCount}
+        completed={lesson.completed}
+        hrefs={lesson.activityHrefs}
+      />
       <ScreenHeading title={lesson.lessonTitle} />
       <section
         aria-label={t('slideLabel', { current: index + 1, total: slides.length })}

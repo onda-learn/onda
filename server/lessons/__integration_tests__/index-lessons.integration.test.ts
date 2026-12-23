@@ -15,7 +15,9 @@ let fake: FakeModel
 let failOn: string | null = null
 beforeAll(async () => {
   admin = await newCaller({ is_admin: true })
-  fake = await startFakeModel((request): FakeReply => (failOn && request.body.input?.some((t) => t.includes(failOn!)) ? { status: 500 } : {}))
+  fake = await startFakeModel((request): FakeReply =>
+    failOn && request.body.input?.some((t) => t.includes(failOn!)) ? { status: 500 } : {},
+  )
 })
 afterAll(async () => {
   await fake.close()
@@ -29,14 +31,27 @@ afterEach(() => {
 
 // A model name of this run: pieces of earlier runs carry other names, so they never count as made by this one.
 const newModel = () => `openai-compatible:it-${crypto.randomUUID()}`
-const envFor = (model: string | undefined) => ({ NODE_ENV: 'test', ONDA_MODEL_BASE_URL: fake.baseUrl, ...(model ? { ONDA_MODEL_EMBEDDING: model } : {}) })
-const piecesOf = (lessonId: string) => sql`select id, kind, position, start_seconds, text, embedding_model from public.lesson_passages where lesson_id = ${lessonId} order by position`
-const lesson = (extra: Parameters<typeof transcriptLesson>[0] = {}) => transcriptLesson({ publishedBy: admin.id, ...extra })
+const envFor = (model: string | undefined) => ({
+  NODE_ENV: 'test',
+  ONDA_MODEL_BASE_URL: fake.baseUrl,
+  ...(model ? { ONDA_MODEL_EMBEDDING: model } : {}),
+})
+const piecesOf = (lessonId: string) =>
+  sql`select id, kind, position, start_seconds, text, embedding_model from public.lesson_passages where lesson_id = ${lessonId} order by position`
+const lesson = (extra: Parameters<typeof transcriptLesson>[0] = {}) =>
+  transcriptLesson({ publishedBy: admin.id, ...extra })
 
 describe('indexLessons', () => {
   it('indexes the published lessons that have no pieces, and leaves the others as they are', async () => {
     const model = newModel()
-    const pending = await lesson({ title: 'Pending title', goal: 'Pending goal', transcript: [{ start: 0, text: 'First words.' }, { start: 7, text: 'More words.' }] })
+    const pending = await lesson({
+      title: 'Pending title',
+      goal: 'Pending goal',
+      transcript: [
+        { start: 0, text: 'First words.' },
+        { start: 7, text: 'More words.' },
+      ],
+    })
     const done = await lesson()
     const kept = await piece(done.lessonId, model)
     const draft = await transcriptLesson()
@@ -45,7 +60,15 @@ describe('indexLessons', () => {
 
     await indexLessons(sql, { env: envFor(model) })
 
-    expect((await piecesOf(pending.lessonId)).map((p) => ({ kind: p.kind, position: p.position, start: p.start_seconds, text: p.text, model: p.embedding_model }))).toEqual([
+    expect(
+      (await piecesOf(pending.lessonId)).map((p) => ({
+        kind: p.kind,
+        position: p.position,
+        start: p.start_seconds,
+        text: p.text,
+        model: p.embedding_model,
+      })),
+    ).toEqual([
       { kind: 'summary', position: 1, start: null, text: 'Pending title\nPending goal', model },
       { kind: 'transcript', position: 2, start: '0', text: 'First words. More words.', model },
     ])
@@ -59,7 +82,11 @@ describe('indexLessons', () => {
   it('sends no quiz, answer key, explanation or note text to the model, and stores none', async () => {
     const tree = await lessonTree()
     await update('lesson_activities', { id: tree.videoId }, { transcript: [{ start: 3, text: 'Spoken words only.' }] })
-    await update('lessons', { id: tree.lessonId }, { status: 'published', published_at: new Date().toISOString(), published_by: admin.id })
+    await update(
+      'lessons',
+      { id: tree.lessonId },
+      { status: 'published', published_at: new Date().toISOString(), published_by: admin.id },
+    )
     await indexLessons(sql, { env: envFor(newModel()) })
     const stored = (await piecesOf(tree.lessonId)).map((p) => p.text)
     expect(stored).toEqual(['Lesson\nGoal', 'Spoken words only.'])
@@ -75,9 +102,23 @@ describe('indexLessons', () => {
       { id: id(), layout: 'title', title: 'Welcome', subtitle: 'Start here' },
       { id: id(), layout: 'points', title: 'Why', points: ['One reason', 'Another reason'] },
     ]
-    const deckId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides } })).id as string
+    const deckId = (
+      await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides } })
+    ).id as string
     const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
-    await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Secret prompt', choices: [{ id: id(), text: 'Secret choice' }, { id: id(), text: 'Other' }] } })
+    await insert('quiz_questions', {
+      activity_id: quizId,
+      lesson_id: lessonId,
+      kind: 'single_choice',
+      position: 1,
+      content: {
+        prompt: 'Secret prompt',
+        choices: [
+          { id: id(), text: 'Secret choice' },
+          { id: id(), text: 'Other' },
+        ],
+      },
+    })
     await publish(lessonId, admin.id)
 
     await indexLessons(sql, { env: envFor(newModel()) })
@@ -88,7 +129,9 @@ describe('indexLessons', () => {
       ['slide', 'Welcome\nStart here'],
       ['slide', 'Why\nOne reason\nAnother reason'],
     ])
-    const [rows] = await Promise.all([sql`select activity_id, start_seconds from public.lesson_passages where lesson_id = ${lessonId} and kind = 'slide'`])
+    const [rows] = await Promise.all([
+      sql`select activity_id, start_seconds from public.lesson_passages where lesson_id = ${lessonId} and kind = 'slide'`,
+    ])
     expect(rows.every((r) => r.activity_id === deckId && r.start_seconds === null)).toBe(true)
     expect(stored.map((p) => p.text).join('\n')).not.toMatch(/Secret/)
   })
@@ -105,7 +148,9 @@ describe('indexLessons', () => {
     const first = await indexLessons(sql, { env: envFor(model) })
     expect(first.failed).toBeGreaterThanOrEqual(1)
     expect(await piecesOf(bad.lessonId)).toEqual([])
-    const firstIds = [await piecesOf(good.lessonId), await piecesOf(alsoGood.lessonId)].map((rows) => rows.map((r) => r.id))
+    const firstIds = [await piecesOf(good.lessonId), await piecesOf(alsoGood.lessonId)].map((rows) =>
+      rows.map((r) => r.id),
+    )
     expect(firstIds.every((ids) => ids.length === 2)).toBe(true)
     // The log names the lesson and a code, never its text.
     expect(errors.mock.calls.flat().join('\n')).toContain(bad.lessonId)
@@ -114,12 +159,19 @@ describe('indexLessons', () => {
     failOn = null
     await indexLessons(sql, { env: envFor(model) })
     expect((await piecesOf(bad.lessonId)).length).toBe(2)
-    expect([await piecesOf(good.lessonId), await piecesOf(alsoGood.lessonId)].map((rows) => rows.map((r) => r.id))).toEqual(firstIds)
+    expect(
+      [await piecesOf(good.lessonId), await piecesOf(alsoGood.lessonId)].map((rows) => rows.map((r) => r.id)),
+    ).toEqual(firstIds)
   })
 
   it('indexes every lesson again, and replaces its pieces whole, when the model name changes', async () => {
     const first = newModel()
-    const a = await lesson({ transcript: [{ start: 0, text: 'One.' }, { start: 4, text: 'Two.' }] })
+    const a = await lesson({
+      transcript: [
+        { start: 0, text: 'One.' },
+        { start: 4, text: 'Two.' },
+      ],
+    })
     const b = await lesson()
     await indexLessons(sql, { env: envFor(first) })
     const before = (await piecesOf(a.lessonId)).map((p) => p.id)
@@ -148,7 +200,9 @@ describe('indexLessons', () => {
 
 describe('the index:lessons command', () => {
   const run = (env: Record<string, string | undefined>) =>
-    promisify(execFile)('node', ['server/worker/index-lessons.ts'], { env: { ...process.env, DATABASE_URL: undefined, ONDA_MODEL_EMBEDDING: undefined, ...env } }).then(
+    promisify(execFile)('node', ['server/worker/index-lessons.ts'], {
+      env: { ...process.env, DATABASE_URL: undefined, ONDA_MODEL_EMBEDDING: undefined, ...env },
+    }).then(
       ({ stdout, stderr }) => ({ code: 0, stdout, stderr }),
       (e: { code: number; stdout: string; stderr: string }) => ({ code: e.code, stdout: e.stdout, stderr: e.stderr }),
     )
@@ -156,7 +210,11 @@ describe('the index:lessons command', () => {
   it('indexes the lessons that wait and exits 0', async () => {
     const model = newModel()
     const waiting = await lesson()
-    const out = await run({ DATABASE_URL: localStack().dbUrl, ONDA_MODEL_EMBEDDING: model, ONDA_MODEL_BASE_URL: fake.baseUrl })
+    const out = await run({
+      DATABASE_URL: localStack().dbUrl,
+      ONDA_MODEL_EMBEDDING: model,
+      ONDA_MODEL_BASE_URL: fake.baseUrl,
+    })
     expect(out.code).toBe(0)
     expect(out.stdout).toMatch(/indexed \d+ lessons?/)
     expect((await piecesOf(waiting.lessonId)).map((p) => p.embedding_model)).toEqual([model, model])

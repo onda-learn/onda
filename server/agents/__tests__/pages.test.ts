@@ -1,23 +1,58 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import config from '../../../next.config.ts'
-import { loadPages, plannedInText, pagesOf, parsePage, readPageOf, stripLinks, stripPlanned, type Page } from '../pages.ts'
+import {
+  loadPages,
+  plannedInText,
+  pagesOf,
+  parsePage,
+  readPageOf,
+  stripLinks,
+  stripPlanned,
+  type Page,
+} from '../pages.ts'
 
-const front = (extra: string, body: string) => `---\ntitle: "T"\ndescription: "Says something."\n${extra}\n---\n${body}\n`
+const front = (extra: string, body: string) =>
+  `---\ntitle: "T"\ndescription: "Says something."\n${extra}\n---\n${body}\n`
 
 describe('stripPlanned', () => {
   it('removes a Planned section up to the next heading of the same or a higher level, whatever its form', () => {
-    const md = ['# Page', 'Kept.', '## Planned', 'Gone 1.', '### Deeper', 'Gone 2.', '## Planned: later thing', 'Gone 3.', '## Rules', 'Kept 2.', '### Sub', 'Kept 3.'].join('\n')
+    const md = [
+      '# Page',
+      'Kept.',
+      '## Planned',
+      'Gone 1.',
+      '### Deeper',
+      'Gone 2.',
+      '## Planned: later thing',
+      'Gone 3.',
+      '## Rules',
+      'Kept 2.',
+      '### Sub',
+      'Kept 3.',
+    ].join('\n')
     expect(stripPlanned(md)).toBe(['# Page', 'Kept.', '## Rules', 'Kept 2.', '### Sub', 'Kept 3.'].join('\n'))
   })
 
   it('ends a deep Planned section at a higher heading, and keeps a heading that only contains the word', () => {
-    const md = ['## Rules', '### Planned: x', 'Gone.', '## Next', 'Kept.', '## What was planned', 'Kept too.'].join('\n')
+    const md = ['## Rules', '### Planned: x', 'Gone.', '## Next', 'Kept.', '## What was planned', 'Kept too.'].join(
+      '\n',
+    )
     expect(stripPlanned(md)).toBe(['## Rules', '## Next', 'Kept.', '## What was planned', 'Kept too.'].join('\n'))
   })
 
   it('does not read a line inside a code block as a heading', () => {
-    const md = ['## Planned', 'Gone.', '```', '## Rules', '```', '## Rules', '```mermaid', '# not a heading', '```'].join('\n')
+    const md = [
+      '## Planned',
+      'Gone.',
+      '```',
+      '## Rules',
+      '```',
+      '## Rules',
+      '```mermaid',
+      '# not a heading',
+      '```',
+    ].join('\n')
     expect(stripPlanned(md)).toBe(['## Rules', '```mermaid', '# not a heading', '```'].join('\n'))
   })
 })
@@ -36,7 +71,9 @@ describe('plannedInText', () => {
   })
 
   it('finds nothing in the real pages that are built', () => {
-    for (const page of ['features', 'workflows'].flatMap((d) => readdirSync(`docs/${d}`).map((n) => `docs/${d}/${n}`))) {
+    for (const page of ['features', 'workflows'].flatMap((d) =>
+      readdirSync(`docs/${d}`).map((n) => `docs/${d}/${n}`),
+    )) {
       if (page.endsWith('README.md')) continue
       const text = readFileSync(page, 'utf8')
       if (/^shipped: false$/m.test(text)) continue
@@ -47,20 +84,41 @@ describe('plannedInText', () => {
 
 describe('stripLinks', () => {
   it('keeps the text of a link to a file and an anchor, and keeps a web link whole', () => {
-    expect(stripLinks('See [the map](courses.md#course-map), [rules](#rules) and [site](https://example.com/a).')).toBe('See the map, rules and [site](https://example.com/a).')
+    expect(stripLinks('See [the map](courses.md#course-map), [rules](#rules) and [site](https://example.com/a).')).toBe(
+      'See the map, rules and [site](https://example.com/a).',
+    )
   })
 })
 
 describe('parsePage', () => {
   it('reads the fields of the front matter and returns the body without it', () => {
     const page = parsePage('features/x', front('audience: [learner, admin]\nshipped: true', '# X\n\nBody.'))
-    expect(page).toMatchObject({ key: 'features/x', title: 'T', description: 'Says something.', audience: ['learner', 'admin'], shipped: true })
+    expect(page).toMatchObject({
+      key: 'features/x',
+      title: 'T',
+      description: 'Says something.',
+      audience: ['learner', 'admin'],
+      shipped: true,
+    })
     expect(page.body).toBe('# X\n\nBody.')
   })
 })
 
-const make = (key: string, audience: string[], shipped = true, body = '# T\n\nBody.'): Page => ({ key, title: key, description: 'd', audience, shipped, body })
-const pages = [make('features/learn', ['learner']), make('features/both', ['learner', 'admin']), make('workflows/admin', ['admin']), make('workflows/op', ['operator']), make('features/draft', ['learner'], false)]
+const make = (key: string, audience: string[], shipped = true, body = '# T\n\nBody.'): Page => ({
+  key,
+  title: key,
+  description: 'd',
+  audience,
+  shipped,
+  body,
+})
+const pages = [
+  make('features/learn', ['learner']),
+  make('features/both', ['learner', 'admin']),
+  make('workflows/admin', ['admin']),
+  make('workflows/op', ['operator']),
+  make('features/draft', ['learner'], false),
+]
 const learner = { id: 'l', isAdmin: false }
 const admin = { id: 'a', isAdmin: true }
 
@@ -77,7 +135,20 @@ describe('readPageOf', () => {
     expect(readPageOf(pages, admin, 'workflows/admin')).toMatchObject({ ok: true })
   })
 
-  it.each(['../README', '../../AGENTS', '/etc/passwd', '/docs/features/learn.md', 'features/learn.md', 'features/../features/learn', 'features/README', 'README', 'features/draft', 'workflows/op', 'workflows/admin', ''])('refuses %j for a learner', (key) => {
+  it.each([
+    '../README',
+    '../../AGENTS',
+    '/etc/passwd',
+    '/docs/features/learn.md',
+    'features/learn.md',
+    'features/../features/learn',
+    'features/README',
+    'README',
+    'features/draft',
+    'workflows/op',
+    'workflows/admin',
+    '',
+  ])('refuses %j for a learner', (key) => {
     expect(readPageOf(pages, learner, key)).toMatchObject({ ok: false })
   })
 
@@ -103,9 +174,18 @@ describe('the real pages', () => {
   })
 
   it('give a learner the learner pages and an admin the admin pages too, and nobody an operator-only page', () => {
-    expect(pagesOf(real, learner).map((p) => p.key)).toEqual(expect.arrayContaining(['features/my-ocean', 'features/learning-progress', 'features/companion', 'workflows/take-lesson']))
+    expect(pagesOf(real, learner).map((p) => p.key)).toEqual(
+      expect.arrayContaining([
+        'features/my-ocean',
+        'features/learning-progress',
+        'features/companion',
+        'workflows/take-lesson',
+      ]),
+    )
     expect(pagesOf(real, learner).map((p) => p.key)).not.toContain('features/courses-admin')
-    expect(pagesOf(real, admin).map((p) => p.key)).toEqual(expect.arrayContaining(pagesOf(real, learner).map((p) => p.key)))
+    expect(pagesOf(real, admin).map((p) => p.key)).toEqual(
+      expect.arrayContaining(pagesOf(real, learner).map((p) => p.key)),
+    )
     expect(pagesOf(real, admin).length).toBeGreaterThanOrEqual(pagesOf(real, learner).length)
   })
 

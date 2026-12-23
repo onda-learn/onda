@@ -9,7 +9,8 @@ export type Terms = Record<Topic, Record<string, string[]>> & { accents_required
 type Term = { topic: Topic; language: string; words: string[]; exact: boolean }
 
 // Read from the working directory, like the prompts: both processes start at the repository root.
-const defaults = (): Terms => JSON.parse(readFileSync(join(process.cwd(), 'server/agents/sensitive-terms.json'), 'utf8'))
+const defaults = (): Terms =>
+  JSON.parse(readFileSync(join(process.cwd(), 'server/agents/sensitive-terms.json'), 'utf8'))
 
 const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd')
 
@@ -17,13 +18,23 @@ const fold = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '').repl
 const WORD = /[\p{L}\p{M}\p{N}\p{Cf}]+/gu
 const wordsOf = (text: string) =>
   [...text.matchAll(WORD)].flatMap((m) => {
-    const word = m[0].normalize('NFC').toLowerCase().replace(/\p{Cf}/gu, '')
+    const word = m[0]
+      .normalize('NFC')
+      .toLowerCase()
+      .replace(/\p{Cf}/gu, '')
     return word ? [{ word, at: m.index }] : []
   })
 
 export const compile = (terms: Terms): Term[] =>
   TOPICS.flatMap((topic) =>
-    Object.entries(terms[topic] ?? {}).flatMap(([language, list]) => list.map((term) => ({ topic, language, words: wordsOf(term).map((w) => w.word), exact: (terms.accents_required ?? []).includes(term) }))),
+    Object.entries(terms[topic] ?? {}).flatMap(([language, list]) =>
+      list.map((term) => ({
+        topic,
+        language,
+        words: wordsOf(term).map((w) => w.word),
+        exact: (terms.accents_required ?? []).includes(term),
+      })),
+    ),
   )
 
 let loaded: Term[] | undefined
@@ -41,12 +52,14 @@ const meets = (word: string, term: string, exact: boolean, prefix = false) => {
 export function findDeclined(text: string, terms: Term[] = listed()): { topic: Topic; language: string } | null {
   const words = wordsOf(text).map((w) => w.word)
   for (const { topic, language, words: term, exact } of terms) {
-    for (let i = 0; i + term.length <= words.length; i++) if (term.every((t, j) => meets(words[i + j]!, t, exact))) return { topic, language }
+    for (let i = 0; i + term.length <= words.length; i++)
+      if (term.every((t, j) => meets(words[i + j]!, t, exact))) return { topic, language }
   }
   return null
 }
 
-export const findTopic = (text: string, terms: Term[] = listed()): Topic | null => findDeclined(text, terms)?.topic ?? null
+export const findTopic = (text: string, terms: Term[] = listed()): Topic | null =>
+  findDeclined(text, terms)?.topic ?? null
 
 // Where the tail of a text starts that could still become a term: the last words match the first words of a term, the
 // last one possibly cut short. Text before this point is safe to send.
@@ -55,7 +68,13 @@ export function holdFrom(text: string, terms: Term[] = listed()): number {
   const longest = Math.max(0, ...terms.map((t) => t.words.length))
   for (let i = Math.max(0, words.length - longest); i < words.length; i++) {
     const tail = words.slice(i)
-    if (terms.some(({ words: term, exact }) => tail.length <= term.length && tail.every((w, j) => meets(w.word, term[j]!, exact, j === tail.length - 1)))) return words[i]!.at
+    if (
+      terms.some(
+        ({ words: term, exact }) =>
+          tail.length <= term.length && tail.every((w, j) => meets(w.word, term[j]!, exact, j === tail.length - 1)),
+      )
+    )
+      return words[i]!.at
   }
   return text.length
 }

@@ -5,7 +5,10 @@
 export function migrationOrderProblems(onMain: string[], files: string[], now: string): string[] {
   const main = new Set(onMain)
   // A renamed file has left the branch, so it does not count as the newest.
-  const newest = files.filter((f) => main.has(f)).sort().at(-1)
+  const newest = files
+    .filter((f) => main.has(f))
+    .sort()
+    .at(-1)
   const seen = new Map<string, string>()
   return [...files].sort().flatMap((file) => {
     const version = file.match(/^(\d{14})_.+\.sql$/)?.[1]

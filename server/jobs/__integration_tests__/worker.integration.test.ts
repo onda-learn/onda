@@ -71,7 +71,9 @@ describe('worker process', () => {
   })
 
   it('exits non-zero with a clear message on a wrong or missing DATABASE_URL', async () => {
-    const wrong = run('server/worker/main.ts', { DATABASE_URL: databaseUrl.replace('postgres:postgres', 'postgres:wrong') })
+    const wrong = run('server/worker/main.ts', {
+      DATABASE_URL: databaseUrl.replace('postgres:postgres', 'postgres:wrong'),
+    })
     expect(await wrong.exit).toBe(1)
     expect(wrong.err()).toContain('DATABASE_URL')
 
@@ -93,7 +95,8 @@ describe('worker process', () => {
   })
 
   it('reports alive with a worker and not alive without one', async () => {
-    const check = () => spawnSync('node', ['server/worker/check.ts'], { env: { ...process.env, DATABASE_URL: databaseUrl } }).status
+    const check = () =>
+      spawnSync('node', ['server/worker/check.ts'], { env: { ...process.env, DATABASE_URL: databaseUrl } }).status
     expect(check()).toBe(1)
     const w = workerProc()
     await until(async () => w.out().includes('worker ready'))
@@ -190,9 +193,16 @@ describe('isolation', () => {
 
   it('exposes no queue table through the Supabase API to anon or a member', async () => {
     for (const { client } of [signedOut(), member]) {
-      const read = await client.schema('pgboss' as 'public').from('job').select('id').limit(1)
+      const read = await client
+        .schema('pgboss' as 'public')
+        .from('job')
+        .select('id')
+        .limit(1)
       expect(read.error).not.toBeNull()
-      const write = await client.schema('pgboss' as 'public').from('job').insert({ name: 'x' })
+      const write = await client
+        .schema('pgboss' as 'public')
+        .from('job')
+        .insert({ name: 'x' })
       expect(write.error).not.toBeNull()
       expect((await client.from('job').select('id')).error).not.toBeNull()
     }

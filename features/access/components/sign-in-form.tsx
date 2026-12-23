@@ -31,9 +31,27 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
         <Mascot size={88} />
         <ScreenHeading title={t('title')} />
         <div className="flex flex-col gap-4">
-          {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
-          <TextField label={t('email')} name="email" type="email" autoComplete="email" disabled={busy} invalid={status === 'error'} />
-          <TextField label={t('password')} name="password" type="password" autoComplete="current-password" disabled={busy} invalid={status === 'error'} />
+          {status === 'error' && (
+            <StateNotice tone="error" alert>
+              {t('error')}
+            </StateNotice>
+          )}
+          <TextField
+            label={t('email')}
+            name="email"
+            type="email"
+            autoComplete="email"
+            disabled={busy}
+            invalid={status === 'error'}
+          />
+          <TextField
+            label={t('password')}
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            disabled={busy}
+            invalid={status === 'error'}
+          />
           <p className="text-sm text-muted">{t('help')}</p>
         </div>
         <Footer>
@@ -83,13 +101,28 @@ export function SignInCodeForm({
         }}
       >
         <Mascot size={88} />
-        <ScreenHeading title={asking ? t('title') : t('codeTitle')} intro={asking ? undefined : t('codeIntro', { email })} />
+        <ScreenHeading
+          title={asking ? t('title') : t('codeTitle')}
+          intro={asking ? undefined : t('codeIntro', { email })}
+        />
         <div className="flex flex-col gap-4">
-          {status === 'error' && <StateNotice tone="error" alert>{asking ? t('emailError') : t('codeError')}</StateNotice>}
+          {status === 'error' && (
+            <StateNotice tone="error" alert>
+              {asking ? t('emailError') : t('codeError')}
+            </StateNotice>
+          )}
           {status === 'resent' && <StateNotice tone="success">{t('resent')}</StateNotice>}
           {asking ? (
             <>
-              <TextField label={t('email')} name="email" type="email" autoComplete="email" defaultValue={email} disabled={busy} invalid={status === 'error'} />
+              <TextField
+                label={t('email')}
+                name="email"
+                type="email"
+                autoComplete="email"
+                defaultValue={email}
+                disabled={busy}
+                invalid={status === 'error'}
+              />
               <p className="text-sm text-muted">{t('codeHelp')}</p>
             </>
           ) : (
@@ -102,8 +135,12 @@ export function SignInCodeForm({
           </PrimaryAction>
           {!asking && (
             <>
-              <QuietAction disabled={busy} onClick={onResend}>{t('resend')}</QuietAction>
-              <QuietAction disabled={busy} onClick={onChangeEmail}>{t('otherEmail')}</QuietAction>
+              <QuietAction disabled={busy} onClick={onResend}>
+                {t('resend')}
+              </QuietAction>
+              <QuietAction disabled={busy} onClick={onChangeEmail}>
+                {t('otherEmail')}
+              </QuietAction>
             </>
           )}
         </Footer>

@@ -18,5 +18,7 @@ export async function getOcean(client: Client, memberId: string): Promise<Result
 export async function getSummaryRewards(client: Client, memberId: string, lessonId: string): Promise<Result<Rewards>> {
   const facts = await oceanFacts(client, memberId)
   if (!facts.success) return facts
-  return ok(rewardsOfCompletion({ ...facts.data, timeZone: organizationTimeZone(), now: new Date().toISOString() }, lessonId))
+  return ok(
+    rewardsOfCompletion({ ...facts.data, timeZone: organizationTimeZone(), now: new Date().toISOString() }, lessonId),
+  )
 }

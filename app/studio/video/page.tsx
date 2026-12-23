@@ -23,7 +23,15 @@ export default async function Page({ searchParams }: StudioProps) {
       )}
       <LessonVideoView
         lesson={lesson}
-        state={isCard(state) || state === 'from-review' || state === 'captions' || state === 'not-reviewed' || state === 'by-member' ? 'ready' : state}
+        state={
+          isCard(state) ||
+          state === 'from-review' ||
+          state === 'captions' ||
+          state === 'not-reviewed' ||
+          state === 'by-member'
+            ? 'ready'
+            : state
+        }
         reviewHref={state === 'from-review' ? '/studio/daily-review' : undefined}
         quizHref="/studio/quiz"
         playNextHref="/studio/video"

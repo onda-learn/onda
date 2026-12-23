@@ -18,13 +18,24 @@ describe('MessageResponse', () => {
     expect(out).not.toContain('evil.test/a.png"')
   })
 
-  it.each(['<img src="https://evil.test/a.png">', '<script>alert(1)</script>', '<iframe src="https://evil.test"></iframe>', '<a href="https://x.test" onclick="alert(1)">x</a>'])('renders raw HTML %s as nothing or text', (raw) => {
+  it.each([
+    '<img src="https://evil.test/a.png">',
+    '<script>alert(1)</script>',
+    '<iframe src="https://evil.test"></iframe>',
+    '<a href="https://x.test" onclick="alert(1)">x</a>',
+  ])('renders raw HTML %s as nothing or text', (raw) => {
     const out = html(raw)
     expect(out).not.toMatch(/<(img|script|iframe)/i)
     expect(out).not.toMatch(/<[^>]*onclick/i)
   })
 
-  it.each(['<b style="position:fixed">x</b>', '<details><summary>s</summary>d</details>', '<form action="https://evil.test"><input name="p"><button>go</button></form>', '<style>body{display:none}</style>', '<svg onload="alert(1)"><circle r="9"/></svg>'])('renders no element from raw HTML %s', (raw) => {
+  it.each([
+    '<b style="position:fixed">x</b>',
+    '<details><summary>s</summary>d</details>',
+    '<form action="https://evil.test"><input name="p"><button>go</button></form>',
+    '<style>body{display:none}</style>',
+    '<svg onload="alert(1)"><circle r="9"/></svg>',
+  ])('renders no element from raw HTML %s', (raw) => {
     expect(html(raw)).not.toMatch(/<(b|details|summary|form|input|button|style|svg)\b/i)
   })
 

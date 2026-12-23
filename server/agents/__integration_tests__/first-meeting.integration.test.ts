@@ -30,8 +30,20 @@ afterAll(async () => {
   await sql.end()
 })
 
-const rows = async (memberId: string) => (await service.from('agent_messages').select('role, content, run_id').eq('member_id', memberId).order('seq')).data ?? []
-const memories = async (memberId: string) => ((await service.from('companion_memories').select('body').eq('member_id', memberId).eq('is_deleted', false).order('created_at')).data ?? []).map((m) => m.body)
+const rows = async (memberId: string) =>
+  (await service.from('agent_messages').select('role, content, run_id').eq('member_id', memberId).order('seq')).data ??
+  []
+const memories = async (memberId: string) =>
+  (
+    (
+      await service
+        .from('companion_memories')
+        .select('body')
+        .eq('member_id', memberId)
+        .eq('is_deleted', false)
+        .order('created_at')
+    ).data ?? []
+  ).map((m) => m.body)
 
 describe('starting the first meeting', () => {
   it('writes one greeting with no learner message, in the new conversation outside lessons, and queues no tidy-up', async () => {
@@ -43,7 +55,9 @@ describe('starting the first meeting', () => {
 
     const stored = await rows(who.id)
     expect(stored.map((m) => m.role)).toEqual(['assistant', 'tool', 'assistant'])
-    const [conversation] = (await service.from('agent_conversations').select('lesson_id, agent_key').eq('member_id', who.id)).data!
+    const [conversation] = (
+      await service.from('agent_conversations').select('lesson_id, agent_key').eq('member_id', who.id)
+    ).data!
     expect(conversation).toEqual({ lesson_id: null, agent_key: 'may' })
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(await sql`select 1 from pgboss.job where name = 'tidy-up' and data->>'memberId' = ${who.id}`).toHaveLength(0)
@@ -51,12 +65,23 @@ describe('starting the first meeting', () => {
 
   it('starts one run when three tabs open at once, and nothing the next time', async () => {
     const who = await newCaller()
-    const all = await Promise.all([startFirstMeeting(who.client), startFirstMeeting(who.client), startFirstMeeting(who.client)])
+    const all = await Promise.all([
+      startFirstMeeting(who.client),
+      startFirstMeeting(who.client),
+      startFirstMeeting(who.client),
+    ])
     const started = all.flatMap((r) => (r.success && r.data ? [r.data.runId] : []))
     expect(started).toHaveLength(1)
     await finalRun(who, started[0]!)
     expect(await startFirstMeeting(who.client)).toEqual({ success: true, data: null })
-    expect((await rows(who.id)).filter((m) => m.role === 'assistant' && Array.isArray(m.content) && m.content.some((p: { type: string }) => p.type === 'text'))).toHaveLength(1)
+    expect(
+      (await rows(who.id)).filter(
+        (m) =>
+          m.role === 'assistant' &&
+          Array.isArray(m.content) &&
+          m.content.some((p: { type: string }) => p.type === 'text'),
+      ),
+    ).toHaveLength(1)
   })
 
   it('never starts again after a failed greeting, or when the learner has a conversation outside lessons', async () => {
@@ -104,14 +129,33 @@ describe('the two questions', () => {
 
     const work = `Works in logistics ${crypto.randomUUID().slice(0, 8)}`
     const goal = `Wants to give clearer feedback ${crypto.randomUUID().slice(0, 8)}`
-    await finalRun(who, await startRunOk(who, scriptText({ tools: [{ name: 'remember', input: { text: work } }], reply: 'What do you want to get better at?' }), { context: { step: 'home', language: 'en' } }))
+    await finalRun(
+      who,
+      await startRunOk(
+        who,
+        scriptText({
+          tools: [{ name: 'remember', input: { text: work } }],
+          reply: 'What do you want to get better at?',
+        }),
+        { context: { step: 'home', language: 'en' } },
+      ),
+    )
     expect(await memories(who.id)).toEqual([work])
-    await finalRun(who, await startRunOk(who, scriptText({ tools: [{ name: 'remember', input: { text: goal } }], reply: 'Good. I will keep that in mind.' }), { context: { step: 'home', language: 'en' } }))
+    await finalRun(
+      who,
+      await startRunOk(
+        who,
+        scriptText({ tools: [{ name: 'remember', input: { text: goal } }], reply: 'Good. I will keep that in mind.' }),
+        { context: { step: 'home', language: 'en' } },
+      ),
+    )
     expect(await memories(who.id)).toEqual([work, goal])
 
     // Every turn after the greeting still carries the meeting's instructions: the loaded skill is part of the conversation.
     // The request of the next turn is built from the stored conversation: the loaded skill is in it, ahead of the learner's messages.
-    const stored = (await service.from('agent_messages').select('role, content, context').eq('member_id', who.id).order('seq')).data ?? []
+    const stored =
+      (await service.from('agent_messages').select('role, content, context').eq('member_id', who.id).order('seq'))
+        .data ?? []
     const request = buildRequest(agents.may!, stored)
     expect(request.messages.findIndex((m) => m.role === 'tool' && m.content.startsWith('SKILL: First meeting'))).toBe(1)
     expect(request.messages.filter((m) => m.role === 'user')).toHaveLength(2)
@@ -122,7 +166,12 @@ describe('the two questions', () => {
     const started = await startFirstMeeting(who.client)
     if (!started.success || !started.data) throw new Error('no meeting started')
     await finalRun(who, started.data.runId)
-    await finalRun(who, await startRunOk(who, scriptText({ reply: 'And what do you want to get better at?' }), { context: { step: 'home', language: 'en' } }))
+    await finalRun(
+      who,
+      await startRunOk(who, scriptText({ reply: 'And what do you want to get better at?' }), {
+        context: { step: 'home', language: 'en' },
+      }),
+    )
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(await sql`select 1 from pgboss.job where name = 'tidy-up' and data->>'memberId' = ${who.id}`).toHaveLength(1)
   })

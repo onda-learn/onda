@@ -1,5 +1,16 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { callers, deleters, newCaller, only, readers, service, stored, update, updaters, type Callers } from '@/tests/support/onda-db'
+import {
+  callers,
+  deleters,
+  newCaller,
+  only,
+  readers,
+  service,
+  stored,
+  update,
+  updaters,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 // E10-REQ-10 and the database parts of E10-REQ-15.
 let c: Callers
@@ -11,16 +22,20 @@ const table = 'companion_memories'
 const body = 'Likes short lessons on the bus.'
 const memory = (memberId: string, text = body) => ({ id: crypto.randomUUID(), member_id: memberId, body: text })
 const serviceCode = async (q: PromiseLike<{ error: { code?: string } | null }>) => (await q).error?.code ?? null
-const made = async (memberId: string) => ({ id: (await service.from(table).insert(memory(memberId)).select().single()).data!.id as string })
+const made = async (memberId: string) => ({
+  id: (await service.from(table).insert(memory(memberId)).select().single()).data!.id as string,
+})
 
 describe('companion_memories: create', () => {
   it('lets an active member write a memory for themselves only', async () => {
     const mine = Object.fromEntries(
-      await Promise.all((['admin', 'member', 'other', 'suspended', 'removed', 'anon'] as const).map(async (w) => {
-        const row = memory(c[w].id || crypto.randomUUID())
-        await c[w].client.from(table).insert(row)
-        return [w, (await stored(table, { id: row.id })) !== null] as const
-      })),
+      await Promise.all(
+        (['admin', 'member', 'other', 'suspended', 'removed', 'anon'] as const).map(async (w) => {
+          const row = memory(c[w].id || crypto.randomUUID())
+          await c[w].client.from(table).insert(row)
+          return [w, (await stored(table, { id: row.id })) !== null] as const
+        }),
+      ),
     )
     expect(mine).toEqual(only('admin', 'member', 'other'))
     expect((await c.member.client.from(table).insert(memory(c.other.id))).error?.code).toBe('42501')
@@ -43,12 +58,18 @@ describe('companion_memories: read', () => {
 
 describe('companion_memories: update', () => {
   it('lets only the member change the body of their memory', async () => {
-    expect(await updaters(c, table, async () => ({ id: (await made(c.member.id)).id }), { body: 'Changed.' })).toEqual(only('member'))
+    expect(await updaters(c, table, async () => ({ id: (await made(c.member.id)).id }), { body: 'Changed.' })).toEqual(
+      only('member'),
+    )
   })
 
   it('keeps the owner and the audit columns out of reach', async () => {
     const { id } = await made(c.member.id)
-    for (const patch of [{ member_id: c.other.id }, { created_at: '2020-01-01T00:00:00Z' }, { id: crypto.randomUUID() }]) {
+    for (const patch of [
+      { member_id: c.other.id },
+      { created_at: '2020-01-01T00:00:00Z' },
+      { id: crypto.randomUUID() },
+    ]) {
       expect((await c.member.client.from(table).update(patch).eq('id', id)).error?.code).toBe('42501')
     }
   })
@@ -74,7 +95,14 @@ describe('companion_memories: update', () => {
 describe('companion_memories: delete', () => {
   it('gives no caller a hard delete', async () => {
     expect(await deleters(c, table, async () => ({ id: (await made(c.member.id)).id }))).toEqual(only())
-    expect(await serviceCode(service.from(table).delete().eq('id', (await made(c.member.id)).id))).toBe('42501')
+    expect(
+      await serviceCode(
+        service
+          .from(table)
+          .delete()
+          .eq('id', (await made(c.member.id)).id),
+      ),
+    ).toBe('42501')
   })
 })
 
@@ -101,9 +129,15 @@ describe('companion_memories: constraints', () => {
   it('holds at 40 under concurrent inserts', async () => {
     const owner = await newCaller()
     await service.from(table).insert(Array.from({ length: 35 }, () => memory(owner.id)))
-    const codes = await Promise.all(Array.from({ length: 12 }, () => serviceCode(service.from(table).insert(memory(owner.id)))))
+    const codes = await Promise.all(
+      Array.from({ length: 12 }, () => serviceCode(service.from(table).insert(memory(owner.id)))),
+    )
     expect(codes.filter((x) => x === null)).toHaveLength(5)
-    const { count } = await service.from(table).select('*', { count: 'exact', head: true }).eq('member_id', owner.id).eq('is_deleted', false)
+    const { count } = await service
+      .from(table)
+      .select('*', { count: 'exact', head: true })
+      .eq('member_id', owner.id)
+      .eq('is_deleted', false)
     expect(count).toBe(40)
   })
 

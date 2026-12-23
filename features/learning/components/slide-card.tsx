@@ -8,7 +8,9 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
       {/* A signed storage URL: next/image would need the host listed. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={imageUrl} alt={slide.image.alt} className="max-h-64 w-full object-contain" />
-      {slide.layout === 'image' && slide.caption && <figcaption className="px-3 py-2 text-sm text-muted">{slide.caption}</figcaption>}
+      {slide.layout === 'image' && slide.caption && (
+        <figcaption className="px-3 py-2 text-sm text-muted">{slide.caption}</figcaption>
+      )}
     </figure>
   )
   const title = (text: string | undefined) => text && <h2 className="text-lg font-bold">{text}</h2>
@@ -49,7 +51,9 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
         <figure className="flex flex-1 flex-col justify-center gap-3">
           {picture}
           <blockquote className="border-l-4 border-primary pl-3.5 text-lg font-semibold">{slide.quote}</blockquote>
-          {slide.attribution && <figcaption className="pl-[1.125rem] text-sm text-muted">{slide.attribution}</figcaption>}
+          {slide.attribution && (
+            <figcaption className="pl-[1.125rem] text-sm text-muted">{slide.attribution}</figcaption>
+          )}
         </figure>
       )
     case 'comparison':
@@ -81,7 +85,10 @@ export function SlideCard({ slide, imageUrl }: { slide: Slide; imageUrl?: string
           <ol className="flex flex-col gap-2.5">
             {slide.steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-base">
-                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-selected text-sm font-bold text-primary">
+                <span
+                  aria-hidden
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-selected text-sm font-bold text-primary"
+                >
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{step}</span>

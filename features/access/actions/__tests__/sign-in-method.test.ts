@@ -7,13 +7,22 @@ const service = vi.hoisted(() => ({
   setPassword: vi.fn(async () => ({ success: true, data: null })),
   completeFirstRun: vi.fn(async () => ({ success: true, data: null })),
 }))
-vi.mock('@/features/access/services/member-service', () => ({ ...service, signOut: vi.fn(), saveAvatar: vi.fn(), saveLocale: vi.fn(), updateNames: vi.fn() }))
-vi.mock('@/features/access/services/current-member', () => ({ requireSession: async () => ({ success: true, data: { client: {}, memberId: 'm1' } }) }))
+vi.mock('@/features/access/services/member-service', () => ({
+  ...service,
+  signOut: vi.fn(),
+  saveAvatar: vi.fn(),
+  saveLocale: vi.fn(),
+  updateNames: vi.fn(),
+}))
+vi.mock('@/features/access/services/current-member', () => ({
+  requireSession: async () => ({ success: true, data: { client: {}, memberId: 'm1' } }),
+}))
 vi.mock('@/server/supabase/member-client', () => ({ createMemberClient: async () => ({}) }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 const { completeFirstRunAction, setPasswordAction } = await import('@/features/access/actions/member-mutation-actions')
-const { requestCodeAction, signInAction, verifyCodeAction } = await import('@/features/access/actions/session-mutation-actions')
+const { requestCodeAction, signInAction, verifyCodeAction } =
+  await import('@/features/access/actions/session-mutation-actions')
 
 const form = (o: Record<string, string>) => Object.entries(o).reduce((f, [k, v]) => (f.set(k, v), f), new FormData())
 const refused = { success: false, error: 'invalid' }
@@ -50,7 +59,9 @@ describe('the installation picks one sign-in method, on the server', () => {
 
   it('code mode takes a name alone on first run and never passes a password on', async () => {
     vi.stubEnv('ONDA_SIGN_IN', 'otp')
-    expect(await completeFirstRunAction(form({ displayName: 'Lan', password: 'a-long-password' }))).toMatchObject({ success: true })
+    expect(await completeFirstRunAction(form({ displayName: 'Lan', password: 'a-long-password' }))).toMatchObject({
+      success: true,
+    })
     expect(service.completeFirstRun).toHaveBeenCalledWith({}, 'm1', { displayName: 'Lan' })
     expect(await completeFirstRunAction(form({ displayName: '  ' }))).toEqual(refused)
   })
@@ -64,11 +75,15 @@ describe('the installation picks one sign-in method, on the server', () => {
     vi.stubEnv('ONDA_SIGN_IN', 'password')
     await completeFirstRunAction(form({ ...more, password: 'a-long-password' }))
     expect(service.completeFirstRun).toHaveBeenLastCalledWith({}, 'm1', { ...more, password: 'a-long-password' })
-    expect(await completeFirstRunAction(form({ ...more, avatar: 'dragon', password: 'a-long-password' }))).toEqual(refused)
+    expect(await completeFirstRunAction(form({ ...more, avatar: 'dragon', password: 'a-long-password' }))).toEqual(
+      refused,
+    )
   })
 
   it('password mode still needs the password on first run', async () => {
     expect(await completeFirstRunAction(form({ displayName: 'Lan' }))).toEqual(refused)
-    expect(await completeFirstRunAction(form({ displayName: 'Lan', password: 'a-long-password' }))).toMatchObject({ success: true })
+    expect(await completeFirstRunAction(form({ displayName: 'Lan', password: 'a-long-password' }))).toMatchObject({
+      success: true,
+    })
   })
 })

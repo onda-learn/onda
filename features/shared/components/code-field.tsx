@@ -3,7 +3,17 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/features/shared/compone
 import { Label } from '@/features/shared/components/ui/label'
 
 // Six digits in six slots. The form still receives one `code` value.
-export function CodeField({ label, name, disabled, invalid }: { label: string; name: string; disabled?: boolean; invalid?: boolean }) {
+export function CodeField({
+  label,
+  name,
+  disabled,
+  invalid,
+}: {
+  label: string
+  name: string
+  disabled?: boolean
+  invalid?: boolean
+}) {
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={name}>{label}</Label>

@@ -14,7 +14,12 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 // A failed reef read leaves the reef out; the greeting, the card and the courses still stand (E06-REQ-10.3).
 export default async function HomePage() {
   return memberPage(async ({ client, memberId, profile }) => {
-    const [home, ocean, may, daily] = await Promise.all([getHome(client, memberId), getOcean(client, memberId), mayForHome(client, memberId), reviewSession(client, memberId)])
+    const [home, ocean, may, daily] = await Promise.all([
+      getHome(client, memberId),
+      getOcean(client, memberId),
+      mayForHome(client, memberId),
+      reviewSession(client, memberId),
+    ])
     if (!home.success) return <Unavailable />
     return (
       <ScreenShell nav={{ current: 'home' }} width="wide">
@@ -26,9 +31,18 @@ export default async function HomePage() {
           courses={home.data.courses}
           hasLessons={home.data.hasLessons}
           // A failed read of today's session leaves out the offer; the rest of the page stands.
-          links={{ ocean: '/ocean', lessons: '/lessons', profile: '/profile', review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined }}
+          links={{
+            ocean: '/ocean',
+            lessons: '/lessons',
+            profile: '/profile',
+            review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined,
+          }}
           share={isModelConfigured(undefined, 'tool-heavy') ? <ShareLesson create={createDraftAction} /> : undefined}
-          may={may ? <HomeMay conversation={may} meet={may.messages.length === 0 && !may.activeRunId && !may.failed} /> : undefined}
+          may={
+            may ? (
+              <HomeMay conversation={may} meet={may.messages.length === 0 && !may.activeRunId && !may.failed} />
+            ) : undefined
+          }
         />
       </ScreenShell>
     )

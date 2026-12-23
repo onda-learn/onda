@@ -11,7 +11,9 @@ if (!databaseUrl) {
 }
 const sql = postgres(databaseUrl, { max: 2, onnotice: () => {} })
 try {
-  const applied = await migrate(sql, process.argv[2] ?? join(process.cwd(), 'supabase/migrations'), (file) => console.log(`db:migrate: applied ${file}`))
+  const applied = await migrate(sql, process.argv[2] ?? join(process.cwd(), 'supabase/migrations'), (file) =>
+    console.log(`db:migrate: applied ${file}`),
+  )
   if (applied.length === 0) console.log('db:migrate: nothing to apply')
 } catch (error) {
   console.error(`db:migrate: ${error instanceof Error ? error.message : error}`)

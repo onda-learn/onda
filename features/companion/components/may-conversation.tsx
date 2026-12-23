@@ -3,16 +3,48 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
-import { canSend, completedReply, contextLine, returnTarget, showSuggestions, submitsOnKey, type MayStatus, type Place, type ReturnTarget, type ThreadItem } from '@/features/companion/chat-state'
+import {
+  canSend,
+  completedReply,
+  contextLine,
+  returnTarget,
+  showSuggestions,
+  submitsOnKey,
+  type MayStatus,
+  type Place,
+  type ReturnTarget,
+  type ThreadItem,
+} from '@/features/companion/chat-state'
 import { useVisualViewport } from '@/features/companion/use-visual-viewport'
 import { MessageResponse } from '@/features/shared/components/ai-elements/message'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 
-const STEP = { video: 'stepVideo', slides: 'stepSlides', quiz: 'stepQuiz', summary: 'stepSummary', home: 'stepHome' } as const
-const BACK = { video: 'backToVideo', slides: 'backToSlides', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome', ocean: 'backToOcean', review: 'backToReview', profile: 'backToProfile' } as const
-const OPENING = { video: 'openingVideo', slides: 'openingSlides', quiz: 'openingQuiz', summary: 'openingSummary', home: 'openingHome' } as const
+const STEP = {
+  video: 'stepVideo',
+  slides: 'stepSlides',
+  quiz: 'stepQuiz',
+  summary: 'stepSummary',
+  home: 'stepHome',
+} as const
+const BACK = {
+  video: 'backToVideo',
+  slides: 'backToSlides',
+  quiz: 'backToQuiz',
+  lesson: 'backToLesson',
+  home: 'backToHome',
+  ocean: 'backToOcean',
+  review: 'backToReview',
+  profile: 'backToProfile',
+} as const
+const OPENING = {
+  video: 'openingVideo',
+  slides: 'openingSlides',
+  quiz: 'openingQuiz',
+  summary: 'openingSummary',
+  home: 'openingHome',
+} as const
 const SUGGEST: Record<Place['step'], string[]> = {
   video: ['suggestVideoA', 'suggestVideoB'],
   slides: ['suggestSlidesA', 'suggestSlidesB'],
@@ -49,7 +81,15 @@ export type ConversationProps = {
   older?: { hasMore: boolean; loading: boolean; onLoad?: () => void }
 }
 
-const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'size-[22px]' } as const
+const icon = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+  className: 'size-[22px]',
+} as const
 
 // A full-screen dialog. The viewport sizing keeps the composer above the on-screen keyboard (E04-REQ-23).
 export function MayConversation({ open, ...props }: ConversationProps & { open: boolean }) {
@@ -66,7 +106,22 @@ export function MayConversation({ open, ...props }: ConversationProps & { open: 
   )
 }
 
-function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit, onSuggest, onStop, onRetry, skip, older, short }: ConversationProps & { short: boolean }) {
+function Body({
+  lesson,
+  place,
+  returnTo,
+  items,
+  status,
+  draft,
+  onDraft,
+  onSubmit,
+  onSuggest,
+  onStop,
+  onRetry,
+  skip,
+  older,
+  short,
+}: ConversationProps & { short: boolean }) {
   const t = useTranslations('companion')
   const thread = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -126,8 +181,14 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
     <>
       <div className="flex flex-none items-center gap-2 border-b border-line px-3.5 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <DialogClose asChild>
-          <button type="button" aria-label={t('close')} className="grid size-11 shrink-0 place-items-center rounded-full bg-tile">
-            <svg {...icon} strokeWidth={2.4}><path d="M15 5L8 12L15 19" /></svg>
+          <button
+            type="button"
+            aria-label={t('close')}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-tile"
+          >
+            <svg {...icon} strokeWidth={2.4}>
+              <path d="M15 5L8 12L15 19" />
+            </svg>
           </button>
         </DialogClose>
         <Image src="/brand/may.svg" alt="" width={44} height={44} unoptimized className="shrink-0" />
@@ -139,7 +200,10 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
           {where(place) && <p className="truncate text-sm text-muted">{where(place)}</p>}
         </div>
         <DialogClose asChild>
-          <button type="button" className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary">
+          <button
+            type="button"
+            className="inline-flex min-h-11 shrink-0 items-center px-1 text-sm font-bold text-primary"
+          >
             {t(BACK[returnTo ?? (place.step === 'home' ? 'home' : returnTarget(place.step))])}
           </button>
         </DialogClose>
@@ -158,22 +222,33 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
       >
         {older?.hasMore && (
           <div className="mb-3 flex justify-center">
-            <QuietAction onClick={loadOlder} disabled={older.loading}>{older.loading ? t('loadingEarlier') : t('earlier')}</QuietAction>
+            <QuietAction onClick={loadOlder} disabled={older.loading}>
+              {older.loading ? t('loadingEarlier') : t('earlier')}
+            </QuietAction>
           </div>
         )}
         <div role="log" aria-live="off" aria-busy={status === 'replying'}>
           {items.map((item) =>
             item.kind === 'day' ? (
-              <div key={item.id} role="separator" aria-label={item.label} className="mb-3 mt-1 text-center text-sm font-semibold text-muted">
+              <div
+                key={item.id}
+                role="separator"
+                aria-label={item.label}
+                className="mb-3 mt-1 text-center text-sm font-semibold text-muted"
+              >
                 <span aria-hidden>{item.label}</span>
               </div>
             ) : item.kind === 'opened' ? (
               <div key={item.id}>
-                {where(item.place) && <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>}
+                {where(item.place) && (
+                  <p className="mb-4 mt-1 text-center text-sm font-semibold text-muted">{where(item.place)}</p>
+                )}
                 <Bubble from="may">{t(OPENING[item.place.step])}</Bubble>
               </div>
             ) : (
-              <Bubble key={item.id} from={item.kind}>{item.text}</Bubble>
+              <Bubble key={item.id} from={item.kind}>
+                {item.text}
+              </Bubble>
             ),
           )}
         </div>
@@ -195,14 +270,21 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
         {suggestFor && !short && (
           <div className="flex flex-wrap gap-2">
             {SUGGEST[suggestFor].map((key) => (
-              <button key={key} type="button" onClick={() => onSuggest(t(key))} className="min-h-11 rounded-full border border-[#d8d4fa] px-3.5 text-sm font-bold text-primary">
+              <button
+                key={key}
+                type="button"
+                onClick={() => onSuggest(t(key))}
+                className="min-h-11 rounded-full border border-[#d8d4fa] px-3.5 text-sm font-bold text-primary"
+              >
                 {t(key)}
               </button>
             ))}
           </div>
         )}
       </div>
-      <p role="status" className="sr-only">{announced}</p>
+      <p role="status" className="sr-only">
+        {announced}
+      </p>
 
       {skip && (
         <div className="flex flex-none justify-end px-3">
@@ -214,13 +296,22 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
         </div>
       )}
 
-      <div className={`relative flex-none border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${short ? 'pt-1.5' : 'pt-2.5'}`}>
+      <div
+        className={`relative flex-none border-t border-line px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] ${short ? 'pt-1.5' : 'pt-2.5'}`}
+      >
         {!follow && (
-          <button type="button" aria-label={t('newest')} onClick={() => {
+          <button
+            type="button"
+            aria-label={t('newest')}
+            onClick={() => {
               scrollToEnd()
               setFollow(true)
-            }} className="absolute bottom-[calc(100%+6px)] right-4 grid size-11 place-items-center rounded-full bg-surface text-primary shadow-[0_2px_12px_rgba(37,51,112,0.2)]">
-            <svg {...icon} strokeWidth={2}><path d="M12 4V20M5 13L12 20L19 13" /></svg>
+            }}
+            className="absolute bottom-[calc(100%+6px)] right-4 grid size-11 place-items-center rounded-full bg-surface text-primary shadow-[0_2px_12px_rgba(37,51,112,0.2)]"
+          >
+            <svg {...icon} strokeWidth={2}>
+              <path d="M12 4V20M5 13L12 20L19 13" />
+            </svg>
           </button>
         )}
         <form
@@ -248,12 +339,26 @@ function Body({ lesson, place, returnTo, items, status, draft, onDraft, onSubmit
             className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent p-2.5 text-base focus-visible:shadow-none! focus-visible:outline-0!"
           />
           {status === 'replying' ? (
-            <button type="button" aria-label={t('stop')} onClick={onStop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white">
-              <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
+            <button
+              type="button"
+              aria-label={t('stop')}
+              onClick={onStop}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor">
+                <rect x="5" y="5" width="14" height="14" rx="3" />
+              </svg>
             </button>
           ) : (
-            <button type="submit" aria-label={t('send')} disabled={!sendable} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink">
-              <svg {...icon} strokeWidth={2.5}><path d="M12 20V4M5 11L12 4L19 11" /></svg>
+            <button
+              type="submit"
+              aria-label={t('send')}
+              disabled={!sendable}
+              className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink"
+            >
+              <svg {...icon} strokeWidth={2.5}>
+                <path d="M12 20V4M5 11L12 4L19 11" />
+              </svg>
             </button>
           )}
         </form>
@@ -266,7 +371,9 @@ function Bubble({ from, children }: { from: 'may' | 'learner'; children: React.R
   const t = useTranslations('companion')
   const mine = from === 'learner'
   return (
-    <div className={`mb-4 w-fit max-w-[88%] break-words px-4 py-3 text-base ${mine ? 'ml-auto whitespace-pre-wrap rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}>
+    <div
+      className={`mb-4 w-fit max-w-[88%] break-words px-4 py-3 text-base ${mine ? 'ml-auto whitespace-pre-wrap rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}
+    >
       <span className="sr-only">{mine ? t('you') : t('name')}: </span>
       {/* Mây's words are Markdown; the learner's stay as typed. */}
       {!mine && typeof children === 'string' ? <MessageResponse>{children}</MessageResponse> : children}

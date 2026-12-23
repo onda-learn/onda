@@ -56,7 +56,9 @@ async function finishSample(page: Page) {
 
 const rewardLine = (page: Page, label: string) => page.getByRole('listitem').filter({ hasText: label })
 
-test('a first lesson: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({ page }) => {
+test('a first lesson: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
   await finishSample(page)
 
@@ -74,7 +76,17 @@ test('a first lesson: separate reward lines, then one reef piece and the sentenc
   await expect(shownSlots(page)).toHaveCount(1)
   await expect(shownSlots(page)).toHaveAttribute('data-slot', '1')
   await expect(page.locator('[data-reef="full"] [data-slot][data-grow]')).toHaveAttribute('data-slot', '1')
-  await expect.poll(() => page.evaluate(() => document.querySelector('[data-reef]')!.getAnimations({ subtree: true }).filter((a) => (a as CSSAnimation).animationName === 'coral-grow').map((a) => a.effect!.getTiming().iterations))).toEqual([1])
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        document
+          .querySelector('[data-reef]')!
+          .getAnimations({ subtree: true })
+          .filter((a) => (a as CSSAnimation).animationName === 'coral-grow')
+          .map((a) => a.effect!.getTiming().iterations),
+      ),
+    )
+    .toEqual([1])
   // Finished islands appear only after a first island is full.
   await expect(page.locator('[data-finished-island]')).toHaveCount(0)
   // The numbers are chips on the reef, each labelled in text.
@@ -91,13 +103,19 @@ test('a first lesson: separate reward lines, then one reef piece and the sentenc
   await expect(page.locator('[data-reef="compact"] [data-slot][data-grow]')).toHaveCount(0)
 })
 
-test('a new learner sees an island with rocks, two fish, light and bubbles, and nothing grown yet (E06-REQ-03.4)', async ({ page }) => {
+test('a new learner sees an island with rocks, two fish, light and bubbles, and nothing grown yet (E06-REQ-03.4)', async ({
+  page,
+}) => {
   await signInAs(page, await newMember())
-  for (const [url, size] of [['/', 'compact'], ['/ocean', 'full']] as const) {
+  for (const [url, size] of [
+    ['/', 'compact'],
+    ['/ocean', 'full'],
+  ] as const) {
     await page.goto(url)
     const reef = page.locator(`[data-reef="${size}"]`)
     await expect(reef).toBeVisible()
-    for (const layer of SCENE_LAYERS) await expect(reef.locator(`[data-layer="${layer}"]`), `${url} ${layer}`).toHaveCount(1)
+    for (const layer of SCENE_LAYERS)
+      await expect(reef.locator(`[data-layer="${layer}"]`), `${url} ${layer}`).toHaveCount(1)
     await expect(reef.locator('[data-layer="reef"] [data-kind="rock"]').first()).toBeAttached()
     await expect(reef.locator('[data-layer="reef"] [data-piece="pebbles"]')).toHaveCount(1)
     // Two creatures are there from the start (today's visitors); the others wait in hidden slots.
@@ -145,11 +163,18 @@ test('lessons to My Ocean and back works by keyboard (E06-REQ-05.1)', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
 })
 
-test('after a break the member is welcomed back with nothing taken away and no pressure (E06-REQ-02.5, 03.4)', async ({ page }) => {
+test('after a break the member is welcomed back with nothing taken away and no pressure (E06-REQ-02.5, 03.4)', async ({
+  page,
+}) => {
   const who = await newMember()
   const lesson = (await service.from('lessons').select('id, lesson_activities(id)').eq('title', SAMPLE).single()).data!
   const longAgo = new Date(Date.now() - 9 * 86_400_000).toISOString()
-  const rows = lesson.lesson_activities.map((a) => ({ member_id: who.id, activity_id: a.id, lesson_id: lesson.id, created_at: longAgo }))
+  const rows = lesson.lesson_activities.map((a) => ({
+    member_id: who.id,
+    activity_id: a.id,
+    lesson_id: lesson.id,
+    created_at: longAgo,
+  }))
   const stored = await service.from('activity_progress').insert(rows)
   expect(stored.error).toBeNull()
 

@@ -11,7 +11,14 @@ export default async function Page({ searchParams }: StudioProps) {
   const may = cardFor('slides', state, 'title')
   return (
     <ScreenShell exitHref="/studio/lessons">
-      <SlidesMock key={state} lesson={lesson} slides={slides} start={START[state] ?? 0} saveFailed={state === 'save-failed'} companion={may && <MayChat key={state} {...may} />} />
+      <SlidesMock
+        key={state}
+        lesson={lesson}
+        slides={slides}
+        start={START[state] ?? 0}
+        saveFailed={state === 'save-failed'}
+        companion={may && <MayChat key={state} {...may} />}
+      />
     </ScreenShell>
   )
 }

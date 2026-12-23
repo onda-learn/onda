@@ -41,7 +41,9 @@ test('a new member sees the placeholder with their initial and nothing selected 
   expect((await stored('members', { id: who.id }))?.avatar).toBeNull()
 })
 
-test('the turtle is saved, selected after a reload and shown on the profile, lessons and My Ocean (E08-REQ-24.2, 24.4)', async ({ page }) => {
+test('the turtle is saved, selected after a reload and shown on the profile, lessons and My Ocean (E08-REQ-24.2, 24.4)', async ({
+  page,
+}) => {
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/profile')
@@ -65,7 +67,9 @@ test('the turtle is saved, selected after a reload and shown on the profile, les
   expect((await stored('members', { id: who.id }))?.avatar).toBe('otter')
 })
 
-test('the picker works by keyboard: arrows move the selection, each option names its animal, targets are 44px (E08-REQ-24.6)', async ({ page }) => {
+test('the picker works by keyboard: arrows move the selection, each option names its animal, targets are 44px (E08-REQ-24.6)', async ({
+  page,
+}) => {
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/profile')
@@ -97,7 +101,14 @@ test('choosing an avatar and saving moves no control (E08-REQ-24)', async ({ pag
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/profile')
-  const tops = () => page.locator('main').evaluate((main) => [...main.querySelectorAll('input, button, a, label')].map((e) => Math.round(e.getBoundingClientRect().top + window.scrollY)))
+  const tops = () =>
+    page
+      .locator('main')
+      .evaluate((main) =>
+        [...main.querySelectorAll('input, button, a, label')].map((e) =>
+          Math.round(e.getBoundingClientRect().top + window.scrollY),
+        ),
+      )
   const before = await tops()
   await radio(page, 'avatars.turtle').check()
   await expect(page.getByText(m('profile.saved'))).toBeVisible()

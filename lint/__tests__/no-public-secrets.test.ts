@@ -5,9 +5,13 @@ import { expect, test } from 'vitest'
 
 // E01-REQ-24.5: no service key reaches the browser.
 
-const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
+const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+  encoding: 'utf8',
+})
   .split('\0')
-  .filter((f) => /\.(ts|tsx|js|mjs|ya?ml)$|(^|\/)\.env\.example$|^Dockerfile$|^CONTRIBUTING\.md$/.test(f) && existsSync(f))
+  .filter(
+    (f) => /\.(ts|tsx|js|mjs|ya?ml)$|(^|\/)\.env\.example$|^Dockerfile$|^CONTRIBUTING\.md$/.test(f) && existsSync(f),
+  )
 
 // E12-REQ-01: one image serves any installation, so no Supabase setting is inlined at build time (ADR-0037).
 test('no build-time Supabase setting remains', () => {

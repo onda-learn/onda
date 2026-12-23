@@ -19,9 +19,15 @@ async function course({ status = 'published', theme }: Opts = {}) {
   const shared = await lessonTree({ authorId: c.member.id, shared: true })
   const courseId = (await insert('courses', { title: 'Map course', status, ...(theme ? { theme } : {}) })).id as string
   const lecture = async (position: number, ...lessonIds: string[]) => {
-    const lectureId = (await insert('lectures', { course_id: courseId, title: `Lecture ${position}`, position })).id as string
+    const lectureId = (await insert('lectures', { course_id: courseId, title: `Lecture ${position}`, position }))
+      .id as string
     for (const [i, lessonId] of lessonIds.entries())
-      await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: i + 1 })
+      await insert('lecture_lessons', {
+        lecture_id: lectureId,
+        course_id: courseId,
+        lesson_id: lessonId,
+        position: i + 1,
+      })
   }
   await lecture(1, published.lessonId, draft.lessonId, shared.lessonId)
   await lecture(2, (await lessonTree()).lessonId)
@@ -30,7 +36,8 @@ async function course({ status = 'published', theme }: Opts = {}) {
 }
 
 const complete = async (memberId: string, t: { lessonId: string; videoId: string; quizId: string }) => {
-  for (const activityId of [t.videoId, t.quizId]) await insert('activity_progress', { member_id: memberId, activity_id: activityId, lesson_id: t.lessonId })
+  for (const activityId of [t.videoId, t.quizId])
+    await insert('activity_progress', { member_id: memberId, activity_id: activityId, lesson_id: t.lessonId })
 }
 
 describe('getCourseMap (E05-REQ-01.2, 05.3)', () => {
@@ -40,7 +47,10 @@ describe('getCourseMap (E05-REQ-01.2, 05.3)', () => {
     if (!r.success) throw new Error('map expected')
     expect(r.data.course).toMatchObject({ id: courseId, title: 'Map course', theme: 'space' })
     expect(r.data.map.lectures.map((l) => l.title)).toEqual(['Lecture 1', 'Lecture 3'])
-    expect(r.data.map.lectures.flatMap((l) => l.stops.map((s) => s.lessonId))).toEqual([published.lessonId, second.lessonId])
+    expect(r.data.map.lectures.flatMap((l) => l.stops.map((s) => s.lessonId))).toEqual([
+      published.lessonId,
+      second.lessonId,
+    ])
     expect(r.data.map).toMatchObject({ total: 2, done: 0, complete: false })
   })
 
@@ -60,13 +70,19 @@ describe('getCourseMap (E05-REQ-01.2, 05.3)', () => {
     const { courseId } = await course()
     await update('courses', { id: courseId }, { is_deleted: true })
     expect(await getCourseMap(c.member.client, c.member.id, courseId)).toEqual({ success: false, error: 'not_found' })
-    expect(await getCourseMap(c.member.client, c.member.id, crypto.randomUUID())).toEqual({ success: false, error: 'not_found' })
+    expect(await getCourseMap(c.member.client, c.member.id, crypto.randomUUID())).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     expect(await getCourseMap(c.member.client, c.member.id, 'nope')).toEqual({ success: false, error: 'not_found' })
   })
 
   it('shows nothing to a suspended member', async () => {
     const { courseId } = await course()
-    expect(await getCourseMap(c.suspended.client, c.suspended.id, courseId)).toEqual({ success: false, error: 'forbidden' })
+    expect(await getCourseMap(c.suspended.client, c.suspended.id, courseId)).toEqual({
+      success: false,
+      error: 'forbidden',
+    })
   })
 })
 
@@ -86,12 +102,20 @@ describe('course progress (E05-REQ-02.1, 01.3)', () => {
     expect(other.success && other.data.map.done).toBe(0)
 
     const list = await listLessons(c.member.client, c.member.id)
-    expect(list.success && list.data.courses.find((x) => x.id === courseId)).toMatchObject({ done: 1, total: 2, href: `/courses/${courseId}` })
+    expect(list.success && list.data.courses.find((x) => x.id === courseId)).toMatchObject({
+      done: 1,
+      total: 2,
+      href: `/courses/${courseId}`,
+    })
   })
 
   it('does not count a lesson with only some activities done', async () => {
     const { courseId, published } = await course()
-    await insert('activity_progress', { member_id: c.member.id, activity_id: published.videoId, lesson_id: published.lessonId })
+    await insert('activity_progress', {
+      member_id: c.member.id,
+      activity_id: published.videoId,
+      lesson_id: published.lessonId,
+    })
     const r = await getCourseMap(c.member.client, c.member.id, courseId)
     expect(r.success && r.data.map.done).toBe(0)
   })
@@ -103,7 +127,9 @@ describe('getLessonCourseId (E05-REQ-08.1)', () => {
     expect(await getLessonCourseId(c.member.client, published.lessonId)).toBe(courseId)
     const draft = await course({ status: 'draft' })
     expect(await getLessonCourseId(c.member.client, draft.published.lessonId)).toBeNull()
-    expect(await getLessonCourseId(c.member.client, (await lessonTree({ publishedBy: c.admin.id })).lessonId)).toBeNull()
+    expect(
+      await getLessonCourseId(c.member.client, (await lessonTree({ publishedBy: c.admin.id })).lessonId),
+    ).toBeNull()
   })
 
   it('names nothing for a course that was deleted', async () => {

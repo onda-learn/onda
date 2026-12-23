@@ -1,5 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { EMBEDDING_SIZE, fakeEmbedding, startFakeModel, type FakeModel, type FakeReply } from '@/tests/support/fake-model'
+import {
+  EMBEDDING_SIZE,
+  fakeEmbedding,
+  startFakeModel,
+  type FakeModel,
+  type FakeReply,
+} from '@/tests/support/fake-model'
 import { embed, embeddingModel } from '../gateway.ts'
 import { ModelError } from '../model-types.ts'
 
@@ -14,8 +20,17 @@ afterEach(() => {
   fake.requests.length = 0
 })
 
-const env = () => ({ NODE_ENV: 'test', ONDA_MODEL_EMBEDDING: 'openai-compatible:embed-model', ONDA_MODEL_BASE_URL: fake.baseUrl, ONDA_MODEL_API_KEY: 'not-a-real-key' })
-const codeOf = (p: Promise<unknown>) => p.then(() => 'none', (e) => (e instanceof ModelError ? `${e.code}:${e.retryable}` : 'other'))
+const env = () => ({
+  NODE_ENV: 'test',
+  ONDA_MODEL_EMBEDDING: 'openai-compatible:embed-model',
+  ONDA_MODEL_BASE_URL: fake.baseUrl,
+  ONDA_MODEL_API_KEY: 'not-a-real-key',
+})
+const codeOf = (p: Promise<unknown>) =>
+  p.then(
+    () => 'none',
+    (e) => (e instanceof ModelError ? `${e.code}:${e.retryable}` : 'other'),
+  )
 
 describe('embed', () => {
   it('returns one vector per text, in order, with the model that made them', async () => {
@@ -30,7 +45,10 @@ describe('embed', () => {
   })
 
   it('sends texts in batches of 64', async () => {
-    const out = await embed(Array.from({ length: 130 }, (_, i) => `text ${i}`), { env: env() })
+    const out = await embed(
+      Array.from({ length: 130 }, (_, i) => `text ${i}`),
+      { env: env() },
+    )
     expect(out.vectors).toHaveLength(130)
     expect(fake.requests.map((r) => r.body.input!.length)).toEqual([64, 64, 2])
   })
@@ -42,7 +60,13 @@ describe('embed', () => {
 
   it('refuses without a request when the setting is unset', async () => {
     expect(embeddingModel({ NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:chat' })).toBeUndefined()
-    expect(await codeOf(embed(['x'], { env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:chat', ONDA_MODEL_BASE_URL: fake.baseUrl } }))).toBe('no_embedding_model:false')
+    expect(
+      await codeOf(
+        embed(['x'], {
+          env: { NODE_ENV: 'test', ONDA_MODEL_DIALOGUE: 'openai-compatible:chat', ONDA_MODEL_BASE_URL: fake.baseUrl },
+        }),
+      ),
+    ).toBe('no_embedding_model:false')
     expect(fake.requests).toHaveLength(0)
   })
 
@@ -56,7 +80,11 @@ describe('embed', () => {
   })
 
   it('refuses a model that is not openai-compatible, and a missing endpoint', async () => {
-    expect(await codeOf(embed(['x'], { env: { ...env(), ONDA_MODEL_EMBEDDING: 'other:m' } }))).toBe('unknown_provider:false')
-    expect(await codeOf(embed(['x'], { env: { ...env(), ONDA_MODEL_BASE_URL: '' } }))).toBe('provider_not_configured:false')
+    expect(await codeOf(embed(['x'], { env: { ...env(), ONDA_MODEL_EMBEDDING: 'other:m' } }))).toBe(
+      'unknown_provider:false',
+    )
+    expect(await codeOf(embed(['x'], { env: { ...env(), ONDA_MODEL_BASE_URL: '' } }))).toBe(
+      'provider_not_configured:false',
+    )
   })
 })

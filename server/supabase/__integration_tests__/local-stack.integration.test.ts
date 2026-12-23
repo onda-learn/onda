@@ -23,7 +23,10 @@ describe('local Supabase stack', () => {
 
   it('refuses public signup', async () => {
     const anon = createClient(stack.url, stack.publishableKey, options)
-    const res = await anon.auth.signUp({ email: `x-${crypto.randomUUID()}@example.test`, password: crypto.randomUUID() })
+    const res = await anon.auth.signUp({
+      email: `x-${crypto.randomUUID()}@example.test`,
+      password: crypto.randomUUID(),
+    })
     expect(res.error).not.toBeNull()
   })
 

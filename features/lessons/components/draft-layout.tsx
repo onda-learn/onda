@@ -11,7 +11,31 @@ import type { DraftView } from '@/features/lessons/services/draft-view'
 export type DraftTab = 'chat' | 'draft'
 
 // The conversation and the draft (E11-REQ-26): side by side from 761 px, and one at a time below it, with a switch. While Mây writes, the draft is read-only.
-export function DraftLayout({ header, draft, items, status, actions, start, initialTab = 'chat', backHref = '/profile', onSend, onStop, onRetry }: { header?: React.ReactNode; draft: DraftView; backHref?: string; items: ThreadItem[]; status: MayStatus; actions: DraftActions; start?: PanelStart; initialTab?: DraftTab; onSend: (text: string) => void; onStop?: () => void; onRetry?: () => void }) {
+export function DraftLayout({
+  header,
+  draft,
+  items,
+  status,
+  actions,
+  start,
+  initialTab = 'chat',
+  backHref = '/profile',
+  onSend,
+  onStop,
+  onRetry,
+}: {
+  header?: React.ReactNode
+  draft: DraftView
+  backHref?: string
+  items: ThreadItem[]
+  status: MayStatus
+  actions: DraftActions
+  start?: PanelStart
+  initialTab?: DraftTab
+  onSend: (text: string) => void
+  onStop?: () => void
+  onRetry?: () => void
+}) {
   const t = useTranslations('draft')
   const [tab, setTab] = useState<DraftTab>(initialTab)
   const tabs: DraftTab[] = ['chat', 'draft']
@@ -28,16 +52,35 @@ export function DraftLayout({ header, draft, items, status, actions, start, init
       </div>
       <div role="group" aria-label={t('view')} className="grid grid-cols-2 gap-1 rounded-full bg-tile p-1 wide:hidden">
         {tabs.map((k) => (
-          <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)} className={`min-h-11 rounded-full text-sm font-bold ${tab === k ? 'bg-surface text-primary shadow-sm' : 'text-muted'}`}>
+          <button
+            key={k}
+            type="button"
+            aria-pressed={tab === k}
+            onClick={() => setTab(k)}
+            className={`min-h-11 rounded-full text-sm font-bold ${tab === k ? 'bg-surface text-primary shadow-sm' : 'text-muted'}`}
+          >
             {label[k]}
           </button>
         ))}
       </div>
       <div className="grid min-h-0 flex-1 wide:h-[calc(100dvh-13rem)] wide:flex-none wide:grid-cols-2 wide:gap-8">
-        <section aria-label={t('chat')} className={`${panel} ${tab === 'chat' ? 'flex' : 'hidden'} h-[calc(100dvh-13rem)] wide:h-auto`}>
-          <DraftChat items={items} status={status} live={items.at(-1)?.id === 'streaming'} onSend={onSend} onStop={onStop} onRetry={onRetry} />
+        <section
+          aria-label={t('chat')}
+          className={`${panel} ${tab === 'chat' ? 'flex' : 'hidden'} h-[calc(100dvh-13rem)] wide:h-auto`}
+        >
+          <DraftChat
+            items={items}
+            status={status}
+            live={items.at(-1)?.id === 'streaming'}
+            onSend={onSend}
+            onStop={onStop}
+            onRetry={onRetry}
+          />
         </section>
-        <section aria-label={t('lesson')} className={`${panel} ${tab === 'draft' ? 'flex' : 'hidden'} overflow-y-auto pb-4 wide:overflow-y-auto`}>
+        <section
+          aria-label={t('lesson')}
+          className={`${panel} ${tab === 'draft' ? 'flex' : 'hidden'} overflow-y-auto pb-4 wide:overflow-y-auto`}
+        >
           <DraftPanel draft={draft} locked={status === 'replying'} actions={actions} start={start} />
         </section>
       </div>

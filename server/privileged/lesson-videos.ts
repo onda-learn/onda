@@ -10,16 +10,33 @@ export const VIDEO_URL_SECONDS = 3600
 
 // A signed URL for the uploaded video of one activity. The activity is read through the member client, so RLS decides
 // whether the caller may read the lesson; only then does the service client sign. Only a verified, kept `video` file gets a URL.
-export async function videoUrl(deps: Pick<Deps, 'member' | 'service'>, memberId: string, activityId: string): Promise<Result<string>> {
+export async function videoUrl(
+  deps: Pick<Deps, 'member' | 'service'>,
+  memberId: string,
+  activityId: string,
+): Promise<Result<string>> {
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
-  const { data: activity, error } = await deps.member.from('lesson_activities').select('file_id, content').eq('id', activityId).eq('kind', 'video').maybeSingle()
+  const { data: activity, error } = await deps.member
+    .from('lesson_activities')
+    .select('file_id, content')
+    .eq('id', activityId)
+    .eq('kind', 'video')
+    .maybeSingle()
   if (error) {
     console.error(`lesson-videos activity: ${error.code}: ${error.message}`)
     return fail('unavailable')
   }
-  if (!activity?.file_id || !(videoContentSchema.safeParse(activity.content).data?.source === 'upload')) return fail('not_found')
-  const { data: file, error: fileError } = await deps.service.from('files').select('id').eq('id', activity.file_id).eq('purpose', 'video').eq('status', 'verified').eq('is_deleted', false).maybeSingle()
+  if (!activity?.file_id || !(videoContentSchema.safeParse(activity.content).data?.source === 'upload'))
+    return fail('not_found')
+  const { data: file, error: fileError } = await deps.service
+    .from('files')
+    .select('id')
+    .eq('id', activity.file_id)
+    .eq('purpose', 'video')
+    .eq('status', 'verified')
+    .eq('is_deleted', false)
+    .maybeSingle()
   if (fileError) {
     console.error(`lesson-videos file: ${fileError.code}: ${fileError.message}`)
     return fail('unavailable')

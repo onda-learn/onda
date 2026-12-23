@@ -3,10 +3,21 @@ import { lessonImageFacts } from '@/server/privileged/slide-images'
 import { copyLesson, removeSharedLesson, shareLesson } from '@/features/lessons/services/lesson-sharing'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { listLessons } from '@/features/learning/services/lesson-reads'
-import { callers, draftLesson, insert, lessonTree, service, stored, videoContent, type Caller, type Callers } from '@/tests/support/onda-db'
+import {
+  callers,
+  draftLesson,
+  insert,
+  lessonTree,
+  service,
+  stored,
+  videoContent,
+  type Caller,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 let c: Callers
-const share = (who: Caller, lessonId: string) => shareLesson(who.client, who.id, lessonId, (contents) => lessonImageFacts(service, contents))
+const share = (who: Caller, lessonId: string) =>
+  shareLesson(who.client, who.id, lessonId, (contents) => lessonImageFacts(service, contents))
 beforeAll(async () => {
   c = await callers()
 })
@@ -14,9 +25,17 @@ beforeAll(async () => {
 describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
   it('names each unmet rule and moves nothing', async () => {
     const id = await draftLesson({ created_by: c.member.id, title: null, goal: null })
-    await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 1, content: { source: 'link', url: 'not a link', provider: 'youtube' } })
+    await insert('lesson_activities', {
+      lesson_id: id,
+      kind: 'video',
+      position: 1,
+      content: { source: 'link', url: 'not a link', provider: 'youtube' },
+    })
     const r = await share(c.member, id)
-    expect(r).toEqual({ success: true, data: { outcome: 'unmet', rules: ['lesson_title', 'lesson_goal', 'lesson_has_quiz', 'video_source'] } })
+    expect(r).toEqual({
+      success: true,
+      data: { outcome: 'unmet', rules: ['lesson_title', 'lesson_goal', 'lesson_has_quiz', 'video_source'] },
+    })
     expect(await stored('lessons', { id })).toMatchObject({ status: 'draft', shared_at: null })
   })
 
@@ -25,7 +44,10 @@ describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
     await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 1, content: videoContent })
     expect(await share(c.member, id)).toEqual({ success: true, data: { outcome: 'unmet', rules: ['lesson_has_quiz'] } })
     await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2 })
-    expect(await share(c.member, id)).toEqual({ success: true, data: { outcome: 'unmet', rules: ['quiz_has_question'] } })
+    expect(await share(c.member, id)).toEqual({
+      success: true,
+      data: { outcome: 'unmet', rules: ['quiz_has_question'] },
+    })
   })
 
   it('shares a valid draft, which the author then cannot save', async () => {
@@ -44,7 +66,7 @@ describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
     expect(list.success && list.data.otherLessons.map((l) => l.id)).toContain(t.lessonId)
   })
 
-  it('refuses another member\'s draft, an admin who is not the author, and a suspended author', async () => {
+  it("refuses another member's draft, an admin who is not the author, and a suspended author", async () => {
     const t = await lessonTree({ authorId: c.member.id })
     expect(await share(c.other, t.lessonId)).toEqual({ success: false, error: 'not_found' })
     expect(await share(c.admin, t.lessonId)).toEqual({ success: false, error: 'not_found' })
@@ -58,11 +80,26 @@ describe('shareLesson with slide images (E11-REQ-66)', () => {
   const image = (fileId: string) => ({ file_id: fileId, alt: 'A door' })
   async function withSlide(fileId: string) {
     const t = await lessonTree({ authorId: c.member.id })
-    await insert('lesson_activities', { lesson_id: t.lessonId, kind: 'slides', position: 3, content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: image(fileId) }] } })
+    await insert('lesson_activities', {
+      lesson_id: t.lessonId,
+      kind: 'slides',
+      position: 3,
+      content: { slides: [{ id: crypto.randomUUID(), layout: 'image', image: image(fileId) }] },
+    })
     return t.lessonId
   }
   const file = async (over: Record<string, unknown>) =>
-    (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, status: 'verified', verified_at: new Date().toISOString(), ...over })).id as string
+    (
+      await insert('files', {
+        purpose: 'slide_image',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 10,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+        ...over,
+      })
+    ).id as string
 
   it('shares a draft whose slide carries a verified slide image', async () => {
     const id = await withSlide(await file({}))
@@ -77,7 +114,7 @@ describe('shareLesson with slide images (E11-REQ-66)', () => {
 })
 
 describe('a shared lesson is hidden (E11-REQ-43)', () => {
-  it('is in the author\'s My lessons only, and in no list of another member', async () => {
+  it("is in the author's My lessons only, and in no list of another member", async () => {
     const t = await lessonTree({ authorId: c.member.id })
     await share(c.member, t.lessonId)
     const mine = await listMyLessons(c.member.client, c.member.id)
@@ -102,15 +139,31 @@ describe('copyLesson (E11-REQ-46)', () => {
     expect(copy.data.id).not.toBe(t.lessonId)
   })
 
-  it('keeps each slide\'s image, with the same file', async () => {
+  it("keeps each slide's image, with the same file", async () => {
     const t = await lessonTree({ authorId: c.member.id })
-    const fileId = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, status: 'verified', verified_at: new Date().toISOString() })).id as string
+    const fileId = (
+      await insert('files', {
+        purpose: 'slide_image',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 10,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+      })
+    ).id as string
     const slide = { id: crypto.randomUUID(), layout: 'image', caption: 'Hi', image: { file_id: fileId, alt: 'A door' } }
-    await insert('lesson_activities', { lesson_id: t.lessonId, kind: 'slides', position: 3, content: { slides: [slide] } })
+    await insert('lesson_activities', {
+      lesson_id: t.lessonId,
+      kind: 'slides',
+      position: 3,
+      content: { slides: [slide] },
+    })
     expect(await share(c.member, t.lessonId)).toMatchObject({ success: true })
     const copy = await copyLesson(c.member.client, c.member.id, t.lessonId)
     if (!copy.success) throw new Error('copy expected')
-    const rows = (await service.from('lesson_activities').select('content').eq('lesson_id', copy.data.id).eq('kind', 'slides')).data ?? []
+    const rows =
+      (await service.from('lesson_activities').select('content').eq('lesson_id', copy.data.id).eq('kind', 'slides'))
+        .data ?? []
     const [copied] = (rows[0]!.content as { slides: { id: string; image: unknown; caption: string }[] }).slides
     expect(copied).toMatchObject({ caption: 'Hi', image: { file_id: fileId, alt: 'A door' } })
     expect(copied!.id).not.toBe(slide.id)
@@ -119,27 +172,45 @@ describe('copyLesson (E11-REQ-46)', () => {
   it('refuses another member and a suspended one', async () => {
     const t = await lessonTree({ authorId: c.member.id, shared: true })
     expect(await copyLesson(c.other.client, c.other.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
-    expect(await copyLesson(c.suspended.client, c.suspended.id, t.lessonId)).toEqual({ success: false, error: 'forbidden' })
+    expect(await copyLesson(c.suspended.client, c.suspended.id, t.lessonId)).toEqual({
+      success: false,
+      error: 'forbidden',
+    })
   })
 })
 
 describe('removeSharedLesson (E11-REQ-47)', () => {
-  it('removes the author\'s shared lesson, which no member then reads', async () => {
+  it("removes the author's shared lesson, which no member then reads", async () => {
     const t = await lessonTree({ authorId: c.member.id, shared: true })
     expect(await removeSharedLesson(c.member.client, c.member.id, t.lessonId)).toEqual({ success: true, data: null })
     expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ is_deleted: true, deleted_by: c.member.id })
     expect((await c.other.client.from('lessons').select('id').eq('id', t.lessonId)).data).toEqual([])
-    expect(await removeSharedLesson(c.member.client, c.member.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect(await removeSharedLesson(c.member.client, c.member.id, t.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
   })
 
   it('refuses another member, an admin through this path, a draft and a published lesson', async () => {
     const shared = await lessonTree({ authorId: c.member.id, shared: true })
-    expect(await removeSharedLesson(c.other.client, c.other.id, shared.lessonId)).toEqual({ success: false, error: 'not_found' })
-    expect(await removeSharedLesson(c.admin.client, c.admin.id, shared.lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect(await removeSharedLesson(c.other.client, c.other.id, shared.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
+    expect(await removeSharedLesson(c.admin.client, c.admin.id, shared.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     const draft = await lessonTree({ authorId: c.member.id })
-    expect(await removeSharedLesson(c.member.client, c.member.id, draft.lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect(await removeSharedLesson(c.member.client, c.member.id, draft.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     const published = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
-    expect(await removeSharedLesson(c.member.client, c.member.id, published.lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect(await removeSharedLesson(c.member.client, c.member.id, published.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     expect(await stored('lessons', { id: shared.lessonId })).toMatchObject({ is_deleted: false })
   })
 })

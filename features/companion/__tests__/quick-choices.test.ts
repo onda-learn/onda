@@ -24,8 +24,14 @@ describe('quickChoices', () => {
   })
 
   it('offers a hint until two are used, and always a way to answer alone', () => {
-    expect(quickChoices({ step: 'quiz', hints: 0, checked: false })).toEqual([{ kind: 'hint', n: 1 }, { kind: 'alone' }])
-    expect(quickChoices({ step: 'quiz', hints: 1, checked: false })).toEqual([{ kind: 'hint', n: 2 }, { kind: 'alone' }])
+    expect(quickChoices({ step: 'quiz', hints: 0, checked: false })).toEqual([
+      { kind: 'hint', n: 1 },
+      { kind: 'alone' },
+    ])
+    expect(quickChoices({ step: 'quiz', hints: 1, checked: false })).toEqual([
+      { kind: 'hint', n: 2 },
+      { kind: 'alone' },
+    ])
     expect(quickChoices({ step: 'quiz', hints: 2, checked: false })).toEqual([{ kind: 'alone' }])
   })
 
@@ -34,7 +40,8 @@ describe('quickChoices', () => {
   })
 
   it('offers neither explanation nor another example on a video without a transcript, so only writing is left (E04-REQ-75)', () => {
-    for (const asked of [null, 'explain', 'another'] as const) expect(quickChoices({ step: 'video', asked, transcript: false })).toEqual([])
+    for (const asked of [null, 'explain', 'another'] as const)
+      expect(quickChoices({ step: 'video', asked, transcript: false })).toEqual([])
   })
 
   it('offers the practice on the summary, and no reply buttons while it plays', () => {
@@ -84,7 +91,13 @@ describe('entrySkill (E04-REQ-73)', () => {
   })
 
   it('gives a skill to every choice that sends a message', () => {
-    const sends = [{ kind: 'explain' }, { kind: 'another' }, { kind: 'hint', n: 1 }, { kind: 'rolePlay' }, { kind: 'again' }] as const
+    const sends = [
+      { kind: 'explain' },
+      { kind: 'another' },
+      { kind: 'hint', n: 1 },
+      { kind: 'rolePlay' },
+      { kind: 'again' },
+    ] as const
     for (const c of sends) expect(entrySkill(choiceMessage(c)!.choice), c.kind).toBeDefined()
   })
 })

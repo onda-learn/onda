@@ -20,7 +20,10 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
   const stack = localStack()
   const admin = createClient(stack.url, stack.secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
   const ids = {} as Record<keyof typeof seedAccounts, string>
-  for (const [key, a] of Object.entries(seedAccounts) as [keyof typeof seedAccounts, (typeof seedAccounts)[keyof typeof seedAccounts]][]) {
+  for (const [key, a] of Object.entries(seedAccounts) as [
+    keyof typeof seedAccounts,
+    (typeof seedAccounts)[keyof typeof seedAccounts],
+  ][]) {
     const created = await admin.auth.admin.createUser({ email: a.email, password: a.password, email_confirm: true })
     let user: Id | null = created.data.user
     if (!user) {
@@ -29,7 +32,9 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
       user = users.data.users.find((u) => u.email === a.email) ?? null
       if (!user) throw new Error(`seed ${a.email}: ${created.error?.message}`)
       // Reset only a password that no longer works: a reset while a parallel test signs in fails that sign-in.
-      const probe = createClient(stack.url, stack.secretKey, { auth: { persistSession: false, autoRefreshToken: false } })
+      const probe = createClient(stack.url, stack.secretKey, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      })
       if ((await probe.auth.signInWithPassword({ email: a.email, password: a.password })).error) {
         const reset = await admin.auth.admin.updateUserById(user.id, { password: a.password })
         if (reset.error) throw new Error(`seed ${a.email}: ${reset.error.message}`)
@@ -37,7 +42,14 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
     }
     const row = await admin
       .from('members')
-      .update({ display_name: a.displayName, nickname: null, locale: null, is_admin: a.isAdmin, status: 'active', is_deleted: false })
+      .update({
+        display_name: a.displayName,
+        nickname: null,
+        locale: null,
+        is_admin: a.isAdmin,
+        status: 'active',
+        is_deleted: false,
+      })
       .eq('id', user.id)
     if (row.error) throw new Error(`seed ${a.email}: ${row.error.message}`)
     ids[key] = user.id
@@ -48,5 +60,9 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
 
 if (import.meta.main) {
   await seed()
-  console.log(`Seeded: ${Object.values(seedAccounts).map((a) => a.email).join(', ')}`)
+  console.log(
+    `Seeded: ${Object.values(seedAccounts)
+      .map((a) => a.email)
+      .join(', ')}`,
+  )
 }

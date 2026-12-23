@@ -7,7 +7,12 @@ const scenes = readCompositions().map(([name, , , , , items]) => ({
   slug: slugOf(name),
   items: items.map(([file, , , , slot]) => ({ file, kind: kindOf(file), slot })),
 }))
-const SIGNATURE: Record<string, string[]> = { 'turtle-bay': ['turtle'], 'moonlit-passage': ['ray'], 'peach-cove': ['octopus'], 'mint-gardens': ['turtle'] }
+const SIGNATURE: Record<string, string[]> = {
+  'turtle-bay': ['turtle'],
+  'moonlit-passage': ['ray'],
+  'peach-cove': ['octopus'],
+  'mint-gardens': ['turtle'],
+}
 
 describe('reef compositions', () => {
   it('are the four scenes, in order', () => {

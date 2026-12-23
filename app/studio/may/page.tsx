@@ -28,12 +28,30 @@ export default async function Page({ searchParams }: StudioProps) {
   if (state in storedMocks) {
     const stored = storedMocks[state as keyof typeof storedMocks]
     const format = await getFormatter()
-    const items = homeItems(stored.messages, { declined: () => '', timeZone: 'UTC', dayLine: dayLineWith({ t, format }, 'UTC'), earlier: stored.earlier, live: stored.live })
-    const dialog = stored.closed ? null : <MayHomeDialog defaultOpen skip={stored.skip} items={items} status={stored.status} returnTo={stored.returnTo} initialDraft={stored.draft} older={stored.earlier ? { hasMore: true, loading: !!stored.loading } : undefined} />
+    const items = homeItems(stored.messages, {
+      declined: () => '',
+      timeZone: 'UTC',
+      dayLine: dayLineWith({ t, format }, 'UTC'),
+      earlier: stored.earlier,
+      live: stored.live,
+    })
+    const dialog = stored.closed ? null : (
+      <MayHomeDialog
+        defaultOpen
+        skip={stored.skip}
+        items={items}
+        status={stored.status}
+        returnTo={stored.returnTo}
+        initialDraft={stored.draft}
+        older={stored.earlier ? { hasMore: true, loading: !!stored.loading } : undefined}
+      />
+    )
     if (stored.behind === 'ocean') {
       return (
         <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-          <MayCorner><MayControl /></MayCorner>
+          <MayCorner>
+            <MayControl />
+          </MayCorner>
           <MyOceanView view={oceans.small} homeHref="/studio/home" avatar="turtle" displayName="Lan" />
           {dialog}
         </ScreenShell>
@@ -42,7 +60,9 @@ export default async function Page({ searchParams }: StudioProps) {
     if (stored.behind === 'review') {
       return (
         <ScreenShell nav={{ current: 'review', base: '/studio' }}>
-          <MayCorner><MayControl /></MayCorner>
+          <MayCorner>
+            <MayControl />
+          </MayCorner>
           <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" dailyHref="/studio/daily-review" />
           {dialog}
         </ScreenShell>
@@ -51,27 +71,59 @@ export default async function Page({ searchParams }: StudioProps) {
     if (stored.behind === 'profile') {
       return (
         <ScreenShell nav={{ base: '/studio' }}>
-          <MayCorner><MayControl /></MayCorner>
-          <ProfileForm status="idle" displayName="Lan" nickname={null} avatar={null} avatarError={false} languageHref="/studio/language" privacyHref="/studio/privacy" />
+          <MayCorner>
+            <MayControl />
+          </MayCorner>
+          <ProfileForm
+            status="idle"
+            displayName="Lan"
+            nickname={null}
+            avatar={null}
+            avatarError={false}
+            languageHref="/studio/language"
+            privacyHref="/studio/privacy"
+          />
           {dialog}
         </ScreenShell>
       )
     }
     return (
       <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }} may={<MayControl />} />
+        <HomeView
+          ocean={oceans.small}
+          avatar="turtle"
+          displayName="Lan"
+          target={chooseKeepLearning({ courses, otherLessons }, null)}
+          courses={courses}
+          hasLessons
+          links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
+          may={<MayControl />}
+        />
         {dialog}
       </ScreenShell>
     )
   }
   const mock = mocks[state as keyof typeof mocks]
-  const items = mock.declined ? mock.items.map((item, i) => (i === mock.items.length - 1 && item.kind === 'may' ? { ...item, text: t(DECLINED_KEY[mock.declined!]) } : item)) : mock.items
+  const items = mock.declined
+    ? mock.items.map((item, i) =>
+        i === mock.items.length - 1 && item.kind === 'may' ? { ...item, text: t(DECLINED_KEY[mock.declined!]) } : item,
+      )
+    : mock.items
   const { status, draft } = mock
   // The home page, with the conversation open over it. It has no lesson and no card.
   if (state === 'home') {
     return (
       <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-        <HomeView ocean={oceans.small} avatar="turtle" displayName="Lan" target={chooseKeepLearning({ courses, otherLessons }, null)} courses={courses} hasLessons links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }} may={<MayControl />} />
+        <HomeView
+          ocean={oceans.small}
+          avatar="turtle"
+          displayName="Lan"
+          target={chooseKeepLearning({ courses, otherLessons }, null)}
+          courses={courses}
+          hasLessons
+          links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
+          may={<MayControl />}
+        />
         <MayHomeDialog defaultOpen items={items} status={status} />
       </ScreenShell>
     )
@@ -82,7 +134,18 @@ export default async function Page({ searchParams }: StudioProps) {
         lesson={lesson}
         state="ready"
         quizHref="/studio/quiz"
-        companion={<MayChat key={state} defaultOpen choices={quickChoices({ step: 'video', asked: 'explain', transcript: true })} lesson={LESSON} place={VIDEO_PLACE} items={items} status={status} initialDraft={draft} />}
+        companion={
+          <MayChat
+            key={state}
+            defaultOpen
+            choices={quickChoices({ step: 'video', asked: 'explain', transcript: true })}
+            lesson={LESSON}
+            place={VIDEO_PLACE}
+            items={items}
+            status={status}
+            initialDraft={draft}
+          />
+        }
       />
     </ScreenShell>
   )

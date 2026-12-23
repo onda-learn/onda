@@ -19,7 +19,8 @@ export type PathInput = {
   now: string
 }
 
-const dayOf = (at: string, timeZone: string) => new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(at))
+const dayOf = (at: string, timeZone: string) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(at))
 const newest = (a: string, b: string) => Date.parse(b) - Date.parse(a)
 
 // No count of waiting items and no count of missed days: Mây never speaks of either (E10-REQ-3).
@@ -37,10 +38,18 @@ export function learnerPath(input: PathInput) {
     if (!seen || Date.parse(a.at) > Date.parse(seen.at)) latest.set(a.questionId, a)
   }
   const weakQuestions = [...latest.values()]
-    .filter((a) => !a.isCorrect && input.questionPrompts[a.questionId] !== undefined && input.lessonTitles[a.lessonId] !== undefined)
+    .filter(
+      (a) =>
+        !a.isCorrect &&
+        input.questionPrompts[a.questionId] !== undefined &&
+        input.lessonTitles[a.lessonId] !== undefined,
+    )
     .toSorted((a, b) => newest(a.at, b.at))
     .slice(0, MAX_QUESTIONS)
-    .map((a) => ({ question: input.questionPrompts[a.questionId]!.slice(0, MAX_PROMPT), lesson: input.lessonTitles[a.lessonId]! }))
+    .map((a) => ({
+      question: input.questionPrompts[a.questionId]!.slice(0, MAX_PROMPT),
+      lesson: input.lessonTitles[a.lessonId]!,
+    }))
 
   return { lessons, weakQuestions, reviewWaits: input.reviewWaits, stars: ocean.stars.total, streak: ocean.streak }
 }

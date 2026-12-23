@@ -1,7 +1,14 @@
 import type { ExploreCourse } from '@/features/learning/components/explore-view'
 
 const map = '/studio/course-map'
-const c = (id: string, title: string, theme: ExploreCourse['theme'], done: number, total: number, cover?: string): ExploreCourse => ({
+const c = (
+  id: string,
+  title: string,
+  theme: ExploreCourse['theme'],
+  done: number,
+  total: number,
+  cover?: string,
+): ExploreCourse => ({
   id,
   title,
   theme,

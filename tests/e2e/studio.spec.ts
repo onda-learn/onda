@@ -37,14 +37,17 @@ for (const s of screens) {
       // includeHidden: an open dialog hides the page behind it from assistive technology, once the page hydrates.
       await expect(page.getByRole('main', { includeHidden: true })).toBeVisible()
       await expect(page.getByRole('heading', { level: 1, includeHidden: true })).toBeVisible()
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
       expect(overflow).toBeLessThanOrEqual(0)
       // One narrow scale: every text node computes to a stock Tailwind size (text-sm, base, lg, xl).
       const sizes = await page.evaluate(() => {
         const found = new Set<number>()
         const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
         for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-          if (n.textContent?.trim() && n.parentElement) found.add(parseFloat(getComputedStyle(n.parentElement).fontSize))
+          if (n.textContent?.trim() && n.parentElement)
+            found.add(parseFloat(getComputedStyle(n.parentElement).fontSize))
         }
         return [...found]
       })
@@ -52,8 +55,22 @@ for (const s of screens) {
       // The wide layout (E08-REQ-25): no sideways scroll and only stock sizes at every width from 761 px.
       for (const width of [390, ...WIDE_WIDTHS]) {
         await page.setViewportSize({ width, height: 800 })
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${width}px`).toBeLessThanOrEqual(0)
-        expect(await page.evaluate(() => [...new Set([...document.querySelectorAll('main *, [role=dialog] *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))].filter((px) => !['14px', '16px', '18px', '20px'].includes(px))), `${width}px`).toEqual([])
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+          `${width}px`,
+        ).toBeLessThanOrEqual(0)
+        expect(
+          await page.evaluate(() =>
+            [
+              ...new Set(
+                [...document.querySelectorAll('main *, [role=dialog] *')]
+                  .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+                  .map((e) => getComputedStyle(e).fontSize),
+              ),
+            ].filter((px) => !['14px', '16px', '18px', '20px'].includes(px)),
+          ),
+          `${width}px`,
+        ).toEqual([])
       }
       expect(errors).toEqual([])
     })
@@ -85,7 +102,9 @@ test('the set-password mock shows a message for the failing field', async ({ pag
   await page.goto('/studio/set-password?state=name-error')
   await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.errorDisplayName })).toBeVisible()
   await page.goto('/studio/set-password?state=password-error')
-  await expect(page.getByRole('alert').filter({ hasText: messages('en').setPassword.error.replace('{min}', '8') })).toBeVisible()
+  await expect(
+    page.getByRole('alert').filter({ hasText: messages('en').setPassword.error.replace('{min}', '8') }),
+  ).toBeVisible()
 })
 
 test('the sign-in mock shows the service-unavailable notice above the form', async ({ page }) => {
@@ -108,7 +127,9 @@ test('the code sign-in mock puts focus in the code field and offers a new code o
   await expect(code).toHaveValue('654321')
   const box = await page.locator('[data-slot="input-otp-slot"]').first().boundingBox()
   expect(box!.height).toBeGreaterThanOrEqual(44)
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
+    true,
+  )
   await expect(page.getByRole('button', { name: t.resend })).toBeVisible()
   await expect(page.getByRole('button', { name: t.otherEmail })).toBeVisible()
   await page.goto('/studio/sign-in?state=code-error')
@@ -157,7 +178,11 @@ test('the My Ocean mock shows the member avatar', async ({ page }) => {
 })
 
 test('the privacy statement follows the interface language', async ({ browser }) => {
-  const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101' })
+  const ctx = await browser.newContext({
+    locale: 'vi',
+    extraHTTPHeaders: { 'Accept-Language': 'vi' },
+    baseURL: 'http://localhost:3101',
+  })
   const page = await ctx.newPage()
   await page.goto('/studio/privacy?state=statement')
   await expect(page.getByText(messages('vi').privacy.mine)).toBeVisible()
@@ -185,17 +210,22 @@ for (const [theme, { landmarks, marker }] of Object.entries(artwork)) {
   test(`the course-map mock draws the ${theme} landmarks and marker`, async ({ page }) => {
     await page.goto(`/studio/course-map?state=${theme}`)
     const files = await page.locator('main img').evaluateAll((els) => els.map((e) => e.getAttribute('src') ?? ''))
-    const drawn = files.filter((f) => f.startsWith('/journey/')).map((f) => f.replace('/journey/', '').replace('.svg', ''))
+    const drawn = files
+      .filter((f) => f.startsWith('/journey/'))
+      .map((f) => f.replace('/journey/', '').replace('.svg', ''))
     expect(drawn.filter((f) => f.endsWith(`/${marker}`))).toEqual([`${theme}/${marker}`])
     const used = drawn.filter((f) => !f.endsWith(`/${marker}`))
     expect(used).toHaveLength(5)
     for (const f of used) expect(landmarks.map((l) => `${theme}/${l}`)).toContain(f)
     expect(new Set(used).size).toBe(Math.min(5, landmarks.length))
-    for (const img of await page.locator('main img[src^="/journey/"]').all()) await expect(img).toHaveAttribute('alt', '')
+    for (const img of await page.locator('main img[src^="/journey/"]').all())
+      await expect(img).toHaveAttribute('alt', '')
   })
 }
 
-test('the course-map mock: full-bleed sky, header counters as on home, a pinned action naming the lesson, icons for states', async ({ page }) => {
+test('the course-map mock: full-bleed sky, header counters as on home, a pinned action naming the lesson, icons for states', async ({
+  page,
+}) => {
   const en = messages('en')
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/studio/course-map?state=space')
@@ -204,7 +234,9 @@ test('the course-map mock: full-bleed sky, header counters as on home, a pinned 
   const list = page.getByRole('list', { name: en.courseMap.mapLabel })
   await expect(list.getByRole('link')).toHaveCount(10)
   await expect(list.getByRole('link').first().locator('svg')).toHaveCount(1)
-  await expect(page.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toContainText('Following up 1')
+  await expect(page.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toContainText(
+    'Following up 1',
+  )
   // The sky reaches both screen edges.
   const box = await page.getByRole('main').boundingBox()
   expect([box!.x, box!.width]).toEqual([0, 320])
@@ -220,13 +252,17 @@ test('the course-map mock: full-bleed sky, header counters as on home, a pinned 
 })
 
 for (const theme of ['space', 'islands', 'mountains']) {
-  test(`the course-map mock in ${theme}: two columns from 761 px, no sideways scroll, a landmark changes the left card (E05-REQ-09)`, async ({ page }) => {
+  test(`the course-map mock in ${theme}: two columns from 761 px, no sideways scroll, a landmark changes the left card (E05-REQ-09)`, async ({
+    page,
+  }) => {
     const en = messages('en')
     for (const width of [761, 1024, 1280, 1440]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto(`/studio/course-map?state=${theme}`)
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBeLessThanOrEqual(0)
       const list = (await page.getByRole('list', { name: en.courseMap.mapLabel }).boundingBox())!
       const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!
       expect(title.x + title.width).toBeLessThanOrEqual(list.x)
@@ -236,7 +272,15 @@ for (const theme of ['space', 'islands', 'mountains']) {
       await expect(card.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toBeVisible()
       await expect(page.getByRole('link', { name: en.courseMap.continue.replace('{n}', '5') })).toHaveCount(1)
       // Every font on the screen is a stock size.
-      const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))])
+      const sizes = await page.evaluate(() => [
+        ...new Set(
+          [...document.querySelectorAll('main *')]
+            .filter(
+              (e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()),
+            )
+            .map((e) => getComputedStyle(e).fontSize),
+        ),
+      ])
       for (const size of sizes) expect(['14px', '16px', '18px', '20px']).toContain(size)
     }
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -248,7 +292,9 @@ for (const theme of ['space', 'islands', 'mountains']) {
   })
 }
 
-test('the course-map mock: the stage dialog on a phone, and the marker on its way (E05-REQ-06.5, 08.1)', async ({ page }) => {
+test('the course-map mock: the stage dialog on a phone, and the marker on its way (E05-REQ-06.5, 08.1)', async ({
+  page,
+}) => {
   const en = messages('en')
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/studio/course-map?state=stage')
@@ -264,7 +310,12 @@ test('the course-map mock: the stage dialog on a phone, and the marker on its wa
   expect(page.url()).toContain('state=travel')
 })
 
-const rewardLines = { complete: [], 'daily-and-lesson': ['Daily star', 'Lesson reward'], 'lesson-only': ['Lesson reward'], 'streak-bonus': ['Daily star', 'Lesson reward', 'Streak bonus'] }
+const rewardLines = {
+  complete: [],
+  'daily-and-lesson': ['Daily star', 'Lesson reward'],
+  'lesson-only': ['Lesson reward'],
+  'streak-bonus': ['Daily star', 'Lesson reward', 'Streak bonus'],
+}
 for (const [state, lines] of Object.entries(rewardLines)) {
   test(`the summary mock lists ${lines.length} reward line(s) in the ${state} state`, async ({ page }) => {
     await page.goto(`/studio/summary?state=${state}`)
@@ -277,7 +328,9 @@ for (const [state, lines] of Object.entries(rewardLines)) {
 const [FIRST, SECOND, THIRD, FOURTH] = SCENE_ORDER
 const CYCLE = SCENE_ORDER.reduce((sum, name) => sum + SLOTS[name], 0)
 
-test('the ocean mock states: empty reef, a few pieces, a full reef plus three, more than one cycle; returning welcomes', async ({ page }) => {
+test('the ocean mock states: empty reef, a few pieces, a full reef plus three, more than one cycle; returning welcomes', async ({
+  page,
+}) => {
   const o = messages('en').ocean
   const big = '[data-reef="full"]'
   const finished = page.locator('[data-finished-island]')
@@ -310,7 +363,12 @@ test('the ocean mock states: empty reef, a few pieces, a full reef plus three, m
   await expect(page.locator(`${big}[data-island="5"][data-scene="${FIRST}"]`)).toBeVisible()
   await expect(shownSlots(page, big)).toHaveCount(5)
   await expect(finished).toHaveCount(4)
-  await expect(finished.locator('.sr-only')).toHaveText(['Island 4, complete', 'Island 3, complete', 'Island 2, complete', 'Island 1, complete'])
+  await expect(finished.locator('.sr-only')).toHaveText([
+    'Island 4, complete',
+    'Island 3, complete',
+    'Island 2, complete',
+    'Island 1, complete',
+  ])
   await expect(page.locator('[data-reef="thumb"]')).toHaveCount(4)
   await expect(page.locator('[data-chip="pieces"]')).toHaveText(`${o.pieces}: ${CYCLE + 5}`)
   // Every island has its own ids, so two copies of one scene never share one.
@@ -336,18 +394,29 @@ const MOTION: Record<string, string[]> = {
   detail: [],
 }
 
-test('every kind of piece moves its own way on the live island, and nothing moves under reduced motion', async ({ page }) => {
+test('every kind of piece moves its own way on the live island, and nothing moves under reduced motion', async ({
+  page,
+}) => {
   const seen = new Set<string>()
   // Visitors change each day, so a few days show every species of the pack.
-  for (const [i, scene, day] of [FIRST, SECOND, THIRD, FOURTH].flatMap((scene, i) => [1, 2, 3, 4, 5, 6].map((day) => [i, scene, day] as const))) {
+  for (const [i, scene, day] of [FIRST, SECOND, THIRD, FOURTH].flatMap((scene, i) =>
+    [1, 2, 3, 4, 5, 6].map((day) => [i, scene, day] as const),
+  )) {
     await page.goto(`/studio/ocean?state=${i === 0 ? 'full' : `full-${i + 1}`}&day=${day}`)
     const reef = page.locator(`[data-reef="full"][data-scene="${scene}"]`)
     await expect(reef).toBeVisible()
     const pieces = await reef.evaluate((root) =>
       [...root.querySelectorAll('[data-move]')].map((move) => {
         const piece = move.parentElement!
-        const animations = move.getAnimations().map((a) => ({ name: (a as CSSAnimation).animationName, duration: Number(a.effect!.getTiming().duration) }))
-        return { kind: piece.getAttribute('data-kind')!, piece: piece.getAttribute('data-piece')!, animations, events: getComputedStyle(move).pointerEvents }
+        const animations = move
+          .getAnimations()
+          .map((a) => ({ name: (a as CSSAnimation).animationName, duration: Number(a.effect!.getTiming().duration) }))
+        return {
+          kind: piece.getAttribute('data-kind')!,
+          piece: piece.getAttribute('data-piece')!,
+          animations,
+          events: getComputedStyle(move).pointerEvents,
+        }
       }),
     )
     expect(pieces.length, scene).toBeGreaterThan(15)
@@ -375,7 +444,13 @@ test('every kind of piece moves its own way on the live island, and nothing move
 // Bug 2026-12-21: swimmers left the frame and passed under the chips. Animations are frozen at many times; every creature's
 // box stays inside the picture and off the chips, on the narrowest and a wide phone.
 test('no creature leaves the reef frame or passes under the chips, at any moment', async ({ page }) => {
-  const urls = [...[FIRST, SECOND, THIRD, FOURTH].flatMap((_, i) => [1, 5, 10].map((day) => `/studio/ocean?state=${i === 0 ? 'full' : `full-${i + 1}`}&day=${day}`)), '/studio/home?state=courses&day=4', '/studio/home?state=courses&day=9']
+  const urls = [
+    ...[FIRST, SECOND, THIRD, FOURTH].flatMap((_, i) =>
+      [1, 5, 10].map((day) => `/studio/ocean?state=${i === 0 ? 'full' : `full-${i + 1}`}&day=${day}`),
+    ),
+    '/studio/home?state=courses&day=4',
+    '/studio/home?state=courses&day=9',
+  ]
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 })
     for (const url of urls) {
@@ -385,7 +460,11 @@ test('no creature leaves the reef frame or passes under the chips, at any moment
         const reef = document.querySelector('[data-layer="reef"]')!.closest('[data-reef]')!
         const frame = reef.querySelector('svg')!.getBoundingClientRect()
         const chips = [...document.querySelectorAll('[data-chip]:not(.sr-only)')].map((c) => c.getBoundingClientRect())
-        const bodies = [...reef.querySelectorAll('[data-layer="reef"] > g:is([data-kind="fish"], [data-kind="friend"]):not([display]) [data-move] > g > svg')]
+        const bodies = [
+          ...reef.querySelectorAll(
+            '[data-layer="reef"] > g:is([data-kind="fish"], [data-kind="friend"]):not([display]) [data-move] > g > svg',
+          ),
+        ]
         const found: string[] = []
         for (let t = 0; t < 60_000; t += 1_700) {
           document.getAnimations().forEach((a) => {
@@ -395,8 +474,16 @@ test('no creature leaves the reef frame or passes under the chips, at any moment
           for (const el of bodies) {
             const r = el.getBoundingClientRect()
             const name = el.closest('[data-piece]')!.getAttribute('data-piece')
-            if (r.left < frame.left - 0.5 || r.right > frame.right + 0.5 || r.top < frame.top - 0.5 || r.bottom > frame.bottom + 0.5) found.push(`${name} outside the frame at ${t} ms`)
-            for (const c of chips) if (r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top) found.push(`${name} under a chip at ${t} ms`)
+            if (
+              r.left < frame.left - 0.5 ||
+              r.right > frame.right + 0.5 ||
+              r.top < frame.top - 0.5 ||
+              r.bottom > frame.bottom + 0.5
+            )
+              found.push(`${name} outside the frame at ${t} ms`)
+            for (const c of chips)
+              if (r.left < c.right && r.right > c.left && r.top < c.bottom && r.bottom > c.top)
+                found.push(`${name} under a chip at ${t} ms`)
           }
         }
         return found
@@ -410,14 +497,29 @@ test('no creature leaves the reef frame or passes under the chips, at any moment
 test('a swimmer turns in well under half a second, so it is never seen as a line', async ({ page }) => {
   await page.goto('/studio/ocean?state=full')
   const turns = await page.evaluate(() => {
-    const rule = [...document.styleSheets].flatMap((s) => [...s.cssRules]).find((r) => r instanceof CSSKeyframesRule && r.name === 'fish-swim') as CSSKeyframesRule
+    const rule = [...document.styleSheets]
+      .flatMap((s) => [...s.cssRules])
+      .find((r) => r instanceof CSSKeyframesRule && r.name === 'fish-swim') as CSSKeyframesRule
     const stops = [...rule.cssRules]
-      .flatMap((r) => (r as CSSKeyframeRule).keyText.split(',').map((k) => ({ at: parseFloat(k), flipped: (r as CSSKeyframeRule).style.transform.includes('scaleX(-1)') })))
+      .flatMap((r) =>
+        (r as CSSKeyframeRule).keyText
+          .split(',')
+          .map((k) => ({ at: parseFloat(k), flipped: (r as CSSKeyframeRule).style.transform.includes('scaleX(-1)') })),
+      )
       .toSorted((x, y) => x.at - y.at)
     // The longest loop of a swimmer, from its own animation.
-    const longest = Math.max(...[...document.querySelectorAll('[data-layer="reef"] [data-move]')].flatMap((el) => el.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'fish-swim').map((a) => Number(a.effect!.getTiming().duration))))
+    const longest = Math.max(
+      ...[...document.querySelectorAll('[data-layer="reef"] [data-move]')].flatMap((el) =>
+        el
+          .getAnimations()
+          .filter((a) => (a as CSSAnimation).animationName === 'fish-swim')
+          .map((a) => Number(a.effect!.getTiming().duration)),
+      ),
+    )
     // Each turn is the gap between two neighbouring stops that face opposite ways, as a share of the loop.
-    const spans = stops.slice(1).flatMap((stop, i) => (stop.flipped !== stops[i]!.flipped ? [stop.at - stops[i]!.at] : []))
+    const spans = stops
+      .slice(1)
+      .flatMap((stop, i) => (stop.flipped !== stops[i]!.flipped ? [stop.at - stops[i]!.at] : []))
     return { longest, spans }
   })
   expect(turns.longest).toBeGreaterThan(40_000)
@@ -429,7 +531,12 @@ test('a creature just earned fades and slides in', async ({ page }) => {
   // The fourth piece of the first scene is a creature spot: today's visitor is a fish or a sea friend.
   await page.goto('/studio/ocean?state=new-coral')
   const grown = () =>
-    page.evaluate(() => [...document.querySelectorAll('[data-reef="full"] [data-slot][data-grow]')].map((el) => ({ kind: el.getAttribute('data-kind'), animations: el.getAnimations().map((a) => (a as CSSAnimation).animationName) })))
+    page.evaluate(() =>
+      [...document.querySelectorAll('[data-reef="full"] [data-slot][data-grow]')].map((el) => ({
+        kind: el.getAttribute('data-kind'),
+        animations: el.getAnimations().map((a) => (a as CSSAnimation).animationName),
+      })),
+    )
   await expect.poll(grown).toEqual([{ kind: expect.stringMatching(/^(fish|friend)$/), animations: ['friend-in'] }])
 })
 
@@ -443,7 +550,11 @@ test('another day brings other visitors to the same creature spots, and the cora
       const pieces = [...root.querySelectorAll('[data-layer="reef"] > g:not([display])')]
       const creature = (el: Element) => ['fish', 'friend'].includes(el.getAttribute('data-kind')!)
       return {
-        visitors: pieces.filter(creature).map((el) => `${el.getAttribute('data-piece')}${el.querySelector('[data-move] > g')?.getAttribute('transform')}`),
+        visitors: pieces
+          .filter(creature)
+          .map(
+            (el) => `${el.getAttribute('data-piece')}${el.querySelector('[data-move] > g')?.getAttribute('transform')}`,
+          ),
         slots: pieces.filter(creature).map((el) => el.getAttribute('data-slot')),
         stills: pieces.filter((el) => !creature(el)).map((el) => el.outerHTML),
       }
@@ -461,7 +572,13 @@ test('another day brings other visitors to the same creature spots, and the cora
 
 test('the home reef shows the same visitors as My Ocean on the same day', async ({ page }) => {
   const visitors = (selector: string) =>
-    page.locator(`${selector} [data-layer="reef"] > g:is([data-kind="fish"], [data-kind="friend"]):not([display])`).evaluateAll((els) => els.map((el) => `${el.getAttribute('data-piece')}${el.querySelector('[data-move] > g')?.getAttribute('transform')}`))
+    page
+      .locator(`${selector} [data-layer="reef"] > g:is([data-kind="fish"], [data-kind="friend"]):not([display])`)
+      .evaluateAll((els) =>
+        els.map(
+          (el) => `${el.getAttribute('data-piece')}${el.querySelector('[data-move] > g')?.getAttribute('transform')}`,
+        ),
+      )
   await page.goto('/studio/home?state=courses&day=104')
   const home = await visitors('[data-reef="compact"]')
   await page.goto('/studio/ocean?state=small&day=104')
@@ -470,7 +587,15 @@ test('the home reef shows the same visitors as My Ocean on the same day', async 
 })
 
 test('touch targets are at least 44 CSS px', async ({ page }) => {
-  for (const url of ['/studio/quiz?state=wrong', '/studio/home?state=courses', '/studio/lessons?state=many', '/studio/course-map?state=space', '/studio/sign-in?state=form', '/studio/ocean?state=small', '/studio/summary?state=streak-bonus']) {
+  for (const url of [
+    '/studio/quiz?state=wrong',
+    '/studio/home?state=courses',
+    '/studio/lessons?state=many',
+    '/studio/course-map?state=space',
+    '/studio/sign-in?state=form',
+    '/studio/ocean?state=small',
+    '/studio/summary?state=streak-bonus',
+  ]) {
     await page.goto(url)
     const small = await page.evaluate(() =>
       [...document.querySelectorAll('main a, main button, main input, nav[aria-label] a')]
@@ -482,7 +607,9 @@ test('touch targets are at least 44 CSS px', async ({ page }) => {
 })
 
 // E06-REQ-08.1 to 08.5, 09.1, 10.1, 10.3
-test('the home mock states: greeting, reef, card and courses; the three other greetings; nothing left to learn; no courses; no lessons; a failed reef read', async ({ page }) => {
+test('the home mock states: greeting, reef, card and courses; the three other greetings; nothing left to learn; no courses; no lessons; a failed reef read', async ({
+  page,
+}) => {
   const en = messages('en')
   const reef = page.locator('[data-reef="compact"]')
   const keep = page.getByRole('link', { name: en.home.keepLearning, exact: true })
@@ -502,11 +629,18 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
   await expect(keep).toHaveAccessibleDescription('Follow up with care')
   await expect(page.getByText('0 of 2 steps done')).toBeVisible()
   await expect(courseRow.getByRole('listitem')).toHaveCount(2)
-  await expect(courseRow.getByRole('link', { name: /Everyday conversations/ })).toHaveAttribute('href', '/studio/course-map')
+  await expect(courseRow.getByRole('link', { name: /Everyday conversations/ })).toHaveAttribute(
+    'href',
+    '/studio/course-map',
+  )
   await expect(bar.getByRole('link', { name: en.nav.home, exact: true })).toHaveAttribute('aria-current', 'page')
   await expect(bar.getByRole('link', { name: en.nav.lessons, exact: true })).toHaveAttribute('href', '/studio/lessons')
 
-  for (const [state, text] of [['plain', en.home.greetingPlain], ['back', en.home.greetingBack], ['first', en.home.greetingFirst]] as const) {
+  for (const [state, text] of [
+    ['plain', en.home.greetingPlain],
+    ['back', en.home.greetingBack],
+    ['first', en.home.greetingFirst],
+  ] as const) {
     await page.goto(`/studio/home?state=${state}`)
     await expect(line, state).toHaveText(text)
     await expect(keep, state).toBeVisible()
@@ -523,7 +657,10 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
   await page.goto('/studio/home?state=all-done')
   await expect(keep).toHaveCount(0)
   await expect(page.getByText(en.home.allDone)).toBeVisible()
-  await expect(page.getByRole('link', { name: en.home.openLessons, exact: true })).toHaveAttribute('href', '/studio/lessons')
+  await expect(page.getByRole('link', { name: en.home.openLessons, exact: true })).toHaveAttribute(
+    'href',
+    '/studio/lessons',
+  )
   await expect(courseRow).toBeVisible()
 
   // E06-REQ-09.1: with no course, the row is absent.
@@ -548,17 +685,32 @@ test('the home mock states: greeting, reef, card and courses; the three other gr
 })
 
 // E06-REQ-08.5, 09.1, 10.3: long Vietnamese names at the narrowest phone.
-test('the home mock with long Vietnamese names fits 320 px with no overlap and no sideways page scroll', async ({ browser }) => {
-  const ctx = await browser.newContext({ locale: 'vi', extraHTTPHeaders: { 'Accept-Language': 'vi' }, baseURL: 'http://localhost:3101', viewport: { width: 320, height: 640 } })
+test('the home mock with long Vietnamese names fits 320 px with no overlap and no sideways page scroll', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({
+    locale: 'vi',
+    extraHTTPHeaders: { 'Accept-Language': 'vi' },
+    baseURL: 'http://localhost:3101',
+    viewport: { width: 320, height: 640 },
+  })
   const page = await ctx.newPage()
   await page.goto('/studio/home?state=long-names')
   await expect(page.getByRole('link', { name: messages('vi').home.keepLearning, exact: true })).toBeVisible()
   const facts = await page.evaluate(() => {
     const clipped = [...document.querySelectorAll('main h1, main h2, main p, main a, main span, nav[aria-label] a')]
-      .filter((el) => !el.closest('.sr-only') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline')
+      .filter(
+        (el) =>
+          !el.closest('.sr-only') && el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline',
+      )
       .map((el) => el.textContent?.trim().slice(0, 30))
     const parts = [...document.querySelectorAll('[data-reef-overlay] > *')].map((el) => el.getBoundingClientRect())
-    const overlaps = parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1).map(() => i))
+    const overlaps = parts.flatMap((a, i) =>
+      parts
+        .slice(i + 1)
+        .filter((b) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1)
+        .map(() => i),
+    )
     return { clipped, overlaps, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }
   })
   expect(facts).toEqual({ clipped: [], overlaps: [], wide: 0 })
@@ -572,10 +724,14 @@ test('the lessons-tab mock lists lessons with their courses, marks their state, 
   await expect(page.getByRole('heading', { level: 1, name: en.lessonList.title })).toBeVisible()
   await expect(page.locator('[data-reef]')).toHaveCount(0)
   await expect(page.getByRole('link', { name: en.home.keepLearning, exact: true })).toHaveCount(0)
-  await expect(page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.lessons, exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(
+    page.getByRole('navigation', { name: en.nav.label }).getByRole('link', { name: en.nav.lessons, exact: true }),
+  ).toHaveAttribute('aria-current', 'page')
   const card = (name: string) => page.getByRole('link', { name: new RegExp(name) })
   await expect(card('Ask without leading')).toContainText(en.lessonList.done)
-  await expect(card('Give a pause room')).toContainText(en.lessonList.progress.replace('{done}', '1').replace('{total}', '2'))
+  await expect(card('Give a pause room')).toContainText(
+    en.lessonList.progress.replace('{done}', '1').replace('{total}', '2'),
+  )
   await expect(card('Be specific')).not.toContainText(en.lessonList.done)
   await page.getByRole('searchbox', { name: en.lessonList.search }).fill('zzz')
   await expect(page.getByText(en.lessonList.noMatch)).toBeVisible()
@@ -586,7 +742,13 @@ test('the lessons-tab mock lists lessons with their courses, marks their state, 
 test('the profile mock keeps every control in place when the saved notice shows', async ({ page }) => {
   const tops = async (state: string) => {
     await page.goto(`/studio/profile?state=${state}`)
-    return page.locator('main').evaluate((main) => [...main.querySelectorAll('input, button, a, label')].map((e) => Math.round(e.getBoundingClientRect().top + window.scrollY)))
+    return page
+      .locator('main')
+      .evaluate((main) =>
+        [...main.querySelectorAll('input, button, a, label')].map((e) =>
+          Math.round(e.getBoundingClientRect().top + window.scrollY),
+        ),
+      )
   }
   const idle = await tops('form')
   const saved = await tops('saved')
@@ -602,10 +764,15 @@ test('the review mock for a question never answered says so and opens its lesson
   await expect(page.getByText(en.accessLost.title)).toHaveCount(0)
 })
 
-
 // E08-REQ-25: from 761 px the bottom bar becomes a left rail; below it nothing changes.
-for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['review', 'Review']] as const) {
-  test(`the ${slug} mock shows the rail on a wide screen and the bottom bar on a phone (E08-REQ-25)`, async ({ page }) => {
+for (const [slug, current] of [
+  ['home', 'Home'],
+  ['lessons', 'Lessons'],
+  ['review', 'Review'],
+] as const) {
+  test(`the ${slug} mock shows the rail on a wide screen and the bottom bar on a phone (E08-REQ-25)`, async ({
+    page,
+  }) => {
     const en = messages('en')
     const nav = page.getByRole('navigation', { name: en.nav.label })
     await page.setViewportSize({ width: 1280, height: 800 })
@@ -615,7 +782,12 @@ for (const [slug, current] of [['home', 'Home'], ['lessons', 'Lessons'], ['revie
     expect(box.height).toBeGreaterThanOrEqual(790)
     expect(box.width).toBeLessThan(200)
     await expect(nav.getByRole('link', { name: current, exact: true })).toHaveAttribute('aria-current', 'page')
-    expect(await nav.getByRole('link').allInnerTexts()).toEqual([en.nav.home, en.nav.explore, en.nav.lessons, en.nav.review])
+    expect(await nav.getByRole('link').allInnerTexts()).toEqual([
+      en.nav.home,
+      en.nav.explore,
+      en.nav.lessons,
+      en.nav.review,
+    ])
     await expect(nav.getByRole('img', { name: en.shell.brand })).toBeVisible()
     await page.setViewportSize({ width: 390, height: 844 })
     const bar = (await nav.boundingBox())!
@@ -639,7 +811,9 @@ test('the home mock puts the reef and the keep-learning card in view at 1280 x 8
   expect(first.y + first.height).toBeLessThanOrEqual(800)
 })
 
-test('the lesson flow and the reading screens have no rail and sit in a readable column (E08-REQ-25)', async ({ page }) => {
+test('the lesson flow and the reading screens have no rail and sit in a readable column (E08-REQ-25)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/studio/video')
   await expect(page.getByRole('navigation', { name: messages('en').nav.label })).toHaveCount(0)
@@ -656,7 +830,9 @@ test('the lesson flow and the reading screens have no rail and sit in a readable
   }
 })
 
-test('the lessons mock lists lessons in a grid and the ocean mock puts the island beside the finished ones (E08-REQ-25)', async ({ page }) => {
+test('the lessons mock lists lessons in a grid and the ocean mock puts the island beside the finished ones (E08-REQ-25)', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/studio/lessons')
   const cards = page.locator('main a[href="/studio/video"]')
@@ -681,8 +857,14 @@ const openChat = (page: Page) => card(page).getByRole('button', { name: may.open
 const bubbles = (page: Page) => mayDialog(page).getByRole('log').locator('> div')
 const choices = (page: Page) => card(page).locator('[data-choice]')
 
-for (const [slug, state] of [['video', 'ready'], ['quiz', 'question'], ['summary', 'complete']] as const) {
-  test(`the ${slug} mock shows Mây collapsed as one row, and the row expands the card (E04-REQ-19, 28)`, async ({ page }) => {
+for (const [slug, state] of [
+  ['video', 'ready'],
+  ['quiz', 'question'],
+  ['summary', 'complete'],
+] as const) {
+  test(`the ${slug} mock shows Mây collapsed as one row, and the row expands the card (E04-REQ-19, 28)`, async ({
+    page,
+  }) => {
     await page.goto(`/studio/${slug}?state=${state}`)
     await expect(row(page)).toHaveCount(1)
     await expect(row(page)).toHaveAttribute('aria-expanded', 'false')
@@ -709,7 +891,9 @@ const CHOICES: [string, string, number][] = [
   ['video', 'card-no-transcript', 0],
 ]
 for (const [slug, state, count] of CHOICES) {
-  test(`the ${slug} mock ?state=${state} shows the card with ${count} quick choice(s) (E04-REQ-19, 20)`, async ({ page }) => {
+  test(`the ${slug} mock ?state=${state} shows the card with ${count} quick choice(s) (E04-REQ-19, 20)`, async ({
+    page,
+  }) => {
     await page.goto(`/studio/${slug}?state=${state}`)
     await expect(card(page)).toBeVisible()
     await expect(row(page)).toHaveCount(0)
@@ -729,8 +913,14 @@ test('the card and the conversation show one thread (E04-REQ-20)', async ({ page
   await expect(bubbles(page)).toHaveCount(3)
 })
 
-for (const [slug, state, key] of [['video', 'card', 'backToVideo'], ['quiz', 'card', 'backToQuiz'], ['summary', 'card', 'backToLesson']] as const) {
-  test(`the return control on the ${slug} step names its target, and closing returns focus to the card (E04-REQ-21, 29)`, async ({ page }) => {
+for (const [slug, state, key] of [
+  ['video', 'card', 'backToVideo'],
+  ['quiz', 'card', 'backToQuiz'],
+  ['summary', 'card', 'backToLesson'],
+] as const) {
+  test(`the return control on the ${slug} step names its target, and closing returns focus to the card (E04-REQ-21, 29)`, async ({
+    page,
+  }) => {
     await page.goto(`/studio/${slug}?state=${state}`)
     await openChat(page).click()
     await expect(mayField(page)).toBeFocused()
@@ -741,7 +931,9 @@ for (const [slug, state, key] of [['video', 'card', 'backToVideo'], ['quiz', 'ca
 }
 
 for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 'declined', 'long']) {
-  test(`the Mây mock ?state=${state} has the header, thread and composer (E04-REQ-21, 22, 23, 28)`, async ({ page }) => {
+  test(`the Mây mock ?state=${state} has the header, thread and composer (E04-REQ-21, 22, 23, 28)`, async ({
+    page,
+  }) => {
     await page.goto(`/studio/may?state=${state}`)
     const dialog = mayDialog(page)
     await expect(dialog.getByRole('heading', { level: 2, name: may.name })).toBeVisible()
@@ -751,7 +943,9 @@ for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 
     await expect(dialog.getByRole('log')).toBeVisible()
     await expect(mayField(page)).toBeFocused()
     // Every control is a 44 px target.
-    for (const box of await dialog.getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+    for (const box of await dialog
+      .getByRole('button')
+      .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
       expect(box.height).toBeGreaterThanOrEqual(43.5)
       expect(box.width).toBeGreaterThanOrEqual(43.5)
     }
@@ -767,7 +961,9 @@ for (const state of ['opening', 'conversation', 'typing', 'replying', 'failed', 
 
 test('the card’s controls are 44 px targets', async ({ page }) => {
   await page.goto('/studio/quiz?state=card')
-  for (const box of await card(page).getByRole('button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
+  for (const box of await card(page)
+    .getByRole('button')
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()))) {
     expect(box.height).toBeGreaterThanOrEqual(43.5)
     expect(box.width).toBeGreaterThanOrEqual(43.5)
   }
@@ -781,7 +977,9 @@ test('the Mây mock offers two suggestions until the learner writes (E04-REQ-22)
   await expect(mayDialog(page).getByRole('log').locator('~ div button')).toHaveCount(0)
 })
 
-test('the Mây mock keeps the learner’s message when a reply fails, and shows a decline as a normal message (E04-REQ-27)', async ({ page }) => {
+test('the Mây mock keeps the learner’s message when a reply fails, and shows a decline as a normal message (E04-REQ-27)', async ({
+  page,
+}) => {
   await page.goto('/studio/may?state=failed')
   const dialog = mayDialog(page)
   await expect(dialog.getByRole('alert').getByRole('button', { name: may.retry })).toBeVisible()
@@ -795,10 +993,17 @@ test('the Mây mock keeps the learner’s message when a reply fails, and shows 
   await expect(bubbles(page).last()).toContainText(may.declinedViolence)
 })
 
-test('the Mây thread scrolls on its own, wraps long text and offers a jump to the newest message (E04-REQ-22)', async ({ page }) => {
+test('the Mây thread scrolls on its own, wraps long text and offers a jump to the newest message (E04-REQ-22)', async ({
+  page,
+}) => {
   await page.goto('/studio/may?state=long')
   const thread = mayDialog(page).getByLabel(may.thread)
-  const m = () => thread.evaluate((el) => ({ gap: el.scrollHeight - el.clientHeight - el.scrollTop, over: el.scrollHeight > el.clientHeight, wide: el.scrollWidth > el.clientWidth }))
+  const m = () =>
+    thread.evaluate((el) => ({
+      gap: el.scrollHeight - el.clientHeight - el.scrollTop,
+      over: el.scrollHeight > el.clientHeight,
+      wide: el.scrollWidth > el.clientWidth,
+    }))
   expect(await m()).toMatchObject({ gap: 0, over: true, wide: false })
   // The page behind stays put while the thread is at its end.
   await thread.hover()
@@ -813,7 +1018,9 @@ test('the Mây thread scrolls on its own, wraps long text and offers a jump to t
   expect((await m()).gap).toBe(0)
 })
 
-test('the composer keeps its text across close and reopen, grows, and sends on Enter (E04-REQ-23, 29)', async ({ page }) => {
+test('the composer keeps its text across close and reopen, grows, and sends on Enter (E04-REQ-23, 29)', async ({
+  page,
+}) => {
   await page.goto('/studio/video?state=card')
   await openChat(page).click()
   await expect(mayField(page)).toBeFocused()
@@ -847,7 +1054,10 @@ test('the Mây dialog uses the reading column from 761 px', async ({ page }) => 
 // E09-REQ-20, 23: no number of waiting items anywhere in the review screens.
 test('the review screens show no number', async ({ page }) => {
   // The star line carries "+1", like the lesson summary's, so its state is checked below.
-  const daily = screens.find((s) => s.slug === 'daily-review')!.states.filter((state) => state !== 'done-star').map((state) => `/studio/daily-review?state=${state}`)
+  const daily = screens
+    .find((s) => s.slug === 'daily-review')!
+    .states.filter((state) => state !== 'done-star')
+    .map((state) => `/studio/daily-review?state=${state}`)
   for (const url of ['/studio/review?state=due', '/studio/review?state=list', '/studio/review?state=empty', ...daily]) {
     await page.goto(url)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
@@ -871,7 +1081,9 @@ test('the review end screen shows the star line only when it was earned', async 
 })
 
 // E09-REQ-22, 25: the back of a card is announced when it appears and does not move under reduced motion.
-test('a turned flashcard takes focus on its back, shows four ratings and does not move under reduced motion', async ({ page }) => {
+test('a turned flashcard takes focus on its back, shows four ratings and does not move under reduced motion', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const d = messages('en').dailyReview
   await page.goto('/studio/daily-review?state=card')
@@ -881,5 +1093,6 @@ test('a turned flashcard takes focus on its back, shows four ratings and does no
   const back = page.locator('[data-card-back]')
   await expect(back).toBeFocused()
   expect(await back.evaluate((e) => getComputedStyle(e).animationName)).toBe('none')
-  for (const name of [d.again, d.hard, d.good, d.easy]) await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+  for (const name of [d.again, d.hard, d.good, d.easy])
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
 })

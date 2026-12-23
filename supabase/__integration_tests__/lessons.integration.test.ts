@@ -39,15 +39,27 @@ describe('lessons: create', () => {
   it('sets the author from the session and starts at draft, version 1', async () => {
     const { row, key } = await newRow()
     expect(await canInsert(c.member, 'lessons', row, key)).toBe(true)
-    expect(await stored('lessons', key)).toMatchObject({ status: 'draft', version: 1, created_by: c.member.id, is_deleted: false, shared_at: null })
+    expect(await stored('lessons', key)).toMatchObject({
+      status: 'draft',
+      version: 1,
+      created_by: c.member.id,
+      is_deleted: false,
+      shared_at: null,
+    })
   })
 
   it('refuses a client that names another author, a status, or a deleted lesson', async () => {
     const id = crypto.randomUUID()
-    expect(await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'en', created_by: c.other.id }))).toBe('42501')
-    expect(await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'en', status: 'shared' }))).toBe('42501')
+    expect(
+      await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'en', created_by: c.other.id })),
+    ).toBe('42501')
+    expect(
+      await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'en', status: 'shared' })),
+    ).toBe('42501')
     const id2 = crypto.randomUUID()
-    expect(await canInsert(c.member, 'lessons', { id: id2, content_language: 'en', is_deleted: true }, { id: id2 })).toBe(false)
+    expect(
+      await canInsert(c.member, 'lessons', { id: id2, content_language: 'en', is_deleted: true }, { id: id2 }),
+    ).toBe(false)
   })
 })
 
@@ -88,16 +100,26 @@ describe('lessons: read', () => {
 
 describe('lessons: update', () => {
   it('lets only the author change a draft', async () => {
-    expect(await updaters(c, 'lessons', async () => ({ id: await draftLesson({ created_by: c.member.id }) }), { title: 'Changed' })).toEqual(only('member'))
+    expect(
+      await updaters(c, 'lessons', async () => ({ id: await draftLesson({ created_by: c.member.id }) }), {
+        title: 'Changed',
+      }),
+    ).toEqual(only('member'))
   })
 
   it('refuses a member any change of status, publication columns or author', async () => {
     const id = await draftLesson({ created_by: c.member.id })
     const at = new Date().toISOString()
-    expect(await errorCode(c.member.client.from('lessons').update({ status: 'shared', shared_at: at }).eq('id', id))).toBe('42501')
+    expect(
+      await errorCode(c.member.client.from('lessons').update({ status: 'shared', shared_at: at }).eq('id', id)),
+    ).toBe('42501')
     expect(await errorCode(c.member.client.from('lessons').update({ status: 'published' }).eq('id', id))).toBe('42501')
-    expect(await errorCode(c.member.client.from('lessons').update({ published_by: c.member.id }).eq('id', id))).toBe('42501')
-    expect(await errorCode(c.member.client.from('lessons').update({ created_by: c.other.id }).eq('id', id))).toBe('42501')
+    expect(await errorCode(c.member.client.from('lessons').update({ published_by: c.member.id }).eq('id', id))).toBe(
+      '42501',
+    )
+    expect(await errorCode(c.member.client.from('lessons').update({ created_by: c.other.id }).eq('id', id))).toBe(
+      '42501',
+    )
     expect(await stored('lessons', { id })).toMatchObject({ status: 'draft', created_by: c.member.id })
   })
 
@@ -109,7 +131,9 @@ describe('lessons: update', () => {
 
   it('refuses every change to a shared or published lesson, for every caller', async () => {
     const shared = async () => ({ id: (await lessonTree({ authorId: c.member.id, shared: true })).lessonId })
-    const published = async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId })
+    const published = async () => ({
+      id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId,
+    })
     for (const make of [shared, published]) {
       expect(await updaters(c, 'lessons', make, { title: 'Changed' })).toEqual(only())
       expect(await updaters(c, 'lessons', make, { goal: 'Changed' })).toEqual(only())
@@ -128,7 +152,14 @@ describe('lessons: update', () => {
 
   it('refuses an admin moving a published lesson back to draft or to shared', async () => {
     const { lessonId } = await lessonTree({ publishedBy: c.admin.id })
-    expect(await canUpdate(c.admin, 'lessons', { id: lessonId }, { status: 'draft', published_at: null, published_by: null })).toBe(false)
+    expect(
+      await canUpdate(
+        c.admin,
+        'lessons',
+        { id: lessonId },
+        { status: 'draft', published_at: null, published_by: null },
+      ),
+    ).toBe(false)
     expect(await canUpdate(c.admin, 'lessons', { id: lessonId }, { status: 'shared' })).toBe(false)
   })
 
@@ -137,7 +168,11 @@ describe('lessons: update', () => {
       const tree = await lessonTree({ authorId: c.member.id, ...state })
       const { error } = await c.admin.client.from('lessons').update({ is_deleted: true }).eq('id', tree.lessonId)
       expect(error).toBeNull()
-      expect(await stored('lessons', { id: tree.lessonId })).toMatchObject({ is_deleted: true, deleted_by: c.admin.id, title: 'Lesson' })
+      expect(await stored('lessons', { id: tree.lessonId })).toMatchObject({
+        is_deleted: true,
+        deleted_by: c.admin.id,
+        title: 'Lesson',
+      })
       expect((await stored('lessons', { id: tree.lessonId }))?.deleted_at).not.toBeNull()
       expect(await stored('lesson_activities', { id: tree.videoId })).not.toBeNull()
       expect(await canRead(c.admin, 'lessons', { id: tree.lessonId })).toBe(false)
@@ -186,15 +221,21 @@ describe('lessons: update', () => {
 
 describe('lessons: delete', () => {
   it('allows no hard delete, draft or published', async () => {
-    expect(await deleters(c, 'lessons', async () => ({ id: await draftLesson({ created_by: c.member.id }) }))).toEqual(only())
-    expect(await deleters(c, 'lessons', async () => ({ id: (await lessonTree({ publishedBy: c.admin.id })).lessonId }))).toEqual(only())
+    expect(await deleters(c, 'lessons', async () => ({ id: await draftLesson({ created_by: c.member.id }) }))).toEqual(
+      only(),
+    )
+    expect(
+      await deleters(c, 'lessons', async () => ({ id: (await lessonTree({ publishedBy: c.admin.id })).lessonId })),
+    ).toEqual(only())
   })
 })
 
 describe('lessons: constraints', () => {
   // The owner connection is the one that can write status and publication columns, so it checks the constraints.
-  const ownerUpdate = async (id: string, patch: Record<string, unknown>) => (await service.from('lessons').update(patch).eq('id', id)).error?.code ?? null
-  const memberUpdate = (id: string, patch: Record<string, unknown>) => errorCode(c.member.client.from('lessons').update(patch).eq('id', id))
+  const ownerUpdate = async (id: string, patch: Record<string, unknown>) =>
+    (await service.from('lessons').update(patch).eq('id', id)).error?.code ?? null
+  const memberUpdate = (id: string, patch: Record<string, unknown>) =>
+    errorCode(c.member.client.from('lessons').update(patch).eq('id', id))
   const publishPatch = () => ({ status: 'published', published_at: new Date().toISOString(), published_by: c.admin.id })
   const sharePatch = () => ({ status: 'shared', shared_at: new Date().toISOString() })
 
@@ -260,14 +301,23 @@ describe('lessons: constraints', () => {
   it('requires content_language as a language tag', async () => {
     const id = crypto.randomUUID()
     expect(await errorCode(c.member.client.from('lessons').insert({ id }))).toBe('23502')
-    expect(await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'Vietnamese' }))).toBe('23514')
+    expect(await errorCode(c.member.client.from('lessons').insert({ id, content_language: 'Vietnamese' }))).toBe(
+      '23514',
+    )
   })
 
   it('never returns a published lesson to draft or shared, for any role', async () => {
     const id = await draftLesson()
     await publish(id, c.admin.id)
     expect(await ownerUpdate(id, { status: 'draft', published_at: null, published_by: null })).toBe('23514')
-    expect(await ownerUpdate(id, { status: 'shared', published_at: null, published_by: null, shared_at: new Date().toISOString() })).toBe('23514')
+    expect(
+      await ownerUpdate(id, {
+        status: 'shared',
+        published_at: null,
+        published_by: null,
+        shared_at: new Date().toISOString(),
+      }),
+    ).toBe('23514')
   })
 
   it('keeps is_deleted and deleted_at in agreement through the system', async () => {

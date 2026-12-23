@@ -26,7 +26,10 @@ async function newMember(name: string) {
   return { id: created.data.user.id, email, password }
 }
 
-test('an author shares a draft, a member opens the link, the author copies it and removes it', async ({ page, browser }) => {
+test('an author shares a draft, a member opens the link, the author copies it and removes it', async ({
+  page,
+  browser,
+}) => {
   const author = await newMember('Lan')
   const learner = await newMember('Minh')
   const tag = crypto.randomUUID().slice(0, 8)
@@ -37,17 +40,26 @@ test('an author shares a draft, a member opens the link, the author copies it an
   await signInAs(page, author)
   await page.goto('/profile')
   const section = page.getByRole('region', { name: m('myLessons.title') })
-  const rowOf = (state: string) => section.getByRole('listitem').filter({ hasText: `Share ${tag}` }).filter({ hasText: m(state) })
+  const rowOf = (state: string) =>
+    section
+      .getByRole('listitem')
+      .filter({ hasText: `Share ${tag}` })
+      .filter({ hasText: m(state) })
   const row = rowOf('myLessons.draft')
 
   // One confirmation, then the lesson waits for review and holds its link.
   await row.getByRole('button', { name: m('myLessons.share'), exact: true }).click()
-  await page.getByRole('dialog', { name: m('myLessons.shareTitle') }).getByRole('button', { name: m('myLessons.share'), exact: true }).click()
+  await page
+    .getByRole('dialog', { name: m('myLessons.shareTitle') })
+    .getByRole('button', { name: m('myLessons.share'), exact: true })
+    .click()
   const waiting = rowOf('myLessons.waiting')
   await expect(waiting).toHaveCount(1)
   expect(await stored('lessons', { id: tree.lessonId })).toMatchObject({ status: 'shared' })
   await waiting.getByRole('button', { name: m('myLessons.copyLink') }).click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(new RegExp(`/lessons/${tree.lessonId}$`))
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toMatch(new RegExp(`/lessons/${tree.lessonId}$`))
 
   // Another member learns from the link, with the mark and the author.
   const context = await browser.newContext({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
@@ -63,7 +75,10 @@ test('an author shares a draft, a member opens the link, the author copies it an
   await expect(rowOf('myLessons.draft')).toHaveCount(1)
   await expect(section.getByText(m('myLessons.copiedNotice'))).toBeVisible()
   await waiting.getByRole('button', { name: m('myLessons.remove'), exact: true }).click()
-  await page.getByRole('dialog', { name: m('myLessons.removeTitle') }).getByRole('button', { name: m('myLessons.remove'), exact: true }).click()
+  await page
+    .getByRole('dialog', { name: m('myLessons.removeTitle') })
+    .getByRole('button', { name: m('myLessons.remove'), exact: true })
+    .click()
   await expect.poll(async () => (await stored('lessons', { id: tree.lessonId }))?.is_deleted).toBe(true)
   await other.goto(`/lessons/${tree.lessonId}/1`)
   await expect(other.getByText(m('accessLost.title'))).toBeVisible()

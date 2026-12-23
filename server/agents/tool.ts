@@ -15,7 +15,13 @@ export type Conversation = { lessonId: string | null; context: Record<string, un
 // It never holds the worker's own connection.
 // `recordImageCall` is how a tool that calls the image model has the call stored as a step of the run (ADR-0036 decision 7).
 export type ImageStep = { model: string; startedAt: Date; endedAt: Date }
-export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; conversation: Conversation; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T>; recordImageCall: (step: ImageStep) => void }
+export type BodyContext = {
+  member: Member
+  agent: { skills: readonly string[]; skillsDir?: string }
+  conversation: Conversation
+  db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T>
+  recordImageCall: (step: ImageStep) => void
+}
 
 // Only defineTool adds the brand, so a hand-built object is not a Tool. The symbol is not exported.
 declare const factory: unique symbol
@@ -44,9 +50,12 @@ export class ToolError extends Error {
   }
 }
 
-export function defineTool<S extends z.ZodType>(spec: Omit<Tool<S>, 'level' | typeof factory> & { level: Level }): Tool<S> {
+export function defineTool<S extends z.ZodType>(
+  spec: Omit<Tool<S>, 'level' | typeof factory> & { level: Level },
+): Tool<S> {
   // An approve tool needs the approval flow of ADR-0006, which does not exist yet.
-  if (spec.level === 'approve') throw new Error(`tool ${spec.key}: a tool of level approve cannot be registered before the approval flow exists`)
+  if (spec.level === 'approve')
+    throw new Error(`tool ${spec.key}: a tool of level approve cannot be registered before the approval flow exists`)
   return { ...spec, level: spec.level } as Tool<S>
 }
 
@@ -82,12 +91,20 @@ export async function runTool(tool: Tool, input: unknown, ctx: RunToolContext): 
   if (!args.success) return refuse('invalid_arguments', 'The arguments do not match the tool. Check its input schema.')
   if (!tool.allow(ctx.member)) return refuse('not_allowed', 'You may not use this tool.')
   const naming = ctx.gates.get(tool.key)
-  if (naming && !naming.some((skill) => ctx.loaded.has(skill))) return refuse('skill_not_loaded', `Load the skill "${naming[0]}" with load_skill before you use this tool.`)
-  if (tool.maxCalls !== undefined && ctx.calls >= tool.maxCalls) return refuse('tool_limit', 'This tool has been called too many times in this run.')
+  if (naming && !naming.some((skill) => ctx.loaded.has(skill)))
+    return refuse('skill_not_loaded', `Load the skill "${naming[0]}" with load_skill before you use this tool.`)
+  if (tool.maxCalls !== undefined && ctx.calls >= tool.maxCalls)
+    return refuse('tool_limit', 'This tool has been called too many times in this run.')
 
   let value: unknown
   try {
-    value = await tool.run(args.data, { member: ctx.member, agent: ctx.agent, conversation: ctx.conversation, db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn), recordImageCall: (step) => void ctx.imageSteps?.push(step) })
+    value = await tool.run(args.data, {
+      member: ctx.member,
+      agent: ctx.agent,
+      conversation: ctx.conversation,
+      db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn),
+      recordImageCall: (step) => void ctx.imageSteps?.push(step),
+    })
   } catch (error) {
     if (error instanceof ToolError) return refuse(error.code, error.message)
     // A code only: an error message can hold row data.
@@ -95,6 +112,7 @@ export async function runTool(tool: Tool, input: unknown, ctx: RunToolContext): 
     return refuse('tool_failed', 'The tool failed. Try again or answer without it.')
   }
   const json = JSON.stringify(value)
-  if (json === undefined || json.length > (tool.maxResultChars ?? MAX_RESULT_CHARS)) return refuse('tool_result_invalid', 'The tool result cannot be used.')
+  if (json === undefined || json.length > (tool.maxResultChars ?? MAX_RESULT_CHARS))
+    return refuse('tool_result_invalid', 'The tool result cannot be used.')
   return { ok: true, value }
 }

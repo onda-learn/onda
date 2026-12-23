@@ -55,8 +55,12 @@ describe('courses: read', () => {
 
 describe('courses: update', () => {
   it('lets only an active admin change a course, draft or published', async () => {
-    expect(await updaters(c, table, async () => ({ id: await newCourse() }), { title: 'Changed' })).toEqual(only('admin'))
-    expect(await updaters(c, table, async () => ({ id: await newCourse('published') }), { description: 'Changed' })).toEqual(only('admin'))
+    expect(await updaters(c, table, async () => ({ id: await newCourse() }), { title: 'Changed' })).toEqual(
+      only('admin'),
+    )
+    expect(
+      await updaters(c, table, async () => ({ id: await newCourse('published') }), { description: 'Changed' }),
+    ).toEqual(only('admin'))
   })
 
   it('sets published_at when the status becomes published, and clears it on unpublished', async () => {
@@ -68,7 +72,9 @@ describe('courses: update', () => {
   })
 
   it('lets only an active admin soft-delete a course, and records who did', async () => {
-    expect(await updaters(c, table, async () => ({ id: await newCourse() }), { is_deleted: true })).toEqual(only('admin'))
+    expect(await updaters(c, table, async () => ({ id: await newCourse() }), { is_deleted: true })).toEqual(
+      only('admin'),
+    )
     const id = await newCourse()
     await c.admin.client.from(table).update({ is_deleted: true }).eq('id', id)
     expect(await stored(table, { id })).toMatchObject({ is_deleted: true, deleted_by: c.admin.id })

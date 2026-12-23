@@ -17,7 +17,14 @@ export type OceanInput = {
 
 export type Stars = { daily: number; lesson: number; review: number; bonus: number; total: number }
 // `lastDay` and `today` are learning-day numbers in the organization's zone. `lastDay` is null before any learning.
-export type Ocean = { stars: Stars; streak: number; lessons: { lessonId: string; completedAt: string }[]; bonuses: Bonus[]; lastDay: number | null; today: number }
+export type Ocean = {
+  stars: Stars
+  streak: number
+  lessons: { lessonId: string; completedAt: string }[]
+  bonuses: Bonus[]
+  lastDay: number | null
+  today: number
+}
 export type Bonus = { key: string; days: number; stars: number }
 export type Rewards = { daily: number; lesson: number; bonus: { stars: number; days: number } | null }
 
@@ -39,7 +46,12 @@ const DAY_MS = 86_400_000
 
 // The learning day as a whole number, so consecutive days differ by 1. `Intl` knows the zone's rules.
 function dayNumber(iso: string | number, timeZone: string): number {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(new Date(iso))
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(new Date(iso))
   const n = (type: string) => Number(parts.find((p) => p.type === type)!.value)
   return Date.UTC(n('year'), n('month') - 1, n('day')) / DAY_MS
 }
@@ -49,7 +61,9 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
   const known = <T extends { at: string }>(rows: T[]) => rows.filter((r) => Date.parse(r.at) <= until)
 
   // A day is a learning day when it holds a completed activity, a submitted answer or a review rating.
-  const days = [...new Set([...known(completions), ...known(attempts), ...known(ratings)].map((e) => dayNumber(e.at, timeZone)))].sort((a, b) => a - b)
+  const days = [
+    ...new Set([...known(completions), ...known(attempts), ...known(ratings)].map((e) => dayNumber(e.at, timeZone))),
+  ].sort((a, b) => a - b)
 
   // Runs of consecutive days. Each run earns its bonuses once.
   const runs: { start: number; length: number }[] = []
@@ -59,7 +73,11 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
     else runs.push({ start: d, length: 1 })
   }
   const bonuses = runs.flatMap((r) =>
-    STREAK_BONUSES.filter(([length]) => r.length >= length).map(([length, stars]): Bonus => ({ key: `${r.start}:${length}`, days: length, stars })),
+    STREAK_BONUSES.filter(([length]) => r.length >= length).map(([length, stars]): Bonus => ({
+      key: `${r.start}:${length}`,
+      days: length,
+      stars,
+    })),
   )
 
   // Streak: the run that ends today or yesterday.
@@ -77,14 +95,29 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
   }
   const lessons = [...firstDone]
     .filter(([id, byActivity]) => (activityCounts[id] ?? 0) > 0 && byActivity.size >= activityCounts[id]!)
-    .map(([lessonId, byActivity]) => ({ lessonId, completedAt: [...byActivity.values()].sort((a, b) => Date.parse(b) - Date.parse(a))[0]! }))
+    .map(([lessonId, byActivity]) => ({
+      lessonId,
+      completedAt: [...byActivity.values()].sort((a, b) => Date.parse(b) - Date.parse(a))[0]!,
+    }))
     .sort((a, b) => Date.parse(a.completedAt) - Date.parse(b.completedAt) || a.lessonId.localeCompare(b.lessonId))
 
   const daily = days.length * DAILY_STAR
-  const review = new Set(known(ratings).filter((r) => r.endsReview).map((r) => dayNumber(r.at, timeZone))).size * REVIEW_STAR
+  const review =
+    new Set(
+      known(ratings)
+        .filter((r) => r.endsReview)
+        .map((r) => dayNumber(r.at, timeZone)),
+    ).size * REVIEW_STAR
   const lesson = lessons.length * LESSON_STARS
   const bonus = bonuses.reduce((sum, b) => sum + b.stars, 0)
-  return { stars: { daily, lesson, review, bonus, total: daily + lesson + review + bonus }, streak, lessons, bonuses, lastDay: days.at(-1) ?? null, today }
+  return {
+    stars: { daily, lesson, review, bonus, total: daily + lesson + review + bonus },
+    streak,
+    lessons,
+    bonuses,
+    lastDay: days.at(-1) ?? null,
+    today,
+  }
 }
 
 // What the learning of one lesson added, for its summary: the totals up to its last moment, minus the totals
@@ -96,15 +129,26 @@ export function rewardsOfCompletion(input: OceanInput, lessonId: string): Reward
   if (!completed) return { daily: 0, lesson: 0, bonus: null }
 
   const finish = Date.parse(completed.completedAt)
-  const mine = [...input.completions, ...input.attempts].filter((e) => e.lessonId === lessonId && Date.parse(e.at) <= Date.parse(input.now))
+  const mine = [...input.completions, ...input.attempts].filter(
+    (e) => e.lessonId === lessonId && Date.parse(e.at) <= Date.parse(input.now),
+  )
   const repeats = mine.filter((e) => Date.parse(e.at) > finish)
   const visit = repeats.length > 0 ? repeats : mine.filter((e) => Date.parse(e.at) <= finish)
   const end = Math.max(...visit.map((e) => Date.parse(e.at)))
   const endDay = dayNumber(end, input.timeZone)
-  const start = Math.min(...visit.filter((e) => dayNumber(e.at, input.timeZone) === endDay).map((e) => Date.parse(e.at)))
+  const start = Math.min(
+    ...visit.filter((e) => dayNumber(e.at, input.timeZone) === endDay).map((e) => Date.parse(e.at)),
+  )
   const upTo = (limit: number, inclusive: boolean) => {
-    const keep = <T extends { at: string }>(rows: T[]) => rows.filter((r) => (inclusive ? Date.parse(r.at) <= limit : Date.parse(r.at) < limit))
-    return deriveOcean({ ...input, completions: keep(input.completions), attempts: keep(input.attempts), ratings: keep(input.ratings ?? []), now: new Date(limit).toISOString() })
+    const keep = <T extends { at: string }>(rows: T[]) =>
+      rows.filter((r) => (inclusive ? Date.parse(r.at) <= limit : Date.parse(r.at) < limit))
+    return deriveOcean({
+      ...input,
+      completions: keep(input.completions),
+      attempts: keep(input.attempts),
+      ratings: keep(input.ratings ?? []),
+      now: new Date(limit).toISOString(),
+    })
   }
   const after = upTo(end, true)
   const before = upTo(start, false)

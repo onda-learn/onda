@@ -41,19 +41,39 @@ const pause = (ms: number, signal: AbortSignal) =>
     signal.addEventListener('abort', done, { once: true })
   })
 
-export async function callScripted(request: ModelRequest, opts: { maxOutputTokens: number; signal: AbortSignal; onText?: (text: string) => void }): Promise<ModelReply> {
+export async function callScripted(
+  request: ModelRequest,
+  opts: { maxOutputTokens: number; signal: AbortSignal; onText?: (text: string) => void },
+): Promise<ModelReply> {
   const startedAt = new Date()
   const { key, script } = scriptOf(request)
   const seen = calls.get(key) ?? 0
   calls.set(key, seen + 1)
   if (seen < (script.failTimes ?? 0)) throw new ModelError('model_error', true)
 
-  const inputTokens = script.inputTokens ?? Math.ceil(request.messages.reduce((n, m) => n + m.content.length, request.system.length) / 4)
+  const inputTokens =
+    script.inputTokens ?? Math.ceil(request.messages.reduce((n, m) => n + m.content.length, request.system.length) / 4)
   // Each scripted call is one tool result after the member's message, so a retry resumes at the right call.
-  const answered = request.messages.slice(request.messages.findLastIndex((m) => m.role === 'user') + 1).filter((m) => m.role === 'tool' && m.toolCallId.startsWith('scripted-')).length
-  const next = script.tools && (script.endless || answered < script.tools.length) ? script.tools[answered % script.tools.length] : undefined
+  const answered = request.messages
+    .slice(request.messages.findLastIndex((m) => m.role === 'user') + 1)
+    .filter((m) => m.role === 'tool' && m.toolCallId.startsWith('scripted-')).length
+  const next =
+    script.tools && (script.endless || answered < script.tools.length)
+      ? script.tools[answered % script.tools.length]
+      : undefined
   if (next) {
-    return { text: '', toolCalls: [{ id: `scripted-${answered}`, name: next.name, input: next.input ?? {} }], model: 'scripted', finish: 'stop', inputTokens, outputTokens: 1, cachedInputTokens: 0, startedAt, firstTokenAt: null, endedAt: new Date() }
+    return {
+      text: '',
+      toolCalls: [{ id: `scripted-${answered}`, name: next.name, input: next.input ?? {} }],
+      model: 'scripted',
+      finish: 'stop',
+      inputTokens,
+      outputTokens: 1,
+      cachedInputTokens: 0,
+      startedAt,
+      firstTokenAt: null,
+      endedAt: new Date(),
+    }
   }
 
   const parts = script.parts ?? [script.reply ?? 'Scripted reply.']
@@ -77,5 +97,16 @@ export async function callScripted(request: ModelRequest, opts: { maxOutputToken
     outputTokens = opts.maxOutputTokens
     text = text.slice(0, opts.maxOutputTokens * 4)
   }
-  return { text, toolCalls: [], model: 'scripted', finish, inputTokens, outputTokens, cachedInputTokens: script.cachedInputTokens ?? 0, startedAt, firstTokenAt, endedAt: new Date() }
+  return {
+    text,
+    toolCalls: [],
+    model: 'scripted',
+    finish,
+    inputTokens,
+    outputTokens,
+    cachedInputTokens: script.cachedInputTokens ?? 0,
+    startedAt,
+    firstTokenAt,
+    endedAt: new Date(),
+  }
 }

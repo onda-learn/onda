@@ -45,7 +45,13 @@ describe('scheduleReview (ADR-0026)', () => {
     const a = await scheduleReview({ itemId: ITEM, state: {}, rating: 'good', now: start, timeZone: 'UTC' })
     const b = await scheduleReview({ itemId: ITEM, state: {}, rating: 'good', now: start, timeZone: 'UTC' })
     expect(b).toEqual(a)
-    const again = await scheduleReview({ itemId: ITEM, state: JSON.parse(JSON.stringify(a.schedule)), rating: 'hard', now: a.dueAt, timeZone: 'UTC' })
+    const again = await scheduleReview({
+      itemId: ITEM,
+      state: JSON.parse(JSON.stringify(a.schedule)),
+      rating: 'hard',
+      now: a.dueAt,
+      timeZone: 'UTC',
+    })
     expect(again.dueAt.getTime()).toBeGreaterThan(a.dueAt.getTime())
   })
 })

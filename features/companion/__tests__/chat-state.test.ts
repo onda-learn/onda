@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { canSend, chatReducer, completedReply, contextLine, initialChat, latestExchange, returnTarget, showSuggestions, submitsOnKey, type ChatEvent, type ThreadItem } from '@/features/companion/chat-state'
+import {
+  canSend,
+  chatReducer,
+  completedReply,
+  contextLine,
+  initialChat,
+  latestExchange,
+  returnTarget,
+  showSuggestions,
+  submitsOnKey,
+  type ChatEvent,
+  type ThreadItem,
+} from '@/features/companion/chat-state'
 
-const opened = (id: string, step: 'video' | 'quiz' | 'summary' = 'video'): ThreadItem => ({ id, kind: 'opened', lesson: 'Lesson', place: { step } })
+const opened = (id: string, step: 'video' | 'quiz' | 'summary' = 'video'): ThreadItem => ({
+  id,
+  kind: 'opened',
+  lesson: 'Lesson',
+  place: { step },
+})
 const learner = (id: string): ThreadItem => ({ id, kind: 'learner', text: 'Hi' })
 const may = (id: string): ThreadItem => ({ id, kind: 'may', text: 'Hello' })
 
@@ -26,7 +43,12 @@ describe('chatReducer', () => {
 
 describe('card state', () => {
   it('expands and collapses without touching the draft or the dialog', () => {
-    const events: ChatEvent[] = [{ type: 'type', text: 'Why?' }, { type: 'expand' }, { type: 'open' }, { type: 'close' }]
+    const events: ChatEvent[] = [
+      { type: 'type', text: 'Why?' },
+      { type: 'expand' },
+      { type: 'open' },
+      { type: 'close' },
+    ]
     expect(events.reduce(chatReducer, initialChat)).toEqual({ open: false, expanded: true, draft: 'Why?' })
     expect(chatReducer({ ...initialChat, expanded: true }, { type: 'collapse' }).expanded).toBe(false)
   })
@@ -35,22 +57,39 @@ describe('card state', () => {
 describe('latestExchange (E04-REQ-19)', () => {
   it('is empty before anything is asked, even after an earlier step', () => {
     expect(latestExchange([opened('a')])).toEqual({ learner: null, may: null })
-    expect(latestExchange([opened('a'), learner('b'), may('c'), opened('d', 'quiz')])).toEqual({ learner: null, may: null })
+    expect(latestExchange([opened('a'), learner('b'), may('c'), opened('d', 'quiz')])).toEqual({
+      learner: null,
+      may: null,
+    })
   })
 
   it('is the last question and its reply from the current step', () => {
-    const items: ThreadItem[] = [opened('a'), { id: 'b', kind: 'learner', text: 'One' }, { id: 'c', kind: 'may', text: 'R1' }, { id: 'd', kind: 'learner', text: 'Two' }, { id: 'e', kind: 'may', text: 'R2' }]
+    const items: ThreadItem[] = [
+      opened('a'),
+      { id: 'b', kind: 'learner', text: 'One' },
+      { id: 'c', kind: 'may', text: 'R1' },
+      { id: 'd', kind: 'learner', text: 'Two' },
+      { id: 'e', kind: 'may', text: 'R2' },
+    ]
     expect(latestExchange(items)).toEqual({ learner: 'Two', may: 'R2' })
   })
 
   it('shows a question that has no reply yet', () => {
-    expect(latestExchange([opened('a'), { id: 'b', kind: 'learner', text: 'One' }])).toEqual({ learner: 'One', may: null })
+    expect(latestExchange([opened('a'), { id: 'b', kind: 'learner', text: 'One' }])).toEqual({
+      learner: 'One',
+      may: null,
+    })
   })
 })
 
 describe('returnTarget', () => {
   it('names where the learner returns to, by step', () => {
-    expect(['video', 'slides', 'quiz', 'summary'].map((s) => returnTarget(s as 'video'))).toEqual(['video', 'slides', 'quiz', 'lesson'])
+    expect(['video', 'slides', 'quiz', 'summary'].map((s) => returnTarget(s as 'video'))).toEqual([
+      'video',
+      'slides',
+      'quiz',
+      'lesson',
+    ])
   })
 })
 

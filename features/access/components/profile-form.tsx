@@ -50,17 +50,32 @@ export function ProfileForm({
     >
       <ScreenHeading title={t('title')} />
       <div className="flex flex-col gap-4">
-        {status === 'error' && <StateNotice tone="error" alert>{t('error')}</StateNotice>}
+        {status === 'error' && (
+          <StateNotice tone="error" alert>
+            {t('error')}
+          </StateNotice>
+        )}
         {/* The notices sit beside the avatar, in a row the avatar already makes tall enough, so they push nothing. */}
         <div className="flex items-center gap-3">
           <Avatar avatar={avatar} displayName={displayName} size={72} />
           <div className="flex-1">
             {status === 'saved' && <StateNotice tone="success">{t('saved')}</StateNotice>}
-            {avatarError && <StateNotice tone="error" alert>{t('avatarError')}</StateNotice>}
+            {avatarError && (
+              <StateNotice tone="error" alert>
+                {t('avatarError')}
+              </StateNotice>
+            )}
           </div>
         </div>
         <AvatarPicker value={avatar} onPick={onPickAvatar} />
-        <TextField label={t('displayName')} name="displayName" autoComplete="name" defaultValue={displayName} disabled={status === 'saving'} invalid={status === 'error'} />
+        <TextField
+          label={t('displayName')}
+          name="displayName"
+          autoComplete="name"
+          defaultValue={displayName}
+          disabled={status === 'saving'}
+          invalid={status === 'error'}
+        />
         <TextField label={t('nickname')} name="nickname" defaultValue={nickname ?? ''} disabled={status === 'saving'} />
       </div>
       {children}

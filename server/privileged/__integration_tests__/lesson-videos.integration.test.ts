@@ -14,14 +14,24 @@ beforeAll(async () => {
 
 // A kept file row of the given kind; its object is stored when `object` is true.
 async function file(over: Record<string, unknown> = {}, object = true) {
-  const row = { purpose: 'video', filename: 'a.mp4', media_type: 'video/mp4', size_bytes: MP4.length, status: 'verified', verified_at: new Date().toISOString(), ...over }
+  const row = {
+    purpose: 'video',
+    filename: 'a.mp4',
+    media_type: 'video/mp4',
+    size_bytes: MP4.length,
+    status: 'verified',
+    verified_at: new Date().toISOString(),
+    ...over,
+  }
   const id = (await insert('files', row)).id as string
   if (object) await storeObject(service, { id, purpose: row.purpose as 'video' }, MP4, 'video/mp4')
   return id
 }
 const lessonWith = async (content: unknown, fileId: string | null) => {
   const lessonId = await draftLesson({ created_by: author.id })
-  const activityId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, file_id: fileId, content })).id as string
+  const activityId = (
+    await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, file_id: fileId, content })
+  ).id as string
   return { lessonId, activityId }
 }
 const upload = { source: 'upload' }
@@ -61,13 +71,23 @@ describe('signing a lesson video (ADR-0003, ADR-0013)', () => {
       await file({ purpose: 'source_document' }),
       await file({}, false),
     ]
-    for (const id of bad) expect(await url(author, (await lessonWith(upload, id)).activityId)).toEqual({ success: false, error: 'not_found' })
+    for (const id of bad)
+      expect(await url(author, (await lessonWith(upload, id)).activityId)).toEqual({
+        success: false,
+        error: 'not_found',
+      })
   })
 
   it('signs nothing for a link video, or an upload with no file', async () => {
-    const link = await lessonWith({ source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' }, null)
+    const link = await lessonWith(
+      { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' },
+      null,
+    )
     expect(await url(author, link.activityId)).toEqual({ success: false, error: 'not_found' })
-    expect(await url(author, (await lessonWith(upload, null)).activityId)).toEqual({ success: false, error: 'not_found' })
+    expect(await url(author, (await lessonWith(upload, null)).activityId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
   })
 
   it('keeps the link for an hour', () => {

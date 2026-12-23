@@ -23,13 +23,29 @@ beforeAll(async () => {
 
 describe('members: create', () => {
   it('adds an active, non-admin row when Supabase Auth creates a user', async () => {
-    const created = await service.auth.admin.createUser({ email: `it-${crypto.randomUUID()}@example.test`, email_confirm: true })
+    const created = await service.auth.admin.createUser({
+      email: `it-${crypto.randomUUID()}@example.test`,
+      email_confirm: true,
+    })
     const id = created.data.user!.id
-    expect(await stored('members', { id })).toMatchObject({ id, status: 'active', is_admin: false, is_deleted: false, deleted_at: null, display_name: null, nickname: null, locale: null, avatar: null })
+    expect(await stored('members', { id })).toMatchObject({
+      id,
+      status: 'active',
+      is_admin: false,
+      is_deleted: false,
+      deleted_at: null,
+      display_name: null,
+      nickname: null,
+      locale: null,
+      avatar: null,
+    })
   })
 
   it('refuses the deletion of an Auth user who has a row', async () => {
-    const created = await service.auth.admin.createUser({ email: `it-${crypto.randomUUID()}@example.test`, email_confirm: true })
+    const created = await service.auth.admin.createUser({
+      email: `it-${crypto.randomUUID()}@example.test`,
+      email_confirm: true,
+    })
     const id = created.data.user!.id
     const res = await service.auth.admin.deleteUser(id)
     expect(res.error).not.toBeNull()
@@ -81,8 +97,15 @@ describe('members: update', () => {
     expect(await errorCode(m.client.from('members').update({ is_admin: true }).eq('id', m.id))).toBe('42501')
     expect(await errorCode(m.client.from('members').update({ status: 'suspended' }).eq('id', m.id))).toBe('42501')
     expect(await errorCode(m.client.from('members').update({ is_deleted: true }).eq('id', m.id))).toBe('42501')
-    expect(await errorCode(m.client.from('members').update({ deleted_at: new Date().toISOString() }).eq('id', m.id))).toBe('42501')
-    expect(await stored('members', { id: m.id })).toMatchObject({ is_admin: false, status: 'active', is_deleted: false, deleted_at: null })
+    expect(
+      await errorCode(m.client.from('members').update({ deleted_at: new Date().toISOString() }).eq('id', m.id)),
+    ).toBe('42501')
+    expect(await stored('members', { id: m.id })).toMatchObject({
+      is_admin: false,
+      status: 'active',
+      is_deleted: false,
+      deleted_at: null,
+    })
   })
 
   it("refuses every caller changing another member's row", async () => {
@@ -110,7 +133,14 @@ describe('members: constraints', () => {
   it('keeps display_name and nickname between 1 and 80 characters', async () => {
     const m = await newCaller()
     expect(await errorCode(m.client.from('members').update({ display_name: '' }).eq('id', m.id))).toBe('23514')
-    expect(await errorCode(m.client.from('members').update({ nickname: 'x'.repeat(81) }).eq('id', m.id))).toBe('23514')
+    expect(
+      await errorCode(
+        m.client
+          .from('members')
+          .update({ nickname: 'x'.repeat(81) })
+          .eq('id', m.id),
+      ),
+    ).toBe('23514')
     expect(await canUpdate(m, 'members', { id: m.id }, { display_name: 'x'.repeat(80), nickname: 'y' })).toBe(true)
   })
 
@@ -145,7 +175,11 @@ describe('members: constraints', () => {
     const deleted = await stored('members', { id: m.id })
     expect(deleted?.deleted_at).not.toBeNull()
     await setMember(m.id, { is_deleted: false })
-    expect(await stored('members', { id: m.id })).toMatchObject({ is_deleted: false, deleted_at: null, deleted_by: null })
+    expect(await stored('members', { id: m.id })).toMatchObject({
+      is_deleted: false,
+      deleted_at: null,
+      deleted_by: null,
+    })
     const { error } = await service.from('members').update({ deleted_at: new Date().toISOString() }).eq('id', m.id)
     // The system owns deleted_at, so a stray value is cleared rather than stored.
     expect(error).toBeNull()
@@ -190,7 +224,7 @@ describe('members: rights change with the same session', () => {
     expect(await canRead(a, 'lessons', { id: published.lessonId })).toBe(true)
   })
 
-  it('a suspension hides the author\'s own draft and its parts at the next read', async () => {
+  it("a suspension hides the author's own draft and its parts at the next read", async () => {
     const m = await newCaller()
     const tree = await lessonTree({ authorId: m.id })
     expect(await canRead(m, 'lessons', { id: tree.lessonId })).toBe(true)

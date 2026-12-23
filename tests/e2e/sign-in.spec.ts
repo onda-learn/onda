@@ -76,7 +76,9 @@ test('a first-run member sets a display name and a password before any lesson', 
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error!.replace('{min}', '8') })).toBeVisible()
 
-  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error!.replace('{min}', '8') })).toContainText('at least 8 characters')
+  await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error!.replace('{min}', '8') })).toContainText(
+    'at least 8 characters',
+  )
 
   await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
   await page.getByLabel(en.profile!.nickname!).fill('Min')
@@ -113,7 +115,9 @@ test('first-run errors sit beside their field and name it for assistive technolo
   await password.fill('short')
   await submit.click()
   await expect(password).toHaveAttribute('aria-invalid', 'true')
-  await expect(password).toHaveAccessibleDescription(new RegExp(`at least 8 characters.*${en.setPassword!.passwordHint!}`))
+  await expect(password).toHaveAccessibleDescription(
+    new RegExp(`at least 8 characters.*${en.setPassword!.passwordHint!}`),
+  )
   await expect(name).not.toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByRole('main').getByRole('alert')).toHaveCount(1)
   await expect(page.locator('div:has(> #password)').getByRole('alert')).toBeVisible()

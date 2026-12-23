@@ -74,7 +74,12 @@ describe('buildCourseMap order and hidden parts (E05-REQ-01.1, 01.2)', () => {
   it('orders lectures and stops by position and numbers the stops across lectures', () => {
     const m = build({}, { lectures: [...lectures].reverse(), placements: [...placements].reverse() })
     expect(m.lectures.map((l) => l.title)).toEqual(['One', 'Two'])
-    expect(m.lectures.flatMap((l) => l.stops.map((s) => [s.lessonId, s.number]))).toEqual([['a', 1], ['b', 2], ['c', 3], ['d', 4]])
+    expect(m.lectures.flatMap((l) => l.stops.map((s) => [s.lessonId, s.number]))).toEqual([
+      ['a', 1],
+      ['b', 2],
+      ['c', 3],
+      ['d', 4],
+    ])
   })
 
   it('hides a draft lesson and a lecture with no published lesson', () => {
@@ -93,7 +98,13 @@ describe('buildCourseMap order and hidden parts (E05-REQ-01.1, 01.2)', () => {
   })
 
   it('returns an empty map for a course with no published lesson', () => {
-    expect(build({}, { placements: [] })).toMatchObject({ lectures: [], total: 0, done: 0, current: null, complete: false })
+    expect(build({}, { placements: [] })).toMatchObject({
+      lectures: [],
+      total: 0,
+      done: 0,
+      current: null,
+      complete: false,
+    })
   })
 })
 

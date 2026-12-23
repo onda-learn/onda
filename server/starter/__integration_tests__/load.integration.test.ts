@@ -44,7 +44,12 @@ type Course = {
         title: string
         status: string
         published_by: string
-        lesson_activities: { kind: string; transcript: unknown[] | null; lesson_captions: { language: string }[]; quiz_questions: unknown[] }[]
+        lesson_activities: {
+          kind: string
+          transcript: unknown[] | null
+          lesson_captions: { language: string }[]
+          quiz_questions: unknown[]
+        }[]
         lesson_flashcards: unknown[]
       }
     }[]
@@ -75,12 +80,24 @@ describe('loadStarter', () => {
 
   it('loads one course, then skips it, then loads the other language beside it', async () => {
     const first = await load(['vi'])
-    expect(first).toEqual([expect.stringMatching(/^publishing as /), expect.stringMatching(/loaded .*3 lectures, 11 lessons/)])
+    expect(first).toEqual([
+      expect.stringMatching(/^publishing as /),
+      expect.stringMatching(/loaded .*3 lectures, 11 lessons/),
+    ])
 
-    const { data: admins } = await service.from('members').select('id').eq('is_admin', true).eq('status', 'active').eq('is_deleted', false).order('created_at').limit(1)
+    const { data: admins } = await service
+      .from('members')
+      .select('id')
+      .eq('is_admin', true)
+      .eq('status', 'active')
+      .eq('is_deleted', false)
+      .order('created_at')
+      .limit(1)
     const { data, error } = await service
       .from('courses')
-      .select('status, lectures(title, position, lecture_lessons(position, lessons(title, status, published_by, lesson_activities(kind, transcript, lesson_captions(language), quiz_questions(id)), lesson_flashcards(id))))')
+      .select(
+        'status, lectures(title, position, lecture_lessons(position, lessons(title, status, published_by, lesson_activities(kind, transcript, lesson_captions(language), quiz_questions(id)), lesson_flashcards(id))))',
+      )
       .eq('title', tagged('vi').courses[0]!.title)
       .eq('is_deleted', false)
     expect(error).toBeNull()
@@ -89,7 +106,9 @@ describe('loadStarter', () => {
     expect(found[0]!.status).toBe('published')
     const lectures = found[0]!.lectures.sort((a, b) => a.position - b.position)
     expect(lectures.map((l) => l.lecture_lessons.length)).toEqual([4, 3, 4])
-    const lessons = lectures.flatMap((l) => l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons))
+    const lessons = lectures.flatMap((l) =>
+      l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons),
+    )
     expect(lessons.map((l) => l.title)).toEqual(titles('vi'))
     for (const l of lessons) {
       expect(l).toMatchObject({ status: 'published', published_by: admins![0]!.id })
@@ -102,12 +121,21 @@ describe('loadStarter', () => {
 
     // The course is for everyone: a member who was never added to it reads all of it.
     const { client: reader } = await newCaller()
-    const courseId = (await service.from('courses').select('id, audience').eq('title', tagged('vi').courses[0]!.title).eq('is_deleted', false).single()).data!
+    const courseId = (
+      await service
+        .from('courses')
+        .select('id, audience')
+        .eq('title', tagged('vi').courses[0]!.title)
+        .eq('is_deleted', false)
+        .single()
+    ).data!
     expect(courseId.audience).toBe('everyone')
     expect((await reader.from('courses').select('id').eq('id', courseId.id)).data).toHaveLength(1)
     expect((await reader.from('lectures').select('id').eq('course_id', courseId.id)).data).toHaveLength(3)
     expect((await reader.from('lecture_lessons').select('id').eq('course_id', courseId.id)).data).toHaveLength(11)
-    expect((await reader.from('lessons').select('id').in('title', titles('vi')).eq('is_deleted', false)).data).toHaveLength(11)
+    expect(
+      (await reader.from('lessons').select('id').in('title', titles('vi')).eq('is_deleted', false)).data,
+    ).toHaveLength(11)
 
     expect((await load(['vi']))[1]).toMatch(/skipped/)
     // An unpublished course still counts as loaded: no second copy.
@@ -117,7 +145,10 @@ describe('loadStarter', () => {
     expect(await count('lessons', titles('vi'))).toBe(22) // 11 live, 11 from the failed load
 
     const both = await load(['vi', 'en'])
-    expect(both.slice(1)).toEqual([expect.stringMatching(/skipped/), expect.stringMatching(/loaded .*3 lectures, 11 lessons/)])
+    expect(both.slice(1)).toEqual([
+      expect.stringMatching(/skipped/),
+      expect.stringMatching(/loaded .*3 lectures, 11 lessons/),
+    ])
     expect(await count('lessons', titles('en'))).toBe(11)
   })
 })

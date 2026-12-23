@@ -19,7 +19,10 @@ import { fail } from '@/server/result'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-type Props = { params: Promise<{ lessonId: string; position: string }>; searchParams: Promise<{ q?: string | string[]; left?: string; from?: string }> }
+type Props = {
+  params: Promise<{ lessonId: string; position: string }>
+  searchParams: Promise<{ q?: string | string[]; left?: string; from?: string }>
+}
 
 // One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
 export default async function Page({ params, searchParams }: Props) {
@@ -54,7 +57,9 @@ export default async function Page({ params, searchParams }: Props) {
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     // A member's own draft is previewed from the draft screen, and the exit goes back there.
-    const exit = view.preview ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' }
+    const exit = view.preview
+      ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }
+      : { exitHref: '/lessons' }
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
     // An admin reaches the review screen from any lesson, and removes a published lesson there (E11-REQ-55).
     const admin = !view.preview && (await isAdminNow(client, memberId))
@@ -65,13 +70,20 @@ export default async function Page({ params, searchParams }: Props) {
       </div>
     )
     // Continue from the last quiz brought the learner back here: say why, calmly, in one sentence.
-    const leftNotice = left === '1' && <StateNotice>{t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}</StateNotice>
+    const leftNotice = left === '1' && (
+      <StateNotice>
+        {t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}
+      </StateNotice>
+    )
 
     if (activity.kind === 'video') {
       // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
       const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
       // A new link is signed on each visit. Without one, the player shows its error state.
-      const upload = activity.video?.source === 'upload' ? await videoUrlOfActivity(client, memberId, activity.id) : fail('not_found')
+      const upload =
+        activity.video?.source === 'upload'
+          ? await videoUrlOfActivity(client, memberId, activity.id)
+          : fail('not_found')
       return withMay(
         <ScreenShell {...exit} width="media">
           {byline}
@@ -100,7 +112,13 @@ export default async function Page({ params, searchParams }: Props) {
           {byline}
           {preview}
           {leftNotice}
-          <LessonSlidesActivity lesson={header} slides={activity.slides} activityId={activity.id} nextHref={nextHref} imageUrls={imageUrls} />
+          <LessonSlidesActivity
+            lesson={header}
+            slides={activity.slides}
+            activityId={activity.id}
+            nextHref={nextHref}
+            imageUrls={imageUrls}
+          />
         </ScreenShell>,
       )
     }
@@ -115,7 +133,7 @@ export default async function Page({ params, searchParams }: Props) {
     return withMay(
       <ScreenShell {...exit}>
         {byline}
-          {preview}
+        {preview}
         {leftNotice}
         <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
         <LessonQuizActivity

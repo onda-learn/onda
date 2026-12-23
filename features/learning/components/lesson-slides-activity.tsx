@@ -18,7 +18,19 @@ async function saveCompletion(activityId: string): Promise<Result<{ saved: boole
 }
 
 // Reaching the last slide completes the activity, once. Progress counts only after the server confirms it (E11-REQ-4).
-export function LessonSlidesActivity({ lesson, slides, activityId, nextHref, imageUrls }: { lesson: SlidesLesson; slides: Slide[]; activityId: string; nextHref: string; imageUrls?: Record<string, string> }) {
+export function LessonSlidesActivity({
+  lesson,
+  slides,
+  activityId,
+  nextHref,
+  imageUrls,
+}: {
+  lesson: SlidesLesson
+  slides: Slide[]
+  activityId: string
+  nextHref: string
+  imageUrls?: Record<string, string>
+}) {
   const leave = useLearningFailure()
   const may = useMay()
   const [index, setIndex] = useState(0)
@@ -53,7 +65,9 @@ export function LessonSlidesActivity({ lesson, slides, activityId, nextHref, ima
         requested.current = true
         void finish()
       }}
-      companion={may && <LessonMay step="slides" activityId={activityId} slide={{ n: index + 1, total: slides.length }} />}
+      companion={
+        may && <LessonMay step="slides" activityId={activityId} slide={{ n: index + 1, total: slides.length }} />
+      }
     />
   )
 }

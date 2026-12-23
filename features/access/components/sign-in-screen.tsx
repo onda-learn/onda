@@ -6,7 +6,8 @@ import { requestCodeAction, signInAction, verifyCodeAction } from '@/features/ac
 import { SignInCodeForm, SignInForm, type CodeStep, type SignInStatus } from '@/features/access/components/sign-in-form'
 import type { SignInMethod } from '@/server/settings/sign-in-method'
 
-export const SignInScreen = ({ method }: { method: SignInMethod }) => (method === 'otp' ? <CodeSignIn /> : <PasswordSignIn />)
+export const SignInScreen = ({ method }: { method: SignInMethod }) =>
+  method === 'otp' ? <CodeSignIn /> : <PasswordSignIn />
 
 function PasswordSignIn() {
   const router = useRouter()

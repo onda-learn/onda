@@ -48,5 +48,19 @@ export function VideoPlayer({
   // react-player's own `onReady` rides on `loadstart`, which a YouTube embed fires before React attaches its listener
   // and again only after play. `loadedmetadata` fires when the embed's API is ready, with the player already on screen.
   // `seeked` is there for a seek made while paused: Vimeo knows its new time only then.
-  return <ReactPlayer ref={mediaRef} src={url} controls width="100%" height="100%" onReady={onReady} onLoadedMetadata={onReady} onTimeUpdate={reportTime} onSeeked={reportTime} onEnded={onEnded} onError={onError} />
+  return (
+    <ReactPlayer
+      ref={mediaRef}
+      src={url}
+      controls
+      width="100%"
+      height="100%"
+      onReady={onReady}
+      onLoadedMetadata={onReady}
+      onTimeUpdate={reportTime}
+      onSeeked={reportTime}
+      onEnded={onEnded}
+      onError={onError}
+    />
+  )
 }

@@ -17,7 +17,9 @@ test.beforeAll(async () => {
 // The link the local mail catcher holds for this address. The host is the stack's site URL, so only the path is kept.
 async function linkFor(email: string) {
   for (let i = 0; i < 30; i++) {
-    const found = (await (await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json()) as { messages: { ID: string }[] }
+    const found = (await (await fetch(`${mail}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json()) as {
+      messages: { ID: string }[]
+    }
     const id = found.messages[0]?.ID
     if (id) {
       const body = (await (await fetch(`${mail}/api/v1/message/${id}`)).json()) as { HTML: string }
@@ -51,7 +53,11 @@ test('an invited member opens the link, sets a name and a password, and reaches 
 
 test('an existing member opens a recovery link, sets a password and reaches the lessons', async ({ page }) => {
   const email = `e2e-${crypto.randomUUID()}@example.test`
-  const created = await service.auth.admin.createUser({ email, password: `pw-${crypto.randomUUID()}`, email_confirm: true })
+  const created = await service.auth.admin.createUser({
+    email,
+    password: `pw-${crypto.randomUUID()}`,
+    email_confirm: true,
+  })
   if (created.error) throw new Error(created.error.message)
   await update('members', { id: created.data.user.id }, { display_name: 'Lan' })
   const stack = localStack()

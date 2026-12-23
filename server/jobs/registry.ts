@@ -21,22 +21,45 @@ export const selfCheck = defineJob(
 const runPayload = z.object({ runId: z.uuid() })
 
 // Receives a run whose worker was lost and whose retries are spent, so the run does not stay `running`.
-export const agentRunLost = defineJob('agent-run-lost', runPayload, ({ runId }, { sql }) => failRun(sql, runId, 'worker_lost'), 0)
+export const agentRunLost = defineJob(
+  'agent-run-lost',
+  runPayload,
+  ({ runId }, { sql }) => failRun(sql, runId, 'worker_lost'),
+  0,
+)
 
 // Two retries, so a run has three attempts. A worker that sends no heartbeat for 30 seconds is lost. A member waits for
 // the reply, so an idle worker looks twice a second.
-export const agentRun = defineJob('agent-run', runPayload, ({ runId }, { sql, retryCount, retryLimit }) => runAgent(sql, runId, { retryCount, retryLimit }), 2, {
-  heartbeatSeconds: 30,
-  pollingSeconds: 0.5,
-  deadLetter: agentRunLost,
-})
+export const agentRun = defineJob(
+  'agent-run',
+  runPayload,
+  ({ runId }, { sql, retryCount, retryLimit }) => runAgent(sql, runId, { retryCount, retryLimit }),
+  2,
+  {
+    heartbeatSeconds: 30,
+    pollingSeconds: 0.5,
+    deadLetter: agentRunLost,
+  },
+)
 
 // Looks every five minutes for a published lesson with no pieces, or pieces of another embedding model. It never retries
 // itself: the next run does. A lesson that fails is logged and left for that run.
-export const indexLessonsJob = defineJob('index-lessons', z.object({}), async (_payload, { sql }) => void (await indexLessons(sql)), 0, { cron: '*/5 * * * *' })
+export const indexLessonsJob = defineJob(
+  'index-lessons',
+  z.object({}),
+  async (_payload, { sql }) => void (await indexLessons(sql)),
+  0,
+  { cron: '*/5 * * * *' },
+)
 
 // Tidies the memory of one member after a conversation with Mây (ADR-0027). It starts 30 minutes after the last run: the
 // queue holds one waiting job for each member, and a new run moves it later. It acts as the member.
-export const tidyUpJob = defineJob(TIDY_UP_JOB, z.object({ memberId: z.uuid() }), ({ memberId }, { sql }) => tidyUp(sql, memberId), 2, { policy: 'short' })
+export const tidyUpJob = defineJob(
+  TIDY_UP_JOB,
+  z.object({ memberId: z.uuid() }),
+  ({ memberId }, { sql }) => tidyUp(sql, memberId),
+  2,
+  { policy: 'short' },
+)
 
 export const jobs: JobDef[] = [selfCheck, agentRun, indexLessonsJob, tidyUpJob]

@@ -3,12 +3,27 @@ import { deriveOcean, rewardsOfCompletion, type OceanInput } from '@/features/oc
 
 // Day n of January 2026 at a clock time, in UTC.
 const at = (day: number, time = '10:00:00') => `2026-01-${String(day).padStart(2, '0')}T${time}Z`
-const done = (lessonId: string, day: number, time?: string, activityId = `${lessonId}-1`) => ({ lessonId, activityId, at: at(day, time) })
-const input = (over: Partial<OceanInput>): OceanInput => ({ completions: [], attempts: [], activityCounts: {}, timeZone: 'UTC', now: at(1, '23:00:00'), ...over })
+const done = (lessonId: string, day: number, time?: string, activityId = `${lessonId}-1`) => ({
+  lessonId,
+  activityId,
+  at: at(day, time),
+})
+const input = (over: Partial<OceanInput>): OceanInput => ({
+  completions: [],
+  attempts: [],
+  activityCounts: {},
+  timeZone: 'UTC',
+  now: at(1, '23:00:00'),
+  ...over,
+})
 
 // One one-activity lesson per learning day. Day numbers run past 31 into the next months through Date.
 const lessonPerDay = (days: number[]) => ({
-  completions: days.map((d) => ({ lessonId: `L${d}`, activityId: `L${d}-1`, at: new Date(Date.UTC(2026, 0, d, 10)).toISOString() })),
+  completions: days.map((d) => ({
+    lessonId: `L${d}`,
+    activityId: `L${d}-1`,
+    at: new Date(Date.UTC(2026, 0, d, 10)).toISOString(),
+  })),
   activityCounts: Object.fromEntries(days.map((d) => [`L${d}`, 1])),
 })
 const dayAt = (d: number, hour: number) => new Date(Date.UTC(2026, 0, d, hour)).toISOString()
@@ -55,7 +70,9 @@ describe('deriveOcean stars and streak (E06-REQ-02.1 to 02.4)', () => {
       const days = Array.from({ length: n }, (_, i) => i + 1)
       return deriveOcean(input({ ...lessonPerDay(days), now: dayAt(n, 20) })).stars.bonus
     }
-    expect([2, 3, 6, 7, 13, 14, 29, 30, 89, 90, 364, 365].map(bonusAfter)).toEqual([0, 3, 3, 13, 13, 43, 43, 143, 143, 443, 443, 1643])
+    expect([2, 3, 6, 7, 13, 14, 29, 30, 89, 90, 364, 365].map(bonusAfter)).toEqual([
+      0, 3, 3, 13, 13, 43, 43, 143, 143, 443, 443, 1643,
+    ])
   })
 
   it('counts a day with only an answer, and a day with only a completed activity (01.1)', () => {
@@ -110,7 +127,11 @@ describe('learning day in the organization time zone (E06-REQ-01.1)', () => {
   })
 
   it('two zones see different days for the same moments (ADR-0005)', () => {
-    const same = { attempts: [{ lessonId: 'A', at: '2026-01-01T20:00:00Z' }], completions: [done('B', 2, '00:30:00')], now: '2026-01-02T01:00:00Z' }
+    const same = {
+      attempts: [{ lessonId: 'A', at: '2026-01-01T20:00:00Z' }],
+      completions: [done('B', 2, '00:30:00')],
+      now: '2026-01-02T01:00:00Z',
+    }
     expect(deriveOcean(input({ ...same, timeZone: 'UTC' })).stars.daily).toBe(2)
     expect(deriveOcean(input({ ...same, timeZone: 'Asia/Ho_Chi_Minh' })).stars.daily).toBe(1)
   })
@@ -124,7 +145,10 @@ describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)
   })
 
   it('a second lesson the same day: lesson reward only', () => {
-    const i = input({ completions: [done('A', 1, '09:00:00'), done('B', 1, '11:00:00')], activityCounts: { A: 1, B: 1 } })
+    const i = input({
+      completions: [done('A', 1, '09:00:00'), done('B', 1, '11:00:00')],
+      activityCounts: { A: 1, B: 1 },
+    })
     expect(rewardsOfCompletion(i, 'B')).toEqual({ daily: 0, lesson: 3, bonus: null })
     expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
   })
@@ -159,7 +183,11 @@ describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)
   })
 
   it('a lesson finished across two days earns its reward on the second', () => {
-    const i = input({ completions: [done('A', 1, '10:00:00', 'a1'), done('A', 2, '10:00:00', 'a2')], activityCounts: { A: 2 }, now: at(2, '20:00:00') })
+    const i = input({
+      completions: [done('A', 1, '10:00:00', 'a1'), done('A', 2, '10:00:00', 'a2')],
+      activityCounts: { A: 2 },
+      now: at(2, '20:00:00'),
+    })
     expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
   })
 
@@ -176,7 +204,13 @@ describe('deriveOcean learning days', () => {
   })
 
   it('joins ratings to the days of answers into one streak (E09-REQ-8)', () => {
-    const o = deriveOcean(input({ attempts: [{ lessonId: 'A', at: at(1) }], ratings: [{ at: at(2) }, { at: at(3) }], now: at(3, '20:00:00') }))
+    const o = deriveOcean(
+      input({
+        attempts: [{ lessonId: 'A', at: at(1) }],
+        ratings: [{ at: at(2) }, { at: at(3) }],
+        now: at(3, '20:00:00'),
+      }),
+    )
     expect(o.streak).toBe(3)
     expect(o.stars.bonus).toBe(3)
   })
@@ -188,14 +222,28 @@ describe('deriveOcean learning days', () => {
   })
 
   it('reports the newest learning day, from an answer or a completed activity', () => {
-    const o = deriveOcean(input({ completions: [done('A', 2)], attempts: [{ lessonId: 'A', at: at(4) }], activityCounts: { A: 1 }, now: at(6) }))
+    const o = deriveOcean(
+      input({
+        completions: [done('A', 2)],
+        attempts: [{ lessonId: 'A', at: at(4) }],
+        activityCounts: { A: 1 },
+        now: at(6),
+      }),
+    )
     expect(o.lastDay).toBe(dayOf(at(4)))
     expect(o.today).toBe(dayOf(at(6)))
   })
 
   it('counts the day in the zone, not in UTC', () => {
     // 20:00 UTC on the 3rd is already the 4th in Ho Chi Minh City.
-    const o = deriveOcean(input({ completions: [done('A', 3, '20:00:00')], activityCounts: { A: 1 }, timeZone: 'Asia/Ho_Chi_Minh', now: at(4, '01:00:00') }))
+    const o = deriveOcean(
+      input({
+        completions: [done('A', 3, '20:00:00')],
+        activityCounts: { A: 1 },
+        timeZone: 'Asia/Ho_Chi_Minh',
+        now: at(4, '01:00:00'),
+      }),
+    )
     expect(o.lastDay).toBe(dayOf(at(4)))
     expect(o.lastDay).toBe(o.today)
   })
@@ -203,31 +251,54 @@ describe('deriveOcean learning days', () => {
 
 describe('deriveOcean review star (E09)', () => {
   it('a day whose review ended earns one star on top of the daily star', () => {
-    const o = deriveOcean(input({ ratings: [{ at: at(3, '09:00:00') }, { at: at(3, '09:05:00'), endsReview: true }], now: at(3, '20:00:00') }))
+    const o = deriveOcean(
+      input({
+        ratings: [{ at: at(3, '09:00:00') }, { at: at(3, '09:05:00'), endsReview: true }],
+        now: at(3, '20:00:00'),
+      }),
+    )
     expect(o.stars).toEqual({ daily: 1, lesson: 0, review: 1, bonus: 0, total: 2 })
   })
 
   it('a day stopped midway earns none', () => {
-    const o = deriveOcean(input({ ratings: [{ at: at(3), endsReview: false }, { at: at(3, '11:00:00') }], now: at(3, '20:00:00') }))
+    const o = deriveOcean(
+      input({ ratings: [{ at: at(3), endsReview: false }, { at: at(3, '11:00:00') }], now: at(3, '20:00:00') }),
+    )
     expect(o.stars.review).toBe(0)
   })
 
   it('two flagged ratings on one local day earn one star; another day earns another', () => {
     const o = deriveOcean(
-      input({ ratings: [{ at: at(3, '09:00:00'), endsReview: true }, { at: at(3, '18:00:00'), endsReview: true }, { at: at(4), endsReview: true }], now: at(4, '20:00:00') }),
+      input({
+        ratings: [
+          { at: at(3, '09:00:00'), endsReview: true },
+          { at: at(3, '18:00:00'), endsReview: true },
+          { at: at(4), endsReview: true },
+        ],
+        now: at(4, '20:00:00'),
+      }),
     )
     expect(o.stars.review).toBe(2)
   })
 
   it('the day is the local day: two flags around UTC midnight in Ho Chi Minh are one day', () => {
     const o = deriveOcean(
-      input({ ratings: [{ at: at(3, '18:00:00'), endsReview: true }, { at: at(3, '20:00:00'), endsReview: true }], timeZone: 'Asia/Ho_Chi_Minh', now: at(4, '01:00:00') }),
+      input({
+        ratings: [
+          { at: at(3, '18:00:00'), endsReview: true },
+          { at: at(3, '20:00:00'), endsReview: true },
+        ],
+        timeZone: 'Asia/Ho_Chi_Minh',
+        now: at(4, '01:00:00'),
+      }),
     )
     expect(o.stars.review).toBe(1)
   })
 
   it('adds to the daily and lesson stars in the total', () => {
-    const o = deriveOcean(input({ ...lessonPerDay([1]), ratings: [{ at: at(1, '15:00:00'), endsReview: true }], now: at(1, '20:00:00') }))
+    const o = deriveOcean(
+      input({ ...lessonPerDay([1]), ratings: [{ at: at(1, '15:00:00'), endsReview: true }], now: at(1, '20:00:00') }),
+    )
     expect(o.stars).toEqual({ daily: 1, lesson: 3, review: 1, bonus: 0, total: 5 })
   })
 })

@@ -8,7 +8,8 @@ import { localStack } from '@/tests/support/stack'
 const sql = postgres(localStack().dbUrl, { max: 2 })
 afterAll(() => sql.end())
 
-const save = (memberId: string, lessonId: string, version: number, parts: DraftParts) => saveDraft((fn) => asMember(sql, memberId, false, fn), lessonId, version, parts)
+const save = (memberId: string, lessonId: string, version: number, parts: DraftParts) =>
+  saveDraft((fn) => asMember(sql, memberId, false, fn), lessonId, version, parts)
 const lesson = (author: string) => draftLesson({ created_by: author, title: null, goal: null })
 const questions = (n = 2): QuestionInput[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -21,18 +22,41 @@ const questions = (n = 2): QuestionInput[] =>
     correctIndex: i,
   }))
 type Choice = { id: string; text: string }
-type Part = { id: string; question_id: string; kind: string; position: number; content: { slides: unknown[]; prompt: string; choices: Choice[] }; key: { correct_choice_id: string; explanations: Record<string, string> } }
-const rows = async (table: string, lessonId: string) => ((await service.from(table).select('*').eq('lesson_id', lessonId)).data ?? []) as Part[]
+type Part = {
+  id: string
+  question_id: string
+  kind: string
+  position: number
+  content: { slides: unknown[]; prompt: string; choices: Choice[] }
+  key: { correct_choice_id: string; explanations: Record<string, string> }
+}
+const rows = async (table: string, lessonId: string) =>
+  ((await service.from(table).select('*').eq('lesson_id', lessonId)).data ?? []) as Part[]
 
 describe('save_lesson_draft (E11-REQ-22, 25)', () => {
   it('saves the basics, the slides and the quiz in one call and raises the version once', async () => {
     const author = await newCaller()
     const id = await lesson(author.id)
-    const done = await save(author.id, id, 1, { basics: { title: 'Feedback', goal: 'Give it well' }, slides: [{ layout: 'title', title: 'Hello' }, { layout: 'points', title: 'Why', points: ['One'] }], questions: questions() })
+    const done = await save(author.id, id, 1, {
+      basics: { title: 'Feedback', goal: 'Give it well' },
+      slides: [
+        { layout: 'title', title: 'Hello' },
+        { layout: 'points', title: 'Why', points: ['One'] },
+      ],
+      questions: questions(),
+    })
     expect(done).toEqual({ success: true, data: { version: 2 } })
-    expect(await stored('lessons', { id })).toMatchObject({ title: 'Feedback', goal: 'Give it well', version: 2, status: 'draft' })
+    expect(await stored('lessons', { id })).toMatchObject({
+      title: 'Feedback',
+      goal: 'Give it well',
+      version: 2,
+      status: 'draft',
+    })
     const activities = (await rows('lesson_activities', id)).sort((a, b) => a.position - b.position)
-    expect(activities.map((a) => [a.kind, a.position])).toEqual([['slides', 1], ['quiz', 2]])
+    expect(activities.map((a) => [a.kind, a.position])).toEqual([
+      ['slides', 1],
+      ['quiz', 2],
+    ])
     expect(activities[0]!.content.slides).toHaveLength(2)
     const qs = (await rows('quiz_questions', id)).sort((a, b) => a.position - b.position)
     const keys = await rows('quiz_question_keys', id)
@@ -47,9 +71,16 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
   it('replaces a part on its own and leaves the others', async () => {
     const author = await newCaller()
     const id = await lesson(author.id)
-    await save(author.id, id, 1, { basics: { title: 'T', goal: 'G' }, slides: [{ layout: 'title', title: 'Hello' }], questions: questions(3) })
+    await save(author.id, id, 1, {
+      basics: { title: 'T', goal: 'G' },
+      slides: [{ layout: 'title', title: 'Hello' }],
+      questions: questions(3),
+    })
     const before = await rows('quiz_questions', id)
-    expect(await save(author.id, id, 2, { questions: questions(1) })).toMatchObject({ success: true, data: { version: 3 } })
+    expect(await save(author.id, id, 2, { questions: questions(1) })).toMatchObject({
+      success: true,
+      data: { version: 3 },
+    })
     expect(await rows('quiz_questions', id)).toHaveLength(1)
     expect(await rows('quiz_question_keys', id)).toHaveLength(1)
     expect(before).toHaveLength(3)
@@ -63,7 +94,12 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     const id = await lesson(author.id)
     await save(author.id, id, 1, { questions: questions(2) })
     const [a, b] = (await rows('quiz_questions', id)).sort((x, y) => x.position - y.position)
-    const input = (q: Part): QuestionInput => ({ id: q.id, prompt: q.content.prompt, choices: q.content.choices.map((c: Choice) => ({ id: c.id, text: c.text, explanation: 'x' })), correctIndex: 1 })
+    const input = (q: Part): QuestionInput => ({
+      id: q.id,
+      prompt: q.content.prompt,
+      choices: q.content.choices.map((c: Choice) => ({ id: c.id, text: c.text, explanation: 'x' })),
+      correctIndex: 1,
+    })
     expect(await save(author.id, id, 2, { questions: [input(b!), input(a!)] })).toMatchObject({ success: true })
     const after = (await rows('quiz_questions', id)).sort((x, y) => x.position - y.position)
     expect(after.map((q) => q.id)).toEqual([b!.id, a!.id])
@@ -73,7 +109,9 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     const author = await newCaller()
     const id = await lesson(author.id)
     await save(author.id, id, 1, { basics: { title: 'First' } })
-    expect(await save(author.id, id, 1, { basics: { title: 'Stale' }, slides: [{ layout: 'title', title: 'S' }] })).toEqual({ success: false, error: 'conflict' })
+    expect(
+      await save(author.id, id, 1, { basics: { title: 'Stale' }, slides: [{ layout: 'title', title: 'S' }] }),
+    ).toEqual({ success: false, error: 'conflict' })
     expect(await stored('lessons', { id })).toMatchObject({ title: 'First', version: 2 })
     expect(await rows('lesson_activities', id)).toHaveLength(0)
   })
@@ -82,15 +120,30 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     const author = await newCaller()
     const other = await newCaller()
     const mine = await lesson(author.id)
-    expect(await save(other.id, mine, 1, { basics: { title: 'Mine now' } })).toEqual({ success: false, error: 'not_found' })
+    expect(await save(other.id, mine, 1, { basics: { title: 'Mine now' } })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     const shared = await draftLesson({ created_by: author.id })
     await share(shared)
-    expect(await save(author.id, shared, 1, { basics: { title: 'Late' } })).toEqual({ success: false, error: 'not_found' })
-    expect(await save(other.id, shared, 1, { basics: { title: 'Late' } })).toEqual({ success: false, error: 'not_found' })
+    expect(await save(author.id, shared, 1, { basics: { title: 'Late' } })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
+    expect(await save(other.id, shared, 1, { basics: { title: 'Late' } })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     const gone = await lesson(author.id)
     await update('lessons', { id: gone }, { is_deleted: true })
-    expect(await save(author.id, gone, 1, { basics: { title: 'Late' } })).toEqual({ success: false, error: 'not_found' })
-    expect(await save(author.id, crypto.randomUUID(), 1, { basics: { title: 'x' } })).toEqual({ success: false, error: 'not_found' })
+    expect(await save(author.id, gone, 1, { basics: { title: 'Late' } })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
+    expect(await save(author.id, crypto.randomUUID(), 1, { basics: { title: 'x' } })).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     expect(await stored('lessons', { id: mine })).toMatchObject({ title: null, version: 1 })
   })
 
@@ -121,6 +174,9 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     const id = await lesson(author.id)
     await save(author.id, id, 1, { questions: questions(1) })
     await save(author.id, id, 2, { slides: [{ layout: 'title', title: 'S' }] })
-    expect((await rows('lesson_activities', id)).sort((a, b) => a.position - b.position).map((a) => a.kind)).toEqual(['slides', 'quiz'])
+    expect((await rows('lesson_activities', id)).sort((a, b) => a.position - b.position).map((a) => a.kind)).toEqual([
+      'slides',
+      'quiz',
+    ])
   })
 })

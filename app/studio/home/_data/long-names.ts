@@ -12,7 +12,12 @@ const lesson = (id: string, title: string, activityCount: number, completed: num
   done: false,
 })
 
-export const longLesson = lesson('long', 'Đặt câu hỏi mở để người đối diện tự kể câu chuyện của mình một cách thoải mái', 12, 7)
+export const longLesson = lesson(
+  'long',
+  'Đặt câu hỏi mở để người đối diện tự kể câu chuyện của mình một cách thoải mái',
+  12,
+  7,
+)
 
 export const longCourses: Course[] = [
   {

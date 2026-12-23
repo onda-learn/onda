@@ -4,7 +4,8 @@ import { seed } from '@/supabase/seed'
 import { insert, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
-const mayMemoryTitle = (JSON.parse(readFileSync('messages/en.json', 'utf8')) as { mayMemory: { title: string } }).mayMemory.title
+const mayMemoryTitle = (JSON.parse(readFileSync('messages/en.json', 'utf8')) as { mayMemory: { title: string } })
+  .mayMemory.title
 
 // With no model configured (this project's app copy has none), the profile has no section on what Mây remembers (E10-REQ-33).
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })

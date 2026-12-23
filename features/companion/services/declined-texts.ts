@@ -11,4 +11,9 @@ export type DeclinedTexts = Record<Locale, Record<Topic, string>>
 const catalogues = { en, vi } satisfies Record<Locale, { companion: Record<string, string> }>
 
 export const declinedTexts = (): DeclinedTexts =>
-  Object.fromEntries(locales.map((l) => [l, Object.fromEntries(Object.entries(DECLINED_KEY).map(([topic, key]) => [topic, catalogues[l].companion[key]]))])) as DeclinedTexts
+  Object.fromEntries(
+    locales.map((l) => [
+      l,
+      Object.fromEntries(Object.entries(DECLINED_KEY).map(([topic, key]) => [topic, catalogues[l].companion[key]])),
+    ]),
+  ) as DeclinedTexts

@@ -8,15 +8,25 @@ export type Backdrop = { stops: [number, string][]; still: Tile; drift: Tile }
 
 export const BACKDROPS: Partial<Record<Theme, Backdrop>> = {
   islands: {
-    stops: [[0, '#05526a'], [0.5, '#044a62'], [1, '#04395a']],
+    stops: [
+      [0, '#05526a'],
+      [0.5, '#044a62'],
+      [1, '#04395a'],
+    ],
     still: { file: 'waves.svg', size: [520, 680] },
     drift: { file: 'glints.svg', size: [400, 560] },
   },
   mountains: {
-    stops: [[0, '#634694'], [0.35, '#52448f'], [0.7, '#373370'], [1, '#1b2f48']],
+    stops: [
+      [0, '#634694'],
+      [0.35, '#52448f'],
+      [0.7, '#373370'],
+      [1, '#1b2f48'],
+    ],
     still: { file: 'ridges.svg', size: [480, 720] },
     drift: { file: 'mist.svg', size: [600, 480] },
   },
 }
 
-export const gradient = (stops: Backdrop['stops']) => `linear-gradient(180deg,${stops.map(([at, color]) => `${color} ${at * 100}%`).join(',')})`
+export const gradient = (stops: Backdrop['stops']) =>
+  `linear-gradient(180deg,${stops.map(([at, color]) => `${color} ${at * 100}%`).join(',')})`

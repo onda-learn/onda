@@ -31,6 +31,7 @@ BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 - State each fact on one page. Link to that page from the others.
 - Name files in kebab-case, in English.
 - Create a folder only when its first document exists.
+- Relative links and heading anchors must resolve. `npm run check:docs` checks them in every Markdown file outside the installed tooling, and checks that each ADR number is used once and each table has a page.
 
 ## Where a fact lives
 

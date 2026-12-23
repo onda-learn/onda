@@ -31,12 +31,32 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
 
   const [progress, attempts, ratings] = await Promise.all([
     readAll((from, to) =>
-      member.from('activity_progress').select('lesson_id, activity_id, created_at').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+      member
+        .from('activity_progress')
+        .select('lesson_id, activity_id, created_at')
+        .eq('member_id', memberId)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
     ),
     readAll((from, to) =>
-      member.from('question_attempts').select('lesson_id, created_at').eq('member_id', memberId).order('created_at').order('id').range(from, to),
+      member
+        .from('question_attempts')
+        .select('lesson_id, created_at')
+        .eq('member_id', memberId)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
     ),
-    readAll((from, to) => member.from('review_ratings').select('created_at, ends_review').eq('member_id', memberId).order('created_at').order('id').range(from, to)),
+    readAll((from, to) =>
+      member
+        .from('review_ratings')
+        .select('created_at, ends_review')
+        .eq('member_id', memberId)
+        .order('created_at')
+        .order('id')
+        .range(from, to),
+    ),
   ])
   if (progress.error) return failure('progress', progress.error)
   if (attempts.error) return failure('attempts', attempts.error)
@@ -45,10 +65,23 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   const lessonIds = [...new Set([...progress.rows.map((r) => r.lesson_id), ...attempts.rows.map((r) => r.lesson_id)])]
   const [lessons, activities, readable] =
     lessonIds.length === 0
-      ? [{ rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null }, { rows: [] as { lesson_id: string }[], error: null }, { rows: [] as { id: string }[], error: null }]
+      ? [
+          { rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null },
+          { rows: [] as { lesson_id: string }[], error: null },
+          { rows: [] as { id: string }[], error: null },
+        ]
       : await Promise.all([
-          readAll((from, to) => service.from('lessons').select('id, title, is_deleted').in('id', lessonIds).order('id').range(from, to)),
-          readAll((from, to) => service.from('lesson_activities').select('id, lesson_id').in('lesson_id', lessonIds).order('id').range(from, to)),
+          readAll((from, to) =>
+            service.from('lessons').select('id, title, is_deleted').in('id', lessonIds).order('id').range(from, to),
+          ),
+          readAll((from, to) =>
+            service
+              .from('lesson_activities')
+              .select('id, lesson_id')
+              .in('lesson_id', lessonIds)
+              .order('id')
+              .range(from, to),
+          ),
           // RLS lists the lessons this member may read now: a lesson that its courses gate shows no title (ADR-0040 decision 9).
           readAll((from, to) => member.from('lessons').select('id').in('id', lessonIds).order('id').range(from, to)),
         ])

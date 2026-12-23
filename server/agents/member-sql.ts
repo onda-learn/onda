@@ -6,7 +6,12 @@ export type Db = postgres.TransactionSql
 // that auth.uid() reads, so RLS filters every row. `set_config(..., true)` lasts for this transaction alone, so
 // neither setting reaches the next user of the pooled connection, on commit or on rollback. A read tool also gets
 // a read-only transaction, and no statement runs longer than five seconds.
-export function asMember<T>(sql: postgres.Sql, memberId: string, readOnly: boolean, fn: (tx: Db) => Promise<T>): Promise<T> {
+export function asMember<T>(
+  sql: postgres.Sql,
+  memberId: string,
+  readOnly: boolean,
+  fn: (tx: Db) => Promise<T>,
+): Promise<T> {
   return sql.begin(readOnly ? 'read only' : 'read write', async (tx) => {
     await tx`select
       set_config('role', 'authenticated', true),

@@ -13,7 +13,10 @@ const plugin = {
         const check = (node) => {
           const type = node.typeAnnotation
           if (type?.type === 'TSTypeReference' && TOOL_TYPES.test(type.typeName?.name ?? '')) {
-            context.report({ node, message: 'tool-factory: build a tool with defineTool, never cast to Tool (ADR-0004).' })
+            context.report({
+              node,
+              message: 'tool-factory: build a tool with defineTool, never cast to Tool (ADR-0004).',
+            })
           }
         }
         return { TSAsExpression: check, TSTypeAssertion: check, TSSatisfiesExpression: check }
@@ -24,7 +27,12 @@ const plugin = {
       meta: { type: 'problem', schema: [] },
       create: (context) => {
         const check = (node, text) => {
-          if (MODEL_NAME.test(text)) context.report({ node, message: 'model-name: name a model class, never a model. Only server/agents/gateway.ts reads the model settings (ADR-0008).' })
+          if (MODEL_NAME.test(text))
+            context.report({
+              node,
+              message:
+                'model-name: name a model class, never a model. Only server/agents/gateway.ts reads the model settings (ADR-0008).',
+            })
         }
         return {
           Literal: (node) => typeof node.value === 'string' && check(node, node.value),
@@ -35,7 +43,8 @@ const plugin = {
   },
 }
 
-const POSTGRES_MESSAGE = 'database-driver-boundary: only server/worker/ and the db:migrate command open a Postgres connection. Elsewhere import the type only (ADR-0029).'
+const POSTGRES_MESSAGE =
+  'database-driver-boundary: only server/worker/ and the db:migrate command open a Postgres connection. Elsewhere import the type only (ADR-0029).'
 const code = ['**/*.{ts,tsx}']
 
 const adrRules = [
@@ -50,7 +59,15 @@ const adrRules = [
     // Outside the rule: the gateway (the settings module), tests, evals, scripts and tool configs (fake models in fixtures).
     name: 'adr-rules/model-name',
     files: code,
-    ignores: ['server/agents/gateway.ts', '**/__tests__/**', '**/__integration_tests__/**', 'tests/**', 'evals/**', 'scripts/**', '*.config.ts'],
+    ignores: [
+      'server/agents/gateway.ts',
+      '**/__tests__/**',
+      '**/__integration_tests__/**',
+      'tests/**',
+      'evals/**',
+      'scripts/**',
+      '*.config.ts',
+    ],
     plugins: { adr: plugin },
     rules: { 'adr/no-model-name': 'error' },
   },
@@ -58,8 +75,21 @@ const adrRules = [
     // Outside the rule: the worker, the database command (ADR-0037), tests, evals and scripts. A type-only import opens nothing.
     name: 'adr-rules/database-driver',
     files: code,
-    ignores: ['server/worker/**', 'server/migrations/main.ts', '**/__tests__/**', '**/__integration_tests__/**', 'tests/**', 'evals/**', 'scripts/**'],
-    rules: { '@typescript-eslint/no-restricted-imports': ['error', { paths: [{ name: 'postgres', message: POSTGRES_MESSAGE, allowTypeImports: true }] }] },
+    ignores: [
+      'server/worker/**',
+      'server/migrations/main.ts',
+      '**/__tests__/**',
+      '**/__integration_tests__/**',
+      'tests/**',
+      'evals/**',
+      'scripts/**',
+    ],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'postgres', message: POSTGRES_MESSAGE, allowTypeImports: true }] },
+      ],
+    },
   },
 ]
 

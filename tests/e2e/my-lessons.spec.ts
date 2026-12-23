@@ -29,7 +29,10 @@ async function newMember() {
 const lesson = async (authorId: string, extra: Record<string, unknown> = {}) =>
   (await insert('lessons', { content_language: 'en', created_by: authorId, ...extra })).id as string
 
-test('a member lists their lessons newest first and deletes a draft after one confirmation (E11-REQ-13, E11-REQ-14)', async ({ page, browser }) => {
+test('a member lists their lessons newest first and deletes a draft after one confirmation (E11-REQ-13, E11-REQ-14)', async ({
+  page,
+  browser,
+}) => {
   const who = await newMember()
   const tag = crypto.randomUUID().slice(0, 8)
   const older = `Older ${tag}`
@@ -52,7 +55,8 @@ test('a member lists their lessons newest first and deletes a draft after one co
   await expect(section.getByText(`Stranger ${tag}`)).toHaveCount(0)
 
   // Cancel changes nothing.
-  const deleteOf = (row: ReturnType<typeof rows.nth>) => row.getByRole('button', { name: m('myLessons.delete'), exact: true })
+  const deleteOf = (row: ReturnType<typeof rows.nth>) =>
+    row.getByRole('button', { name: m('myLessons.delete'), exact: true })
   await deleteOf(rows.nth(0)).click()
   const dialog = page.getByRole('dialog', { name: m('myLessons.confirmTitle') })
   await expect(dialog).toBeVisible()
@@ -104,7 +108,9 @@ test('a member with no lesson reads the one line, and a shared lesson has no del
 })
 
 // This project's app copy has no model configured (E11-REQ-28).
-test('with no model configured, "Share what you know" shows on neither the home page nor My lessons (E11-REQ-28)', async ({ page }) => {
+test('with no model configured, "Share what you know" shows on neither the home page nor My lessons (E11-REQ-28)', async ({
+  page,
+}) => {
   const who = await newMember()
   await lesson(who.id, { title: 'A draft' })
   await signInAs(page, who)

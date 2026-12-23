@@ -85,7 +85,12 @@ export const OPENING_SKILL = 'open-conversation'
 // last message is from today in the organization's time zone.
 export async function startOpener(client: Client, timeZone: string): Promise<Result<{ runId: string } | null>> {
   if (!isModelConfigured()) return fail('no_model')
-  const { data, error } = await client.rpc('start_agent_opener', { p_agent_key: 'may', p_definition_hash: definitionHash(agents.may!), p_time_zone: timeZone, p_entry_skill: OPENING_SKILL })
+  const { data, error } = await client.rpc('start_agent_opener', {
+    p_agent_key: 'may',
+    p_definition_hash: definitionHash(agents.may!),
+    p_time_zone: timeZone,
+    p_entry_skill: OPENING_SKILL,
+  })
   if (error) return refusal('opener', error)
   return ok(data ? { runId: data } : null)
 }
@@ -98,7 +103,11 @@ export const FIRST_MEETING_SKILL = 'first-meeting'
 // It returns null when the meeting is not due. With no model configured, nothing starts and no conversation is created.
 export async function startFirstMeeting(client: Client): Promise<Result<{ runId: string } | null>> {
   if (!isModelConfigured()) return fail('no_model')
-  const { data, error } = await client.rpc('start_first_meeting', { p_agent_key: 'may', p_definition_hash: definitionHash(agents.may!), p_entry_skill: FIRST_MEETING_SKILL })
+  const { data, error } = await client.rpc('start_first_meeting', {
+    p_agent_key: 'may',
+    p_definition_hash: definitionHash(agents.may!),
+    p_entry_skill: FIRST_MEETING_SKILL,
+  })
   if (error) return refusal('first meeting', error)
   return ok(data ? { runId: data } : null)
 }

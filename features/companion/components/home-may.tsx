@@ -16,7 +16,15 @@ const Dialog = dynamic(() => import('@/features/companion/components/may-home-di
 //
 // `meet`: the conversation has no message and no run yet, so this may be the learner's first visit. The server decides, once:
 // when it starts the first meeting, the conversation opens over the home page with Mây's greeting. Otherwise nothing changes.
-export function HomeMay({ conversation, from = 'home', meet = false }: { conversation: HomeConversation; from?: ReturnTarget; meet?: boolean }) {
+export function HomeMay({
+  conversation,
+  from = 'home',
+  meet = false,
+}: {
+  conversation: HomeConversation
+  from?: ReturnTarget
+  meet?: boolean
+}) {
   const [state, setState] = useState<'closed' | 'open' | 'hidden'>('closed')
   const [meeting, setMeeting] = useState<string>()
   const asked = useRef(false)
@@ -39,15 +47,20 @@ export function HomeMay({ conversation, from = 'home', meet = false }: { convers
   }, [state])
   return (
     <>
-      <MayControl
-        ref={control}
-        onClick={() => setState('open')}
-      />
-      {state !== 'closed' && <Dialog conversation={conversation} from={from} meeting={meeting} open={state === 'open'} onOpenChange={(open) => {
-          // Closing ends the meeting: opened by hand later, the conversation has no skip control.
-          if (!open) setMeeting(undefined)
-          setState(open ? 'open' : 'hidden')
-        }} />}
+      <MayControl ref={control} onClick={() => setState('open')} />
+      {state !== 'closed' && (
+        <Dialog
+          conversation={conversation}
+          from={from}
+          meeting={meeting}
+          open={state === 'open'}
+          onOpenChange={(open) => {
+            // Closing ends the meeting: opened by hand later, the conversation has no skip control.
+            if (!open) setMeeting(undefined)
+            setState(open ? 'open' : 'hidden')
+          }}
+        />
+      )}
     </>
   )
 }

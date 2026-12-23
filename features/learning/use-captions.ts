@@ -1,6 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
 import { useLocale } from 'next-intl'
-import { captionAt, captionChoice, rememberCaptionChoice, trackToShow, type Captions } from '@/features/learning/captions'
+import {
+  captionAt,
+  captionChoice,
+  rememberCaptionChoice,
+  trackToShow,
+  type Captions,
+} from '@/features/learning/captions'
 import type { Passage } from '@/server/lessons/parse-transcript'
 
 const NONE: Passage[] = []

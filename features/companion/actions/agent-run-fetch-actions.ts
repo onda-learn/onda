@@ -14,7 +14,9 @@ export async function getModelStatusAction(): Promise<Result<{ configured: boole
 }
 
 // The page of messages before the oldest one the screen holds, in the conversation outside lessons.
-export async function loadOlderMessagesAction(beforeSeq: number): Promise<Result<{ messages: StoredMessage[]; hasMore: boolean }>> {
+export async function loadOlderMessagesAction(
+  beforeSeq: number,
+): Promise<Result<{ messages: StoredMessage[]; hasMore: boolean }>> {
   const session = await requireSession()
   if (!session.success) return session
   return getOlderHomeMessages(session.data.client, session.data.memberId, beforeSeq)

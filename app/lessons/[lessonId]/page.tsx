@@ -10,7 +10,10 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   return memberPage(async ({ client, memberId }) => {
     const view = await getLessonView(client, memberId, lessonId)
     if (!view.success) return lessonFailure(view.error)
-    const target = resumeTarget(view.data.activities.map((a) => a.id), view.data.completed)
+    const target = resumeTarget(
+      view.data.activities.map((a) => a.id),
+      view.data.completed,
+    )
     redirect(target.kind === 'summary' ? `/lessons/${lessonId}/summary` : `/lessons/${lessonId}/${target.position}`)
   })
 }

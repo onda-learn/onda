@@ -19,7 +19,9 @@ export function MayInvitation({ step, ...props }: { step: MayStep } & React.Comp
         <span className="block text-base font-bold">{t('askTitle')}</span>
         <span className="block text-sm text-muted">{t(LINE[step])}</span>
       </span>
-      <span aria-hidden className="text-xl font-bold text-primary">›</span>
+      <span aria-hidden className="text-xl font-bold text-primary">
+        ›
+      </span>
     </button>
   )
 }

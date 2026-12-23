@@ -5,11 +5,23 @@ import type { ReviewCard } from '@/server/privileged/review-records'
 import type { Database } from '@/server/supabase/database.types'
 
 // For each question of a session: the lesson step of the Video before its Quiz, as a link. One batch for all questions.
-export async function replayLinks(client: SupabaseClient<Database>, cards: ReviewCard[]): Promise<Result<Map<string, string>>> {
+export async function replayLinks(
+  client: SupabaseClient<Database>,
+  cards: ReviewCard[],
+): Promise<Result<Map<string, string>>> {
   const questions = cards.flatMap((c) => (c.kind === 'question' ? [c] : []))
   if (questions.length === 0) return ok(new Map())
-  const rows = await client.from('quiz_questions').select('id, lesson_id, activity_id').in('id', questions.map((q) => q.question.id))
-  const activities = await client.from('lesson_activities').select('id, lesson_id, kind, position').in('lesson_id', [...new Set(questions.map((q) => q.lessonId))])
+  const rows = await client
+    .from('quiz_questions')
+    .select('id, lesson_id, activity_id')
+    .in(
+      'id',
+      questions.map((q) => q.question.id),
+    )
+  const activities = await client
+    .from('lesson_activities')
+    .select('id, lesson_id, kind, position')
+    .in('lesson_id', [...new Set(questions.map((q) => q.lessonId))])
   if (rows.error || activities.error) return fail('unavailable')
   const links = new Map<string, string>()
   for (const q of rows.data) {

@@ -1,5 +1,20 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { activeMembers, callers, deleters, draftLesson, errorCode, inserters, lessonTree, newFlashcard, only, readers, service, stored, updaters, type Callers } from '@/tests/support/onda-db'
+import {
+  activeMembers,
+  callers,
+  deleters,
+  draftLesson,
+  errorCode,
+  inserters,
+  lessonTree,
+  newFlashcard,
+  only,
+  readers,
+  service,
+  stored,
+  updaters,
+  type Callers,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -7,7 +22,13 @@ beforeAll(async () => {
 })
 
 const table = 'lesson_flashcards'
-const row = (lessonId: string, position = 1) => ({ id: crypto.randomUUID(), lesson_id: lessonId, position, front: 'Front', back: 'Back' })
+const row = (lessonId: string, position = 1) => ({
+  id: crypto.randomUUID(),
+  lesson_id: lessonId,
+  position,
+  front: 'Front',
+  back: 'Back',
+})
 const code = async (r: Record<string, unknown>) => errorCode(service.from(table).insert(r))
 
 describe('lesson_flashcards: create, read, update, delete follow the lesson (E09-REQ-1)', () => {
@@ -35,13 +56,37 @@ describe('lesson_flashcards: create, read, update, delete follow the lesson (E09
   })
 
   it('lets only the author change a card of a draft, and nobody a card of a published lesson', async () => {
-    expect(await updaters(c, table, async () => ({ id: await newFlashcard(await draftLesson({ created_by: c.member.id })) }), { front: 'New' })).toEqual(only('member'))
-    expect(await updaters(c, table, async () => ({ id: await newFlashcard((await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId) }), { front: 'New' })).toEqual(only())
+    expect(
+      await updaters(
+        c,
+        table,
+        async () => ({ id: await newFlashcard(await draftLesson({ created_by: c.member.id })) }),
+        { front: 'New' },
+      ),
+    ).toEqual(only('member'))
+    expect(
+      await updaters(
+        c,
+        table,
+        async () => ({
+          id: await newFlashcard((await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId),
+        }),
+        { front: 'New' },
+      ),
+    ).toEqual(only())
   })
 
   it('lets only the author hard-delete a card of a draft', async () => {
-    expect(await deleters(c, table, async () => ({ id: await newFlashcard(await draftLesson({ created_by: c.member.id })) }))).toEqual(only('member'))
-    expect(await deleters(c, table, async () => ({ id: await newFlashcard((await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId) }))).toEqual(only())
+    expect(
+      await deleters(c, table, async () => ({
+        id: await newFlashcard(await draftLesson({ created_by: c.member.id })),
+      })),
+    ).toEqual(only('member'))
+    expect(
+      await deleters(c, table, async () => ({
+        id: await newFlashcard((await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).lessonId),
+      })),
+    ).toEqual(only())
     const id = await newFlashcard(await draftLesson({ created_by: c.member.id }))
     await c.member.client.from(table).delete().eq('id', id)
     expect(await stored(table, { id })).toBeNull()

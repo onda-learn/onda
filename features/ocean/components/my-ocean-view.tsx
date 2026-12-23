@@ -26,8 +26,17 @@ export function MyOceanView({
 }) {
   const t = useTranslations('ocean')
   const line =
-    view.state === 'empty' ? t('emptyBody') : view.state === 'returning' ? t('welcomeBack') : view.latest?.title ? t('changed', { title: view.latest.title }) : t('changedUntitled')
-  const islands = islandsFor(view.corals.map((c) => c.lessonId), growLessonId)
+    view.state === 'empty'
+      ? t('emptyBody')
+      : view.state === 'returning'
+        ? t('welcomeBack')
+        : view.latest?.title
+          ? t('changed', { title: view.latest.title })
+          : t('changedUntitled')
+  const islands = islandsFor(
+    view.corals.map((c) => c.lessonId),
+    growLessonId,
+  )
   const finished = islands.slice(0, -1).reverse()
   return (
     <div className="flex flex-1 flex-col wide:grid wide:grid-cols-[58fr_42fr] wide:content-start wide:items-start wide:gap-x-10">

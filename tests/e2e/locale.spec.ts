@@ -1,11 +1,15 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-const load = (name: string) => JSON.parse(readFileSync(`messages/${name}.json`, 'utf8')) as { signIn: { title: string } }
+const load = (name: string) =>
+  JSON.parse(readFileSync(`messages/${name}.json`, 'utf8')) as { signIn: { title: string } }
 const en = load('en')
 const vi = load('vi')
 
-for (const [lang, messages] of [['en', en], ['vi', vi]] as const) {
+for (const [lang, messages] of [
+  ['en', en],
+  ['vi', vi],
+] as const) {
   test.describe(`Accept-Language: ${lang}`, () => {
     test.use({ locale: lang, extraHTTPHeaders: { 'Accept-Language': lang } })
 

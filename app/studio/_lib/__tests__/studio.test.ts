@@ -17,15 +17,33 @@ describe('studio registry', () => {
   it('covers every state pattern of EXPERIENCE.md', () => {
     const all = screens.flatMap((s) => s.states.map((st) => `${s.slug}:${st}`))
     for (const want of [
-      'video:loading', 'video:error', 'access-lost:lost', 'quiz:checking',
-      'quiz:offline', 'quiz:save-failed', 'review:empty',
-    ]) expect(all).toContain(want)
+      'video:loading',
+      'video:error',
+      'access-lost:lost',
+      'quiz:checking',
+      'quiz:offline',
+      'quiz:save-failed',
+      'review:empty',
+    ])
+      expect(all).toContain(want)
   })
 
   it('keeps the message groups that mocks use in both locale files', () => {
     for (const lang of ['en', 'vi']) {
       const m = JSON.parse(readFileSync(`messages/${lang}.json`, 'utf8'))
-      for (const ns of ['signIn', 'setPassword', 'lessonList', 'courseMap', 'lesson', 'quiz', 'review', 'summary', 'accessLost', 'privacy', 'language'])
+      for (const ns of [
+        'signIn',
+        'setPassword',
+        'lessonList',
+        'courseMap',
+        'lesson',
+        'quiz',
+        'review',
+        'summary',
+        'accessLost',
+        'privacy',
+        'language',
+      ])
         expect(Object.keys(m[ns] ?? {}).length, `${lang}.${ns}`).toBeGreaterThan(0)
     }
   })

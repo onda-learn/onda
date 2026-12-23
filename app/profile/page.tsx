@@ -1,11 +1,18 @@
 import { MayEntry } from '@/features/companion/components/may-entry'
 import { memberPage } from '@/features/access/components/member-page'
 import { ProfileScreen } from '@/features/access/components/profile-screen'
-import { removeAllMayMemoryAction, removeMayMemoryAction } from '@/features/companion/actions/may-memory-mutation-actions'
+import {
+  removeAllMayMemoryAction,
+  removeMayMemoryAction,
+} from '@/features/companion/actions/may-memory-mutation-actions'
 import { MayMemory } from '@/features/companion/components/may-memory'
 import { mayMemoryForProfile } from '@/features/companion/services/may-memory'
 import { createDraftAction, deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
-import { copyLessonAction, removeSharedLessonAction, shareLessonAction } from '@/features/lessons/actions/lesson-sharing-mutation-actions'
+import {
+  copyLessonAction,
+  removeSharedLessonAction,
+  shareLessonAction,
+} from '@/features/lessons/actions/lesson-sharing-mutation-actions'
 import { LessonsToReview } from '@/features/lessons/components/lessons-to-review'
 import { MyLessons } from '@/features/lessons/components/my-lessons'
 import { ShareLesson } from '@/features/lessons/components/share-lesson'
@@ -32,7 +39,12 @@ export default function Page() {
           {lessons.success && (
             <MyLessons
               initial={lessons.data}
-              actions={{ remove: deleteDraftAction, share: shareLessonAction, copy: copyLessonAction, removeShared: removeSharedLessonAction }}
+              actions={{
+                remove: deleteDraftAction,
+                share: shareLessonAction,
+                copy: copyLessonAction,
+                removeShared: removeSharedLessonAction,
+              }}
               share={sharing ? <ShareLesson create={createDraftAction} /> : undefined}
               openHref={sharing ? '/lessons/{id}/draft' : undefined}
             />

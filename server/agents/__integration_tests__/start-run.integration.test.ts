@@ -4,7 +4,16 @@ import { agentRun } from '@/server/jobs/registry'
 import { startRun } from '@/server/agents/start-run'
 import { startWorker } from '@/server/worker/worker'
 import { newThread, startInput } from '@/tests/support/agents'
-import { callers, draftLesson, newCaller, publish, service, setMember, share, type Callers } from '@/tests/support/onda-db'
+import {
+  callers,
+  draftLesson,
+  newCaller,
+  publish,
+  service,
+  setMember,
+  share,
+  type Callers,
+} from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const databaseUrl = localStack().dbUrl
@@ -22,8 +31,13 @@ afterAll(async () => {
   await sql.end()
 })
 
-const count = async (table: string, memberId: string) => Number((await sql`select count(*) from ${sql(table)} where member_id = ${memberId}`)[0]!.count)
-const totals = async (memberId: string) => ({ messages: await count('agent_messages', memberId), conversations: await count('agent_conversations', memberId), runs: await count('agent_runs', memberId) })
+const count = async (table: string, memberId: string) =>
+  Number((await sql`select count(*) from ${sql(table)} where member_id = ${memberId}`)[0]!.count)
+const totals = async (memberId: string) => ({
+  messages: await count('agent_messages', memberId),
+  conversations: await count('agent_conversations', memberId),
+  runs: await count('agent_runs', memberId),
+})
 
 class Rollback extends Error {}
 
@@ -35,13 +49,18 @@ describe('starting a run', () => {
       .begin(async (tx) => {
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: member.id, role: 'authenticated' })}, true)`
         await tx`set local role authenticated`
-        const [started] = await tx`select public.start_agent_run(${messageId}, 'may', 'hello', 'hash', null, ${tx.json({ step: 'quiz' })}) as id`
+        const [started] =
+          await tx`select public.start_agent_run(${messageId}, 'may', 'hello', 'hash', null, ${tx.json({ step: 'quiz' })}) as id`
         const id = started!.id
         await tx`reset role`
-        const [run] = await tx`select status, member_id, agent_key, definition_hash, conversation_id from public.agent_runs where id = ${id}`
-        const [message] = await tx`select role, content, context, run_id, conversation_id from public.agent_messages where id = ${messageId}`
-        const [conversation] = await tx`select member_id, agent_key, lesson_id from public.agent_conversations where id = ${run!.conversation_id}`
-        const [job] = await tx`select name, state, data, retry_limit, heartbeat_seconds, dead_letter from pgboss.job where data->>'runId' = ${id}`
+        const [run] =
+          await tx`select status, member_id, agent_key, definition_hash, conversation_id from public.agent_runs where id = ${id}`
+        const [message] =
+          await tx`select role, content, context, run_id, conversation_id from public.agent_messages where id = ${messageId}`
+        const [conversation] =
+          await tx`select member_id, agent_key, lesson_id from public.agent_conversations where id = ${run!.conversation_id}`
+        const [job] =
+          await tx`select name, state, data, retry_limit, heartbeat_seconds, dead_letter from pgboss.job where data->>'runId' = ${id}`
         throw Object.assign(new Rollback(), { seen: { id, run, message, conversation, job } })
       })
       .catch((error) => {
@@ -49,24 +68,53 @@ describe('starting a run', () => {
         throw error
       })
 
-    expect(seen.run).toMatchObject({ status: 'queued', member_id: member.id, agent_key: 'may', definition_hash: 'hash' })
-    expect(seen.message).toMatchObject({ role: 'user', content: [{ type: 'text', text: 'hello' }], context: { step: 'quiz' }, run_id: seen.id })
+    expect(seen.run).toMatchObject({
+      status: 'queued',
+      member_id: member.id,
+      agent_key: 'may',
+      definition_hash: 'hash',
+    })
+    expect(seen.message).toMatchObject({
+      role: 'user',
+      content: [{ type: 'text', text: 'hello' }],
+      context: { step: 'quiz' },
+      run_id: seen.id,
+    })
     expect(seen.conversation).toEqual({ member_id: member.id, agent_key: 'may', lesson_id: null })
-    expect(seen.job).toEqual({ name: 'agent-run', state: 'created', data: { runId: seen.id }, retry_limit: 2, heartbeat_seconds: 30, dead_letter: 'agent-run-lost' })
+    expect(seen.job).toEqual({
+      name: 'agent-run',
+      state: 'created',
+      data: { runId: seen.id },
+      retry_limit: 2,
+      heartbeat_seconds: 30,
+      dead_letter: 'agent-run-lost',
+    })
     expect(await totals(member.id)).toEqual({ messages: 0, conversations: 0, runs: 0 })
   })
 
   it('returns the run id to the member, who reads the stored rows', async () => {
     const member = await newCaller()
     const messageId = crypto.randomUUID()
-    const started = await startRun(member.client, startInput('hello there', { messageId, context: { step: 'video', position: 12 } }))
+    const started = await startRun(
+      member.client,
+      startInput('hello there', { messageId, context: { step: 'video', position: 12 } }),
+    )
     expect(started.success).toBe(true)
     const runId = started.success ? started.data.runId : ''
-    const run = (await member.client.from('agent_runs').select('member_id, agent_key, conversation_id').eq('id', runId).single()).data
+    const run = (
+      await member.client.from('agent_runs').select('member_id, agent_key, conversation_id').eq('id', runId).single()
+    ).data
     expect(run).toMatchObject({ member_id: member.id, agent_key: 'may' })
-    const message = (await member.client.from('agent_messages').select('role, content, context, run_id').eq('id', messageId).single()).data
-    expect(message).toEqual({ role: 'user', content: [{ type: 'text', text: 'hello there' }], context: { step: 'video', position: 12 }, run_id: runId })
-    expect((await sql`select id from pgboss.job where data->>'runId' = ${runId}`)).toHaveLength(1)
+    const message = (
+      await member.client.from('agent_messages').select('role, content, context, run_id').eq('id', messageId).single()
+    ).data
+    expect(message).toEqual({
+      role: 'user',
+      content: [{ type: 'text', text: 'hello there' }],
+      context: { step: 'video', position: 12 },
+      run_id: runId,
+    })
+    expect(await sql`select id from pgboss.job where data->>'runId' = ${runId}`).toHaveLength(1)
   })
 
   it('stores nothing, and no orphan job, when the job cannot be stored', async () => {
@@ -76,12 +124,15 @@ describe('starting a run', () => {
     await sql.unsafe(`create function public.${name}() returns trigger language plpgsql as $$ begin
       if exists (select 1 from public.agent_messages m where m.run_id = (new.data->>'runId')::uuid and m.id = '${failing}') then raise exception 'enqueue failed on purpose'; end if;
       return new; end $$`)
-    await sql.unsafe(`create trigger ${name} before insert on pgboss.job for each row execute function public.${name}()`)
+    await sql.unsafe(
+      `create trigger ${name} before insert on pgboss.job for each row execute function public.${name}()`,
+    )
     try {
       const refused = await startRun(member.client, startInput('hello', { messageId: failing }))
       expect(refused).toEqual({ success: false, error: 'unavailable' })
       expect(await totals(member.id)).toEqual({ messages: 0, conversations: 0, runs: 0 })
-      const orphans = await sql`select j.id from pgboss.job j where j.name = 'agent-run' and not exists (select 1 from public.agent_runs r where r.id = (j.data->>'runId')::uuid)`
+      const orphans =
+        await sql`select j.id from pgboss.job j where j.name = 'agent-run' and not exists (select 1 from public.agent_runs r where r.id = (j.data->>'runId')::uuid)`
       expect(orphans).toHaveLength(0)
       // The same member starts once the failure is gone.
       expect((await startRun(member.client, startInput('hello'))).success).toBe(true)
@@ -110,7 +161,10 @@ describe('refusing a start', () => {
     const intruder = await newCaller()
     const messageId = crypto.randomUUID()
     const first = await startRun(owner.client, startInput('mine', { messageId }))
-    expect(await startRun(intruder.client, startInput('not yours', { messageId }))).toEqual({ success: false, error: 'conflict' })
+    expect(await startRun(intruder.client, startInput('not yours', { messageId }))).toEqual({
+      success: false,
+      error: 'conflict',
+    })
     expect(await totals(intruder.id)).toEqual({ messages: 0, conversations: 0, runs: 0 })
     expect(await startRun(owner.client, startInput('mine', { messageId }))).toEqual(first)
   })
@@ -121,12 +175,15 @@ describe('refusing a start', () => {
     const before = await totals(member.id)
     expect(await startRun(member.client, startInput('again'))).toEqual({ success: false, error: 'conflict' })
     expect(await totals(member.id)).toEqual(before)
-    await service.from('agent_runs').update({ status: 'completed', finished_at: new Date().toISOString() }).eq('id', active.runId)
+    await service
+      .from('agent_runs')
+      .update({ status: 'completed', finished_at: new Date().toISOString() })
+      .eq('id', active.runId)
     expect((await startRun(member.client, startInput('again'))).success).toBe(true)
     expect((await totals(member.id)).messages).toBe(before.messages + 1)
   })
 
-  it('refuses a lesson the member cannot read, and starts for one they can, an author\'s own draft included', async () => {
+  it("refuses a lesson the member cannot read, and starts for one they can, an author's own draft included", async () => {
     const draft = await draftLesson({ created_by: c.admin.id })
     const shared = await draftLesson()
     await share(shared)
@@ -138,13 +195,19 @@ describe('refusing a start', () => {
     const member = await newCaller()
     const before = await totals(member.id)
     for (const lessonId of [draft, deleted, crypto.randomUUID()]) {
-      expect(await startRun(member.client, startInput('hi', { lessonId }))).toEqual({ success: false, error: 'not_found' })
+      expect(await startRun(member.client, startInput('hi', { lessonId }))).toEqual({
+        success: false,
+        error: 'not_found',
+      })
     }
     expect(await totals(member.id)).toEqual(before)
     expect((await startRun(member.client, startInput('hi', { lessonId: published }))).success).toBe(true)
     expect((await startRun(member.client, startInput('hi', { lessonId: shared }))).success).toBe(true)
     expect((await startRun(c.admin.client, startInput('hi', { lessonId: draft }))).success).toBe(true)
-    expect(await startRun(c.admin.client, startInput('hi', { lessonId: deleted }))).toEqual({ success: false, error: 'not_found' })
+    expect(await startRun(c.admin.client, startInput('hi', { lessonId: deleted }))).toEqual({
+      success: false,
+      error: 'not_found',
+    })
   })
 
   it('refuses a suspended and a removed member, and starts for an active one', async () => {
@@ -162,7 +225,13 @@ describe('refusing a start', () => {
 
   it('refuses a message of no characters or over 4,000 even when the function is called directly', async () => {
     const member = await newCaller()
-    const direct = (text: string) => member.client.rpc('start_agent_run', { p_message_id: crypto.randomUUID(), p_agent_key: 'may', p_text: text, p_definition_hash: 'h' })
+    const direct = (text: string) =>
+      member.client.rpc('start_agent_run', {
+        p_message_id: crypto.randomUUID(),
+        p_agent_key: 'may',
+        p_text: text,
+        p_definition_hash: 'h',
+      })
     expect((await direct('')).error?.code).toBe('ON003')
     expect((await direct('  ')).error?.code).toBe('ON003')
     expect((await direct('x'.repeat(4001))).error?.code).toBe('ON003')
@@ -172,7 +241,13 @@ describe('refusing a start', () => {
 
   it('takes no member id as an argument', async () => {
     const member = await newCaller()
-    const { error } = await member.client.rpc('start_agent_run', { p_message_id: crypto.randomUUID(), p_agent_key: 'may', p_text: 'hi', p_definition_hash: 'h', p_member_id: c.admin.id } as never)
+    const { error } = await member.client.rpc('start_agent_run', {
+      p_message_id: crypto.randomUUID(),
+      p_agent_key: 'may',
+      p_text: 'hi',
+      p_definition_hash: 'h',
+      p_member_id: c.admin.id,
+    } as never)
     expect(error).not.toBeNull()
   })
 
@@ -189,7 +264,15 @@ describe('refusing a start', () => {
   })
 
   it('refuses a signed-out caller', async () => {
-    expect((await c.anon.client.rpc('start_agent_run', { p_message_id: crypto.randomUUID(), p_agent_key: 'may', p_text: 'hi', p_definition_hash: 'h' })).error?.code).toBe('42501')
+    expect(
+      (
+        await c.anon.client.rpc('start_agent_run', {
+          p_message_id: crypto.randomUUID(),
+          p_agent_key: 'may',
+          p_text: 'hi',
+          p_definition_hash: 'h',
+        })
+      ).error?.code,
+    ).toBe('42501')
   })
 })
-

@@ -27,7 +27,8 @@ async function finishedLesson(who: Callers['member']): Promise<Tree> {
     is_correct: false,
     id: crypto.randomUUID(),
   })
-  for (const activity_id of [tree.videoId, tree.quizId]) await insert('activity_progress', { member_id: who.id, activity_id, lesson_id: tree.lessonId })
+  for (const activity_id of [tree.videoId, tree.quizId])
+    await insert('activity_progress', { member_id: who.id, activity_id, lesson_id: tree.lessonId })
   return tree
 }
 

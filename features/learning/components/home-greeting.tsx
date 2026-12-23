@@ -5,7 +5,19 @@ import type { GreetingKey } from '@/features/ocean/services/greeting-key'
 
 // The member's avatar and name on the left, Mây and her one short line on the right (E06-REQ-08.2).
 // Mây is decorative: the line is the text. With a model configured the caller passes `may`, a control on her picture. No line mentions a missed day, a lost streak or a deadline (INV-1).
-export function HomeGreeting({ avatar, displayName, line, may, profileHref }: { avatar: string | null; displayName: string; line: GreetingKey; may?: React.ReactNode; profileHref: string }) {
+export function HomeGreeting({
+  avatar,
+  displayName,
+  line,
+  may,
+  profileHref,
+}: {
+  avatar: string | null
+  displayName: string
+  line: GreetingKey
+  may?: React.ReactNode
+  profileHref: string
+}) {
   const t = useTranslations('home')
   return (
     <section data-greeting className="mb-3 flex items-center justify-between gap-3 wide:col-start-2">

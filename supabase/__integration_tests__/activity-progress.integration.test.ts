@@ -1,5 +1,18 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { callers, canRead, deleters, insert, inserters, lessonTree, only, readers, service, updaters, type Callers, type Tree } from '@/tests/support/onda-db'
+import {
+  callers,
+  canRead,
+  deleters,
+  insert,
+  inserters,
+  lessonTree,
+  only,
+  readers,
+  service,
+  updaters,
+  type Callers,
+  type Tree,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -7,9 +20,16 @@ beforeAll(async () => {
 })
 
 const table = 'activity_progress'
-const progressRow = (memberId: string, t: Tree) => ({ id: crypto.randomUUID(), member_id: memberId, activity_id: t.videoId, lesson_id: t.lessonId })
+const progressRow = (memberId: string, t: Tree) => ({
+  id: crypto.randomUUID(),
+  member_id: memberId,
+  activity_id: t.videoId,
+  lesson_id: t.lessonId,
+})
 const published = () => lessonTree({ publishedBy: c.admin.id })
-const progressOf = async (memberId: string) => ({ id: (await insert(table, progressRow(memberId, await published()))).id as string })
+const progressOf = async (memberId: string) => ({
+  id: (await insert(table, progressRow(memberId, await published()))).id as string,
+})
 const serviceCode = async (row: Record<string, unknown>) => (await service.from(table).insert(row)).error?.code ?? null
 
 describe('activity_progress: create', () => {
@@ -42,7 +62,9 @@ describe('activity_progress: read', () => {
 
 describe('activity_progress: update and delete', () => {
   it('gives no caller an update right', async () => {
-    expect(await updaters(c, table, () => progressOf(c.member.id), { created_at: '2020-01-01T00:00:00+00:00' })).toEqual(only())
+    expect(
+      await updaters(c, table, () => progressOf(c.member.id), { created_at: '2020-01-01T00:00:00+00:00' }),
+    ).toEqual(only())
   })
 
   it('gives no caller a delete right', async () => {
@@ -51,7 +73,9 @@ describe('activity_progress: update and delete', () => {
 
   it('gives the server no update or delete right either', async () => {
     const { id } = await progressOf(c.member.id)
-    expect((await service.from(table).update({ created_at: new Date().toISOString() }).eq('id', id)).error?.code).toBe('42501')
+    expect((await service.from(table).update({ created_at: new Date().toISOString() }).eq('id', id)).error?.code).toBe(
+      '42501',
+    )
     expect((await service.from(table).delete().eq('id', id)).error?.code).toBe('42501')
   })
 })

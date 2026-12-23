@@ -27,7 +27,16 @@ export default async function Page({ searchParams }: StudioProps) {
   return (
     <ScreenShell exitHref="/studio/lessons">
       <ActivityProgress current={2} total={4} />
-      <QuizView key={state} quiz={quiz} phase={phase} selectedIndex={selected} feedback={feedback} replayHref="/studio/video" nextHref="/studio/summary" companion={may && <MayChat key={state} {...may} />} />
+      <QuizView
+        key={state}
+        quiz={quiz}
+        phase={phase}
+        selectedIndex={selected}
+        feedback={feedback}
+        replayHref="/studio/video"
+        nextHref="/studio/summary"
+        companion={may && <MayChat key={state} {...may} />}
+      />
     </ScreenShell>
   )
 }

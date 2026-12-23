@@ -1,5 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { callers, canRead, errorCode, insert, lessonTree, newFlashcard, only, readers, service, type Callers, type Tree } from '@/tests/support/onda-db'
+import {
+  callers,
+  canRead,
+  errorCode,
+  insert,
+  lessonTree,
+  newFlashcard,
+  only,
+  readers,
+  service,
+  type Callers,
+  type Tree,
+} from '@/tests/support/onda-db'
 
 let c: Callers
 let tree: Tree
@@ -9,10 +21,25 @@ beforeAll(async () => {
 })
 
 const dueAt = () => new Date(Date.now() + 86_400_000).toISOString()
-const itemRow = (memberId: string, t: Tree = tree) => ({ member_id: memberId, lesson_id: t.lessonId, question_id: t.questionId, due_at: dueAt() })
-const newItem = async (memberId: string) => (await insert('review_items', itemRow(memberId, await lessonTree({ publishedBy: c.admin.id })))).id as string
+const itemRow = (memberId: string, t: Tree = tree) => ({
+  member_id: memberId,
+  lesson_id: t.lessonId,
+  question_id: t.questionId,
+  due_at: dueAt(),
+})
+const newItem = async (memberId: string) =>
+  (await insert('review_items', itemRow(memberId, await lessonTree({ publishedBy: c.admin.id })))).id as string
 const attemptOf = async (memberId: string, t: Tree, isCorrect: boolean) =>
-  (await insert('question_attempts', { id: crypto.randomUUID(), member_id: memberId, question_id: t.questionId, lesson_id: t.lessonId, response: { choice_id: crypto.randomUUID() }, is_correct: isCorrect })).id as string
+  (
+    await insert('question_attempts', {
+      id: crypto.randomUUID(),
+      member_id: memberId,
+      question_id: t.questionId,
+      lesson_id: t.lessonId,
+      response: { choice_id: crypto.randomUUID() },
+      is_correct: isCorrect,
+    })
+  ).id as string
 const itemCode = async (r: Record<string, unknown>) => errorCode(service.from('review_items').insert(r))
 const ratingCode = async (r: Record<string, unknown>) => errorCode(service.from('review_ratings').insert(r))
 
@@ -30,7 +57,13 @@ describe('review_items and review_ratings: access (E09-REQ-1)', () => {
     expect(await readers(c, 'review_items', { id: await newItem(c.admin.id) })).toEqual(only('admin'))
 
     const { t, item } = await fresh(c.member.id)
-    const rating = { id: crypto.randomUUID(), member_id: c.member.id, review_item_id: item, rating: 'good', attempt_id: await attemptOf(c.member.id, t, true) }
+    const rating = {
+      id: crypto.randomUUID(),
+      member_id: c.member.id,
+      review_item_id: item,
+      rating: 'good',
+      attempt_id: await attemptOf(c.member.id, t, true),
+    }
     await insert('review_ratings', rating)
     expect(await readers(c, 'review_ratings', { id: rating.id })).toEqual(only('member'))
   })
@@ -48,14 +81,24 @@ describe('review_items and review_ratings: access (E09-REQ-1)', () => {
       const made = await client.from('review_items').insert(itemRow(me))
       const changed = await client.from('review_items').update({ due_at: dueAt() }).eq('id', own)
       const removed = await client.from('review_items').delete().eq('id', own)
-      const rated = await client.from('review_ratings').insert({ id: crypto.randomUUID(), member_id: me, review_item_id: own, rating: 'good' })
+      const rated = await client
+        .from('review_ratings')
+        .insert({ id: crypto.randomUUID(), member_id: me, review_item_id: own, rating: 'good' })
       for (const r of [made, changed, removed, rated]) expect(r.error?.code, who).toBe('42501')
     }
   })
 
   it('gives the server no update on a rating and no delete anywhere', async () => {
     const { t, item } = await fresh(c.member.id)
-    const id = (await insert('review_ratings', { id: crypto.randomUUID(), member_id: c.member.id, review_item_id: item, rating: 'good', attempt_id: await attemptOf(c.member.id, t, true) })).id as string
+    const id = (
+      await insert('review_ratings', {
+        id: crypto.randomUUID(),
+        member_id: c.member.id,
+        review_item_id: item,
+        rating: 'good',
+        attempt_id: await attemptOf(c.member.id, t, true),
+      })
+    ).id as string
     expect(await errorCode(service.from('review_ratings').update({ rating: 'easy' }).eq('id', id))).toBe('42501')
     expect(await errorCode(service.from('review_ratings').delete().eq('id', id))).toBe('42501')
     expect(await errorCode(service.from('review_items').delete().eq('id', item))).toBe('42501')
@@ -68,7 +111,9 @@ describe('review_items: constraints', () => {
     const card = await newFlashcard(t.lessonId)
     expect(await itemCode({ ...itemRow(c.member.id, t), flashcard_id: card })).toBe('23514')
     expect(await itemCode({ member_id: c.member.id, lesson_id: t.lessonId, due_at: dueAt() })).toBe('23514')
-    expect(await itemCode({ member_id: c.member.id, lesson_id: t.lessonId, flashcard_id: card, due_at: dueAt() })).toBeNull()
+    expect(
+      await itemCode({ member_id: c.member.id, lesson_id: t.lessonId, flashcard_id: card, due_at: dueAt() }),
+    ).toBeNull()
   })
 
   it('keeps one item per member and target, and checks the target belongs to the lesson', async () => {
@@ -78,7 +123,14 @@ describe('review_items: constraints', () => {
     expect(await itemCode(itemRow(c.other.id, t))).toBeNull()
     const elsewhere = await lessonTree({ publishedBy: c.admin.id })
     expect(await itemCode({ ...itemRow(c.admin.id, t), lesson_id: elsewhere.lessonId })).toBe('23503')
-    expect(await itemCode({ member_id: c.member.id, lesson_id: elsewhere.lessonId, flashcard_id: await newFlashcard(t.lessonId), due_at: dueAt() })).toBe('23503')
+    expect(
+      await itemCode({
+        member_id: c.member.id,
+        lesson_id: elsewhere.lessonId,
+        flashcard_id: await newFlashcard(t.lessonId),
+        due_at: dueAt(),
+      }),
+    ).toBe('23503')
   })
 
   it('keeps schedule a JSON object of at most 2 KiB, and stores an item only for a published lesson', async () => {
@@ -118,8 +170,22 @@ describe('review_ratings: constraints', () => {
 
   it('refuses an attempt on a flashcard rating, and takes a flashcard rating without one', async () => {
     const t = await lessonTree({ publishedBy: c.admin.id })
-    const item = (await insert('review_items', { member_id: c.member.id, lesson_id: t.lessonId, flashcard_id: await newFlashcard(t.lessonId), due_at: dueAt() })).id as string
-    const rate = (attempt: string | null) => ratingCode({ id: crypto.randomUUID(), member_id: c.member.id, review_item_id: item, rating: 'good', attempt_id: attempt })
+    const item = (
+      await insert('review_items', {
+        member_id: c.member.id,
+        lesson_id: t.lessonId,
+        flashcard_id: await newFlashcard(t.lessonId),
+        due_at: dueAt(),
+      })
+    ).id as string
+    const rate = (attempt: string | null) =>
+      ratingCode({
+        id: crypto.randomUUID(),
+        member_id: c.member.id,
+        review_item_id: item,
+        rating: 'good',
+        attempt_id: attempt,
+      })
     expect(await rate(await attemptOf(c.member.id, t, true))).toBe('23514')
     expect(await rate(null)).toBeNull()
   })

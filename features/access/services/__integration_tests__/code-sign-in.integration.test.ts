@@ -6,7 +6,8 @@ import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
-const fresh = () => createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
+const fresh = () =>
+  createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
 const hasSession = async (client: ReturnType<typeof fresh>) => (await client.auth.getSession()).data.session !== null
 
 // A member and a valid code for them. The Admin API hands the code over, so no mail is read.
@@ -45,9 +46,15 @@ describe('verifyCode', () => {
     const named = await withCode({ display_name: 'Lan' })
     const unnamed = await withCode()
     const c1 = fresh()
-    expect(await verifyCode(c1, { email: named.email, code: named.code })).toEqual({ success: true, data: { needsSetup: false } })
+    expect(await verifyCode(c1, { email: named.email, code: named.code })).toEqual({
+      success: true,
+      data: { needsSetup: false },
+    })
     expect(await hasSession(c1)).toBe(true)
-    expect(await verifyCode(fresh(), { email: unnamed.email, code: unnamed.code })).toEqual({ success: true, data: { needsSetup: true } })
+    expect(await verifyCode(fresh(), { email: unnamed.email, code: unnamed.code })).toEqual({
+      success: true,
+      data: { needsSetup: true },
+    })
   })
 
   it('gives one error for a wrong, a used and an unknown-email code, and no session (E08-REQ-12.2)', async () => {
@@ -62,7 +69,9 @@ describe('verifyCode', () => {
     expect(await verifyCode(used, a)).toEqual(wrongCode)
     expect(await hasSession(used)).toBe(false)
 
-    expect(await verifyCode(fresh(), { email: `nobody-${crypto.randomUUID()}@example.test`, code: '123456' })).toEqual(wrongCode)
+    expect(await verifyCode(fresh(), { email: `nobody-${crypto.randomUUID()}@example.test`, code: '123456' })).toEqual(
+      wrongCode,
+    )
   })
 
   it('gives that error for an expired code too', async () => {
@@ -105,8 +114,17 @@ describe('completeFirstRun without a password', () => {
     const a = await withCode()
     const client = fresh()
     expect((await verifyCode(client, a)).success).toBe(true)
-    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'otter' })).toEqual({ success: true, data: null })
-    expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh', nickname: 'Min', avatar: 'otter', status: 'active', is_admin: false })
+    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'otter' })).toEqual({
+      success: true,
+      data: null,
+    })
+    expect(await stored('members', { id: a.id })).toMatchObject({
+      display_name: 'Minh',
+      nickname: 'Min',
+      avatar: 'otter',
+      status: 'active',
+      is_admin: false,
+    })
   })
 
   it('leaves the avatar empty when none is picked', async () => {

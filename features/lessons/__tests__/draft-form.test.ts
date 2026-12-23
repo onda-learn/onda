@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { isBlankDraft, isDirty, move, newQuestion, newSlide, problems, rebase, staleExplanations, toEdit, toParts } from '../draft-form.ts'
+import {
+  isBlankDraft,
+  isDirty,
+  move,
+  newQuestion,
+  newSlide,
+  problems,
+  rebase,
+  staleExplanations,
+  toEdit,
+  toParts,
+} from '../draft-form.ts'
 import type { DraftView } from '../services/draft-view.ts'
 
 const id = () => crypto.randomUUID()
@@ -10,8 +21,20 @@ const base = (): DraftView => {
     version: 3,
     title: 'Feedback',
     goal: 'Say what you saw',
-    slides: [{ id: id(), layout: 'title', title: 'Hello', subtitle: 'Sub' }, { id: id(), layout: 'points', title: 'Points', points: ['One'] }],
-    questions: [{ id: id(), prompt: 'Which?', choices: [{ id: a, text: 'A', correct: false, explanation: 'no' }, { id: b, text: 'B', correct: true, explanation: 'yes' }] }],
+    slides: [
+      { id: id(), layout: 'title', title: 'Hello', subtitle: 'Sub' },
+      { id: id(), layout: 'points', title: 'Points', points: ['One'] },
+    ],
+    questions: [
+      {
+        id: id(),
+        prompt: 'Which?',
+        choices: [
+          { id: a, text: 'A', correct: false, explanation: 'no' },
+          { id: b, text: 'B', correct: true, explanation: 'yes' },
+        ],
+      },
+    ],
     unmet: [],
     imageUrls: {},
   }
@@ -33,7 +56,12 @@ describe('toParts', () => {
     const view = base()
     const edit = toEdit(view)
     edit.slides = [{ ...edit.slides[0]!, subtitle: '' } as never, edit.slides[1]!]
-    expect(toParts(edit, view).slides![0]).toEqual({ id: edit.slides[0]!.id, layout: 'title', title: 'Hello', image: null })
+    expect(toParts(edit, view).slides![0]).toEqual({
+      id: edit.slides[0]!.id,
+      layout: 'title',
+      title: 'Hello',
+      image: null,
+    })
   })
 
   it('treats a blank optional field as no change', () => {

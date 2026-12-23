@@ -35,13 +35,18 @@ afterEach(() => {
 afterAll(() => sql.end())
 
 const stepsOf = (runId: string) => sql`select * from public.agent_run_steps where run_id = ${runId} order by position`
-const requestsAbout = (marker: string) => vi.mocked(callModel).mock.calls.map(([request]) => request).filter((r) => r.messages.some((m) => m.content.includes(marker)))
+const requestsAbout = (marker: string) =>
+  vi
+    .mocked(callModel)
+    .mock.calls.map(([request]) => request)
+    .filter((r) => r.messages.some((m) => m.content.includes(marker)))
 const idOf = (text: string) => (JSON.parse(text) as { id: string }).id
 
 describe('a run in the worker', () => {
   let stopWorker: () => Promise<void>
   beforeAll(async () => {
-    for (const level of ['log', 'error', 'warn'] as const) vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
+    for (const level of ['log', 'error', 'warn'] as const)
+      vi.spyOn(console, level).mockImplementation((...a) => void lines.push(a.join(' ')))
     stopWorker = (await startWorker([agentRun], { databaseUrl, instanceName: instance() })).stop
   })
   afterAll(async () => {
@@ -56,7 +61,12 @@ describe('a run in the worker', () => {
     const runId = await startRunOk(member, text)
     const run = await finalRun(member, runId)
 
-    expect(run).toMatchObject({ status: 'completed', error_code: null, agent_key: 'may', definition_hash: definitionHash(may) })
+    expect(run).toMatchObject({
+      status: 'completed',
+      error_code: null,
+      agent_key: 'may',
+      definition_hash: definitionHash(may),
+    })
     for (const field of ['started_at', 'finished_at', 'heartbeat_at'] as const) expect(run[field]).not.toBeNull()
     const messages = await messagesOf(member, run.conversation_id)
     expect(messages.map((m) => m.role)).toEqual(['user', 'assistant'])
@@ -65,7 +75,18 @@ describe('a run in the worker', () => {
     const steps = await stepsOf(runId)
     expect(steps).toHaveLength(1)
     const [step] = steps
-    expect(step).toMatchObject({ position: 1, kind: 'model_call', model_class: 'dialogue', model: 'scripted', input_tokens: 11, output_tokens: 3, cached_input_tokens: 4, error_code: null, key: null, effect_key: null })
+    expect(step).toMatchObject({
+      position: 1,
+      kind: 'model_call',
+      model_class: 'dialogue',
+      model: 'scripted',
+      input_tokens: 11,
+      output_tokens: 3,
+      cached_input_tokens: 4,
+      error_code: null,
+      key: null,
+      effect_key: null,
+    })
     expect(step!.started_at.getTime()).toBeLessThanOrEqual(step!.first_token_at.getTime())
     expect(step!.first_token_at.getTime()).toBeLessThanOrEqual(step!.ended_at.getTime())
 
@@ -81,7 +102,10 @@ describe('a run in the worker', () => {
     const first = scriptText({ reply: 'one' })
     const second = scriptText({ reply: 'two' })
     await finalRun(member, await startRunOk(member, first))
-    await finalRun(member, await startRunOk(member, second, { context: { step: 'quiz', question_id: crypto.randomUUID() } }))
+    await finalRun(
+      member,
+      await startRunOk(member, second, { context: { step: 'quiz', question_id: crypto.randomUUID() } }),
+    )
 
     const [a] = requestsAbout(idOf(first))
     const [b] = requestsAbout(idOf(second))
@@ -156,8 +180,10 @@ describe('a run in the worker', () => {
 })
 
 describe('a run called directly', () => {
-  const attempt = (runId: string, extra: Partial<Parameters<typeof runAgent>[2]> = {}) => runAgent(sql, runId, { retryCount: 0, retryLimit: 2, ...extra })
-  const statusOf = async (runId: string) => (await service.from('agent_runs').select('status, error_code').eq('id', runId).single()).data
+  const attempt = (runId: string, extra: Partial<Parameters<typeof runAgent>[2]> = {}) =>
+    runAgent(sql, runId, { retryCount: 0, retryLimit: 2, ...extra })
+  const statusOf = async (runId: string) =>
+    (await service.from('agent_runs').select('status, error_code').eq('id', runId).single()).data
 
   it('fails a run whose agent has a step limit it exceeds, before any call', async () => {
     const member = await newCaller()
@@ -193,7 +219,9 @@ describe('a run called directly', () => {
 
   it('leaves a run that has ended alone when its job arrives again', async () => {
     const member = await newCaller()
-    const { runId } = await newThread(member.id, { run: { status: 'completed', finished_at: new Date().toISOString() } })
+    const { runId } = await newThread(member.id, {
+      run: { status: 'completed', finished_at: new Date().toISOString() },
+    })
     await attempt(runId)
     expect(await statusOf(runId)).toEqual({ status: 'completed', error_code: null })
     expect(await stepsOf(runId)).toHaveLength(0)
@@ -219,7 +247,12 @@ describe('a run called directly', () => {
 
 describe('a lost worker', () => {
   const lost = async (script: Script, beforeRestart: string) => {
-    const env = { ...process.env, DATABASE_URL: databaseUrl, NODE_ENV: 'test' as const, ONDA_MODEL_DIALOGUE: 'scripted' }
+    const env = {
+      ...process.env,
+      DATABASE_URL: databaseUrl,
+      NODE_ENV: 'test' as const,
+      ONDA_MODEL_DIALOGUE: 'scripted',
+    }
     // A separate process that takes agent runs only, under its own instance name, so it leaves the other worker tests alone.
     const code = `const { startWorker } = await import('./server/worker/worker.ts'); const { agentRun } = await import('./server/jobs/registry.ts'); await startWorker([agentRun], { databaseUrl: process.env.DATABASE_URL, instanceName: 'it-${crypto.randomUUID()}' })`
     const child = spawn('node', ['--input-type=module', '-e', code], { env, stdio: 'pipe' })
@@ -236,14 +269,23 @@ describe('a lost worker', () => {
       child.kill('SIGKILL')
       await exited
       // The worker has been silent for an hour.
-      await sql.unsafe(`update pgboss.job set heartbeat_on = now() - interval '1 hour' ${beforeRestart} where id = '${job!.id}'`)
+      await sql.unsafe(
+        `update pgboss.job set heartbeat_on = now() - interval '1 hour' ${beforeRestart} where id = '${job!.id}'`,
+      )
       return { member, runId, jobId: job!.id as string }
     } catch (error) {
       child.kill('SIGKILL')
       throw error
     }
   }
-  const restart = async () => (await startWorker([agentRun], { databaseUrl, instanceName: instance(), boss: { superviseIntervalSeconds: 1, monitorIntervalSeconds: 1 } })).stop
+  const restart = async () =>
+    (
+      await startWorker([agentRun], {
+        databaseUrl,
+        instanceName: instance(),
+        boss: { superviseIntervalSeconds: 1, monitorIntervalSeconds: 1 },
+      })
+    ).stop
 
   it('retries a run whose worker stopped sending heartbeats, and completes it', async () => {
     const { member, runId, jobId } = await lost({ parts: ['a', 'b'], pauseMs: 5000 }, '')

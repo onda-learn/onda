@@ -39,7 +39,10 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
         return parsed.success ? [{ activityId: d.activityId, slides: parsed.data.slides as Slide[] }] : []
       })
       const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos, slides })
-      const { vectors } = await embed(pieces.map((p) => p.text), { env: opts.env })
+      const { vectors } = await embed(
+        pieces.map((p) => p.text),
+        { env: opts.env },
+      )
       await sql.begin(async (tx) => {
         await tx`delete from public.lesson_passages where lesson_id = ${lesson.id}`
         for (const [i, p] of pieces.entries()) {
@@ -52,7 +55,9 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
     } catch (error) {
       failed++
       // The lesson's id and a code: an error message can hold the text that was sent.
-      console.error(`index lessons: lesson ${lesson.id} failed code=${error instanceof ModelError ? error.code : 'database_error'}`)
+      console.error(
+        `index lessons: lesson ${lesson.id} failed code=${error instanceof ModelError ? error.code : 'database_error'}`,
+      )
     }
   }
   return { indexed, failed, unavailable: false }

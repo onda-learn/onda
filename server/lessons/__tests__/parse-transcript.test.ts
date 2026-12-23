@@ -87,7 +87,10 @@ describe('parseTranscript', () => {
   })
 
   it('keeps a number that is not a cue number as speech', () => {
-    expect(parseTranscript('0:01\nThe year\n2024\nwas long')).toEqual({ ok: true, passages: [{ start: 1, text: 'The year 2024 was long' }] })
+    expect(parseTranscript('0:01\nThe year\n2024\nwas long')).toEqual({
+      ok: true,
+      passages: [{ start: 1, text: 'The year 2024 was long' }],
+    })
   })
 
   it('names the error for text with no time mark', () => {

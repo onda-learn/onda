@@ -7,7 +7,22 @@ import { MiniButton, Field } from '@/features/lessons/components/draft-fields'
 import { QuestionFields } from '@/features/lessons/components/question-fields'
 import { SlideFields } from '@/features/lessons/components/slide-fields'
 import { SlideImageControl, type ImageNotice } from '@/features/lessons/components/slide-image-control'
-import { isDirty, LAYOUTS, layoutKey, MAX_SLIDES, move, newQuestion, newSlide, problems, rebase, staleExplanations, toEdit, toParts, type EditDraft, type Layout } from '@/features/lessons/draft-form'
+import {
+  isDirty,
+  LAYOUTS,
+  layoutKey,
+  MAX_SLIDES,
+  move,
+  newQuestion,
+  newSlide,
+  problems,
+  rebase,
+  staleExplanations,
+  toEdit,
+  toParts,
+  type EditDraft,
+  type Layout,
+} from '@/features/lessons/draft-form'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -25,7 +40,27 @@ export type DraftActions = {
 
 // The form that changes the draft by hand (E11-REQ-30 to 33). It saves what changed, with the version it read. When the draft
 // changes under it, a field the author touched keeps their text and the others take the new one (E11-REQ-32).
-export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', initialAttempted = false, initialEdit, initialImageNotice, onSaved, onCancel }: { draft: DraftView; locked: boolean; actions: DraftActions; initialStatus?: SaveStatus; initialAttempted?: boolean; initialEdit?: EditDraft; initialImageNotice?: ImageNotice; onSaved: () => void; onCancel: () => void }) {
+export function DraftEditor({
+  draft,
+  locked,
+  actions,
+  initialStatus = 'idle',
+  initialAttempted = false,
+  initialEdit,
+  initialImageNotice,
+  onSaved,
+  onCancel,
+}: {
+  draft: DraftView
+  locked: boolean
+  actions: DraftActions
+  initialStatus?: SaveStatus
+  initialAttempted?: boolean
+  initialEdit?: EditDraft
+  initialImageNotice?: ImageNotice
+  onSaved: () => void
+  onCancel: () => void
+}) {
   const t = useTranslations('draft')
   const redirectOnLoss = useAccessRedirect()
   const [base, setBase] = useState(draft)
@@ -44,7 +79,8 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
 
   const wrong = problems(edit, base)
   // `prefix` is what `problems` puts before a field's path: `slides.0.` or `question 1 `.
-  const bad = (prefix: string) => (path: string) => attempted && wrong.some((w) => w === prefix + path || w.startsWith(`${prefix}${path}.`))
+  const bad = (prefix: string) => (path: string) =>
+    attempted && wrong.some((w) => w === prefix + path || w.startsWith(`${prefix}${path}.`))
   const dirty = isDirty(edit, base)
   const stale = staleExplanations(edit, base)
   const busy = status === 'saving'
@@ -93,13 +129,40 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
       }}
     >
       {locked && <StateNotice>{t('locked')}</StateNotice>}
-      {status === 'conflict' && <StateNotice tone="warning" alert>{t('conflict')}</StateNotice>}
-      {status === 'failed' && <StateNotice tone="error" alert>{t('saveFailed')}</StateNotice>}
-      {attempted && wrong.length > 0 && <StateNotice tone="error" alert>{t('fixFields')}</StateNotice>}
+      {status === 'conflict' && (
+        <StateNotice tone="warning" alert>
+          {t('conflict')}
+        </StateNotice>
+      )}
+      {status === 'failed' && (
+        <StateNotice tone="error" alert>
+          {t('saveFailed')}
+        </StateNotice>
+      )}
+      {attempted && wrong.length > 0 && (
+        <StateNotice tone="error" alert>
+          {t('fixFields')}
+        </StateNotice>
+      )}
 
       <section aria-label={t('basics')} className="flex flex-col gap-3">
-        <Field label={t('fieldLessonTitle')} value={edit.title} max={120} invalid={attempted && wrong.includes('title')} disabled={off} onChange={(title) => setEdit({ ...edit, title })} />
-        <Field label={t('goal')} value={edit.goal} max={500} multiline invalid={attempted && wrong.includes('goal')} disabled={off} onChange={(goal) => setEdit({ ...edit, goal })} />
+        <Field
+          label={t('fieldLessonTitle')}
+          value={edit.title}
+          max={120}
+          invalid={attempted && wrong.includes('title')}
+          disabled={off}
+          onChange={(title) => setEdit({ ...edit, title })}
+        />
+        <Field
+          label={t('goal')}
+          value={edit.goal}
+          max={500}
+          multiline
+          invalid={attempted && wrong.includes('goal')}
+          disabled={off}
+          onChange={(goal) => setEdit({ ...edit, goal })}
+        />
       </section>
 
       <section aria-labelledby={`${id}-slides`} className="flex flex-col gap-3">
@@ -111,16 +174,30 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
           {slides.map((slide, i) => (
             <li key={slide.id} className="flex flex-col gap-3 rounded-lg border border-line p-3">
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <h4 className="text-base font-bold">{t('slideHeading', { n: i + 1, layout: layoutName(slide.layout) })}</h4>
+                <h4 className="text-base font-bold">
+                  {t('slideHeading', { n: i + 1, layout: layoutName(slide.layout) })}
+                </h4>
                 {!off && (
                   <div className="flex">
-                    <MiniButton label={t('moveUp', { name: t('slideName', { n: i + 1 }) })} disabled={i === 0} onClick={() => setSlides(move(slides, i, -1))}>
+                    <MiniButton
+                      label={t('moveUp', { name: t('slideName', { n: i + 1 }) })}
+                      disabled={i === 0}
+                      onClick={() => setSlides(move(slides, i, -1))}
+                    >
                       <span aria-hidden>↑</span>
                     </MiniButton>
-                    <MiniButton label={t('moveDown', { name: t('slideName', { n: i + 1 }) })} disabled={i === slides.length - 1} onClick={() => setSlides(move(slides, i, 1))}>
+                    <MiniButton
+                      label={t('moveDown', { name: t('slideName', { n: i + 1 }) })}
+                      disabled={i === slides.length - 1}
+                      onClick={() => setSlides(move(slides, i, 1))}
+                    >
                       <span aria-hidden>↓</span>
                     </MiniButton>
-                    <MiniButton label={t('deleteItem', { name: t('slideName', { n: i + 1 }) })} danger onClick={() => setSlides(slides.filter((_, j) => j !== i))}>
+                    <MiniButton
+                      label={t('deleteItem', { name: t('slideName', { n: i + 1 }) })}
+                      danger
+                      onClick={() => setSlides(slides.filter((_, j) => j !== i))}
+                    >
                       {t('delete')}
                     </MiniButton>
                   </div>
@@ -132,7 +209,18 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
                 bad={bad(`slides.${i}.`)}
                 disabled={off}
                 onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))}
-                image={<SlideImageControl slide={slide} n={i + 1} url={slide.image ? (previews[slide.image.file_id] ?? draft.imageUrls[slide.id]) : undefined} upload={withPreview} initialNotice={i === 0 ? initialImageNotice : undefined} bad={bad(`slides.${i}.`)('image')} disabled={off} onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))} />}
+                image={
+                  <SlideImageControl
+                    slide={slide}
+                    n={i + 1}
+                    url={slide.image ? (previews[slide.image.file_id] ?? draft.imageUrls[slide.id]) : undefined}
+                    upload={withPreview}
+                    initialNotice={i === 0 ? initialImageNotice : undefined}
+                    bad={bad(`slides.${i}.`)('image')}
+                    disabled={off}
+                    onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))}
+                  />
+                }
               />
             </li>
           ))}
@@ -143,7 +231,12 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
               <label htmlFor={`${id}-layout`} className="text-sm font-bold">
                 {t('newSlideLayout')}
               </label>
-              <select id={`${id}-layout`} value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className="min-h-11 rounded-lg border-2 border-line bg-surface px-2 text-base">
+              <select
+                id={`${id}-layout`}
+                value={layout}
+                onChange={(e) => setLayout(e.target.value as Layout)}
+                className="min-h-11 rounded-lg border-2 border-line bg-surface px-2 text-base"
+              >
                 {LAYOUTS.map((l) => (
                   <option key={l} value={l}>
                     {layoutName(l)}
@@ -171,19 +264,38 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
                 <h4 className="text-base font-bold">{t('question', { n: i + 1 })}</h4>
                 {!off && (
                   <div className="flex">
-                    <MiniButton label={t('moveUp', { name: t('question', { n: i + 1 }) })} disabled={i === 0} onClick={() => setQuestions(move(edit.questions, i, -1))}>
+                    <MiniButton
+                      label={t('moveUp', { name: t('question', { n: i + 1 }) })}
+                      disabled={i === 0}
+                      onClick={() => setQuestions(move(edit.questions, i, -1))}
+                    >
                       <span aria-hidden>↑</span>
                     </MiniButton>
-                    <MiniButton label={t('moveDown', { name: t('question', { n: i + 1 }) })} disabled={i === edit.questions.length - 1} onClick={() => setQuestions(move(edit.questions, i, 1))}>
+                    <MiniButton
+                      label={t('moveDown', { name: t('question', { n: i + 1 }) })}
+                      disabled={i === edit.questions.length - 1}
+                      onClick={() => setQuestions(move(edit.questions, i, 1))}
+                    >
                       <span aria-hidden>↓</span>
                     </MiniButton>
-                    <MiniButton label={t('deleteItem', { name: t('question', { n: i + 1 }) })} danger onClick={() => setQuestions(edit.questions.filter((_, j) => j !== i))}>
+                    <MiniButton
+                      label={t('deleteItem', { name: t('question', { n: i + 1 }) })}
+                      danger
+                      onClick={() => setQuestions(edit.questions.filter((_, j) => j !== i))}
+                    >
                       {t('delete')}
                     </MiniButton>
                   </div>
                 )}
               </div>
-              <QuestionFields question={q} n={i + 1} stale={stale.has(q.id)} bad={bad(`question ${i + 1} `)} disabled={off} onChange={(next) => setQuestions(edit.questions.map((x, j) => (j === i ? next : x)))} />
+              <QuestionFields
+                question={q}
+                n={i + 1}
+                stale={stale.has(q.id)}
+                bad={bad(`question ${i + 1} `)}
+                disabled={off}
+                onChange={(next) => setQuestions(edit.questions.map((x, j) => (j === i ? next : x)))}
+              />
             </li>
           ))}
         </ol>

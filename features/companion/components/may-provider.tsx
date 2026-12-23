@@ -6,7 +6,14 @@ import type { DeclinedTexts } from '@/features/companion/services/declined-texts
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 
 type Thread = ReturnType<typeof useMayConversation>
-type May = { lessonTitle: string; questionLabels: Record<string, string>; transcribed: string[]; declined: DeclinedTexts; timeZone: string; thread: Thread }
+type May = {
+  lessonTitle: string
+  questionLabels: Record<string, string>
+  transcribed: string[]
+  declined: DeclinedTexts
+  timeZone: string
+  thread: Thread
+}
 
 const MayContext = createContext<May | null>(null)
 
@@ -36,7 +43,9 @@ export function MayProvider({
   children: React.ReactNode
 }) {
   const thread = useMayConversation(lessonId, conversation)
-  return <MayContext value={{ lessonTitle, questionLabels, transcribed, declined, timeZone, thread }}>{children}</MayContext>
+  return (
+    <MayContext value={{ lessonTitle, questionLabels, transcribed, declined, timeZone, thread }}>{children}</MayContext>
+  )
 }
 
 // Null where the screen has no Mây: no model configured, so the step shows nothing about her.

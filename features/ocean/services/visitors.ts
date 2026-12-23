@@ -56,7 +56,8 @@ export function hiddenShare(a: Box, b: Box): number {
 // swims over a creature that stands still. Swimmers may cross each other on the way.
 export function clash(a: Placed, b: Placed): number {
   let share = hiddenShare(rest(a), rest(b))
-  if ((a.swim === 0) !== (b.swim === 0)) share = Math.max(share, hiddenShare(a.swim === 0 ? rest(a) : reach(a), b.swim === 0 ? rest(b) : reach(b)))
+  if ((a.swim === 0) !== (b.swim === 0))
+    share = Math.max(share, hiddenShare(a.swim === 0 ? rest(a) : reach(a), b.swim === 0 ? rest(b) : reach(b)))
   return Math.max(0, share - HIDDEN_MAX)
 }
 
@@ -81,7 +82,8 @@ export function visitorsFor(scene: SceneName, seed: string): Visitor[] {
         return { piece, at, clash: Math.max(0, ...placed.map((p) => clash(p, at))) }
       })
       const ok = options.filter((o) => o.clash === 0)
-      const pick = ok.length > 0 ? ok[Math.floor(next() * ok.length)]! : options.reduce((a, b) => (b.clash < a.clash ? b : a))
+      const pick =
+        ok.length > 0 ? ok[Math.floor(next() * ok.length)]! : options.reduce((a, b) => (b.clash < a.clash ? b : a))
       used.add(pick.piece)
       placed.push(pick.at)
       total += pick.clash

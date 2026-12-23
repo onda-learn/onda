@@ -30,15 +30,23 @@ async function newMember() {
   return { id: created.data.user.id, email, password }
 }
 
-const courseId = async (title: string) => (await service.from('courses').select('id').eq('title', title).single()).data!.id as string
+const courseId = async (title: string) =>
+  (await service.from('courses').select('id').eq('title', title).single()).data!.id as string
 const row = (page: Page) => page.getByRole('list', { name: m('home.courses') })
 
 test.describe('Explore (E13-REQ-30, 31)', () => {
-  test('Lan finds her invited course and the open ones, not the unpublished one; search, cover, map link and the bar', async ({ page }) => {
+  test('Lan finds her invited course and the open ones, not the unpublished one; search, cover, map link and the bar', async ({
+    page,
+  }) => {
     await signInAs(page, seedAccounts.member)
-    await page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.explore'), exact: true }).click()
+    await page
+      .getByRole('navigation', { name: m('nav.label') })
+      .getByRole('link', { name: m('nav.explore'), exact: true })
+      .click()
     await expect(page).toHaveURL(/\/explore$/)
-    await expect(page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.explore'), exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(
+      page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.explore'), exact: true }),
+    ).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { level: 1, name: m('explore.title') })).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(INVITED) })).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(OPEN) })).toBeVisible()
@@ -75,15 +83,25 @@ test.describe('Explore (E13-REQ-30, 31)', () => {
       await signInAs(page, seedAccounts.member)
       await page.goto('/explore')
       await expect(page.getByRole('heading', { level: 1, name: m('explore.title') })).toBeVisible()
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
-      const sizes = await page.evaluate(() => [...new Set([...document.querySelectorAll('main *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim())).map((e) => getComputedStyle(e).fontSize))])
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+      ).toBeLessThanOrEqual(0)
+      const sizes = await page.evaluate(() => [
+        ...new Set(
+          [...document.querySelectorAll('main *')]
+            .filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+            .map((e) => getComputedStyle(e).fontSize),
+        ),
+      ])
       for (const size of sizes) expect(['14px', '16px', '18px', '20px']).toContain(size)
     })
   }
 })
 
 test.describe('the home row of my courses (E13-REQ-32)', () => {
-  test('shows the added course; a course with progress comes first; open courses without progress stay out', async ({ page }) => {
+  test('shows the added course; a course with progress comes first; open courses without progress stay out', async ({
+    page,
+  }) => {
     const who = await newMember()
     await insert('course_members', { course_id: await courseId(INVITED), member_id: who.id })
     await signInAs(page, who)
@@ -91,8 +109,20 @@ test.describe('the home row of my courses (E13-REQ-32)', () => {
     await expect(row(page).getByRole('listitem').filter({ hasText: INVITED })).toBeVisible()
     await expect(row(page).getByText(OPEN)).toHaveCount(0)
 
-    const lesson = (await service.from('lessons').select('id, lesson_activities(id)').eq('title', 'Open and closed questions').single()).data!
-    expect((await service.from('activity_progress').insert({ member_id: who.id, activity_id: lesson.lesson_activities[0]!.id, lesson_id: lesson.id })).error).toBeNull()
+    const lesson = (
+      await service
+        .from('lessons')
+        .select('id, lesson_activities(id)')
+        .eq('title', 'Open and closed questions')
+        .single()
+    ).data!
+    expect(
+      (
+        await service
+          .from('activity_progress')
+          .insert({ member_id: who.id, activity_id: lesson.lesson_activities[0]!.id, lesson_id: lesson.id })
+      ).error,
+    ).toBeNull()
     await page.goto('/')
     const items = row(page).getByRole('listitem')
     await expect(items).toHaveCount(2)
@@ -106,4 +136,3 @@ test.describe('the home row of my courses (E13-REQ-32)', () => {
     await expect(row(page)).toHaveCount(0)
   })
 })
-

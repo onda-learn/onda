@@ -14,7 +14,14 @@ export const lesson: LessonView = {
   completed: [],
   attemptedQuestionIds: [],
   activities: [
-    { id: id(2), kind: 'video', position: 1, video: { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' }, slides: [], questions: [] },
+    {
+      id: id(2),
+      kind: 'video',
+      position: 1,
+      video: { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' },
+      slides: [],
+      questions: [],
+    },
     {
       id: id(3),
       kind: 'slides',
@@ -22,7 +29,12 @@ export const lesson: LessonView = {
       video: null,
       slides: [
         { id: id(4), layout: 'title', title: 'Ask without leading', subtitle: 'Two minutes to a better question' },
-        { id: id(5), layout: 'points', title: 'A leading question', points: ['Hands your friend the answer', 'Gets a yes or a no'] },
+        {
+          id: id(5),
+          layout: 'points',
+          title: 'A leading question',
+          points: ['Hands your friend the answer', 'Gets a yes or a no'],
+        },
       ],
       questions: [],
     },

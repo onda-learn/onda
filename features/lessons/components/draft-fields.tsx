@@ -7,7 +7,23 @@ import { useTranslations } from 'next-intl'
 const NEAR = 0.8
 
 // One labelled text field of the editor. `multiline` is a textarea. A blank value of a required field is marked after a failed save.
-export function Field({ label, value, onChange, max, multiline = false, invalid = false, disabled = false }: { label: string; value: string; onChange: (value: string) => void; max: number; multiline?: boolean; invalid?: boolean; disabled?: boolean }) {
+export function Field({
+  label,
+  value,
+  onChange,
+  max,
+  multiline = false,
+  invalid = false,
+  disabled = false,
+}: {
+  label: string
+  value: string
+  onChange: (value: string) => void
+  max: number
+  multiline?: boolean
+  invalid?: boolean
+  disabled?: boolean
+}) {
   const t = useTranslations('draft')
   const id = useId()
   const near = value.length >= max * NEAR
@@ -37,26 +53,73 @@ export function Field({ label, value, onChange, max, multiline = false, invalid 
 }
 
 // A small text control of the editor, at least 44 px high.
-export function MiniButton({ label, children, onClick, disabled = false, danger = false }: { label: string; children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }) {
+export function MiniButton({
+  label,
+  children,
+  onClick,
+  disabled = false,
+  danger = false,
+}: {
+  label: string
+  children: React.ReactNode
+  onClick: () => void
+  disabled?: boolean
+  danger?: boolean
+}) {
   return (
-    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-bold disabled:text-disabled-ink ${danger ? 'text-error-ink' : 'text-primary'}`}>
+    <button
+      type="button"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-bold disabled:text-disabled-ink ${danger ? 'text-error-ink' : 'text-primary'}`}
+    >
       {children}
     </button>
   )
 }
 
 // The text list of a slide: points or steps. It shows its limit when the author reaches it.
-export function ListFields({ label, items, onChange, min, max, itemMax = 140, invalid, disabled }: { label: (n: number) => string; items: string[]; onChange: (items: string[]) => void; min: number; max: number; itemMax?: number; invalid: (i: number) => boolean; disabled: boolean }) {
+export function ListFields({
+  label,
+  items,
+  onChange,
+  min,
+  max,
+  itemMax = 140,
+  invalid,
+  disabled,
+}: {
+  label: (n: number) => string
+  items: string[]
+  onChange: (items: string[]) => void
+  min: number
+  max: number
+  itemMax?: number
+  invalid: (i: number) => boolean
+  disabled: boolean
+}) {
   const t = useTranslations('draft')
   return (
     <div className="flex flex-col gap-2">
       {items.map((item, i) => (
         <div key={i} className="flex items-end gap-1">
           <div className="flex-1">
-            <Field label={label(i + 1)} value={item} max={itemMax} invalid={invalid(i)} disabled={disabled} onChange={(v) => onChange(items.map((x, j) => (j === i ? v : x)))} />
+            <Field
+              label={label(i + 1)}
+              value={item}
+              max={itemMax}
+              invalid={invalid(i)}
+              disabled={disabled}
+              onChange={(v) => onChange(items.map((x, j) => (j === i ? v : x)))}
+            />
           </div>
           {items.length > min && !disabled && (
-            <MiniButton label={t('removeItem', { name: label(i + 1) })} danger onClick={() => onChange(items.filter((_, j) => j !== i))}>
+            <MiniButton
+              label={t('removeItem', { name: label(i + 1) })}
+              danger
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+            >
               {t('remove')}
             </MiniButton>
           )}

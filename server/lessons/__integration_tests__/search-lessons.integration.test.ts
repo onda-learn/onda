@@ -32,18 +32,63 @@ const ask = async (caller: Caller, question: string) => {
 beforeAll(async () => {
   fake = await startFakeModel()
   env.ONDA_MODEL_BASE_URL = fake.baseUrl
-  ;[admin, member, suspended] = await Promise.all([newCaller({ is_admin: true }), newCaller(), newCaller({ status: 'suspended' })])
+  ;[admin, member, suspended] = await Promise.all([
+    newCaller({ is_admin: true }),
+    newCaller(),
+    newCaller({ status: 'suspended' }),
+  ])
   published = await transcriptLesson({ publishedBy: admin.id })
   draft = await transcriptLesson()
   const openText = 'Open questions begin with what or how.'
-  open = { id: (await piece(published.lessonId, model, { position: 1, text: openText, embedding: JSON.stringify(fakeEmbedding(openText)) })).id as string, text: openText }
+  open = {
+    id: (
+      await piece(published.lessonId, model, {
+        position: 1,
+        text: openText,
+        embedding: JSON.stringify(fakeEmbedding(openText)),
+      })
+    ).id as string,
+    text: openText,
+  }
   const closedText = 'Closed questions get a yes or a no.'
-  closed = { id: (await piece(published.lessonId, model, { position: 2, text: closedText, embedding: JSON.stringify(fakeEmbedding(closedText)) })).id as string }
+  closed = {
+    id: (
+      await piece(published.lessonId, model, {
+        position: 2,
+        text: closedText,
+        embedding: JSON.stringify(fakeEmbedding(closedText)),
+      })
+    ).id as string,
+  }
   // The vector of this piece says nothing about its words, so only the text search can find it.
-  vietnamese = { id: (await piece(published.lessonId, model, { position: 3, text: 'Câu hỏi mở bắt đầu bằng gì hoặc như thế nào.', embedding: JSON.stringify(fakeEmbedding('unrelated filler')) })).id as string }
+  vietnamese = {
+    id: (
+      await piece(published.lessonId, model, {
+        position: 3,
+        text: 'Câu hỏi mở bắt đầu bằng gì hoặc như thế nào.',
+        embedding: JSON.stringify(fakeEmbedding('unrelated filler')),
+      })
+    ).id as string,
+  }
   const sharedLesson = await transcriptLesson({ shared: true })
-  sharedTwin = { id: (await piece(sharedLesson.lessonId, model, { position: 1, text: openText, embedding: JSON.stringify(fakeEmbedding(openText)) })).id as string }
-  draftTwin = { id: (await piece(draft.lessonId, model, { position: 1, text: openText, embedding: JSON.stringify(fakeEmbedding(openText)) })).id as string }
+  sharedTwin = {
+    id: (
+      await piece(sharedLesson.lessonId, model, {
+        position: 1,
+        text: openText,
+        embedding: JSON.stringify(fakeEmbedding(openText)),
+      })
+    ).id as string,
+  }
+  draftTwin = {
+    id: (
+      await piece(draft.lessonId, model, {
+        position: 1,
+        text: openText,
+        embedding: JSON.stringify(fakeEmbedding(openText)),
+      })
+    ).id as string,
+  }
 })
 afterAll(async () => {
   await fake.close()
@@ -56,7 +101,15 @@ afterEach(() => {
 describe('searchLessons', () => {
   it('puts a piece first when asked with its own words', async () => {
     const hits = await ask(member, open.text)
-    expect(hits[0]).toMatchObject({ id: open.id, lessonId: published.lessonId, kind: 'summary', position: 1, text: open.text, activityId: null, startSeconds: null })
+    expect(hits[0]).toMatchObject({
+      id: open.id,
+      lessonId: published.lessonId,
+      kind: 'summary',
+      position: 1,
+      text: open.text,
+      activityId: null,
+      startSeconds: null,
+    })
     expect(hits[0]!.score).toBeGreaterThan(hits[1]!.score)
     expect(hits.findIndex((h) => h.id === closed.id)).toBeGreaterThan(0)
   })
@@ -75,7 +128,13 @@ describe('searchLessons', () => {
     const lesson = await transcriptLesson({ publishedBy: admin.id, transcript: [{ start: 83.5, text: `${words}.` }] })
     await indexLessons(sql, { env })
     const [hit] = await ask(member, words)
-    expect(hit).toMatchObject({ lessonId: lesson.lessonId, activityId: lesson.videoId, kind: 'transcript', startSeconds: 83.5, text: `${words}.` })
+    expect(hit).toMatchObject({
+      lessonId: lesson.lessonId,
+      activityId: lesson.videoId,
+      kind: 'transcript',
+      startSeconds: 83.5,
+      text: `${words}.`,
+    })
   })
 
   it('returns no piece of a draft lesson to a member, though the same words are found in the published lesson', async () => {
@@ -93,7 +152,9 @@ describe('searchLessons', () => {
   })
 
   it('ignores pieces made by another model', async () => {
-    const found = await searchLessons(sql, member.id, open.text, { env: { ...env, ONDA_MODEL_EMBEDDING: `${model}-other` } })
+    const found = await searchLessons(sql, member.id, open.text, {
+      env: { ...env, ONDA_MODEL_EMBEDDING: `${model}-other` },
+    })
     expect(found).toEqual({ ok: true, hits: [] })
   })
 
@@ -103,7 +164,9 @@ describe('searchLessons', () => {
   })
 
   it('reports that search is unavailable, and sends no request, when no embedding model is set', async () => {
-    expect(await searchLessons(sql, member.id, 'anything', { env: { NODE_ENV: 'test', ONDA_MODEL_BASE_URL: fake.baseUrl } })).toEqual({ ok: false, reason: 'unavailable' })
+    expect(
+      await searchLessons(sql, member.id, 'anything', { env: { NODE_ENV: 'test', ONDA_MODEL_BASE_URL: fake.baseUrl } }),
+    ).toEqual({ ok: false, reason: 'unavailable' })
     expect(fake.requests).toEqual([])
   })
 })

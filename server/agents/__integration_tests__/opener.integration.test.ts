@@ -26,13 +26,33 @@ const DAY = 24 * 60 * 60 * 1000
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString()
 
 // A home conversation whose last message was written `age` ago, in a finished run. The text is a script for the scripted model.
-async function conversationWith(who: Caller, age: number, text = scriptText({ reply: 'Welcome back. Shall we pick up where you stopped?' })) {
+async function conversationWith(
+  who: Caller,
+  age: number,
+  text = scriptText({ reply: 'Welcome back. Shall we pick up where you stopped?' }),
+) {
   const conversationId = await newConversation(who.id, { agent_key: 'may' })
   const runId = await newRun(who.id, conversationId, { status: 'completed', finished_at: ago(age) })
-  await insert('agent_messages', { id: crypto.randomUUID(), conversation_id: conversationId, member_id: who.id, run_id: runId, role: 'user', content: textParts(text), context: { step: 'home', language: 'en' }, created_at: ago(age) })
+  await insert('agent_messages', {
+    id: crypto.randomUUID(),
+    conversation_id: conversationId,
+    member_id: who.id,
+    run_id: runId,
+    role: 'user',
+    content: textParts(text),
+    context: { step: 'home', language: 'en' },
+    created_at: ago(age),
+  })
   return conversationId
 }
-const rows = async (conversationId: string) => (await service.from('agent_messages').select('role, content, run_id').eq('conversation_id', conversationId).order('seq')).data ?? []
+const rows = async (conversationId: string) =>
+  (
+    await service
+      .from('agent_messages')
+      .select('role, content, run_id')
+      .eq('conversation_id', conversationId)
+      .order('seq')
+  ).data ?? []
 
 describe('the opening line of the home conversation', () => {
   it('starts nothing for a learner with no conversation, and for a conversation with no message', async () => {
@@ -69,7 +89,11 @@ describe('the opening line of the home conversation', () => {
 
   it('gives the opening run no write tool, so it stores no memory', async () => {
     const who = await newCaller()
-    await conversationWith(who, 2 * DAY, scriptText({ tools: [{ name: 'remember', input: { text: 'Leads a team of five' } }], reply: 'Welcome back.' }))
+    await conversationWith(
+      who,
+      2 * DAY,
+      scriptText({ tools: [{ name: 'remember', input: { text: 'Leads a team of five' } }], reply: 'Welcome back.' }),
+    )
     const started = await startOpener(who.client, 'UTC')
     if (!started.success || !started.data) throw new Error('no opener started')
     await finalRun(who, started.data.runId)
@@ -85,11 +109,22 @@ describe('the opening line of the home conversation', () => {
   it('starts one run when two tabs open at once', async () => {
     const who = await newCaller()
     const conversationId = await conversationWith(who, 2 * DAY)
-    const [a, b, c] = await Promise.all([startOpener(who.client, 'UTC'), startOpener(who.client, 'UTC'), startOpener(who.client, 'UTC')])
+    const [a, b, c] = await Promise.all([
+      startOpener(who.client, 'UTC'),
+      startOpener(who.client, 'UTC'),
+      startOpener(who.client, 'UTC'),
+    ])
     const started = [a, b, c].flatMap((r) => (r.success && r.data ? [r.data.runId] : []))
     expect(started).toHaveLength(1)
     await finalRun(who, started[0]!)
-    expect((await rows(conversationId)).filter((m) => m.role === 'assistant' && Array.isArray(m.content) && m.content.some((p: { type: string }) => p.type === 'text'))).toHaveLength(1)
+    expect(
+      (await rows(conversationId)).filter(
+        (m) =>
+          m.role === 'assistant' &&
+          Array.isArray(m.content) &&
+          m.content.some((p: { type: string }) => p.type === 'text'),
+      ),
+    ).toHaveLength(1)
   })
 
   it('starts nothing while a run is open', async () => {

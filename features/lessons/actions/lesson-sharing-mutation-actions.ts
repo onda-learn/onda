@@ -2,7 +2,12 @@
 
 import { z } from 'zod'
 import { requireSession } from '@/features/access/services/current-member'
-import { copyLesson, removeSharedLesson, shareLesson, type ShareOutcome } from '@/features/lessons/services/lesson-sharing'
+import {
+  copyLesson,
+  removeSharedLesson,
+  shareLesson,
+  type ShareOutcome,
+} from '@/features/lessons/services/lesson-sharing'
 import { imageFactsOfContents } from '@/server/privileged/slide-images-server'
 import { fail, type Result } from '@/server/result'
 

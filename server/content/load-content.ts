@@ -17,8 +17,19 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
   const questions: Row[] = []
   const keys: Row[] = []
   const captions: Row[] = []
-  const flashcards = (lesson.flashcards ?? []).map((f, i) => ({ id: crypto.randomUUID(), lesson_id: id, position: i + 1, front: f.front, back: f.back }))
-  const forValidation: LessonForPublication = { title: lesson.title, goal: lesson.goal, activities: [], imageFiles: files.imageFiles }
+  const flashcards = (lesson.flashcards ?? []).map((f, i) => ({
+    id: crypto.randomUUID(),
+    lesson_id: id,
+    position: i + 1,
+    front: f.front,
+    back: f.back,
+  }))
+  const forValidation: LessonForPublication = {
+    title: lesson.title,
+    goal: lesson.goal,
+    activities: [],
+    imageFiles: files.imageFiles,
+  }
 
   lesson.activities.forEach((a, i) => {
     const activityId = crypto.randomUUID()
@@ -35,7 +46,12 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
       }
       if (a.transcript !== undefined) transcript = passagesOf(a.transcript, 'transcript')
       for (const [language, text] of Object.entries(a.captions ?? {})) {
-        captions.push({ activity_id: activityId, lesson_id: id, language, passages: passagesOf(text, `captions ${language}`) })
+        captions.push({
+          activity_id: activityId,
+          lesson_id: id,
+          language,
+          passages: passagesOf(text, `captions ${language}`),
+        })
       }
       const found = classifyVideoUrl(a.url)
       // A rejected link still goes to the validator, which names the rule.
@@ -48,7 +64,12 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
       check.content = content
     } else {
       a.questions.forEach((q, j) => {
-        const choices = q.choices.map((c) => ({ id: crypto.randomUUID(), text: c.text, explanation: c.explanation, correct: c.correct === true }))
+        const choices = q.choices.map((c) => ({
+          id: crypto.randomUUID(),
+          text: c.text,
+          explanation: c.explanation,
+          correct: c.correct === true,
+        }))
         const questionId = crypto.randomUUID()
         const content = { prompt: q.prompt, choices: choices.map(({ id: cid, text }) => ({ id: cid, text })) }
         const key = {
@@ -56,15 +77,36 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
           explanations: Object.fromEntries(choices.map((c) => [c.id, c.explanation])),
         }
         check.questions?.push({ content, key })
-        questions.push({ id: questionId, activity_id: activityId, lesson_id: id, kind: 'single_choice', position: j + 1, content })
+        questions.push({
+          id: questionId,
+          activity_id: activityId,
+          lesson_id: id,
+          kind: 'single_choice',
+          position: j + 1,
+          content,
+        })
         keys.push({ question_id: questionId, lesson_id: id, key })
       })
     }
     forValidation.activities.push(check)
-    activities.push({ id: activityId, lesson_id: id, kind: a.kind, position: i + 1, content: check.content, file_id: check.file_id ?? null, transcript: transcript ?? null })
+    activities.push({
+      id: activityId,
+      lesson_id: id,
+      kind: a.kind,
+      position: i + 1,
+      content: check.content,
+      file_id: check.file_id ?? null,
+      transcript: transcript ?? null,
+    })
   })
 
-  const row = { id, title: lesson.title, goal: lesson.goal, content_language: lesson.contentLanguage, created_by: adminId }
+  const row = {
+    id,
+    title: lesson.title,
+    goal: lesson.goal,
+    content_language: lesson.contentLanguage,
+    created_by: adminId,
+  }
   return { lesson, row, activities, questions, keys, captions, flashcards, forValidation }
 }
 
@@ -80,13 +122,24 @@ export function prepareContent(content: SeedContent, adminId: string, files: Con
   )
   if (broken.length > 0) throw new Error(`lessons break publication rules:\n${broken.join('\n')}`)
 
-  const courses = content.courses.map((c) => ({ ...c, row: { id: crypto.randomUUID(), title: c.title, theme: c.theme, description: c.description, created_by: adminId } }))
+  const courses = content.courses.map((c) => ({
+    ...c,
+    row: { id: crypto.randomUUID(), title: c.title, theme: c.theme, description: c.description, created_by: adminId },
+  }))
   return { adminId, lessons, courses }
 }
 
 // Courses go in first as drafts and are published last: an interrupted load shows members no half course.
-export async function insertContent(client: SupabaseClient, { adminId, lessons: built, courses }: ReturnType<typeof prepareContent>): Promise<void> {
-  must(await client.from('courses').insert(courses.map((c) => ({ ...c.row, audience: c.audience ?? 'everyone', status: 'draft' }))), 'courses')
+export async function insertContent(
+  client: SupabaseClient,
+  { adminId, lessons: built, courses }: ReturnType<typeof prepareContent>,
+): Promise<void> {
+  must(
+    await client
+      .from('courses')
+      .insert(courses.map((c) => ({ ...c.row, audience: c.audience ?? 'everyone', status: 'draft' }))),
+    'courses',
+  )
   must(await client.from('lessons').insert(built.map((b) => b.row)), 'lessons')
   must(await client.from('lesson_activities').insert(built.flatMap((b) => b.activities)), 'activities')
   must(await client.from('lesson_captions').insert(built.flatMap((b) => b.captions)), 'captions')
@@ -97,13 +150,19 @@ export async function insertContent(client: SupabaseClient, { adminId, lessons: 
   // A published lesson refuses new parts, so it is published after its parts exist.
   const published = built.filter((b) => b.lesson.status === 'published').map((b) => b.row.id)
   must(
-    await client.from('lessons').update({ status: 'published', published_at: new Date().toISOString(), published_by: adminId }).in('id', published),
+    await client
+      .from('lessons')
+      .update({ status: 'published', published_at: new Date().toISOString(), published_by: adminId })
+      .in('id', published),
     'publish',
   )
 
   const idOf = new Map(built.map((b) => [b.lesson.key, b.row.id as string]))
   const lectureRows = courses.flatMap((c) =>
-    c.lectures.map((l, li) => ({ row: { id: crypto.randomUUID(), course_id: c.row.id, title: l.title, position: li + 1 }, keys: l.lessons })),
+    c.lectures.map((l, li) => ({
+      row: { id: crypto.randomUUID(), course_id: c.row.id, title: l.title, position: li + 1 },
+      keys: l.lessons,
+    })),
   )
   must(await client.from('lectures').insert(lectureRows.map((l) => l.row)), 'lectures')
 
@@ -116,7 +175,20 @@ export async function insertContent(client: SupabaseClient, { adminId, lessons: 
   )
   must(await client.from('lecture_lessons').insert(placements), 'placements')
   // A hidden course goes from draft straight to unpublished: it is never published.
-  for (const [status, list] of [['published', courses.filter((c) => c.status !== 'unpublished')], ['unpublished', courses.filter((c) => c.status === 'unpublished')]] as const) {
-    if (list.length > 0) must(await client.from('courses').update({ status }).in('id', list.map((c) => c.row.id)), `${status} courses`)
+  for (const [status, list] of [
+    ['published', courses.filter((c) => c.status !== 'unpublished')],
+    ['unpublished', courses.filter((c) => c.status === 'unpublished')],
+  ] as const) {
+    if (list.length > 0)
+      must(
+        await client
+          .from('courses')
+          .update({ status })
+          .in(
+            'id',
+            list.map((c) => c.row.id),
+          ),
+        `${status} courses`,
+      )
   }
 }

@@ -10,27 +10,55 @@ import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
 const signIn = async (a: { email: string; password: string }): Promise<SupabaseClient> => {
-  const client = createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  const client = createClient(stack.url, stack.publishableKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  })
   const { error } = await client.auth.signInWithPassword(a)
   if (error) throw new Error(`signIn ${a.email}: ${error.message}`)
   return client
 }
 
-type Activity = { kind: string; position: number; content: Record<string, unknown>; transcript: { start: number; text: string }[] | null; quiz_questions: { position: number; content: { choices: unknown[] } }[] }
-type LessonRow = { id: string; title: string; status: string; content_language: string; published_at: string | null; published_by: string | null; lesson_activities: Activity[] }
+type Activity = {
+  kind: string
+  position: number
+  content: Record<string, unknown>
+  transcript: { start: number; text: string }[] | null
+  quiz_questions: { position: number; content: { choices: unknown[] } }[]
+}
+type LessonRow = {
+  id: string
+  title: string
+  status: string
+  content_language: string
+  published_at: string | null
+  published_by: string | null
+  lesson_activities: Activity[]
+}
 
 let member: SupabaseClient
 let admin: SupabaseClient
 let adminId: string
 // The lessons that a member reads: not those whose only course is unpublished.
-const hiddenKeys = courses.filter((c) => c.status === 'unpublished').flatMap((c) => c.lectures.flatMap((l) => l.lessons))
+const hiddenKeys = courses
+  .filter((c) => c.status === 'unpublished')
+  .flatMap((c) => c.lectures.flatMap((l) => l.lessons))
 const titleOf = (status: 'published' | 'draft', inCourse?: boolean) =>
-  lessons.filter((l) => l.status === status && !hiddenKeys.includes(l.key) && (inCourse === undefined || courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse)).map((l) => l.title)
+  lessons
+    .filter(
+      (l) =>
+        l.status === status &&
+        !hiddenKeys.includes(l.key) &&
+        (inCourse === undefined ||
+          courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse),
+    )
+    .map((l) => l.title)
 
 const readLessons = (client: SupabaseClient, titles: string[]) =>
   client
     .from('lessons')
-    .select('id, title, status, content_language, published_at, published_by, lesson_activities(kind, position, content, transcript, quiz_questions(position, content))')
+    .select(
+      'id, title, status, content_language, published_at, published_by, lesson_activities(kind, position, content, transcript, quiz_questions(position, content))',
+    )
     .in('title', titles)
     .then((r) => {
       if (r.error) throw new Error(r.error.message)
@@ -66,7 +94,9 @@ describe('seeded lessons', () => {
   })
 
   it('shows a member one lesson of Slides then a Quiz, in Vietnamese, with every layout (E11-REQ-8, E11-REQ-60)', async () => {
-    const rows = (await readLessons(member, titleOf('published'))).filter((l) => l.lesson_activities.some((a) => a.kind === 'slides') && l.content_language === 'vi')
+    const rows = (await readLessons(member, titleOf('published'))).filter(
+      (l) => l.lesson_activities.some((a) => a.kind === 'slides') && l.content_language === 'vi',
+    )
     expect(rows).toHaveLength(1)
     const acts = [...rows[0]!.lesson_activities].sort((x, y) => x.position - y.position)
     expect(acts.map((a) => a.kind)).toEqual(['slides', 'quiz'])
@@ -96,7 +126,10 @@ describe('seeded lessons', () => {
 
 describe('seeded transcripts', () => {
   it('gives sample Videos passages with rising times, and no Quiz one', async () => {
-    const rows = await readLessons(admin, lessons.map((l) => l.title))
+    const rows = await readLessons(
+      admin,
+      lessons.map((l) => l.title),
+    )
     expect(rows).toHaveLength(lessons.length)
     const activities = rows.flatMap((l) => l.lesson_activities)
     expect(activities.filter((a) => a.kind === 'video').length).toBeGreaterThan(0)
@@ -115,7 +148,10 @@ describe('seeded transcripts', () => {
 
   it('shows a member the transcript of a published lesson', async () => {
     const rows = await readLessons(member, titleOf('published'))
-    for (const a of rows.flatMap((l) => l.lesson_activities).filter((x) => x.kind === 'video' && x.content.source === 'link')) expect(a.transcript?.length).toBeGreaterThan(1)
+    for (const a of rows
+      .flatMap((l) => l.lesson_activities)
+      .filter((x) => x.kind === 'video' && x.content.source === 'link'))
+      expect(a.transcript?.length).toBeGreaterThan(1)
   })
 })
 
@@ -124,7 +160,11 @@ describe('seeded captions', () => {
     const ids = (await readLessons(member, titleOf('published'))).map((l) => l.id)
     const { data, error } = await member.from('lesson_captions').select('language, passages').in('lesson_id', ids)
     expect(error).toBeNull()
-    const named = lessons.filter((l) => l.status === 'published').flatMap((l) => l.activities.flatMap((a) => (a.kind === 'video' && 'url' in a ? Object.keys(a.captions ?? {}) : [])))
+    const named = lessons
+      .filter((l) => l.status === 'published')
+      .flatMap((l) =>
+        l.activities.flatMap((a) => (a.kind === 'video' && 'url' in a ? Object.keys(a.captions ?? {}) : [])),
+      )
     expect(named).not.toEqual([])
     expect(data?.map((d) => d.language).sort()).toEqual(named.sort())
     for (const d of data ?? []) expect((d.passages as unknown[]).length).toBeGreaterThan(1)
@@ -139,7 +179,11 @@ describe('seeded flashcards (E09-REQ-9)', () => {
     const rows = await readLessons(member, titleOf('published'))
     for (const l of lessons.filter((x) => x.status === 'published' && !hiddenKeys.includes(x.key))) {
       const id = rows.find((r) => r.title === l.title)!.id
-      const { data } = await member.from('lesson_flashcards').select('position, front, back').eq('lesson_id', id).order('position')
+      const { data } = await member
+        .from('lesson_flashcards')
+        .select('position, front, back')
+        .eq('lesson_id', id)
+        .order('position')
       expect(data).toEqual((l.flashcards ?? []).map((f, i) => ({ position: i + 1, front: f.front, back: f.back })))
     }
   })
@@ -149,7 +193,9 @@ describe('seeded course', () => {
   it('shows a member the published course with its lectures and placements in order', async () => {
     const { data, error } = await member
       .from('courses')
-      .select('title, theme, status, published_at, lectures(position, title, lecture_lessons(position, lessons(title)))')
+      .select(
+        'title, theme, status, published_at, lectures(position, title, lecture_lessons(position, lessons(title)))',
+      )
       .eq('title', courses[0]!.title)
       .single()
     expect(error).toBeNull()
@@ -157,14 +203,20 @@ describe('seeded course', () => {
       theme: string
       status: string
       published_at: string | null
-      lectures: { position: number; title: string; lecture_lessons: { position: number; lessons: { title: string } }[] }[]
+      lectures: {
+        position: number
+        title: string
+        lecture_lessons: { position: number; lessons: { title: string } }[]
+      }[]
     }
     expect(course.status).toBe('published')
     expect(course.theme).toBe(courses[0]!.theme)
     expect(course.published_at).not.toBeNull()
     const lectures = [...course.lectures].sort((a, b) => a.position - b.position)
     const expected = courses[0]!.lectures.map((lec) => lec.lessons.map((k) => lessons.find((l) => l.key === k)!.title))
-    expect(lectures.map((l) => l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons.title))).toEqual(expected)
+    expect(
+      lectures.map((l) => l.lecture_lessons.sort((a, b) => a.position - b.position).map((p) => p.lessons.title)),
+    ).toEqual(expected)
     expect(expected).toHaveLength(2)
   })
 
@@ -186,7 +238,9 @@ describe('seeded course', () => {
     const lesson = lessons.find((l) => l.key === hidden.lectures[0]!.lessons[0])!.title
     expect((await member.from('courses').select('id').eq('title', hidden.title)).data).toEqual([])
     expect(await readLessons(member, [lesson])).toEqual([])
-    expect((await admin.from('courses').select('status, published_at').eq('title', hidden.title)).data).toEqual([{ status: 'unpublished', published_at: null }])
+    expect((await admin.from('courses').select('status, published_at').eq('title', hidden.title)).data).toEqual([
+      { status: 'unpublished', published_at: null },
+    ])
     expect(await readLessons(admin, [lesson])).toHaveLength(1)
   })
 
@@ -209,7 +263,14 @@ describe('seedContent', () => {
   })
 
   it('does not load twice', async () => {
-    const count = () => service.from('lessons').select('id', { count: 'exact', head: true }).in('title', lessons.map((l) => l.title))
+    const count = () =>
+      service
+        .from('lessons')
+        .select('id', { count: 'exact', head: true })
+        .in(
+          'title',
+          lessons.map((l) => l.title),
+        )
     const before = await count()
     await seedContent(service, adminId, { lessons, courses })
     expect((await count()).count).toBe(before.count)
@@ -220,7 +281,12 @@ describe('seedContent', () => {
 describe('seeded uploaded video', () => {
   it('plays from a signed link for a member, from the sample file in private storage', async () => {
     const [row] = await readLessons(member, ['Uploaded video sample'])
-    const { data: activity } = await member.from('lesson_activities').select('id').eq('lesson_id', row!.id).eq('kind', 'video').single()
+    const { data: activity } = await member
+      .from('lesson_activities')
+      .select('id')
+      .eq('lesson_id', row!.id)
+      .eq('kind', 'video')
+      .single()
     const url = await videoUrl({ member, service }, (await member.auth.getUser()).data.user!.id, activity!.id)
     expect(url.success).toBe(true)
     const res = await fetch(url.success ? url.data : '')

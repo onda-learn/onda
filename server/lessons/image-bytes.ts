@@ -10,9 +10,11 @@ export function detectImageType(bytes: Uint8Array): ImageType | null {
   if (startsWith(bytes, 0, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) return 'image/png'
   if (startsWith(bytes, 0, [0xff, 0xd8, 0xff])) return 'image/jpeg'
   // "RIFF", four size bytes, "WEBP".
-  if (startsWith(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, 8, [0x57, 0x45, 0x42, 0x50])) return 'image/webp'
+  if (startsWith(bytes, 0, [0x52, 0x49, 0x46, 0x46]) && startsWith(bytes, 8, [0x57, 0x45, 0x42, 0x50]))
+    return 'image/webp'
   return null
 }
 
 // The bytes the server may store: a known type, not empty, within the limit.
-export const isStorableImage = (bytes: Uint8Array) => bytes.length > 0 && bytes.length <= MAX_IMAGE_BYTES && detectImageType(bytes) !== null
+export const isStorableImage = (bytes: Uint8Array) =>
+  bytes.length > 0 && bytes.length <= MAX_IMAGE_BYTES && detectImageType(bytes) !== null

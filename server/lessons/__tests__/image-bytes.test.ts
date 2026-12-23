@@ -8,7 +8,11 @@ const text = Array.from(new TextEncoder().encode('not an image, just words'))
 
 describe('the type of the bytes (E11-REQ-61, E11-REQ-66)', () => {
   it('names PNG, JPEG and WebP by their first bytes', () => {
-    expect([png, jpeg, webp].map((b) => detectImageType(Uint8Array.from(b)))).toEqual(['image/png', 'image/jpeg', 'image/webp'])
+    expect([png, jpeg, webp].map((b) => detectImageType(Uint8Array.from(b)))).toEqual([
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+    ])
   })
 
   it('refuses text, a RIFF file that is not WebP, a truncated header and nothing', () => {

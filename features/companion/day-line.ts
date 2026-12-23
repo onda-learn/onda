@@ -6,7 +6,9 @@ import { localDate } from '@/server/review/local-day'
 // a component or from the server.
 type Words = {
   t: (key: 'dayToday' | 'dayYesterday') => string
-  format: { dateTime: (date: Date, options: { timeZone: string; day: 'numeric'; month: 'long'; year?: 'numeric' }) => string }
+  format: {
+    dateTime: (date: Date, options: { timeZone: string; day: 'numeric'; month: 'long'; year?: 'numeric' }) => string
+  }
 }
 
 export const dayLineWith =
@@ -17,5 +19,10 @@ export const dayLineWith =
     if (kind === 'today') return t('dayToday')
     if (kind === 'yesterday') return t('dayYesterday')
     // Noon UTC on the day, read in UTC, so no zone moves it to a neighbouring date.
-    return format.dateTime(new Date(`${day}T12:00:00Z`), { timeZone: 'UTC', day: 'numeric', month: 'long', ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' as const }) })
+    return format.dateTime(new Date(`${day}T12:00:00Z`), {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'long',
+      ...(day.slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' as const }),
+    })
   }

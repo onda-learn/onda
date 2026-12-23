@@ -22,7 +22,12 @@ beforeAll(async () => {
 })
 
 const table = 'lesson_sources'
-const noteRow = (lessonId: string) => ({ id: crypto.randomUUID(), lesson_id: lessonId, kind: 'note', content: { text: 'Hi' } })
+const noteRow = (lessonId: string) => ({
+  id: crypto.randomUUID(),
+  lesson_id: lessonId,
+  kind: 'note',
+  content: { text: 'Hi' },
+})
 
 describe('lesson_sources: create', () => {
   it('lets only the author add a source to a draft', async () => {
@@ -63,21 +68,38 @@ describe('lesson_sources: read', () => {
 
 describe('lesson_sources: update', () => {
   it('lets only the author change a source of a draft', async () => {
-    expect(await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).sourceId }), { content: { text: 'Changed' } })).toEqual(only('member'))
+    expect(
+      await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).sourceId }), {
+        content: { text: 'Changed' },
+      }),
+    ).toEqual(only('member'))
   })
 
   it('refuses every change to a source of a published lesson', async () => {
-    expect(await updaters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).sourceId }), { content: { text: 'Changed' } })).toEqual(only())
+    expect(
+      await updaters(
+        c,
+        table,
+        async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).sourceId }),
+        { content: { text: 'Changed' } },
+      ),
+    ).toEqual(only())
   })
 })
 
 describe('lesson_sources: delete', () => {
   it('lets only the author hard-delete a source of a draft', async () => {
-    expect(await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).sourceId }))).toEqual(only('member'))
+    expect(
+      await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id })).sourceId })),
+    ).toEqual(only('member'))
   })
 
   it('refuses deleting a source of a published lesson', async () => {
-    expect(await deleters(c, table, async () => ({ id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).sourceId }))).toEqual(only())
+    expect(
+      await deleters(c, table, async () => ({
+        id: (await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })).sourceId,
+      })),
+    ).toEqual(only())
   })
 })
 
@@ -86,7 +108,9 @@ describe('lesson_sources: constraints', () => {
     const lessonId = await draftLesson({ created_by: c.member.id })
     const fileId = await newFile('source_document')
     expect(await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'document' }))).toBe('23514')
-    expect(await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'note', file_id: fileId }))).toBe('23514')
+    expect(
+      await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'note', file_id: fileId })),
+    ).toBe('23514')
     const doc = { id: crypto.randomUUID(), lesson_id: lessonId, kind: 'document', file_id: fileId }
     expect(await canInsert(c.member, table, doc, { id: doc.id })).toBe(true)
   })
@@ -96,14 +120,25 @@ describe('lesson_sources: constraints', () => {
     expect(await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'link' }))).toBe('23514')
     const fileId = await newFile('source_document')
     const { sourceId } = await lessonTree({ authorId: c.member.id })
-    const { error } = await service.from(table).update({ kind: 'document', file_id: fileId, content: {} }).eq('id', sourceId)
+    const { error } = await service
+      .from(table)
+      .update({ kind: 'document', file_id: fileId, content: {} })
+      .eq('id', sourceId)
     expect(error?.code).toBe('23514')
   })
 
   it('keeps content a JSON object of at most 256 KiB', async () => {
     const lessonId = await draftLesson({ created_by: c.member.id })
-    expect(await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'note', content: 'x' }))).toBe('23514')
-    expect(await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'note', content: { text: 'x'.repeat(256 * 1024) } }))).toBe('23514')
+    expect(
+      await errorCode(c.member.client.from(table).insert({ lesson_id: lessonId, kind: 'note', content: 'x' })),
+    ).toBe('23514')
+    expect(
+      await errorCode(
+        c.member.client
+          .from(table)
+          .insert({ lesson_id: lessonId, kind: 'note', content: { text: 'x'.repeat(256 * 1024) } }),
+      ),
+    ).toBe('23514')
     const ok = { ...noteRow(lessonId), content: { text: 'x'.repeat(200 * 1024) } }
     expect(await canInsert(c.member, table, ok, { id: ok.id })).toBe(true)
   })

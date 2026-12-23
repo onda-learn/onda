@@ -24,7 +24,9 @@ function State({ l }: { l: SearchLesson }) {
   if (l.completed === 0) return null
   return (
     <span className="shrink-0 text-sm font-bold text-muted">
-      <span aria-hidden>{l.completed}/{l.activityCount}</span>
+      <span aria-hidden>
+        {l.completed}/{l.activityCount}
+      </span>
       <span className="sr-only">{t('progress', { done: l.completed, total: l.activityCount })}</span>
     </span>
   )
@@ -42,13 +44,23 @@ export function LessonSearchList({ lessons, initialQuery = '' }: { lessons: Sear
         <StateNotice title={t('emptyTitle')}>{t('emptyBody')}</StateNotice>
       ) : (
         <>
-          <Input type="search" aria-label={t('search')} placeholder={t('search')} value={query} onChange={(e) => setQuery(e.target.value)} className="mb-5" />
+          <Input
+            type="search"
+            aria-label={t('search')}
+            placeholder={t('search')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="mb-5"
+          />
           {shown.length === 0 ? (
             <StateNotice>{t('noMatch')}</StateNotice>
           ) : (
             <ul className="flex flex-col gap-2 wide:grid wide:grid-cols-2 wide:gap-3 min-[1100px]:grid-cols-3">
               {shown.map((l) => (
-                <li key={l.id} className="flex flex-col rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]">
+                <li
+                  key={l.id}
+                  className="flex flex-col rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]"
+                >
                   <a href={l.href} className="flex min-h-14 items-center justify-between gap-3 px-4 py-2">
                     <span className="font-semibold">{l.title}</span>
                     <State l={l} />

@@ -1,12 +1,21 @@
 import { createClient } from '@supabase/supabase-js'
 import { describe, expect, it } from 'vitest'
-import { completeFirstRun, getMember, saveAvatar, saveLocale, setPassword, signIn, updateNames } from '@/features/access/services/member-service'
+import {
+  completeFirstRun,
+  getMember,
+  saveAvatar,
+  saveLocale,
+  setPassword,
+  signIn,
+  updateNames,
+} from '@/features/access/services/member-service'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { service, setMember, stored } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 const stack = localStack()
-const fresh = () => createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
+const fresh = () =>
+  createClient(stack.url, stack.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
 
 // A new Auth user with a known password and an optional display name.
 async function account(state: Parameters<typeof setMember>[1] & { display_name?: string } = {}) {
@@ -79,7 +88,10 @@ describe('an open session after the operator changes access (E08-REQ-15.1)', () 
 
       expect(await getMember(client, a.id)).toEqual({ success: false, error: 'forbidden' })
       expect(await saveLocale(client, a.id, 'en')).toEqual({ success: false, error: 'forbidden' })
-      expect(await updateNames(client, a.id, { displayName: 'Changed', nickname: null })).toEqual({ success: false, error: 'forbidden' })
+      expect(await updateNames(client, a.id, { displayName: 'Changed', nickname: null })).toEqual({
+        success: false,
+        error: 'forbidden',
+      })
       expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Lan', locale: null })
     })
   }
@@ -91,13 +103,19 @@ describe('names and language', () => {
     const client = await signedIn(a)
     expect((await updateNames(client, a.id, { displayName: 'Lan Anh', nickname: 'Lanny' })).success).toBe(true)
     expect((await saveLocale(client, a.id, 'en')).success).toBe(true)
-    expect(await getMember(client, a.id)).toEqual({ success: true, data: { display_name: 'Lan Anh', nickname: 'Lanny', locale: 'en', avatar: null } })
+    expect(await getMember(client, a.id)).toEqual({
+      success: true,
+      data: { display_name: 'Lan Anh', nickname: 'Lanny', locale: 'en', avatar: null },
+    })
   })
 
   it('refuses a display name of 81 characters and leaves the row unchanged (E08-REQ-13.2)', async () => {
     const a = await account({ display_name: 'Lan' })
     const client = await signedIn(a)
-    expect(await updateNames(client, a.id, { displayName: 'x'.repeat(81), nickname: null })).toEqual({ success: false, error: 'invalid' })
+    expect(await updateNames(client, a.id, { displayName: 'x'.repeat(81), nickname: null })).toEqual({
+      success: false,
+      error: 'invalid',
+    })
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Lan' })
   })
 
@@ -114,23 +132,44 @@ describe('completeFirstRun', () => {
   it('sets the display name and a new password (E08-REQ-13.1)', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', password: 'a-new-password-1' })).success).toBe(true)
+    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', password: 'a-new-password-1' })).success).toBe(
+      true,
+    )
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh' })
-    expect(await signIn(fresh(), { email: a.email, password: 'a-new-password-1' })).toEqual({ success: true, data: { needsSetup: false } })
+    expect(await signIn(fresh(), { email: a.email, password: 'a-new-password-1' })).toEqual({
+      success: true,
+      data: { needsSetup: false },
+    })
     expect(await signIn(fresh(), a)).toEqual({ success: false, error: 'unauthenticated' })
   })
 
   it('also writes the nickname and the avatar, after the password', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'turtle', password: 'a-new-password-1' })).success).toBe(true)
-    expect(await stored('members', { id: a.id })).toMatchObject({ display_name: 'Minh', nickname: 'Min', avatar: 'turtle' })
+    expect(
+      (
+        await completeFirstRun(client, a.id, {
+          displayName: 'Minh',
+          nickname: 'Min',
+          avatar: 'turtle',
+          password: 'a-new-password-1',
+        })
+      ).success,
+    ).toBe(true)
+    expect(await stored('members', { id: a.id })).toMatchObject({
+      display_name: 'Minh',
+      nickname: 'Min',
+      avatar: 'turtle',
+    })
   })
 
   it('tells a password equal to the current one apart from a weak one', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', password: a.password })).toEqual({ success: false, error: 'conflict' })
+    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', password: a.password })).toEqual({
+      success: false,
+      error: 'conflict',
+    })
     expect(await setPassword(client, a.id, { password: a.password })).toEqual({ success: false, error: 'conflict' })
     expect(await setPassword(client, a.id, { password: '123' })).toEqual({ success: false, error: 'invalid' })
   })
@@ -138,21 +177,35 @@ describe('completeFirstRun', () => {
   it('keeps nickname and avatar unset when the password is refused', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect((await completeFirstRun(client, a.id, { displayName: 'Minh', nickname: 'Min', avatar: 'turtle', password: '123' })).success).toBe(false)
+    expect(
+      (
+        await completeFirstRun(client, a.id, {
+          displayName: 'Minh',
+          nickname: 'Min',
+          avatar: 'turtle',
+          password: '123',
+        })
+      ).success,
+    ).toBe(false)
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: null, nickname: null, avatar: null })
   })
 
   it('refuses a weak password and keeps the first-run state', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', password: '123' })).toEqual({ success: false, error: 'invalid' })
+    expect(await completeFirstRun(client, a.id, { displayName: 'Minh', password: '123' })).toEqual({
+      success: false,
+      error: 'invalid',
+    })
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: null })
   })
 
   it('refuses a display name of 81 characters (E08-REQ-13.2)', async () => {
     const a = await account()
     const client = await signedIn(a)
-    expect(await completeFirstRun(client, a.id, { displayName: 'x'.repeat(81), password: 'a-new-password-1' })).toEqual({ success: false, error: 'invalid' })
+    expect(await completeFirstRun(client, a.id, { displayName: 'x'.repeat(81), password: 'a-new-password-1' })).toEqual(
+      { success: false, error: 'invalid' },
+    )
     expect(await stored('members', { id: a.id })).toMatchObject({ display_name: null })
   })
 })
@@ -166,7 +219,10 @@ describe('seed accounts (E08-REQ-17.1, 17.2)', () => {
     expect(admin).toEqual({ success: true, data: { needsSetup: false } })
     expect(member).toEqual({ success: true, data: { needsSetup: false } })
     expect(firstRun).toEqual({ success: true, data: { needsSetup: true } })
-    expect(await stored('members', { id: ids.admin })).toMatchObject({ is_admin: true, display_name: seedAccounts.admin.displayName })
+    expect(await stored('members', { id: ids.admin })).toMatchObject({
+      is_admin: true,
+      display_name: seedAccounts.admin.displayName,
+    })
     expect(await stored('members', { id: ids.member })).toMatchObject({ is_admin: false })
   })
 })

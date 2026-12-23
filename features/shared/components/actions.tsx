@@ -10,7 +10,16 @@ type ActionProps = {
   describedBy?: string
 }
 
-function Action({ variant, size, href, children, disabled, onClick, submit, describedBy }: ActionProps & Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {
+function Action({
+  variant,
+  size,
+  href,
+  children,
+  disabled,
+  onClick,
+  submit,
+  describedBy,
+}: ActionProps & Pick<React.ComponentProps<typeof Button>, 'variant' | 'size'>) {
   if (href) {
     return (
       <Button asChild variant={variant} size={size}>
@@ -21,7 +30,14 @@ function Action({ variant, size, href, children, disabled, onClick, submit, desc
     )
   }
   return (
-    <Button type={submit ? 'submit' : 'button'} variant={variant} size={size} disabled={disabled} onClick={onClick} aria-describedby={describedBy}>
+    <Button
+      type={submit ? 'submit' : 'button'}
+      variant={variant}
+      size={size}
+      disabled={disabled}
+      onClick={onClick}
+      aria-describedby={describedBy}
+    >
       {children}
     </Button>
   )
@@ -39,5 +55,11 @@ const PIN =
 
 // Settles the actions at the bottom of the column. `pinned` also keeps them on screen while long content scrolls beneath.
 export function Footer({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean }) {
-  return <div className={`mt-auto flex flex-col items-stretch gap-1 wide:*:mx-auto wide:*:w-full wide:*:max-w-md ${pinned ? PIN : 'pt-5'}`}>{children}</div>
+  return (
+    <div
+      className={`mt-auto flex flex-col items-stretch gap-1 wide:*:mx-auto wide:*:w-full wide:*:max-w-md ${pinned ? PIN : 'pt-5'}`}
+    >
+      {children}
+    </div>
+  )
 }

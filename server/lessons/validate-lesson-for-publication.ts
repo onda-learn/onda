@@ -1,4 +1,10 @@
-import { quizContentSchema, singleChoiceKeySchema, singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema } from './lesson-content.ts'
+import {
+  quizContentSchema,
+  singleChoiceKeySchema,
+  singleChoiceQuestionSchema,
+  slidesContentSchema,
+  videoContentSchema,
+} from './lesson-content.ts'
 import { unusableImageIds, type ImageFileFact } from './slide-image-refs.ts'
 import { classifyVideoUrl } from './video-url.ts'
 
@@ -40,7 +46,8 @@ export function validateLessonForPublication(lesson: LessonForPublication): Unme
 
   if (blank(lesson.title)) add('lesson_title', 'title')
   if (blank(lesson.goal)) add('lesson_goal', 'goal')
-  if (!lesson.activities.some((a) => a.kind === 'video' || a.kind === 'slides')) add('lesson_has_video_or_slides', 'activities')
+  if (!lesson.activities.some((a) => a.kind === 'video' || a.kind === 'slides'))
+    add('lesson_has_video_or_slides', 'activities')
   if (!lesson.activities.some((a) => a.kind === 'quiz')) add('lesson_has_quiz', 'activities')
 
   lesson.activities.forEach((activity, i) => {

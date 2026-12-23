@@ -9,10 +9,32 @@ import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 const MAX_MESSAGE_CHARACTERS = 4000
-const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, className: 'size-[22px]' } as const
+const icon = {
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': true,
+  className: 'size-[22px]',
+} as const
 
 // The conversation about a draft, as a panel of the draft screen. The first line is interface text: an empty conversation makes no model call.
-export function DraftChat({ items, status, live, onSend, onStop, onRetry }: { items: ThreadItem[]; status: MayStatus; live?: boolean; onSend: (text: string) => void; onStop?: () => void; onRetry?: () => void }) {
+export function DraftChat({
+  items,
+  status,
+  live,
+  onSend,
+  onStop,
+  onRetry,
+}: {
+  items: ThreadItem[]
+  status: MayStatus
+  live?: boolean
+  onSend: (text: string) => void
+  onStop?: () => void
+  onRetry?: () => void
+}) {
   const t = useTranslations('companion')
   const d = useTranslations('draft')
   const [draft, setDraft] = useState('')
@@ -39,10 +61,21 @@ export function DraftChat({ items, status, live, onSend, onStop, onRetry }: { it
         <h2 className="text-lg font-bold leading-tight">{t('name')}</h2>
         <span className="rounded-sm bg-selected px-1.5 text-sm font-bold text-primary">{t('badge')}</span>
       </div>
-      <div ref={thread} tabIndex={0} aria-label={t('thread')} className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3.5">
+      <div
+        ref={thread}
+        tabIndex={0}
+        aria-label={t('thread')}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-3.5"
+      >
         <div role="log" aria-live="off" aria-busy={status === 'replying'}>
           <Bubble from="may">{d('opening')}</Bubble>
-          {items.map((item) => (item.kind === 'learner' || item.kind === 'may' ? <Bubble key={item.id} from={item.kind}>{item.text}</Bubble> : null))}
+          {items.map((item) =>
+            item.kind === 'learner' || item.kind === 'may' ? (
+              <Bubble key={item.id} from={item.kind}>
+                {item.text}
+              </Bubble>
+            ) : null,
+          )}
         </div>
         {status === 'replying' && !live && (
           <Bubble from="may">
@@ -86,12 +119,26 @@ export function DraftChat({ items, status, live, onSend, onStop, onRetry }: { it
           className="max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent p-2.5 text-base focus-visible:shadow-none! focus-visible:outline-0!"
         />
         {status === 'replying' ? (
-          <button type="button" aria-label={t('stop')} onClick={onStop} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white">
-            <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="3" /></svg>
+          <button
+            type="button"
+            aria-label={t('stop')}
+            onClick={onStop}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden className="size-[18px]" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="3" />
+            </svg>
           </button>
         ) : (
-          <button type="submit" aria-label={t('send')} disabled={!sendable} className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink">
-            <svg {...icon} strokeWidth={2.5}><path d="M12 20V4M5 11L12 4L19 11" /></svg>
+          <button
+            type="submit"
+            aria-label={t('send')}
+            disabled={!sendable}
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-white disabled:bg-disabled disabled:text-disabled-ink"
+          >
+            <svg {...icon} strokeWidth={2.5}>
+              <path d="M12 20V4M5 11L12 4L19 11" />
+            </svg>
           </button>
         )}
       </form>
@@ -103,7 +150,9 @@ function Bubble({ from, children }: { from: 'may' | 'learner'; children: React.R
   const t = useTranslations('companion')
   const mine = from === 'learner'
   return (
-    <div className={`mb-4 w-fit max-w-[88%] break-words px-4 py-3 text-base ${mine ? 'ml-auto whitespace-pre-wrap rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}>
+    <div
+      className={`mb-4 w-fit max-w-[88%] break-words px-4 py-3 text-base ${mine ? 'ml-auto whitespace-pre-wrap rounded-[19px_19px_4px_19px] bg-primary text-white' : 'rounded-[19px_19px_19px_4px] bg-tile text-ink'}`}
+    >
       <span className="sr-only">{mine ? t('you') : t('name')}: </span>
       {!mine && typeof children === 'string' ? <MessageResponse>{children}</MessageResponse> : children}
     </div>

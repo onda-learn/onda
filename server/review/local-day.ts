@@ -1,9 +1,23 @@
 // Days in the organization's time zone (ADR-0005), as instants. The database holds no zone rule: the server hands it
 // the two midnights of a day.
 const parts = (t: number, timeZone: string) => {
-  const p = new Intl.DateTimeFormat('en-US', { timeZone, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(new Date(t))
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(t))
   const n = (type: string) => Number(p.find((x) => x.type === type)!.value)
-  return { year: n('year'), month: n('month'), day: n('day'), wall: Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')) }
+  return {
+    year: n('year'),
+    month: n('month'),
+    day: n('day'),
+    wall: Date.UTC(n('year'), n('month') - 1, n('day'), n('hour'), n('minute'), n('second')),
+  }
 }
 
 // The zone's offset from UTC at an instant, in ms.
@@ -18,7 +32,10 @@ export function localMidnight(at: Date, timeZone: string, plusDays = 0): Date {
   return new Date(wall - offset(guess, timeZone))
 }
 
-export const dayBounds = (at: Date, timeZone: string) => ({ start: localMidnight(at, timeZone), end: localMidnight(at, timeZone, 1) })
+export const dayBounds = (at: Date, timeZone: string) => ({
+  start: localMidnight(at, timeZone),
+  end: localMidnight(at, timeZone, 1),
+})
 
 // The calendar date of an instant in the zone, as `YYYY-MM-DD`.
 export function localDate(at: Date, timeZone: string): string {

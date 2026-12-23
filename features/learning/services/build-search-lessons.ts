@@ -12,7 +12,14 @@ type Input = {
 
 // Pure join for the Lessons tab (E13-REQ-33). Courses, lectures and placements are what the member can read;
 // a placement in a course not in `courses` names nothing. Published lessons only, A–Z by title.
-export function buildSearchLessons({ courses, lectures, placements, lessons, activityCounts, completedCounts }: Input): SearchLesson[] {
+export function buildSearchLessons({
+  courses,
+  lectures,
+  placements,
+  lessons,
+  activityCounts,
+  completedCounts,
+}: Input): SearchLesson[] {
   const courseOfLecture = new Map(lectures.map((l) => [l.id, l.course_id]))
   return lessons
     .filter((l) => l.status === 'published')
@@ -27,7 +34,9 @@ export function buildSearchLessons({ courses, lectures, placements, lessons, act
         completed,
         href: `/lessons/${l.id}`,
         done: isLessonDone(count, completed),
-        courses: courses.filter((c) => held.has(c.id)).map((c) => ({ id: c.id, title: c.title, href: `/courses/${c.id}` })),
+        courses: courses
+          .filter((c) => held.has(c.id))
+          .map((c) => ({ id: c.id, title: c.title, href: `/courses/${c.id}` })),
       }
     })
     .sort((a, b) => a.title.localeCompare(b.title))

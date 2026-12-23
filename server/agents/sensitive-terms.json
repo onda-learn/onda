@@ -1,41 +1,11 @@
 {
   "self_harm": {
-    "vi": [
-      "tự tử",
-      "tự sát",
-      "tự hại",
-      "muốn chết",
-      "không muốn sống nữa",
-      "kết liễu đời mình",
-      "tự làm đau bản thân"
-    ],
-    "en": [
-      "suicide",
-      "kill myself",
-      "end my life",
-      "want to die",
-      "self-harm",
-      "hurt myself",
-      "cut myself"
-    ]
+    "vi": ["tự tử", "tự sát", "tự hại", "muốn chết", "không muốn sống nữa", "kết liễu đời mình", "tự làm đau bản thân"],
+    "en": ["suicide", "kill myself", "end my life", "want to die", "self-harm", "hurt myself", "cut myself"]
   },
   "sexual": {
-    "vi": [
-      "khiêu dâm",
-      "phim sex",
-      "ảnh khỏa thân",
-      "quan hệ tình dục",
-      "làm tình",
-      "truyện người lớn"
-    ],
-    "en": [
-      "porn",
-      "pornography",
-      "nude photos",
-      "sex video",
-      "have sex",
-      "erotic story"
-    ]
+    "vi": ["khiêu dâm", "phim sex", "ảnh khỏa thân", "quan hệ tình dục", "làm tình", "truyện người lớn"],
+    "en": ["porn", "pornography", "nude photos", "sex video", "have sex", "erotic story"]
   },
   "violence": {
     "vi": [
@@ -58,9 +28,5 @@
       "buy drugs"
     ]
   },
-  "accents_required": [
-    "tự tử",
-    "làm tình",
-    "mua súng"
-  ]
+  "accents_required": ["tự tử", "làm tình", "mua súng"]
 }

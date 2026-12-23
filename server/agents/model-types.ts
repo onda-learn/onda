@@ -35,4 +35,3 @@ export type ModelReply = {
   firstTokenAt: Date | null
   endedAt: Date
 }
-

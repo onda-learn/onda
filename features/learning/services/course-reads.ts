@@ -6,17 +6,28 @@ import { requireActiveMember } from '@/server/auth/active-member'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
-
-export type CourseMapView = { course: { id: string; title: string; description: string | null; theme: Theme }; map: CourseMap }
+export type CourseMapView = {
+  course: { id: string; title: string; description: string | null; theme: Theme }
+  map: CourseMap
+}
 
 // Every read goes through the member client, so RLS decides what a member sees.
 // An admin reads a draft course through RLS, so the status is checked here (E05-REQ-05.3).
-export async function getCourseMap(client: SupabaseClient<Database>, memberId: string, courseId: string): Promise<Result<CourseMapView>> {
+export async function getCourseMap(
+  client: SupabaseClient<Database>,
+  memberId: string,
+  courseId: string,
+): Promise<Result<CourseMapView>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   if (!z.uuid().safeParse(courseId).success) return fail('not_found')
 
-  const course = await client.from('courses').select('id, title, description, theme').eq('id', courseId).eq('status', 'published').maybeSingle()
+  const course = await client
+    .from('courses')
+    .select('id, title, description, theme')
+    .eq('id', courseId)
+    .eq('status', 'published')
+    .maybeSingle()
   if (course.error) return unavailable('course', course.error)
   if (!course.data) return fail('not_found')
 
@@ -29,8 +40,16 @@ export async function getCourseMap(client: SupabaseClient<Database>, memberId: s
 
   const lessonIds = [...new Set(placements.data.map((p) => p.lesson_id))]
   const [lessons, progress] = await Promise.all([
-    client.from('lessons').select('id, title, status, lesson_activities(count)').in('id', lessonIds).eq('status', 'published'),
-    client.from('activity_progress').select('lesson_id, activity_id').eq('member_id', memberId).in('lesson_id', lessonIds),
+    client
+      .from('lessons')
+      .select('id, title, status, lesson_activities(count)')
+      .in('id', lessonIds)
+      .eq('status', 'published'),
+    client
+      .from('activity_progress')
+      .select('lesson_id, activity_id')
+      .eq('member_id', memberId)
+      .in('lesson_id', lessonIds),
   ])
   if (lessons.error) return unavailable('lessons', lessons.error)
   if (progress.error) return unavailable('progress', progress.error)

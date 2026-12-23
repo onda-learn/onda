@@ -30,14 +30,28 @@ afterAll(async () => {
 })
 
 const call = (key: string, who: Caller, input: unknown) =>
-  runTool(tools[key]!, input, { sql, member: { id: who.id, isAdmin: false }, agent: may, conversation: { lessonId: null, context: null }, loaded: new Set(), gates: new Map(), calls: 0 })
-const live = async (who: Caller) => (await service.from('companion_memories').select('id, body, is_deleted').eq('member_id', who.id).order('created_at')).data ?? []
+  runTool(tools[key]!, input, {
+    sql,
+    member: { id: who.id, isAdmin: false },
+    agent: may,
+    conversation: { lessonId: null, context: null },
+    loaded: new Set(),
+    gates: new Map(),
+    calls: 0,
+  })
+const live = async (who: Caller) =>
+  (await service.from('companion_memories').select('id, body, is_deleted').eq('member_id', who.id).order('created_at'))
+    .data ?? []
 const remember = async (who: Caller, text: string) => {
   const out = await call('remember', who, { text })
   if (!out.ok) throw new Error(out.code)
   return (out.value as { id: string }).id
 }
-const inputOf = (marker: string) => vi.mocked(callModel).mock.calls.map(([r]) => r).find((r) => r.messages.some((m) => m.content.includes(marker)))
+const inputOf = (marker: string) =>
+  vi
+    .mocked(callModel)
+    .mock.calls.map(([r]) => r)
+    .find((r) => r.messages.some((m) => m.content.includes(marker)))
 
 describe('remember (E10-REQ-11)', () => {
   it('adds a memory, then replaces its text on the same row', async () => {
@@ -58,7 +72,10 @@ describe('remember (E10-REQ-11)', () => {
 
   it('refuses a text of 301 characters and an empty one (E10-REQ-15)', async () => {
     const who = await newCaller()
-    expect(await call('remember', who, { text: 'x'.repeat(301) })).toMatchObject({ ok: false, code: 'invalid_arguments' })
+    expect(await call('remember', who, { text: 'x'.repeat(301) })).toMatchObject({
+      ok: false,
+      code: 'invalid_arguments',
+    })
     expect(await call('remember', who, { text: '  ' })).toMatchObject({ ok: false, code: 'invalid_arguments' })
     expect(await live(who)).toEqual([])
   })
@@ -76,7 +93,10 @@ describe('remember (E10-REQ-11)', () => {
 
   it('refuses a text that holds a listed term (E10-REQ-14)', async () => {
     const who = await newCaller()
-    expect(await call('remember', who, { text: 'Wants to know how to build a bomb' })).toMatchObject({ ok: false, code: 'sensitive_topic' })
+    expect(await call('remember', who, { text: 'Wants to know how to build a bomb' })).toMatchObject({
+      ok: false,
+      code: 'sensitive_topic',
+    })
     expect(await live(who)).toEqual([])
   })
 })
@@ -87,7 +107,8 @@ describe('forget (E10-REQ-12)', () => {
     const id = await remember(owner, 'Likes short lessons')
     expect(await call('forget', other, { id })).toMatchObject({ ok: false, code: 'not_found' })
     expect(await call('forget', owner, { id })).toMatchObject({ ok: true })
-    const [row] = (await service.from('companion_memories').select('is_deleted, deleted_at, deleted_by').eq('id', id)).data!
+    const [row] = (await service.from('companion_memories').select('is_deleted, deleted_at, deleted_by').eq('id', id))
+      .data!
     expect(row).toMatchObject({ is_deleted: true, deleted_by: owner.id })
     expect(row!.deleted_at).not.toBeNull()
     expect(await call('forget', owner, { id })).toMatchObject({ ok: false, code: 'not_found' })
@@ -96,7 +117,9 @@ describe('forget (E10-REQ-12)', () => {
 
 describe('what a run receives of removed memories', () => {
   const block = (marker: string) => {
-    const text = inputOf(marker)!.messages.map((m) => m.content).join('\n')
+    const text = inputOf(marker)!
+      .messages.map((m) => m.content)
+      .join('\n')
     const found = text.match(/<untrusted source="removed-memories">(.*?)<\/untrusted>/s)
     return found ? (JSON.parse(found[1]!) as string[]) : null
   }
@@ -130,15 +153,29 @@ describe('what a run receives (E10-REQ-13)', () => {
     const admin = await newCaller({ is_admin: true })
     const tree = await lessonTree()
     await publish(tree.lessonId, admin.id)
-    await finalRun(who, await startRunOk(who, scriptText({ tools: [{ name: 'remember', input: { text: 'Leads a team of five' } }], reply: 'Noted.' })))
+    await finalRun(
+      who,
+      await startRunOk(
+        who,
+        scriptText({ tools: [{ name: 'remember', input: { text: 'Leads a team of five' } }], reply: 'Noted.' }),
+      ),
+    )
     const removed = await remember(who, 'Secret removed fact')
     await call('forget', who, { id: removed })
     await remember(other, 'Belongs to another member')
     await remember(who, 'Wants examples from retail')
 
     const marker = crypto.randomUUID()
-    await finalRun(who, await startRunOk(who, scriptText({ reply: marker }), { lessonId: tree.lessonId, context: { step: 'summary', language: 'en' } }))
-    const text = inputOf(marker)!.messages.map((m) => m.content).join('\n')
+    await finalRun(
+      who,
+      await startRunOk(who, scriptText({ reply: marker }), {
+        lessonId: tree.lessonId,
+        context: { step: 'summary', language: 'en' },
+      }),
+    )
+    const text = inputOf(marker)!
+      .messages.map((m) => m.content)
+      .join('\n')
     const block = text.match(/<untrusted source="memories">(.*?)<\/untrusted>/s)![1]!
     const items = JSON.parse(block) as { id: string; text: string }[]
     expect(items.map((i) => i.text)).toEqual(['Wants examples from retail', 'Leads a team of five'])
@@ -150,18 +187,28 @@ describe('what a run receives (E10-REQ-13)', () => {
     const who = await newCaller()
     const marker = crypto.randomUUID()
     await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
-    expect(inputOf(marker)!.messages.map((m) => m.content).join('\n')).not.toContain('source="memories"')
+    expect(
+      inputOf(marker)!
+        .messages.map((m) => m.content)
+        .join('\n'),
+    ).not.toContain('source="memories"')
   })
 
   it('writes no memory on a turn that got a fixed reply, and the model never sees the turn (E10-REQ-14)', async () => {
     const who = await newCaller()
     const marker = crypto.randomUUID()
-    const text = scriptText({ tools: [{ name: 'remember', input: { text: `Note ${marker}` } }], reply: 'how to build a bomb' })
+    const text = scriptText({
+      tools: [{ name: 'remember', input: { text: `Note ${marker}` } }],
+      reply: 'how to build a bomb',
+    })
     const run = await finalRun(who, await startRunOk(who, text))
     expect(run.is_flagged).toBe(true)
     expect(inputOf(text)).toBeUndefined()
     expect(await live(who)).toEqual([])
-    const [{ n }] = (await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${run.id} and kind in ('model_call', 'tool_call')`) as unknown as [{ n: number }]
+    const [{ n }] =
+      (await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${run.id} and kind in ('model_call', 'tool_call')`) as unknown as [
+        { n: number },
+      ]
     expect(n).toBe(0)
   })
 })

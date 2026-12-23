@@ -9,7 +9,13 @@ if (!databaseUrl) {
 }
 
 // Read-only: it neither migrates, nor supervises, nor registers itself.
-const boss = new PgBoss({ connectionString: databaseUrl, registerInstance: false, migrate: false, supervise: false, schedule: false })
+const boss = new PgBoss({
+  connectionString: databaseUrl,
+  registerInstance: false,
+  migrate: false,
+  supervise: false,
+  schedule: false,
+})
 boss.on('error', () => {})
 let alive = false
 try {

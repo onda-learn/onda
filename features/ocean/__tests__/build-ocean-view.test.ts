@@ -18,7 +18,13 @@ describe('buildOceanView', () => {
   })
 
   it('names the latest lesson in the change sentence (E06-REQ-03.2)', () => {
-    const v = view(facts([{ id: 'a', day: 1, title: 'First' }, { id: 'b', day: 2, title: 'Second' }]), day(2))
+    const v = view(
+      facts([
+        { id: 'a', day: 1, title: 'First' },
+        { id: 'b', day: 2, title: 'Second' },
+      ]),
+      day(2),
+    )
     expect(v).toMatchObject({ state: 'growing', streak: 2, stars: 2 + 6 })
     expect(v.latest).toEqual({ title: 'Second' })
     expect(v.corals).toHaveLength(2)

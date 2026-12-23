@@ -29,7 +29,11 @@ const components: ComponentProps<typeof Streamdown>['components'] = {
   li: ({ children }) => <li>{children}</li>,
   blockquote: ({ children }) => <blockquote className="border-l-2 border-line pl-3">{children}</blockquote>,
   code: ({ children }) => <code className="rounded-sm bg-black/5 px-1 font-mono text-sm break-all">{children}</code>,
-  pre: ({ children }) => <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-black/5 p-2 font-mono text-sm">{children}</pre>,
+  pre: ({ children }) => (
+    <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-black/5 p-2 font-mono text-sm">
+      {children}
+    </pre>
+  ),
   a: ({ href, children }) => {
     const safe = safeHref(href)
     return safe ? (
@@ -46,7 +50,10 @@ const components: ComponentProps<typeof Streamdown>['components'] = {
 export const MessageResponse = memo(
   ({ className, ...props }: MessageResponseProps) => (
     <Streamdown
-      className={cn('flex flex-col gap-2 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}
+      className={cn(
+        'flex flex-col gap-2 break-words [overflow-wrap:anywhere] [&>*:first-child]:mt-0 [&>*:last-child]:mb-0',
+        className,
+      )}
       components={components}
       rehypePlugins={[defaultRehypePlugins.sanitize!, defaultRehypePlugins.harden!]}
       disallowedElements={['img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'hr']}

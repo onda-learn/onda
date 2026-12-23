@@ -28,10 +28,58 @@ const prompt = (file: string) => readFileSync(join(process.cwd(), 'server/agents
 
 export const safetyRules = prompt('safety-rules.md')
 
-export const may: AgentDefinition = { key: 'may', promptFile: 'may.md', tools: ['get_lesson', 'read_transcript', 'read_slides', 'get_question', 'list_pages', 'read_page', 'search_lessons', 'read_lesson_part', 'get_learner', 'get_learning_path', 'remember', 'forget', 'read_journal'], skills: ['explain-passage', 'guide-with-questions', 'role-play', 'about-onda', 'find-in-lessons', 'open-conversation', 'first-meeting'], modelClass: 'dialogue', maxSteps: 12, maxOutputTokens: 1024, allow: () => true }
+export const may: AgentDefinition = {
+  key: 'may',
+  promptFile: 'may.md',
+  tools: [
+    'get_lesson',
+    'read_transcript',
+    'read_slides',
+    'get_question',
+    'list_pages',
+    'read_page',
+    'search_lessons',
+    'read_lesson_part',
+    'get_learner',
+    'get_learning_path',
+    'remember',
+    'forget',
+    'read_journal',
+  ],
+  skills: [
+    'explain-passage',
+    'guide-with-questions',
+    'role-play',
+    'about-onda',
+    'find-in-lessons',
+    'open-conversation',
+    'first-meeting',
+  ],
+  modelClass: 'dialogue',
+  maxSteps: 12,
+  maxOutputTokens: 1024,
+  allow: () => true,
+}
 
 // The member meets this agent as Mây, in the conversation of one draft. Its main loop chooses tools over several steps.
-export const author: AgentDefinition = { key: 'author', promptFile: 'author.md', tools: ['get_learner', 'read_draft', 'set_lesson_basics', 'set_slides', 'set_slide', 'set_quiz', 'generate_slide_image'], skills: [], modelClass: 'tool-heavy', maxSteps: 14, maxOutputTokens: 4096, allow: () => true }
+export const author: AgentDefinition = {
+  key: 'author',
+  promptFile: 'author.md',
+  tools: [
+    'get_learner',
+    'read_draft',
+    'set_lesson_basics',
+    'set_slides',
+    'set_slide',
+    'set_quiz',
+    'generate_slide_image',
+  ],
+  skills: [],
+  modelClass: 'tool-heavy',
+  maxSteps: 14,
+  maxOutputTokens: 4096,
+  allow: () => true,
+}
 
 export const agents: Record<string, AgentDefinition> = { may, author }
 
@@ -43,10 +91,20 @@ const skillIndex = (agent: AgentDefinition) => {
 }
 
 // The only way to build system text, so no agent can leave out the shared rules. It never holds a changing part.
-export const systemText = (agent: AgentDefinition) => [safetyRules, prompt(agent.promptFile), skillIndex(agent)].filter(Boolean).join('\n\n')
+export const systemText = (agent: AgentDefinition) =>
+  [safetyRules, prompt(agent.promptFile), skillIndex(agent)].filter(Boolean).join('\n\n')
 
 // Covers the system text, so the skill index too, and every tool the agent lists as the model sees it.
 export const definitionHash = (agent: AgentDefinition, toolRegistry: ToolRegistry = registry) =>
   createHash('sha256')
-    .update(JSON.stringify({ key: agent.key, system: systemText(agent), tools: toolsOf(agent, toolRegistry).map(modelTool), skills: agent.skills, maxSteps: agent.maxSteps, maxOutputTokens: agent.maxOutputTokens }))
+    .update(
+      JSON.stringify({
+        key: agent.key,
+        system: systemText(agent),
+        tools: toolsOf(agent, toolRegistry).map(modelTool),
+        skills: agent.skills,
+        maxSteps: agent.maxSteps,
+        maxOutputTokens: agent.maxOutputTokens,
+      }),
+    )
     .digest('hex')

@@ -11,7 +11,9 @@ let worker: Awaited<ReturnType<typeof startWorker>>
 try {
   worker = await startWorker(jobs, { databaseUrl })
 } catch (error) {
-  console.error(`worker: cannot start. Check DATABASE_URL and that Postgres is reachable. ${error instanceof Error ? error.message : error}`)
+  console.error(
+    `worker: cannot start. Check DATABASE_URL and that Postgres is reachable. ${error instanceof Error ? error.message : error}`,
+  )
   process.exit(1)
 }
 

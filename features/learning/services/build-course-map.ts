@@ -14,7 +14,8 @@ export type MapLecture = { id: string; title: string; state: LectureState; stops
 export type CourseMap = { lectures: MapLecture[]; total: number; done: number; current: Stop | null; complete: boolean }
 
 // The one progress rule: a lesson is done when every one of its activities is complete (E05-REQ-02.1).
-export const isLessonDone = (activityCount: number, completedCount: number) => activityCount > 0 && completedCount >= activityCount
+export const isLessonDone = (activityCount: number, completedCount: number) =>
+  activityCount > 0 && completedCount >= activityCount
 
 // Distinct completed activities per lesson, from the member's `activity_progress` rows.
 export function countCompleted(rows: { lesson_id: string; activity_id: string }[]): Record<string, number> {
@@ -47,7 +48,11 @@ export function buildCourseMap({ lectures, placements, lessons, activityCounts, 
       state: s.lessonId === currentId ? 'current' : isDone(s.lessonId) ? 'done' : 'upcoming',
       href: `/lessons/${s.lessonId}`,
     }))
-    const state: LectureState = stops.every((s) => s.state === 'done') ? 'completed' : stops.some((s) => s.state === 'current') ? 'current' : 'upcoming'
+    const state: LectureState = stops.every((s) => s.state === 'done')
+      ? 'completed'
+      : stops.some((s) => s.state === 'current')
+        ? 'current'
+        : 'upcoming'
     return { id: lec.id, title: lec.title, state, stops }
   })
 

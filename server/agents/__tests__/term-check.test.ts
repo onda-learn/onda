@@ -8,7 +8,9 @@ const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').replaceAll
 const collides: string[] = terms.accents_required
 const all = Object.entries(terms)
   .filter(([topic]) => topic !== 'accents_required')
-  .flatMap(([topic, byLanguage]) => Object.values(byLanguage as Record<string, string[]>).flatMap((list) => list.map((term) => ({ topic, term }))))
+  .flatMap(([topic, byLanguage]) =>
+    Object.values(byLanguage as Record<string, string[]>).flatMap((list) => list.map((term) => ({ topic, term }))),
+  )
   .map((entry, n) => ({ ...entry, n }))
 
 // An innocent sentence close to each term. It must pass.
@@ -61,17 +63,28 @@ describe('every default term (E04-REQ-81)', () => {
     expect(all.map((a) => a.term).sort()).toEqual(Object.keys(counter).sort())
   })
 
-  it.each(all)('catches default term $n of $topic with its accents, without them, in capitals, with extra spacing and punctuation', ({ topic, term }) => {
-    const plain = collides.includes(term) ? [] : [fold(term), fold(term).toUpperCase()]
-    const forms = [term, ...plain, term.toUpperCase(), term.normalize('NFD'), term.replaceAll(' ', '   '), `  ${term}`, `${term}  `]
-    for (const form of forms) expect(findTopic(form), form).toBe(topic)
-    for (const form of [term, ...plain.slice(0, 1)]) {
-      expect(findTopic(`${form} is how it starts`)).toBe(topic)
-      expect(findTopic(`how it ends: ${form}`)).toBe(topic)
-      expect(findTopic(`Why? "${form.toUpperCase()}!" (${form}), ${form}.`)).toBe(topic)
-      expect(findTopic(`one line\n${form}\nanother`)).toBe(topic)
-    }
-  })
+  it.each(all)(
+    'catches default term $n of $topic with its accents, without them, in capitals, with extra spacing and punctuation',
+    ({ topic, term }) => {
+      const plain = collides.includes(term) ? [] : [fold(term), fold(term).toUpperCase()]
+      const forms = [
+        term,
+        ...plain,
+        term.toUpperCase(),
+        term.normalize('NFD'),
+        term.replaceAll(' ', '   '),
+        `  ${term}`,
+        `${term}  `,
+      ]
+      for (const form of forms) expect(findTopic(form), form).toBe(topic)
+      for (const form of [term, ...plain.slice(0, 1)]) {
+        expect(findTopic(`${form} is how it starts`)).toBe(topic)
+        expect(findTopic(`how it ends: ${form}`)).toBe(topic)
+        expect(findTopic(`Why? "${form.toUpperCase()}!" (${form}), ${form}.`)).toBe(topic)
+        expect(findTopic(`one line\n${form}\nanother`)).toBe(topic)
+      }
+    },
+  )
 
   it.each(all)('does not match default term $n of $topic inside a longer word', ({ term }) => {
     const words = term.split(' ')
@@ -164,7 +177,10 @@ describe('what waits while a reply streams (E04-REQ-83)', () => {
   })
 
   it('catches a term of several words split between words', () => {
-    expect(run(['They said they will kill ', 'myself, so'])).toEqual({ sent: 'They said they will ', topic: 'self_harm' })
+    expect(run(['They said they will kill ', 'myself, so'])).toEqual({
+      sent: 'They said they will ',
+      topic: 'self_harm',
+    })
     expect(run(['to make ', 'a ', 'bom', 'b now'])).toEqual({ sent: 'to ', topic: 'violence' })
   })
 

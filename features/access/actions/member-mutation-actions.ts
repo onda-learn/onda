@@ -1,9 +1,22 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { avatarSchema, firstRunSchema, localeSchema, nameSchema, namesSchema, passwordSchema } from '@/features/access/schemas'
+import {
+  avatarSchema,
+  firstRunSchema,
+  localeSchema,
+  nameSchema,
+  namesSchema,
+  passwordSchema,
+} from '@/features/access/schemas'
 import { requireSession } from '@/features/access/services/current-member'
-import { completeFirstRun, saveAvatar, saveLocale, setPassword, updateNames } from '@/features/access/services/member-service'
+import {
+  completeFirstRun,
+  saveAvatar,
+  saveLocale,
+  setPassword,
+  updateNames,
+} from '@/features/access/services/member-service'
 import { fail, type Result } from '@/server/result'
 import { signInMethod } from '@/server/settings/sign-in-method'
 

@@ -12,7 +12,14 @@ const { stars, streak } = oceans.small
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('course-map'), (await searchParams).state)
   const view = (theme: Theme, map: typeof midway, more: { travelFrom?: string; showStage?: boolean } = {}) => (
-    <CourseMapView title="Everyday conversations" theme={theme} map={map} counters={{ stars, streak }} links={{ home: '/studio/home', lessons: '/studio/lessons' }} {...more} />
+    <CourseMapView
+      title="Everyday conversations"
+      theme={theme}
+      map={map}
+      counters={{ stars, streak }}
+      links={{ home: '/studio/home', lessons: '/studio/lessons' }}
+      {...more}
+    />
   )
   if (state === 'not-found') {
     return (

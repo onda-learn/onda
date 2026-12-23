@@ -6,10 +6,23 @@ import type { Island } from '@/features/ocean/services/islands'
 // Decorative: the text beside the reef states every count and change (E06-REQ-05.2). Nothing here takes a pointer,
 // holds text or a control. The piece at `island.grownSlot` grows in once, when the page opens (E06-REQ-07.2).
 // `visitorKey` (member and day) draws the visitors that take the creature spots: the same on every screen, all day.
-export function Reef({ island, visitorKey, size = 'full' }: { island: Island; visitorKey: string; size?: 'compact' | 'full' | 'thumb' }) {
+export function Reef({
+  island,
+  visitorKey,
+  size = 'full',
+}: {
+  island: Island
+  visitorKey: string
+  size?: 'compact' | 'full' | 'thumb'
+}) {
   const live = size !== 'thumb'
   const seed = `${visitorKey}|${island.number}`
-  const html = sceneMarkup(island.scene, { filled: island.filled, grownSlot: live ? island.grownSlot : null, uid: `${size}-${island.number}`, seed })
+  const html = sceneMarkup(island.scene, {
+    filled: island.filled,
+    grownSlot: live ? island.grownSlot : null,
+    uid: `${size}-${island.number}`,
+    seed,
+  })
   return (
     <div
       aria-hidden

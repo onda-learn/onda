@@ -47,9 +47,12 @@ describe('public schema', () => {
   })
 
   it('gives anon no right on any table, column or function in public', async () => {
-    const tableGrants = await sql`select table_name, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
-    const columnGrants = await sql`select table_name, column_name from information_schema.column_privileges where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
-    const functionGrants = await sql`select routine_name from information_schema.role_routine_grants where routine_schema in ('public', 'private') and grantee in ('anon', 'PUBLIC')`
+    const tableGrants =
+      await sql`select table_name, privilege_type from information_schema.role_table_grants where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
+    const columnGrants =
+      await sql`select table_name, column_name from information_schema.column_privileges where table_schema = 'public' and grantee in ('anon', 'PUBLIC')`
+    const functionGrants =
+      await sql`select routine_name from information_schema.role_routine_grants where routine_schema in ('public', 'private') and grantee in ('anon', 'PUBLIC')`
     expect([...tableGrants, ...columnGrants, ...functionGrants]).toEqual([])
   })
 
@@ -59,11 +62,18 @@ describe('public schema', () => {
       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) p(priv)
       where case when p.priv = 'DELETE' then has_table_privilege('authenticated', 'public.' || t.name, p.priv)
         else has_any_column_privilege('authenticated', 'public.' || t.name, p.priv) end`
-    expect(rows.map((r) => `${r.name}.${r.priv}`).sort()).toEqual(['courses.INSERT', 'courses.UPDATE', 'lessons.INSERT', 'lessons.UPDATE', 'members.UPDATE'])
+    expect(rows.map((r) => `${r.name}.${r.priv}`).sort()).toEqual([
+      'courses.INSERT',
+      'courses.UPDATE',
+      'lessons.INSERT',
+      'lessons.UPDATE',
+      'members.UPDATE',
+    ])
   })
 
   it('has no policy for anon or for public', async () => {
-    const rows = await sql`select tablename, policyname, roles from pg_policies where schemaname = 'public' and not (roles = '{authenticated}')`
+    const rows =
+      await sql`select tablename, policyname, roles from pg_policies where schemaname = 'public' and not (roles = '{authenticated}')`
     expect(rows).toEqual([])
   })
 
@@ -75,9 +85,30 @@ describe('public schema', () => {
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'private' and p.proname in ('is_active_member', 'is_admin', 'lesson_states') order by p.proname`
     expect(rows.map((r) => ({ ...r }))).toEqual([
-      { proname: 'is_active_member', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
-      { proname: 'is_admin', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
-      { proname: 'lesson_states', prosecdef: true, proconfig: ['search_path=""'], pronargs: 0, authenticated: true, anon: false },
+      {
+        proname: 'is_active_member',
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        pronargs: 0,
+        authenticated: true,
+        anon: false,
+      },
+      {
+        proname: 'is_admin',
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        pronargs: 0,
+        authenticated: true,
+        anon: false,
+      },
+      {
+        proname: 'lesson_states',
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        pronargs: 0,
+        authenticated: true,
+        anon: false,
+      },
     ])
   })
 
@@ -94,18 +125,28 @@ describe('public schema', () => {
   })
 
   it('makes every policy call the active check through select, and no helper takes an argument', async () => {
-    const rows = await sql`select tablename, policyname, coalesce(qual, '') || ' ' || coalesce(with_check, '') as expr from pg_policies where schemaname = 'public'`
+    const rows =
+      await sql`select tablename, policyname, coalesce(qual, '') || ' ' || coalesce(with_check, '') as expr from pg_policies where schemaname = 'public'`
     expect(rows.length).toBeGreaterThan(0)
     for (const r of rows) {
       const expr = r.expr as string
-      expect({ policy: r.policyname, active: expr.includes('( SELECT private.is_active_member() AS is_active_member)') }).toEqual({ policy: r.policyname, active: true })
+      expect({
+        policy: r.policyname,
+        active: expr.includes('( SELECT private.is_active_member() AS is_active_member)'),
+      }).toEqual({ policy: r.policyname, active: true })
       // Every helper call is the whole select list of a sub-select. The two gate helpers take one id (ADR-0040).
       const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
-      for (const call of calls) expect(call).toMatch(/^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open)\([\w.]+\))$/)
+      for (const call of calls)
+        expect(call).toMatch(
+          /^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open)\([\w.]+\))$/,
+        )
       // lesson_states() is a set to filter by, read in a FROM clause.
       const bare = expr
         .replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
-        .replace(/\( SELECT private\.(can_read_course|lesson_is_open)\([\w.]+\) AS (can_read_course|lesson_is_open)\)/g, '')
+        .replace(
+          /\( SELECT private\.(can_read_course|lesson_is_open)\([\w.]+\) AS (can_read_course|lesson_is_open)\)/g,
+          '',
+        )
         .replace(/FROM private\.lesson_states\(\) s\(/g, '')
       expect({ policy: r.policyname, bare: bare.includes('private.') }).toEqual({ policy: r.policyname, bare: false })
     }
@@ -125,28 +166,52 @@ describe('public schema', () => {
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and p.proname in ('start_agent_run', 'request_agent_run_stop') order by p.proname`
     expect(rows.map((r) => ({ ...r }))).toEqual([
-      { proname: 'request_agent_run_stop', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
-      { proname: 'start_agent_run', prosecdef: true, proconfig: ['search_path=""'], authenticated: true, anon: false, service: false },
+      {
+        proname: 'request_agent_run_stop',
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        authenticated: true,
+        anon: false,
+        service: false,
+      },
+      {
+        proname: 'start_agent_run',
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        authenticated: true,
+        anon: false,
+        service: false,
+      },
     ])
   })
 
-  it('runs the lesson search with the caller\'s rights, an empty search_path and no anon access, and keeps both extensions in extensions', async () => {
+  it("runs the lesson search with the caller's rights, an empty search_path and no anon access, and keeps both extensions in extensions", async () => {
     const [search] = await sql`
       select p.prosecdef, p.proconfig, has_function_privilege('authenticated', p.oid, 'execute') as authenticated, has_function_privilege('anon', p.oid, 'execute') as anon
       from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'search_lesson_passages'`
     expect({ ...search }).toEqual({ prosecdef: false, proconfig: ['search_path=""'], authenticated: true, anon: false })
-    const extensions = await sql`select extname, extnamespace::regnamespace::text as schema from pg_extension where extname in ('vector', 'unaccent') order by extname`
-    expect(extensions.map((r) => ({ ...r }))).toEqual([{ extname: 'unaccent', schema: 'extensions' }, { extname: 'vector', schema: 'extensions' }])
+    const extensions =
+      await sql`select extname, extnamespace::regnamespace::text as schema from pg_extension where extname in ('vector', 'unaccent') order by extname`
+    expect(extensions.map((r) => ({ ...r }))).toEqual([
+      { extname: 'unaccent', schema: 'extensions' },
+      { extname: 'vector', schema: 'extensions' },
+    ])
   })
 })
 
 describe('storage', () => {
   it('creates the three private buckets, and limits the one for slide images to 5 MiB of PNG, JPEG and WebP', async () => {
-    const rows = await sql`select id, public, file_size_limit, allowed_mime_types from storage.buckets where id in ('lesson-videos', 'lesson-sources', 'slide-images') order by id`
+    const rows =
+      await sql`select id, public, file_size_limit, allowed_mime_types from storage.buckets where id in ('lesson-videos', 'lesson-sources', 'slide-images') order by id`
     expect(rows.map((r) => ({ ...r }))).toEqual([
       { id: 'lesson-sources', public: false, file_size_limit: null, allowed_mime_types: null },
       { id: 'lesson-videos', public: false, file_size_limit: null, allowed_mime_types: null },
-      { id: 'slide-images', public: false, file_size_limit: '5242880', allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp'] },
+      {
+        id: 'slide-images',
+        public: false,
+        file_size_limit: '5242880',
+        allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp'],
+      },
     ])
   })
 

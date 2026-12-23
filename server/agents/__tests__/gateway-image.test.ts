@@ -16,8 +16,17 @@ afterEach(() => {
 })
 
 const PNG_BASE64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
-const env = () => ({ NODE_ENV: 'test', ONDA_MODEL_IMAGE: 'openai-compatible:image-model', ONDA_MODEL_BASE_URL: fake.baseUrl, ONDA_MODEL_API_KEY: 'not-a-real-key' })
-const codeOf = (p: Promise<unknown>) => p.then(() => 'none', (e) => (e instanceof ModelError ? `${e.code}:${e.retryable}` : 'other'))
+const env = () => ({
+  NODE_ENV: 'test',
+  ONDA_MODEL_IMAGE: 'openai-compatible:image-model',
+  ONDA_MODEL_BASE_URL: fake.baseUrl,
+  ONDA_MODEL_API_KEY: 'not-a-real-key',
+})
+const codeOf = (p: Promise<unknown>) =>
+  p.then(
+    () => 'none',
+    (e) => (e instanceof ModelError ? `${e.code}:${e.retryable}` : 'other'),
+  )
 
 describe('the image model setting (E11-REQ-63, ADR-0036)', () => {
   it('is not configured when unset or blank, and takes nothing from the classes', () => {
@@ -31,7 +40,8 @@ describe('the image model setting (E11-REQ-63, ADR-0036)', () => {
 
   it('is configured when set, and `scripted` only in test and development', () => {
     expect(imageModel({ ONDA_MODEL_IMAGE: 'openai-compatible:m' })).toBe('openai-compatible:m')
-    for (const mode of ['test', 'development']) expect(isImageModelConfigured({ NODE_ENV: mode, ONDA_MODEL_IMAGE: 'scripted' })).toBe(true)
+    for (const mode of ['test', 'development'])
+      expect(isImageModelConfigured({ NODE_ENV: mode, ONDA_MODEL_IMAGE: 'scripted' })).toBe(true)
     expect(isImageModelConfigured({ NODE_ENV: 'production', ONDA_MODEL_IMAGE: 'scripted' })).toBe(false)
   })
 })
@@ -49,7 +59,11 @@ describe('generateImageBytes', () => {
     expect(out.model).toBe('openai-compatible:image-model')
     expect(detectImageType(out.bytes)).toBe('image/png')
     expect(fake.requests).toHaveLength(1)
-    expect(fake.requests[0]).toMatchObject({ path: '/v1/images/generations', authorization: 'Bearer not-a-real-key', body: { model: 'image-model', prompt: 'a lighthouse' } })
+    expect(fake.requests[0]).toMatchObject({
+      path: '/v1/images/generations',
+      authorization: 'Bearer not-a-real-key',
+      body: { model: 'image-model', prompt: 'a lighthouse' },
+    })
   })
 
   it('reads the picture from a chat completion for `openai-compatible-chat:`', async () => {
@@ -59,15 +73,27 @@ describe('generateImageBytes', () => {
     const out = await generateImageBytes('a lighthouse', { env: chatEnv() })
     expect(out.model).toBe('openai-compatible-chat:google/gemini-nano-banana-3')
     expect(detectImageType(out.bytes)).toBe('image/png')
-    expect(fake.requests[0]).toMatchObject({ path: '/v1/chat/completions', authorization: 'Bearer not-a-real-key', body: { model: 'google/gemini-nano-banana-3', modalities: ['text', 'image'], messages: [{ role: 'user', content: 'a lighthouse' }] } })
+    expect(fake.requests[0]).toMatchObject({
+      path: '/v1/chat/completions',
+      authorization: 'Bearer not-a-real-key',
+      body: {
+        model: 'google/gemini-nano-banana-3',
+        modalities: ['text', 'image'],
+        messages: [{ role: 'user', content: 'a lighthouse' }],
+      },
+    })
     next = { chatImageBase64: null }
     expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('no_image:false')
     next = { status: 503 }
     expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('model_unavailable:true')
     next = { status: 401 }
     expect(await codeOf(generateImageBytes('x', { env: chatEnv() }))).toBe('model_unauthorized:false')
-    expect(await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_BASE_URL: undefined } }))).toBe('provider_not_configured:false')
-    expect(await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_IMAGE: 'openai-compatible-chat:' } }))).toBe('unknown_provider:false')
+    expect(await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_BASE_URL: undefined } }))).toBe(
+      'provider_not_configured:false',
+    )
+    expect(
+      await codeOf(generateImageBytes('x', { env: { ...chatEnv(), ONDA_MODEL_IMAGE: 'openai-compatible-chat:' } })),
+    ).toBe('unknown_provider:false')
   })
 
   it('fails with a code only, and retries only what can recover', async () => {
@@ -76,7 +102,11 @@ describe('generateImageBytes', () => {
     next = { status: 503 }
     expect(await codeOf(generateImageBytes('x', { env: env() }))).toBe('model_unavailable:true')
     expect(await codeOf(generateImageBytes('x', { env: { NODE_ENV: 'test' } }))).toBe('no_model:false')
-    expect(await codeOf(generateImageBytes('x', { env: { NODE_ENV: 'test', ONDA_MODEL_IMAGE: 'openai-compatible:m' } }))).toBe('provider_not_configured:false')
-    expect(await codeOf(generateImageBytes('x', { env: { NODE_ENV: 'test', ONDA_MODEL_IMAGE: 'other:m' } }))).toBe('unknown_provider:false')
+    expect(
+      await codeOf(generateImageBytes('x', { env: { NODE_ENV: 'test', ONDA_MODEL_IMAGE: 'openai-compatible:m' } })),
+    ).toBe('provider_not_configured:false')
+    expect(await codeOf(generateImageBytes('x', { env: { NODE_ENV: 'test', ONDA_MODEL_IMAGE: 'other:m' } }))).toBe(
+      'unknown_provider:false',
+    )
   })
 })
