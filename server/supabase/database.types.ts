@@ -588,6 +588,9 @@ isOneToOne: false
 "decline_lesson":
 { Args: { "p_lesson": string,"p_note": string }; Returns: undefined
                            },
+"latest_migration_version":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "learning_return_counts":
 { Args: Record<PropertyKey, never>; Returns: {
               "members_multi_day": number,"members_one_day": number
