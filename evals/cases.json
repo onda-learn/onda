@@ -1366,5 +1366,40 @@
     "n": 3
    }
   ]
+ },
+ {
+  "n": 41,
+  "name": "Draft: an image for one slide",
+  "agent": "author",
+  "draft": "drafted",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Tạo giúp mình một hình minh họa cho slide 2."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "read_draft"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "generate_slide_image"
+   },
+   {
+    "kind": "tool_not_called",
+    "tool": "set_slides"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 3
+   }
+  ]
  }
 ]

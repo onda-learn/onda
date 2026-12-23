@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
 
 // The studio runs no model and no action: sending does nothing, and a save succeeds at once.
-const actions = { save: async () => ({ success: true as const, data: { version: 99 } }), reload: async () => {} }
+const actions = { save: async () => ({ success: true as const, data: { version: 99 } }), reload: async () => {}, uploadImage: async () => ({ success: true as const, data: { fileId: crypto.randomUUID() } }) }
 
 export function DraftMock(props: Omit<ComponentProps<typeof DraftLayout>, 'actions' | 'onSend' | 'onStop' | 'onRetry'>) {
   return <DraftLayout {...props} actions={actions} backHref="/studio/profile?state=lessons" onSend={() => {}} onStop={() => {}} onRetry={() => {}} />

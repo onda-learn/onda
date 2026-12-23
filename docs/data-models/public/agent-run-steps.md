@@ -3,7 +3,7 @@ title: "public.agent_run_steps"
 type: data-model
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 related: [README.md, agent-runs.md, ../../adr/0006-agent-runs.md, ../../adr/0008-model-classes.md, ../../adr/0021-agent-telemetry.md, ../../adr/0022-agent-reply-guardrails.md, ../../adr/0024-agent-skills.md]
 tags: [data-model, agent, steps]
 ---
@@ -56,4 +56,5 @@ One recorded step of a run: a model call, a tool call, a skill load or a term ch
 - A retry of a run skips the steps this table already holds ([ADR-0006](../../adr/0006-agent-runs.md)).
 - Every measurement of a call lives here, and an exported span is built from one row ([ADR-0021](../../adr/0021-agent-telemetry.md)).
 - A `term_check` step exists only when a term matched, with `verdict = 'flagged'` and the topic. The run is then flagged ([agent_runs](agent-runs.md)). A clean text records no step.
+- A call to the image model ([ADR-0036](../../adr/0036-image-model.md)) is a `model_call` step with `model_class = 'image'` and the image model as `model`. It has no token counts. The prompt is not stored.
 - A member never reads a step.

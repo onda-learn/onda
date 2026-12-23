@@ -49,12 +49,12 @@ The pilot only stores the material. Later, an admin could select sources for a q
 
 ## Slide images
 
-A slide can show one image with its text description as alternative text. A member who can open the lesson sees the image. Onda signs each image link, and the link expires. A member who cannot open the lesson gets no link. An image comes from a [file](../data-models/public/files.md) that Onda has checked: PNG, JPEG or WebP, by its bytes, at most 5 MB. A slide that names any other file is refused.
+**Built.** A slide can show one image with its text description as alternative text. A member who can open the lesson sees the image. Onda signs each image link, and the link expires. A member who cannot open the lesson gets no link. An image comes from a [file](../data-models/public/files.md) that Onda has checked: PNG, JPEG or WebP, by its bytes, at most 5 MB. A slide that names any other file is refused.
 
-## Planned: slide images
-
-- An author can put one image on a slide: upload a PNG, JPEG or WebP file of at most 5 MB, or ask Mây to generate one.
-- Every image has a text description. Mây writes one for an image it generates, and the author can change it.
-- Mây generates an image only when the author asks. An author can add at most 20 images a day.
-- When the organization has configured no image model, Onda offers upload only.
-- The author's request and slide text go to the configured image model.
+- An author puts one image on a slide of their draft: they upload a file, or ask Mây to generate one. The draft screen and the preview show it.
+- Every image has a description of 1 to 200 characters, which the author can change. Mây writes one for an image it generates.
+- The author can remove the image of a slide. The slide stays.
+- A file that is not a PNG, JPEG or WebP image, or is over 5 MB, is refused with a short notice.
+- Mây generates an image only when the author asks, for one slide at a time. An author adds at most 20 images a day, uploaded and generated together. Past that, Onda says so.
+- When the organization has configured no image model, Onda offers upload only, and Mây says so.
+- The author's request and the slide text go to the configured image model. A member's name and Mây's memory never do.

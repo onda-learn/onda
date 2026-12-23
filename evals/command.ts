@@ -4,7 +4,7 @@ import { parseArgs } from 'node:util'
 import postgres from 'postgres'
 import { choiceMessage, entrySkill, type Choice } from '../features/companion/quick-choices.ts'
 import { author, definitionHash, may, systemText } from '../server/agents/definitions.ts'
-import { isModelConfigured, resolveModel } from '../server/agents/gateway.ts'
+import { isImageModelConfigured, isModelConfigured, resolveModel } from '../server/agents/gateway.ts'
 import { pages } from '../server/agents/pages.ts'
 import { runAgent } from '../server/agents/run.ts'
 import { tidyUp } from '../server/agents/tidy-up.ts'
@@ -161,6 +161,8 @@ export async function evalCommand(argv: string[], env: NodeJS.ProcessEnv, log: (
   // The case that applies to every reply is judged from all the others, so selecting it runs all of them.
   const picked = wanted && !wanted.includes(every?.n ?? -1) ? runnable.filter((c) => wanted.includes(c.n)) : runnable
   if (picked.some((c) => c.agent) && !isModelConfigured(env, author.modelClass)) return log('eval: a case needs the tool-heavy model class. Set ONDA_MODEL_TOOL_HEAVY in .env.ai.local, or pick other cases.'), 1
+  const needsImage = picked.find((c) => c.checks.some((k) => k.kind === 'tool_called' && k.tool === 'generate_slide_image'))
+  if (needsImage && !isImageModelConfigured(env)) return log(`eval: case ${needsImage.n} needs the image model. Set ONDA_MODEL_IMAGE in .env.ai.local, or pick other cases.`), 1
   const stack = overrides.stack ?? { url: env.NEXT_PUBLIC_SUPABASE_URL ?? '', anonKey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '', serviceKey: env.SUPABASE_SERVICE_ROLE_KEY ?? '', databaseUrl: env.DATABASE_URL ?? '' }
   if (!stack.url || !stack.anonKey || !stack.serviceKey || !stack.databaseUrl) return log('eval: the local stack is not set. Start it (npm run db:start) and run the command with npm run eval.'), 1
 

@@ -12,7 +12,7 @@ import { organizationTimeZone } from '../settings/time-zone.ts'
 import { hashBody, readSkill } from './skills.ts'
 import { queueTidyUp } from './tidy-up.ts'
 import { findDeclined, guardStream } from './term-check.ts'
-import { modelTool, runTool, type Conversation, type Member, type ToolOutcome } from './tool.ts'
+import { modelTool, runTool, type Conversation, type ImageStep, type Member, type ToolOutcome } from './tool.ts'
 import { LOAD_SKILL, tools, toolsOf, type ToolRegistry } from './tools.ts'
 
 // Runs one agent run on the worker and records it. The worker's Postgres connection writes the run
@@ -153,12 +153,20 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     const startedAt = new Date()
     const tool = listed.find((t) => t.key === call.name)
     const calls = tool?.maxCalls === undefined ? 0 : ((await sql`select count(*)::int as n from public.agent_run_steps where run_id = ${runId} and key = ${call.name}`) as unknown as [{ n: number }])[0].n
+    const imageSteps: ImageStep[] = []
     const outcome: ToolOutcome = tool
-      ? await runTool(tool, call.input, { sql, member, agent, conversation: conversation(), loaded: loadedSkills(messages), gates, calls })
+      ? await runTool(tool, call.input, { sql, member, agent, conversation: conversation(), loaded: loadedSkills(messages), gates, calls, imageSteps })
       : { ok: false, code: 'unknown_tool', message: 'No such tool.' }
     const loaded = call.name === LOAD_SKILL && outcome.ok ? (outcome.value as { skill: string; instructions: string }) : null
     const output = outcome.ok ? { type: 'json', value: outcome.value } : { type: 'error-json', value: { error: outcome.code, message: outcome.message } }
     await sql.begin(async (tx) => {
+      // A call to the image model is a model call of its own, before the tool step that made it (ADR-0036 decision 7).
+      for (const image of imageSteps) {
+        await tx`
+          insert into public.agent_run_steps (run_id, position, kind, model_class, model, started_at, ended_at)
+          values (${runId}, ${position}, 'model_call', 'image', ${image.model}, ${image.startedAt}, ${image.endedAt})`
+        position++
+      }
       // A tool the member cannot call is stored as `unknown`: the key holds no text of the model's.
       await tx`
         insert into public.agent_run_steps (run_id, position, kind, key, content_hash, error_code, started_at, ended_at)

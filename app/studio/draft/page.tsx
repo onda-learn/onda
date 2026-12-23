@@ -3,7 +3,7 @@ import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
 import { DraftMock } from './_components/draft-mock'
 import { toEdit } from '@/features/lessons/draft-form'
-import { afterDraft, drafted, empty, interviewing, noQuiz } from './_data/draft'
+import { afterDraft, drafted, empty, interviewing, noQuiz, withImage } from './_data/draft'
 
 // The conversation and the draft of a lesson Mây helps write. `draft-tab` is the phone with the draft in front; wide shows both.
 export default async function Page({ searchParams }: StudioProps) {
@@ -20,6 +20,11 @@ export default async function Page({ searchParams }: StudioProps) {
       {state === 'edit-conflict' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'conflict', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
       {state === 'edit-failed' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, status: 'failed', edit: { ...toEdit(drafted), title: 'My own title' } }} />}
       {state === 'edit-locked' && <DraftMock key={state} draft={drafted} items={afterDraft} status="replying" initialTab="draft" start={{ editing: true }} />}
+      {state === 'image' && <DraftMock key={state} draft={withImage} items={afterDraft} status="idle" initialTab="draft" />}
+      {state === 'edit-image' && <DraftMock key={state} draft={withImage} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true }} />}
+      {state === 'edit-image-type' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'type' }} />}
+      {state === 'edit-image-size' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'size' }} />}
+      {state === 'edit-image-daily' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" initialTab="draft" start={{ editing: true, imageNotice: 'daily_limit' }} />}
       {state === 'running' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="replying" />}
       {state === 'failed' && <DraftMock key={state} draft={empty} items={[...interviewing, { id: 'm5', kind: 'learner', text: 'Go ahead and write it.' }]} status="failed" />}
     </ScreenShell>

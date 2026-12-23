@@ -6,7 +6,8 @@ import { DECLINED_KEY, homeItems, type LoadedConversation, type MessageContext }
 import type { DeclinedTexts } from '@/features/companion/services/declined-texts'
 import { useMayConversation } from '@/features/companion/use-may-conversation'
 import { getDraftAction } from '@/features/lessons/actions/lesson-fetch-actions'
-import { saveDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { confirmImageUploadAction, requestImageUploadAction, saveDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { uploadImage } from '@/features/lessons/upload-image'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import type { DraftParts } from '@/server/lessons/save-draft'
@@ -41,6 +42,6 @@ export function DraftScreen({ initial, conversation, declined }: { initial: Draf
     live: thread.status === 'replying' ? thread.partial : undefined,
   })
   const context: MessageContext = { step: 'home', language }
-  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload }
+  const actions = { save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts), reload, uploadImage: (file: File) => uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file) }
   return <DraftLayout draft={draft} items={items} actions={actions} status={thread.status} onSend={(text) => void thread.send(text, context)} onStop={thread.stop} onRetry={thread.retry} />
 }

@@ -300,7 +300,22 @@
     "ruleQuestionTwoChoices": "Mỗi câu hỏi cần ít nhất hai lựa chọn.",
     "ruleQuestionOneCorrect": "Mỗi câu hỏi cần một lựa chọn đúng.",
     "ruleQuestionChoiceExplanations": "Mỗi lựa chọn cần một lý do.",
-    "ruleContentShape": "Bản nháp còn chỗ chưa đủ. Xem lại từng slide và câu hỏi."
+    "ruleContentShape": "Bản nháp còn chỗ chưa đủ. Xem lại từng slide và câu hỏi.",
+    "imageHeading": "Hình cho {name}",
+    "imageAlt": "Mô tả hình",
+    "imageAdd": "Thêm hình cho {name}",
+    "imageChange": "Đổi hình của {name}",
+    "imageAddShort": "Thêm hình",
+    "imageChangeShort": "Đổi hình",
+    "imageRemove": "Bỏ hình của {name}",
+    "imageUploading": "Đang tải lên…",
+    "imageNeeded": "Slide này cần một hình.",
+    "imageType": "Chọn hình PNG, JPEG hoặc WebP.",
+    "imageSize": "Hình lớn hơn 5 MB.",
+    "imageInvalid": "Tệp này không phải hình PNG, JPEG hay WebP.",
+    "imageDaily": "Hôm nay bạn đã thêm 20 hình. Mai bạn thử lại nhé.",
+    "imageFailed": "Chưa thêm được hình. Bạn thử lại nhé.",
+    "imageFile": "Tệp hình cho {name}"
   },
   "mayMemory": {
     "title": "Mây nhớ gì về bạn",

@@ -172,3 +172,78 @@ test('while Mây writes the form is read-only, and it is editable again when the
   await chat.getByRole('button', { name: m('companion.stop') }).click()
   await expect(title).toBeEditable()
 })
+
+// A slide's picture (E11 story 7): the file goes from the browser to storage and the server checks its bytes.
+const PNG = 'supabase/seed-data/sample-slide.png'
+const imageOf = async (lessonId: string) => (await slidesOf(lessonId))[0] as unknown as { image?: { file_id: string; alt: string } }
+
+test('an author uploads an image, describes it, sees it in the draft and the preview, and removes it (E11-REQ-60, 61, 65)', async ({ page }) => {
+  const who = await newMember()
+  const d = await draft(who.id)
+  await signInAs(page, who)
+  await page.goto(`/lessons/${d.id}/draft`)
+  const panel = draftPanel(page)
+  await panel.getByRole('button', { name: m('draft.edit'), exact: true }).click()
+  const form = panel.getByRole('form', { name: m('draft.editing') })
+  const name = m('draft.slideName', { n: 1 })
+
+  await form.getByLabel(m('draft.imageFile', { name })).setInputFiles(PNG)
+  const alt = slideField(page, 1, m('draft.imageAlt'))
+  await expect(alt).toBeVisible()
+  // The description is required: a save without it is refused and the field is marked.
+  await form.getByRole('button', { name: m('draft.save'), exact: true }).click()
+  await expect(alt).toHaveAttribute('aria-invalid', 'true')
+  expect((await imageOf(d.id)).image).toBeUndefined()
+  await alt.fill('A small test picture')
+  await form.getByRole('button', { name: m('draft.save'), exact: true }).click()
+  await expect(panel.getByText(m('draft.saved'))).toBeVisible()
+
+  const saved = (await imageOf(d.id)).image!
+  expect(saved.alt).toBe('A small test picture')
+  expect(await stored('files', { id: saved.file_id })).toMatchObject({ purpose: 'slide_image', status: 'verified', created_by: who.id })
+  // The draft shows it from a signed link, with its description as the alternative text.
+  const shown = panel.getByRole('img', { name: 'A small test picture' })
+  await expect(shown).toBeVisible()
+  expect(await shown.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  expect(await shown.getAttribute('src')).toContain('/storage/v1/object/sign/slide-images/')
+
+  // The preview shows it too.
+  await panel.getByRole('link', { name: m('draft.preview') }).click()
+  await page.waitForURL(new RegExp(`/lessons/${d.id}/1$`))
+  await expect(page.getByRole('img', { name: 'A small test picture' })).toBeVisible()
+  await page.goBack()
+
+  // Removing it keeps the slide.
+  await draftPanel(page).getByRole('button', { name: m('draft.edit'), exact: true }).click()
+  await draftPanel(page).getByRole('button', { name: m('draft.imageRemove', { name }) }).click()
+  await draftPanel(page).getByRole('button', { name: m('draft.save'), exact: true }).click()
+  await expect(draftPanel(page).getByText(m('draft.saved'))).toBeVisible()
+  expect((await slidesOf(d.id))[0]).toMatchObject({ id: d.slides[0]!.id, title: 'Slide A' })
+  expect((await imageOf(d.id)).image).toBeUndefined()
+})
+
+test('a file that is not an image, a file over 5 MB and the 21st image of the day are refused with a short notice (E11-REQ-61, 64)', async ({ page }) => {
+  const who = await newMember()
+  const d = await draft(who.id)
+  await signInAs(page, who)
+  await page.goto(`/lessons/${d.id}/draft`)
+  const panel = draftPanel(page)
+  await panel.getByRole('button', { name: m('draft.edit'), exact: true }).click()
+  const form = panel.getByRole('form', { name: m('draft.editing') })
+  const input = form.getByLabel(m('draft.imageFile', { name: m('draft.slideName', { n: 1 }) }))
+  const refused = form.getByRole('alert')
+
+  // A text file that says it is a PNG: the browser sends it, and the server reads its bytes.
+  await input.setInputFiles({ name: 'fake.png', mimeType: 'image/png', buffer: Buffer.from('this is plain text, not an image') })
+  await expect(refused).toHaveText(m('draft.imageInvalid'))
+  await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('text') })
+  await expect(refused).toHaveText(m('draft.imageType'))
+  await input.setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) })
+  await expect(refused).toHaveText(m('draft.imageSize'))
+  expect((await imageOf(d.id)).image).toBeUndefined()
+
+  const rows = Array.from({ length: 20 }, () => ({ purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 10, created_by: who.id }))
+  expect((await service.from('files').insert(rows)).error).toBeNull()
+  await input.setInputFiles(PNG)
+  await expect(refused).toHaveText(m('draft.imageDaily'))
+})

@@ -300,7 +300,22 @@
     "ruleQuestionTwoChoices": "Each question needs at least two choices.",
     "ruleQuestionOneCorrect": "Each question needs one correct choice.",
     "ruleQuestionChoiceExplanations": "Each choice needs a reason.",
-    "ruleContentShape": "Something in the draft is incomplete. Check each slide and question."
+    "ruleContentShape": "Something in the draft is incomplete. Check each slide and question.",
+    "imageHeading": "Image for {name}",
+    "imageAlt": "Image description",
+    "imageAdd": "Add an image to {name}",
+    "imageChange": "Change the image of {name}",
+    "imageAddShort": "Add an image",
+    "imageChangeShort": "Change image",
+    "imageRemove": "Remove the image of {name}",
+    "imageUploading": "Uploading…",
+    "imageNeeded": "This slide needs an image.",
+    "imageType": "Choose a PNG, JPEG or WebP image.",
+    "imageSize": "That image is over 5 MB.",
+    "imageInvalid": "That file is not a PNG, JPEG or WebP image.",
+    "imageDaily": "You have added 20 images today. Try again tomorrow.",
+    "imageFailed": "Couldn’t add the image. Try again.",
+    "imageFile": "Image file for {name}"
   },
   "mayMemory": {
     "title": "What Mây remembers",

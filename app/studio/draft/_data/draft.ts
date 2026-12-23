@@ -42,6 +42,13 @@ export const drafted: DraftView = {
 // Slides only: the quiz is still missing.
 export const noQuiz: DraftView = { ...drafted, questions: [], unmet: ['lesson_has_quiz'] }
 
+// The first slide carries a picture, served from the app's own assets in the studio.
+export const withImage: DraftView = {
+  ...drafted,
+  slides: [{ ...drafted.slides[0]!, image: { file_id: id(30), alt: 'A whale holding a small sign' } } as DraftView['slides'][number], ...drafted.slides.slice(1)],
+  imageUrls: { [id(10)]: '/brand/may.svg' },
+}
+
 const say = (n: number, kind: 'learner' | 'may', text: string): ThreadItem => ({ id: `m${n}`, kind, text })
 
 export const interviewing: ThreadItem[] = [

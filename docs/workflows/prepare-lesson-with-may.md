@@ -32,8 +32,9 @@ The member is signed in. The organization has configured an AI model for this wo
 5. The member asks for a change, such as "make slide 2 shorter". Mây reads the draft again, changes only what was asked, and says what changed in one line.
 6. The member changes the draft by hand: "Edit" opens a form for the title, the goal, the slides and the questions. "Save" keeps the changes. The form is read-only while Mây writes.
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Nothing of it is saved.
-8. The draft screen lists what the lesson still lacks before it can be shared.
-9. The member returns later from "My lessons". The draft opens with its conversation.
+8. The member adds a picture to a slide: they choose a file, or ask Mây for one. Either way they write or change its description.
+9. The draft screen lists what the lesson still lacks before it can be shared.
+10. The member returns later from "My lessons". The draft opens with its conversation.
 
 On a phone, one panel shows at a time. A switch moves between "Chat" and "Draft".
 

@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
+import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
 import { ruleKey, type EditDraft } from '@/features/lessons/draft-form'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 // What the studio shows first: the editor open, in a state.
-export type PanelStart = { editing?: boolean; status?: SaveStatus; attempted?: boolean; edit?: EditDraft }
+export type PanelStart = { editing?: boolean; status?: SaveStatus; attempted?: boolean; edit?: EditDraft; imageNotice?: ImageNotice }
 
 // The draft as a learner would see it, with the answer key beside each question (E11-REQ-26). The author reads it, tries it as a
 // learner (E11-REQ-34), sees what it still lacks before it can be shared (E11-REQ-35), or changes it by hand (E11-REQ-30).
@@ -27,6 +28,7 @@ export function DraftPanel({ draft, locked = false, actions, start = {} }: { dra
         initialStatus={start.status}
         initialAttempted={start.attempted}
         initialEdit={start.edit}
+        initialImageNotice={start.imageNotice}
         onCancel={() => setEditing(false)}
         onSaved={() => {
           setSaved(true)

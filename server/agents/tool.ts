@@ -13,7 +13,9 @@ export type Conversation = { lessonId: string | null; context: Record<string, un
 
 // What a body may use: the member, the agent's skills, the conversation, and a Postgres transaction that acts as the member.
 // It never holds the worker's own connection.
-export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; conversation: Conversation; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> }
+// `recordImageCall` is how a tool that calls the image model has the call stored as a step of the run (ADR-0036 decision 7).
+export type ImageStep = { model: string; startedAt: Date; endedAt: Date }
+export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; conversation: Conversation; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T>; recordImageCall: (step: ImageStep) => void }
 
 // Only defineTool adds the brand, so a hand-built object is not a Tool. The symbol is not exported.
 declare const factory: unique symbol
@@ -64,6 +66,8 @@ export type RunToolContext = {
   gates: ReadonlyMap<string, string[]>
   // Earlier calls of this tool in the run. Only read when the tool has a limit.
   calls: number
+  // Where the image calls of this tool call are collected, for the run to store.
+  imageSteps?: ImageStep[]
 }
 
 export type ToolOutcome = { ok: true; value: unknown } | { ok: false; code: string; message: string }
@@ -83,7 +87,7 @@ export async function runTool(tool: Tool, input: unknown, ctx: RunToolContext): 
 
   let value: unknown
   try {
-    value = await tool.run(args.data, { member: ctx.member, agent: ctx.agent, conversation: ctx.conversation, db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn) })
+    value = await tool.run(args.data, { member: ctx.member, agent: ctx.agent, conversation: ctx.conversation, db: (fn) => asMember(ctx.sql, ctx.member.id, tool.level === 'read', fn), recordImageCall: (step) => void ctx.imageSteps?.push(step) })
   } catch (error) {
     if (error instanceof ToolError) return refuse(error.code, error.message)
     // A code only: an error message can hold row data.

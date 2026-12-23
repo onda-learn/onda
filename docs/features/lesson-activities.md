@@ -54,9 +54,9 @@ A lesson stands on its own. If courses ship later, the entire lesson will occupy
 - The search over lessons covers the text of each slide of a published lesson.
 - After a wrong answer, the quiz offers to go back over the last Video or Slides before it.
 
-## Planned: slide images
+## Slide images
 
-Any slide can carry one image with a text description. The slide screen draws no image until [lesson media](lesson-media.md#planned-slide-images) delivers the file.
+Any slide can carry one image with a text description. [Lesson media](lesson-media.md#slide-images) holds the rules.
 
 ## Planned: quizzes for a lecture or a course
 

@@ -1,28 +1,31 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import { MiniButton, Field } from '@/features/lessons/components/draft-fields'
 import { QuestionFields } from '@/features/lessons/components/question-fields'
 import { SlideFields } from '@/features/lessons/components/slide-fields'
+import { SlideImageControl, type ImageNotice } from '@/features/lessons/components/slide-image-control'
 import { isDirty, LAYOUTS, layoutKey, MAX_SLIDES, move, newQuestion, newSlide, problems, rebase, toEdit, toParts, type EditDraft, type Layout } from '@/features/lessons/draft-form'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import type { DraftParts, SaveResult } from '@/server/lessons/save-draft'
-import type { ErrorCode } from '@/server/result'
+import type { ErrorCode, Result } from '@/server/result'
 
 export type SaveStatus = 'idle' | 'saving' | 'conflict' | 'failed'
 // What the screen gives the editor. In the studio, both are stubs.
-export type DraftActions = { save: (version: number, parts: DraftParts) => Promise<SaveResult | { success: false; error: ErrorCode }>; reload: () => Promise<void> }
-
-// A slide the author can add now. An image slide needs a picture, which the image control adds to a slide that exists.
-const ADDABLE: Layout[] = LAYOUTS.filter((l) => l !== 'image')
+export type DraftActions = {
+  save: (version: number, parts: DraftParts) => Promise<SaveResult | { success: false; error: ErrorCode }>
+  reload: () => Promise<void>
+  // A file to a slide: asks for a target, sends it, has the server check it. Without it the editor offers no image.
+  uploadImage?: (file: File) => Promise<Result<{ fileId: string }>>
+}
 
 // The form that changes the draft by hand (E11-REQ-30 to 33). It saves what changed, with the version it read. When the draft
 // changes under it, a field the author touched keeps their text and the others take the new one (E11-REQ-32).
-export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', initialAttempted = false, initialEdit, onSaved, onCancel }: { draft: DraftView; locked: boolean; actions: DraftActions; initialStatus?: SaveStatus; initialAttempted?: boolean; initialEdit?: EditDraft; onSaved: () => void; onCancel: () => void }) {
+export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', initialAttempted = false, initialEdit, initialImageNotice, onSaved, onCancel }: { draft: DraftView; locked: boolean; actions: DraftActions; initialStatus?: SaveStatus; initialAttempted?: boolean; initialEdit?: EditDraft; initialImageNotice?: ImageNotice; onSaved: () => void; onCancel: () => void }) {
   const t = useTranslations('draft')
   const redirectOnLoss = useAccessRedirect()
   const [base, setBase] = useState(draft)
@@ -30,6 +33,9 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
   const [status, setStatus] = useState<SaveStatus>(initialStatus)
   const [attempted, setAttempted] = useState(initialAttempted)
   const [layout, setLayout] = useState<Layout>('points')
+  // A picture just chosen shows from the file itself: the server has not saved it on the slide yet, so it has no link.
+  const [previews, setPreviews] = useState<Record<string, string>>({})
+  useEffect(() => () => Object.values(previews).forEach((u) => URL.revokeObjectURL(u)), [previews])
 
   if (draft.version !== base.version) {
     setEdit(rebase(edit, base, draft))
@@ -67,6 +73,14 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
   const setSlides = (next: EditDraft['slides']) => setEdit({ ...edit, slides: next })
   const setQuestions = (next: EditDraft['questions']) => setEdit({ ...edit, questions: next })
   const layoutName = (l: Layout) => t(layoutKey(l))
+  const upload = actions.uploadImage
+  const withPreview = upload
+    ? async (file: File) => {
+        const made = await upload(file)
+        if (made.success) setPreviews((p) => ({ ...p, [made.data.fileId]: URL.createObjectURL(file) }))
+        return made
+      }
+    : undefined
 
   return (
     <form
@@ -111,7 +125,14 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
                   </div>
                 )}
               </div>
-              <SlideFields slide={slide} n={i + 1} bad={bad(`slides.${i}.`)} disabled={off} onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))} />
+              <SlideFields
+                slide={slide}
+                n={i + 1}
+                bad={bad(`slides.${i}.`)}
+                disabled={off}
+                onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))}
+                image={<SlideImageControl slide={slide} n={i + 1} url={slide.image ? (previews[slide.image.file_id] ?? draft.imageUrls[slide.id]) : undefined} upload={withPreview} initialNotice={i === 0 ? initialImageNotice : undefined} bad={bad(`slides.${i}.`)('image')} disabled={off} onChange={(next) => setSlides(slides.map((s, j) => (j === i ? next : s)))} />}
+              />
             </li>
           ))}
         </ol>
@@ -122,7 +143,7 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
                 {t('newSlideLayout')}
               </label>
               <select id={`${id}-layout`} value={layout} onChange={(e) => setLayout(e.target.value as Layout)} className="min-h-11 rounded-lg border-2 border-line bg-surface px-2 text-base">
-                {ADDABLE.map((l) => (
+                {LAYOUTS.map((l) => (
                   <option key={l} value={l}>
                     {layoutName(l)}
                   </option>
