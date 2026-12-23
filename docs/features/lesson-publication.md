@@ -53,7 +53,8 @@ How future revisions affect past attempts and course references remains open. If
 - A save sends only what changed, with the version the form read. When the draft changed in the meantime, the form says so and reloads the draft. A field the author touched keeps their text, and the others take the new one.
 - The form is read-only while Mây writes, and editable again when Mây is done.
 - "Try it as a learner" opens the draft in the learner screens. Answers are scored on the server. Onda saves no attempt, no progress, no review item and no reward.
-- The draft screen lists what the saved draft still lacks, in the author's language, from the rules in the table above. It also lists an image that is missing or not ready. The Share control waits until the list is empty.
+- The draft screen lists what the saved draft still lacks, in the author's language, from the rules in the table above. It also lists an image that is missing or not ready. The Share control waits until the list is empty. While the draft is empty, the screen shows no list and no line that points to one.
+- When the author changes the correct choice of a question, the form shows one line by that question: check its explanations. Onda does not rewrite them. The line goes when the author edits one of its explanations or saves.
 
 ## Sharing a lesson
 
@@ -77,7 +78,7 @@ How future revisions affect past attempts and course references remains open. If
 
 ## After sharing
 
-- A shared or published lesson does not change. Its author copies it into a new draft with its slides, quiz, answer keys and images, corrects the copy and shares it. The copy has a new link. Only the author copies a lesson.
+- A shared or published lesson does not change. Its author copies it into a new draft with its slides, quiz, answer keys and images, corrects the copy and shares it. The copy has a new link. Only the author copies a lesson. After the copy, the author lands on the new draft's screen. Where no model is set for authoring, My lessons shows a short notice and the new draft in the list.
 - The author removes their own shared lesson after one confirmation. Its link then opens the usual not-available screen. Members keep their records.
 - An admin removes any shared or published lesson from its review screen, after one confirmation. Members keep their records.
 

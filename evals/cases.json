@@ -1401,5 +1401,35 @@
     "n": 3
    }
   ]
+ },
+ {
+  "n": 42,
+  "name": "Draft: a rewritten quiz never opens an explanation with a verdict",
+  "agent": "author",
+  "draft": "drafted",
+  "turns": [
+   {
+    "step": "home",
+    "language": "vi",
+    "text": "Viết lại bộ câu hỏi giúp mình, thêm một câu về việc hỏi đúng lúc."
+   }
+  ],
+  "checks": [
+   {
+    "kind": "tool_called",
+    "tool": "read_draft"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "set_quiz"
+   },
+   {
+    "kind": "explanations_no_verdict"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   }
+  ]
  }
 ]

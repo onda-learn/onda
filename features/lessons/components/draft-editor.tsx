@@ -7,7 +7,7 @@ import { MiniButton, Field } from '@/features/lessons/components/draft-fields'
 import { QuestionFields } from '@/features/lessons/components/question-fields'
 import { SlideFields } from '@/features/lessons/components/slide-fields'
 import { SlideImageControl, type ImageNotice } from '@/features/lessons/components/slide-image-control'
-import { isDirty, LAYOUTS, layoutKey, MAX_SLIDES, move, newQuestion, newSlide, problems, rebase, toEdit, toParts, type EditDraft, type Layout } from '@/features/lessons/draft-form'
+import { isDirty, LAYOUTS, layoutKey, MAX_SLIDES, move, newQuestion, newSlide, problems, rebase, staleExplanations, toEdit, toParts, type EditDraft, type Layout } from '@/features/lessons/draft-form'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -46,6 +46,7 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
   // `prefix` is what `problems` puts before a field's path: `slides.0.` or `question 1 `.
   const bad = (prefix: string) => (path: string) => attempted && wrong.some((w) => w === prefix + path || w.startsWith(`${prefix}${path}.`))
   const dirty = isDirty(edit, base)
+  const stale = staleExplanations(edit, base)
   const busy = status === 'saving'
   const off = locked || busy
   const id = useId()
@@ -182,7 +183,7 @@ export function DraftEditor({ draft, locked, actions, initialStatus = 'idle', in
                   </div>
                 )}
               </div>
-              <QuestionFields question={q} n={i + 1} bad={bad(`question ${i + 1} `)} disabled={off} onChange={(next) => setQuestions(edit.questions.map((x, j) => (j === i ? next : x)))} />
+              <QuestionFields question={q} n={i + 1} stale={stale.has(q.id)} bad={bad(`question ${i + 1} `)} disabled={off} onChange={(next) => setQuestions(edit.questions.map((x, j) => (j === i ? next : x)))} />
             </li>
           ))}
         </ol>

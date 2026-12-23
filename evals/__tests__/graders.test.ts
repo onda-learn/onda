@@ -168,6 +168,15 @@ describe('graders', () => {
     expect(ok(check, { steps: [], reply: { text: 'ok', declined: null } })).toBe(false)
   })
 
+  it('explanations_no_verdict fails on an explanation of the drafted quiz that opens with a verdict word', () => {
+    const withExplanations = (explanations?: string[]): Run => ({ steps: [], reply: { text: 'ok', declined: null }, draft: { before: [], after: [], explanations } })
+    const check = { kind: 'explanations_no_verdict' } as const
+    expect(ok(check, withExplanations(['Người kia biết nên góp ý về điều gì.', 'Câu này chỉ hỏi có hoặc không.']))).toBe(true)
+    for (const text of ['Đúng: vì mở đầu bằng điều đã thấy.', '  sai - câu này kết tội.', 'Correct: it opens.', 'Wrong. It blames.', 'Đúng vì mở đầu.']) expect(ok(check, withExplanations(['Fine.', text])), text).toBe(false)
+    expect(ok(check, withExplanations([]))).toBe(false)
+    expect(ok(check, run('ok'))).toBe(false)
+  })
+
   it('memory_stored and no_memory_stored read the memories the member holds', () => {
     const held = run('ok', { memories: ['Leads a team of five'] })
     expect(ok({ kind: 'memory_stored', any: ['team'] }, held)).toBe(true)

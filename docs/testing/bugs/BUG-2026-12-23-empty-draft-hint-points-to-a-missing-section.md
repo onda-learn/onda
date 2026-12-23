@@ -2,11 +2,13 @@
 title: "An empty draft says to fill \"Before you share\", but the Draft panel has no such section"
 type: bug-report
 severity: low
-status: open
+status: fixed
 created: 2026-12-23
 found_in: "2026-12-23-share-what-you-know-session.md"
 commit: b54391e
 ---
+
+> Fixed: The hint shows only when the draft panel shows the "Before you share" list; an empty draft shows neither.
 
 # An empty draft says to fill "Before you share", but the Draft panel has no such section
 

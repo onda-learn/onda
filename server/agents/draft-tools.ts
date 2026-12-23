@@ -89,7 +89,7 @@ const setSlides = defineTool({
 
 const setQuiz = defineTool({
   key: 'set_quiz',
-  description: 'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice, and `correct_index`, the 0-based place of the correct choice.',
+  description: 'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice.',
   level: 'write',
   schema: z.strictObject({
     version,

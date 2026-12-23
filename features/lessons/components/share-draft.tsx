@@ -13,9 +13,10 @@ import { Dialog, DialogContent, DialogTitle } from '@/features/shared/components
 import type { PublicationRule } from '@/server/lessons/validate-lesson-for-publication'
 import type { Result } from '@/server/result'
 
+// `hint`: the line that sends the author to the list of what is missing, shown only when the panel shows that list.
 // Share from the draft screen: the same confirmation and the same list of unmet rules as in My lessons. A shared
 // lesson leaves the draft screen, so the member goes on to My lessons, where its link is.
-export function ShareDraft({ lessonId, share, unmet, doneHref = '/profile' }: { lessonId: string; share: (id: string) => Promise<Result<ShareOutcome>>; unmet: PublicationRule[]; doneHref?: string }) {
+export function ShareDraft({ lessonId, share, unmet, hint = true, doneHref = '/profile' }: { lessonId: string; share: (id: string) => Promise<Result<ShareOutcome>>; unmet: PublicationRule[]; hint?: boolean; doneHref?: string }) {
   const t = useTranslations('myLessons')
   const d = useTranslations('draft')
   const router = useRouter()
@@ -40,8 +41,8 @@ export function ShareDraft({ lessonId, share, unmet, doneHref = '/profile' }: { 
         </StateNotice>
       )}
       {/* The list of what is missing sits in the draft panel. The server still checks the rules when the author shares. */}
-      {unmet.length > 0 && <span id="share-wait" className="text-sm text-muted">{d('shareWait')}</span>}
-      <Button type="button" variant="quiet" size="compact" disabled={unmet.length > 0} aria-describedby={unmet.length > 0 ? 'share-wait' : undefined} onClick={() => setDialog('confirm')}>
+      {hint && unmet.length > 0 && <span id="share-wait" className="text-sm text-muted">{d('shareWait')}</span>}
+      <Button type="button" variant="quiet" size="compact" disabled={unmet.length > 0} aria-describedby={hint && unmet.length > 0 ? 'share-wait' : undefined} onClick={() => setDialog('confirm')}>
         {t('share')}
       </Button>
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>

@@ -61,6 +61,7 @@ test('an author shares a draft, a member opens the link, the author copies it an
   // The author copies it into a new draft, then removes the shared lesson after one confirmation.
   await waiting.getByRole('button', { name: m('myLessons.copyDraft') }).click()
   await expect(rowOf('myLessons.draft')).toHaveCount(1)
+  await expect(section.getByText(m('myLessons.copiedNotice'))).toBeVisible()
   await waiting.getByRole('button', { name: m('myLessons.remove'), exact: true }).click()
   await page.getByRole('dialog', { name: m('myLessons.removeTitle') }).getByRole('button', { name: m('myLessons.remove'), exact: true }).click()
   await expect.poll(async () => (await stored('lessons', { id: tree.lessonId }))?.is_deleted).toBe(true)

@@ -29,6 +29,7 @@ export function LessonReviewScreen({
   lesson,
   keys,
   waiting,
+  imageUrls = {},
   actions,
   learnerHref,
   backHref = '/profile',
@@ -38,6 +39,7 @@ export function LessonReviewScreen({
   lesson: LessonView
   keys: Record<string, ReviewKey>
   waiting: boolean
+  imageUrls?: Record<string, string>
   actions: ReviewActions
   learnerHref: string
   backHref?: string
@@ -90,7 +92,7 @@ export function LessonReviewScreen({
             {a.kind === 'slides' &&
               a.slides.map((s) => (
                 <div key={s.id} className="rounded-lg bg-tile p-4">
-                  <SlideCard slide={s} />
+                  <SlideCard slide={s} imageUrl={imageUrls[s.id]} />
                 </div>
               ))}
             {a.kind === 'quiz' &&
@@ -145,7 +147,7 @@ export function LessonReviewScreen({
               {t('noteHint')}
             </p>
             <PrimaryAction submit disabled={busy || !trimmed}>
-              {t('send')}
+              {t('decline')}
             </PrimaryAction>
             <QuietAction onClick={() => setStep(null)}>{t('cancel')}</QuietAction>
           </form>

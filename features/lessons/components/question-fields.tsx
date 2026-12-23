@@ -5,7 +5,7 @@ import { Field, MiniButton } from '@/features/lessons/components/draft-fields'
 import { MAX_CHOICES, MIN_CHOICES, type EditQuestion } from '@/features/lessons/draft-form'
 
 // One question with its 2 to 4 choices, the correct one, and an explanation for each choice (E11-REQ-30, 31).
-export function QuestionFields({ question, n, onChange, bad, disabled }: { question: EditQuestion; n: number; onChange: (question: EditQuestion) => void; bad: (path: string) => boolean; disabled: boolean }) {
+export function QuestionFields({ question, n, stale, onChange, bad, disabled }: { question: EditQuestion; n: number; stale: boolean; onChange: (question: EditQuestion) => void; bad: (path: string) => boolean; disabled: boolean }) {
   const t = useTranslations('draft')
   const name = (field: string) => t('questionField', { n, field })
   const setChoice = (i: number, patch: Partial<EditQuestion['choices'][number]>) => onChange({ ...question, choices: question.choices.map((c, j) => (j === i ? { ...c, ...patch } : c)) })
@@ -13,6 +13,7 @@ export function QuestionFields({ question, n, onChange, bad, disabled }: { quest
   return (
     <div className="flex flex-col gap-3">
       <Field label={name(t('prompt'))} value={question.prompt} max={500} multiline invalid={bad('prompt')} disabled={disabled} onChange={(v) => onChange({ ...question, prompt: v })} />
+      {stale && <p className="text-sm font-bold">{t('checkExplanations')}</p>}
       {question.choices.map((choice, i) => {
         const label = `${t('choice')} ${i + 1}`
         return (

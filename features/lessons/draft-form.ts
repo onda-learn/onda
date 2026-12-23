@@ -84,6 +84,21 @@ export function problems(edit: EditDraft, base: DraftView): string[] {
   })
 }
 
+// Questions whose correct choice the author moved, with every explanation still as saved. Those texts may now
+// contradict the key, so the editor asks the author to check them. Editing one, or saving, clears the line.
+export function staleExplanations(edit: EditDraft, base: DraftView): Set<string> {
+  const saved = new Map(base.questions.map((q) => [q.id, q]))
+  return new Set(
+    edit.questions.flatMap((q) => {
+      const was = saved.get(q.id)
+      if (!was || q.choices[q.correctIndex]?.id === was.choices.find((c) => c.correct)?.id) return []
+      return same(q.choices.map((c) => c.explanation), was.choices.map((c) => c.explanation)) ? [q.id] : []
+    }),
+  )
+}
+
+export const isBlankDraft = (v: Pick<DraftView, 'title' | 'goal' | 'slides' | 'questions'>) => !v.title && !v.goal && v.slides.length === 0 && v.questions.length === 0
+
 export function move<T>(list: T[], from: number, by: -1 | 1): T[] {
   const to = from + by
   if (to < 0 || to >= list.length) return list

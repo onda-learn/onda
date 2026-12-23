@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDirty, move, newQuestion, newSlide, problems, rebase, toEdit, toParts } from '../draft-form.ts'
+import { isBlankDraft, isDirty, move, newQuestion, newSlide, problems, rebase, staleExplanations, toEdit, toParts } from '../draft-form.ts'
 import type { DraftView } from '../services/draft-view.ts'
 
 const id = () => crypto.randomUUID()
@@ -96,5 +96,32 @@ describe('move', () => {
     expect(move([1, 2, 3], 1, 1)).toEqual([1, 3, 2])
     expect(move([1, 2, 3], 0, -1)).toEqual([1, 2, 3])
     expect(move([1, 2, 3], 2, 1)).toEqual([1, 2, 3])
+  })
+})
+
+describe('staleExplanations', () => {
+  it('flags a question whose correct choice changed while no explanation was edited, and only that one', () => {
+    const view = base()
+    const edit = toEdit(view)
+    expect(staleExplanations(edit, view)).toEqual(new Set())
+    edit.questions[0]!.correctIndex = 0
+    expect(staleExplanations(edit, view)).toEqual(new Set([view.questions[0]!.id]))
+    edit.questions[0]!.choices[1]!.explanation = 'Now it is wrong because...'
+    expect(staleExplanations(edit, view)).toEqual(new Set())
+  })
+
+  it('ignores a new question and a draft whose saved correct choice is the edited one', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.questions.push(newQuestion())
+    expect(staleExplanations(edit, view)).toEqual(new Set())
+  })
+})
+
+describe('isBlankDraft', () => {
+  it('is true only when nothing was written', () => {
+    const view = base()
+    expect(isBlankDraft(view)).toBe(false)
+    expect(isBlankDraft({ ...view, title: '', goal: '', slides: [], questions: [] })).toBe(true)
   })
 })

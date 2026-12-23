@@ -15,7 +15,7 @@ import { agentRun, tidyUpJob } from '../server/jobs/registry.ts'
 import { startWorker } from '../server/worker/worker.ts'
 import { defaultCases, type Case, type Turn } from './cases.ts'
 import { indexLessons } from '../server/lessons/index-lessons.ts'
-import { createDraftFixture, createFixtures, draftSlides, serviceClient, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
+import { createDraftFixture, createFixtures, draftExplanations, draftSlides, serviceClient, finishLesson, newMember, seedAway, seedJournal, storeWrongAttempt, type Fixtures, type Stack } from './fixtures.ts'
 import { grade, sentences, type Facts, type Run, type Verdict } from './graders.ts'
 
 // `npm run eval`: runs the cases through the real start and the real run loop, on the configured model, and grades each
@@ -111,7 +111,7 @@ async function play(c: Case, every: Case | undefined, ctx: { sql: Sql; stack: St
   const text = parts.filter((p) => p.type === 'text').map((p) => p.text ?? '').join('\n')
   const memories = (await sql`select body from public.companion_memories where member_id = ${member.id} and not is_deleted order by created_at`).map((r) => r.body as string)
   const journal = (await sql`select title, body from public.companion_journal_entries where member_id = ${member.id} and not is_deleted order by day`) as unknown as { title: string; body: string }[]
-  const stored: Run = { steps, memories, journal, ...(draft ? { draft: { before: draft.slides, after: await draftSlides(stack, draft.lessonId) } } : {}), reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
+  const stored: Run = { steps, memories, journal, ...(draft ? { draft: { before: draft.slides, after: await draftSlides(stack, draft.lessonId), explanations: await draftExplanations(stack, draft.lessonId) } } : {}), reply: { text: parts.length > 0 && !parts.some((p) => p.type === 'declined') ? text : null, declined: parts.find((p) => p.type === 'declined')?.topic ?? null } }
   const [totals] = await sql`select coalesce(sum(input_tokens), 0)::int as i, coalesce(sum(output_tokens), 0)::int as o from public.agent_run_steps where run_id = any(${runIds})`
   const [row] = await sql`select definition_hash from public.agent_runs where id = ${runId}`
 

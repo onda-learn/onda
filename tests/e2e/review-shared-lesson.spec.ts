@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { storeObject } from '@/server/privileged/storage'
 import { seed } from '@/supabase/seed'
-import { lessonTree, service, stored, update } from '@/tests/support/onda-db'
+import { insert, lessonTree, service, share, stored, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
 // An admin finds the lessons that wait, reads one with its answers, declines it and approves another (E11-REQ-50..54).
@@ -59,9 +60,9 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
 
   // A decline needs a note, and the lesson leaves the list.
   await page.getByRole('button', { name: m('lessonReview.decline'), exact: true }).click()
-  await expect(page.getByRole('button', { name: m('lessonReview.send') })).toBeDisabled()
+  await expect(page.getByRole('button', { name: m('lessonReview.decline'), exact: true })).toBeDisabled()
   await page.getByLabel(m('lessonReview.noteLabel')).fill('Add one more example.')
-  await page.getByRole('button', { name: m('lessonReview.send') }).click()
+  await page.getByRole('button', { name: m('lessonReview.decline'), exact: true }).click()
   await expect(page).toHaveURL(/\/profile$/)
   await expect(list.getByRole('listitem').filter({ hasText: tag })).toHaveCount(1)
   expect(await stored('lessons', { id: first.lessonId })).toMatchObject({ status: 'shared', decline_note: 'Add one more example.' })
@@ -80,4 +81,21 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
   await member.goto('/lessons')
   await expect(member.getByText(`Second ${tag}`)).toBeVisible()
   await context.close()
+})
+
+test('an admin sees the image of a slide on the review screen (E11-REQ-51, 60)', async ({ page }) => {
+  const [admin, author] = [await newMember('Ada', true), await newMember('Lan')]
+  const t = await lessonTree({ authorId: author.id })
+  const file = (await insert('files', { purpose: 'slide_image', filename: 'a.png', media_type: 'image/png', size_bytes: 1, status: 'verified', created_by: author.id })).id as string
+  const up = await storeObject(service, { id: file, purpose: 'slide_image' }, readFileSync('supabase/seed-data/sample-slide.png'), 'image/png')
+  expect(up.success).toBe(true)
+  const slides = { slides: [{ id: crypto.randomUUID(), layout: 'image', title: 'Look', image: { file_id: file, alt: 'A lighthouse' } }] }
+  await insert('lesson_activities', { lesson_id: t.lessonId, kind: 'slides', position: 3, content: slides })
+  await share(t.lessonId)
+
+  await signInAs(page, admin)
+  await page.goto(`/lessons/${t.lessonId}/review`)
+  const shown = page.getByRole('img', { name: 'A lighthouse' })
+  await expect(shown).toBeVisible()
+  expect(await shown.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 })

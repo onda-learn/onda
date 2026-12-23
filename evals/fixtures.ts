@@ -171,3 +171,10 @@ export async function draftSlides(stack: Stack, lessonId: string): Promise<unkno
   if (error) throw new Error(`fixture draft slides: ${error.message}`)
   return (data?.content as { slides?: unknown[] } | undefined)?.slides ?? []
 }
+
+// The explanation of every choice of the draft's quiz, as stored.
+export async function draftExplanations(stack: Stack, lessonId: string): Promise<string[]> {
+  const { data, error } = await serviceClient(stack).from('quiz_question_keys').select('key').eq('lesson_id', lessonId)
+  if (error) throw new Error(`fixture draft explanations: ${error.message}`)
+  return data.flatMap((r) => Object.values((r.key as { explanations?: Record<string, string> }).explanations ?? {}))
+}
