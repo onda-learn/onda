@@ -3,8 +3,8 @@ title: Take or resume a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
-description: "How a learner takes a lesson from video to quiz to summary, and resumes after leaving."
+updated: 2026-12-23
+description: "How a learner takes a lesson from video or slides to quiz to summary, and resumes after leaving."
 audience: [learner]
 shipped: true
 related: [README.md, ../features/companion.md, ../features/my-ocean.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, recover-account.md]
@@ -26,10 +26,10 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 ## Flow
 
 1. The learner signs in and lands on the [home page](../features/my-ocean.md#the-home-page). They tap Keep learning, which opens the lesson at its saved position, open a [course map](../features/courses.md#course-map) from a course card and continue from the current stop, or pick any lesson from the Lessons tab of the bottom bar. A lesson needs no enrollment. Onda shows the first activity or the saved position and tells the learner who can see their progress.
-2. The learner watches a video. If a quiz follows, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it.
+2. The learner watches a video or reads [slides](../features/lesson-activities.md#slides). If a quiz follows a video, Onda shows the first question as soon as playback ends. If another video follows, the learner can start it. On slides, the learner moves by the controls, a swipe or the arrow keys. On the last slide, Onda saves the activity and offers the next one.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. The learner retries or continues after feedback. Onda saves progress by activity.
-5. On the video, the quiz and the summary, the learner can open [Mây](../features/companion.md#where-the-learner-meets-may) and ask. Opening the conversation pauses the video, and returning resumes it if it was playing. Nothing about Mây shows when the organization has configured no AI model. Mây changes nothing that the lesson earns or saves.
+5. On the video, the slides, the quiz and the summary, the learner can open [Mây](../features/companion.md#where-the-learner-meets-may) and ask. Opening the conversation pauses the video, and returning resumes it if it was playing. Nothing about Mây shows when the organization has configured no AI model. Mây changes nothing that the lesson earns or saves.
 6. The learner can stop, sign out and return later. After the final activity, Onda shows the summary. It lists the [rewards](../features/my-ocean.md#the-lesson-summary) that finishing earned, one line each, and none for a repeat that earned nothing. The learner can open [My Ocean](../features/my-ocean.md) from the summary or the home page. From a summary that earned a coral, that coral grows in once. The summary's back action leads to the home page. The header link and other "back to lessons" links lead to the Lessons tab.
 
 ## Sequence
@@ -53,4 +53,4 @@ In a four-step lesson, leave at activity three and sign back in. Check that Onda
 
 ## Failures
 
-If a video pauses or fails, it stays incomplete. Use Retry to load it again. If the next quiz does not appear automatically, use the manual quiz action. If an answer does not reach the server, Onda keeps the choice. Use Retry to send it again. If a progress save fails, use Retry saving. If the lesson is deleted or your account is suspended, Onda shows that the lesson is no longer available and no lesson content. If Mây cannot reply, a short notice offers to try again, and the learner's message stays. The lesson itself is not affected. If sign-in fails because of a forgotten password, [recover the account](recover-account.md).
+If a video pauses or fails, it stays incomplete. If the save at the last slide fails, use Retry saving. Use Retry to load it again. If the next quiz does not appear automatically, use the manual quiz action. If an answer does not reach the server, Onda keeps the choice. Use Retry to send it again. If a progress save fails, use Retry saving. If the lesson is deleted or your account is suspended, Onda shows that the lesson is no longer available and no lesson content. If Mây cannot reply, a short notice offers to try again, and the learner's message stays. The lesson itself is not affected. If sign-in fails because of a forgotten password, [recover the account](recover-account.md).

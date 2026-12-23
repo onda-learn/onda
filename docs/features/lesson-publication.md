@@ -23,8 +23,9 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 
 | Part | Rule |
 | --- | --- |
-| Lesson | Has a title and one goal. Has at least one Video and one Quiz. |
+| Lesson | Has a title and one goal. Has at least one Video or one Slides activity, and at least one Quiz. |
 | Video | Has one source: an accepted link, or an uploaded file that Onda has verified. |
+| Slides | Follows the slide shape: 1 to 10 slides, each with only the fields of its layout. |
 | Quiz | Has at least one question. |
 | Question | Has at least two choices and exactly one correct choice. Every choice has an explanation. |
  The preview follows the [activity order](lesson-activities.md) learners will see. [Supporting material](lesson-media.md) is optional.

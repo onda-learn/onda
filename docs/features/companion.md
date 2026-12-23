@@ -24,15 +24,16 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 
 ## Where the learner meets Mây
 
-- The video, the quiz and the lesson summary each show one small Mây card. Closed, it is one invitation. Nothing else in the lesson mentions Mây.
+- The video, the slides, the quiz and the lesson summary each show one small Mây card. Closed, it is one invitation. Nothing else in the lesson mentions Mây.
 - Open, the card offers quick questions and shows Mây's reply in place:
   - on a video: explain this part, or give another example;
+  - on a slide: explain this part, or give another example, then a way back to reading;
   - on a quiz, before the learner checks: a hint, up to two for each question, counted as "Hint 1/2" and "Hint 2/2". The count comes from the stored conversation, so a reload keeps it;
   - on the summary: a short role play. The choice opens the full-screen conversation, where the learner writes each reply. The card offers no reply buttons.
-- A quick question is a message in the conversation. It carries where the learner was: the step, the playback time or the question. It also carries the language of the interface, and Mây answers a quick question in that language. A typed message gets a reply in the language it was written in.
+- A quick question is a message in the conversation. It carries where the learner was: the step, the playback time, the slide or the question. It also carries the language of the interface, and Mây answers a quick question in that language. A typed message gets a reply in the language it was written in.
 - Each quick question starts Mây's method for it: explain and another example explain the passage, a hint guides with questions, and the role play practises the lesson's goal. A typed message starts none.
 - From the card the learner opens a full-screen conversation and writes freely. The card and the conversation are one thread.
-- The conversation's header names the lesson and where the learner was. One control returns there and says where: the video, the quiz or the lesson.
+- The conversation's header names the lesson and where the learner was. One control returns there and says where: the video, the slides, the quiz or the lesson.
 - A hint, a quick question and a role play earn and cost the learner nothing.
 - Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
 - The reply appears as Mây writes it. While it does, the learner cannot send another message. The learner can stop a reply while Mây is writing it. The text written so far stays in the conversation.
@@ -42,12 +43,13 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 
 ## What Mây knows about a lesson
 
-- Mây reads the lesson through three tools: the lesson's title and goal, the video's text around a moment, and one question with its choices. Each tool acts as the learner and reads only what the learner may read. A draft lesson, or a question of another lesson, is not found.
+- Mây reads the lesson through four tools: the lesson's title and goal, the video's text around a moment, the text of the slides, and one question with its choices. Each tool acts as the learner and reads only what the learner may read. A draft lesson, or a question of another lesson, is not found.
 - Mây reads the lesson of the conversation. It never takes another lesson from the learner's words.
 - Mây does not use a model's general knowledge to speak for the lesson. When the lesson does not cover a question, Mây says so.
 - Mây never names the correct choice before the learner checks an answer. It reads no answer key and no explanation. Once the learner has checked, Mây sees the choice they made and whether it was right.
 - For a hint, Mây guides with questions and does not hand over the answer. It follows the Socratic questioning method: one or two questions at a time, a short word of recognition first, a simpler question when the learner is stuck. When the learner asks Mây to explain a passage, Mây explains it. This choice is a product judgment, not a research finding.
 - To explain a passage of a video or give another example, Mây reads the video's [transcript](lesson-media.md#transcript) within one minute of the moment the learner paused. A Video without a transcript offers neither quick question. The learner can still write to Mây.
+- To explain a slide or give another example, Mây reads the lesson's slides as text and knows which slide the learner is on. It explains that slide and may use the others to place it.
 - In a role play, Mây plays a colleague, speaks in character and steps out after three replies to say what worked and one thing to try. The role play follows the lesson's goal and nothing else.
 
 ## What Mây knows about how Onda works
@@ -172,7 +174,7 @@ A member prepares a lesson by talking with Mây. [Lesson publication](lesson-pub
 
 - "Share what you know" starts a draft and opens its conversation. Each draft has its own conversation with Mây.
 - Mây asks what the member knows, who it is for and what a learner should remember. It asks one or two questions at a time.
-- Mây then drafts the title, the goal, the [slides](lesson-activities.md#planned-slides) and a quiz. Each question has its choices, the correct one and an explanation for every choice.
+- Mây then drafts the title, the goal, the [slides](lesson-activities.md#slides) and a quiz. Each question has its choices, the correct one and an explanation for every choice.
 - The lesson says what the author told Mây. Mây proposes wording, order and questions. It adds no fact the author did not give, and asks when something is missing.
 - The author changes the draft by asking Mây, or by hand. Mây reads the draft as it is now before each change.
 - Mây reports each change in one line. It never shares, publishes or removes a lesson.
