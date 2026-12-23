@@ -58,10 +58,10 @@ The learner's first screen, at `/`. It answers one question: what do I learn tod
 
    | State | Line (English) |
    | --- | --- |
-   | Nothing learned yet | Let's grow your first coral together. |
-   | Learned today | Lovely work today. |
-   | Last learned yesterday | Good to see you again. |
-   | Two or more days without learning | Welcome back, your reef is just as you left it. |
+   | Nothing learned yet | Meet Mây. |
+   | Learned today | Nice work today. |
+   | Last learned yesterday | Good to see you. |
+   | Two or more days without learning | Welcome back. |
 
    "Learned" means a learning day: a day with a completed activity, a submitted answer or a review rating, in the organization's time zone. No line mentions a missed day, a lost streak or a deadline. If the reef cannot be read, the greeting is the plain welcome.
 2. **Reef.** The island being built is the main picture, at full content width. The streak and the star total sit on it as two small chips with a solid background, each labelled in text for assistive technology. The streak chip waits until the streak is at least one day. The whole picture is the link to My Ocean, named in text for assistive technology, so no label covers the reef. On the full My Ocean screen, a press on the picture lifts a short burst of bubbles. The burst is decorative: it takes no focus, adds no control, is not announced and does not run with the reduced-motion preference.
