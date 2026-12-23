@@ -228,7 +228,7 @@ test('with reduced motion a press on the reef lifts no bubbles', async ({ page }
 })
 
 // E06-REQ-09.1, 09.2
-test('home lists each course as a card that opens its map; the Lessons tab holds the full grouped list', async ({ page }) => {
+test('home lists each course as a card that opens its map; the Lessons tab holds the full list', async ({ page }) => {
   await signInAs(page, await newMember())
   const row = page.getByRole('list', { name: m('home.courses') })
   const card = row.getByRole('listitem').filter({ hasText: COURSE })
@@ -246,15 +246,14 @@ test('home lists each course as a card that opens its map; the Lessons tab holds
   await expect(page).toHaveURL(/\/lessons$/)
 
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
-  const section = page.getByRole('region', { name: COURSE })
-  await expect(section.getByRole('link', { name: new RegExp(SAMPLE) })).toBeVisible()
-  await expect(section.getByRole('link', { name: m('lessonList.openMap') })).toBeVisible()
-  await expect(page.getByRole('heading', { level: 2, name: m('lessonList.otherLessons') })).toBeVisible()
+  const lesson = page.getByRole('link', { name: new RegExp(SAMPLE) })
+  await expect(lesson).toBeVisible()
+  await expect(page.getByRole('link', { name: COURSE }).first()).toBeVisible()
   // The tab is the list alone: no reef, no keep-learning action.
   await expect(page.locator('[data-reef]')).toHaveCount(0)
   await expect(keepLearning(page)).toHaveCount(0)
 
-  await section.getByRole('link', { name: new RegExp(SAMPLE) }).click()
+  await lesson.click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
 })
 

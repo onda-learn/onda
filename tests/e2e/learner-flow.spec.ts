@@ -53,19 +53,14 @@ const isAction = (r: { method(): string; headers(): Record<string, string> }) =>
 const progressOf = async (memberId: string) => (await service.from('activity_progress').select('activity_id').eq('member_id', memberId)).data ?? []
 const attemptsOf = async (memberId: string) => (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
-test('the list shows the course, its lectures and lessons, then the other lessons; one tap opens a lesson (E01-REQ-01)', async ({ page }) => {
+test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({ page }) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
-  const names = await page.locator('h2, h3, a[href^="/lessons/"]').evaluateAll((els) => els.map((e) => e.querySelector('span')?.textContent ?? e.textContent ?? ''))
-  const at = (text: string) => names.findIndex((n) => n.startsWith(text))
-  expect(at('Asking better questions')).toBeGreaterThanOrEqual(0)
-  expect(at('Asking better questions')).toBeLessThan(at('Open questions'))
-  expect(at('Open questions')).toBeLessThan(at('Open and closed questions'))
-  expect(at('Open and closed questions')).toBeLessThan(at('Follow-up questions'))
-  expect(at('Follow-up questions')).toBeLessThan(at('Ask follow-up questions'))
-  expect(at('Ask follow-up questions')).toBeLessThan(at(m('lessonList.otherLessons')))
-  expect(at(m('lessonList.otherLessons'))).toBeLessThan(at('Questions that open a one-on-one'))
-  expect(at('Listen before you ask (draft)')).toBe(-1)
+  const titles = await page.locator('main a[href^="/lessons/"] > span:first-child').allTextContents()
+  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)))
+  expect(titles).toEqual(expect.arrayContaining(['Ask follow-up questions', 'Open and closed questions', 'Questions that open a one-on-one']))
+  expect(titles).not.toContain('Listen before you ask (draft)')
+  await expect(page.getByRole('link', { name: 'Asking better questions' }).first()).toBeVisible()
 
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)

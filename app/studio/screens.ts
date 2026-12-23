@@ -3,7 +3,7 @@ const defs = {
   'sign-in': { title: 'Sign in', states: ['form', 'submitting', 'error', 'unavailable', 'code-email', 'code-email-error', 'code', 'code-error', 'code-resent', 'code-unavailable'] },
   'set-password': { title: 'Set password with display name', states: ['form', 'recovery', 'submitting', 'name-error', 'password-error', 'unavailable', 'expired-link', 'name-only', 'name-only-error', 'nickname-error'] },
   home: { title: 'Home: greeting, reef, keep learning, courses', states: ['courses', 'plain', 'back', 'first', 'empty', 'all-done', 'no-courses', 'reef-failed', 'long-names', 'second-island', 'may', 'review', 'share', 'my-courses'] },
-  lessons: { title: 'Lessons tab: courses and lessons', states: ['courses', 'empty', 'many', 'no-match', 'none'] },
+  lessons: { title: 'Lessons tab: all lessons', states: ['many', 'no-match', 'none'] },
   explore: { title: 'Explore: course cover cards', states: ['many', 'few', 'no-match', 'none'] },
   'course-map': { title: 'Course map', states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'] },
   video: { title: 'Lesson video', states: ['ready', 'loading', 'error', 'ended', 'save-failed', 'from-review', 'captions', 'card', 'card-reply', 'card-waiting', 'card-failed', 'card-no-transcript', 'not-reviewed', 'by-member'] },
