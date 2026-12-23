@@ -61,6 +61,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset && npm run db:seed",
     "db:types": "supabase gen types typescript --schema public > server/supabase/database.types.ts",
-    "db:seed": "node supabase/seed.ts"
+    "db:seed": "node supabase/seed.ts",
+    "db:migrate": "node --env-file-if-exists=.env.local server/migrations/main.ts"
   }
 }

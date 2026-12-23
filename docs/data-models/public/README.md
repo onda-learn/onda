@@ -84,6 +84,14 @@ erDiagram
   members ||--o{ review_ratings : "owns"
 ```
 
+## Migration version
+
+`public.latest_migration_version()` returns the newest version that `supabase_migrations.schema_migrations` records, or null when none. **Built.**
+
+- Only `service_role` may execute it. The server calls it for the [version report](../../features/installation-and-upgrades.md).
+- It runs with its owner's rights, because the migration table is not in `public`.
+- It returns no other column.
+
 ## Shared rules
 
 - Every table follows the [rules for every table](../README.md#rules-for-every-table).
