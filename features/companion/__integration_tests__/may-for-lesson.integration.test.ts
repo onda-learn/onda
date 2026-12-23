@@ -26,7 +26,7 @@ describe('mayForLesson (E04-REQ-75)', () => {
   it('names none for a lesson the learner cannot read, and still names the Video for one who can', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
-    const draft = await lessonTree()
+    const draft = await lessonTree({ authorId: admin.id })
     await update('lesson_activities', { id: draft.videoId }, { transcript: [{ start: 0, text: 'x' }] })
     const view = { id: draft.lessonId, title: 'T', activities: [] }
     expect((await mayForLesson(admin.client, admin.id, view))?.transcribed).toEqual([draft.videoId])

@@ -40,6 +40,7 @@ describe('indexLessons', () => {
     const done = await lesson()
     const kept = await piece(done.lessonId, model)
     const draft = await transcriptLesson()
+    const shared = await transcriptLesson({ shared: true })
     const deleted = await lesson({ deleted: true })
 
     await indexLessons(sql, { env: envFor(model) })
@@ -50,6 +51,8 @@ describe('indexLessons', () => {
     ])
     expect((await piecesOf(done.lessonId)).map((p) => p.id)).toEqual([kept.id])
     expect(await piecesOf(draft.lessonId)).toEqual([])
+    // E11-REQ-15: a shared lesson is not indexed until it is published.
+    expect(await piecesOf(shared.lessonId)).toEqual([])
     expect(await piecesOf(deleted.lessonId)).toEqual([])
   })
 

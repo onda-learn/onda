@@ -4,16 +4,22 @@ import { ProfileScreen } from '@/features/access/components/profile-screen'
 import { removeAllMayMemoryAction, removeMayMemoryAction } from '@/features/companion/actions/may-memory-mutation-actions'
 import { MayMemory } from '@/features/companion/components/may-memory'
 import { mayMemoryForProfile } from '@/features/companion/services/may-memory'
+import { deleteDraftAction } from '@/features/lessons/actions/lesson-mutation-actions'
+import { MyLessons } from '@/features/lessons/components/my-lessons'
+import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 export default function Page() {
   return memberPage(async ({ client, memberId, profile }) => {
     // With no model configured, or a failed read, the section stays out.
     const memory = await mayMemoryForProfile(client, memberId)
+    // A failed read leaves the section out, like the memory.
+    const lessons = await listMyLessons(client, memberId)
     return (
       <ScreenShell nav={{ current: 'me' }}>
         <MayEntry from="profile" />
         <ProfileScreen displayName={profile.display_name ?? ''} nickname={profile.nickname} avatar={profile.avatar}>
+          {lessons.success && <MyLessons initial={lessons.data} remove={deleteDraftAction} />}
           {memory && <MayMemory initial={memory} remove={removeMayMemoryAction} removeAll={removeAllMayMemoryAction} />}
         </ProfileScreen>
       </ScreenShell>

@@ -36,14 +36,12 @@ One document or note kept with a lesson. **Built.**
 
 ## CRUD permissions
 
-Profile `admin-only`.
-
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Per profile. |
-| **Read** | Admin | Per profile. |
-| **Update** | Admin | Per profile. |
-| **Delete** | Admin | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
+| **Create** | Creator | The creator of the lesson, while it is a draft. |
+| **Read** | Creator, Admin | The creator of the lesson, in every status. An admin, once the lesson is shared or published. |
+| **Update** | Creator | The creator of the lesson, while it is a draft. |
+| **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
 
 ## Notes
 

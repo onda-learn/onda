@@ -18,6 +18,7 @@ let admin: Caller
 let member: Caller
 let published: { lessonId: string; videoId: string }
 let draft: { lessonId: string }
+let sharedLesson: { lessonId: string }
 const ids: Record<string, string> = {}
 const openText = `Open questions begin with what or how ${crypto.randomUUID().slice(0, 8)}.`
 
@@ -34,6 +35,7 @@ beforeAll(async () => {
   ;[admin, member] = await Promise.all([newCaller({ is_admin: true }), newCaller()])
   published = await transcriptLesson({ title: `Published ${crypto.randomUUID()}`, publishedBy: admin.id })
   draft = await transcriptLesson({ title: 'Draft lesson' })
+  sharedLesson = await transcriptLesson({ title: 'Shared lesson', shared: true })
   const add = async (lessonId: string, name: string, position: number, text: string, extra = {}) => {
     ids[name] = (await piece(lessonId, model, { position, text, embedding: JSON.stringify(fakeEmbedding(text)), ...extra })).id as string
   }
@@ -41,6 +43,7 @@ beforeAll(async () => {
   await add(published.lessonId, 'two', 2, openText)
   await add(published.lessonId, 'three', 3, 'Third piece, after the open one.', { kind: 'transcript', activity_id: published.videoId, start_seconds: 40.5 })
   await add(draft.lessonId, 'draft', 1, openText)
+  await add(sharedLesson.lessonId, 'shared', 1, openText)
 })
 beforeEach(() => {
   vi.stubEnv('ONDA_MODEL_EMBEDDING', model)
@@ -60,6 +63,8 @@ describe('search_lessons', () => {
     const found = pieces(await call('search_lessons', member, { question: openText }))
     expect(found[0]).toEqual({ ref: ids.two, lesson: expect.stringMatching(/^Published /), kind: 'summary', text: openText })
     expect(found.map((p) => p.ref)).not.toContain(ids.draft)
+    // A shared lesson is not listed or searched until it is published (E11-REQ-15).
+    expect(found.map((p) => p.ref)).not.toContain(ids.shared)
     expect(JSON.stringify(found)).not.toContain('Draft lesson')
   })
 
@@ -99,8 +104,8 @@ describe('read_lesson_part', () => {
     expect(part.at(-1)).toMatchObject({ kind: 'transcript', start: 40.5, text: 'Third piece, after the open one.' })
   })
 
-  it('does not find a piece of a draft, a made-up reference or a malformed one', async () => {
-    for (const ref of [ids.draft!, crypto.randomUUID(), 'not-a-uuid', '', "' or 1=1 --"]) {
+  it('does not find a piece of a draft or a shared lesson, a made-up reference or a malformed one', async () => {
+    for (const ref of [ids.draft!, ids.shared!, crypto.randomUUID(), 'not-a-uuid', '', "' or 1=1 --"]) {
       expect(await call('read_lesson_part', member, { ref }), ref).toMatchObject({ ok: false, code: 'not_found' })
     }
   })

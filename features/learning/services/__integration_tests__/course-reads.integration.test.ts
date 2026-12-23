@@ -10,19 +10,20 @@ beforeAll(async () => {
 
 type Opts = { status?: 'draft' | 'published'; theme?: string }
 
-// One published course: lecture 1 holds a published lesson and a draft one, lecture 2 holds a draft one only,
+// One published course: lecture 1 holds a published lesson, a draft one and a shared one (E11-REQ-15), lecture 2 holds a draft one only,
 // lecture 3 holds a second published lesson.
 async function course({ status = 'published', theme }: Opts = {}) {
   const published = await lessonTree({ publishedBy: c.admin.id })
   const second = await lessonTree({ publishedBy: c.admin.id })
   const draft = await lessonTree()
+  const shared = await lessonTree({ authorId: c.member.id, shared: true })
   const courseId = (await insert('courses', { title: 'Map course', status, ...(theme ? { theme } : {}) })).id as string
   const lecture = async (position: number, ...lessonIds: string[]) => {
     const lectureId = (await insert('lectures', { course_id: courseId, title: `Lecture ${position}`, position })).id as string
     for (const [i, lessonId] of lessonIds.entries())
       await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: i + 1 })
   }
-  await lecture(1, published.lessonId, draft.lessonId)
+  await lecture(1, published.lessonId, draft.lessonId, shared.lessonId)
   await lecture(2, (await lessonTree()).lessonId)
   await lecture(3, second.lessonId)
   return { courseId, published, second }
@@ -33,7 +34,7 @@ const complete = async (memberId: string, t: { lessonId: string; videoId: string
 }
 
 describe('getCourseMap (E05-REQ-01.2, 05.3)', () => {
-  it('shows a member the published lessons in order and hides a draft lesson and an empty lecture', async () => {
+  it('shows a member the published lessons in order and hides a draft lesson, a shared lesson and an empty lecture', async () => {
     const { courseId, published, second } = await course()
     const r = await getCourseMap(c.member.client, c.member.id, courseId)
     if (!r.success) throw new Error('map expected')

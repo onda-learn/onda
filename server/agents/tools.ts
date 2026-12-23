@@ -31,7 +31,7 @@ const lessonOf = ({ conversation }: BodyContext) => {
   return conversation.lessonId
 }
 
-// RLS decides what the member may read: a draft, a deleted lesson and a lesson of a suspended member all come back as not found.
+// RLS decides what the member may read: another member's draft, a deleted lesson and a lesson of a suspended member all come back as not found.
 const getLesson = defineTool({
   key: 'get_lesson',
   description: 'Read the title, the goal and the content language of the lesson.',
@@ -149,7 +149,7 @@ const searchLessonsTool = defineTool({
     const found = await searchLessonsAs(ctx.db, question, { limit: 5 })
     if (!found.ok) return { unavailable: true }
     if (found.hits.length === 0) return { pieces: [] }
-    const rows = await ctx.db((tx) => tx<PieceRow[]>`select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join public.lessons l on l.id = p.lesson_id where p.id in ${tx(found.hits.map((h) => h.id))}`)
+    const rows = await ctx.db((tx) => tx<PieceRow[]>`select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join public.lessons l on l.id = p.lesson_id where p.id in ${tx(found.hits.map((h) => h.id))} and l.status = 'published'`)
     const byId = new Map(rows.map((r) => [r.id, r]))
     return { pieces: found.hits.flatMap((h) => (byId.has(h.id) ? [piece(byId.get(h.id)!)] : [])) }
   },
@@ -169,7 +169,7 @@ const readLessonPart = defineTool({
       (tx) => tx<PieceRow[]>`
         with at as (select lesson_id, position from public.lesson_passages where id = ${ref})
         select p.id, l.title, p.kind, p.start_seconds, p.text from public.lesson_passages p join at on at.lesson_id = p.lesson_id join public.lessons l on l.id = p.lesson_id
-        where p.position between at.position - 1 and at.position + 1 order by p.position`,
+        where p.position between at.position - 1 and at.position + 1 and l.status = 'published' order by p.position`,
     )
     if (rows.length === 0) throw new ToolError('not_found', 'No such piece is available to you.')
     return { pieces: rows.map(piece) }
@@ -211,7 +211,7 @@ const getLearningPath = defineTool({
       const ratings = await tx`select created_at, ends_review from public.review_ratings where member_id = ${me}`
       const lessonIds = [...new Set([...progress, ...answers].map((r) => r.lesson_id as string))]
       const questionIds = [...new Set(answers.map((r) => r.question_id as string))]
-      const lessons = lessonIds.length === 0 ? [] : await tx`select id, title from public.lessons where id in ${tx(lessonIds)}`
+      const lessons = lessonIds.length === 0 ? [] : await tx`select id, title from public.lessons where id in ${tx(lessonIds)} and status = 'published'`
       const counts = lessonIds.length === 0 ? [] : await tx`select lesson_id, count(*)::int as n from public.lesson_activities where lesson_id in ${tx(lessonIds)} group by lesson_id`
       const questions = questionIds.length === 0 ? [] : await tx`select id, content->>'prompt' as prompt from public.quiz_questions where id in ${tx(questionIds)}`
       const [due] = await tx`select 1 as waits from public.review_session(${now.toISOString()}, ${day.start.toISOString()}, ${day.end.toISOString()}) limit 1`

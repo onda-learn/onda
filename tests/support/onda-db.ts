@@ -129,6 +129,9 @@ export async function publish(lessonId: string, publisherId: string) {
   await update('lessons', { id: lessonId }, { status: 'published', published_at: new Date().toISOString(), published_by: publisherId })
 }
 
+// The owner connection moves a lesson to `shared`, as the function of a later story will.
+export const share = (lessonId: string) => update('lessons', { id: lessonId }, { status: 'shared', shared_at: new Date().toISOString() })
+
 export async function newFile(purpose: 'video' | 'source_document' = 'video') {
   return (await insert('files', { purpose, filename: 'a.mp4', media_type: 'video/mp4', size_bytes: 10 })).id as string
 }
@@ -136,8 +139,9 @@ export async function newFile(purpose: 'video' | 'source_document' = 'video') {
 export type Tree = { lessonId: string; videoId: string; quizId: string; questionId: string; sourceId: string }
 
 // A lesson with a Video, a Quiz with one question and its key, and one note.
-export async function lessonTree(state: { publishedBy?: string; deleted?: boolean } = {}): Promise<Tree> {
-  const lessonId = await draftLesson()
+// `authorId` is the lesson's author. Without one the lesson has no author, so no member reads it while it is a draft.
+export async function lessonTree(state: { authorId?: string; publishedBy?: string; shared?: boolean; deleted?: boolean } = {}): Promise<Tree> {
+  const lessonId = await draftLesson(state.authorId ? { created_by: state.authorId } : {})
   const videoId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const content = questionContent()
@@ -148,6 +152,7 @@ export async function lessonTree(state: { publishedBy?: string; deleted?: boolea
     key: { correct_choice_id: content.choices[0]!.id, explanations: { [content.choices[0]!.id]: 'Yes', [content.choices[1]!.id]: 'No' } },
   })
   const sourceId = (await insert('lesson_sources', { lesson_id: lessonId, kind: 'note', content: { text: 'Note' } })).id as string
+  if (state.shared) await share(lessonId)
   if (state.publishedBy) await publish(lessonId, state.publishedBy)
   if (state.deleted) await update('lessons', { id: lessonId }, { is_deleted: true })
   return { lessonId, videoId, quizId, questionId, sourceId }

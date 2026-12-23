@@ -85,7 +85,7 @@ describe('a tool acts as the member', () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
     const published = await publishedLesson(admin)
-    const draft = await draftLesson()
+    const draft = await draftLesson({ created_by: admin.id })
     const deleted = await publishedLesson(admin)
     await update('lessons', { id: deleted }, { is_deleted: true })
 
@@ -94,12 +94,12 @@ describe('a tool acts as the member', () => {
     expect(await callGetLesson(member, deleted)).toMatchObject({ ok: false, code: 'not_found' })
   })
 
-  it('finds a draft for an admin, and still not a deleted lesson', async () => {
+  it('finds a draft for its author, and still not a deleted lesson', async () => {
     const admin = await newCaller({ is_admin: true })
-    const draft = await draftLesson({ title: 'Draft for admins' })
+    const draft = await draftLesson({ title: 'Draft for its author', created_by: admin.id })
     const deleted = await draftLesson()
     await update('lessons', { id: deleted }, { is_deleted: true })
-    expect(await callGetLesson(admin, draft)).toMatchObject({ ok: true, value: { title: 'Draft for admins' } })
+    expect(await callGetLesson(admin, draft)).toMatchObject({ ok: true, value: { title: 'Draft for its author' } })
     expect(await callGetLesson(admin, deleted)).toMatchObject({ ok: false, code: 'not_found' })
   })
 
@@ -117,14 +117,14 @@ describe('a tool acts as the member', () => {
     try {
       const admin = await newCaller({ is_admin: true })
       const member = await newCaller()
-      const draft = await draftLesson({ title: 'Draft on one connection' })
+      const draft = await draftLesson({ title: 'Draft on one connection', created_by: admin.id })
       // After a set_config that reverted, Postgres keeps the setting as an empty string, which auth.uid() reads as no member.
       const state = async () =>
         (await one`select current_user as who, coalesce(current_setting('request.jwt.claims', true), '') as claims, auth.uid() as uid, current_setting('statement_timeout') as timeout, current_setting('transaction_read_only') as read_only`)[0]
       const before = await state()
       expect(before).toMatchObject({ who: 'postgres', claims: '', uid: null })
 
-      // An admin reads the draft, then a member on the same connection does not.
+      // Its author reads the draft, then a member on the same connection does not.
       expect(await callGetLesson(admin, draft, one)).toMatchObject({ ok: true })
       expect(await state()).toEqual(before)
       expect(await callGetLesson(member, draft, one)).toMatchObject({ ok: false, code: 'not_found' })
@@ -139,16 +139,17 @@ describe('a tool acts as the member', () => {
     }
   })
 
-  const insertLesson = (key: string, level: 'read' | 'write') =>
-    defineTool({ key, description: 'Adds a draft lesson.', level, schema: z.strictObject({}), allow: () => true, run: async (_a, { db }) => db((tx) => tx`insert into public.lessons (title, goal, content_language) values ('Tool draft', 'Goal', 'en') returning id`) })
-  const run = (tool: ReturnType<typeof insertLesson>, who: Caller) => runTool(tool, {}, { sql, member: asRun(who), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
+  // A course is the write only an admin may make: any member may now start a draft lesson.
+  const insertCourse = (key: string, level: 'read' | 'write') =>
+    defineTool({ key, description: 'Adds a draft course.', level, schema: z.strictObject({}), allow: () => true, run: async (_a, { db }) => db((tx) => tx`insert into public.courses (title) values ('Tool draft') returning id`) })
+  const run = (tool: ReturnType<typeof insertCourse>, who: Caller) => runTool(tool, {}, { sql, member: asRun(who), agent: may, conversation: noConversation, loaded: new Set(), gates: new Map(), calls: 0 })
 
   it('lets a write tool write only what the member may, and never lets a read tool write', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()
-    expect(await run(insertLesson('add_lesson', 'write'), admin)).toMatchObject({ ok: true, value: [{ id: expect.any(String) }] })
-    expect(await run(insertLesson('add_lesson', 'write'), member)).toMatchObject({ ok: false, code: 'tool_failed' })
-    expect(await run(insertLesson('add_lesson', 'read'), admin)).toMatchObject({ ok: false, code: 'tool_failed' })
+    expect(await run(insertCourse('add_course', 'write'), admin)).toMatchObject({ ok: true, value: [{ id: expect.any(String) }] })
+    expect(await run(insertCourse('add_course', 'write'), member)).toMatchObject({ ok: false, code: 'tool_failed' })
+    expect(await run(insertCourse('add_course', 'read'), admin)).toMatchObject({ ok: false, code: 'tool_failed' })
   })
 })
 

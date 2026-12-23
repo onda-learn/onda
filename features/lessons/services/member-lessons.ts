@@ -1,0 +1,51 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { requireActiveMember } from '@/server/auth/active-member'
+import { fail, ok, type Result } from '@/server/result'
+import type { Database } from '@/server/supabase/database.types'
+
+type Client = SupabaseClient<Database>
+export type MyLessonState = 'draft' | 'shared' | 'published'
+export type MyLesson = { id: string; title: string; state: MyLessonState }
+
+function unavailable(where: string, error: { code?: string; message: string }): Result<never> {
+  console.error(`member-lessons ${where}: ${error.code ?? 'error'}: ${error.message}`)
+  return fail('unavailable')
+}
+
+const stateOf = (status: string): MyLessonState => (status === 'shared' || status === 'published' ? status : 'draft')
+
+// Every lesson the member wrote, newest first. RLS also shows other members' shared and published lessons, so the author filter is the list.
+export async function listMyLessons(client: Client, memberId: string): Promise<Result<MyLesson[]>> {
+  const { data, error } = await client
+    .from('lessons')
+    .select('id, title, status')
+    .eq('created_by', memberId)
+    .eq('is_deleted', false)
+    .order('created_at', { ascending: false })
+    .order('id')
+  if (error) return unavailable('listMyLessons', error)
+  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', state: stateOf(l.status) })))
+}
+
+// The database sets the author from the session, so the member id is only for the active check.
+export async function createDraft(client: Client, memberId: string, contentLanguage: string): Promise<Result<{ id: string }>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { data, error } = await client.from('lessons').insert({ content_language: contentLanguage }).select('id').single()
+  if (error) return unavailable('createDraft', error)
+  return ok({ id: data.id })
+}
+
+// Only the author's own draft: RLS refuses another's, and the filters refuse a lesson that has left draft.
+export async function deleteDraft(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
+  const { data, error } = await client
+    .from('lessons')
+    .update({ is_deleted: true })
+    .eq('id', lessonId)
+    .eq('created_by', memberId)
+    .eq('status', 'draft')
+    .eq('is_deleted', false)
+    .select('id')
+  if (error) return unavailable('deleteDraft', error)
+  return data.length > 0 ? ok(null) : fail('not_found')
+}

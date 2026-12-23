@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { insert, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+
+const mayMemoryTitle = (JSON.parse(readFileSync('messages/en.json', 'utf8')) as { mayMemory: { title: string } }).mayMemory.title
 
 // With no model configured (this project's app copy has none), the profile has no section on what Mây remembers (E10-REQ-33).
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
@@ -19,6 +22,6 @@ test('the profile shows no section on what Mây remembers, even for a learner wi
   await signInAs(page, { email, password })
   await page.goto('/profile')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-  await expect(page.getByRole('region')).toHaveCount(0)
+  await expect(page.getByRole('region', { name: mayMemoryTitle })).toHaveCount(0)
   await expect(page.getByText('Likes short lessons.')).toHaveCount(0)
 })
