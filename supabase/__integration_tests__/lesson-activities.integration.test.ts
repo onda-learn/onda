@@ -108,12 +108,52 @@ describe('lesson_activities: constraints', () => {
     expect(await stored(table, { id: tree.videoId })).toMatchObject({ position: 2 })
   })
 
-  it('accepts only video or quiz as kind, and never changes it', async () => {
+  it('accepts only video, slides or quiz as kind, and never changes it', async () => {
     const lessonId = await draftLesson()
     expect(await errorCode(c.admin.client.from(table).insert({ ...quizRow(lessonId), kind: 'reading' }))).toBe('23514')
     const { videoId } = await lessonTree()
     const { error } = await service.from(table).update({ kind: 'quiz', content: {} }).eq('id', videoId)
     expect(error?.code).toBe('23514')
+  })
+
+  it('keeps Slides to the slide shape, at every write', async () => {
+    const lessonId = await draftLesson()
+    const id = () => crypto.randomUUID()
+    const deck = (slides: unknown[]) => ({ id: id(), lesson_id: lessonId, kind: 'slides', position: 1, content: { slides } })
+    const title = () => ({ id: id(), layout: 'title', title: 'Hello' })
+    const points = (n: number) => ({ id: id(), layout: 'points', title: 'Why', points: Array.from({ length: n }, (_, i) => `Point ${i}`) })
+    const bad = [
+      ['11 slides', Array.from({ length: 11 }, title)],
+      ['no slide', []],
+      ['an unknown layout', [{ id: id(), layout: 'gallery', title: 'x' }]],
+      ['6 points', [points(6)]],
+      ['a field of another layout', [{ ...title(), points: ['x'] }]],
+      ['a blank title', [{ ...title(), title: ' ' }]],
+      ['a title over 80 characters', [{ ...title(), title: 'x'.repeat(81) }]],
+      ['an image slide with no image', [{ id: id(), layout: 'image' }]],
+      ['a repeated slide id', [{ id: 'a0000000-0000-4000-8000-000000000000', layout: 'title', title: 'a' }, { id: 'a0000000-0000-4000-8000-000000000000', layout: 'title', title: 'b' }]],
+    ] as const
+    for (const [name, slides] of bad) expect(await errorCode(c.admin.client.from(table).insert(deck([...slides]))), name).toBe('23514')
+    expect(await errorCode(c.admin.client.from(table).insert({ ...deck([title()]), content: { slides: [title()], extra: 1 } }))).toBe('23514')
+    expect(await errorCode(c.admin.client.from(table).insert({ ...deck([title()]), content: {} }))).toBe('23514')
+    const good = deck([
+      title(),
+      points(5),
+      { id: id(), layout: 'image', image: { file_id: id(), alt: 'A chart' } },
+      { id: id(), layout: 'quote', quote: 'Ask first.' },
+      { id: id(), layout: 'comparison', left: { label: 'Closed', points: ['Yes or no'] }, right: { label: 'Open', points: ['A story'] } },
+      { id: id(), layout: 'steps', title: 'Steps', steps: ['One', 'Two'] },
+    ])
+    expect(await canInsert(c.admin, table, good, { id: good.id })).toBe(true)
+    // A change that breaks the shape is refused too.
+    expect((await service.from(table).update({ content: { slides: [] } }).eq('id', good.id)).error?.code).toBe('23514')
+  })
+
+  it('sets file_id and a transcript only on a video, also for Slides', async () => {
+    const lessonId = await draftLesson()
+    const slides = { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } }
+    expect(await errorCode(c.admin.client.from(table).insert({ ...slides, id: crypto.randomUUID(), file_id: await newFile('video') }))).toBe('23514')
+    expect(await errorCode(c.admin.client.from(table).insert({ ...slides, id: crypto.randomUUID(), transcript: [{ start: 0, text: 'x' }] }))).toBe('23514')
   })
 
   it('sets file_id only on a video', async () => {

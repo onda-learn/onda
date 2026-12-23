@@ -1,11 +1,11 @@
-import { quizContentSchema, singleChoiceKeySchema, singleChoiceQuestionSchema, videoContentSchema } from './lesson-content.ts'
+import { quizContentSchema, singleChoiceKeySchema, singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema } from './lesson-content.ts'
 import { classifyVideoUrl } from './video-url.ts'
 
 // The rules of docs/features/lesson-publication.md, by name.
 export type PublicationRule =
   | 'lesson_title'
   | 'lesson_goal'
-  | 'lesson_has_video'
+  | 'lesson_has_video_or_slides'
   | 'lesson_has_quiz'
   | 'video_source'
   | 'quiz_has_question'
@@ -20,7 +20,7 @@ export type LessonForPublication = {
   title: string | null
   goal: string | null
   activities: {
-    kind: 'video' | 'quiz'
+    kind: 'video' | 'slides' | 'quiz'
     content: unknown
     file_id?: string | null
     questions?: { content: unknown; key: unknown }[]
@@ -36,7 +36,7 @@ export function validateLessonForPublication(lesson: LessonForPublication): Unme
 
   if (blank(lesson.title)) add('lesson_title', 'title')
   if (blank(lesson.goal)) add('lesson_goal', 'goal')
-  if (!lesson.activities.some((a) => a.kind === 'video')) add('lesson_has_video', 'activities')
+  if (!lesson.activities.some((a) => a.kind === 'video' || a.kind === 'slides')) add('lesson_has_video_or_slides', 'activities')
   if (!lesson.activities.some((a) => a.kind === 'quiz')) add('lesson_has_quiz', 'activities')
 
   lesson.activities.forEach((activity, i) => {
@@ -49,6 +49,10 @@ export function validateLessonForPublication(lesson: LessonForPublication): Unme
       const link = v.source === 'link' ? classifyVideoUrl(v.url) : null
       const ok = v.source === 'upload' ? Boolean(activity.file_id) : link?.ok === true && link.provider === v.provider
       if (!ok) add('video_source', at)
+      return
+    }
+    if (activity.kind === 'slides') {
+      if (!slidesContentSchema.safeParse(activity.content).success) add('content_shape', at)
       return
     }
     if (!quizContentSchema.safeParse(activity.content).success) add('content_shape', at)

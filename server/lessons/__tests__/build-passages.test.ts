@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildPassages, type LessonText } from '../build-passages.ts'
+import type { Slide } from '../lesson-content.ts'
 
 const word = (n: number) => `w${'x'.repeat(n)}`
 const sentence = (chars: number) => Array.from({ length: Math.ceil(chars / 10) }, () => 'abcdefghi').join(' ').slice(0, chars)
@@ -51,6 +52,25 @@ describe('buildPassages', () => {
   it('cuts a passage with no spaces at the limit', () => {
     const out = buildPassages({ title: 't', goal: 'g', videos: [{ activityId: 'v', transcript: [{ start: 0, text: 'a'.repeat(1300) }] }] }).filter((p) => p.kind === 'transcript')
     expect(out.map((p) => p.text.length)).toEqual([600, 600, 100])
+  })
+
+  it('makes one slide piece for each slide, with its text, its activity and no start', () => {
+    const id = crypto.randomUUID()
+    const slides: Slide[] = [
+      { id, layout: 'title', title: 'Open questions', subtitle: 'Ask, then listen' },
+      { id, layout: 'points', title: 'Why', points: ['They invite a story', 'They show what matters'] },
+      { id, layout: 'quote', quote: 'Ask first.', attribution: 'Lan' },
+      { id, layout: 'comparison', left: { label: 'Closed', points: ['Yes or no'] }, right: { label: 'Open', points: ['A story'] } },
+      { id, layout: 'steps', title: 'Try it', steps: ['Pick a topic', 'Ask what'] },
+    ]
+    const out = buildPassages({ title: 't', goal: 'g', videos: [], slides: [{ activityId: 's1', slides }] })
+    const made = out.filter((p) => p.kind === 'slide')
+    expect(made).toHaveLength(5)
+    expect(made.every((p) => p.activityId === 's1' && p.startSeconds === null)).toBe(true)
+    expect(made[0]!.text).toBe('Open questions\nAsk, then listen')
+    expect(made[1]!.text).toBe('Why\nThey invite a story\nThey show what matters')
+    expect(made[3]!.text).toBe('Closed\nYes or no\nOpen\nA story')
+    expect(out.map((p) => p.position)).toEqual(out.map((_, i) => i + 1))
   })
 
   it('holds nothing but the title, the goal and transcript words', () => {

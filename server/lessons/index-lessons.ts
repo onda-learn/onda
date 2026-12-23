@@ -2,6 +2,7 @@ import type postgres from 'postgres'
 import { embed, embeddingModel } from '../agents/gateway.ts'
 import { ModelError } from '../agents/model-types.ts'
 import { buildPassages } from './build-passages.ts'
+import { slidesContentSchema, type Slide } from './lesson-content.ts'
 import type { Passage } from './parse-transcript.ts'
 
 type Lesson = { id: string; title: string; goal: string }
@@ -29,7 +30,15 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
       const videos = await sql<{ activityId: string; transcript: Passage[] | null }[]>`
         select a.id as "activityId", a.transcript from public.lesson_activities a
         where a.lesson_id = ${lesson.id} and a.kind = 'video' order by a.position`
-      const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos })
+      const decks = await sql<{ activityId: string; content: unknown }[]>`
+        select a.id as "activityId", a.content from public.lesson_activities a
+        where a.lesson_id = ${lesson.id} and a.kind = 'slides' order by a.position`
+      // The database refuses slides that break the shape, so a failed parse only skips a row that cannot be there.
+      const slides = decks.flatMap((d) => {
+        const parsed = slidesContentSchema.safeParse(d.content)
+        return parsed.success ? [{ activityId: d.activityId, slides: parsed.data.slides as Slide[] }] : []
+      })
+      const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos, slides })
       const { vectors } = await embed(pieces.map((p) => p.text), { env: opts.env })
       await sql.begin(async (tx) => {
         await tx`delete from public.lesson_passages where lesson_id = ${lesson.id}`
