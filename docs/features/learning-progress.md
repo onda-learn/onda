@@ -35,6 +35,7 @@ An admin who opens a draft lesson by its link sees the same screens. The server 
 | Item | Complete when |
 | --- | --- |
 | Video | Playback reaches the end. |
+| Slides | The learner reaches the last slide. |
 | Quiz | The learner has answered every question at least once, correctly or not. |
 | Lesson | Every activity is complete. |
 

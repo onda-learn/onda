@@ -1,7 +1,8 @@
+import type { Slide } from './lesson-content.ts'
 import type { Passage } from './parse-transcript.ts'
 
-export type LessonText = { title: string; goal: string; videos: { activityId: string; transcript: Passage[] | null }[] }
-export type PassagePiece = { kind: 'summary' | 'transcript'; activityId: string | null; startSeconds: number | null; position: number; text: string }
+export type LessonText = { title: string; goal: string; videos: { activityId: string; transcript: Passage[] | null }[]; slides?: { activityId: string; slides: Slide[] }[] }
+export type PassagePiece = { kind: 'summary' | 'transcript' | 'slide'; activityId: string | null; startSeconds: number | null; position: number; text: string }
 
 // A piece is about this long: long enough to carry an idea, short enough to rank on one.
 const TARGET = 600
@@ -19,7 +20,19 @@ function cut(text: string): string[] {
   return [...parts, rest]
 }
 
-// The text of a lesson that a member may search: the title, the goal and each Video's transcript. Quiz text, answer
+// What a learner reads on a slide, one value to a line. The image and its description are not text of the slide.
+export function slideText(slide: Slide): string {
+  const lines: (string | undefined)[] =
+    slide.layout === 'title' ? [slide.title, slide.subtitle]
+    : slide.layout === 'points' ? [slide.title, ...slide.points]
+    : slide.layout === 'image' ? [slide.title, slide.caption]
+    : slide.layout === 'quote' ? [slide.quote, slide.attribution]
+    : slide.layout === 'comparison' ? [slide.title, slide.left.label, ...slide.left.points, slide.right.label, ...slide.right.points]
+    : [slide.title, ...slide.steps]
+  return lines.filter(Boolean).join('\n')
+}
+
+// The text of a lesson that a member may search: the title, the goal, each Video's transcript and each slide. Quiz text, answer
 // keys, explanations and notes are never an input.
 export function buildPassages(lesson: LessonText): PassagePiece[] {
   const pieces: PassagePiece[] = [{ kind: 'summary', activityId: null, startSeconds: null, position: 0, text: `${lesson.title}\n${lesson.goal}` }]
@@ -45,6 +58,12 @@ export function buildPassages(lesson: LessonText): PassagePiece[] {
       }
     }
     flush()
+  }
+  for (const activity of lesson.slides ?? []) {
+    for (const slide of activity.slides) {
+      const text = slideText(slide)
+      if (text) pieces.push({ kind: 'slide', activityId: activity.activityId, startSeconds: null, position: 0, text })
+    }
   }
   return pieces.map((p, i) => ({ ...p, position: i + 1 }))
 }

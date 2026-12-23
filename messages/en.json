@@ -95,12 +95,18 @@
     "error": "The video couldn’t load.",
     "retry": "Try again",
     "leftVideo": "Finish this video to complete the lesson.",
-    "leftQuiz": "Finish this quiz to complete the lesson."
+    "leftQuiz": "Finish this quiz to complete the lesson.",
+    "slidePlace": "{current} of {total}",
+    "slideLabel": "Slide {current} of {total}",
+    "slideNext": "Next",
+    "slideBack": "Back",
+    "slideContinue": "Continue",
+    "leftSlides": "Read these slides to complete the lesson."
   },
   "quiz": {
     "tag": "Question {current} of {total}",
     "choices": "Answers",
-    "replay": "Watch again",
+    "replay": "See it again",
     "check": "Check",
     "checking": "Checking your answer…",
     "tryAgain": "Try again",
@@ -305,6 +311,14 @@
     "openChat": "Write to Mây",
     "declinedSelfHarm": "I care about you, and I can’t help with this. Please reach out to someone you trust, or a local emergency service.",
     "declinedSexual": "I can’t talk about that, but I’m happy to go back to the lesson.",
-    "declinedViolence": "I can’t help with that, but I’m happy to go back to the lesson."
+    "declinedViolence": "I can’t help with that, but I’m happy to go back to the lesson.",
+    "stepSlides": "Slides",
+    "cardSlides": "Any slide to explain? I’ll read it with you.",
+    "openingSlides": "I’m on this slide with you. What would you like to ask?",
+    "backToSlides": "Back to slides",
+    "choiceKeepReading": "Keep reading",
+    "askSlides": "Explain this slide",
+    "suggestSlidesA": "Explain this slide",
+    "suggestSlidesB": "Another example"
   }
 }

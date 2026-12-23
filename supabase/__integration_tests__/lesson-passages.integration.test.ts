@@ -56,6 +56,15 @@ describe('lesson_passages: constraints', () => {
     expect(await errorCode(service.from(table).insert({ ...base, kind: 'transcript', position: 1, activity_id: videoId, start_seconds: 4.5 }))).toBeNull()
   })
 
+  it('holds a slide piece only with its activity and no start', async () => {
+    const { lessonId, videoId } = await transcriptLesson()
+    const embedding = JSON.stringify(fakeEmbedding('x'))
+    const base = { lesson_id: lessonId, text: 'x', embedding, embedding_model: model, kind: 'slide' }
+    expect(await errorCode(service.from(table).insert({ ...base, position: 1 }))).toBe('23514')
+    expect(await errorCode(service.from(table).insert({ ...base, position: 1, activity_id: videoId, start_seconds: 1 }))).toBe('23514')
+    expect(await errorCode(service.from(table).insert({ ...base, position: 1, activity_id: videoId }))).toBeNull()
+  })
+
   it('requires the video to belong to the lesson, and one position once per lesson', async () => {
     const mine = await transcriptLesson()
     const other = await transcriptLesson()

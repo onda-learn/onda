@@ -23,10 +23,10 @@ const startSchema = z.strictObject({
   text: z.string().refine((text) => text.trim() !== '' && Array.from(text).length <= MAX_MESSAGE_CHARACTERS),
   context: z
     .strictObject({
-      step: z.enum(['video', 'quiz', 'summary', 'home']),
+      step: z.enum(['video', 'slides', 'quiz', 'summary', 'home']),
       position: z.number().nonnegative().optional(),
       question_id: z.uuid().optional(),
-      // The Video the learner is on, so a tool reads that one's transcript.
+      // The Video or Slides the learner is on, so a tool reads that one.
       activity_id: z.uuid().optional(),
       language: z.enum(locales).optional(),
       choice: z.string().max(100).optional(),

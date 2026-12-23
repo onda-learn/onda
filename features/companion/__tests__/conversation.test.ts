@@ -71,6 +71,15 @@ describe('messageContext (E04-REQ-74)', () => {
   })
 })
 
+describe('cardState on slides', () => {
+  const asked = (choice: string) => [{ id: 'm1', role: 'user' as const, text: 'x', context: { step: 'slides' as const, position: 2, choice } }]
+  it('offers the first two choices, then the other one and a way back', () => {
+    expect(cardState('slides', [], {})).toEqual({ step: 'slides', asked: null })
+    expect(cardState('slides', asked('explain'), {})).toEqual({ step: 'slides', asked: 'explain' })
+    expect(messageContext({ step: 'slides', position: 2, activityId: 'a1' }, 'en', 'explain')).toEqual({ step: 'slides', position: 2, activity_id: 'a1', choice: 'explain', language: 'en' })
+  })
+})
+
 describe('cardState', () => {
   it('takes the video transcript from the caller', () => {
     expect(cardState('video', [], { transcript: true })).toEqual({ step: 'video', asked: null, transcript: true })

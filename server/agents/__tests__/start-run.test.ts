@@ -28,6 +28,13 @@ describe('startRun input', () => {
     expect(rpc).not.toHaveBeenCalled()
   })
 
+  it('takes the slides step with the slide number and the activity, and starts the run', async () => {
+    vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
+    const ok = { rpc: vi.fn(async () => ({ data: 'run-1', error: null })) } as never
+    const context = { step: 'slides', position: 3, activity_id: crypto.randomUUID(), choice: 'explain', language: 'vi' }
+    expect(await startRun(ok, input({ context }) as never)).toEqual({ success: true, data: { runId: 'run-1' } })
+  })
+
   it('counts characters, not bytes or UTF-16 units', async () => {
     vi.stubEnv('ONDA_MODEL_DIALOGUE', 'scripted')
     const ok = { rpc: vi.fn(async () => ({ data: 'run-1', error: null })) } as never

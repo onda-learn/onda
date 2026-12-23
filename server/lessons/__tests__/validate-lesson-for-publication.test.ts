@@ -30,8 +30,17 @@ describe('validateLessonForPublication', () => {
   it('names a missing goal', () => {
     expect(rules(lesson({ goal: '' }))).toEqual(['lesson_goal'])
   })
-  it('names a lesson with no Video', () => {
-    expect(rules(lesson({ activities: [quiz()] }))).toEqual(['lesson_has_video'])
+  it('names a lesson with neither a Video nor Slides', () => {
+    expect(rules(lesson({ activities: [quiz()] }))).toEqual(['lesson_has_video_or_slides'])
+  })
+  it('accepts Slides in place of a Video, and refuses Slides alone', () => {
+    const slides = { kind: 'slides', content: { slides: [{ id: a, layout: 'title', title: 'Hello' }] } } as const
+    expect(rules(lesson({ activities: [slides, quiz()] }))).toEqual([])
+    expect(rules(lesson({ activities: [slides] }))).toEqual(['lesson_has_quiz'])
+  })
+  it('names Slides whose content breaks the slide shape', () => {
+    const bad = { kind: 'slides', content: { slides: [{ id: a, layout: 'points', title: 'x', points: [] }] } } as const
+    expect(validateLessonForPublication(lesson({ activities: [bad, quiz()] }))).toEqual([{ rule: 'content_shape', at: 'activities[0]' }])
   })
   it('names a lesson with no Quiz', () => {
     expect(rules(lesson({ activities: [video] }))).toEqual(['lesson_has_quiz'])

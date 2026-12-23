@@ -500,7 +500,8 @@ describe('the page tools', () => {
     const results = (await messagesOf(member, conversationId)).filter((m) => m.role === 'tool').map((m) => (m.content as { output: { value: Record<string, unknown> } }[])[0]!.output.value)
     expect(results[0]).toMatchObject({ error: 'skill_not_loaded' })
     expect(JSON.stringify(results[2])).toContain('features/my-ocean')
-    expect(JSON.stringify(results[2])).not.toMatch(/lesson-activities|features\/README/)
+    expect(JSON.stringify(results[2])).toContain('features/lesson-activities')
+    expect(JSON.stringify(results[2])).not.toMatch(/features\/README/)
     const content = (results[3] as { content: string }).content
     expect(content).toContain('# Companion')
     // The sources are still planned on that page, so their section must be gone.

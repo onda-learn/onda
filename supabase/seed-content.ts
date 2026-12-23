@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { parseTranscript } from '../server/lessons/parse-transcript.ts'
+import { slidesContentSchema } from '../server/lessons/lesson-content.ts'
 import { classifyVideoUrl } from '../server/lessons/video-url.ts'
 import { validateLessonForPublication, type LessonForPublication } from '../server/lessons/validate-lesson-for-publication.ts'
 import type { SeedContent, SeedLesson } from './seed-data/types.ts'
@@ -28,6 +29,12 @@ function build(lesson: SeedLesson, adminId: string) {
       const found = classifyVideoUrl(a.url)
       // A rejected link still goes to the validator, which names the rule.
       check.content = { source: 'link', url: a.url, provider: found.ok ? found.provider : 'youtube' }
+    } else if (a.kind === 'slides') {
+      // The same schema the database mirrors, so a seed deck that breaks the shape fails here with its path.
+      const content = { slides: a.slides.map((s) => ({ id: crypto.randomUUID(), ...s })) }
+      const parsed = slidesContentSchema.safeParse(content)
+      if (!parsed.success) throw new Error(`seed "${lesson.title}": slides ${parsed.error.message}`)
+      check.content = content
     } else {
       a.questions.forEach((q, j) => {
         const choices = q.choices.map((c) => ({ id: crypto.randomUUID(), text: c.text, explanation: c.explanation, correct: c.correct === true }))

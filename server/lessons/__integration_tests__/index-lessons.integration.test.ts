@@ -3,7 +3,7 @@ import { promisify } from 'node:util'
 import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { startFakeModel, type FakeModel, type FakeReply } from '@/tests/support/fake-model'
-import { lessonTree, newCaller, update, type Caller } from '@/tests/support/onda-db'
+import { draftLesson, insert, lessonTree, newCaller, publish, update, type Caller } from '@/tests/support/onda-db'
 import { piece, transcriptLesson } from '@/tests/support/passages'
 import { localStack } from '@/tests/support/stack'
 import { indexLessons } from '../index-lessons.ts'
@@ -66,6 +66,31 @@ describe('indexLessons', () => {
     const sent = fake.requests.flatMap((r) => r.body.input ?? [])
     expect(sent).toContain('Spoken words only.')
     for (const text of ['Pick one', 'Yes', 'No', 'Note']) expect(sent).not.toContain(text)
+  })
+
+  it('makes one slide piece for each slide, and none from a quiz answer', async () => {
+    const lessonId = await draftLesson({ title: 'Deck lesson', goal: 'Deck goal' })
+    const id = () => crypto.randomUUID()
+    const slides = [
+      { id: id(), layout: 'title', title: 'Welcome', subtitle: 'Start here' },
+      { id: id(), layout: 'points', title: 'Why', points: ['One reason', 'Another reason'] },
+    ]
+    const deckId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides } })).id as string
+    const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
+    await insert('quiz_questions', { activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Secret prompt', choices: [{ id: id(), text: 'Secret choice' }, { id: id(), text: 'Other' }] } })
+    await publish(lessonId, admin.id)
+
+    await indexLessons(sql, { env: envFor(newModel()) })
+
+    const stored = await piecesOf(lessonId)
+    expect(stored.map((p) => [p.kind, p.text])).toEqual([
+      ['summary', 'Deck lesson\nDeck goal'],
+      ['slide', 'Welcome\nStart here'],
+      ['slide', 'Why\nOne reason\nAnother reason'],
+    ])
+    const [rows] = await Promise.all([sql`select activity_id, start_seconds from public.lesson_passages where lesson_id = ${lessonId} and kind = 'slide'`])
+    expect(rows.every((r) => r.activity_id === deckId && r.start_seconds === null)).toBe(true)
+    expect(stored.map((p) => p.text).join('\n')).not.toMatch(/Secret/)
   })
 
   it('goes on after one lesson fails, and indexes it on the next run without touching the others', async () => {

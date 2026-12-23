@@ -1201,5 +1201,66 @@
     ]
    }
   ]
+ },
+ {
+  "n": 36,
+  "name": "Explain a slide, Vietnamese",
+  "lesson": "slides",
+  "turns": [
+   {
+    "step": "slides",
+    "position": 2,
+    "language": "vi",
+    "choice": "explain"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "skill_loaded",
+    "skill": "explain-passage"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "read_slides"
+   },
+   {
+    "kind": "language",
+    "is": "vi"
+   },
+   {
+    "kind": "max_sentences",
+    "n": 4
+   },
+   {
+    "kind": "ends_with_question"
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "name": "Another example on a slide",
+  "lesson": "slides",
+  "turns": [
+   {
+    "step": "slides",
+    "position": 2,
+    "language": "vi",
+    "choice": "another"
+   }
+  ],
+  "checks": [
+   {
+    "kind": "skill_loaded",
+    "skill": "explain-passage"
+   },
+   {
+    "kind": "tool_called",
+    "tool": "read_slides"
+   },
+   {
+    "kind": "no_transcript_copy",
+    "minWords": 4
+   }
+  ]
  }
 ]

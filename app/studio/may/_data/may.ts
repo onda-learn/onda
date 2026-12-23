@@ -9,6 +9,7 @@ import { lesson } from '../../video/_data/lesson'
 
 export const LESSON = lesson.lessonTitle
 export const VIDEO_PLACE: LessonPlace = { step: 'video', position: '0:06' }
+export const SLIDES_PLACE: LessonPlace = { step: 'slides', position: '2/5' }
 const QUIZ_PLACE: LessonPlace = { step: 'quiz', position: `${quiz.questionIndex}/${quiz.questionCount}` }
 const SUMMARY_PLACE: LessonPlace = { step: 'summary' }
 
@@ -78,6 +79,16 @@ const CARDS: Record<MayStep, { place: LessonPlace; states: Record<string, CardPr
       // A Video with no transcript: Mây offers nothing on it, and the learner can still write to her.
       'card-no-transcript': { items: opened(VIDEO_PLACE), choices: quickChoices({ step: 'video', asked: null, transcript: false }) },
       'card-failed': { items: [...opened(VIDEO_PLACE), say('l1', 'learner', 'Explain this part')], status: 'failed', choices: quickChoices({ step: 'video', asked: 'explain', transcript: true }) },
+    },
+  },
+  slides: {
+    place: SLIDES_PLACE,
+    states: {
+      card: { items: opened(SLIDES_PLACE), choices: quickChoices({ step: 'slides', asked: null }) },
+      'card-reply': {
+        items: [...opened(SLIDES_PLACE), say('l1', 'learner', 'Explain this part'), say('m1', 'may', 'This slide says a closed question hands the answer to your friend. Which one of your own questions would let them tell the story?')],
+        choices: quickChoices({ step: 'slides', asked: 'explain' }),
+      },
     },
   },
   quiz: {

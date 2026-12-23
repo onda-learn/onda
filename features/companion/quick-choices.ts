@@ -2,12 +2,14 @@
 export const MAX_HINTS = 2
 
 export type Choice =
-  | { kind: 'explain' | 'another' | 'resume' | 'alone' | 'rolePlay' | 'again' | 'end' }
+  | { kind: 'explain' | 'another' | 'resume' | 'keepReading' | 'alone' | 'rolePlay' | 'again' | 'end' }
   | { kind: 'hint'; n: 1 | 2 }
 
 export type CardState =
   // `transcript`: the Video has text Mây can read. Without it, Mây offers nothing on the video.
   | { step: 'video'; asked: 'explain' | 'another' | null; transcript: boolean }
+  // A slide is always text Mây can read.
+  | { step: 'slides'; asked: 'explain' | 'another' | null }
   | { step: 'quiz'; hints: number; checked: boolean }
   | { step: 'summary'; play: 'idle' | 'playing' | 'done' }
 
@@ -20,6 +22,10 @@ export function quickChoices(s: CardState): Choice[] {
     if (!s.transcript) return []
     if (s.asked === null) return [{ kind: 'explain' }, { kind: 'another' }]
     return [{ kind: s.asked === 'explain' ? 'another' : 'explain' }, { kind: 'resume' }]
+  }
+  if (s.step === 'slides') {
+    if (s.asked === null) return [{ kind: 'explain' }, { kind: 'another' }]
+    return [{ kind: s.asked === 'explain' ? 'another' : 'explain' }, { kind: 'keepReading' }]
   }
   if (s.step === 'quiz') {
     if (s.checked) return []
@@ -42,7 +48,7 @@ export function choiceMessage(c: Choice): { text: string; choice: string } | nul
 }
 
 // The message key of a choice's label, in the `companion` group. A hint's label carries its number.
-export const CHOICE_KEY = { explain: 'choiceExplain', another: 'choiceAnother', resume: 'choiceResume', alone: 'choiceAlone', rolePlay: 'choiceRolePlay', again: 'choiceAgain', end: 'choiceEnd' } as const
+export const CHOICE_KEY = { explain: 'choiceExplain', another: 'choiceAnother', resume: 'choiceResume', keepReading: 'choiceKeepReading', alone: 'choiceAlone', rolePlay: 'choiceRolePlay', again: 'choiceAgain', end: 'choiceEnd' } as const
 
 // The skill a quick choice starts its run with, by the choice's name. A typed message starts none.
 const ENTRY_SKILL: Record<string, string> = { explain: 'explain-passage', another: 'explain-passage', hint: 'guide-with-questions', rolePlay: 'role-play', again: 'role-play' }

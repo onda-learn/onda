@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import type { AgentDefinition } from './definitions.ts'
+import { slideText } from '../lessons/build-passages.ts'
+import { slidesContentSchema } from '../lessons/lesson-content.ts'
 import { searchLessonsAs } from '../lessons/search-lessons.ts'
 import { dayBounds } from '../review/local-day.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -86,6 +88,34 @@ const readTranscript = defineTool({
   },
 })
 
+// The slides of the Slides step the learner is on, as text, or of every Slides step when the context names none.
+// RLS decides what the member may read, so a draft or a lesson that is not theirs comes back as not found.
+const readSlides = defineTool({
+  key: 'read_slides',
+  description: "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 3,
+  maxResultChars: 16_000,
+  run: async (_args, ctx) => {
+    const lessonId = lessonOf(ctx)
+    const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
+    const decks = await ctx.db((tx) =>
+      activityId.success
+        ? tx`select content from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'slides'`
+        : tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position`,
+    )
+    const slides = decks.flatMap((d) => {
+      const parsed = slidesContentSchema.safeParse(d.content)
+      return parsed.success ? parsed.data.slides : []
+    })
+    if (slides.length === 0) throw new ToolError('not_found', 'The slides are not available to you.')
+    const position = z.number().int().positive().safeParse(ctx.conversation.context?.position)
+    return { ...(activityId.success && position.success ? { current: position.data } : {}), slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })) }
+  },
+})
+
 // The choices only. The key table is never read, so no part of this result says which choice is right. The learner's own latest checked answer comes with its result.
 const getQuestion = defineTool({
   key: 'get_question',
@@ -116,7 +146,7 @@ const listPages = defineTool({
   run: async (_args, { member }) => ({ pages: pagesOf(pages(), member).map(({ key, title, description }) => ({ key, title, description })) }),
 })
 
-// Only a key that list_pages returned to this member: a path is never opened. The largest page is about 12 KB, so it needs more room than other results.
+// Only a key that list_pages returned to this member: a path is never opened. The largest page is about 16 KB, so it needs more room than other results.
 const readPage = defineTool({
   key: 'read_page',
   description: 'Read one whole page from list_pages by its key.',
@@ -124,7 +154,7 @@ const readPage = defineTool({
   schema: z.strictObject({ page: z.string().max(100) }),
   allow: () => true,
   maxCalls: 3,
-  maxResultChars: 16_000,
+  maxResultChars: 18_000,
   run: async ({ page }, { member }) => {
     const read = readPageOf(pages(), member, page)
     if (!read.ok) throw new ToolError('not_found', 'No page with that key is listed for you.')
@@ -287,7 +317,7 @@ const readJournal = defineTool({
 })
 
 export type ToolRegistry = Record<string, Tool>
-export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
+export const tools: ToolRegistry = Object.fromEntries([loadSkill, getLesson, readTranscript, readSlides, getQuestion, listPages, readPage, searchLessonsTool, readLessonPart, getLearner, getLearningPath, remember, forget, readJournal].map((tool) => [tool.key, tool]))
 
 // The agent's tools, and `load_skill` when it lists skills. The list never changes during a run.
 export const toolsOf = (agent: AgentDefinition, registry: ToolRegistry = tools): Tool[] =>

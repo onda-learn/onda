@@ -17,6 +17,12 @@ describe('quickChoices', () => {
     expect(kinds(quickChoices({ step: 'video', asked: 'another', transcript: true }))).toEqual(['explain', 'resume'])
   })
 
+  it('offers an explanation and another example on a slide, then a way back to reading', () => {
+    expect(kinds(quickChoices({ step: 'slides', asked: null }))).toEqual(['explain', 'another'])
+    expect(kinds(quickChoices({ step: 'slides', asked: 'explain' }))).toEqual(['another', 'keepReading'])
+    expect(kinds(quickChoices({ step: 'slides', asked: 'another' }))).toEqual(['explain', 'keepReading'])
+  })
+
   it('offers a hint until two are used, and always a way to answer alone', () => {
     expect(quickChoices({ step: 'quiz', hints: 0, checked: false })).toEqual([{ kind: 'hint', n: 1 }, { kind: 'alone' }])
     expect(quickChoices({ step: 'quiz', hints: 1, checked: false })).toEqual([{ kind: 'hint', n: 2 }, { kind: 'alone' }])
@@ -47,6 +53,13 @@ describe('quickChoices', () => {
   })
 })
 
+describe('entrySkill', () => {
+  it('starts explain and another with the one skill that reads a video or a slide', () => {
+    expect(entrySkill('explain')).toBe('explain-passage')
+    expect(entrySkill('another')).toBe('explain-passage')
+  })
+})
+
 describe('choiceMessage (E04-REQ-20)', () => {
   it('turns a quick choice into one fixed English message and the choice name', () => {
     expect(choiceMessage({ kind: 'explain' })).toEqual({ text: 'Explain this part.', choice: 'explain' })
@@ -54,7 +67,7 @@ describe('choiceMessage (E04-REQ-20)', () => {
   })
 
   it('sends nothing for a choice that only leaves Mây', () => {
-    for (const kind of ['resume', 'alone', 'end'] as const) expect(choiceMessage({ kind })).toBeNull()
+    for (const kind of ['resume', 'keepReading', 'alone', 'end'] as const) expect(choiceMessage({ kind })).toBeNull()
   })
 })
 

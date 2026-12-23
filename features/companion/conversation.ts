@@ -16,7 +16,7 @@ export const DECLINED_KEY = { self_harm: 'declinedSelfHarm', sexual: 'declinedSe
 // `hasMore` is present, and true, when messages older than the first one are still to load.
 export type LoadedConversation = { messages: StoredMessage[]; activeRunId: string | null; failed: boolean; hasMore?: true }
 
-// Where the learner is now. `position` is playback seconds on a video.
+// Where the learner is now. `position` is playback seconds on a video, and the slide number on slides.
 export type Here = { step: MayStep; position?: number; questionId?: string }
 
 export function formatPosition(seconds: number): string {
@@ -36,7 +36,7 @@ export const messageContext = (here: Here & { activityId?: string }, language: L
   language,
 })
 
-const isStep = (step: MessageContext['step']): step is MayStep => step === 'video' || step === 'quiz' || step === 'summary'
+const isStep = (step: MessageContext['step']): step is MayStep => step === 'video' || step === 'slides' || step === 'quiz' || step === 'summary'
 
 // A new question is a new place; a moving playback position is not.
 const placeKey = (step: MayStep, questionId?: string) => (step === 'quiz' ? `quiz:${questionId ?? ''}` : step)
@@ -133,6 +133,10 @@ export function cardState(step: MayStep, messages: StoredMessage[], o: { questio
   if (step === 'video') {
     const asked = mine.at(-1)?.context?.choice
     return { step, asked: asked === 'explain' || asked === 'another' ? asked : null, transcript: o.transcript ?? false }
+  }
+  if (step === 'slides') {
+    const asked = mine.at(-1)?.context?.choice
+    return { step, asked: asked === 'explain' || asked === 'another' ? asked : null }
   }
   if (step === 'quiz') return { step, hints: o.questionId ? hintsUsed(messages, o.questionId) : 0, checked: o.checked ?? false }
   return { step, play: mine.some((m) => m.context?.choice === 'rolePlay') ? 'playing' : 'idle' }

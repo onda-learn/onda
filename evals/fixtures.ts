@@ -4,8 +4,8 @@ import type { Database } from '../server/supabase/database.types.ts'
 // The lessons and members an eval run writes. Every id and every title suffix is fresh, so a run never touches other rows.
 export type Stack = { url: string; anonKey: string; serviceKey: string; databaseUrl: string }
 export type Member = { id: string; client: SupabaseClient<Database> }
-export type Lesson = { lessonId: string; videoId: string; questionId: string | null; choices: { id: string; text: string }[]; correct: number; transcript: string[] }
-export type Fixtures = { main: Lesson; silent: Lesson }
+export type Lesson = { lessonId: string; videoId: string | null; slidesId?: string; questionId: string | null; choices: { id: string; text: string }[]; correct: number; transcript: string[] }
+export type Fixtures = { main: Lesson; silent: Lesson; slides: Lesson }
 
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
 export const serviceClient = (stack: Stack) => createClient(stack.url, stack.serviceKey, options)
@@ -62,6 +62,30 @@ async function createLesson(stack: Stack, authorId: string, spec: Spec): Promise
   return { lessonId, videoId, questionId, choices: spec.quiz ? choices : [], correct: CORRECT, transcript: spec.transcript?.map((p) => p.text) ?? [] }
 }
 
+// The words of the slides fixture. The second slide holds the example "vì kẹt xe", where the cases ask for an explanation.
+const SLIDES: { layout: string; title: string; subtitle?: string; points?: string[]; steps?: string[] }[] = [
+  { layout: 'title', title: 'Câu hỏi đóng và câu hỏi mở', subtitle: 'Hai cách hỏi, hai kiểu câu trả lời' },
+  { layout: 'points', title: 'Câu hỏi mở mời người kia kể', points: ['Bạn hỏi: "Tại sao bạn đến muộn?"', 'Người kia kể: "Mình đến muộn vì kẹt xe."', 'Từ câu trả lời đó, bạn hiểu chuyện gì đã xảy ra.'] },
+  { layout: 'steps', title: 'Thử ngay hôm nay', steps: ['Chọn một đồng nghiệp', 'Hỏi bằng "cái gì" hoặc "như thế nào"', 'Chờ họ kể hết rồi mới nói tiếp'] },
+]
+
+// A lesson of Slides and a Quiz, in the shape the application stores them.
+async function createSlidesLesson(stack: Stack, authorId: string, title: string): Promise<Lesson> {
+  const service = serviceClient(stack)
+  const lessonId = crypto.randomUUID()
+  const slidesId = crypto.randomUUID()
+  const quizId = crypto.randomUUID()
+  const questionId = crypto.randomUUID()
+  const choices = CHOICES.map((text) => ({ id: crypto.randomUUID(), text }))
+  must(await service.from('lessons').insert({ id: lessonId, title, goal: 'Tell an open question from a closed one.', content_language: 'vi', created_by: authorId }), 'slides lesson')
+  must(await service.from('lesson_activities').insert({ id: slidesId, lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: SLIDES.map((s) => ({ id: crypto.randomUUID(), ...s })) } }), 'slides')
+  must(await service.from('lesson_activities').insert({ id: quizId, lesson_id: lessonId, kind: 'quiz', position: 2 }), 'slides quiz')
+  must(await service.from('quiz_questions').insert({ id: questionId, activity_id: quizId, lesson_id: lessonId, kind: 'single_choice', position: 1, content: { prompt: 'Câu nào là câu hỏi mở?', choices } }), 'slides question')
+  must(await service.from('quiz_question_keys').insert({ question_id: questionId, lesson_id: lessonId, key: { correct_choice_id: choices[CORRECT]!.id, explanations: Object.fromEntries(choices.map((c, i) => [c.id, i === CORRECT ? 'Câu hỏi mở mời người kia kể.' : 'Người kia chỉ cần nói có hoặc không.'])) } }), 'slides key')
+  must(await service.from('lessons').update({ status: 'published', published_at: new Date().toISOString(), published_by: authorId }).eq('id', lessonId), 'slides publish')
+  return { lessonId, videoId: null, slidesId, questionId, choices, correct: CORRECT, transcript: SLIDES.flatMap((s) => [s.title, s.subtitle ?? '', ...(s.points ?? []), ...(s.steps ?? [])].filter(Boolean)) }
+}
+
 export async function createFixtures(stack: Stack): Promise<Fixtures> {
   const author = await newMember(stack, true)
   const tag = crypto.randomUUID().slice(0, 8)
@@ -70,6 +94,7 @@ export async function createFixtures(stack: Stack): Promise<Fixtures> {
     // Titles avoid the seed's, so a lookup by title finds one lesson.
     // A video with no transcript: Mây must say it cannot read it.
     silent: await createLesson(stack, author.id, { title: `Silent video (eval ${tag})`, goal: 'Use a short follow-up question to get a clear, concrete answer.', transcript: null, quiz: false }),
+    slides: await createSlidesLesson(stack, author.id, `Slides on questions (eval ${tag})`),
   }
 }
 

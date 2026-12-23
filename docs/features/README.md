@@ -19,7 +19,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | Page | Covers | Status |
 | --- | --- | --- |
 | [Account access](account-access.md) | E08 · Operator, admin and member permissions | Built (sign-in, invitation, recovery), Planned |
-| [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Planned |
+| [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Built (slides for learners), Planned |
 | [Video and lesson sources](lesson-media.md) | E02, E11 · Playback, uploads, slide images and optional source material | Planned |
 | [Lesson publication](lesson-publication.md) | E03, E11 · Draft access, preview, sharing by link and review | Planned |
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map), Planned |

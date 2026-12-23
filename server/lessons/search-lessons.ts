@@ -3,7 +3,7 @@ import { asMember, type Db } from '../agents/member-sql.ts'
 import { embed } from '../agents/gateway.ts'
 import { ModelError } from '../agents/model-types.ts'
 
-export type LessonHit = { id: string; lessonId: string; activityId: string | null; kind: 'summary' | 'transcript'; position: number; startSeconds: number | null; text: string; score: number }
+export type LessonHit = { id: string; lessonId: string; activityId: string | null; kind: 'summary' | 'transcript' | 'slide'; position: number; startSeconds: number | null; text: string; score: number }
 
 // The pieces of lesson text that fit a question best, among those the member may read. The question is embedded by
 // the gateway, and the search runs as the member, so RLS drops every piece of a lesson they cannot read.

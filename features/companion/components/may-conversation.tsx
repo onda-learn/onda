@@ -10,11 +10,12 @@ import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 
-const STEP = { video: 'stepVideo', quiz: 'stepQuiz', summary: 'stepSummary', home: 'stepHome' } as const
-const BACK = { video: 'backToVideo', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome', ocean: 'backToOcean', review: 'backToReview', profile: 'backToProfile' } as const
-const OPENING = { video: 'openingVideo', quiz: 'openingQuiz', summary: 'openingSummary', home: 'openingHome' } as const
+const STEP = { video: 'stepVideo', slides: 'stepSlides', quiz: 'stepQuiz', summary: 'stepSummary', home: 'stepHome' } as const
+const BACK = { video: 'backToVideo', slides: 'backToSlides', quiz: 'backToQuiz', lesson: 'backToLesson', home: 'backToHome', ocean: 'backToOcean', review: 'backToReview', profile: 'backToProfile' } as const
+const OPENING = { video: 'openingVideo', slides: 'openingSlides', quiz: 'openingQuiz', summary: 'openingSummary', home: 'openingHome' } as const
 const SUGGEST: Record<Place['step'], string[]> = {
   video: ['suggestVideoA', 'suggestVideoB'],
+  slides: ['suggestSlidesA', 'suggestSlidesB'],
   quiz: ['suggestQuizA', 'suggestQuizB'],
   summary: ['suggestSummaryA', 'suggestSummaryB'],
   home: ['suggestHomeA'],

@@ -1,8 +1,8 @@
-export type MayStep = 'video' | 'quiz' | 'summary'
+export type MayStep = 'video' | 'slides' | 'quiz' | 'summary'
 // What a run is doing. `failed` keeps the learner's message and lets them write again.
 export type MayStatus = 'idle' | 'replying' | 'failed'
 
-// Where in the lesson the learner opened the conversation. `position` is a playback time or a question number.
+// Where in the lesson the learner opened the conversation. `position` is a playback time, a slide number or a question number.
 export type Place = { step: MayStep | 'home'; position?: string }
 // A place in a lesson: the card and the invitation exist only there.
 export type LessonPlace = Place & { step: MayStep }
@@ -68,5 +68,5 @@ export function latestExchange(items: ThreadItem[]): { learner: string | null; m
 }
 
 // Where the return control leads. A later entry, such as the home page, passes its own.
-export type ReturnTarget = 'video' | 'quiz' | 'lesson' | 'home' | 'ocean' | 'review' | 'profile'
-export const returnTarget = (step: MayStep): ReturnTarget => ({ video: 'video', quiz: 'quiz', summary: 'lesson' } satisfies Record<MayStep, ReturnTarget>)[step]
+export type ReturnTarget = 'video' | 'slides' | 'quiz' | 'lesson' | 'home' | 'ocean' | 'review' | 'profile'
+export const returnTarget = (step: MayStep): ReturnTarget => ({ video: 'video', slides: 'slides', quiz: 'quiz', summary: 'lesson' } satisfies Record<MayStep, ReturnTarget>)[step]

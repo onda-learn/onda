@@ -4,9 +4,9 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-description: "How an admin builds a lesson from one learning goal and an ordered sequence of videos and quizzes."
-audience: [admin]
-shipped: false
+description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
+audience: [admin, learner]
+shipped: true
 related: [README.md, ../workflows/prepare-lesson.md, lesson-media.md, learning-progress.md]
 tags: [lessons, activities, authoring]
 ---
@@ -32,7 +32,7 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 
 ## What counts as an activity
 
-Only Video and Quiz count in v0.1. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A document or note attached to the lesson adds no learner step.
+Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A document or note attached to the lesson adds no learner step.
 
 A lesson records the language of its content. A new draft takes the admin's interface language, and the admin can change it.
 
@@ -40,17 +40,23 @@ Each choice of a question has its own explanation. The lesson form can let an ad
 
 A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.
 
-## Planned: Slides
+## Slides
 
-Slides are a second way to teach, beside Video. A learner reads them one at a time on a phone.
+**Built** for the learner. Slides are a second way to teach, beside Video. A learner reads them one at a time on a phone.
 
 - One Slides activity holds 1 to 10 slides.
-- Each slide uses one layout: title, points, image, quote, comparison or steps. Any slide can carry one image with a text description.
-- A slide holds plain text. Onda draws every slide itself and stores no HTML.
-- The learner moves forward and back by a tap, a swipe or the keyboard, and sees their place, such as "3 of 6". The activity is complete when the learner reaches the last slide.
+- Each slide uses one layout: title, points, image, quote, comparison or steps. A slide holds only the fields of its layout.
+- A slide holds plain text. Onda draws every slide itself and stores no HTML. A value that looks like HTML or Markdown shows as written.
+- The learner moves forward and back by the controls, a swipe or the arrow keys, and sees their place, such as "3 of 6". No move goes past the first or the last slide.
+- The activity is complete when the learner reaches the last slide. The server saves it once. The last slide then offers the next activity, and a learner who returns resumes after it.
 - A lesson needs at least one Video or one Slides activity, and at least one Quiz.
 - [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the card offers to explain it or give another example.
-- The search over lessons covers slide text of published lessons.
+- The search over lessons covers the text of each slide of a published lesson.
+- After a wrong answer, the quiz offers to go back over the last Video or Slides before it.
+
+## Planned: slide images
+
+Any slide can carry one image with a text description. The slide screen draws no image until [lesson media](lesson-media.md#planned-slide-images) delivers the file.
 
 ## Planned: quizzes for a lecture or a course
 

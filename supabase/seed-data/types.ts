@@ -1,9 +1,14 @@
+import type { Slide } from '../../server/lessons/lesson-content.ts'
+
 // Readable seed definitions. The loader turns them into rows, ids and answer keys.
 export type SeedChoice = { text: string; explanation: string; correct?: true }
 export type SeedQuestion = { prompt: string; choices: SeedChoice[] }
 // A card of review: the front is at most 200 characters, the back at most 500.
 export type SeedFlashcard = { front: string; back: string }
-export type SeedActivity = { kind: 'video'; url: string; transcript?: string } | { kind: 'quiz'; questions: SeedQuestion[] }
+// A slide without its id: the loader makes one for each.
+type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
+export type SeedSlide = WithoutId<Slide>
+export type SeedActivity = { kind: 'video'; url: string; transcript?: string } | { kind: 'slides'; slides: SeedSlide[] } | { kind: 'quiz'; questions: SeedQuestion[] }
 
 export type SeedLesson = {
   key: string

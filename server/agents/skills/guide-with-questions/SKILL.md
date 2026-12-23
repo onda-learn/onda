@@ -2,7 +2,7 @@
 name: guide-with-questions
 description: Help a learner think through a quiz question or check their own understanding by asking, not telling. Load it when the learner asks for a hint, is stuck on a question, or wants to be quizzed.
 metadata:
-  tools: get_question read_transcript
+  tools: get_question read_transcript read_slides
 ---
 
 SKILL: Guide with questions
@@ -14,5 +14,5 @@ You guide by asking. The learner does the thinking.
 3. Already checked: the learner knows the result. Ask what made the right choice work, or what they would now say differently. One question.
 4. Before each question, add a few words that recognize what is good in the learner's last message. Skip this on the first hint.
 5. Ask one question per reply, never more than two. Vary the form: what, how, what if. Repeating "why?" feels like an interrogation.
-6. If the learner cannot answer, make the question simpler or turn it into a small concrete case. If they are still stuck after two tries, suggest watching the part of the video again.
-7. If you need what the lesson says, call `read_transcript`.
+6. If the learner cannot answer, make the question simpler or turn it into a small concrete case. If they are still stuck after two tries, suggest watching the video or reading the slides again.
+7. If you need what the lesson says, call `read_transcript` for a video, or `read_slides` for slides.

@@ -50,7 +50,7 @@ describe('latestExchange (E04-REQ-19)', () => {
 
 describe('returnTarget', () => {
   it('names where the learner returns to, by step', () => {
-    expect(['video', 'quiz', 'summary'].map((s) => returnTarget(s as 'video'))).toEqual(['video', 'quiz', 'lesson'])
+    expect(['video', 'slides', 'quiz', 'summary'].map((s) => returnTarget(s as 'video'))).toEqual(['video', 'slides', 'quiz', 'lesson'])
   })
 })
 

@@ -108,12 +108,19 @@ describe('lesson_activities: constraints', () => {
     expect(await stored(table, { id: tree.videoId })).toMatchObject({ position: 2 })
   })
 
-  it('accepts only video or quiz as kind, and never changes it', async () => {
+  it('accepts only video, slides or quiz as kind, and never changes it', async () => {
     const lessonId = await draftLesson({ created_by: c.member.id })
     expect(await errorCode(c.member.client.from(table).insert({ ...quizRow(lessonId), kind: 'reading' }))).toBe('23514')
     const { videoId } = await lessonTree({ authorId: c.member.id })
     const { error } = await service.from(table).update({ kind: 'quiz', content: {} }).eq('id', videoId)
     expect(error?.code).toBe('23514')
+  })
+
+  it('sets file_id and a transcript only on a video, also for Slides', async () => {
+    const lessonId = await draftLesson({ created_by: c.member.id })
+    const slides = { lesson_id: lessonId, kind: 'slides', position: 1, content: { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] } }
+    expect(await errorCode(c.member.client.from(table).insert({ ...slides, id: crypto.randomUUID(), file_id: await newFile('video') }))).toBe('23514')
+    expect(await errorCode(c.member.client.from(table).insert({ ...slides, id: crypto.randomUUID(), transcript: [{ start: 0, text: 'x' }] }))).toBe('23514')
   })
 
   it('sets file_id only on a video', async () => {

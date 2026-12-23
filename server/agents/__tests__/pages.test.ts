@@ -99,7 +99,7 @@ describe('the real pages', () => {
       expect(page.body).not.toMatch(/\]\((?!https?:)/)
     }
     expect(real.map((p) => p.key)).not.toContain('features/README')
-    expect(real.map((p) => p.key)).not.toContain('features/lesson-activities')
+    expect(real.map((p) => p.key)).toContain('features/lesson-activities')
   })
 
   it('give a learner the learner pages and an admin the admin pages too, and nobody an operator-only page', () => {
@@ -112,7 +112,7 @@ describe('the real pages', () => {
   it('keep the largest page small enough for one tool result', () => {
     const largest = Math.max(...real.map((p) => JSON.stringify({ page: p.key, content: p.body }).length))
     console.log(`largest stripped page, as a tool result: ${largest} characters`)
-    expect(largest).toBeLessThan(16_000)
+    expect(largest).toBeLessThan(18_000)
   })
 })
 

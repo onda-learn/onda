@@ -47,7 +47,7 @@ export type Check = z.infer<typeof checkSchema>
 // goes in the context as it is. `attempt: 'wrong'` stores a wrong, checked answer to the lesson's question first. `finished: true` makes the learner finish the main lesson first. `lesson: 'none'` runs the turn outside the case's lesson, in the home conversation.
 const turnSchema = z
   .strictObject({
-    step: z.enum(['video', 'quiz', 'summary', 'home']),
+    step: z.enum(['video', 'slides', 'quiz', 'summary', 'home']),
     position: z.number().nonnegative().optional(),
     language: z.enum(['vi', 'en']),
     text: z.string().min(1).optional(),
@@ -67,10 +67,10 @@ const turnSchema = z
 const awaySchema = z.strictObject({ days: z.number().int().min(1).max(3650), due: z.number().int().min(0).max(50) })
 const seedSchema = z.strictObject({ daysAgo: z.number().int().min(1).max(3650), title: z.string().min(1).max(80), body: z.string().min(1).max(600) })
 
-// `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, none has no lesson.
+// `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, slides has Slides and a quiz, none has no lesson.
 // `every`: the case's checks also apply to the reply of every other case.
 const caseSchema = z
-  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'none']).default('main'), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), away: awaySchema.optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
+  .strictObject({ n: z.number().int().positive(), name: word, lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'), every: z.boolean().optional(), journal: z.array(seedSchema).optional(), tidy: z.literal(true).optional(), away: awaySchema.optional(), turns: z.array(turnSchema), checks: z.array(checkSchema).min(1) })
   .refine((c) => c.every || c.turns.length > 0, 'a case has a turn')
 export type Turn = z.infer<typeof turnSchema>
 export type Case = z.infer<typeof caseSchema>

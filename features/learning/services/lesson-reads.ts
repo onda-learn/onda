@@ -4,7 +4,7 @@ import { countCompleted } from '@/features/learning/services/build-course-map'
 import { replayPositionOf } from '@/features/learning/services/replay-position'
 import { buildLessonList } from '@/features/learning/services/build-lesson-list'
 import { requireActiveMember } from '@/server/auth/active-member'
-import { singleChoiceQuestionSchema, videoContentSchema, type VideoContent } from '@/server/lessons/lesson-content'
+import { singleChoiceQuestionSchema, slidesContentSchema, videoContentSchema, type Slide, type VideoContent } from '@/server/lessons/lesson-content'
 import { z } from 'zod'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
@@ -16,7 +16,8 @@ const isId = (id: string) => z.uuid().safeParse(id).success
 type Client = SupabaseClient<Database>
 
 export type LessonQuestion = { id: string; position: number; prompt: string; choices: { id: string; text: string }[] }
-export type LessonActivity = { id: string; kind: 'video' | 'quiz'; position: number; video: VideoContent | null; questions: LessonQuestion[] }
+const KINDS = ['video', 'slides', 'quiz'] as const
+export type LessonActivity = { id: string; kind: (typeof KINDS)[number]; position: number; video: VideoContent | null; slides: Slide[]; questions: LessonQuestion[] }
 export type LessonView = {
   id: string
   title: string
@@ -92,16 +93,22 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
     // RLS shows a draft to its author only, and a shared lesson to any member: neither records progress.
     preview: lesson.data.status !== 'published',
     lectureTitle: lecture?.data?.title ?? null,
-    activities: activities.data!.map((a) => {
-      const kind = a.kind === 'quiz' ? 'quiz' : 'video'
+    // The table's CHECK allows no other kind, so a row of an unknown one is not a step.
+    activities: activities.data!.flatMap((a) => {
+      const kind = KINDS.find((k) => k === a.kind)
+      if (!kind) return []
       const video = kind === 'video' ? videoContentSchema.safeParse(a.content) : null
-      return {
-        id: a.id,
-        kind,
-        position: a.position,
-        video: video?.success ? video.data : null,
-        questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],
-      }
+      const slides = kind === 'slides' ? slidesContentSchema.safeParse(a.content) : null
+      return [
+        {
+          id: a.id,
+          kind,
+          position: a.position,
+          video: video?.success ? video.data : null,
+          slides: slides?.success ? slides.data.slides : [],
+          questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],
+        },
+      ]
     }),
     completed: progress.data!.map((p) => p.activity_id).sort(),
     attemptedQuestionIds: attempts.data!.map((a) => a.question_id),

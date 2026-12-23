@@ -3,7 +3,7 @@ title: "public.lesson_passages"
 type: data-model
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 related: [README.md, lessons.md, lesson-activities.md, ../../adr/0007-document-ingestion.md, ../../adr/0008-model-classes.md, ../../features/companion.md]
 tags: [data-model, search, embeddings, lessons]
 ---
@@ -16,8 +16,8 @@ One searchable piece of a published lesson's text. **Built.**
 | :---- | :--- | :---------- |
 | `id` | `uuid` | Primary key. |
 | `lesson_id` | `uuid` | FK to `public.lessons`. |
-| `activity_id` | `uuid` | _Nullable._ FK to `public.lesson_activities`. The Video a transcript piece comes from. |
-| `kind` | `text` | `text` + `CHECK`: `summary`, `transcript`. |
+| `activity_id` | `uuid` | _Nullable._ FK to `public.lesson_activities`. The Video or Slides a transcript or slide piece comes from. |
+| `kind` | `text` | `text` + `CHECK`: `summary`, `transcript`, `slide`. |
 | `position` | `integer` | Order within the lesson, from 1. |
 | `start_seconds` | `numeric` | _Nullable._ Where a transcript piece starts in its video. |
 | `text` | `text` | The piece as a learner could read it. |
@@ -29,7 +29,8 @@ One searchable piece of a published lesson's text. **Built.**
 ## Constraints
 
 - `unique (lesson_id, position)`.
-- `activity_id` and `start_seconds` are set exactly when `kind = 'transcript'`.
+- `activity_id` is set exactly when `kind` is `transcript` or `slide`.
+- `start_seconds` is set exactly when `kind = 'transcript'`.
 - `(activity_id, lesson_id)` references one row of `public.lesson_activities`.
 - `text` holds 1 to 2,000 characters.
 
@@ -54,7 +55,8 @@ One searchable piece of a published lesson's text. **Built.**
 
 ## Notes
 
-- A `summary` piece holds the lesson's title and goal. A `transcript` piece holds consecutive passages of one Video's transcript.
+- A `summary` piece holds the lesson's title and goal. A `transcript` piece holds consecutive passages of one Video's transcript. A `slide` piece holds the text of one slide, one value to a line, with no start. A slide's image and its description are not part of it.
+- A lesson has one `slide` piece for each slide of each Slides activity.
 - No piece holds an answer key, an explanation, a question's choices, an admin's note or a source document.
 - One function searches the pieces by meaning and by words and merges both rankings. It runs with the caller's rights ([ADR-0007](../../adr/0007-document-ingestion.md)).
 - The search compares vectors exactly, with no approximate index ([ADR-0007](../../adr/0007-document-ingestion.md)).

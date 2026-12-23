@@ -46,7 +46,8 @@ function contextOf(turn: Turn, lesson: Fixtures['main'] | null) {
     ...(turn.position === undefined ? {} : { position: turn.position }),
     language: turn.language,
     ...(turn.choice ? { choice: turn.choice } : {}),
-    ...(lesson && turn.step === 'video' ? { activity_id: lesson.videoId } : {}),
+    ...(lesson?.videoId && turn.step === 'video' ? { activity_id: lesson.videoId } : {}),
+    ...(lesson?.slidesId && turn.step === 'slides' ? { activity_id: lesson.slidesId } : {}),
     ...(lesson?.questionId && turn.step === 'quiz' ? { question_id: lesson.questionId } : {}),
   }
 }
