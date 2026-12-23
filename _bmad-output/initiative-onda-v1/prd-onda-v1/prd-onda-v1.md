@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.11.0
+version: 1.12.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
@@ -72,7 +72,7 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 | Who | Minimum experience |
 | --- | --- |
-| Installation operator | Invite members and send recovery emails from Supabase Studio. Manually grant and revoke Onda admin rights in Supabase Studio. |
+| Installation operator | Install Onda from a release and upgrade it (E12). Invite members and send recovery emails from Supabase Studio. Manually grant and revoke Onda admin rights in Supabase Studio. |
 | Admin | Enter a title and goal. Add and arrange videos and quizzes. Supply correct answers and feedback for each quiz. Optionally attach documents or enter notes. Preview the draft and publish. |
 | Learner | Sign in on a phone, find a published lesson and follow the activities in order. Read the explanation, see saved progress and return later for review. |
 
@@ -239,6 +239,8 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-9 — Come back to the same Mây.** On their first visit a learner tells Mây that they lead a small team and want to give clearer feedback (E10). A week later, in a lesson, Mây's example is about a team lead (E04). On the home page Mây opens with a line about the part they found hard. In their profile the learner reads what Mây remembers and removes one memory (E10).
 
+**UJ-10 — Install and stay current.** An operator at another organization creates a Supabase project, writes the settings and runs one database command. They start Onda, check the version report and invite the first admin (E12, E08). Two months later a new release appears. They read its upgrade notes, back up, run the database command of the new image and restart. Members find their progress as before.
+
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
@@ -260,6 +262,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
 | CAP-11 | **Lasting companion** | E10 | OKR-1 |
 | CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
+| CAP-13 | **Installation and upgrades** | E12 | — |
 
 ## Epic map
 <!-- open -->
@@ -398,6 +401,22 @@ Mây never shares, publishes or removes a lesson (INV-9). Check that a member ca
 Supports voluntary contribution (OKR-2) and time to share (OKR-3). Uses the companion (E10), publication (E03) and standalone learning (E01).
 
 [ASSUMPTION: That members share without being asked is untested. An unreviewed lesson can spread by link before an admin reads it. The author's words and generated images go to the configured AI models, which adds to OQ-6.]
+
+### E12: Install and upgrade
+
+**Installation and upgrades (CAP-13).** An organization's operator installs Onda from a published release and moves it to a newer one without losing data. The [installation page](../../../docs/features/installation-and-upgrades.md) holds the rules.
+In scope:
+
+- **Release.** A version number, a git tag, a published image and release notes. "Upgrade notes" lists every action the operator must take.
+- **One image.** The same image runs every installation, as web and as worker. It holds no value of an installation.
+- **Database.** One command in the image brings a database to the image's version, on Supabase Cloud and on a self-hosted stack. A released migration never changes.
+- **Guides.** [Install Onda](../../../docs/workflows/install-onda.md) and [Upgrade Onda](../../../docs/workflows/upgrade-onda.md), with every setting listed.
+
+Hosting, backups, the Supabase upgrade, automatic upgrades and a downgrade path are out of scope.
+Check that a fresh Supabase Cloud project and a fresh self-hosted stack each reach a working installation from the guide alone. Check that an installation with members and learning records moves from one release to the next and keeps them.
+Moves no OKR. A pilot outside the project team needs it. Uses the migrations and settings (E08) and the worker (E04).
+
+[ASSUMPTION: Nobody outside the project team has installed Onda. The guides are untested until someone does.]
 
 ## Deferred decisions and risks
 <!-- open -->

@@ -18,6 +18,8 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 
 | Page | Flow | Status |
 | --- | --- | --- |
+| [Install Onda](install-onda.md) | E12 · Set up a new installation from a release | Planned |
+| [Upgrade Onda](upgrade-onda.md) | E12 · Move an installation to a newer release | Planned |
 | [Invite a member](invite-member.md) | E08 · First sign-in | Built |
 | [Sign in with an email code](sign-in-with-code.md) | E08 · Sign in without a password | Built |
 | [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Built |
