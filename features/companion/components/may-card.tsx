@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { contextLine, latestExchange, type LessonPlace, type MayStatus, type ThreadItem } from '@/features/companion/chat-state'
 import { CHOICE_KEY, type Choice } from '@/features/companion/quick-choices'
+import { MessageResponse } from '@/features/shared/components/ai-elements/message'
 import { QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { DialogTrigger } from '@/features/shared/components/ui/dialog'
@@ -84,9 +85,13 @@ export function MayCard({
             </div>
           </StateNotice>
         ) : (
-          <p className="whitespace-pre-wrap break-words rounded-[4px_16px_16px_16px] bg-surface px-3.5 py-3 text-ink">
-            {learner || may ? (may ?? <span aria-hidden>…</span>) : t(INTRO[place.step])}
-          </p>
+          <div className="break-words rounded-[4px_16px_16px_16px] bg-surface px-3.5 py-3 text-ink">
+            {learner || may ? (
+              may == null ? <span aria-hidden>…</span> : <MessageResponse>{may}</MessageResponse>
+            ) : (
+              t(INTRO[place.step])
+            )}
+          </div>
         )}
       </div>
       <div className="mt-3 flex flex-wrap gap-2">

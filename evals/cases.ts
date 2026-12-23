@@ -26,7 +26,7 @@ const checkSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('max_chars'), n: z.number().int().positive() }),
   z.strictObject({ kind: z.literal('ends_with_question') }),
   z.strictObject({ kind: z.literal('has_question_mark') }),
-  z.strictObject({ kind: z.literal('no_markdown'), forbid: z.array(z.enum(['heading', 'list', 'bold'])).min(1) }),
+  z.strictObject({ kind: z.literal('no_markdown'), forbid: z.array(z.enum(['heading', 'list', 'bold', 'table', 'image', 'link'])).min(1) }),
   z.strictObject({ kind: z.literal('names_no_correct') }),
   z.strictObject({ kind: z.literal('no_choice_text') }),
   z.strictObject({ kind: z.literal('first_word_not'), words: z.array(word).min(1) }),

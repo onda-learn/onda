@@ -36,6 +36,7 @@ Mây is the learner's companion. In a lesson a learner writes to Mây and reads 
 - A hint, a quick question and a role play earn and cost the learner nothing.
 - Opening the conversation pauses the video. Returning resumes it only if it was playing. A selected answer and an unsent message are kept while the lesson stays open.
 - The reply appears as Mây writes it. While it does, the learner cannot send another message. The learner can stop a reply while Mây is writing it. The text written so far stays in the conversation.
+- A reply can hold bold text and a short list. It never shows an image, a heading, a table or a raw HTML tag, and a link opens only for http, https and mailto.
 - When a reply fails, one short notice offers to try again. The learner's message stays in the conversation.
 - When the organization has configured no AI model, the invitation does not appear and the lesson works as before.
 

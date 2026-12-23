@@ -44,6 +44,8 @@ const readBody = (req: IncomingMessage) =>
 
 // What the browser journey's model says: a short reply in a few parts, and a long one that a learner can stop midway.
 export const FAKE_REPLY = { parts: ['Because ', 'of ', 'traffic ', 'gives ', 'a cause.'], text: 'Because of traffic gives a cause.' }
+// A reply that holds Markdown: bold, a short list, a long code span, and an image that must not load.
+export const FAKE_MARKDOWN_REPLY = { text: 'The **cause** comes first:\n\n- say it\n- then ask\n\n`averyveryverylongcodespanaveryveryverylongcodespanaveryveryverylongcodespan`\n\n![tracker](http://127.0.0.1:1/tracker.png)', bold: 'cause', items: ['say it', 'then ask'] }
 export const FAKE_LONG_REPLY = { first: 'Slowly', parts: ['Slowly ', ...Array.from({ length: 40 }, (_, i) => `word${i} `)] }
 
 export async function startFakeModel(respond: (request: FakeRequest, call: number) => FakeReply = () => ({}), port = 0): Promise<FakeModel> {
