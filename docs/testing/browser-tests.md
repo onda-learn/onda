@@ -67,7 +67,8 @@ Run one file after a build with `node scripts/with-stack-env.ts "npx playwright 
 
 ## Flaky tests
 
-- CI retries a failed test once. A test that passes on retry is still flaky. Open a bug report in [`bugs/`](bugs/).
+- CI retries a failed test once and records a trace of the retry. Download `playwright-traces` from the run and open it with `npx playwright show-trace <trace.zip>`.
+- A test that passes on retry is still flaky. Open a bug report in [`bugs/`](bugs/).
 - Never skip a test silently. `test.fixme()` needs a bug report that names an owner and the condition to remove it.
 - A skipped test is not a passed test. Report it apart.
 

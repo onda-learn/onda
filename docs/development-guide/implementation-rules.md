@@ -60,7 +60,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 
 ## Database and migrations
 
-- Create a migration only with `supabase migration new <name>`. Name it by feature.
+- Create a migration only with `supabase migration new <name>`. Name it by feature. Never set its time by hand to a future one. When `main` gains a newer migration first, rename yours to the current UTC time.
 - A migration on `main` is frozen. Correct it with a new migration.
 - Before a branch merges, keep one migration file per feature and amend it in place.
 - Regenerate the database types after every schema change.

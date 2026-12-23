@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A new commit on a pull request cancels its older run. Runs on main and for a release always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 env:
   NODE_VERSION: 24
 
@@ -65,6 +70,9 @@ jobs:
       - run: npm run db:start
       - run: npm run db:reset
       - run: npm run test:e2e
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with: { name: playwright-traces, path: test-results/, retention-days: 7, if-no-files-found: ignore }
       - if: always()
         run: npm run db:stop
 
