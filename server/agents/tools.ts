@@ -97,7 +97,7 @@ const readSlides = defineTool({
   schema: z.strictObject({}),
   allow: () => true,
   maxCalls: 3,
-  maxResultChars: 18_000,
+  maxResultChars: 16_000,
   run: async (_args, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
@@ -154,7 +154,7 @@ const readPage = defineTool({
   schema: z.strictObject({ page: z.string().max(100) }),
   allow: () => true,
   maxCalls: 3,
-  maxResultChars: 16_000,
+  maxResultChars: 18_000,
   run: async ({ page }, { member }) => {
     const read = readPageOf(pages(), member, page)
     if (!read.ok) throw new ToolError('not_found', 'No page with that key is listed for you.')
