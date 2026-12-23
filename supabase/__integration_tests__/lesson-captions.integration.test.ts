@@ -1,5 +1,11 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import postgres from 'postgres'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { activeMembers, callers, deleters, draftLesson, errorCode, insert, inserters, lessonTree, newCaptions, only, readers, service, stored, update, updaters, videoContent, type Callers, type Tree } from '@/tests/support/onda-db'
+import { localStack } from '@/tests/support/stack'
+
+// Two connections, for the test that holds one write open while another starts.
+const sql = postgres(localStack().dbUrl, { max: 2 })
+afterAll(() => sql.end())
 
 let c: Callers
 beforeAll(async () => {
@@ -69,6 +75,26 @@ describe('lesson_captions: constraints', () => {
     expect(await code(row(t))).toBeNull()
     expect(await errorCode(service.from('lessons').update({ content_language: 'vi' }).eq('id', t.lessonId))).toBe('23514')
     expect(await errorCode(service.from('lessons').update({ content_language: 'fr' }).eq('id', t.lessonId))).toBeNull()
+  })
+
+  it('counts tags that differ only in case as one language', async () => {
+    const t = await lessonTree({ authorId: c.member.id })
+    expect(await code(row(t, { language: 'pt-BR' }))).toBeNull()
+    expect(await code(row(t, { language: 'pt-br' }))).toBe('23505')
+    expect(await errorCode(service.from('lessons').update({ content_language: 'pt-br' }).eq('id', t.lessonId))).toBe('23514')
+  })
+
+  it('makes a change of the lesson language wait for a track being written', async () => {
+    const t = await draft()
+    await sql.begin(async (writer) => {
+      await writer`insert into public.lesson_captions (activity_id, lesson_id, language, passages) values (${t.videoId}, ${t.lessonId}, 'vi', ${writer.json(passages)})`
+      const change = sql.begin(async (other) => {
+        await other`set local lock_timeout = '300ms'`
+        await other`update public.lessons set content_language = 'vi' where id = ${t.lessonId}`
+      })
+      // 55P03: the wait ran out. Without the lock the change would pass, and the language would exist twice.
+      await expect(change).rejects.toMatchObject({ code: '55P03' })
+    })
   })
 
   it('refuses a value that is no language tag', async () => {

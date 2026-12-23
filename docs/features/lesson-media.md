@@ -4,7 +4,7 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
-description: "Which video sources a lesson can play, how captions work, and how an admin keeps documents and notes with a lesson."
+description: "Which video sources a lesson can play, how captions work, and which image a slide can show."
 audience: [learner, admin]
 shipped: true
 related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0037-video-captions.md]
@@ -36,7 +36,7 @@ A Video can have a transcript: what is said, in time-marked passages, in the les
 | --- | --- |
 | Languages | A Video has captions in the lesson's language when it has a transcript. It can also have captions in other languages. Each language is there at most once. |
 | Control | The learner chooses Off or one of the Video's languages. Each language shows by its own name. A Video with no captions shows no control. |
-| First choice | Captions start on. Onda takes the learner's interface language, or else the lesson's language. When the Video has neither, captions start off. |
+| First choice | Captions start on. Onda takes the learner's interface language, or else the lesson's language. When the Video has neither, captions start off. A regional variant, such as British English, counts as its language when the exact one is missing. |
 | Memory | Onda remembers the choice on that device. A Video without the chosen language uses the first choice, and the remembered choice stays. |
 | Timing | A passage shows from its start until the next passage starts. The last one stays one second for every 15 characters, for at least 3 and at most 15 seconds. |
 | Space | Captions keep a fixed space of four lines, so nothing below them moves. The learner can scroll a longer passage. |

@@ -23,9 +23,9 @@ The captions of one Video in one added language. **Built.**
 
 ## Constraints
 
-- `unique (activity_id, language)`.
+- `unique (activity_id, language)`, whatever the case of the tag.
 - `language` matches a language tag.
-- `language` differs from the lesson's `content_language`. A change of `content_language` to the language of a track is refused.
+- `language` differs from the lesson's `content_language`, whatever the case. A change of `content_language` to the language of a track is refused.
 - `passages` holds at least one passage and follows the constraints of `transcript`: at most 256 KiB, with `start` values that are at least 0 and rise.
 - `(activity_id, lesson_id)` references one row of `public.lesson_activities`. Deleting the activity deletes its tracks.
 - The activity's `kind` is `video`.

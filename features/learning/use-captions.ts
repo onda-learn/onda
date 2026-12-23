@@ -27,5 +27,10 @@ export function useCaptions(captions: Captions) {
     setChoice(next)
     setCaption(captionAt(trackToShow(captions, interfaceLanguage, next)?.passages ?? NONE, seconds.current))
   }
-  return { language: track?.language ?? null, text: caption?.text, onTime, choose }
+  // A player that starts again starts at zero, and reports no time until it plays.
+  const reset = () => {
+    seconds.current = -1
+    setCaption(null)
+  }
+  return { language: track?.language ?? null, text: caption?.text, onTime, choose, reset }
 }

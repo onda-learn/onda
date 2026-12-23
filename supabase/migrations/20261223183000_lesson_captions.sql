@@ -10,10 +10,11 @@ create table public.lesson_captions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   -- A draft activity is hard-deleted with its tracks (ADR-0017 decision 2).
-  constraint lesson_captions_activity_fk foreign key (activity_id, lesson_id) references public.lesson_activities (id, lesson_id) on delete cascade,
-  constraint lesson_captions_language_once unique (activity_id, language)
+  constraint lesson_captions_activity_fk foreign key (activity_id, lesson_id) references public.lesson_activities (id, lesson_id) on delete cascade
 );
 
+-- A language tag means the same in any case.
+create unique index lesson_captions_language_once on public.lesson_captions (activity_id, lower(language));
 create index on public.lesson_captions (activity_id, lesson_id);
 create index on public.lesson_captions (lesson_id);
 
@@ -25,9 +26,11 @@ language plpgsql set search_path = '' as $$
 declare
   broken text;
 begin
+  -- Holds the lesson's language still until this write ends. Two writes at once could otherwise both pass.
+  perform 1 from public.lessons l where l.id = new.lesson_id for share;
   if not exists (select 1 from public.lesson_activities a where a.id = new.activity_id and a.kind = 'video') then
     broken := 'lesson_captions_only_video';
-  elsif exists (select 1 from public.lessons l where l.id = new.lesson_id and l.content_language = new.language) then
+  elsif exists (select 1 from public.lessons l where l.id = new.lesson_id and lower(l.content_language) = lower(new.language)) then
     broken := 'lesson_captions_not_lesson_language';
   end if;
   if broken is not null then
@@ -43,7 +46,7 @@ create trigger check_lesson_caption before insert or update on public.lesson_cap
 create function private.check_lesson_language() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if exists (select 1 from public.lesson_captions c where c.lesson_id = new.id and c.language = new.content_language) then
+  if exists (select 1 from public.lesson_captions c where c.lesson_id = new.id and lower(c.language) = lower(new.content_language)) then
     raise exception using
       errcode = 'check_violation',
       constraint = 'lesson_captions_not_lesson_language',

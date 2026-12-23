@@ -64,6 +64,7 @@ export function LessonVideoActivity({ lesson, url, activityId, captions, quizHre
   }, [activityId, nextHref, nextIsVideo, router, leave])
 
   const retry = () => {
+    caption.reset()
     setState('loading')
     setAttempt((a) => a + 1)
   }
