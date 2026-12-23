@@ -15,8 +15,8 @@ test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' }, viewport
 // accounts the other files sign in as, so one more seeding in parallel could fail their sign-in.
 
 const SAMPLE = 'Phản hồi đồng nghiệp'
-// The five layouts of the sample lesson, in order.
-const LAYOUTS = ['title', 'points', 'quote', 'comparison', 'steps']
+// The six layouts of the sample lesson, in order.
+const LAYOUTS = ['title', 'points', 'quote', 'comparison', 'steps', 'image']
 
 async function newMember() {
   const email = `e2e-${crypto.randomUUID()}@example.test`
@@ -29,7 +29,7 @@ async function newMember() {
 
 const slide = (page: Page) => page.locator('section[data-slide]')
 const place = (page: Page) => page.getByRole('status').filter({ hasText: /\d/ })
-// "n of 5": the value is asserted, not the sentence around it.
+// "n of 6": the value is asserted, not the sentence around it.
 const expectAt = async (page: Page, n: number) => {
   await expect(slide(page)).toHaveAttribute('data-slide', LAYOUTS[n - 1]!)
   await expect(place(page)).toHaveText(new RegExp(`^${n}\\D+${LAYOUTS.length}$`))
@@ -53,7 +53,7 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
 
   // Each slide is a named region, and the place is announced.
   await expectAt(page, 1)
-  await expect(page.getByRole('region', { name: /1\D+5/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: /1\D+6/ })).toBeVisible()
   await expect(page.getByRole('button', { name: m('lesson.slideBack') })).toBeDisabled()
 
   // The control works once the page has hydrated, so it is tried until the place moves.
@@ -78,7 +78,7 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   await expect(page.getByRole('button', { name: m('lesson.slideBack') })).toBeDisabled()
 
   // Every layout fits the phone.
-  for (const n of [2, 3, 4, 5]) {
+  for (const n of [2, 3, 4, 5, 6]) {
     await page.keyboard.press('ArrowRight')
     await expectAt(page, n)
     await noSidewaysScroll(page)
@@ -88,10 +88,16 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   await expect.poll(progress).toBe(1)
   await expect(page.getByRole('link', { name: new RegExp(m('lesson.slideContinue')) })).toHaveAttribute('href', /\/2$/)
   await page.keyboard.press('ArrowRight')
-  await expectAt(page, 5)
+  await expectAt(page, 6)
   await page.keyboard.press('ArrowLeft')
   await page.keyboard.press('ArrowRight')
-  await expectAt(page, 5)
+  await expectAt(page, 6)
+
+  // The picture of the last slide loads from a signed link, with its description as alternative text (E11-REQ-60).
+  const picture = slide(page).getByRole('img')
+  await expect(picture).toHaveAttribute('alt', /\S/)
+  await expect(picture).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/slide-images\/.+token=/)
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true)
   await expect.poll(progress).toBe(1)
   await page.reload()
   await expect.poll(progress).toBe(1)

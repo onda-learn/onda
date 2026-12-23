@@ -5,7 +5,7 @@ status: draft
 created: 2026-12-21
 updated: 2026-12-23
 description: "Which video sources a lesson can play, and how an admin keeps documents and notes with a lesson."
-audience: [admin]
+audience: [learner, admin]
 shipped: false
 related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md]
 tags: [video, documents, notes]
@@ -47,11 +47,14 @@ Only Onda admins can read supporting documents and notes. Publishing exposes the
 
 The pilot only stores the material. Later, an admin could select sources for a quiz draft and check each referenced answer. A companion could cite only passages the member may read in the current lesson. It must exclude removed material, private author notes and answer keys. See the [document ingestion decision](../adr/0007-document-ingestion.md).
 
+## Slide images
+
+A slide can show one image with its text description as alternative text. A member who can open the lesson sees the image. Onda signs each image link, and the link expires. A member who cannot open the lesson gets no link. An image comes from a [file](../data-models/public/files.md) that Onda has checked: PNG, JPEG or WebP, by its bytes, at most 5 MB. A slide that names any other file is refused.
+
 ## Planned: slide images
 
 - An author can put one image on a slide: upload a PNG, JPEG or WebP file of at most 5 MB, or ask Mây to generate one.
 - Every image has a text description. Mây writes one for an image it generates, and the author can change it.
-- A member who can open the lesson sees its images. Onda signs each image link, and the link expires.
 - Mây generates an image only when the author asks. An author can add at most 20 images a day.
 - When the organization has configured no image model, Onda offers upload only.
 - The author's request and slide text go to the configured image model.

@@ -42,6 +42,20 @@ describe('validateLessonForPublication', () => {
     const bad = { kind: 'slides', content: { slides: [{ id: a, layout: 'points', title: 'x', points: [] }] } } as const
     expect(validateLessonForPublication(lesson({ activities: [bad, quiz()] }))).toEqual([{ rule: 'content_shape', at: 'activities[0]' }])
   })
+  it('refuses a slide that names a file that is not a verified, kept slide image (E11-REQ-66)', () => {
+    const file = crypto.randomUUID()
+    const withImage = { kind: 'slides', content: { slides: [{ id: a, layout: 'image', image: { file_id: file, alt: 'A lighthouse' } }] } } as const
+    const fact = { id: file, purpose: 'slide_image', status: 'verified', is_deleted: false }
+    const refused = (imageFiles?: LessonForPublication['imageFiles']) => validateLessonForPublication(lesson({ activities: [withImage, quiz()], imageFiles }))
+    expect(refused([fact])).toEqual([])
+    const unmet = [{ rule: 'slide_image', at: 'activities[0]' }]
+    expect(refused([{ ...fact, purpose: 'video' }])).toEqual(unmet)
+    expect(refused([{ ...fact, status: 'pending' }])).toEqual(unmet)
+    expect(refused([{ ...fact, is_deleted: true }])).toEqual(unmet)
+    expect(refused([])).toEqual(unmet)
+    // No facts given is no proof: the slide is refused.
+    expect(refused(undefined)).toEqual(unmet)
+  })
   it('names a lesson with no Quiz', () => {
     expect(rules(lesson({ activities: [video] }))).toEqual(['lesson_has_quiz'])
   })

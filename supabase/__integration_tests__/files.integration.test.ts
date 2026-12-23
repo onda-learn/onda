@@ -68,6 +68,7 @@ describe('files: constraints', () => {
   it('accepts only the known purposes and statuses', async () => {
     expect(await serviceCode(service.from(table).insert({ ...fileRow(), purpose: 'avatar' }))).toBe('23514')
     expect(await serviceCode(service.from(table).insert({ ...fileRow(), status: 'scanning' }))).toBe('23514')
+    for (const purpose of ['video', 'source_document', 'slide_image']) expect(await serviceCode(service.from(table).insert({ ...fileRow(), purpose }))).toBeNull()
   })
 
   it('sets verified_at exactly when verified', async () => {

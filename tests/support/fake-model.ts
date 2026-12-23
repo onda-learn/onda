@@ -8,11 +8,15 @@ export type FakeReply =
   | { parts?: string[]; toolCalls?: { id: string; name: string; arguments: string }[]; pauseMs?: number; usage?: { prompt: number; completion: number; cached?: number } | null; finish?: 'stop' | 'length'; model?: string }
   | { status: number }
   | { hang: true }
+  // The images route: the bytes of the one image it returns, base64.
+  | { imageBase64: string }
 
 export type FakeRequest = { path: string; authorization: string | undefined; body: {
     model: string
     // The embeddings route: the texts to embed.
     input?: string[]
+    // The images route: the prompt.
+    prompt?: string
     max_tokens?: number
     stream?: boolean
     messages: { role: string; content: string; tool_calls?: { id: string; function: { name: string; arguments: string } }[]; tool_call_id?: string }[]
@@ -58,6 +62,10 @@ export async function startFakeModel(respond: (request: FakeRequest, call: numbe
     if ('status' in reply) {
       res.writeHead(reply.status, { 'content-type': 'application/json' })
       return res.end(JSON.stringify({ error: { message: 'provider-secret-text', type: 'fake' } }))
+    }
+    if ('imageBase64' in reply) {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({ created: 1, data: [{ b64_json: reply.imageBase64 }] }))
     }
     // A test scripts the embeddings route with the same replies: a status is an error, anything else the vectors.
     if (request.path.endsWith('/embeddings')) {

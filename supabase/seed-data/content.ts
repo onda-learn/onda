@@ -5,6 +5,9 @@ import type { SeedCourse, SeedLesson } from './types.ts'
 // Onda embeds the YouTube player and stores no copy. Credits sit above each video.
 // Transcripts of RVJoEn0ZQwM, 8EVIXlVMA1Q, ufkdj4VqLso and mQNSojz-5I8 are the speakers' words from the video's captions, with punctuation added.
 // The transcripts of gbPPRPzB40Q and vrjFhqEE3zM are short sample passages written for the lesson, not the words of the video. CXOV7xZHY6I has none.
+// The image of the sample lesson's last slide: `sample-slide.png` in this folder, stored under this file id.
+export const SEED_IMAGE_FILE_ID = '5eed0000-0000-4000-8000-000000000001'
+
 export const lessons: SeedLesson[] = [
   {
     key: 'open-questions-basics',
@@ -322,6 +325,7 @@ And you'll also be able to practice your skills throughout this program. We've g
             right: { label: 'Mô tả việc', points: ['Báo cáo tuần này nộp trễ hai ngày.', 'Người nghe thấy việc cần sửa.'] },
           },
           { layout: 'steps', title: 'Ba bước khi nói', steps: ['Nói điều bạn đã thấy', 'Nói điều đó ảnh hưởng đến ai', 'Hỏi người kia nghĩ thế nào'] },
+          { layout: 'image', title: 'Nói xong, lắng nghe', caption: 'Sau khi nói, hãy để người kia trả lời.', image: { file_id: SEED_IMAGE_FILE_ID, alt: 'Sóng biển nhẹ dưới bầu trời sáng' } },
         ],
       },
       {
