@@ -92,7 +92,7 @@ A tool that fits two levels takes the stricter one.
 
 ### Harder
 
-- A tool registered outside the factory skips every check. A lint rule must block it.
+- A tool registered outside the factory would skip every check. Only `defineTool` can build a `Tool`: the type carries a brand that nothing else adds, and a lint rule rejects a cast to `Tool`.
 - Small local models can fail at tool calls. The project must publish the models it has tested.
 - Marked text lowers the risk of injected instructions but does not remove it. Rights and approvals remain the real limit.
 

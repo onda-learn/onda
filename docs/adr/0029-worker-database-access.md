@@ -62,7 +62,7 @@ We will let the worker, and only the worker, open a direct Postgres connection.
 ### Harder
 
 - The worker holds a connection string with full rights. A bug in bookkeeping code is not stopped by RLS.
-- No lint rule yet stops other code from importing the database driver.
+- Outside `server/worker/`, a lint rule rejects any import of the database driver except a type import. Tests, evals and scripts are exempt.
 - A table that the worker must write for a member needs a policy that lets the member write it.
 
 ## Confirmation

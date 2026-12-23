@@ -15,7 +15,11 @@ export type Conversation = { lessonId: string | null; context: Record<string, un
 // It never holds the worker's own connection.
 export type BodyContext = { member: Member; agent: { skills: readonly string[]; skillsDir?: string }; conversation: Conversation; db: <T>(fn: (tx: Db) => Promise<T>) => Promise<T> }
 
+// Only defineTool adds the brand, so a hand-built object is not a Tool. The symbol is not exported.
+declare const factory: unique symbol
+
 export type Tool<S extends z.ZodType = z.ZodType> = {
+  readonly [factory]: true
   key: string
   description: string
   level: 'read' | 'write'
@@ -38,10 +42,10 @@ export class ToolError extends Error {
   }
 }
 
-export function defineTool<S extends z.ZodType>(spec: Omit<Tool<S>, 'level'> & { level: Level }): Tool<S> {
+export function defineTool<S extends z.ZodType>(spec: Omit<Tool<S>, 'level' | typeof factory> & { level: Level }): Tool<S> {
   // An approve tool needs the approval flow of ADR-0006, which does not exist yet.
   if (spec.level === 'approve') throw new Error(`tool ${spec.key}: a tool of level approve cannot be registered before the approval flow exists`)
-  return { ...spec, level: spec.level }
+  return { ...spec, level: spec.level } as Tool<S>
 }
 
 export const modelTool = (tool: Tool): ModelTool => {
