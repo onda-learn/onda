@@ -3,7 +3,7 @@ title: "public.lesson_sources"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 related: [README.md, lessons.md, files.md, ../../adr/0007-document-ingestion.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, sources, notes]
 ---

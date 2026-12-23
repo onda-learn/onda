@@ -97,6 +97,21 @@ describe('lesson_captions: constraints', () => {
     })
   })
 
+  it('refuses a track of a lesson that is no draft, from any writer, also when the share commits while the write waits', async () => {
+    const shared = await lessonTree({ authorId: c.member.id, shared: true })
+    expect(await code(row(shared))).toBe('23514')
+
+    const t = await draft()
+    let write!: PromiseLike<string | null>
+    await sql.begin(async (sharer) => {
+      await sharer`update public.lessons set status = 'shared', shared_at = now() where id = ${t.lessonId}`
+      write = errorCode(c.member.client.from(table).insert(row(t))).then((e) => e)
+      // The share commits only once the insert waits for its lock.
+      await expect.poll(async () => (await sql`select 1 from pg_stat_activity where wait_event_type = 'Lock' and query ilike '%lesson_captions%' and pid <> pg_backend_pid()`).length).toBeGreaterThan(0)
+    })
+    expect(await write).toBe('23514')
+  })
+
   it('refuses a value that is no language tag', async () => {
     const t = await draft()
     for (const language of ['', 'Vietnamese', 'VI', 'v', 'vi_VN']) expect(await code(row(t, { language })), language).toBe('23514')

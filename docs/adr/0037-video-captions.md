@@ -63,7 +63,7 @@ We will store added languages in `lesson_captions` and draw every caption below 
 1. The caption track in the lesson's language is the activity's `transcript`. It is stored nowhere else.
 2. `lesson_captions` holds one row for each other language of a Video, with passages in the transcript's shape and limits.
 3. The database refuses a track in the lesson's language. It also refuses to change a lesson's language to that of one of its tracks.
-4. A track is a part of the lesson. It has the read and write rules of the other parts, so it locks with the lesson.
+4. A track is a part of the lesson. It has the read and write rules of the other parts, so it locks with the lesson. The database refuses a track outside a draft from every writer, the server included.
 
 ### Reading and drawing
 
@@ -92,6 +92,7 @@ We will store added languages in `lesson_captions` and draw every caption below 
 
 - An integration test reads and writes a track as each kind of caller, in a draft, a shared, a published and a deleted lesson.
 - An integration test stores a track in the lesson's language and finds it refused, from the track and from the lesson.
+- An integration test shares a lesson while a track is being written and finds the track refused.
 - A unit test picks the passage for a time and the track for a choice.
 - A browser test moves the playback time, switches the language and finds the matching text.
 - A manual pass plays one video of each source and watches the captions follow it.

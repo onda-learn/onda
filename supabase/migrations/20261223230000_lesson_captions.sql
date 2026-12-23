@@ -20,18 +20,23 @@ create index on public.lesson_captions (lesson_id);
 
 create trigger stamp_row before insert or update on public.lesson_captions for each row execute function private.stamp_row();
 
--- A track belongs to a Video and is never in the lesson's language.
+-- A track belongs to a Video of a draft and is never in the lesson's language.
 create function private.check_lesson_caption() returns trigger
 language plpgsql set search_path = '' as $$
 declare
+  v_status text;
+  v_language text;
   broken text;
 begin
-  -- Holds the lesson's language still until this write ends. Two writes at once could otherwise both pass.
-  perform 1 from public.lessons l where l.id = new.lesson_id for share;
-  if not exists (select 1 from public.lesson_activities a where a.id = new.activity_id and a.kind = 'video') then
-    broken := 'lesson_captions_only_video';
-  elsif exists (select 1 from public.lessons l where l.id = new.lesson_id and lower(l.content_language) = lower(new.language)) then
+  -- The lock holds the lesson still until this write ends, and reads the lesson as it is after any wait. The policy below
+  -- judges the lesson as it was when the statement started, so it alone would let a track into a lesson shared meanwhile.
+  select l.status, l.content_language into v_status, v_language from public.lessons l where l.id = new.lesson_id for share;
+  if v_status is distinct from 'draft' then
+    broken := 'lesson_captions_draft_only';
+  elsif lower(v_language) = lower(new.language) then
     broken := 'lesson_captions_not_lesson_language';
+  elsif not exists (select 1 from public.lesson_activities a where a.id = new.activity_id and a.kind = 'video') then
+    broken := 'lesson_captions_only_video';
   end if;
   if broken is not null then
     raise exception using errcode = 'check_violation', constraint = broken, message = 'lesson_captions refused a track';

@@ -116,7 +116,7 @@ When a video ends and a Quiz follows, show its first question immediately. Keep 
 
 An admin can add a transcript to a Video: time-marked text, pasted or uploaded as a caption file. Onda accepts WebVTT, SRT and the transcript as copied from the video's page on YouTube or Vimeo, and turns each into passages the admin can correct. The companion reads it to explain the passage a learner is watching. Onda does not transcribe audio and does not fetch captions from a video host. A Video without a transcript plays as usual.
 
-A Video can show captions in time with the playback, below the player. The transcript is the caption track in the lesson's language. A Video can hold more tracks, one for each other language. The learner chooses a language or turns captions off, and Onda remembers the choice on the device. Captions start in the learner's interface language, or else in the lesson's language. A Video with no track shows no control. Every track is locked with the lesson. Added languages arrive with the sample lessons. Onda does not translate captions. Follow the [caption rules](../../../docs/features/lesson-media.md#captions) and the [caption decision](../../../docs/adr/0037-video-captions.md).
+A Video can show captions in time with the playback, below the player. The transcript is the caption track in the lesson's language. A Video can hold more tracks, one for each other language. The learner chooses a language or turns captions off. Added languages arrive with the sample lessons. Onda does not translate captions. Follow the [caption rules](../../../docs/features/lesson-media.md#captions) and the [caption decision](../../../docs/adr/0037-video-captions.md).
 
 ### Lesson sources
 

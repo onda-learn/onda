@@ -7,8 +7,8 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-21
-related: [README.md, 0003-file-storage.md, ../features/lesson-media.md, ../features/learning-progress.md, ../workflows/take-lesson.md]
+updated: 2026-12-23
+related: [README.md, 0003-file-storage.md, ../features/lesson-media.md, ../features/learning-progress.md, ../workflows/take-lesson.md, 0037-video-captions.md]
 tags: [video, playback, security, csp]
 ---
 

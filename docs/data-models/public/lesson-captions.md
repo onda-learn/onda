@@ -29,6 +29,7 @@ The captions of one Video in one added language. **Built.**
 - `passages` holds at least one passage and follows the constraints of `transcript`: at most 256 KiB, with `start` values that are at least 0 and rise.
 - `(activity_id, lesson_id)` references one row of `public.lesson_activities`. Deleting the activity deletes its tracks.
 - The activity's `kind` is `video`.
+- The lesson is a draft when a track is created or changed, whoever writes it.
 
 ## CRUD permissions
 
