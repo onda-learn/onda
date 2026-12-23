@@ -19,10 +19,14 @@ Do not copy code from GPL or AGPL projects, such as Moodle or Canvas. Those lice
 
 ## Pull requests
 
-1. Fork the repository and create a branch from `main`.
+Every change reaches `main` through a pull request. Nobody pushes to `main`, maintainers included.
+
+1. Create a branch from `main`: in your fork, or in the repository if you are a maintainer.
 2. Keep each pull request to one purpose.
 3. Update the documentation your change affects. Follow the [docs rules](docs/README.md).
-4. Fill in the pull request template, including how you checked the change.
+4. Run the checks for what you changed. The command list is in [AGENTS.md](AGENTS.md). CI runs them all on the pull request.
+5. Fill in the pull request template, including how you checked the change.
+6. A maintainer reviews the pull request and merges it when CI passes.
 
 ## Set up
 
