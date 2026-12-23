@@ -2,7 +2,7 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.12.0
+version: 1.13.0
 status: draft
 created: 2026-12-21
 updated: 2026-12-23
@@ -244,6 +244,8 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-10 — Install and stay current.** An operator at another organization creates a Supabase project, writes the settings and runs one database command. They start Onda, check the version report and invite the first admin (E12, E08). Two months later a new release appears. They read its upgrade notes, back up, run the database command of the new image and restart. Members find their progress as before.
 
+**UJ-11 — See only my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner who tries a lesson from an open course sees that course on the home page the next day, beside the one they were added to.
+
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
@@ -266,6 +268,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 | CAP-11 | **Lasting companion** | E10 | OKR-1 |
 | CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
 | CAP-13 | **Installation and upgrades** | E12 | — |
+| CAP-14 | **Course audience** | E13 | OKR-1 |
 
 ## Epic map
 <!-- open -->
@@ -420,6 +423,22 @@ Check that a fresh Supabase Cloud project and a fresh self-hosted stack each rea
 Moves no OKR. A pilot outside the project team needs it. Uses the migrations and settings (E08) and the worker (E04).
 
 [ASSUMPTION: Nobody outside the project team has installed Onda. The guides are untested until someone does.]
+
+### E13: See my courses
+
+**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and each learner's home page shows only their courses. The [courses page](../../../docs/features/courses.md#planned-course-audience-and-my-courses) holds the rules.
+In scope:
+
+- **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.
+- **Lessons.** A lesson follows the audience of its courses. A lesson in no course stays open to every member.
+- **My courses.** The home page shows the courses a member was added to and the courses they started.
+- **Catalog.** The Lessons tab lists every course the member can read, with a search by title.
+
+Groups, an administration screen, deadlines, required completion and reminders are out of scope.
+Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.
+Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
+
+[ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]
 
 ## Deferred decisions and risks
 <!-- open -->

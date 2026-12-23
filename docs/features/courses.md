@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-23
 description: "How a course arranges lessons into lectures, and how a learner sees their place on the course map."
 audience: [learner, admin]
 shipped: true
@@ -52,6 +52,19 @@ The map adds no progress record. It reads the member's lesson progress ([learnin
 A course is a draft until an admin publishes it. An admin can change the arrangement of a published course at any time. Rearranging a course changes no lesson and no learning record.
 
 An admin can delete a course. Onda hides a deleted course and keeps its lessons.
+
+## Planned: course audience and My courses
+
+Not built. Today every member reads every published course.
+
+- **Audience.** A course is for everyone or for invited members. The default is everyone.
+- **Course members.** An admin adds a member to a course, one member at a time, in Supabase Studio. Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
+- **Reading a course.** A member reads a published course when it is for everyone or when they are its member. Any other course appears nowhere, and its link shows the not-found state. An admin reads every course.
+- **Lessons.** A member reads a published lesson when it is in no course, in a course for everyone, or in a course they are a member of. A draft course for invited members already hides its lessons. A lesson shared by link stays readable through its link.
+- **Removing a member.** The member loses the course at the next check. Their progress, stars, reef and review records stay. The [daily review](daily-review.md) offers no item of a lesson they cannot read.
+- **My courses.** The home page row shows the courses the member was added to and the courses they have started, last learned first. A course is started when one of its lessons has progress. A finished course leaves the row.
+- **Catalog.** The Lessons tab lists every course the member can read, with a search by title over courses and lessons.
+- **No obligation.** Being added to a course sets no deadline, no required completion and no reminder.
 
 ## Planned
 

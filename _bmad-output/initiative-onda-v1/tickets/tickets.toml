@@ -107,3 +107,12 @@ description = "An operator installs Onda from a published release and moves to a
 covers = ["CAP-13", "E12"]
 okrs = []
 after = [{ epic = 8, needs = "the migrations, the settings and the CI" }, { epic = 4, needs = "the worker that shares the image" }]
+
+[[epic]]
+id = 13
+slug = "epic-see-my-courses"
+title = "See my courses"
+description = "An admin limits a course to chosen members, a lesson follows the audience of its courses, the home page shows only the learner's courses and the Lessons tab becomes a searchable catalog."
+covers = ["CAP-14", "E13"]
+okrs = ["OKR-1"]
+after = [{ epic = 5, needs = "the course map, the home course row and the Lessons tab" }, { epic = 9, needs = "the daily review that reads lessons" }, { epic = 10, needs = "Mây's lesson search" }]
