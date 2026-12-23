@@ -5,8 +5,8 @@ export type Stack = { url: string; anonKey: string; serviceKey: string; dbUrl: s
 // CI and contributors may set the variables; otherwise ask the running local stack.
 export function localStack(): Stack {
   const e = process.env
-  if (e.NEXT_PUBLIC_SUPABASE_URL && e.NEXT_PUBLIC_SUPABASE_ANON_KEY && e.SUPABASE_SERVICE_ROLE_KEY && e.DATABASE_URL) {
-    return { url: e.NEXT_PUBLIC_SUPABASE_URL, anonKey: e.NEXT_PUBLIC_SUPABASE_ANON_KEY, serviceKey: e.SUPABASE_SERVICE_ROLE_KEY, dbUrl: e.DATABASE_URL }
+  if (e.SUPABASE_URL && e.SUPABASE_ANON_KEY && e.SUPABASE_SERVICE_ROLE_KEY && e.DATABASE_URL) {
+    return { url: e.SUPABASE_URL, anonKey: e.SUPABASE_ANON_KEY, serviceKey: e.SUPABASE_SERVICE_ROLE_KEY, dbUrl: e.DATABASE_URL }
   }
   const out = execFileSync('npx', ['supabase', 'status', '-o', 'env'], { encoding: 'utf8' })
   const vars = Object.fromEntries(
