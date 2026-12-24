@@ -281,7 +281,8 @@
     "removeBody": "Its link stops working. People who learned it keep their progress.",
     "open": "Review",
     "error": "Couldn’t do that. Try again.",
-    "gone": "Someone already answered this lesson."
+    "gone": "Someone already answered this lesson.",
+    "notesPrivate": "Only the author and reviewers see notes."
   },
   "draft": {
     "share": "Share what you know",
@@ -299,6 +300,9 @@
     "empty": "Your lesson will appear here as we talk.",
     "noSlides": "No slides yet.",
     "noQuiz": "No questions yet.",
+    "flashcards": "Flashcards",
+    "notes": "Notes",
+    "notesPrivate": "Only you and reviewers can see these notes.",
     "question": "Question {n}",
     "correct": "Correct",
     "edit": "Edit",

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getLessonView, type LessonView } from '@/features/learning/services/lesson-reads'
+import { readLessonExtras, type DraftFlashcard, type DraftNote } from '@/features/lessons/services/lesson-extras'
 import { moveFailure } from '@/features/lessons/services/lesson-sharing'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceKeySchema } from '@/server/lessons/lesson-content'
@@ -10,7 +11,13 @@ type Client = SupabaseClient<Database>
 
 export type LessonToReview = { id: string; title: string; author: string; sharedAt: string }
 export type ReviewKey = { correctChoiceId: string; explanations: Record<string, string> }
-export type LessonForReview = { view: LessonView; keys: Record<string, ReviewKey>; waiting: boolean }
+export type LessonForReview = {
+  view: LessonView
+  keys: Record<string, ReviewKey>
+  flashcards: DraftFlashcard[]
+  notes: DraftNote[]
+  waiting: boolean
+}
 
 // Shared lessons that wait for an answer, the oldest first. The database refuses a caller who is not an admin now.
 export async function listLessonsToReview(client: Client, memberId: string): Promise<Result<LessonToReview[]>> {
@@ -21,8 +28,8 @@ export async function listLessonsToReview(client: Client, memberId: string): Pro
   return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', author: l.author_name, sharedAt: l.shared_at })))
 }
 
-// The lesson as a learner reads it, and the answer key of each question. An admin reads the keys of a shared or
-// published lesson through RLS; the current members row decides who is an admin.
+// The lesson as a learner reads it, plus the answer keys, the flashcards that approval publishes and the author's
+// notes. An admin reads them for a shared or published lesson through RLS; the current members row decides who is an admin.
 export async function readLessonForReview(
   client: Client,
   memberId: string,
@@ -44,7 +51,10 @@ export async function readLessonForReview(
     if (key.success)
       parsed[row.question_id] = { correctChoiceId: key.data.correct_choice_id, explanations: key.data.explanations }
   }
-  return ok({ view: view.data, keys: parsed, waiting: meta.data.status === 'shared' && meta.data.declined_at === null })
+  const extras = await readLessonExtras(client, lessonId)
+  if (extras.error) return moveFailure('readLessonForReview extras', extras.error)
+  const waiting = meta.data.status === 'shared' && meta.data.declined_at === null
+  return ok({ view: view.data, keys: parsed, ...extras.data, waiting })
 }
 
 export async function approveLesson(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {

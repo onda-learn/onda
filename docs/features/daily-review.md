@@ -3,11 +3,11 @@ title: Daily review
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 description: "How Onda brings back a few questions and flashcards each day so a learner keeps what they learned."
 audience: [learner, admin]
 shipped: true
-related: [README.md, learning-progress.md, lesson-activities.md, my-ocean.md, ../workflows/review-daily.md, ../research/01-learning-science/ls3/findings.md, ../research/01-learning-science/ls4/findings.md, ../research/04-ai-in-education/aie5/findings.md]
+related: [README.md, companion.md, learning-progress.md, lesson-activities.md, my-ocean.md, ../workflows/review-daily.md, ../research/01-learning-science/ls3/findings.md, ../research/01-learning-science/ls4/findings.md, ../research/04-ai-in-education/aie5/findings.md]
 tags: [learning, review, spacing, flashcards]
 ---
 
@@ -25,7 +25,7 @@ An item of a lesson that is no longer available leaves review.
 
 ## Flashcards
 
-A flashcard has a front and a back, both short text. The lesson's author writes them with the lesson, and they are published with it. Flashcards appear only in review, never among the lesson's videos and quizzes.
+A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](companion.md#preparing-a-lesson) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. After the first draft, Mây says once that it can write them. Flashcards appear only in review, never among the lesson's videos and quizzes.
 
 ## The daily session
 

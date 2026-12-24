@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
+import { readLessonExtras, type DraftFlashcard, type DraftNote } from '@/features/lessons/services/lesson-extras'
 import { fail, ok, type Result } from '@/server/result'
 import {
   singleChoiceKeySchema,
@@ -27,6 +28,8 @@ export type DraftView = {
   goal: string
   slides: Slide[]
   questions: DraftQuestion[]
+  flashcards: DraftFlashcard[]
+  notes: DraftNote[]
   unmet: PublicationRule[]
   imageUrls: Record<string, string>
 }
@@ -60,12 +63,14 @@ export async function getDraftView(
     .maybeSingle()
   if (lesson.error) return unavailable('lesson', lesson.error)
   if (!lesson.data) return fail('not_found')
-  const [activities, questions, keys] = await Promise.all([
+  const [activities, questions, keys, extras] = await Promise.all([
     client.from('lesson_activities').select('id, kind, content, file_id').eq('lesson_id', lessonId).order('position'),
     client.from('quiz_questions').select('id, activity_id, content').eq('lesson_id', lessonId).order('position'),
     client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId),
+    readLessonExtras(client, lessonId),
   ])
   for (const r of [activities, questions, keys]) if (r.error) return unavailable('parts', r.error)
+  if (extras.error) return unavailable('parts', extras.error)
   const deck = slidesContentSchema.safeParse(activities.data!.find((a) => a.kind === 'slides')?.content)
   const keyOf = new Map(keys.data!.map((k) => [k.question_id, singleChoiceKeySchema.safeParse(k.key)]))
   const slides = deck.success ? deck.data.slides : []
@@ -91,6 +96,7 @@ export async function getDraftView(
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
     slides,
+    ...extras.data,
     unmet: [...new Set(unmet.map((u) => u.rule))],
     imageUrls: await images.urls(client, memberId, lessonId, slides),
     questions: questions.data!.flatMap((q) => {

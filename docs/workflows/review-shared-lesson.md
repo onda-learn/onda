@@ -3,7 +3,7 @@ title: Review a shared lesson
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How an admin finds a lesson that a member shared, reads it with its answers, and approves, declines or removes it."
 audience: [admin]
 shipped: true
@@ -24,7 +24,7 @@ Sign in as an Onda admin. A member has [shared a lesson](share-lesson.md).
 ## Flow
 
 1. The admin opens Me. "Lessons to review" lists the lessons that wait, the oldest first, with title, author and day.
-2. The admin opens one. The screen shows the lesson as a learner reads it, and for each question the correct choice and every explanation.
+2. The admin opens one. The screen shows the lesson as a learner reads it, and for each question the correct choice and every explanation. It also shows the flashcards and the notes.
 3. The admin can also open the lesson as a learner does.
 4. The admin chooses one answer:
    - Approve. Onda publishes the lesson, and the "not reviewed" mark goes.

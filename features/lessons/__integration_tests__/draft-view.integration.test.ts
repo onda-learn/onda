@@ -41,6 +41,20 @@ describe('getDraftView (E11-REQ-26)', () => {
       lesson_id: id,
       key: { correct_choice_id: b, explanations: { [a]: 'no', [b]: 'yes' } },
     })
+    // Cards are inserted out of order: the view orders cards by position and notes by age, which the database stamps.
+    const [first, second, early, late] = [1, 2, 3, 4].map(() => crypto.randomUUID())
+    await insert('lesson_flashcards', { id: second, lesson_id: id, position: 2, front: 'F2', back: 'B2' })
+    await insert('lesson_flashcards', { id: first, lesson_id: id, position: 1, front: 'F1', back: 'B1' })
+    const note = (noteId: string | undefined, text: string) =>
+      insert('lesson_sources', { id: noteId, lesson_id: id, kind: 'note', content: { text } })
+    await note(early, 'First note')
+    await note(late, 'Second note')
+    // One statement gives both the same time, so the id decides. The larger id goes in first.
+    const [low, high] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+    const tied = await service
+      .from('lesson_sources')
+      .insert([high!, low!].map((noteId) => ({ id: noteId, lesson_id: id, kind: 'note', content: { text: noteId } })))
+    expect(tied.error).toBeNull()
     const view = await getDraftView(author.client, author.id, id, images)
     expect(view).toEqual({
       success: true,
@@ -59,6 +73,16 @@ describe('getDraftView (E11-REQ-26)', () => {
               { id: b, text: 'B', correct: true, explanation: 'yes' },
             ],
           },
+        ],
+        flashcards: [
+          { id: first, front: 'F1', back: 'B1' },
+          { id: second, front: 'F2', back: 'B2' },
+        ],
+        notes: [
+          { id: early, text: 'First note' },
+          { id: late, text: 'Second note' },
+          { id: low, text: low },
+          { id: high, text: high },
         ],
         unmet: [],
         imageUrls: {},

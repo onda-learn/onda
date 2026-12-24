@@ -1,6 +1,7 @@
 import { z } from 'zod'
+import type { Db } from './member-sql.ts'
 import { slideSchema, slidesContentSchema } from '../lessons/lesson-content.ts'
-import { saveDraft, type DraftParts, type SaveResult } from '../lessons/save-draft.ts'
+import { draftLimits, saveDraft, type DraftParts, type SaveResult } from '../lessons/save-draft.ts'
 import { generateSlideImage } from '../privileged/slide-images.ts'
 import { createWorkerServiceClient } from '../privileged/worker-service-client.ts'
 import { isImageModelConfigured } from './gateway.ts'
@@ -42,25 +43,32 @@ const outcomeOf = (result: SaveResult, summary: string) => {
   throw new Error('save failed')
 }
 
+// Only the member's own draft: a shared lesson of someone else is readable to them, and is not theirs to change.
+const ownDraft = async (tx: Db, ctx: BodyContext, lessonId: string) => {
+  const [lesson] =
+    await tx`select version, title, goal from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
+  if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
+  return lesson
+}
+
 const readDraft = defineTool({
   key: 'read_draft',
   description:
-    'Read the draft as it is now: its version, title, goal, slides (each with an id) and quiz questions with the correct choice and the explanations. Call it before each change.',
+    'Read the draft as it is now: its version, title, goal, slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
   maxCalls: 10,
-  maxResultChars: 16_000,
+  maxResultChars: 24_000,
   run: async (_args, ctx) => {
     const lessonId = draftOf(ctx)
     return ctx.db(async (tx) => {
-      // Only the member's own draft: a shared lesson of someone else is readable to them, and is not theirs to change.
-      const [lesson] =
-        await tx`select version, title, goal from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
-      if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
-      const [[deck], questions] = await Promise.all([
+      const [lesson, [deck], questions, flashcards, notes] = await Promise.all([
+        ownDraft(tx, ctx, lessonId),
         tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`,
         tx`select q.id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
+        tx`select front, back from public.lesson_flashcards where lesson_id = ${lessonId} order by position`,
+        tx`select id, left(content->>'text', 80) as opening from public.lesson_sources where lesson_id = ${lessonId} and kind = 'note' order by created_at, id`,
       ])
       const slides = slidesContentSchema.safeParse(deck?.content)
       return {
@@ -82,7 +90,28 @@ const readDraft = defineTool({
             })),
           }
         }),
+        flashcards: flashcards.map(({ front, back }) => ({ front, back })),
+        notes: notes.map(({ id, opening }) => ({ id, opening })),
       }
+    })
+  },
+})
+
+const readNotes = defineTool({
+  key: 'read_notes',
+  description: "Read the full text of the draft's notes, oldest first. Each note has the id that remove_note takes.",
+  level: 'read',
+  schema: z.strictObject({}),
+  allow: () => true,
+  maxCalls: 4,
+  maxResultChars: 24_000,
+  run: async (_args, ctx) => {
+    const lessonId = draftOf(ctx)
+    return ctx.db(async (tx) => {
+      await ownDraft(tx, ctx, lessonId)
+      const notes =
+        await tx`select id, content->>'text' as text from public.lesson_sources where lesson_id = ${lessonId} and kind = 'note' order by created_at, id`
+      return { notes: notes.map(({ id, text }) => ({ id, text })) }
     })
   },
 })
@@ -132,9 +161,7 @@ const setSlide = defineTool({
   run: async ({ version: read, slide_id, slide }, ctx) => {
     const lessonId = draftOf(ctx)
     const slides = await ctx.db(async (tx) => {
-      const [lesson] =
-        await tx`select 1 from public.lessons where id = ${lessonId} and created_by = ${ctx.member.id} and status = 'draft' and not is_deleted`
-      if (!lesson) throw new ToolError('not_found', 'The draft is not available to you.')
+      await ownDraft(tx, ctx, lessonId)
       const [deck] =
         await tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`
       const parsed = slidesContentSchema.safeParse(deck?.content)
@@ -191,6 +218,49 @@ const setQuiz = defineTool({
       }),
       `${questions.length} questions`,
     ),
+})
+
+const setFlashcards = defineTool({
+  key: 'set_flashcards',
+  description: `Replace all the flashcards of the draft with this ordered list, 0 to ${draftLimits.flashcards} cards, each with a front and a back. An empty list removes them all.`,
+  level: 'write',
+  schema: z.strictObject({
+    version,
+    flashcards: z
+      .array(
+        z.strictObject({
+          front: z.string().trim().min(1).max(draftLimits.flashcardFront),
+          back: z.string().trim().min(1).max(draftLimits.flashcardBack),
+        }),
+      )
+      .max(draftLimits.flashcards),
+  }),
+  allow: () => true,
+  maxCalls: 6,
+  run: async ({ version: read, flashcards }, ctx) =>
+    outcomeOf(await saveDraft(ctx.db, draftOf(ctx), read, { flashcards }), `${flashcards.length} flashcards`),
+})
+
+const addNote = defineTool({
+  key: 'add_note',
+  description: `Add one note to the draft, at most ${draftLimits.notes} in all. The text is the member's own words, saved as given.`,
+  level: 'write',
+  schema: z.strictObject({ version, text: z.string().trim().min(1).max(draftLimits.noteChars) }),
+  allow: () => true,
+  maxCalls: 4,
+  run: async ({ version: read, text }, ctx) =>
+    outcomeOf(await saveDraft(ctx.db, draftOf(ctx), read, { notes: { add: text } }), 'note added'),
+})
+
+const removeNote = defineTool({
+  key: 'remove_note',
+  description: 'Remove one note of the draft, by its id from read_draft.',
+  level: 'write',
+  schema: z.strictObject({ version, note_id: z.uuid() }),
+  allow: () => true,
+  maxCalls: 4,
+  run: async ({ version: read, note_id }, ctx) =>
+    outcomeOf(await saveDraft(ctx.db, draftOf(ctx), read, { notes: { remove: note_id } }), 'note removed'),
 })
 
 // E11-REQ-62, 63. One image for one slide of the conversation's draft. The prompt holds only the author's own text (ADR-0036
@@ -273,4 +343,15 @@ const generateSlideImageTool = defineTool({
   },
 })
 
-export const draftTools = [readDraft, setLessonBasics, setSlides, setSlide, setQuiz, generateSlideImageTool]
+export const draftTools = [
+  readDraft,
+  setLessonBasics,
+  setSlides,
+  setSlide,
+  setQuiz,
+  setFlashcards,
+  readNotes,
+  addNote,
+  removeNote,
+  generateSlideImageTool,
+]

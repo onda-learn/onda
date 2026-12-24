@@ -10,8 +10,10 @@ import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { getLessonView, listLessons } from '@/features/learning/services/lesson-reads'
 import {
   callers,
+  insert,
   lessonTree,
   newCaller,
+  newFlashcard,
   service,
   setMember,
   stored,
@@ -76,6 +78,24 @@ describe('readLessonForReview (E11-REQ-51)', () => {
     expect(question!.choices.map((x) => x.id)).toContain(key.correctChoiceId)
     expect(Object.keys(key.explanations)).toHaveLength(2)
     expect(r.data.waiting).toBe(true)
+  })
+
+  it('gives an admin the flashcards by position and the notes by age', async () => {
+    const t = await waiting('2026-01-05T00:00:00Z')
+    const second = await newFlashcard(t.lessonId, 2)
+    const first = await newFlashcard(t.lessonId, 1)
+    const later = (await insert('lesson_sources', { lesson_id: t.lessonId, kind: 'note', content: { text: 'Later' } }))
+      .id as string
+    const r = await readLessonForReview(c.admin.client, c.admin.id, t.lessonId)
+    if (!r.success) throw new Error('review expected')
+    expect(r.data.flashcards).toEqual([
+      { id: first, front: 'Front 1', back: 'Back 1' },
+      { id: second, front: 'Front 2', back: 'Back 2' },
+    ])
+    expect(r.data.notes).toEqual([
+      { id: t.sourceId, text: 'Note' },
+      { id: later, text: 'Later' },
+    ])
   })
 
   it('refuses a member, and reads no draft', async () => {

@@ -35,6 +35,8 @@ const base = (): DraftView => {
         ],
       },
     ],
+    flashcards: [],
+    notes: [],
     unmet: [],
     imageUrls: {},
   }

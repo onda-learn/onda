@@ -3,7 +3,7 @@ title: "Data Models — public schema"
 type: index
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-24
 related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
@@ -22,7 +22,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lesson_captions`](lesson-captions.md) | Built | The captions of one Video in one added language. | As its lesson | As its lesson |
 | [`quiz_questions`](quiz-questions.md) | Built | One question of a Quiz activity. | As its lesson | As its lesson |
 | [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
-| [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Admins | As its lesson |
+| [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Its creator. Admins once shared | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
 | [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published and open to them. | Admins |
 | [`course_members`](course-members.md) | Built | One member added to one course. | Admins. That member. | Admins |

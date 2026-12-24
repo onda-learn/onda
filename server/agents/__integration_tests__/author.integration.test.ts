@@ -5,7 +5,7 @@ import { runTool, type Conversation, type ImageStep } from '@/server/agents/tool
 import { tools } from '@/server/agents/tools'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
-import { finalRun, scriptText, startRunOk } from '@/tests/support/agents'
+import { finalRun, messagesOf, scriptText, startRunOk } from '@/tests/support/agents'
 import { draftLesson, newCaller, service, share, stored, type Caller } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
@@ -43,7 +43,7 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
     const id = await empty(who)
     expect(await call('read_draft', who, {}, id)).toEqual({
       ok: true,
-      value: { version: 1, title: null, goal: null, slides: [], questions: [] },
+      value: { version: 1, title: null, goal: null, slides: [], questions: [], flashcards: [], notes: [] },
     })
     expect(
       await call('set_lesson_basics', who, { version: 1, title: 'Feedback', goal: 'Say it well' }, id),
@@ -213,6 +213,73 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
       code: 'invalid_content',
     })
     expect(await stored('lessons', { id })).toMatchObject({ version: 1 })
+  })
+})
+
+describe('the flashcard and note tools of the author agent', () => {
+  const card = (n: number) => ({ front: `Front ${n}`, back: `Back ${n}` })
+  type Draft = { version: number; flashcards: unknown[]; notes: { id: string; opening: string }[] }
+  const draft = async (who: Caller, id: string) => {
+    const read = await call('read_draft', who, {}, id)
+    if (!read.ok) throw new Error(read.code)
+    return read.value as Draft
+  }
+
+  it('saves the flashcards in order, and refuses a stale version and an eleventh card', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    expect(await call('set_flashcards', who, { version: 1, flashcards: [card(1), card(2)] }, id)).toMatchObject({
+      ok: true,
+      value: { version: 2, saved: '2 flashcards' },
+    })
+    expect(await call('set_flashcards', who, { version: 1, flashcards: [card(3)] }, id)).toMatchObject({
+      ok: false,
+      code: 'stale_version',
+    })
+    const eleven = Array.from({ length: 11 }, (_, n) => card(n))
+    expect(await call('set_flashcards', who, { version: 2, flashcards: eleven }, id)).toMatchObject({
+      ok: false,
+      code: 'invalid_arguments',
+    })
+    expect(await draft(who, id)).toMatchObject({ version: 2, flashcards: [card(1), card(2)] })
+  })
+
+  it('adds a note, shows its opening, reads it in full and removes it', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const text = `Start ${'x'.repeat(200)} end`
+    expect(await call('add_note', who, { version: 1, text }, id)).toMatchObject({
+      ok: true,
+      value: { version: 2, saved: 'note added' },
+    })
+    const [note] = (await draft(who, id)).notes
+    expect(note!.opening).toBe(text.slice(0, 80))
+    expect(await call('read_notes', who, {}, id)).toEqual({ ok: true, value: { notes: [{ id: note!.id, text }] } })
+    expect(await call('remove_note', who, { version: 2, note_id: note!.id }, id)).toMatchObject({
+      ok: true,
+      value: { version: 3, saved: 'note removed' },
+    })
+    expect((await draft(who, id)).notes).toEqual([])
+  })
+
+  it('refuses a fourth note', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    for (const version of [1, 2, 3]) await call('add_note', who, { version, text: `Note ${version}` }, id)
+    expect(await call('add_note', who, { version: 4, text: 'One more' }, id)).toMatchObject({
+      ok: false,
+      code: 'invalid_content',
+    })
+    expect((await draft(who, id)).notes.map((n) => n.opening)).toEqual(['Note 1', 'Note 2', 'Note 3'])
+  })
+
+  it('shows no notes to another member, and needs a draft', async () => {
+    const who = await newCaller()
+    const other = await newCaller()
+    const id = await empty(who)
+    await call('add_note', who, { version: 1, text: 'Mine' }, id)
+    expect(await call('read_notes', other, {}, id)).toMatchObject({ ok: false, code: 'not_found' })
+    expect(await call('read_notes', who, {}, null)).toMatchObject({ ok: false, code: 'no_lesson' })
   })
 })
 
@@ -403,10 +470,12 @@ describe('a run of the author agent (E11-REQ-22)', () => {
       tools: [
         { name: 'read_draft' },
         { name: 'set_lesson_basics', input: { version: 1, title: 'Give feedback', goal: 'Say what you saw first' } },
+        { name: 'load_skill', input: { name: 'designing-slides' } },
         {
           name: 'set_slides',
           input: { version: 2, slides: [{ layout: 'title', title: 'Feedback' }, slide('Steps'), slide('Why')] },
         },
+        { name: 'load_skill', input: { name: 'writing-quiz-questions' } },
         { name: 'set_quiz', input: { version: 3, questions: [question('Which first?', 0), question('Then?', 1)] } },
       ],
     })
@@ -445,6 +514,29 @@ describe('a run of the author agent (E11-REQ-22)', () => {
     expect(new Set(steps.filter((s) => s.kind === 'model_call').map((s) => s.model_class))).toEqual(
       new Set(['tool-heavy']),
     )
+  })
+
+  it('refuses set_flashcards until the skill is loaded', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const set = { name: 'set_flashcards', input: { version: 1, flashcards: [{ front: 'F', back: 'B' }] } }
+    const text = scriptText({
+      reply: 'done',
+      tools: [set, { name: 'load_skill', input: { name: 'writing-flashcards' } }, set],
+    })
+    const runId = await startRunOk(who, text, { agentKey: 'author', lessonId: id })
+    const run = await finalRun(who, runId)
+    expect(run).toMatchObject({ status: 'completed' })
+    const steps =
+      await sql`select kind, key, error_code from public.agent_run_steps where run_id = ${runId} and kind <> 'model_call' order by position`
+    expect(steps.map((s) => [s.kind, s.key, s.error_code])).toEqual([
+      ['tool_call', 'set_flashcards', 'skill_not_loaded'],
+      ['skill_load', 'writing-flashcards', null],
+      ['tool_call', 'set_flashcards', null],
+    ])
+    const refusal = (await messagesOf(who, run.conversation_id)).find((m) => m.role === 'tool')
+    expect(JSON.stringify(refusal!.content)).toContain('writing-flashcards')
+    expect(await stored('lessons', { id })).toMatchObject({ version: 2 })
   })
 
   it('makes an image when the model asks, and stores the image call as a step of its own (ADR-0036 decision 7)', async () => {

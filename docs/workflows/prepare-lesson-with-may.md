@@ -3,11 +3,11 @@ title: Prepare a lesson with Mây
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How a member turns what they know into a draft lesson by talking with Mây, and what the draft screen shows."
 audience: [learner]
 shipped: true
-related: [README.md, ../features/companion.md, ../features/lesson-activities.md, ../features/lesson-publication.md, ../data-models/public/lessons.md]
+related: [README.md, ../features/companion.md, ../features/lesson-activities.md, ../features/lesson-publication.md, ../features/daily-review.md, ../features/lesson-media.md, ../data-models/public/lessons.md]
 tags: [companion, may, drafts, authoring]
 ---
 
@@ -33,8 +33,10 @@ The member is signed in. The organization has configured an AI model for this wo
 6. The member changes the draft by hand: "Edit" opens a form for the title, the goal, the slides and the questions. "Save" keeps the changes. The form is read-only while Mây writes.
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Nothing of it is saved.
 8. The member adds a picture to a slide: they choose a file, or ask Mây for one. Either way they write or change its description.
-9. The draft screen lists what the lesson still lacks before it can be shared.
-10. The member returns later from "My lessons". The draft opens with its conversation.
+9. The member asks Mây for flashcards. Mây writes them from the slides, and the draft panel lists them.
+10. The member pastes source text, or asks Mây to keep something. Mây saves it as a note and says who can read it. The draft panel shows the note.
+11. The draft screen lists what the lesson still lacks before it can be shared.
+12. The member returns later from "My lessons". The draft opens with its conversation. Mây reads the notes before it changes the draft.
 
 On a phone, one panel shows at a time. A switch moves between "Chat" and "Draft".
 
@@ -59,7 +61,7 @@ sequenceDiagram
 
 ## Result
 
-The draft holds a title, a goal, one Slides activity and one Quiz. Each question has one correct choice and an explanation for every choice. The draft appears under "My lessons" as a draft. Nobody else can open it.
+The draft holds a title, a goal, one Slides activity and one Quiz. Each question has one correct choice and an explanation for every choice. It can also hold [flashcards](../features/daily-review.md#flashcards) and [notes](../features/lesson-media.md#notes). The draft appears under "My lessons" as a draft. Nobody else can open it.
 
 ## Failures
 
@@ -68,4 +70,5 @@ The draft holds a title, a goal, one Slides activity and one Quiz. Each question
 - If the draft changed since the member opened the form, "Save" fails. The form says so and reloads the draft. The fields the member changed keep their text.
 - If a field is blank or past its limit, the form marks it and does not save.
 - If the content breaks a rule, such as 11 slides, the save fails and Mây fixes it.
+- If the draft already holds 3 notes, Mây says so and asks which note to replace.
 - Mây never shares, publishes, deletes or copies the draft. When asked, it says that sharing is the member's to do.

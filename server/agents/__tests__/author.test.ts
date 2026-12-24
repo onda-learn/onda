@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { author, may } from '../definitions.ts'
 import { isModelConfigured } from '../gateway.ts'
+import { gatesOf } from '../run.ts'
+import { readSkill } from '../skills.ts'
 import { modelTool } from '../tool.ts'
 import { toolsOf } from '../tools.ts'
 
@@ -17,6 +19,22 @@ describe('the author agent', () => {
       expect.arrayContaining(['read_draft', 'set_lesson_basics', 'set_slides', 'set_slide', 'set_quiz']),
     )
     expect(keys.filter((k) => /share|publish|delet|copy|remember|forget/.test(k))).toEqual([])
+  })
+
+  it('loads a skill before it writes slides, a quiz or flashcards, and each skill fits a tool result', () => {
+    expect(author.skills).toEqual(['designing-slides', 'writing-quiz-questions', 'writing-flashcards'])
+    expect(Object.fromEntries(gatesOf(author))).toEqual({
+      set_slides: ['designing-slides'],
+      set_slide: ['designing-slides'],
+      set_quiz: ['writing-quiz-questions'],
+      set_flashcards: ['writing-flashcards'],
+    })
+    for (const skill of author.skills) {
+      const { body } = readSkill(skill)
+      expect(body.startsWith('SKILL'), skill).toBe(true)
+      expect(JSON.stringify({ skill, instructions: body }).length, skill).toBeLessThan(8000)
+    }
+    expect(author.maxSteps).toBe(22)
   })
 
   it('leaves room for a whole set_slides call', () => {
@@ -38,6 +56,17 @@ describe('the author agent', () => {
       'slide_id',
       'version',
     ])
+  })
+
+  it('writes flashcards and notes by version, and reads the notes', () => {
+    const shape = (key: string) => {
+      const tool = toolsOf(author).find((t) => t.key === key)!
+      return [tool.level, Object.keys((modelTool(tool).inputSchema as { properties?: object }).properties ?? {}).sort()]
+    }
+    expect(shape('set_flashcards')).toEqual(['write', ['flashcards', 'version']])
+    expect(shape('add_note')).toEqual(['write', ['text', 'version']])
+    expect(shape('remove_note')).toEqual(['write', ['note_id', 'version']])
+    expect(shape('read_notes')).toEqual(['read', []])
   })
 
   it('offers the model every layout, an optional slide id and no image file', () => {

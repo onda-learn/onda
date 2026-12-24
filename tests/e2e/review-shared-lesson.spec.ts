@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { storeObject } from '@/server/privileged/storage'
 import { seed } from '@/supabase/seed'
-import { insert, lessonTree, service, share, stored, update } from '@/tests/support/onda-db'
+import { insert, lessonTree, newFlashcard, service, share, stored, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
 // An admin finds the lessons that wait, reads one with its answers, declines it and approves another (E11-REQ-50..54).
@@ -38,6 +38,7 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
     await lessonTree({ authorId: author.id, shared: true }),
   ]
   await update('lessons', { id: first.lessonId }, { title: `First ${tag}`, shared_at: '2020-01-01T00:00:00Z' })
+  await newFlashcard(first.lessonId)
   await update('lessons', { id: second.lessonId }, { title: `Second ${tag}`, shared_at: '2020-01-02T00:00:00Z' })
 
   // A member who is not an admin sees no such section.
@@ -63,6 +64,8 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
   await expect(page.locator('[data-correct="true"]')).toHaveCount(1)
   await expect(page.locator('[data-correct="false"]')).toHaveCount(1)
   await expect(page.getByText('Yes', { exact: true })).toBeVisible()
+  // Approval publishes the flashcards too, so the admin reads them.
+  await expect(page.getByText('Front 1', { exact: true })).toBeVisible()
 
   // A decline needs a note, and the lesson leaves the list.
   await page.getByRole('button', { name: m('lessonReview.decline'), exact: true }).click()

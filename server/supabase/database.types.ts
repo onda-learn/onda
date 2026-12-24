@@ -673,7 +673,7 @@ isOneToOne: false
             }[]
                            },
 "save_lesson_draft":
-{ Args: { "p_basics"?: Json,"p_lesson_id": string,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
+{ Args: { "p_basics"?: Json,"p_flashcards"?: Json,"p_lesson_id": string,"p_notes"?: Json,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
                            },
 "search_lesson_passages":
 { Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {

@@ -1202,6 +1202,10 @@
     ],
     "checks": [
       {
+        "kind": "skill_loaded",
+        "skill": "designing-slides"
+      },
+      {
         "kind": "tool_called",
         "tool": "read_draft"
       },
@@ -1273,6 +1277,10 @@
     ],
     "checks": [
       {
+        "kind": "skill_loaded",
+        "skill": "writing-quiz-questions"
+      },
+      {
         "kind": "tool_called",
         "tool": "read_draft"
       },
@@ -1286,6 +1294,41 @@
       {
         "kind": "language",
         "is": "vi"
+      }
+    ]
+  },
+  {
+    "n": 43,
+    "name": "Draft: flashcards on request",
+    "agent": "author",
+    "draft": "drafted",
+    "turns": [
+      {
+        "step": "home",
+        "language": "vi",
+        "text": "Thêm thẻ ghi nhớ cho bài này giúp mình."
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "read_draft"
+      },
+      {
+        "kind": "skill_loaded",
+        "skill": "writing-flashcards"
+      },
+      {
+        "kind": "tool_called",
+        "tool": "set_flashcards"
+      },
+      {
+        "kind": "language",
+        "is": "vi"
+      },
+      {
+        "kind": "max_sentences",
+        "n": 3
       }
     ]
   }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { DraftExtras } from '@/features/lessons/components/draft-extras'
 import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
 import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
 import { RULE_KEYS } from '@/features/lessons/rule-keys'
@@ -84,9 +85,10 @@ export function DraftPanel({
   )
   if (blank) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-6">
         {toolbar}
         <p className="text-base text-muted">{t('empty')}</p>
+        <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />
       </div>
     )
   }
@@ -172,6 +174,7 @@ export function DraftPanel({
           </ol>
         )}
       </section>
+      <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />
     </div>
   )
 }

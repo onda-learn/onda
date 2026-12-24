@@ -29,6 +29,8 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
         <LessonReviewScreen
           lesson={found.data.view}
           keys={found.data.keys}
+          flashcards={found.data.flashcards}
+          notes={found.data.notes}
           waiting={found.data.waiting}
           imageUrls={imageUrls}
           actions={{ approve: approveLessonAction, decline: declineLessonAction, remove: removeLessonAsAdminAction }}

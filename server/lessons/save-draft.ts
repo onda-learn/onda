@@ -15,17 +15,31 @@ export type QuestionInput = {
   correctIndex: number
 }
 
+export const draftLimits = {
+  flashcards: 10,
+  flashcardFront: 200,
+  flashcardBack: 500,
+  notes: 3,
+  noteChars: 6000,
+} as const
+
 export type DraftParts = {
   basics?: { title?: string; goal?: string; contentLanguage?: string }
   // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none; `image: null` removes it.
   slides?: Record<string, unknown>[]
   questions?: QuestionInput[]
+  // Replaces every flashcard of the draft, in order. An empty list removes them all.
+  flashcards?: { front: string; back: string }[]
+  // One change to the draft's notes per save.
+  notes?: { add?: string; remove?: string }
 }
 
 type Args = {
   basics?: Record<string, string>
   slides?: { slides: Slide[] }
   questions?: { id: string; content: unknown; key: unknown }[]
+  flashcards?: { id: string; front: string; back: string }[]
+  notes?: { add: { id: string; text: string }[]; remove: string[] }
 }
 
 const basicsSchema = z.strictObject({
@@ -51,6 +65,20 @@ const questionSchema = z.strictObject({
     .min(2)
     .max(4),
   correctIndex: z.number().int().min(0),
+})
+
+const flashcardsSchema = z
+  .array(
+    z.strictObject({
+      front: z.string().trim().min(1).max(draftLimits.flashcardFront),
+      back: z.string().trim().min(1).max(draftLimits.flashcardBack),
+    }),
+  )
+  .max(draftLimits.flashcards)
+
+const notesSchema = z.strictObject({
+  add: z.string().trim().min(1).max(draftLimits.noteChars).optional(),
+  remove: z.uuid().optional(),
 })
 
 const describe = (error: z.ZodError) =>
@@ -117,6 +145,17 @@ export function prepareDraft(
       return { ok: false, issues: ['questions: ids must differ'] }
     args.questions = questions
   }
+  if (parts.flashcards) {
+    const flashcards = flashcardsSchema.safeParse(parts.flashcards)
+    if (!flashcards.success) return { ok: false, issues: describe(flashcards.error).map((m) => `flashcards ${m}`) }
+    args.flashcards = flashcards.data.map((card) => ({ id: crypto.randomUUID(), ...card }))
+  }
+  if (parts.notes) {
+    const notes = notesSchema.safeParse(parts.notes)
+    if (!notes.success) return { ok: false, issues: describe(notes.error).map((m) => `notes ${m}`) }
+    const { add, remove } = notes.data
+    args.notes = { add: add ? [{ id: crypto.randomUUID(), text: add }] : [], remove: remove ? [remove] : [] }
+  }
   return { ok: true, args }
 }
 
@@ -141,9 +180,28 @@ export async function saveDraft(
       const prepared = prepareDraft(parts, parsed.success ? parsed.data.slides : [])
       if (!prepared.ok) return { success: false, error: 'invalid', issues: prepared.issues } as const
       const { args } = prepared
+      if (args.notes) {
+        // No row for a stale or unsavable draft: the function then refuses it with its own code.
+        const [held] = await tx`
+          select count(s.id)::int as notes, count(s.id) filter (where s.id = any(${args.notes.remove}::uuid[]))::int as found
+          from public.lessons l
+          left join public.lesson_sources s on s.lesson_id = l.id and s.kind = 'note'
+          where l.id = ${lessonId} and l.version = ${version} and l.status = 'draft' and not l.is_deleted
+          group by l.id`
+        if (held) {
+          if (held.found < args.notes.remove.length)
+            return { success: false, error: 'invalid', issues: ['That note is not in this draft.'] } as const
+          if (held.notes - held.found + args.notes.add.length > draftLimits.notes)
+            return {
+              success: false,
+              error: 'invalid',
+              issues: [`A draft holds at most ${draftLimits.notes} notes. Remove one first.`],
+            } as const
+        }
+      }
       const json = (value: unknown) => (value === undefined ? null : tx.json(value as never))
       const [row] =
-        await tx`select public.save_lesson_draft(${lessonId}, ${version}, ${json(args.basics)}, ${json(args.slides)}, ${json(args.questions)}) as version`
+        await tx`select public.save_lesson_draft(${lessonId}, ${version}, ${json(args.basics)}, ${json(args.slides)}, ${json(args.questions)}, ${json(args.flashcards)}, ${json(args.notes)}) as version`
       return { success: true, data: { version: row!.version as number } } as const
     })
   } catch (error) {

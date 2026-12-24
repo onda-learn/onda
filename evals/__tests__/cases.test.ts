@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { defaultCases, loadCases } from '../cases.ts'
 
 describe('loading the eval cases', () => {
-  it('holds cases 1 to 42, each with at least one check', () => {
+  it('holds cases 1 to 43, each with at least one check', () => {
     const cases = defaultCases()
-    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 42 }, (_, i) => i + 1))
+    expect(cases.map((c) => c.n)).toEqual(Array.from({ length: 43 }, (_, i) => i + 1))
     for (const c of cases) expect(c.checks.length, `case ${c.n}`).toBeGreaterThan(0)
   })
 

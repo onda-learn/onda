@@ -281,7 +281,8 @@
     "removeBody": "Liên kết sẽ không mở được nữa. Người đã học vẫn giữ tiến độ.",
     "open": "Duyệt bài",
     "error": "Chưa làm được. Bạn thử lại nhé.",
-    "gone": "Đã có người trả lời bài học này."
+    "gone": "Đã có người trả lời bài học này.",
+    "notesPrivate": "Chỉ tác giả và người duyệt bài xem được ghi chú."
   },
   "draft": {
     "share": "Chia sẻ điều bạn biết",
@@ -299,6 +300,9 @@
     "empty": "Bài học của bạn sẽ hiện ở đây khi mình trò chuyện.",
     "noSlides": "Chưa có slide.",
     "noQuiz": "Chưa có câu hỏi.",
+    "flashcards": "Thẻ ghi nhớ",
+    "notes": "Ghi chú",
+    "notesPrivate": "Chỉ bạn và người duyệt bài xem được ghi chú này.",
     "question": "Câu hỏi {n}",
     "correct": "Đúng",
     "edit": "Sửa",
