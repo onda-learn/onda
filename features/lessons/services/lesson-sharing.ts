@@ -17,6 +17,7 @@ const refusals: Record<string, ErrorCode> = {
   [sqlstates.lessonVersionStale]: 'conflict',
   [sqlstates.lessonMoveForbidden]: 'forbidden',
   [sqlstates.declineNoteInvalid]: 'invalid',
+  [sqlstates.lessonNotPublishable]: 'invalid',
   '23514': 'invalid',
 }
 
