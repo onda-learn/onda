@@ -50,6 +50,12 @@ test('the seeded member signs in, reaches the home page and signs out', async ({
   await expect(page).toHaveURL(/\/sign-in$/)
 })
 
+test('a wrong password shows one message', async ({ page }) => {
+  await signIn(page, { email: seedAccounts.member.email, password: 'wrong-password' })
+  await expect(page.getByRole('alert').filter({ hasText: en.signIn!.error! })).toBeVisible()
+  await expect(page).toHaveURL(/\/sign-in$/)
+})
+
 test('a first-run member sets a display name and a password before any lesson', async ({ page }) => {
   const who = await newMember()
   await signIn(page, who)
@@ -128,6 +134,15 @@ test('the language choice persists after a reload', async ({ page }) => {
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi')
   await heading(page, vi.language!.title!)
+})
+
+test('a suspended member is refused at sign-in', async ({ page }) => {
+  const who = await newMember({ status: 'suspended' })
+  await signIn(page, who)
+  await expect(page).toHaveURL(/\/access-lost$/)
+  await heading(page, en.accessLost!.title!)
+  await page.goto('/lessons')
+  await expect(page).toHaveURL(/\/sign-in$/)
 })
 
 test('a member suspended during a session sees the access-lost view on the next request', async ({ page }) => {

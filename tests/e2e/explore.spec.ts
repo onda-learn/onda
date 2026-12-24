@@ -79,5 +79,3 @@ test.describe('Explore (E13-REQ-30, 31)', () => {
     })
   }
 })
-
-test.describe('the home row of my courses (E13-REQ-32)', () => {})

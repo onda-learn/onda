@@ -54,6 +54,8 @@ const isAction = (r: { method(): string; headers(): Record<string, string> }) =>
 
 const progressOf = async (memberId: string) =>
   (await service.from('activity_progress').select('activity_id').eq('member_id', memberId)).data ?? []
+const attemptsOf = async (memberId: string) =>
+  (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
 test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({
   page,
@@ -225,6 +227,39 @@ test('the video states: loading, error with Retry, save failed with Retry saving
   await page.getByRole('button', { name: m('quiz.retrySave') }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
   expect(await progressOf(who.id)).toHaveLength(1)
+})
+
+test('the quiz states: checking blocks a second submit; offline keeps the choice and retries (E01-REQ-09.4, 18.1, 18.3)', async ({
+  page,
+}) => {
+  const who = await newMember()
+  const id = await lessonId(SAMPLE)
+  await signInAs(page, who)
+  await page.goto(`/lessons/${id}/2`)
+
+  await choice(page, 'What went well in the release').click()
+  await page.route('**/*', async (route) => {
+    if (!isAction(route.request())) return route.continue()
+    await new Promise((r) => setTimeout(r, 1500))
+    return route.continue()
+  })
+  await check(page).click()
+  await expect(page.getByText(m('quiz.checking'))).toBeVisible()
+  await expect(check(page)).toBeDisabled()
+  await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
+  await page.unroute('**/*')
+  expect(await attemptsOf(who.id)).toHaveLength(1)
+
+  await page.goto(`/lessons/${id}/2?q=2`)
+  await choice(page, 'Ask "How do you see it').click()
+  await page.route('**/*', (route) => (isAction(route.request()) ? route.abort() : route.continue()))
+  await check(page).click()
+  await expect(page.getByText(m('quiz.offline'))).toBeVisible()
+  await expect(choice(page, 'Ask "How do you see it')).toHaveAttribute('aria-pressed', 'true')
+  await page.unroute('**/*')
+  await page.getByRole('button', { name: m('quiz.retry'), exact: true }).click()
+  await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
+  expect(await attemptsOf(who.id)).toHaveLength(2)
 })
 
 test('an empty review list says so and links to the lessons (E01-REQ-16.1)', async ({ page }) => {
