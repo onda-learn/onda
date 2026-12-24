@@ -81,11 +81,8 @@ jobs:
       - run: test "${{ needs.integration.result }}" = success
 
   e2e:
-    name: Browser ${{ matrix.shard }}/3
+    name: Browser (production build)
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix: { shard: [1, 2, 3] }
     steps:
       # Linux may hand a Supabase port to an outgoing connection. Reserve them before anything connects.
       - run: |
@@ -100,27 +97,12 @@ jobs:
       # No test uses these services, and each one is an image to pull.
       - run: pnpm db:start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector
       - run: pnpm db:reset
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+      - run: pnpm test:e2e
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
-        with:
-          {
-            name: 'playwright-traces-${{ matrix.shard }}',
-            path: test-results/,
-            retention-days: 7,
-            if-no-files-found: ignore,
-          }
+        with: { name: playwright-traces, path: test-results/, retention-days: 7, if-no-files-found: ignore }
       - if: always()
         run: pnpm db:stop
-
-  # The ruleset on main requires this name. It passes only when every shard passed.
-  e2e-all:
-    name: Browser (production build)
-    needs: e2e
-    if: always()
-    runs-on: ubuntu-latest
-    steps:
-      - run: test "${{ needs.e2e.result }}" = success
 
   image:
     name: Docker image
