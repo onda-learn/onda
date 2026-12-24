@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- A lesson's author and an admin can count the members who started and finished the lesson. A course's owner and an admin can count the same for the course. Onda has no screen for the counts yet.
+- A count names no member, and Onda hides it while fewer than five members started.
+
 ## 0.5.0
 
 - Every member can own a course: its lectures, its lessons and its members. Onda has no screen for it yet.

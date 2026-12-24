@@ -43,5 +43,6 @@ Profile `self-read/server-write`.
 - The [progress rules](../../features/learning-progress.md#when-an-activity-counts-as-complete) say when an activity is complete.
 - The saved position of a member in a lesson is the activity after the furthest completed one.
 - A lesson is complete for a member when each of its activities has a row.
+- The count functions of [a lesson](lessons.md#functions) and of [a course](courses.md#functions) count these rows for the author and the owner. They return no row and no member.
 - [My Ocean](../../features/my-ocean.md) derives stars and corals from these rows. A member reads their own rows even after a lesson is removed.
 - The browser reports a finished video. The server stores it as progress, never as a score ([ADR-0013](../../adr/0013-video-playback.md)).

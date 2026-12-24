@@ -28,6 +28,8 @@ A member prepares a lesson and [shares it by link](../workflows/share-lesson.md)
 - Each lesson is a draft, waiting for review, declined or published. A declined lesson shows the admin's note.
 - The author shares or deletes a draft there. Onda asks for confirmation first.
 
+The author can learn [how many members started and finished](learning-progress.md#counts) a lesson. Onda has no screen for it yet.
+
 ### Publication rules
 
 A publishable lesson meets every rule below. Onda names each unmet rule when it refuses to share a lesson.

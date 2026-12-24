@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
+related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
 
@@ -65,6 +65,8 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.enable_course(course)` | An admin | Moves a disabled course to `unpublished` and clears the disable columns. |
 | `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. Refuses a member whom the owner removed. |
 | `public.course_preview(course)` | A member | Returns the title, the description and the owner's name of a published course. Returns nothing for any other course. |
+| `public.course_learning_counts(course)` | The owner, an admin | Returns how many members started and finished the course, and the number of [course members](course-members.md) when `audience` is `invited`. It counts the course members when `audience` is `invited`, and every member when it is `everyone`. Returns neither of the first two counts, and says so, while fewer than five members started. |
+| `public.course_lesson_counts(course)` | The owner, an admin | Returns each published lesson the course places with how many of the same members finished it. Returns no count, and says so, under the same threshold. |
 
 ## Notes
 

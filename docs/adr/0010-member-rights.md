@@ -22,6 +22,8 @@ tags: [access, rls, roles, suspension, privacy]
 
 [ADR-0035](0035-member-drafts-and-shared-lessons.md) replaces decision 7: a draft policy checks the lesson's author, not the admin right.
 
+[ADR-0045](0045-learning-counts.md) replaces decision 13: more than one function returns counts.
+
 ## Context
 
 [ADR-0002](0002-access-and-realtime.md) sets fixed roles and makes RLS the judge of each read. It does not say where a role is stored.
