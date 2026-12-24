@@ -59,6 +59,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 | Regional variant | A variant, such as British English, counts as its language when the exact one is missing. |
 | Memory | Onda remembers the choice on that device. A Video without the chosen language uses the first choice. The remembered choice stays. |
 | Access | A member who can open the lesson can read its captions in every language. Only the author reads the captions of a draft. |
+| Timing | A passage shows from its start until the next passage starts. The last one stays one second for every 15 characters, for at least 3 and at most 15 seconds. |
 | Sources | Captions work for YouTube, Vimeo, MP4 and HLS. |
 | Full screen | A video in full screen shows no Onda captions. |
 | Host captions | A video host's own captions are separate. Onda does not control them. |

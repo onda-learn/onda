@@ -24,7 +24,7 @@ Each learner has My Ocean, one private reef. **Built.** Every lesson they finish
 | Lesson reward | 3 stars when the learner completes a lesson. Once per lesson. A repeat earns none. |
 | Review star | 1 star when the learner finishes the day's [review](daily-review.md#rewards). Once per day. |
 | Streak bonus | Stars for a number of consecutive learning days, by the table below. Each once per streak. |
-| Streak | The consecutive learning days that end today or yesterday. A missed day starts a new streak at the next learning day. |
+| Streak | The consecutive learning days that end today or yesterday. A missed day starts a new streak at the next learning day. Onda shows no streak before the first learning day. |
 | Total | One total for the person, across standalone lessons and every course. There are no levels. |
 
 | Consecutive learning days | Bonus stars |

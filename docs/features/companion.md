@@ -23,12 +23,15 @@ Mây needs an AI model that the organization configured. Without one, the learne
 
 - A learner has one conversation for each lesson. They have one more that belongs to no lesson.
 - Each conversation continues on the next visit.
+- A learner cannot start a second conversation, and Onda keeps no list of conversations.
 - A conversation is private to its learner. No other member, admin or manager can read it.
 - A message holds 1 to 4,000 characters.
 - Mây answers one message at a time.
 - The learner can stop a reply. The text written so far stays.
 - When a reply fails, the learner's message stays. The learner can try again.
 - Mây answers a typed message in the language of the message.
+- A reply shows no image and no table. A link in a reply opens only for a web or an email address.
+- Opening the conversation pauses the video. Returning resumes a video that was playing.
 
 ## Where the learner meets Mây
 

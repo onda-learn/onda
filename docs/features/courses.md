@@ -22,6 +22,7 @@ A course arranges existing lessons into an ordered path. Members follow it when 
 - A lesson appears at most once in a course.
 - A lesson can belong to several courses or to none.
 - A course can have a cover image.
+- A course has one of three themes: islands, mountains or space. The theme changes the artwork only.
 
 ### Who manages a course
 
@@ -66,7 +67,7 @@ A course is for everyone or for invited members. The default is everyone.
 
 ### Explore
 
-Explore lists every published course the member can read. A member can search it by title. Each course shows how far the member is.
+Explore lists every published course the member can read. A member can search it by title. The search ignores accents. Each course shows how far the member is.
 
 ### My courses
 
@@ -74,10 +75,11 @@ The [home page](home-page.md) lists the member's own courses. These are the publ
 
 - A course is started when the member completes an activity of one of its lessons.
 - A finished course leaves this list. It stays in Explore.
+- Started courses come first, the last learned first. Courses not started follow, the newest addition first.
 
 ### Lessons tab
 
-The Lessons tab lists every published lesson the member can read, in a course or not. A member can search it by title. Each lesson shows the member's progress and names the courses that hold it. It names only courses the member can read.
+The Lessons tab lists every published lesson the member can read, in a course or not. A member can search it by title, and the search ignores accents. Each lesson shows the member's progress and names the courses that hold it. It names only courses the member can read.
 
 ### Course map
 

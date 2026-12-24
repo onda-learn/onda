@@ -45,7 +45,7 @@ A memory is one lasting thing the learner said about themselves. Examples: their
 
 ## The journal
 
-The journal holds one short entry for each day with a conversation. Mây writes it after the conversation goes quiet.
+The journal holds one short entry for each day with a conversation. Mây writes it thirty minutes after the conversation goes quiet. A new message in that time moves the moment later.
 
 ### A journal entry
 
