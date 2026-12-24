@@ -30,7 +30,6 @@ How Onda tests. [ADR-0018](../adr/0018-integration-tests.md) holds the decision 
 - The integration and browser bands need `pnpm db:start`.
 - A test that runs a worker takes jobs from the one shared queue. These files form the `integration-worker` project, which runs one file at a time after the others. `pnpm test:integration` runs both projects.
 - `may.spec.ts` is the `may` project. It runs on a second copy of the production build, with a worker and a fake OpenAI-compatible model (`tests/support/fake-model-server.ts`), because only that copy has a model configured. Every other browser test sees an installation with no model.
-- `studio.spec.ts` runs on `next dev`, because the studio does not exist in a production build.
 - `BASE_URL=<url> pnpm test:smoke` signs in against a deployed URL. It needs no local stack.
 
 ## Checks outside the bands

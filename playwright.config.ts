@@ -6,6 +6,7 @@ const dev = 3101
 // configured, so no other test sees the invitation.
 const mayApp = 3102
 const model = 3103
+const visual = !!process.env.ONDA_VISUAL
 const mayEnv = {
   ONDA_MODEL_DIALOGUE: 'openai-compatible:fake-model',
   ONDA_MODEL_TOOL_HEAVY: 'openai-compatible:fake-model',
@@ -31,15 +32,17 @@ export default defineConfig({
       testMatch: /may(-memory)?\.spec|draft-editor\.spec/,
       use: { ...devices['Pixel 7'], baseURL: `http://localhost:${mayApp}` },
     },
-    // The studio exists only under `next dev`. Its mocks hold no data, so its tests share nothing and a shard may
-    // take part of the file. The visual run is listed only when asked for: its skipped tests would fill a shard.
-    {
-      name: 'studio',
-      testMatch: process.env.ONDA_VISUAL ? /studio\.spec/ : /\/studio\.spec/,
-      fullyParallel: true,
-      timeout: 90_000,
-      use: { ...devices['Pixel 7'], baseURL: `http://localhost:${dev}` },
-    },
+    // The look check of the studio mocks runs on request only (CONTRIBUTING.md). The studio exists only under `next dev`.
+    ...(visual
+      ? [
+          {
+            name: 'studio',
+            testMatch: /visual-studio\.spec/,
+            timeout: 90_000,
+            use: { ...devices['Pixel 7'], baseURL: `http://localhost:${dev}` },
+          },
+        ]
+      : []),
   ],
   webServer: [
     {
@@ -62,12 +65,16 @@ export default defineConfig({
     },
     // The worker takes the run from the queue and calls the fake model.
     { command: 'node server/worker/main.ts', env: mayEnv, wait: { stdout: /worker ready/ } },
-    {
-      command: `pnpm exec next dev -p ${dev}`,
-      env: { NEXT_TELEMETRY_DISABLED: '1' },
-      url: `http://localhost:${dev}`,
-      reuseExistingServer: !process.env.CI,
-      timeout: 120_000,
-    },
+    ...(visual
+      ? [
+          {
+            command: `pnpm exec next dev -p ${dev}`,
+            env: { NEXT_TELEMETRY_DISABLED: '1' },
+            url: `http://localhost:${dev}`,
+            reuseExistingServer: !process.env.CI,
+            timeout: 120_000,
+          },
+        ]
+      : []),
   ],
 })
