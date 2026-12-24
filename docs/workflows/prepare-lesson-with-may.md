@@ -34,7 +34,7 @@ The member is signed in. The organization has configured an AI model for this wo
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Nothing of it is saved.
 8. The member adds a picture to a slide: they choose a file, or ask Mây for one. Either way they write or change its description.
 9. The member asks Mây for flashcards. Mây writes them from the slides, and the draft panel lists them.
-10. The member pastes source text and asks Mây to keep it. Mây saves it as a note, and the draft panel shows it.
+10. The member pastes source text, or asks Mây to keep something. Mây saves it as a note and says who can read it. The draft panel shows the note.
 11. The draft screen lists what the lesson still lacks before it can be shared.
 12. The member returns later from "My lessons". The draft opens with its conversation. Mây reads the notes before it changes the draft.
 

@@ -7,6 +7,8 @@ import { useAccessRedirect } from '@/features/access/components/use-access-redir
 import type { LessonView } from '@/features/learning/services/lesson-reads'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
+import { DraftExtras } from '@/features/lessons/components/draft-extras'
+import type { DraftFlashcard, DraftNote } from '@/features/lessons/services/lesson-extras'
 import type { ReviewKey } from '@/features/lessons/services/lesson-review'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
@@ -28,6 +30,8 @@ const MAX_NOTE = 500
 export function LessonReviewScreen({
   lesson,
   keys,
+  flashcards,
+  notes,
   waiting,
   imageUrls = {},
   actions,
@@ -38,6 +42,8 @@ export function LessonReviewScreen({
 }: {
   lesson: LessonView
   keys: Record<string, ReviewKey>
+  flashcards?: DraftFlashcard[]
+  notes?: DraftNote[]
   waiting: boolean
   imageUrls?: Record<string, string>
   actions: ReviewActions
@@ -128,6 +134,10 @@ export function LessonReviewScreen({
           </li>
         ))}
       </ol>
+
+      <div className="mt-6 flex flex-col gap-6 empty:hidden">
+        <DraftExtras flashcards={flashcards ?? []} notes={notes ?? []} notesHint={t('notesPrivate')} heading="h2" />
+      </div>
 
       <Footer>
         {waiting && step !== 'decline' && (

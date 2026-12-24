@@ -49,6 +49,12 @@ describe('getDraftView (E11-REQ-26)', () => {
       insert('lesson_sources', { id: noteId, lesson_id: id, kind: 'note', content: { text } })
     await note(early, 'First note')
     await note(late, 'Second note')
+    // One statement gives both the same time, so the id decides. The larger id goes in first.
+    const [low, high] = [crypto.randomUUID(), crypto.randomUUID()].sort()
+    const tied = await service
+      .from('lesson_sources')
+      .insert([high!, low!].map((noteId) => ({ id: noteId, lesson_id: id, kind: 'note', content: { text: noteId } })))
+    expect(tied.error).toBeNull()
     const view = await getDraftView(author.client, author.id, id, images)
     expect(view).toEqual({
       success: true,
@@ -75,6 +81,8 @@ describe('getDraftView (E11-REQ-26)', () => {
         notes: [
           { id: early, text: 'First note' },
           { id: late, text: 'Second note' },
+          { id: low, text: low },
+          { id: high, text: high },
         ],
         unmet: [],
         imageUrls: {},

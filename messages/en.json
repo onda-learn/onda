@@ -281,7 +281,8 @@
     "removeBody": "Its link stops working. People who learned it keep their progress.",
     "open": "Review",
     "error": "Couldn’t do that. Try again.",
-    "gone": "Someone already answered this lesson."
+    "gone": "Someone already answered this lesson.",
+    "notesPrivate": "Only the author and reviewers see notes."
   },
   "draft": {
     "share": "Share what you know",

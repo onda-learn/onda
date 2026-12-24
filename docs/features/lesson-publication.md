@@ -71,7 +71,7 @@ How future revisions affect past attempts and course references remains open. If
 ## Review
 
 - An admin's profile shows "Lessons to review": the shared lessons that nobody declined, the oldest first, each with its title, author and day. A member who is not an admin sees no such section.
-- An admin opens a waiting lesson on a review screen. It shows the lesson as a learner reads it and, for each question, the correct choice and every explanation. An admin can also open the lesson as a learner does. An admin reads no draft.
+- An admin opens a waiting lesson on a review screen. It shows the lesson as a learner reads it and, for each question, the correct choice and every explanation. It also shows the [flashcards](daily-review.md#flashcards) and the [notes](lesson-media.md#notes). An admin can also open the lesson as a learner does. An admin reads no draft.
 - An admin approves or declines. A decline needs a note of 1 to 500 characters, which the author reads in My lessons.
 - An approved lesson is published: every member finds it, and the mark goes. A declined lesson leaves the review list, stays reachable by its link and is never published. Its author copies it into a new draft.
 - Onda checks the admin right in the database on every approval, decline and removal. An admin whose right was revoked is refused, even in an open session.

@@ -199,8 +199,9 @@ function useDraftSave({
       const result = await actions.save(base.version, toParts(edit, base))
       if (result.success) return onSaved()
       if (result.error === 'conflict') {
-        setStatus('conflict')
+        // Save stays off until the new version is here: an earlier click would send the old one and conflict again.
         await actions.reload()
+        setStatus('conflict')
         return
       }
       if (redirectOnLoss(result.error)) return
