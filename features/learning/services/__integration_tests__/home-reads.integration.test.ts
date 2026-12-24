@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { listExplore } from '@/features/learning/services/explore-reads'
 import { getHome } from '@/features/learning/services/home-reads'
 import { draftLesson, insert, newCaller, publish, service } from '@/tests/support/onda-db'
 
@@ -39,4 +40,38 @@ describe('getHome with a long learning history', () => {
     const home = await getHome(who.client, who.id)
     expect(home.success && home.data.courses.map((c) => c.title)).toEqual(['Fresh course', 'Old course'])
   })
+})
+
+it('moves a featured course to My courses on the first activity for this learner alone', async () => {
+  const admin = await newCaller({ is_admin: true })
+  const learner = await newCaller()
+  const other = await newCaller()
+  const pick = await course('Featured', 2, admin.id)
+  const ordinary = await course('Ordinary', 1, admin.id)
+  const mark = await admin.client.from('courses').update({ is_featured: true }).eq('id', pick.courseId)
+  expect(mark.error).toBeNull()
+
+  const featured = async (who: typeof learner) => {
+    const home = await getHome(who.client, who.id)
+    return home.success && home.data.featured.some((c) => c.id === pick.courseId)
+  }
+  const order = async () => {
+    const list = await listExplore(learner.client, learner.id)
+    return list.success && list.data.map((c) => c.id).filter((id) => id === pick.courseId || id === ordinary.courseId)
+  }
+  expect(await featured(learner)).toBe(true)
+  expect(await order()).toEqual([pick.courseId, ordinary.courseId])
+  await insert('activity_progress', {
+    member_id: learner.id,
+    lesson_id: pick.lessonId,
+    activity_id: pick.activityIds[0],
+  })
+  const home = await getHome(learner.client, learner.id)
+  expect(home.success && home.data.courses[0]).toMatchObject({ id: pick.courseId, done: 0 })
+  expect(await featured(learner)).toBe(false)
+  expect(await featured(other)).toBe(true)
+  expect(await order()).toEqual([ordinary.courseId, pick.courseId])
+  const clear = await admin.client.from('courses').update({ is_featured: false }).eq('id', pick.courseId)
+  expect(clear.error).toBeNull()
+  expect(await featured(other)).toBe(false)
 })

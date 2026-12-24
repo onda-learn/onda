@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 import { chooseKeepLearning, type KeepLearningTarget } from '@/features/learning/services/choose-keep-learning'
-import { chooseMyCourses } from '@/features/learning/services/choose-my-courses'
+import { chooseFeatured, chooseMyCourses } from '@/features/learning/services/choose-my-courses'
 import { withCovers } from '@/features/learning/services/explore-reads'
 import { listLessons } from '@/features/learning/services/lesson-reads'
 import { readAll } from '@/server/supabase/read-all'
@@ -31,13 +31,14 @@ async function lastWorkedLesson(client: Client, memberId: string): Promise<strin
 
 export type Home = {
   courses: Course[]
+  featured: Course[]
   otherLessons: LessonListItem[]
   target: KeepLearningTarget | null
   hasLessons: boolean
 }
 
-// The courses the member added or has progress in (E13-REQ-32). A failed read leaves the row out; the rest of the page stands.
-async function myCourses(client: Client, memberId: string, courses: Course[]): Promise<Course[]> {
+// Resolve both rows together so a failed membership read cannot promote a course from My courses.
+async function homeCourses(client: Client, memberId: string, courses: Course[]) {
   const [added, progress] = await Promise.all([
     client.from('course_members').select('course_id, created_at').eq('member_id', memberId).eq('is_deleted', false),
     readAll((from, to) =>
@@ -52,19 +53,22 @@ async function myCourses(client: Client, memberId: string, courses: Course[]): P
   ])
   for (const r of [added, progress])
     if (r.error) console.error(`home-reads myCourses: ${r.error.code ?? 'error'}: ${r.error.message}`)
-  if (added.error || progress.error) return []
+  if (added.error || progress.error) return { courses: [], featured: [] }
   const learned = new Map<string, string>()
   for (const p of progress.rows)
     if (p.created_at > (learned.get(p.lesson_id) ?? '')) learned.set(p.lesson_id, p.created_at)
-  return withCovers(client, memberId, chooseMyCourses(courses, added.data, learned))
+  const mine = chooseMyCourses(courses, added.data, learned)
+  const featured = chooseFeatured(courses, mine)
+  const cards = await withCovers(client, memberId, [...mine, ...featured])
+  return { courses: cards.slice(0, mine.length), featured: cards.slice(mine.length) }
 }
 
 export async function getHome(client: Client, memberId: string): Promise<Result<Home>> {
   const [list, last] = await Promise.all([listLessons(client, memberId), lastWorkedLesson(client, memberId)])
   if (!list.success) return list
-  const courses = await myCourses(client, memberId, list.data.courses)
+  const rows = await homeCourses(client, memberId, list.data.courses)
   return ok({
-    courses,
+    ...rows,
     otherLessons: list.data.otherLessons,
     target: chooseKeepLearning(list.data, last),
     hasLessons: list.data.courses.length + list.data.otherLessons.length > 0,

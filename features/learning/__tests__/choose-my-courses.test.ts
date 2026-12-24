@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Course } from '@/features/learning/components/lesson-list'
-import { chooseMyCourses } from '@/features/learning/services/choose-my-courses'
+import { chooseFeatured, compareExplore, chooseMyCourses } from '@/features/learning/services/choose-my-courses'
 
 // E13-REQ-32
 const course = (id: string, done = 0, total = 2): Course => ({
@@ -86,4 +86,26 @@ describe('chooseMyCourses', () => {
     ).toEqual(['a', 'b'])
     expect(chooseMyCourses([course('x')], [], new Map())).toEqual([])
   })
+})
+
+it('excludes added courses before limiting Home and keeps all of Explore', () => {
+  const all = Array.from({ length: 10 }, (_, i) => ({
+    ...course(String(i)),
+    featured: true,
+    publishedAt: new Date(i * 1000).toISOString(),
+  }))
+  expect(ids(chooseFeatured(all, [all[9]!]))).toEqual(['8', '7', '6', '5', '4', '3', '2', '1'])
+  expect(ids(all.sort(compareExplore))).toEqual(['9', '8', '7', '6', '5', '4', '3', '2', '1', '0'])
+})
+
+it('drops the boost after one activity even before the first stop is done', () => {
+  const all = [
+    { ...course('finished', 2), featured: true },
+    { ...course('partial'), featured: true, started: true },
+    { ...course('started', 1), publishedAt: '2026-01-01' },
+    course('new'),
+    { ...course('pick'), featured: true },
+  ]
+  expect(ids(all.sort(compareExplore))).toEqual(['pick', 'new', 'started', 'partial', 'finished'])
+  expect(ids(chooseFeatured(all, []))).toEqual(['pick'])
 })

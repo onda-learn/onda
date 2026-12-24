@@ -55,6 +55,11 @@ describe.each(['en', 'vi'] as const)('the %s starter course', (language) => {
 
   it('passes the publication rules, with a transcript and captions in the other language', () => {
     const prepared = prepareContent(content, crypto.randomUUID())
+    expect(prepared.courses[0]!.row).toMatchObject({
+      theme: 'islands',
+      is_featured: true,
+      cover_preset: language === 'vi' ? 'palm' : 'falls',
+    })
     expect(prepared.lessons).toHaveLength(11)
     for (const l of prepared.lessons) {
       expect(l.lesson).toMatchObject({ contentLanguage: language, status: 'published' })

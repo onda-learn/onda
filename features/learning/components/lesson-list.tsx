@@ -16,6 +16,9 @@ export type Course = {
   title: string
   theme: Theme
   cover?: string
+  featured?: boolean
+  started?: boolean
+  publishedAt?: string
   lectures: Lecture[]
   done: number
   total: number

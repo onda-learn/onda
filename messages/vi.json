@@ -57,7 +57,8 @@
     "greetingBack": "Mừng bạn quay lại.",
     "profileLink": "Hồ sơ của bạn",
     "progress": "Đã xong {done}/{total} bước",
-    "courses": "Khóa học"
+    "courses": "Khóa học của tôi",
+    "featured": "Khóa học nổi bật"
   },
   "lessonList": {
     "title": "Bài học",

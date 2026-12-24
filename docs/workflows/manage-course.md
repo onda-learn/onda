@@ -22,7 +22,7 @@ Change these parts of a [course](../features/courses.md):
 - whether it ends with a quiz;
 - whether members can open it at all.
 
-The owner changes their course. An admin opens it to everyone or disables it. Onda has no screen for these tasks yet. Until it has one, an operator with database access does them by hand in Supabase Studio, for the owner or the admin who asks.
+The owner changes their course. An admin can feature it, open it to everyone or disable it. Onda has no screen for these tasks yet. Until it has one, an operator with database access does them by hand in Supabase Studio, for the owner or the admin who asks.
 
 ## Prerequisites
 
@@ -63,7 +63,25 @@ A new course is for invited members. Do this task only for an admin.
    where course_id = '<course id>' and member_id = '<member id>' and not is_deleted;
    ```
 
+### Feature a course
+
+1. At an admin's request, open the course in the Supabase Studio table editor under `public.courses`. Check its ID.
+2. Set `is_featured` to `true` to feature it or `false` to remove the mark. Save the row.
+3. Reopen the row to confirm the value. If the course is missing from Home, check [who can see it](../features/courses.md#featured-courses) and [which courses Home selects](../features/home-page.md#featured-courses).
+
 ### Set a cover
+
+Ask the owner to choose a preset or supply an image. To restore the theme artwork, clear both cover fields.
+
+For a preset, set `cover_file_id` to `null` and `cover_preset` to one of these keys in the same edit.
+
+| Collection | Keys |
+| --- | --- |
+| Islands | `palm`, `falls`, `beacon`, `sailboat` |
+| Mountains | `camp`, `cabin`, `summit`, `backpack` |
+| Space | `saturn`, `earth`, `mars`, `rocket` |
+
+For an upload, follow these steps.
 
 1. The operator makes an id with `select gen_random_uuid();`.
 2. In Storage, the operator uploads the image to the `course-covers` bucket. Name it with that id. Use a PNG, JPEG or WebP image of at most 5 MiB.
@@ -72,7 +90,7 @@ A new course is for invited members. Do this task only for an admin.
    ```sql
    insert into public.files (id, purpose, filename, media_type, size_bytes, status, verified_at)
    values ('<file id>', 'course_cover', 'cover.png', 'image/png', <size>, 'verified', now());
-   update public.courses set cover_file_id = '<file id>' where id = '<course id>';
+   update public.courses set cover_preset = null, cover_file_id = '<file id>' where id = '<course id>';
    ```
 
 ### Turn the course quiz on or off

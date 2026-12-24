@@ -3,44 +3,17 @@ import { fail, ok, type Result } from '../result.ts'
 import { signReads } from './storage.ts'
 import { READ_URL_SECONDS, type Deps } from './slide-images.ts'
 
-// A signed URL for a course cover. The course is read through the member client, so RLS decides whether the caller may
-// read it (ADR-0040 decision 7); only then does the service client sign. No readable course or no cover gives `null`.
+// A preset path or signed upload URL. An unreadable course or missing cover gives null.
 export async function courseCoverUrl(
   deps: Pick<Deps, 'member' | 'service'>,
   memberId: string,
   courseId: string,
 ): Promise<Result<string | null>> {
-  const active = await requireActiveMember(deps.member, memberId)
-  if (!active.success) return active
-  const { data: course, error } = await deps.member
-    .from('courses')
-    .select('cover_file_id')
-    .eq('id', courseId)
-    .maybeSingle()
-  if (error) {
-    console.error(`course-covers course: ${error.code}: ${error.message}`)
-    return fail('unavailable')
-  }
-  if (!course?.cover_file_id) return ok(null)
-  const { data: file, error: fileError } = await deps.service
-    .from('files')
-    .select('id')
-    .eq('id', course.cover_file_id)
-    .eq('purpose', 'course_cover')
-    .eq('status', 'verified')
-    .eq('is_deleted', false)
-    .maybeSingle()
-  if (fileError) {
-    console.error(`course-covers file: ${fileError.code}: ${fileError.message}`)
-    return fail('unavailable')
-  }
-  if (!file) return ok(null)
-  const urls = await signReads(deps.service, [{ id: file.id, purpose: 'course_cover' }], READ_URL_SECONDS)
-  if (!urls.success) return urls
-  return ok(urls.data.get(file.id) ?? null)
+  const result = await courseCoverUrls(deps, memberId, [courseId])
+  return result.success ? ok(result.data.get(courseId) ?? null) : result
 }
 
-// Signed cover URLs for many courses in two reads and one signing. Courses are read through the member client, so RLS decides
+// Preset paths and signed uploads for many courses in two reads and one signing. Courses are read through the member client, so RLS decides
 // which the caller may read; a course the caller cannot read, or one without a verified cover, has no entry.
 export async function courseCoverUrls(
   deps: Pick<Deps, 'member' | 'service'>,
@@ -52,21 +25,23 @@ export async function courseCoverUrls(
   if (courseIds.length === 0) return ok(new Map())
   const { data: courses, error } = await deps.member
     .from('courses')
-    .select('id, cover_file_id')
+    .select('id, cover_file_id, cover_preset')
     .in('id', courseIds)
-    .not('cover_file_id', 'is', null)
   if (error) {
     console.error(`course-covers courses: ${error.code}: ${error.message}`)
     return fail('unavailable')
   }
-  if (courses.length === 0) return ok(new Map())
+  const covers = new Map<string, string>()
+  const uploads = new Map<string, string>()
+  for (const course of courses) {
+    if (course.cover_preset) covers.set(course.id, '/course-covers/' + course.cover_preset + '.webp')
+    if (course.cover_file_id) uploads.set(course.id, course.cover_file_id)
+  }
+  if (uploads.size === 0) return ok(covers)
   const { data: files, error: fileError } = await deps.service
     .from('files')
     .select('id')
-    .in(
-      'id',
-      courses.map((c) => c.cover_file_id!),
-    )
+    .in('id', [...uploads.values()])
     .eq('purpose', 'course_cover')
     .eq('status', 'verified')
     .eq('is_deleted', false)
@@ -80,11 +55,9 @@ export async function courseCoverUrls(
     READ_URL_SECONDS,
   )
   if (!urls.success) return urls
-  return ok(
-    new Map(
-      courses.flatMap((c) =>
-        urls.data.has(c.cover_file_id!) ? [[c.id, urls.data.get(c.cover_file_id!)!] as const] : [],
-      ),
-    ),
-  )
+  for (const [courseId, fileId] of uploads) {
+    const url = urls.data.get(fileId)
+    if (url) covers.set(courseId, url)
+  }
+  return ok(covers)
 }

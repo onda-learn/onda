@@ -66,7 +66,12 @@ export async function listLessons(
   memberId: string,
 ): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
   const [courses, lectures, placements, lessons, progress] = await Promise.all([
-    client.from('courses').select('id, title, theme').eq('status', 'published').order('published_at').order('title'),
+    client
+      .from('courses')
+      .select('id, title, theme, is_featured, published_at')
+      .eq('status', 'published')
+      .order('published_at')
+      .order('title'),
     client.from('lectures').select('id, course_id, title, position'),
     client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
     client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),

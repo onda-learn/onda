@@ -73,6 +73,10 @@ A new installation holds no lesson. The image carries one course to start with: 
 
 [ADR-0039](../adr/0039-starter-course.md) holds the reasons.
 
+## Featured starter courses
+
+The loader [features](courses.md#featured-courses) each new starter course. Both use the islands theme. The Vietnamese course shows the palm beach and the English course shows the waterfall island.
+
 ## A modified Onda
 
 The [licence](../../LICENSE.md) lets an organization change Onda for its own use. It then builds its own image and merges each new version itself. A setting needs no code change.

@@ -124,7 +124,15 @@ export function prepareContent(content: SeedContent, adminId: string, files: Con
 
   const courses = content.courses.map((c) => ({
     ...c,
-    row: { id: crypto.randomUUID(), title: c.title, theme: c.theme, description: c.description, created_by: adminId },
+    row: {
+      id: crypto.randomUUID(),
+      title: c.title,
+      theme: c.theme,
+      is_featured: c.is_featured,
+      cover_preset: c.cover_preset,
+      description: c.description,
+      created_by: adminId,
+    },
   }))
   return { adminId, lessons, courses }
 }

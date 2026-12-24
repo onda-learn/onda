@@ -1,6 +1,8 @@
 {
   "title": "Làm quen với Onda",
   "theme": "islands",
+  "is_featured": true,
+  "cover_preset": "palm",
   "description": "Onda để làm gì, một bài học diễn ra thế nào, và Mây, người bạn đồng hành học tập, giúp bạn ra sao trên đường học.",
   "lectures": [
     {

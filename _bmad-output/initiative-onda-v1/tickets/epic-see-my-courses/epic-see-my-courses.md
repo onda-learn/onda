@@ -22,7 +22,7 @@ risk: high
 
 ## Description
 
-An organization with many courses limits a course to chosen members, and each learner's home page shows only the courses that are theirs. A new Explore tab holds every course the learner can read, each with a cover. An admin takes a published course away again, with its lessons, and can bring it back. Today every member sees every published course.
+An organization with many courses limits a course to chosen members, and learners can resume their courses or discover featured ones. A new Explore tab holds every course the learner can read, each with a cover. An admin takes a published course away again, with its lessons, and can bring it back.
 
 ## Outcome
 
@@ -49,6 +49,8 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | Cover | A course has an optional cover image, set in Studio. Without one, the course shows its theme artwork. A cover is read with its course. |
 | Explore | A new tab lists every course the member can read as cover cards: not started, in progress and finished, each with its state. A search by title narrows the list. A card opens the course map. |
 | Lessons tab | It lists every lesson the member can read, in a course or not, with a search by title. Each lesson names the courses that hold it and that the member can read. A course name opens its map. The tab no longer groups lessons by course and lecture. |
+| Featured courses (E13-REQ-50 through E13-REQ-57) | Follow [course discovery](../../../../docs/features/courses.md#featured-courses) and [Home selection](../../../../docs/features/home-page.md#featured-courses). |
+| Cover choices (E13-REQ-60 through E13-REQ-62) | The owner can upload a cover or choose a preset. |
 | Bottom bar | Home, Explore, Lessons, Review. The wide-screen rail holds the same four. |
 | Me | The avatar and name in the home greeting open the Me page. Me leaves the bar and the rail. |
 | Home greeting | The learner's avatar, larger, and name sit on the left. Mây's picture and line sit on the right. |
@@ -64,6 +66,8 @@ A learner in an organization with two hundred courses opens Onda and sees the fe
 | 3 | The home page shows my courses | 1 |
 | 4 | A learner explores courses | 1 |
 | 5 | The greeting opens Me and shows Mây on the right | — |
+| 6 | [Learners discover featured courses](tickets/story-learners-discover-featured-courses.md) | 3, 4 |
+| 7 | [An owner chooses a course cover](tickets/story-an-owner-chooses-a-course-cover.md) | 3, 4 |
 
 Story 1 builds the tables and the read rules of a course, its lectures and its placements per ADR-0040: the audience, the course members, the `unpublished` status and the cover. It ends with the Studio guide. Story 2 changes the read policy of a lesson and checks every reader of a lesson: the Lessons tab, a direct link, the keep-learning card, the daily review, the lesson summary and Mây's search. Story 1 also designs the cover. Story 4 adds the Explore tab, changes the bar and the rail, and turns the Lessons tab into one searchable list of lessons, each naming its courses. Story 5 changes the home greeting and removes Me from the bar and the rail.
 

@@ -22,6 +22,7 @@ The home page answers one question: what do I learn today? **Built.** It opens a
 | Next lesson | One lesson to continue, with the learner's progress in it. It opens at the [saved position](learning-progress.md#resuming-and-reviewing). |
 | [Daily review](daily-review.md) | An offer while an item is due and the learner rated fewer than three today |
 | [My courses](courses.md#my-courses) | The learner's own courses, each with its count of done stops |
+| [Featured courses](#featured-courses) | Courses to try next |
 | [My Ocean](my-ocean.md) | The reef, the star total and the streak |
 | Mây | [Her conversation](companion.md#the-conversation-outside-lessons), when a model is configured |
 | Me | The learner's profile. Their avatar opens it. |
@@ -46,3 +47,7 @@ With nothing left to learn, the home page says so and offers the Lessons tab. Wi
 - It shows no count of waiting review items.
 
 If Onda cannot read the reef, the rest of the home page still works.
+
+## Featured courses
+
+After [My courses](courses.md#my-courses), Home offers up to eight [featured courses](courses.md#featured-courses) the learner has yet to start. Onda excludes courses already in My courses before taking the eight most recently published. If none qualify, Home omits the section.
