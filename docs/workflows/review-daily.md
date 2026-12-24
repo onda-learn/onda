@@ -23,7 +23,7 @@ Sign in. You finished at least one lesson on an earlier day.
 
 ## Flow
 
-1. The learner opens Onda. The home page and Review offer today's review when items are due.
+1. The learner opens Onda. The home page and Review offer today's review while items are due and the learner rated fewer than three today.
 2. The learner starts the session. Onda shows the first of at most three items.
 3. For a question, the learner answers and the server scores it.
    - Wrong: Onda rates it Again and shows the feedback. The learner can replay the Video or Slides before that question's quiz, then return to the review.

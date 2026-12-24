@@ -3,8 +3,8 @@ title: "public.companion_journal_entries"
 type: data-model
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
-related: [README.md, members.md, companion-memories.md, agent-messages.md, ../../adr/0005-language-and-time.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../adr/0027-companion-memory.md, ../../features/companion.md]
+updated: 2026-12-24
+related: [README.md, members.md, companion-memories.md, agent-messages.md, ../../adr/0005-language-and-time.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../adr/0027-companion-memory.md, ../../features/companion-memory.md]
 tags: [data-model, companion, memory]
 ---
 
@@ -43,4 +43,4 @@ Profile `self-read/self-write`.
 - The tidy-up writes an entry as the member, and starts after the highest `read_through_seq` of that member, deleted rows included ([ADR-0027](../../adr/0027-companion-memory.md)).
 - A day whose text the tidy-up could not keep gets a deleted row with `-` as `title` and `body`. It holds only where the tidy-up stopped.
 - A deleted entry keeps its day. A later tidy-up of that day changes only its `read_through_seq`.
-- No admin reads this table ([Companion](../../features/companion.md), [ADR-0010](../../adr/0010-member-rights.md)).
+- No admin reads this table ([Companion memory](../../features/companion-memory.md), [ADR-0010](../../adr/0010-member-rights.md)).

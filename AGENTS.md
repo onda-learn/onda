@@ -67,8 +67,10 @@ These rules apply to every agent and workflow, including BMad. Onda maintains it
 ### No contradictions
 
 - A page never contradicts the code. For behavior that is built, the code decides: when they disagree, check the code and fix the page.
+- One exception: the code may break a rule that a page states as a decision. That can be a defect. Report it to the maintainer, and leave the rule as it is.
 - Pages never contradict each other. Before you finish, search the other pages for each fact you wrote or changed. Fix each copy, or replace it with a link to the page that owns the fact.
 - When the code cannot settle a conflict, raise it with the maintainer. Do not pick a side in a page.
+- `docs/README.md` holds the full rule, under "When pages disagree".
 
 ## Architecture
 

@@ -29,10 +29,10 @@ A flashcard has a front and a back, both short text. The lesson's author [asks M
 
 ## The daily session
 
-- A session holds at most three items.
+- A learner rates at most three items a day. A session holds what is left of the three.
 - Onda picks the items that are due, the longest-waiting first. It mixes questions and flashcards in random order.
-- The home page and the Review screen offer the session when an item is due.
-- With nothing due, there is no session that day.
+- The home page and the Review screen offer the session while an item is due and the learner rated fewer than three that day.
+- With nothing due, or with three items rated, there is no session for the rest of that day.
 - A learner can stop after any item. What they rated is kept.
 - The older [review list](learning-progress.md#resuming-and-reviewing) stays: a learner can still open any question they answered.
 

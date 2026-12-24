@@ -58,7 +58,7 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 - If only later activities are complete, resuming opens the first incomplete one.
 - The summary appears only when every activity is complete.
 
-[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. A learner tries a question again before they see their earlier answer. A correct retry alone does not establish that they can apply the idea in a new situation.
+[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
 
 Only the learner can see their progress, answers, results and My Ocean. Other members, including admins, cannot view them. The installation operator has database access and could read them. The privacy page, linked from the profile, tells learners this.
 

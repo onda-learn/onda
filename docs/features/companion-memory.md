@@ -79,6 +79,8 @@ The journal holds one short entry for each day with a conversation. Mây writes 
 
 - Journal entries go to the configured AI model with each message.
 - To write the entry, Onda sends the conversation to the model a second time.
+- A reply sends only the last 20 messages of its conversation to the model. Mây knows older messages only through its memories and the journal.
+- The learner still reads the whole conversation.
 
 ## Reading and removing
 

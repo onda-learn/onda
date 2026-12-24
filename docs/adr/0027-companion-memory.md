@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
 updated: 2026-12-22
-related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0008-model-classes.md, 0010-member-rights.md, 0017-soft-delete.md, 0021-agent-telemetry.md, 0022-agent-reply-guardrails.md, ../data-models/public/companion-memories.md, ../data-models/public/companion-journal-entries.md, ../features/companion.md]
+related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0008-model-classes.md, 0010-member-rights.md, 0017-soft-delete.md, 0021-agent-telemetry.md, 0022-agent-reply-guardrails.md, ../data-models/public/companion-memories.md, ../data-models/public/companion-journal-entries.md, ../features/companion-memory.md, ../features/companion.md]
 tags: [ai, agents, companion, memory]
 ---
 

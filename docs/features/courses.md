@@ -107,6 +107,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 - Each published lesson gives one of its Quizzes, drawn at random. A lesson with a single Quiz always gives that one.
 - Each learner gets their own draw.
 - The drawn Quizzes follow the order of the lessons. Each shows all its questions, in the author's order.
+- A reload keeps the draw and the question the learner is on.
 - Opening the quiz again from the map, or taking it again, makes a new draw.
 - The draw changes nothing inside a lesson. There, a learner meets every Quiz in the order the author set.
 

@@ -142,7 +142,3 @@ The author changes a draft's [flashcards](daily-review.md#flashcards) and [notes
 - The author adds, changes, reorders and removes a flashcard. The limits stay: 10 flashcards, 200 characters on the front and 500 on the back.
 - The author removes a note.
 - The save follows the rules of [changes by hand](#changes-by-hand).
-
-## Planned: publication by an agent
-
-If an agent publishes content in the future, an authorized person must approve it first.

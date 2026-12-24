@@ -38,6 +38,7 @@ Finish a course and take its quiz. Check that Onda asks questions from each less
 
 ## Failures
 
+- If the page reloads, Onda keeps the same draw and the same question.
 - If an answer does not reach the server, Onda keeps the choice. Use Retry to send it again.
 - If the map offers no quiz, a lesson is not finished or an admin turned the quiz off.
 - If the course is no longer available, the link shows that it is not available.
