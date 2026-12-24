@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.5.0
+
+- Every member can own a course: its lectures, its lessons and its members. Onda has no screen for it yet.
+- A new course is for invited members. An admin opens a course to everyone when its owner asks, and can disable a published course.
+- A member with a course's link can join it.
+- A shared lesson opens only for members who opened its link, and for the members of a course that places it.
+- Every member reads a published lesson. A course for invited members no longer hides it.
+- A lesson without a video or slides, without a quiz, or with a question that has no single correct choice can no longer be shared, however the database is called.
+
+### Upgrade notes
+
+Three database migrations are new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.5.0/docs/workflows/upgrade-onda.md) apply them.
+
+- A published lesson that sat only in a course for invited members becomes readable by every member. To keep a lesson from them, [remove it](https://github.com/onda-learn/onda/blob/v0.5.0/docs/features/lesson-publication.md#removing-a-lesson) before the upgrade.
+- Existing courses keep their audience and status. Only a course's owner changes it now. A course made in Supabase Studio has no owner, and Studio still changes it: see [Manage a course](https://github.com/onda-learn/onda/blob/v0.5.0/docs/workflows/manage-course.md).
+- A member who already learned a shared lesson keeps it. Any other member opens its link once to read it.
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.4.0
 
 - Mây writes flashcards for a draft lesson when the author asks.

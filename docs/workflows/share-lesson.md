@@ -29,7 +29,7 @@ Sign in as an active member who has a [draft](prepare-lesson-with-may.md) that m
    - A rule is unmet: Onda lists each unmet rule and keeps the draft. The author corrects it and tries again.
    - Every rule is met: the lesson now waits for review.
 4. The author selects Copy link or Send link.
-5. Another member opens the link and learns the lesson. It shows "Not reviewed yet" with the author's name and picture.
+5. Another member opens the link. Onda adds them to the lesson's readers, and they learn the lesson. It shows "Not reviewed yet" with the author's name and picture.
 6. To change the lesson, the author selects "Copy to a new draft". They correct the copy and share it. The copy has a new link.
 7. To withdraw the lesson, the author selects Remove and confirms.
 
@@ -44,6 +44,7 @@ sequenceDiagram
     else Rules met
         Onda-->>Author: Lesson waits for review, link ready
         Member->>Onda: Open the link
+        Onda->>Onda: Add the member to the readers
         Onda-->>Member: Lesson with "Not reviewed yet" and the author
     end
 ```
@@ -59,3 +60,4 @@ sequenceDiagram
 - If the draft changed in another window, Onda refuses the share. Open My lessons again and retry.
 - If the author removes the lesson, its link no longer opens it. Members keep their records.
 - If a member is suspended, they can open no link.
+- A member who never opened the link cannot read the lesson, even with its id from elsewhere in Onda.

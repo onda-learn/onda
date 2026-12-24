@@ -3,8 +3,8 @@ title: "public.course_members"
 type: data-model
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
-related: [README.md, courses.md, members.md, lessons.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
+updated: 2026-12-24
+related: [README.md, courses.md, members.md, lessons.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses, access]
 ---
 
@@ -29,13 +29,13 @@ One member added to one course. **Built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Any admin, for any course. |
-| **Read** | Admin, Member | An admin reads every row. A member reads their own rows of courses they may read. No read returns a deleted row. |
-| **Update** | Admin | Only to soft-delete the row. |
-| **Delete** | Admin | Soft delete only. |
+| **Create** | Course owner, Member | The owner of the course adds any active member. A member adds themself only through [`public.join_course`](courses.md#functions). |
+| **Read** | Course owner, Admin, Member | The owner reads every row of their course. An admin reads every row. A member reads their own rows. No read returns a deleted row. |
+| **Update** | Course owner | Only to soft-delete the row. |
+| **Delete** | Course owner | Soft delete only. |
 
 ## Notes
 
-- A row grants the read of a course whose `audience` is `invited`. On any course it puts the course among the member's courses ([courses](../../features/courses.md)).
+- A row grants the read of a course whose `audience` is `invited`, and of the shared lessons it places. On any course it puts the course among the member's courses ([courses](../../features/courses.md)).
 - Adding a removed member again creates a new row.
-- An index on `member_id` serves the member's own courses and the [course gate](../../adr/0040-course-gate.md).
+- An index on `member_id` serves the member's own courses and the [read of a shared lesson](lessons.md#reading-a-lesson).

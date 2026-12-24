@@ -59,6 +59,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0041](0041-vercel-deployment.md) | Run Onda on Vercel, with the worker as a daemon from the published image | Proposed |
 | [0042](0042-pnpm.md) | Install packages with pnpm | Accepted |
 | [0043](0043-course-quiz-draw.md) | Keep the draw of a course quiz in its link | Proposed |
+| [0044](0044-member-courses-and-lesson-readers.md) | Let each member own courses, and open a shared lesson to named readers | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

@@ -13,17 +13,18 @@ tags: [access, invitations, recovery]
 
 # Account access
 
-An installation operator manages accounts for one organization. Members use Onda to learn and to share lessons. Admins also review and publish lessons.
+An installation operator manages accounts for one organization. Members use Onda to learn, to share lessons and to build courses. Admins also review lessons and courses.
 
 ## Who can do what
 
 | Person | May do |
 | --- | --- |
 | Installation operator | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage admin rights |
-| Member | Sign in and out, set a password or enter a sign-in code, open the lessons they have access to, [prepare a draft](lesson-preparation.md), and [share it](lesson-publication.md#sharing-a-lesson) |
-| Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, and manage [courses](courses.md) |
+| Member | Sign in and out, set a password or enter a sign-in code, open the lessons they have access to, [prepare a draft](lesson-preparation.md), [share it](lesson-publication.md#sharing-a-lesson), and [build a course](courses.md#who-manages-a-course) |
+| Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
 
 - Only its author edits a draft. An admin has no extra right on another member's draft.
+- Only its owner changes a course. An admin has no extra right on another member's course.
 - An admin publishes without operator access.
 - An invitation alone grants no admin rights.
 - Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.

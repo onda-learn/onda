@@ -15,7 +15,7 @@ tags: [review, publication, admin]
 
 ## Purpose
 
-Decide whether a [shared lesson](../features/lesson-publication.md#review) becomes part of the library every member finds.
+Decide whether a [shared lesson](../features/lesson-publication.md#review) becomes one of the organization's lessons, which every member finds and can place in a course.
 
 ## Prerequisites
 

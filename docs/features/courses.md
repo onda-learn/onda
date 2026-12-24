@@ -4,16 +4,16 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-description: "How a course arranges lessons into lectures, who reads it, how a learner finds and finishes a course, and how the course quiz works."
+description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/manage-course.md, ../workflows/take-course-quiz.md, ../adr/0043-course-quiz-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
+related: [README.md, ../workflows/manage-course.md, ../adr/0044-member-courses-and-lesson-readers.md, ../workflows/take-course-quiz.md, ../adr/0043-course-quiz-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
 # Courses
 
-A course arranges existing lessons into an ordered path. Members follow it when they choose.
+A course arranges existing lessons into an ordered path. Any member can build one. Members follow it when they choose.
 
 ## How a course is built
 
@@ -26,34 +26,55 @@ A course arranges existing lessons into an ordered path. Members follow it when 
 
 ### Who manages a course
 
-Any admin may create and change a course, its lectures, its lessons and its members. No other member may. Onda has no screen for this yet. [Manage a course](../workflows/manage-course.md) holds the steps.
+- Any active member can create a course. That member is its owner. The owner never changes.
+- Only the owner changes a course, its lectures, its lessons and its members. An admin has no extra right on another member's course.
+- An admin [opens a course to everyone](#opening-a-course-to-everyone), [disables](#disabling-a-course) a course and deletes a course.
+- The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
+
+Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the steps.
+
+### Lessons in a course
+
+- The owner places any published lesson, whoever wrote it.
+- The owner also places a shared lesson that they wrote themself.
+- The owner cannot place a draft, or another member's shared lesson.
 
 ## Who reads a course
 
-A course is for everyone or for invited members. The default is everyone.
+A course is for invited members or for everyone. A new course is for invited members.
 
 ### Course members
 
-- An admin adds members to a course one at a time. There is no group.
+- The owner adds members to a course one at a time. There is no group.
+- A member who has the course's link can also join by themself, once the course is published.
+- Both ways put the member on the same list. The owner can remove a member from it.
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
 - Being added to a course sets no deadline, no required completion and no reminder.
+
+### Opening a course to everyone
+
+- Only an admin opens a course to everyone.
+- The owner of a published course asks for it. Admins find the request in a list, the oldest first.
+- An admin approves or declines. A decline needs a note of 1 to 500 characters. The owner can ask again.
+- An admin asks and approves for their own course in the same way.
 
 ### Reading a course
 
 - A member reads a published course when it is for everyone or when they are its member.
 - Onda shows a member no other course. A link to one says that the course is not found.
-- An admin reads every published course without being added.
+- The owner reads their course in every status.
+- An admin reads every course.
 
 ### Reading a lesson
 
-- A lesson in no course is open to every member.
-- A lesson placed in courses needs at least one course that opens it to the member. That course is for everyone or has them as a member. It is not unpublished.
-- A draft course counts. A draft course for invited members therefore already hides its lessons.
-- The author and an admin always read the lesson.
+- Every member reads a published lesson. No course hides it.
+- A course for invited members opens its shared lessons to its members. [Lesson publication](lesson-publication.md#what-members-see) holds the rule.
+- A course for everyone shows other members only its published lessons.
 
 ### Losing a course
 
-- A member loses a course when an admin unpublishes it, or removes them from a course for invited members. The loss takes effect at the next check.
+- A member loses a course when its owner unpublishes it, when an admin disables it, or when the owner removes them from a course for invited members. The loss takes effect at the next check.
+- They also lose the course's shared lessons, unless they accepted the lesson's own link.
 - Their progress, stars, reef and review records stay.
 - The [daily review](daily-review.md) offers no item of a lesson they cannot read. It offers the item again when access returns.
 - My Ocean keeps the reef piece and names no lesson.
@@ -63,7 +84,7 @@ A course is for everyone or for invited members. The default is everyone.
 
 - A course needs no joining.
 - A course never locks a lesson. A member opens any lesson they can read, in any order.
-- A draft lesson stays hidden, even inside a published course. So does a lecture with no published lesson.
+- A lesson that a member cannot read stays hidden, even inside a published course. So does a lecture with no lesson they can read.
 
 ### Explore
 
@@ -99,7 +120,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 
 ### When the quiz opens
 
-- Each course has the quiz on or off. The default is on. An admin can change it at any time.
+- Each course has the quiz on or off. The default is on. The owner can change it at any time.
 - The map offers the quiz when every stop is done.
 - Before that, or when the quiz is off, a link to the quiz leads to the map.
 - A lesson added to a finished course closes the quiz until the learner finishes that lesson.
@@ -134,18 +155,24 @@ These rules also apply:
 
 ## Publication and removal
 
-A course is a draft, published or unpublished.
+A course is a draft, published, unpublished or disabled.
 
-- A course is a draft until an admin publishes it. A published course never returns to draft. Members never see a draft.
-- An admin can change the arrangement of a published course at any time. This changes no lesson and no learning record.
-- An admin can unpublish a published course and publish it again. Publishing it again shows everything as before.
-- An admin can delete a course. Onda hides a deleted course and keeps its lessons.
+- A course is a draft until its owner publishes it. A published course never returns to draft. Only the owner sees a draft, and so do admins.
+- The owner can change the arrangement of a published course at any time. This changes no lesson and no learning record.
+- The owner can unpublish a published course and publish it again. Publishing it again shows everything as before.
+- The owner or an admin can delete a course. Onda hides a deleted course and keeps its lessons.
 
 An unpublished course follows these rules:
 
-- Onda shows it to no one, admins included.
-- It opens no lesson. A member reads its lessons only through another course that is open to them. The author and admins still read them.
-- To keep a lesson open to members, an admin takes it out of the course first.
+- Onda shows it only to its owner and to admins.
+- It opens no shared lesson. Its published lessons stay open to every member.
+
+### Disabling a course
+
+- An admin can disable a published course, whoever owns it. The admin writes a note of 1 to 500 characters.
+- A disabled course follows the rules of an unpublished one.
+- The owner still changes its content. The owner cannot publish it.
+- Only an admin enables it again. It is then published as before.
 
 ## Planned
 

@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
+related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
 
@@ -17,36 +17,62 @@ One ordered path through existing lessons. **Built.**
 | `id` | `uuid` | Primary key. |
 | `title` | `text` | The course title. |
 | `description` | `text` | _Nullable._ A short text about the course. |
-| `status` | `text` | `text` + `CHECK`: `draft`, `published`, `unpublished`. Default `draft`. See [Courses](../../features/courses.md#publication-and-removal). |
-| `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `everyone`. |
+| `status` | `text` | `text` + `CHECK`: `draft`, `published`, `unpublished`, `disabled`. Default `draft`. See [Courses](../../features/courses.md#publication-and-removal). |
+| `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `invited`. |
 | `cover_file_id` | `uuid` | _Nullable._ FK to `public.files`. The cover image. |
 | `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
 | `has_final_quiz` | `boolean` | Default `true`. Whether a finished course offers its [quiz](../../features/courses.md#course-quiz). |
 | `published_at` | `timestamptz` | _Nullable._ When the course was last published. |
+| `public_requested_at` | `timestamptz` | _Nullable._ When the owner last asked to open the course to everyone. |
+| `public_declined_at`, `public_declined_by`, `public_decline_note` | Multiple | _Nullable._ The moment an admin declined that request, that admin and their note. `public_declined_by` is a FK to `public.members`. |
+| `disabled_at`, `disabled_by`, `disable_note` | Multiple | _Nullable._ The moment an admin disabled the course, that admin and their note. `disabled_by` is a FK to `public.members`. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
-| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. |
+| `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. `created_by` is a _nullable_ FK to `public.members`: the course's owner. |
 
 ## Constraints
 
 - `title` is 1 to 120 characters. `description` is at most 500 characters.
 - `theme` changes artwork only. It never changes order or progress.
 - `published_at` is set exactly when `status` is `published`.
-- `status` moves from `draft` to `published`, and between `published` and `unpublished`. It never returns to `draft`.
+- `status` never returns to `draft`. The [functions](#functions) make every other move of a member.
+- `disabled_at`, `disabled_by` and `disable_note` are set together, exactly when `status` is `disabled`. `disable_note` is 1 to 500 characters.
+- `public_declined_at`, `public_declined_by` and `public_decline_note` are set together, only when `public_requested_at` is set. `public_decline_note` is 1 to 500 characters.
+- `created_by` never changes.
 - `cover_file_id` names a file whose `purpose` is `course_cover`.
 
 ## CRUD permissions
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Any admin. |
-| **Read** | Admin, Member | An admin reads every course. A member reads a published course whose `audience` is `everyone`, or that has them as a [course member](course-members.md). No read returns a deleted course. |
-| **Update** | Admin | At any time, draft or published. |
-| **Delete** | Admin | Soft delete only. |
+| **Create** | Member | A draft for invited members whose `created_by` is the caller. |
+| **Read** | Creator, Admin, Member | The creator reads their course in every status. An admin reads every course. A member reads a published course whose `audience` is `everyone`, or that has them as a [course member](course-members.md). No read returns a deleted course. |
+| **Update** | Creator, Admin | The creator changes the title, description, theme, cover and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). |
+| **Delete** | Creator, Admin | Soft delete only. |
+
+## Functions
+
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters.
+
+| Function | Run by | Does |
+| :--- | :--- | :--- |
+| `public.publish_course(course)` | The owner | Moves a draft or unpublished course to `published`. |
+| `public.unpublish_course(course)` | The owner | Moves a published course to `unpublished`. |
+| `public.request_public_course(course)` | The owner | Sets `public_requested_at` of a published course for invited members. Clears an earlier decline. |
+| `public.approve_public_course(course)` | An admin | Sets `audience` to `everyone` on a published course whose request nobody declined. |
+| `public.decline_public_course(course, note)` | An admin | Sets the decline columns of such a course, with the trimmed note. |
+| `public.courses_to_review()` | An admin | Returns the published courses for invited members whose request nobody declined, the oldest request first, with title and the owner's name. |
+| `public.disable_course(course, note)` | An admin | Moves a published course to `disabled` and sets the disable columns. |
+| `public.enable_course(course)` | An admin | Moves a disabled course to `published` and clears the disable columns. |
+| `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. |
+| `public.course_preview(course)` | A member | Returns the title, the description and the owner's name of a published course. Returns nothing for any other course. |
 
 ## Notes
 
 - A course holds no lesson content. Its lectures reference lessons ([courses](../../features/courses.md)).
 - A published course has no lock. Only lessons are locked.
+- A course without an owner can exist. No member changes such a course.
+- The server's loader sets the owner of a course it writes: the admin who has been a member the longest.
+- The server writes every column directly ([ADR-0044](../../adr/0044-member-courses-and-lesson-readers.md)).
 - The write that deletes a course is the last one that can see it.
-- The system sets `published_at` when `status` becomes `published` and clears it when the course is unpublished.
-- [ADR-0040](../../adr/0040-course-gate.md) holds how a course gates its lessons.
+- The system sets `published_at` when `status` becomes `published` and clears it when the course leaves that status.
+- A course opens a shared lesson to its course members ([lessons](lessons.md#reading-a-lesson)).
