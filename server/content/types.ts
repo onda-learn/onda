@@ -27,6 +27,8 @@ export type SeedLesson = {
 }
 
 export type SeedCourse = {
+  is_featured?: boolean
+  cover_preset?: string
   title: string
   theme: 'islands' | 'mountains' | 'space'
   description: string

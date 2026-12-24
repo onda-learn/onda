@@ -24,6 +24,7 @@ export function HomeView({
   displayName,
   target,
   courses,
+  featured,
   hasLessons,
   links,
   may,
@@ -34,6 +35,7 @@ export function HomeView({
   displayName: string
   target: KeepLearningTarget | null
   courses: Course[]
+  featured?: Course[]
   hasLessons: boolean
   links: HomeLinks
   // Mây's control in the greeting. Absent when no model is configured.
@@ -61,7 +63,8 @@ export function HomeView({
       <KeepLearningCard target={target} hasLessons={hasLessons} lessonsHref={links.lessons} />
       {links.review && <ReviewInvite href={links.review} />}
       {share && <div className="mb-2 wide:col-start-2">{share}</div>}
-      <CourseRow courses={courses} />
+      <CourseRow courses={courses} heading="courses" />
+      {featured && <CourseRow courses={featured} heading="featured" />}
     </div>
   )
 }

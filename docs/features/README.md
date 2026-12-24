@@ -22,12 +22,12 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Built, Planned |
 | [Video and lesson sources](lesson-media.md) | E01, E02, E11 · Playback, captions, uploads, slide images and notes | Built, Planned |
 | [Lesson publication](lesson-publication.md) | E03, E11 · Draft access, preview, sharing by link and review | Built, Planned |
-| [Courses](courses.md) | E05, E07 · Lessons arranged into lectures, owned by a member | Built, Planned |
+| [Courses](courses.md) | E05, E07, E13 · Course ownership, access, lectures and discovery | Built, Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position, review and who sees learning | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
 | [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef and summary rewards | Built |
-| [Home page](home-page.md) | E06 · What Home offers and which lesson comes next | Built |
-| [Installation and upgrades](installation-and-upgrades.md) | E12 · What an installation is, what a release holds and what an upgrade keeps | Built |
+| [Home page](home-page.md) | E06, E13 · The next lesson, My courses and featured courses | Built |
+| [Installation and upgrades](installation-and-upgrades.md) | E12 · Releases, upgrades and the starter course | Built |
 | [Companion](companion.md) | E04, E10 · What Mây answers, where a learner meets it, privacy of conversations and sensitive topics | Built, Planned |
 | [Companion memory](companion-memory.md) | E10 · What Mây remembers, its journal, and how a learner reads and removes both | Built |
 | [Lesson preparation](lesson-preparation.md) | E11 · How a member prepares a draft lesson with Mây | Built |

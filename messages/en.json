@@ -57,7 +57,8 @@
     "greetingBack": "Welcome back.",
     "profileLink": "Your profile",
     "progress": "{done} of {total} steps done",
-    "courses": "Courses"
+    "courses": "My courses",
+    "featured": "Featured courses"
   },
   "lessonList": {
     "title": "Lessons",

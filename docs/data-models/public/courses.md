@@ -20,6 +20,8 @@ One ordered path through existing lessons. **Built.**
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`, `unpublished`, `disabled`. Default `draft`. See [Courses](../../features/courses.md#publication-and-removal). |
 | `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `invited`. |
 | `cover_file_id` | `uuid` | _Nullable._ FK to `public.files`. The cover image. |
+| `cover_preset` | `text` | _Nullable._ One of the twelve [cover keys](../../workflows/manage-course.md#set-a-cover). |
+| `is_featured` | `boolean` | Default `false`. Whether an admin [featured the course](../../features/courses.md#featured-courses). |
 | `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
 | `has_final_quiz` | `boolean` | Default `true`. Whether a finished course offers its [quiz](../../features/courses.md#course-quiz). |
 | `published_at` | `timestamptz` | _Nullable._ When the course was last published. |
@@ -32,6 +34,7 @@ One ordered path through existing lessons. **Built.**
 ## Constraints
 
 - `title` is 1 to 120 characters. `description` is at most 500 characters.
+- At most one of `cover_preset` and `cover_file_id` has a value.
 - `theme` changes artwork only. It never changes order or progress.
 - `published_at` is set exactly when `status` is `published`.
 - `status` never returns to `draft`. The [functions](#functions) make every other move of a member.
@@ -46,7 +49,7 @@ One ordered path through existing lessons. **Built.**
 | :--- | :--- | :--- |
 | **Create** | Member | A draft for invited members whose `created_by` is the caller. |
 | **Read** | Creator, Admin, Member | The creator reads their course in every status. An admin reads every course. A member reads a published course whose `audience` is `everyone`, or that has them as a [course member](course-members.md). No read returns a deleted course. |
-| **Update** | Creator, Admin | The creator changes the title, description, theme and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). No member writes `cover_file_id`. |
+| **Update** | Creator, Admin | The creator changes the title, description, theme, `cover_preset` and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). Only an admin changes `is_featured`. No member writes `cover_file_id`. |
 | **Delete** | Creator, Admin | Soft delete only. |
 
 ## Functions

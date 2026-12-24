@@ -1,6 +1,8 @@
 {
   "title": "Getting to know Onda",
   "theme": "islands",
+  "is_featured": true,
+  "cover_preset": "falls",
   "description": "What Onda is for, how a lesson works, and how Mây, your learning companion, helps along the way.",
   "lectures": [
     {

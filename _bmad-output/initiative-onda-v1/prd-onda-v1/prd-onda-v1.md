@@ -244,7 +244,7 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-10 — Install and stay current.** An operator at another organization creates a Supabase project, writes the settings and runs one database command. They start Onda, check the version report and invite the first admin (E12, E08). Two months later a new release appears. They read its upgrade notes, back up, run the database command of the new image and restart. Members find their progress as before.
 
-**UJ-11 — See only my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner opens Explore, picks an open course by its cover and tries its first lesson. The next day that course is on their home page, beside the one they were added to.
+**UJ-11 — Find my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner opens Explore, picks an open course by its cover and tries its first lesson. The next day that course is on their home page, beside the one they were added to.
 
 **UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
@@ -427,19 +427,20 @@ Moves no OKR. A pilot outside the project team needs it. Uses the migrations and
 
 ### E13: See my courses
 
-**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and each learner's home page shows only their courses. The [courses page](../../../docs/features/courses.md#who-reads-a-course) holds the rules.
+**Course audience (CAP-14).** An organization with many courses limits a course to chosen members, and learners can resume their courses or discover featured ones. The [courses page](../../../docs/features/courses.md#who-reads-a-course) holds the rules.
 In scope:
 
 - **Audience.** A course is for everyone or for invited members. An admin adds a member to a course, one at a time, in Studio.
 - **Unpublish.** An admin takes a published course away and can publish it again. It never returns to draft.
 - **Lessons.** A lesson follows its courses: it is open when one of them is open to the member and not unpublished. A lesson in no course stays open to every member.
 - **My courses.** The home page shows the courses a member was added to and the courses they started.
-- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. A course has an optional cover image.
+- **Featured courses.** Admins can [feature courses](../../../docs/features/courses.md#featured-courses) for discovery on Home and in Explore. The starter loader features new courses.
+- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. Owners can upload a cover or choose from twelve images.
 - **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
 - **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
 Groups, an administration screen, deadlines, required completion and reminders are out of scope.
-Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees only their own on the home page.
+Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees their own courses and up to eight other featured courses on Home. Explore lists all two hundred once.
 Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
 
 [ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]

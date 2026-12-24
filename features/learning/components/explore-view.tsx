@@ -11,7 +11,7 @@ import { StateNotice } from '@/features/shared/components/state-notice'
 import { Input } from '@/features/shared/components/ui/input'
 
 // What a cover card needs. `done` and `total` count the course's stops (E13-REQ-30).
-export type ExploreCourse = Pick<Course, 'id' | 'title' | 'theme' | 'cover' | 'done' | 'total' | 'href'>
+export type ExploreCourse = Pick<Course, 'id' | 'title' | 'theme' | 'cover' | 'started' | 'done' | 'total' | 'href'>
 
 function State({ c }: { c: ExploreCourse }) {
   const t = useTranslations('explore')
@@ -30,7 +30,7 @@ function State({ c }: { c: ExploreCourse }) {
       </span>
     )
   }
-  if (state === 'new') return <span className="text-sm text-muted">{t('stops', { total: c.total })}</span>
+  if (state === 'new' && !c.started) return <span className="text-sm text-muted">{t('stops', { total: c.total })}</span>
   return (
     <span className="flex flex-col gap-1.5">
       <span className="text-sm text-muted">{map('progress', { done: c.done, total: c.total })}</span>

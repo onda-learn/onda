@@ -30,7 +30,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
 | [Prepare a lesson with Mây](prepare-lesson-with-may.md) | E11 · Talk with Mây to turn what you know into a draft | Built |
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and publish your own lesson | Built |
-| [Manage a course](manage-course.md) | E13 · Change a course's audience, members, cover, quiz and status by hand | Built |
+| [Manage a course](manage-course.md) | E13 · Feature a course or change its audience, members, cover, quiz and status by hand | Built |
 | [Share a lesson](share-lesson.md) | E11 · Share a draft by link, copy it or remove it | Built |
 | [Review a shared lesson](review-shared-lesson.md) | E11 · Approve, decline or remove a lesson a member shared | Built |
 | [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |

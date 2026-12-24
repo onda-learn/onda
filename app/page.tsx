@@ -30,6 +30,7 @@ export default async function HomePage() {
           displayName={profile.display_name ?? ''}
           target={home.data.target}
           courses={home.data.courses}
+          featured={home.data.featured}
           hasLessons={home.data.hasLessons}
           // A failed read of today's session leaves out the offer; the rest of the page stands.
           links={{

@@ -24,7 +24,7 @@ An installation operator manages accounts for one organization. Members use Onda
 | Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
 
 - Only its author edits a draft. An admin has no extra right on another member's draft.
-- Only its owner changes a course. An admin has no extra right on another member's course.
+- Only the owner edits course content. An admin can [feature a course](courses.md#featured-courses) by any owner.
 - An admin publishes without operator access.
 - An invitation alone grants no admin rights.
 - Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.

@@ -21,14 +21,14 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - A course places a lesson by reference. The lesson itself stays unchanged.
 - A lesson appears at most once in a course.
 - A lesson can belong to several courses or to none.
-- A course can have a cover image.
+- The owner can upload a cover or choose one of twelve illustrations. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
 - A course has one of three themes: islands, mountains or space. The theme changes the artwork only.
 
 ### Who manages a course
 
 - Any active member can create a course. That member is its owner. The owner never changes.
-- Only the owner changes a course, its lectures, its lessons and its members. An admin has no extra right on another member's course.
-- An admin [opens a course to everyone](#opening-a-course-to-everyone), [disables](#disabling-a-course) a course and deletes a course.
+- Only the owner edits course content, chooses the cover and manages course members.
+- An admin can [feature](#featured-courses), [open to everyone](#opening-a-course-to-everyone), [disable](#disabling-a-course) or delete any course.
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
@@ -177,6 +177,21 @@ An unpublished course follows these rules:
 - A disabled course follows the rules of an unpublished one.
 - The owner still changes its content. The owner cannot publish it.
 - Only an admin enables it again. It is then unpublished, and its owner publishes it.
+
+## Featured courses
+
+Only an admin can feature a course or remove the mark. An admin can feature any number of courses. Onda has no screen for this yet. See [Manage a course](../workflows/manage-course.md#feature-a-course).
+
+Featuring a course grants no access. Only published courses the learner can read appear on [Home](home-page.md#featured-courses) or in Explore.
+
+Explore lists each course once, with no limit. Search keeps the same order. Within each group, the most recently published course comes first.
+
+1. Featured courses the learner has yet to start.
+2. Other courses the learner has yet to start.
+3. All courses in progress.
+4. All finished courses.
+
+The mark stops affecting the order for a learner as soon as they [start the course](#my-courses).
 
 ## Planned
 
