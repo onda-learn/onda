@@ -134,6 +134,15 @@ The lesson's author can add a transcript to each Video. The author pastes it or 
 - Onda does not keep the file.
 - The author can correct any passage or its time while the lesson is a draft.
 
+## Planned: flashcard media
+
+A [flashcard](daily-review.md#flashcards) can carry a picture, a sound or a video, beside its text.
+
+- The lesson's author uploads the file while the lesson is a draft.
+- The author can also ask Mây to make a picture, as for a slide.
+- A picture follows the [image limits](#image-limits) of a slide.
+- A member who can open the lesson can open the media. No other member can.
+
 ## Planned: supporting material
 
 The lesson's author can attach several documents to a [draft](../workflows/prepare-lesson.md). Each is a text-based PDF, a DOCX file or a Markdown file.

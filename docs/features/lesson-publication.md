@@ -135,6 +135,14 @@ A shared or published lesson does not change. To correct it, its author copies i
 
 Mây never shares, publishes or removes a lesson.
 
+## Planned: flashcards and notes by hand
+
+The author changes a draft's [flashcards](daily-review.md#flashcards) and [notes](lesson-media.md#notes) in the draft form, without asking Mây.
+
+- The author adds, changes, reorders and removes a flashcard. The limits stay: 10 flashcards, 200 characters on the front and 500 on the back.
+- The author removes a note.
+- The save follows the rules of [changes by hand](#changes-by-hand).
+
 ## Planned: publication by an agent
 
 If an agent publishes content in the future, an authorized person must approve it first.
