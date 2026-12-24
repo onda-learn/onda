@@ -3,7 +3,7 @@ title: Review a shared lesson
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How an admin finds a lesson that a member shared, reads it with its answers, and approves, declines or removes it."
 audience: [admin]
 shipped: true
@@ -24,7 +24,7 @@ Sign in as an Onda admin. A member has [shared a lesson](share-lesson.md).
 ## Flow
 
 1. The admin opens Me. "Lessons to review" lists the lessons that wait, the oldest first, with title, author and day.
-2. The admin opens one. The screen shows the lesson as a learner reads it, and for each question the correct choice and every explanation.
+2. The admin opens one. The screen shows the lesson as a learner reads it. For each question it also shows the correct choice and every explanation.
 3. The admin can also open the lesson as a learner does.
 4. The admin chooses one answer:
    - Approve. Onda publishes the lesson, and the "not reviewed" mark goes.
@@ -53,8 +53,12 @@ sequenceDiagram
 
 ## Result
 
-An approved lesson appears in every member's lessons with no mark. A declined lesson shows its note to its author, who [copies it into a new draft](share-lesson.md), corrects it and shares it again.
+An approved lesson appears in every member's lessons with no mark. A declined lesson shows its note to its author. The author can [copy it into a new draft](share-lesson.md), correct it and share it again.
 
 ## Failures
 
-Onda checks the admin right on every answer. If the right was revoked, Onda refuses the answer. If another admin answered first, or the author removed the lesson, Onda says so and keeps the list as it is. An admin can remove a published lesson from the same screen. Members keep their records.
+- If the admin right was revoked, Onda refuses the answer. Onda checks the right on every answer.
+- If another admin answered first, Onda says so and keeps the list as it is.
+- If the author removed the lesson, Onda says so and keeps the list as it is.
+
+An admin can remove a published lesson from the same screen. Members keep their records.

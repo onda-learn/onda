@@ -25,7 +25,8 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Courses](courses.md) | E05, E07 · Lessons arranged into lectures | Built (learner view, course map, course quiz), Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position and review | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
-| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, summary rewards and the home page | Built |
+| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef and summary rewards | Built |
+| [Home page](home-page.md) | E06 · The home page, the bottom bar and wide screens | Built |
 | [Installation and upgrades](installation-and-upgrades.md) | E12 · What an installation is, what a release holds and what an upgrade keeps | Built |
 | [Companion](companion.md) | E04, E10 · What Mây answers, where a learner meets it, privacy of conversations and sensitive topics | Built, Planned |
 | [Companion memory](companion-memory.md) | E10 · What Mây remembers, its journal, and how a learner reads and removes both | Built |

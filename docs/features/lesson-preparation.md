@@ -18,29 +18,46 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 ## Starting a draft
 
 - "Share what you know" shows on the home page and in "My lessons". It creates a draft and opens its conversation.
-- Each draft has its own conversation with Mây, which opens with one fixed line.
-- The conversation is private to the author. The [sensitive topics](companion.md#sensitive-topics) and the fixed replies apply as in every conversation.
+- Each draft has its own conversation with Mây. The conversation opens with one fixed line.
+- The conversation is private to the author.
+- The [sensitive topics](companion.md#sensitive-topics) and the fixed replies apply as in every conversation.
 - With no AI model configured for this work, "Share what you know" does not show.
 
 ## What Mây asks and writes
 
-- Mây asks what the member knows, who it is for and what a learner should remember, one or two questions at a time. It drafts only when it knows all three.
-- Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz: 5 to 8 slides and 2 to 3 questions at first. Each question has 2 to 4 choices, the correct one and an explanation for every choice.
-- The lesson says what the author told Mây. Mây adds no fact the author did not give, and asks when something is missing.
-- When the author asks, Mây makes one [image](lesson-media.md#slide-images) for one slide. With no image model, Mây says the author can upload one.
-- When the author asks, Mây writes the lesson's [flashcards](daily-review.md#flashcards). After the first draft, Mây says once that it can.
-- When the author pastes source text or asks Mây to keep something, Mây saves it unchanged as a [note](lesson-media.md#notes). Mây reads the notes in a later conversation.
-- Mây follows written guidance for slides, questions and flashcards. The guidance is a product judgment. Only a part of it rests on research.
+### The first draft
+
+- Mây asks three things: what the member knows, who it is for and what a learner should remember.
+- Mây asks one or two questions at a time. It drafts only when it knows all three.
+- Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz.
+- A first draft has 5 to 8 slides and 2 to 3 questions.
+- Each question has 2 to 4 choices and one correct choice. Every choice has an explanation.
+- The lesson says what the author told Mây. Mây adds no fact the author did not give. It asks when something is missing.
+
+### On request
+
+| The author | Mây |
+| --- | --- |
+| Asks for an image | Makes one [image](lesson-media.md#slide-images) for one slide. With no image model, Mây says the author can upload one. |
+| Asks for flashcards | Writes the lesson's [flashcards](daily-review.md#flashcards). After the first draft, Mây says once that it can. |
+| Pastes source text, or asks Mây to keep something | Saves it unchanged as a [note](lesson-media.md#notes). Mây reads the notes in a later conversation. |
+
+### Written guidance
+
+Mây follows written guidance for slides, questions and flashcards. The guidance is a product judgment. Only a part of it rests on research.
 
 ## Changing the draft
 
-- The author changes the draft by asking Mây. Mây reads the draft as it is now before each change, and reports the change in one line.
-- Mây writes with tools that act as the member. Each save is checked like any save and names the version Mây read. An old version fails, and Mây reads again.
-- The author also edits the draft by hand and tries it as a learner ([rules](lesson-publication.md#drafts)). The form is read-only while Mây writes.
+- The author changes the draft by asking Mây.
+- Mây reads the current draft before each change. It reports the change in one line.
+- Mây writes with tools that act as the member. Onda checks each save like any other save.
+- Each save names the version Mây read. A save with an old version fails, and Mây reads the draft again.
+- The author can also edit the draft by hand and try it as a learner. [Drafts](lesson-publication.md#drafts) holds the rules.
+- The form is read-only while Mây writes.
 - Mây never shares, publishes, deletes or copies a lesson.
 
 ## The screen
 
-- The screen shows the conversation and the draft, with the answer key, the flashcards and the notes.
-- From 761 px they sit side by side. On a phone the author switches between them.
+- The screen shows the conversation and the draft. The draft includes the answer key, the flashcards and the notes.
+- From 761 px the two sit side by side. On a phone the author switches between them.
 - The draft reloads when a run ends.

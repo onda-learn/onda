@@ -36,7 +36,7 @@ Video, Slides and Quiz count. A quiz can contain several questions. The pilot as
 
 A lesson records the language of its content. A new draft takes the admin's interface language, and the admin can change it.
 
-Each choice of a question has its own explanation. The lesson form can let an admin enter one explanation and reuse it for several choices. An explanation gives the reason only: the learner screen already says right or wrong, so no explanation opens with a verdict word.
+Each choice of a question has its own explanation. The lesson form can let an admin enter one explanation and reuse it for several choices. An explanation gives the reason only. It never opens with a verdict word, because the learner screen already says right or wrong.
 
 A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.
 
@@ -47,8 +47,10 @@ A lesson stands on its own. If courses ship later, the entire lesson will occupy
 - One Slides activity holds 1 to 10 slides.
 - Each slide uses one layout: title, points, image, quote, comparison or steps. A slide holds only the fields of its layout.
 - A slide holds plain text. Onda draws every slide itself and stores no HTML. A value that looks like HTML or Markdown shows as written.
-- The learner moves forward and back by the controls, a swipe or the arrow keys, and sees their place, such as "3 of 6". No move goes past the first or the last slide.
-- The activity is complete when the learner reaches the last slide. The server saves it once. The last slide then offers the next activity, and a learner who returns resumes after it.
+- The learner moves forward and back by the controls, a swipe or the arrow keys. No move goes past the first or the last slide.
+- The learner sees their place, such as "3 of 6".
+- The activity is complete when the learner reaches the last slide. The server saves it once.
+- The last slide then offers the next activity. A learner who returns resumes after the Slides activity.
 - A lesson needs at least one Video or one Slides activity, and at least one Quiz.
 - [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the card offers to explain it or give another example.
 - The search over lessons covers the text of each slide of a published lesson.

@@ -26,12 +26,13 @@ Finish every lesson of a course whose quiz is on.
 1. The learner opens the course map. It shows that the course is done and offers the quiz.
 2. The learner opens the quiz. Onda draws one Quiz from each lesson and shows the first question.
 3. The learner submits an answer. The server scores it and Onda explains the result.
-4. After a wrong answer, the learner tries again, continues or goes back to that lesson's video or slides.
-5. After the last question, Onda says the quiz is done. The learner returns to the map or takes the quiz again with a new draw.
+4. After a wrong answer, the learner tries again or continues. They can also go back to that lesson's video or slides.
+5. After the last question, Onda says the quiz is done. The learner returns to the map, or takes the quiz again with a new draw.
 
 ## Result
 
-Finish a course, take its quiz and check that Onda asks questions from each lesson, in course order. Reload the page in the middle and check that the same question is there.
+- Finish a course and take its quiz. Check that Onda asks questions from each lesson, in course order.
+- Reload the page in the middle. Check that the same question is there.
 
 ## Failures
 

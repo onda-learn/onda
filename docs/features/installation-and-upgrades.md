@@ -52,7 +52,8 @@ The database records every step an agent takes: the model, tokens, times, errors
 
 - Off by default. The operator turns it on with [two settings](../../CONTRIBUTING.md#export-agent-traces). Nothing goes to the project.
 - By default a trace holds no member id, name or email, and no conversation text.
-- One more setting adds the text: what learners and Mây wrote, Mây's memories and journal, and lesson text. Onda withholds the profile name, but a name written in a message or a memory goes out with the text. Anyone who can read the platform can then read it. Tell members before you turn it on.
+- One more setting adds the text: what learners and Mây wrote, Mây's memories and journal, and lesson text. Anyone who can read the platform can then read it. Tell members before you turn it on.
+- With that setting, Onda still withholds the profile name. A name written in a message or a memory goes out with the text.
 - Text from Mây that the guardrail refused is never sent.
 - A slow or broken platform never delays or stops Mây. Steps it misses are not sent again.
 

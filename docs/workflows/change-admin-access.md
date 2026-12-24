@@ -3,7 +3,7 @@ title: Grant or revoke admin rights
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-24
 description: "How an operator grants or revokes a member's admin rights."
 audience: [operator]
 shipped: false
@@ -15,7 +15,7 @@ tags: [access, admin]
 
 ## Purpose
 
-Change a member’s [Onda admin rights](../features/account-access.md) while preserving their access to learning.
+Change a member’s [Onda admin rights](../features/account-access.md). The member keeps their access to learning.
 
 ## Prerequisites
 
@@ -23,9 +23,10 @@ The installation operator has access to Supabase Studio. The member has an activ
 
 ## Flow
 
-1. The operator finds the member in Supabase Studio and confirms their identity.
-2. The operator manually grants or revokes Onda admin rights. Use the same process to grant the first admin access during setup.
-3. The member tries to create a draft in Onda. After revocation, test with a session that was already open.
+1. The operator finds the member in Supabase Studio.
+2. The operator confirms the member's identity.
+3. The operator manually grants or revokes Onda admin rights. Use the same process to grant the first admin access during setup.
+4. The member tries to create a draft in Onda. After revocation, test with a session that was already open.
 
 ## Sequence
 
@@ -49,4 +50,5 @@ An admin can create a draft without Studio access. After revocation, the next se
 
 ## Failures
 
-If the result differs, verify the account and its current rights in Studio. If the member also needs to lose access to learning, [suspend the account](change-member-access.md).
+- If the result differs, verify the account and its current rights in Studio.
+- If the member also needs to lose access to learning, [suspend the account](change-member-access.md).

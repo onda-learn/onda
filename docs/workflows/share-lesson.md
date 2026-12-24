@@ -3,7 +3,7 @@ title: Share a lesson
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How a member shares a draft by link, and how the author copies or removes the shared lesson."
 audience: [learner, admin]
 shipped: true
@@ -25,12 +25,13 @@ Sign in as an active member who has a [draft](prepare-lesson.md) that meets the 
 
 1. The author opens Me and finds the draft under "My lessons".
 2. The author selects Share. Onda says the lesson can no longer change after sharing.
-3. The author confirms. Onda checks the publication rules and moves the lesson.
-4. If a rule is unmet, Onda lists each one and keeps the draft. The author corrects it and tries again.
-5. The lesson now waits for review. The author selects Copy link, or Send link when the device offers a share sheet.
-6. Another member opens the link and learns the lesson. It shows a "not reviewed" mark with the author's name and picture.
-7. To change the lesson, the author selects "Copy to a new draft", corrects the copy and shares it. The copy has a new link.
-8. To take the lesson back, the author selects Remove and confirms.
+3. The author confirms. Onda checks the publication rules.
+   - A rule is unmet: Onda lists each unmet rule and keeps the draft. The author corrects it and tries again.
+   - Every rule is met: the lesson now waits for review.
+4. The author selects Copy link, or Send link when the device offers a share sheet.
+5. Another member opens the link and learns the lesson. It shows a "not reviewed" mark with the author's name and picture.
+6. To change the lesson, the author selects "Copy to a new draft". They correct the copy and share it. The copy has a new link.
+7. To withdraw the lesson, the author selects Remove and confirms.
 
 ## Sequence
 
@@ -49,8 +50,12 @@ sequenceDiagram
 
 ## Result
 
-The lesson shows "Waiting for review" in My lessons. The member who opened the link sees their progress saved and the lesson in no list. When the author is an admin, Onda publishes the lesson at once and the mark never shows.
+- The lesson shows "Waiting for review" in My lessons.
+- The member who opened the link sees their progress saved. They see the lesson in no list.
+- When the author is an admin, Onda publishes the lesson at once. The mark never shows.
 
 ## Failures
 
-If the draft changed in another window, Onda refuses the share. Open My lessons again and retry. If the author removes the lesson, its link opens the not-available screen, and members keep their records. A suspended member can open no link.
+- If the draft changed in another window, Onda refuses the share. Open My lessons again and retry.
+- If the author removes the lesson, its link opens the not-available screen. Members keep their records.
+- If a member is suspended, they can open no link.

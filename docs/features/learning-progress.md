@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-24
 description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
 audience: [learner]
 shipped: true
@@ -13,9 +13,13 @@ tags: [learning, feedback, progress]
 
 # Practice and progress
 
-Members choose a published lesson and can stop at any time. Leaving creates no overdue work. A compact progress bar shows the current [activity](lesson-activities.md). Its count, for example “Step 2 of 4”, is text for assistive technology only. Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. **Built.**
+**Built.** Members choose a published lesson and can stop at any time. Leaving creates no overdue work.
 
-A member who opens a [shared lesson](lesson-publication.md#sharing-a-lesson) by its link learns it like a published one: Onda stores its attempts, progress and review items. The author of a draft sees the same screens. The server scores each answer. It stores no attempt and no progress, so a draft opens with a short note that nothing is saved.
+A compact progress bar shows the current [activity](lesson-activities.md). Each segment opens its activity. The current segment is violet, completed ones are mint and the rest are grey. The count, for example “Step 2 of 4”, is text for assistive technology only.
+
+A member who opens a [shared lesson](lesson-publication.md#sharing-a-lesson) by its link learns it like a published one. Onda stores its attempts, progress and review items.
+
+The author of a draft sees the same screens. The server scores each answer. It stores no attempt and no progress. A draft opens with a short note that nothing is saved.
 
 ## What the learner sees next
 
@@ -49,12 +53,18 @@ These rules follow the usual practice for ungraded quizzes in other learning pro
 
 ## Resuming and reviewing
 
-Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached: the activity after the furthest one they completed. A learner with no completed activity starts at the first. If only later activities are complete, resuming opens the first incomplete one. The summary appears only when every activity is complete. A saved mark appears only after the server confirms it.
+Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached.
 
-[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered, in the order of the lesson list. A learner opens a question and tries it before replaying the video. The earlier answer waits behind a reveal. A correct retry alone does not establish that they can apply the idea in a new situation.
+- Resuming opens the activity after the furthest one the learner completed.
+- A learner with no completed activity starts at the first.
+- If only later activities are complete, resuming opens the first incomplete one.
+- The summary appears only when every activity is complete.
+- A saved mark appears only after the server confirms it.
+
+[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. It follows the order of the lesson list. A learner opens a question and tries it before replaying the video. The earlier answer waits behind a reveal. A correct retry alone does not establish that they can apply the idea in a new situation.
 
 Onda tells learners who can see their progress, answers, results and My Ocean. Other members, including admins, cannot view them. The installation operator has database access and could read them. The statement lives on its own privacy page, linked from the profile. No video, quiz or My Ocean screen repeats it.
 
-The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function that returns two counts: members who learned on one day, and on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
+The pilot measures how many learners return from counts only, never from one learner's records. The operator runs one database function. It returns two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
 
 The pilot assumes a personal review list and needs no scheduled reminders.
