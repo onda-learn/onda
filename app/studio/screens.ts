@@ -55,6 +55,7 @@ const defs = {
     title: 'Course map',
     states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'],
   },
+  'course-quiz': { title: 'Course quiz', states: ['question', 'done'] },
   video: {
     title: 'Lesson video',
     states: [

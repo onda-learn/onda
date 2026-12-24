@@ -2,7 +2,7 @@
 title: Onda V1 model map
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-24
 sources:
   - arch-spine-onda-v1.md
   - ../prd-onda-v1/prd-onda-v1.md
@@ -32,7 +32,6 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 | v0.2 | `star_awards` | One award of stars, append-only | PRD |
 | v0.2 | `learning_days` | One day on which a member learned | Maintainer |
 | v0.3 | `course_enrollments` | One member who joined a course | PRD |
-| v0.3 | `course_quizzes`, `course_quiz_questions` | One quiz of a lecture or a course. One lesson question selected into it. | Maintainer |
 | v0.4 | `conversations`, `messages` | One companion conversation. One turn, append-only. | ADR-0006 |
 | v0.4 | `agent_runs`, `agent_run_steps` | One agent request. One model call or tool call, with its approval. | ADR-0006 |
 | v0.4 | `documents`, `document_sections`, `document_chunks` | One ingested source. One section. One chunk with its vector. | ADR-0007 |
@@ -46,7 +45,7 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 
 | Later need | v0.1 choice |
 | --- | --- |
-| A course quiz selects questions from its lessons and adds none of its own. | A question is a row with a stable id. An attempt points at the question, never at the activity. |
+| A course quiz draws whole Quizzes from its lessons and adds no question of its own. | A question is a row with a stable id. An attempt points at the question, never at the activity. The quiz needs no table (ADR-0043). |
 | More activity kinds and question kinds | Kind-specific content is JSON (ADR-0016). |
 | Stars and streaks | Attempts and progress keep their time. A learning day is read from them. |
 | Agent approvals | The approval lives on the run step. No separate proposal table. |
@@ -56,7 +55,6 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 
 | Question | Needed by |
 | --- | --- |
-| Does a result in a course quiz show in the lesson's own history? Each attempt can record where it was answered. | v0.3 |
 | Does practice outside a course count toward the course (PRD OQ-5)? | v0.3 |
 | What counts as a learning day, and can a repeated lesson earn stars (PRD OQ-8)? | v0.2 |
 | What happens to a message sent while an agent run is in flight? | v0.4 |

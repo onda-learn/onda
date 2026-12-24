@@ -83,7 +83,14 @@
     "completeTitle": "Course complete",
     "allLessons": "All lessons",
     "notFoundTitle": "This course is not available.",
-    "notFoundBody": "It may have been removed."
+    "notFoundBody": "It may have been removed.",
+    "quiz": "Take the course quiz"
+  },
+  "courseQuiz": {
+    "doneTitle": "Course quiz done",
+    "doneBody": "You went back over the lessons of this course.",
+    "again": "Take it again",
+    "toMap": "Course map"
   },
   "lesson": {
     "progress": "Step {current} of {total}",

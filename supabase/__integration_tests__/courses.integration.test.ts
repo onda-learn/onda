@@ -125,6 +125,15 @@ describe('courses: constraints', () => {
     expect(await canUpdate(c.member, table, { id }, { theme: 'space' })).toBe(false)
   })
 
+  it('offers a final quiz by default, and lets only an admin turn it off', async () => {
+    expect((await insert(table, { title: 'C' })).has_final_quiz).toBe(true)
+    const id = crypto.randomUUID()
+    expect(await canInsert(c.admin, table, { id, title: 'C', has_final_quiz: false }, { id })).toBe(true)
+    expect(await stored(table, { id })).toMatchObject({ has_final_quiz: false })
+    expect(await canUpdate(c.admin, table, { id }, { has_final_quiz: true })).toBe(true)
+    expect(await canUpdate(c.member, table, { id }, { has_final_quiz: false })).toBe(false)
+  })
+
   it('refuses a caller setting published_at by hand', async () => {
     expect(await code({ title: 'C', published_at: new Date().toISOString() })).toBe('42501')
   })

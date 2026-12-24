@@ -54,7 +54,7 @@ function failure(where: string, error: { code?: string; message: string }): Resu
   return fail('unavailable')
 }
 
-const toQuestion = (row: { id: string; position: number; content: unknown }): LessonQuestion[] => {
+export const toQuestion = (row: { id: string; position: number; content: unknown }): LessonQuestion[] => {
   const parsed = singleChoiceQuestionSchema.safeParse(row.content)
   return parsed.success
     ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }]

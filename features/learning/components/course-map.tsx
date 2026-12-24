@@ -347,8 +347,11 @@ function MapPath({
   )
 }
 
-// The action at the bottom: continue to the current stop, or the finished course's way to all lessons.
-function PinnedAction({ map, lessons }: { map: CourseMap; lessons: string }) {
+const PINNED =
+  'flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-(--accent) px-4 text-base font-bold text-[#101537] shadow-[0_5px_var(--edge)] motion-safe:active:translate-y-0.5'
+
+// The action at the bottom: continue to the current stop, or the finished course's quiz and way to all lessons.
+function PinnedAction({ map, lessons, quizHref }: { map: CourseMap; lessons: string; quizHref: string | null }) {
   const t = useTranslations('courseMap')
   return (
     <div
@@ -356,27 +359,32 @@ function PinnedAction({ map, lessons }: { map: CourseMap; lessons: string }) {
     >
       <div className="mx-auto w-full max-w-column px-compact pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 min-[366px]:px-gutter wide:max-w-none wide:px-0 wide:pb-6">
         {map.current ? (
-          <a
-            href={map.current.href}
-            className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-(--accent) px-4 text-base font-bold text-[#101537] shadow-[0_5px_var(--edge)] motion-safe:active:translate-y-0.5"
-          >
+          <a href={map.current.href} className={PINNED}>
             <span>{t('continue', { n: map.current.number })}</span>
             <span aria-hidden>→</span>
             <span className="sr-only">: {map.current.title}</span>
           </a>
         ) : (
           map.complete && (
-            <div className="flex items-center justify-between gap-3">
-              <p className="flex items-center gap-2 text-base font-bold text-(--accent)">
-                <Check className="size-6" />
-                {t('completeTitle')}
-              </p>
-              <a
-                href={lessons}
-                className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)"
-              >
-                {t('allLessons')}
-              </a>
+            <div className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-base font-bold text-(--accent)">
+                  <Check className="size-6" />
+                  {t('completeTitle')}
+                </p>
+                <a
+                  href={lessons}
+                  className="inline-flex min-h-11 items-center rounded-md border-2 border-(--accent) px-4 text-base font-bold text-(--accent)"
+                >
+                  {t('allLessons')}
+                </a>
+              </div>
+              {quizHref && (
+                <a href={quizHref} className={PINNED}>
+                  <span>{t('quiz')}</span>
+                  <span aria-hidden>→</span>
+                </a>
+              )}
             </div>
           )
         )}
@@ -395,6 +403,8 @@ export type CourseMapViewProps = {
   links?: { home: string; lessons: string }
   // The finished stop the marker travels from, already checked by `travelOrigin`. Null leaves the marker still.
   travelFrom?: string | null
+  // The finished course's quiz. Null when none is offered.
+  quizHref?: string | null
   // Opens the current stage's dialog at once. The studio mock uses it to show the card.
   showStage?: boolean
 }
@@ -409,6 +419,7 @@ export function CourseMapView({
   counters,
   links = { home: '/', lessons: '/lessons' },
   travelFrom = null,
+  quizHref = null,
   showStage = false,
 }: CourseMapViewProps) {
   const t = useTranslations('courseMap')
@@ -529,7 +540,7 @@ export function CourseMapView({
             onChoose={choose}
           />
         </div>
-        <PinnedAction map={map} lessons={links.lessons} />
+        <PinnedAction map={map} lessons={links.lessons} quizHref={quizHref} />
       </div>
       <Dialog open={open && !wide} onOpenChange={setOpen}>
         <DialogContent

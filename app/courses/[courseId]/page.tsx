@@ -37,6 +37,7 @@ export default async function Page({
         map={map}
         counters={ocean.success ? ocean.data : null}
         travelFrom={travelFrom}
+        quizHref={course.hasFinalQuiz ? `/courses/${courseId}/quiz` : null}
       />
     )
   })

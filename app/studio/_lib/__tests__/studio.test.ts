@@ -36,6 +36,7 @@ describe('studio registry', () => {
         'setPassword',
         'lessonList',
         'courseMap',
+        'courseQuiz',
         'lesson',
         'quiz',
         'review',

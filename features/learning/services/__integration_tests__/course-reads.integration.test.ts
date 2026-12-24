@@ -45,7 +45,7 @@ describe('getCourseMap (E05-REQ-01.2, 05.3)', () => {
     const { courseId, published, second } = await course()
     const r = await getCourseMap(c.member.client, c.member.id, courseId)
     if (!r.success) throw new Error('map expected')
-    expect(r.data.course).toMatchObject({ id: courseId, title: 'Map course', theme: 'space' })
+    expect(r.data.course).toMatchObject({ id: courseId, title: 'Map course', theme: 'space', hasFinalQuiz: true })
     expect(r.data.map.lectures.map((l) => l.title)).toEqual(['Lecture 1', 'Lecture 3'])
     expect(r.data.map.lectures.flatMap((l) => l.stops.map((s) => s.lessonId))).toEqual([
       published.lessonId,

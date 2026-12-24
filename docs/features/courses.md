@@ -3,11 +3,11 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
-description: "How a course arranges lessons into lectures, who reads it, and how a learner finds courses and sees their place on the course map."
+updated: 2026-12-24
+description: "How a course arranges lessons into lectures, who reads it, how a learner finds courses, sees their place on the map and takes the course quiz."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/manage-course.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
+related: [README.md, ../workflows/manage-course.md, ../workflows/take-course-quiz.md, ../adr/0043-course-quiz-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
@@ -51,13 +51,29 @@ The lesson being learned stays one tap from Home through the keep-learning card.
 - One control, "My position", scrolls to the current stop. A finished course hides it.
 - A member who returns to the map from the summary of a lesson they just finished sees the marker travel along the path from that stop to the new current stop, once. A reload, a link that names any other stop, and reduced motion leave the marker still. The summary links to the map of the course that holds the lesson.
 - From 761 px the map has two columns. The left holds the course title, progress, the selected stage's card and the position control. The right holds the map, which scrolls on its own. Pressing a landmark changes the card instead of opening a dialog, and the pinned action is absent. All themes share the layout.
-- When every stop is done, the map shows a completed state and no action that implies more work.
+- When every stop is done, the map shows a completed state. It offers the [course quiz](#course-quiz) when the course has one, and names no other work.
 - One pinned action names the current lesson by its position, for example "Continue · Lesson 4", and opens it at the member's [resume point](learning-progress.md#resuming-and-reviewing). A member opens any stop at any time.
 - The map fills the screen with the theme's sky. Its header holds the Onda mark, which leads Home, and the member's streak and star total, the same numbers as on [Home](my-ocean.md#the-home-page). The streak waits for the first learning day. A bar and a count show how many stops are done.
 - The theme is `islands`, `mountains` or `space`. It changes the artwork and the sky only: `space` is a starry night, `islands` a sea surface with waves and drifting glints, `mountains` layered pine ridges in drifting mist. The sky moves slowly and stops under reduced motion. A theme reuses its landmarks when a course has more lectures than the theme has artwork.
 - Reading and keyboard order follow course order. Each stop shows its lesson title and its position. An icon shows its state: a check, the marker or a play button. The state is also text for assistive technology. On a phone the map opens scrolled to the current stop.
 
 The map adds no progress record. It reads the member's lesson progress ([learning progress](learning-progress.md)).
+
+## Course quiz
+
+**Built.** A learner who finished a course can go back over it in one quiz. The quiz has no questions of its own. It draws whole Quizzes from the course's lessons.
+
+- **Setting.** Each course has the quiz on or off. The default is on. An admin changes it in Supabase Studio ([Manage a course](../workflows/manage-course.md#turn-the-course-quiz-on-or-off)).
+- **When it opens.** The map offers the quiz when every stop is done. Its link leads back to the map before that, or when the quiz is off. A lesson added to a finished course closes the quiz until the learner finishes that lesson.
+- **The draw.** Each published lesson gives one of its Quizzes, drawn at random. A lesson with a single Quiz always gives that one. Each learner gets their own draw.
+- **Order.** The drawn Quizzes follow the order of the lessons. Each shows all its questions, in the author's order.
+- **Leaving.** A reload keeps the draw and the question. Opening the quiz again from the map, or taking it again, makes a new draw.
+- **Answers.** The server scores and explains each answer as in a lesson. A learner can try a question again or continue. The answers join the learner's [practice records](learning-progress.md#resuming-and-reviewing).
+- **No obligation.** The quiz has no pass mark and shows no score. A course is finished without it.
+- **Rewards.** The quiz earns no star of its own. An answer counts toward the [learning day](my-ocean.md#rules), like any other.
+- **Mây.** The quiz does not offer [Mây](companion.md), because each conversation in a lesson belongs to that lesson.
+
+The draw changes nothing inside a lesson. There, a learner meets every Quiz in the order the author set.
 
 ## Publication and removal
 
@@ -69,4 +85,4 @@ An admin can delete a course. Onda hides a deleted course and keeps its lessons.
 
 ## Planned
 
-- A [quiz for a lecture or a course](lesson-activities.md#planned-quizzes-for-a-lecture-or-a-course).
+- A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).

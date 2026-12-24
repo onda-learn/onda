@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-24
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -58,6 +58,6 @@ A lesson stands on its own. If courses ship later, the entire lesson will occupy
 
 Any slide can carry one image with a text description. [Lesson media](lesson-media.md#slide-images) holds the rules.
 
-## Planned: quizzes for a lecture or a course
+## Planned: quizzes for a lecture
 
-A later release can add a quiz at the end of a lecture, and another at the end of a course. Such a quiz selects questions from the lessons of that lecture or course. It has no questions of its own. The original lessons stay unchanged.
+A later release can add a quiz at the end of a lecture. It would follow the rules of the [course quiz](courses.md#course-quiz) for the lessons of that lecture.

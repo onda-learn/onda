@@ -215,14 +215,14 @@ isOneToOne: false
                   ]
                 },"courses": {
                   Row: {
-                    "audience": string,"cover_file_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
+                    "audience": string,"cover_file_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"has_final_quiz": boolean,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {

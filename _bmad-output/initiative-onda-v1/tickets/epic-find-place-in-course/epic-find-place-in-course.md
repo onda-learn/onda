@@ -32,7 +32,7 @@ A member sees their current lecture as a landmark on a themed map and resumes wi
 
 ## Boundaries
 
-- Non-goal: enrollment, locked stops, course quizzes and a shared journey.
+- Non-goal: enrollment, locked stops, lecture quizzes and a shared journey.
 - Courses are arranged in Supabase Studio until the assembly epic (E07).
 - Touch point: course tables and the plain grouped list ship in v0.1 (8.4, 1.1); this epic adds the map.
 
@@ -40,3 +40,7 @@ A member sees their current lecture as a landmark on a themed map and resumes wi
 
 - parent — _bmad-output/initiative-onda-v1/initiative-onda-v1.md, section Capabilities
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Epic map
+
+## Notes
+
+- Decision (2026-12-24): The course quiz joins this epic, because it opens from the map of a finished course. It was a non-goal before.
