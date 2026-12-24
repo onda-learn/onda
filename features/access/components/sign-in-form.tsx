@@ -67,7 +67,7 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
 
 export type CodeStep = 'email' | 'code'
 
-// Sign-in by a code: the email first, then the six digits. The unavailable notice and one error serve both steps.
+// Sign-in by a code: the email first, then the eight digits. The unavailable notice and one error serve both steps.
 export function SignInCodeForm({
   step,
   email,

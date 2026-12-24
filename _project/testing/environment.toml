@@ -21,7 +21,7 @@ psql_url = "postgresql://postgres:postgres@127.0.0.1:54322/postgres"   # .env.ex
 readonly = true          # the skill treats this as law
 
 [auth]
-method = "password"      # default; ONDA_SIGN_IN=otp switches to a 6-digit email code (server/settings/sign-in-method.ts)
+method = "password"      # default; ONDA_SIGN_IN=otp switches to an 8-digit email code (server/settings/sign-in-method.ts)
 password_source = "supabase/seed.ts, constant LOCAL_PASSWORD (also CONTRIBUTING.md, Local sign-in accounts)"
 
 [[accounts]]             # supabase/seed.ts

@@ -96,14 +96,14 @@ describe('avatarSchema', () => {
     for (const bad of ['', 'dragon', 'Turtle', null, undefined]) expect(avatarSchema.safeParse(bad).success).toBe(false)
   })
 
-  it('asks the email alone to send a code, and six digits to check one', () => {
+  it('asks the email alone to send a code, and eight digits to check one', () => {
     expect(codeRequestSchema.safeParse({ email: 'lan@example.test' }).success).toBe(true)
     expect(codeRequestSchema.safeParse({ email: 'nope' }).success).toBe(false)
-    expect(codeSchema.safeParse({ email: 'lan@example.test', code: ' 123456 ' })).toMatchObject({
+    expect(codeSchema.safeParse({ email: 'lan@example.test', code: ' 12345678 ' })).toMatchObject({
       success: true,
-      data: { code: '123456' },
+      data: { code: '12345678' },
     })
-    for (const code of ['12345', '1234567', 'abcdef', '12 456', ''])
+    for (const code of ['123456', '1234567', '123456789', 'abcdefgh', '1234 678', ''])
       expect(codeSchema.safeParse({ email: 'lan@example.test', code }).success, code).toBe(false)
   })
 

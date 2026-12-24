@@ -33,7 +33,7 @@ The pilot assumes email and password sign-in with public signup disabled. [Invit
 
 Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it with the `ONDA_SIGN_IN` setting. Password is the default. The two are never offered together. **Built.**
 
-With codes, a member enters their email, then the 6-digit code from the email. Public signup stays disabled, so only an existing account receives a code. Onda shows the same screen and messages for an unknown email. A wrong, used or expired code gets one message, and the member can ask for a new code.
+With codes, a member enters their email, then the 8-digit code from the email. Public signup stays disabled, so only an existing account receives a code. Onda shows the same screen and messages for an unknown email. A wrong, used or expired code gets one message, and the member can ask for a new code.
 
 With codes, no member has a password. The first sign-in screen has no password field. A member who cannot sign in needs no recovery email, only access to their mailbox.
 

@@ -69,9 +69,9 @@ describe('verifyCode', () => {
     expect(await verifyCode(used, a)).toEqual(wrongCode)
     expect(await hasSession(used)).toBe(false)
 
-    expect(await verifyCode(fresh(), { email: `nobody-${crypto.randomUUID()}@example.test`, code: '123456' })).toEqual(
-      wrongCode,
-    )
+    expect(
+      await verifyCode(fresh(), { email: `nobody-${crypto.randomUUID()}@example.test`, code: '12345678' }),
+    ).toEqual(wrongCode)
   })
 
   it('gives that error for an expired code too', async () => {

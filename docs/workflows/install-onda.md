@@ -45,7 +45,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
    ```
 
    It prints each file it applies.
-6. In Supabase Auth, turn off public signup. Set the Site URL to Onda's public address and add `<address>/auth/confirm` to the redirect list. Set SMTP and the three email templates as [Email links](../../CONTRIBUTING.md#email-links) describes.
+6. In Supabase Auth, turn off public signup. Set the Site URL to Onda's public address and add `<address>/auth/confirm` to the redirect list. Set SMTP and the three email templates as [Email links](../../CONTRIBUTING.md#email-links) describes. If `.env` sets `ONDA_SIGN_IN=otp`, also set Auth's email code length to 8, as the same section describes.
 7. Start the web app and the worker:
 
    ```bash

@@ -22,7 +22,7 @@ judgment calls a testing session needs before it can trust what it sees.
 
 _Last verified: 2026-12-23_
 
-- Built: sign-in by password or, with `ONDA_SIGN_IN=otp`, by a 6-digit email code (read it in the mail catcher), invitation and recovery by email, first-run password, display name and nickname, language switch, profile with avatars, sign-out.
+- Built: sign-in by password or, with `ONDA_SIGN_IN=otp`, by an 8-digit email code (read it in the mail catcher), invitation and recovery by email, first-run password, display name and nickname, language switch, profile with avatars, sign-out.
 - Built: home with the reef and "keep learning", lesson list by course and lecture, course map, video and quiz activities, server scoring, progress, resume, summary, review, My Ocean (`/ocean`), admin preview of a draft by its link.
 - Built, with a model configured: Mây in a lesson (card on video, quiz and summary; full-screen conversation; fixed replies on three topics; answers about Onda). Mây outside lessons: one conversation, opened by the small Mây control on the home page, My Ocean, the review and the profile; day lines; older messages load on scroll up. Mây keeps memories and a journal, and reads the learner's path (finished lessons, wrong questions, stars, streak). The profile section "What Mây remembers" lists and removes them. A first meeting greets a new learner on the first home page. Nothing appears with no model configured.
 - Not built: admin forms, uploaded video.
