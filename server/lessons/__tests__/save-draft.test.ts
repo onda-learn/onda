@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prepareDraft, type QuestionInput } from '../save-draft.ts'
+import { prepareDraft, type DraftParts, type QuestionInput } from '../save-draft.ts'
 
 const id = () => crypto.randomUUID()
 const question = (extra: Partial<QuestionInput> = {}): QuestionInput => ({
@@ -116,5 +116,46 @@ describe('prepareDraft basics', () => {
     expect(prepareDraft({ basics: { title: 'T' } }, [])).toMatchObject({ ok: true, args: { basics: { title: 'T' } } })
     expect(prepareDraft({ basics: { title: ' ' } }, [])).toMatchObject({ ok: false })
     expect(prepareDraft({ basics: { goal: 'x'.repeat(501) } }, [])).toMatchObject({ ok: false })
+  })
+})
+
+describe('prepareDraft flashcards', () => {
+  const card = { front: 'Front', back: 'Back' }
+
+  it('takes none or 10, trims them and gives each an id', () => {
+    expect(prepareDraft({ flashcards: [] }, [])).toMatchObject({ ok: true, args: { flashcards: [] } })
+    const done = prepareDraft({ flashcards: Array.from({ length: 10 }, () => ({ front: ' F ', back: ' B ' })) }, [])
+    expect(done).toMatchObject({ ok: true })
+    const cards = (done as { ok: true; args: { flashcards: { id: string }[] } }).args.flashcards
+    expect(cards).toHaveLength(10)
+    expect(cards[0]).toMatchObject({ front: 'F', back: 'B' })
+    expect(new Set(cards.map((c) => c.id)).size).toBe(10)
+  })
+
+  it.each([
+    ['11 cards', Array.from({ length: 11 }, () => card)],
+    ['an empty front', [{ ...card, front: ' ' }]],
+    ['a 201-character front', [{ ...card, front: 'x'.repeat(201) }]],
+    ['a 501-character back', [{ ...card, back: 'x'.repeat(501) }]],
+  ])('refuses %s', (_, flashcards) => {
+    expect(prepareDraft({ flashcards }, [])).toMatchObject({ ok: false })
+  })
+})
+
+describe('prepareDraft notes', () => {
+  it('gives an added note an id and lists a removed one', () => {
+    const gone = id()
+    expect(prepareDraft({ notes: { add: ' My words ', remove: gone } }, [])).toMatchObject({
+      ok: true,
+      args: { notes: { add: [{ id: expect.any(String), text: 'My words' }], remove: [gone] } },
+    })
+  })
+
+  it.each<[string, NonNullable<DraftParts['notes']>]>([
+    ['an empty note', { add: ' ' }],
+    ['a 6001-character note', { add: 'x'.repeat(6001) }],
+    ['a remove that is not a uuid', { remove: 'first' }],
+  ])('refuses %s', (_, notes) => {
+    expect(prepareDraft({ notes }, [])).toMatchObject({ ok: false })
   })
 })

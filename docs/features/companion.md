@@ -3,7 +3,7 @@ title: Companion
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-23
+updated: 2026-12-24
 description: "What Mây, the learner's AI companion, answers, what it remembers, where a learner meets it and which topics it declines."
 audience: [learner]
 shipped: true
@@ -180,6 +180,7 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 - Mây never shares, publishes, deletes or copies a lesson.
 - The author also edits the draft by hand and tries it as a learner ([rules](lesson-publication.md#drafts)). The form is read-only while Mây writes.
 - When the author asks, Mây makes one [image](lesson-media.md#slide-images) for one slide. With no image model, Mây says the author can upload one.
+- On request, Mây writes [flashcards](daily-review.md#flashcards) and keeps [notes](lesson-media.md#notes).
 - The screen shows the conversation and the draft, with the answer key. From 761 px they sit side by side. On a phone the author switches between them. The draft reloads when a run ends.
 - The conversation is private to the author. The sensitive topics and the fixed replies apply as in every conversation.
 - With no AI model configured for this work, "Share what you know" does not show.

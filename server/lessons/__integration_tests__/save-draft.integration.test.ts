@@ -180,3 +180,104 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     ])
   })
 })
+
+const cards = async (lessonId: string) =>
+  (
+    (await service.from('lesson_flashcards').select('front, back').eq('lesson_id', lessonId).order('position')).data ??
+    []
+  ).map((c) => [c.front, c.back])
+const notes = async (lessonId: string) =>
+  (await service.from('lesson_sources').select('id, kind, file_id, content').eq('lesson_id', lessonId)).data ?? []
+
+describe('save_lesson_draft flashcards and notes', () => {
+  it('replaces the flashcards in order, raises the version, and removes all for an empty list', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    await save(author.id, id, 1, { flashcards: [{ front: 'Old', back: 'o' }] })
+    const flashcards = [
+      { front: 'B', back: '2' },
+      { front: 'A', back: '1' },
+    ]
+    expect(await save(author.id, id, 2, { flashcards })).toEqual({ success: true, data: { version: 3 } })
+    expect(await cards(id)).toEqual([
+      ['B', '2'],
+      ['A', '1'],
+    ])
+    expect(await save(author.id, id, 3, { flashcards: [] })).toMatchObject({ success: true })
+    expect(await cards(id)).toEqual([])
+  })
+
+  it('leaves slides and quiz untouched when it saves flashcards', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    await save(author.id, id, 1, { slides: [{ layout: 'title', title: 'S' }], questions: questions(2) })
+    const before = [await rows('lesson_activities', id), await rows('quiz_questions', id)]
+    expect(await save(author.id, id, 2, { flashcards: [{ front: 'F', back: 'B' }] })).toMatchObject({ success: true })
+    expect([await rows('lesson_activities', id), await rows('quiz_questions', id)]).toEqual(before)
+  })
+
+  it('adds a note and removes it', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    expect(await save(author.id, id, 1, { notes: { add: 'My words' } })).toEqual({
+      success: true,
+      data: { version: 2 },
+    })
+    const [note] = await notes(id)
+    expect(note).toMatchObject({ kind: 'note', file_id: null, content: { text: 'My words' } })
+    expect(await save(author.id, id, 2, { notes: { remove: note!.id } })).toEqual({
+      success: true,
+      data: { version: 3 },
+    })
+    expect(await notes(id)).toEqual([])
+  })
+
+  it('refuses to remove an unknown note and saves nothing', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    expect(await save(author.id, id, 1, { basics: { title: 'T' }, notes: { remove: crypto.randomUUID() } })).toEqual({
+      success: false,
+      error: 'invalid',
+      issues: ['That note is not in this draft.'],
+    })
+    expect(await stored('lessons', { id })).toMatchObject({ title: null, version: 1 })
+  })
+
+  it('holds 3 notes at most, and takes a new one when one goes', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    for (const version of [1, 2, 3]) await save(author.id, id, version, { notes: { add: `Note ${version}` } })
+    expect(await save(author.id, id, 4, { notes: { add: 'Fourth' } })).toEqual({
+      success: false,
+      error: 'invalid',
+      issues: ['A draft holds at most 3 notes. Remove one first.'],
+    })
+    expect(await notes(id)).toHaveLength(3)
+    const [first] = await notes(id)
+    expect(await save(author.id, id, 4, { notes: { remove: first!.id, add: 'Fourth' } })).toMatchObject({
+      success: true,
+    })
+    expect(await notes(id)).toHaveLength(3)
+  })
+
+  it('writes no flashcard or note for a stale version, another member or a shared lesson', async () => {
+    const author = await newCaller()
+    const other = await newCaller()
+    const id = await lesson(author.id)
+    await save(author.id, id, 1, { basics: { title: 'T' } })
+    const parts: DraftParts = { flashcards: [{ front: 'F', back: 'B' }], notes: { add: 'N' } }
+    expect(await save(author.id, id, 1, parts)).toEqual({ success: false, error: 'conflict' })
+    expect(await save(author.id, id, 1, { notes: { remove: crypto.randomUUID() } })).toEqual({
+      success: false,
+      error: 'conflict',
+    })
+    expect(await save(other.id, id, 2, parts)).toEqual({ success: false, error: 'not_found' })
+    expect(await cards(id)).toEqual([])
+    expect(await notes(id)).toEqual([])
+    const shared = await draftLesson({ created_by: author.id })
+    await share(shared)
+    expect(await save(author.id, shared, 1, parts)).toEqual({ success: false, error: 'not_found' })
+    expect(await cards(shared)).toEqual([])
+    expect(await notes(shared)).toEqual([])
+  })
+})

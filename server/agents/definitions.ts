@@ -72,11 +72,16 @@ export const author: AgentDefinition = {
     'set_slides',
     'set_slide',
     'set_quiz',
+    'set_flashcards',
+    'read_notes',
+    'add_note',
+    'remove_note',
     'generate_slide_image',
   ],
-  skills: [],
+  skills: ['designing-slides', 'writing-quiz-questions', 'writing-flashcards'],
   modelClass: 'tool-heavy',
-  maxSteps: 14,
+  // A first draft with its skill loads is about 13 steps. The rest is room for notes and a retry.
+  maxSteps: 22,
   maxOutputTokens: 4096,
   allow: () => true,
 }

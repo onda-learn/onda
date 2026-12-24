@@ -23,36 +23,47 @@ const typed = (message: Message | undefined) => (message?.content ?? '').split('
 // The author agent: its tools tell it from Mây. Each saving tool takes the version the last tool returned.
 const call = (name: string, input: unknown): FakeReply => ({
   parts: [],
-  toolCalls: [{ id: `call-${name}`, name, arguments: JSON.stringify(input) }],
+  toolCalls: [
+    { id: `call-${name}-${Object.values(input as object)[0] ?? ''}`, name, arguments: JSON.stringify(input) },
+  ],
 })
+const quiz = (version: number) =>
+  call('set_quiz', {
+    version,
+    questions: [
+      {
+        prompt: FAKE_DRAFT.question,
+        choices: [
+          { text: 'You were rude.', explanation: 'A verdict.' },
+          { text: FAKE_DRAFT.correct, explanation: 'What happened.' },
+        ],
+        correct_index: 1,
+      },
+    ],
+  })
 function author(messages: Message[]): FakeReply {
   const last = messages.at(-1)
   if (last?.role === 'tool') {
-    const result = JSON.parse(/>(\{.*\})</.exec(last.content)?.[1] ?? '{}') as { version?: number }
-    const version = result.version ?? 1
+    // A loaded skill's result holds no version, so take the newest one any tool returned.
+    const version =
+      messages
+        .map((m) => (m.role === 'tool' ? />(\{.*\})</.exec(m.content)?.[1] : undefined))
+        .map((json) => (JSON.parse(json ?? '{}') as { version?: number }).version)
+        .findLast((v) => v !== undefined) ?? 1
     switch (toolNameOf(messages, last.tool_call_id)) {
       case 'read_draft':
         return call('set_lesson_basics', { version, title: FAKE_DRAFT.title, goal: FAKE_DRAFT.goal })
       case 'set_lesson_basics':
+        return call('load_skill', { name: 'designing-slides' })
+      case 'set_slides':
+        return call('load_skill', { name: 'writing-quiz-questions' })
+      case 'load_skill':
+        if (last.content.startsWith('SKILL: Writing quiz')) return quiz(version)
         return call('set_slides', {
           version,
           slides: [
             { layout: 'title', title: FAKE_DRAFT.title },
             { layout: 'points', title: FAKE_DRAFT.slide, points: ['One', 'Two'] },
-          ],
-        })
-      case 'set_slides':
-        return call('set_quiz', {
-          version,
-          questions: [
-            {
-              prompt: FAKE_DRAFT.question,
-              choices: [
-                { text: 'You were rude.', explanation: 'A verdict.' },
-                { text: FAKE_DRAFT.correct, explanation: 'What happened.' },
-              ],
-              correct_index: 1,
-            },
           ],
         })
       default:

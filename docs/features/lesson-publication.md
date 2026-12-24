@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-24
 description: "Who can see a draft lesson, how its author previews it and finds it in My lessons, and what publishing it changes."
 audience: [learner, admin]
 shipped: false
@@ -52,6 +52,7 @@ How future revisions affect past attempts and course references remains open. If
 - A field stops at its limit and shows a count as the author nears it: a title 80 characters, a point 140, 5 points, 10 slides, 2 to 4 choices. The server refuses anything past a limit.
 - A save sends only what changed, with the version the form read. When the draft changed in the meantime, the form says so and reloads the draft. A field the author touched keeps their text, and the others take the new one.
 - The form is read-only while Mây writes, and editable again when Mây is done.
+- The draft screen also lists the draft's [flashcards](daily-review.md#flashcards) and [notes](lesson-media.md#notes). The form does not change them: the author asks Mây.
 - "Try it as a learner" opens the draft in the learner screens. Answers are scored on the server. Onda saves no attempt, no progress, no review item and no reward.
 - The draft screen lists what the saved draft still lacks, in the author's language, from the rules in the table above. It also lists an image that is missing or not ready. The Share control waits until the list is empty. While the draft is empty, the screen shows no list and no line that points to one.
 - When the author changes the correct choice of a question, the form shows one line by that question: check its explanations. Onda does not rewrite them. The line goes when the author edits one of its explanations or saves.

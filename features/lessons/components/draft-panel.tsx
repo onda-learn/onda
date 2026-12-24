@@ -84,9 +84,10 @@ export function DraftPanel({
   )
   if (blank) {
     return (
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-6">
         {toolbar}
         <p className="text-base text-muted">{t('empty')}</p>
+        <DraftExtras flashcards={draft.flashcards} notes={draft.notes} />
       </div>
     )
   }
@@ -172,6 +173,52 @@ export function DraftPanel({
           </ol>
         )}
       </section>
+      <DraftExtras flashcards={draft.flashcards} notes={draft.notes} />
     </div>
+  )
+}
+
+// Apart from the rest of the lesson: Mây may save these before the draft has a title or a slide.
+function DraftExtras({ flashcards, notes }: Pick<DraftView, 'flashcards' | 'notes'>) {
+  const t = useTranslations('draft')
+  const review = useTranslations('dailyReview')
+  return (
+    <>
+      {flashcards.length > 0 && (
+        <section aria-labelledby="draft-flashcards" className="flex flex-col gap-3">
+          <h3 id="draft-flashcards" className="text-lg font-bold">
+            {t('flashcards')}
+          </h3>
+          <ol className="flex flex-col gap-3">
+            {flashcards.map((card) => (
+              <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-line p-4">
+                <p className="text-base font-bold break-words whitespace-pre-wrap">{card.front}</p>
+                <div className="rounded-md bg-hint p-3">
+                  <p className="text-sm font-bold text-primary">{review('answer')}</p>
+                  <p className="text-base break-words whitespace-pre-wrap">{card.back}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {notes.length > 0 && (
+        <section aria-labelledby="draft-notes" className="flex flex-col gap-3">
+          <div>
+            <h3 id="draft-notes" className="text-lg font-bold">
+              {t('notes')}
+            </h3>
+            <p className="text-sm text-muted">{t('notesPrivate')}</p>
+          </div>
+          <ul className="flex flex-col gap-3">
+            {notes.map((note) => (
+              <li key={note.id} className="rounded-lg border border-line p-4">
+                <p className="text-base break-words whitespace-pre-wrap">{note.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   )
 }

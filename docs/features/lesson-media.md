@@ -3,11 +3,11 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
-description: "Which video sources a lesson can play, how captions work, and which image a slide can show."
+updated: 2026-12-24
+description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
+related: [README.md, companion.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
 tags: [video, captions, documents, notes]
 ---
 
@@ -75,6 +75,16 @@ A Video can have a transcript: what is said, in time-marked passages, in the les
 - When the organization has configured no image model, Onda offers upload only, and Mây says so.
 - The author's request and the slide text go to the configured image model. A member's name and Mây's memory never do.
 
+## Notes
+
+**Built.** A note keeps source text with a lesson, such as a passage or a procedure the author pasted. A note is no learner step.
+
+- The author adds a note by [asking Mây](companion.md#preparing-a-lesson) to keep the text. Mây saves it unchanged. Mây removes a note only when the author asks.
+- A draft holds at most 3 notes of 6000 characters each.
+- The draft screen shows the notes. No form changes them.
+- The author reads their notes in every status. An admin reads them once the lesson is shared or published. No learner reads a note, and publishing keeps notes private.
+- Mây reads the notes when it prepares the same draft in a later conversation.
+
 ## Planned: choosing a video
 
 An admin chooses what learners watch for each Video. The admin can also keep documents and notes with the whole lesson.
@@ -97,9 +107,9 @@ An admin can add a transcript to each Video. The admin pastes it or uploads a ca
 
 ## Planned: supporting material
 
-An admin can attach several text-based PDFs, DOCX files or Markdown files and enter notes in the same [draft](../workflows/prepare-lesson.md). For example, a note might explain when a closed question helps confirm a date. Replacing or removing that note leaves the videos and quizzes intact.
+An author can attach several text-based PDFs, DOCX files or Markdown files to a [draft](../workflows/prepare-lesson.md). Replacing or removing a document leaves the videos and quizzes intact.
 
-Only Onda admins can read supporting documents and notes. Publishing exposes the video and quiz activities to permitted learners. It keeps the documents and notes private. Manual quiz entry works even when an attachment fails.
+A document is read by the same people as a [note](#notes). Publishing keeps it private. Manual quiz entry works even when an attachment fails.
 
 ## Planned: later use of supporting material
 

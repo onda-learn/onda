@@ -10,6 +10,8 @@ export const empty: DraftView = {
   goal: '',
   slides: [],
   questions: [],
+  flashcards: [],
+  notes: [],
   unmet: ['lesson_title', 'lesson_goal', 'lesson_has_video_or_slides', 'lesson_has_quiz'],
   imageUrls: {},
 }
@@ -19,6 +21,11 @@ export const drafted: DraftView = {
   version: 4,
   unmet: [],
   imageUrls: {},
+  flashcards: [
+    { id: id(30), front: 'What do you say first?', back: 'What you saw.' },
+    { id: id(31), front: 'What do you end with?', back: 'A question.' },
+  ],
+  notes: [{ id: id(40), text: 'I use this with new team leads.\nThey skip the question most often.' }],
   title: 'Giving feedback that helps',
   goal: 'Say what you saw, what it caused, and ask a question.',
   slides: [
