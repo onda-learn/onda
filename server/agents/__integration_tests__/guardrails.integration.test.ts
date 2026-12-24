@@ -49,16 +49,24 @@ const callsAbout = (marker: string) =>
 async function listen(who: Caller, runId: string) {
   const texts: TextBatch[] = []
   const ends: EndEvent[] = []
+  let ready = false
   await who.client.realtime.setAuth()
   const channel = who.client
     .channel(runTopic(runId), { config: { private: true } })
     .on('broadcast', { event: 'text' }, ({ payload }) => texts.push(payload as TextBatch))
     .on('broadcast', { event: 'end' }, ({ payload }) => ends.push(payload as EndEvent))
+    .on('broadcast', { event: 'probe' }, () => (ready = true))
   await new Promise<void>((resolve, reject) =>
     channel.subscribe((s) =>
       s === 'SUBSCRIBED' ? resolve() : ['CHANNEL_ERROR', 'TIMED_OUT', 'CLOSED'].includes(s) && reject(new Error(s)),
     ),
   )
+  // A Realtime service that has delivered nothing yet can drop what is sent right after the first subscription.
+  // A run sends its end once, so wait until a probe arrives.
+  await waitFor(async () => {
+    await sql`select realtime.send('{}'::jsonb, 'probe', ${runTopic(runId)}, true)`
+    return ready
+  })
   return { texts, ends }
 }
 
