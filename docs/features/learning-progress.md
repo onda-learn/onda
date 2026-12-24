@@ -62,7 +62,7 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 
 ## Who sees learning
 
-Only the learner can see their position, answers, results and My Ocean. Other members, including admins, cannot view them. An author and a course owner get [counts](#counts) only. The installation operator has database access and could read every record. The privacy page, linked from the profile, tells learners this.
+Only the learner can see their position, answers, results and My Ocean. Other members, including admins, cannot view them. An author and a course owner get [counts](#counts) only. The installation operator has database access and could read every record. The privacy page, linked from the profile, tells learners this and names the counts.
 
 ### Counts
 
@@ -70,12 +70,12 @@ Only the learner can see their position, answers, results and My Ocean. Other me
 
 - A lesson's author and an admin see how many members started the lesson and how many finished it.
 - A member started a lesson when they completed one of its activities.
-- A course's owner and an admin see how many members started the course and how many finished it. [Courses](courses.md#my-courses) say when a member started or finished a course.
-- They also see how many members finished each lesson of the course.
-- For a course for invited members, the counts cover the members on its list, and include the size of the list. For a course for everyone, they cover every member.
+- For a course for everyone, its owner and an admin see how many members started the course and how many finished it. [Courses](courses.md#my-courses) say when a member started or finished a course.
+- They also see how many members finished each lesson of that course.
+- These counts cover every member, whether or not they joined the course.
+- For a course for invited members, the owner and an admin see only the size of its list. The owner chooses who is on the list. A count over a list they can change would tell them of one member.
 - A count names no member and no date.
 - Onda hides every started and finished count while fewer than five members started. An admin gets the same answer.
-- A count can still tell of a member. When every member on a course's list finished, the owner knows it of each one.
 - A member who left the organization still counts.
 
 ### Pilot measurement

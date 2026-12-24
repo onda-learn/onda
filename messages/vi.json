@@ -189,6 +189,7 @@
     "title": "Ai xem được tiến độ của bạn",
     "mine": "Vị trí, câu trả lời, kết quả và Đại dương của tôi chỉ mình bạn xem được.",
     "others": "Thành viên khác, kể cả quản trị viên, không xem được.",
+    "counts": "Tác giả bài học, chủ khoá học và quản trị viên xem được có bao nhiêu thành viên đã bắt đầu và đã học xong. Họ không thấy tên ai.",
     "operator": "Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc.",
     "back": "Về hồ sơ"
   },

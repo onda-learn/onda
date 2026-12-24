@@ -65,8 +65,8 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.enable_course(course)` | An admin | Moves a disabled course to `unpublished` and clears the disable columns. |
 | `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. Refuses a member whom the owner removed. |
 | `public.course_preview(course)` | A member | Returns the title, the description and the owner's name of a published course. Returns nothing for any other course. |
-| `public.course_learning_counts(course)` | The owner, an admin | Returns how many members started and finished the course, and the number of [course members](course-members.md) when `audience` is `invited`. It counts the course members when `audience` is `invited`, and every member when it is `everyone`. Returns neither of the first two counts, and says so, while fewer than five members started. |
-| `public.course_lesson_counts(course)` | The owner, an admin | Returns each published lesson the course places with how many of the same members finished it. Returns no count, and says so, under the same threshold. |
+| `public.course_learning_counts(course)` | The owner, an admin | When `audience` is `everyone`: returns how many members started and finished the course, counted over every member. Returns neither count, and says so, while fewer than five members started. When `audience` is `invited`: returns the number of [course members](course-members.md) and hides both counts. |
+| `public.course_lesson_counts(course)` | The owner, an admin | Returns each published lesson the course places with how many members finished it. Hides the count whenever `public.course_learning_counts` hides its counts. |
 
 ## Notes
 

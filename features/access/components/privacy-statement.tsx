@@ -11,6 +11,7 @@ export function PrivacyStatement({ backHref }: { backHref: string }) {
       <div className="flex flex-col gap-3">
         <p>{t('mine')}</p>
         <p>{t('others')}</p>
+        <p>{t('counts')}</p>
         <p>{t('operator')}</p>
       </div>
       <Footer>

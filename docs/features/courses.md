@@ -29,7 +29,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - Any active member can create a course. That member is its owner. The owner never changes.
 - Only the owner changes a course, its lectures, its lessons and its members. An admin has no extra right on another member's course.
 - An admin [opens a course to everyone](#opening-a-course-to-everyone), [disables](#disabling-a-course) a course and deletes a course.
-- The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
+- The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) a course for everyone and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
 Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the steps.

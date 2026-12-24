@@ -70,7 +70,7 @@ A review earns less than a new lesson, which earns 3 stars and a piece of the re
 
 ## Who sees it
 
-Only the learner sees their review items, ratings and schedule. The rules of [practice and progress](learning-progress.md#resuming-and-reviewing) apply.
+Only the learner sees their review items, ratings and schedule. The rules of [practice and progress](learning-progress.md#who-sees-learning) apply.
 
 ## What the evidence supports
 

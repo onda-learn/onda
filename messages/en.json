@@ -189,6 +189,7 @@
     "title": "Who can see your progress",
     "mine": "Your position, answers, results and My Ocean are visible to you only.",
     "others": "Other members, including admins, cannot see them.",
+    "counts": "A lesson's author, a course's owner and admins can see how many members started and finished. They see no names.",
     "operator": "The person who runs this Onda installation has database access and could read them.",
     "back": "Back to profile"
   },

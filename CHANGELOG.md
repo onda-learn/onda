@@ -2,8 +2,9 @@
 
 ## 0.6.0
 
-- A lesson's author and an admin can count the members who started and finished the lesson. A course's owner and an admin can count the same for the course. Onda has no screen for the counts yet.
-- A count names no member, and Onda hides it while fewer than five members started.
+- A lesson's author and an admin can count the members who started and finished the lesson. A course's owner and an admin can count the same for a course for everyone, and for each of its lessons. Onda has no screen for the counts yet.
+- A count names no member, and Onda hides it while fewer than five members started. A course for invited members shows only the size of its list.
+- The privacy page names the counts.
 
 ## 0.5.0
 
