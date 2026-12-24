@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-related: [README.md, lesson-activities.md, lesson-readers.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
+related: [README.md, lesson-activities.md, lesson-readers.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
 
@@ -69,6 +69,7 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards, sources and [caption tracks](lesson-captions.md). Choice ids and files stay. Returns the new id. |
 | `public.accept_lesson_share(lesson)` | A member | Adds a [reader row](lesson-readers.md) for the caller on a shared lesson. Does nothing when the row exists or the lesson is published. Refuses any other lesson. |
 | `public.shared_lesson_preview(lesson)` | A member | Returns the title, the goal, and the author's display name and avatar of a shared or published lesson. The caller need not be a reader. |
+| `public.lesson_learning_counts(lesson)` | The author, an admin | Returns how many members started the lesson and how many finished it, from [`activity_progress`](activity-progress.md). Returns neither count, and says so, while fewer than five members started. Refuses any other caller. |
 | `public.lesson_author(lesson)` | A member | Returns the display name and avatar of the member who shared a lesson the caller may read. Returns nothing for a lesson never shared. |
 
 ## Notes

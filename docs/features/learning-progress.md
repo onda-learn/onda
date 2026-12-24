@@ -5,9 +5,9 @@ status: draft
 created: 2026-12-21
 updated: 2026-12-24
 description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
-audience: [learner]
+audience: [learner, admin]
 shipped: true
-related: [README.md, lesson-activities.md, ../workflows/take-lesson.md, ../workflows/review-lesson.md, ../adr/0010-member-rights.md]
+related: [README.md, lesson-activities.md, courses.md, ../workflows/take-lesson.md, ../workflows/review-lesson.md, ../adr/0010-member-rights.md, ../adr/0045-learning-counts.md]
 tags: [learning, feedback, progress]
 ---
 
@@ -60,7 +60,25 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 
 [Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
 
-Only the learner can see their progress, answers, results and My Ocean. Other members, including admins, cannot view them. The installation operator has database access and could read them. The privacy page, linked from the profile, tells learners this.
+## Who sees learning
+
+Only the learner can see their position, answers, results and My Ocean. Other members, including admins, cannot view them. An author and a course owner get [counts](#counts) only. The installation operator has database access and could read every record. The privacy page, linked from the profile, tells learners this and names the counts.
+
+### Counts
+
+**Built.** Onda has no screen for the counts yet.
+
+- A lesson's author and an admin see how many members started the lesson and how many finished it.
+- A member started a lesson when they completed one of its activities.
+- A course's owner and an admin see how many members started the course and how many finished it. [Courses](courses.md#my-courses) say when a member started or finished a course.
+- They also see how many members finished each lesson of the course.
+- For a course for invited members, the counts cover the members on its list, and include the size of the list. For a course for everyone, they cover every member.
+- A count names no member and no date.
+- Onda hides every started and finished count while fewer than five members started. An admin gets the same answer.
+- A count can still tell of a member. When every member on a course's list finished, the owner knows it of each one. An owner who removes a member and counts again can work out that member's finished lessons.
+- A member who left the organization still counts.
+
+### Pilot measurement
 
 The pilot measures how many learners return from counts only, never from one learner's records. The operator gets two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
 

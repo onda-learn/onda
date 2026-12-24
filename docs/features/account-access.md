@@ -93,7 +93,7 @@ With codes:
 
 ## Privacy page
 
-**Built.** The profile links to a privacy page. It says [who can see a member's progress](learning-progress.md#resuming-and-reviewing).
+**Built.** The profile links to a privacy page. It says [who can see a member's progress](learning-progress.md#who-sees-learning).
 
 ## Not in the pilot
 
