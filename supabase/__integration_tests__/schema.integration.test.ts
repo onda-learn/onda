@@ -27,6 +27,7 @@ const tables = [
   'lesson_passages',
   'lesson_flashcards',
   'lesson_captions',
+  'lesson_readers',
   'review_items',
   'review_ratings',
   'companion_memories',
@@ -37,7 +38,7 @@ const tables = [
 const noPolicy = ['agent_run_steps']
 
 describe('public schema', () => {
-  it('holds exactly the twenty-four tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the twenty-five tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -134,17 +135,17 @@ describe('public schema', () => {
         policy: r.policyname,
         active: expr.includes('( SELECT private.is_active_member() AS is_active_member)'),
       }).toEqual({ policy: r.policyname, active: true })
-      // Every helper call is the whole select list of a sub-select. The two gate helpers take one id (ADR-0040).
+      // Every helper call is the whole select list of a sub-select. The gate helpers each take one id of the row (ADR-0040).
       const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
       for (const call of calls)
         expect(call).toMatch(
-          /^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open)\([\w.]+\))$/,
+          /^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open|owns_course|is_invited_to|member_is_active)\([\w.]+\))$/,
         )
       // lesson_states() is a set to filter by, read in a FROM clause.
       const bare = expr
         .replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
         .replace(
-          /\( SELECT private\.(can_read_course|lesson_is_open)\([\w.]+\) AS (can_read_course|lesson_is_open)\)/g,
+          /\( SELECT private\.(can_read_course|lesson_is_open|owns_course|is_invited_to|member_is_active)\([\w.]+\) AS \w+\)/g,
           '',
         )
         .replace(/FROM private\.lesson_states\(\) s\(/g, '')

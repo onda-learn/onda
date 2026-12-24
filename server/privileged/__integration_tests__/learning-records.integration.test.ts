@@ -258,9 +258,14 @@ describe("the author's preview of a draft (E01-REQ-22.2)", () => {
 })
 
 describe('a shared lesson (E11-REQ-44)', () => {
-  it('stores attempts, progress and review items for any member, the author included, like a published one', async () => {
+  it('stores attempts, progress and review items for a member who accepted and for the author, like a published one', async () => {
     const f = await fixture(undefined, c.other.id)
     await share(f.lessonId)
+    const q = f.questions[0]!
+    expect(await answer(c.member, q, q.right)).toEqual({ success: false, error: 'not_found' })
+    expect(await finish(c.member, f.videoId)).toEqual({ success: false, error: 'not_found' })
+    expect(await attempts(c.member.id, f.lessonId)).toEqual([])
+    expect((await c.member.client.rpc('accept_lesson_share', { p_lesson: f.lessonId })).error).toBeNull()
     for (const who of [c.member, c.other]) {
       const [q0, q1] = f.questions
       expect(await answer(who, q0!, q0!.right)).toEqual({
@@ -281,6 +286,7 @@ describe('a shared lesson (E11-REQ-44)', () => {
   it('keeps the records of a member after the lesson is removed, and answers nothing more', async () => {
     const f = await fixture(undefined, c.other.id)
     await share(f.lessonId)
+    expect((await c.member.client.rpc('accept_lesson_share', { p_lesson: f.lessonId })).error).toBeNull()
     await answer(c.member, f.questions[0]!, f.questions[0]!.right)
     await update('lessons', { id: f.lessonId }, { is_deleted: true })
     expect(await attempts(c.member.id, f.lessonId)).toHaveLength(1)

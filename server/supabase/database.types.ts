@@ -215,14 +215,14 @@ isOneToOne: false
                   ]
                 },"courses": {
                   Row: {
-                    "audience": string,"cover_file_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"has_final_quiz": boolean,"id": string,"is_deleted": boolean,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
+                    "audience": string,"cover_file_id": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"disable_note": string | null,"disabled_at": string | null,"disabled_by": string | null,"has_final_quiz": boolean,"id": string,"is_deleted": boolean,"public_decline_note": string | null,"public_declined_at": string | null,"public_declined_by": string | null,"public_requested_at": string | null,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"disable_note"?: string | null,"disabled_at"?: string | null,"disabled_by"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"public_decline_note"?: string | null,"public_declined_at"?: string | null,"public_declined_by"?: string | null,"public_requested_at"?: string | null,"published_at"?: string | null,"status"?: string,"theme"?: string,"title": string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
+                    "audience"?: string,"cover_file_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"description"?: string | null,"disable_note"?: string | null,"disabled_at"?: string | null,"disabled_by"?: string | null,"has_final_quiz"?: boolean,"id"?: string,"is_deleted"?: boolean,"public_decline_note"?: string | null,"public_declined_at"?: string | null,"public_declined_by"?: string | null,"public_requested_at"?: string | null,"published_at"?: string | null,"status"?: string,"theme"?: string,"title"?: string,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -230,6 +230,24 @@ isOneToOne: false
       columns: ["cover_file_id"]
 isOneToOne: false
       referencedRelation: "files"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "courses_created_by_fk"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "courses_disabled_by_fkey"
+      columns: ["disabled_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "courses_public_declined_by_fkey"
+      columns: ["public_declined_by"]
+isOneToOne: false
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -394,6 +412,32 @@ isOneToOne: false
       columns: ["lesson_id"]
 isOneToOne: false
       referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lesson_readers": {
+                  Row: {
+                    "created_at": string,"id": string,"lesson_id": string,"member_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"lesson_id": string,"member_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"lesson_id"?: string,"member_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lesson_readers_lesson_id_fkey"
+      columns: ["lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lesson_readers_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -629,8 +673,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "approve_lesson":
+            "accept_lesson_share":
 { Args: { "p_lesson": string }; Returns: undefined
+                           },
+"approve_lesson":
+{ Args: { "p_lesson": string }; Returns: undefined
+                           },
+"approve_public_course":
+{ Args: { "p_course": string }; Returns: undefined
                            },
 "companion_removed_memories":
 { Args: { "p_limit": number,"p_since": string }; Returns: {
@@ -643,8 +693,30 @@ isOneToOne: false
 "copy_lesson":
 { Args: { "p_lesson": string }; Returns: string
                            },
+"course_preview":
+{ Args: { "p_course": string }; Returns: {
+              "description": string,"owner_display_name": string,"title": string
+            }[]
+                           },
+"courses_to_review":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"owner_display_name": string,"public_requested_at": string,"title": string
+            }[]
+                           },
 "decline_lesson":
 { Args: { "p_lesson": string,"p_note": string }; Returns: undefined
+                           },
+"decline_public_course":
+{ Args: { "p_course": string,"p_note": string }; Returns: undefined
+                           },
+"disable_course":
+{ Args: { "p_course": string,"p_note": string }; Returns: undefined
+                           },
+"enable_course":
+{ Args: { "p_course": string }; Returns: undefined
+                           },
+"join_course":
+{ Args: { "p_course": string }; Returns: undefined
                            },
 "latest_migration_version":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -664,8 +736,14 @@ isOneToOne: false
               "author_name": string,"id": string,"shared_at": string,"title": string
             }[]
                            },
+"publish_course":
+{ Args: { "p_course": string }; Returns: undefined
+                           },
 "request_agent_run_stop":
 { Args: { "p_run_id": string }; Returns: undefined
+                           },
+"request_public_course":
+{ Args: { "p_course": string }; Returns: undefined
                            },
 "review_session":
 { Args: { "p_day_end": string,"p_day_start": string,"p_now": string }; Returns: {
@@ -683,6 +761,11 @@ isOneToOne: false
 "share_lesson":
 { Args: { "p_lesson": string,"p_version": number }; Returns: string
                            },
+"shared_lesson_preview":
+{ Args: { "p_lesson": string }; Returns: {
+              "avatar": string,"display_name": string,"goal": string,"title": string
+            }[]
+                           },
 "start_agent_opener":
 { Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string,"p_time_zone": string }; Returns: string
                            },
@@ -694,6 +777,9 @@ isOneToOne: false
                            },
 "store_review_rating":
 { Args: { "p_attempt"?: string,"p_day_end": string,"p_day_start": string,"p_due_at": string,"p_id": string,"p_item": string,"p_member": string,"p_now": string,"p_rating": string,"p_schedule": Json }; Returns: Json
+                           },
+"unpublish_course":
+{ Args: { "p_course": string }; Returns: undefined
                            }
           }
           Enums: {

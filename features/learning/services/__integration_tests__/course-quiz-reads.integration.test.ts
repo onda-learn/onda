@@ -21,7 +21,7 @@ const question = async (lessonId: string, activityId: string, position: number) 
   ).id as string
 
 // Lesson `first` has two quizzes (one question, then two), lesson `second` has one. The member has finished both.
-async function finishedCourse({ status = 'published', ...opts }: Opts = {}) {
+async function finishedCourse({ status = 'published', audience = 'everyone', ...opts }: Opts = {}) {
   const first = await lessonTree()
   const extraQuizId = (await insert('lesson_activities', { lesson_id: first.lessonId, kind: 'quiz', position: 3 }))
     .id as string
@@ -31,7 +31,7 @@ async function finishedCourse({ status = 'published', ...opts }: Opts = {}) {
   await publish(first.lessonId, c.admin.id)
   const second = await lessonTree({ publishedBy: c.admin.id })
 
-  const courseId = (await insert('courses', { title: 'Quiz course', status, ...opts })).id as string
+  const courseId = (await insert('courses', { title: 'Quiz course', status, audience, ...opts })).id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   for (const [i, lessonId] of [first.lessonId, second.lessonId].entries())
     await insert('lecture_lessons', {

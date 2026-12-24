@@ -17,4 +17,7 @@ export const sqlstates = {
   lessonVersionStale: 'ON021',
   lessonMoveForbidden: 'ON022',
   declineNoteInvalid: 'ON023',
+  lessonNotPublishable: 'ON024',
+  courseMoveNotFound: 'ON030',
+  lessonNotShared: 'ON040',
 } as const

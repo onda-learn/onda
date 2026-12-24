@@ -9,7 +9,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
-import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
 import { QuietAction } from '@/features/shared/components/actions'
@@ -32,7 +32,7 @@ export default async function Page({ params, searchParams }: Props) {
   const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
   return memberPage(async ({ client, memberId }) => {
-    const found = await getLessonView(client, memberId, lessonId)
+    const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
     const view = found.data
 

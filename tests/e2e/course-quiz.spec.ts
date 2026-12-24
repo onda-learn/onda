@@ -22,7 +22,8 @@ async function setUp() {
   await update('members', { id }, { display_name: 'Lan' })
 
   const publisher = (await newCaller({ is_admin: true })).id
-  const courseId = (await insert('courses', { title: 'Quiz course', status: 'published' })).id as string
+  const courseId = (await insert('courses', { title: 'Quiz course', status: 'published', audience: 'everyone' }))
+    .id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   const questions: { id: string; prompt: string }[] = []
   for (const position of [1, 2]) {

@@ -67,9 +67,12 @@ const keyIn = (state: Parameters<typeof treeWithCaptions>[0]) => async () => ({
 })
 
 describe('lesson_captions: access follows the lesson', () => {
-  it('shows a track to the author of a draft, to active members once shared or published, and to no one once deleted', async () => {
+  it('shows a track to the author of a draft, to those who read a shared lesson, to active members once published, and to no one once deleted', async () => {
     expect(await readers(c, table, { id: (await treeWithCaptions()).id })).toEqual(only('member'))
-    expect(await readers(c, table, { id: (await treeWithCaptions({ shared: true })).id })).toEqual(activeMembers)
+    const shared = await treeWithCaptions({ shared: true })
+    expect(await readers(c, table, { id: shared.id })).toEqual(only('member', 'admin'))
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: shared.lessonId })).error).toBeNull()
+    expect(await readers(c, table, { id: shared.id })).toEqual(activeMembers)
     expect(await readers(c, table, { id: (await treeWithCaptions({ published: true })).id })).toEqual(activeMembers)
     expect(await readers(c, table, { id: (await treeWithCaptions({ published: true, deleted: true })).id })).toEqual(
       only(),

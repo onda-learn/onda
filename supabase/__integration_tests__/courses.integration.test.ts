@@ -11,6 +11,7 @@ import {
   inserters,
   only,
   readers,
+  service,
   stored,
   updaters,
   type Callers,
@@ -22,58 +23,77 @@ beforeAll(async () => {
 })
 
 const table = 'courses'
-const newCourse = async (status = 'draft') => (await insert(table, { title: 'Course', status })).id as string
+// `member` owns the course; a course starts invited.
+const newCourse = async (status = 'draft', extra: Record<string, unknown> = {}) =>
+  (await insert(table, { title: 'Course', status, created_by: c.member.id, ...extra })).id as string
 
 describe('courses: create', () => {
-  it('lets only an active admin create a course', async () => {
+  it('lets every active member create a course', async () => {
     const make = async () => {
       const id = crypto.randomUUID()
       return { row: { id, title: 'C' }, key: { id } }
     }
-    expect(await inserters(c, table, make)).toEqual(only('admin'))
+    expect(await inserters(c, table, make)).toEqual(activeMembers)
   })
 
-  it('records the creating admin', async () => {
+  it('records the creating member as owner of an invited draft', async () => {
     const id = crypto.randomUUID()
-    expect(await canInsert(c.admin, table, { id, title: 'C' }, { id })).toBe(true)
-    expect(await stored(table, { id })).toMatchObject({ created_by: c.admin.id, status: 'draft', published_at: null })
+    expect(await canInsert(c.member, table, { id, title: 'C' }, { id })).toBe(true)
+    expect(await stored(table, { id })).toMatchObject({
+      created_by: c.member.id,
+      status: 'draft',
+      audience: 'invited',
+      published_at: null,
+    })
+    expect((await c.member.client.from(table).insert({ title: 'C' }).select().single()).error).toBeNull()
   })
 })
 
 describe('courses: read', () => {
-  it('shows a draft to admins only and a published course to every active member', async () => {
-    expect(await readers(c, table, { id: await newCourse() })).toEqual(only('admin'))
-    expect(await readers(c, table, { id: await newCourse('published') })).toEqual(activeMembers)
+  it('shows a draft to its owner and admins, and an everyone course, published, to every active member', async () => {
+    expect(await readers(c, table, { id: await newCourse() })).toEqual(only('admin', 'member'))
+    expect(await readers(c, table, { id: await newCourse('published') })).toEqual(only('admin', 'member'))
+    expect(await readers(c, table, { id: await newCourse('published', { audience: 'everyone' }) })).toEqual(
+      activeMembers,
+    )
   })
 
   it('returns a deleted course to no one', async () => {
-    const id = await newCourse('published')
-    expect(await canUpdate(c.admin, table, { id }, { is_deleted: true })).toBe(true)
+    const id = await newCourse('published', { audience: 'everyone' })
+    expect(await canUpdate(c.member, table, { id }, { is_deleted: true })).toBe(true)
     expect(await readers(c, table, { id })).toEqual(only())
   })
 })
 
 describe('courses: update', () => {
-  it('lets only an active admin change a course, draft or published', async () => {
+  it('lets only the owner change a course, draft or published', async () => {
     expect(await updaters(c, table, async () => ({ id: await newCourse() }), { title: 'Changed' })).toEqual(
-      only('admin'),
+      only('member'),
     )
     expect(
       await updaters(c, table, async () => ({ id: await newCourse('published') }), { description: 'Changed' }),
-    ).toEqual(only('admin'))
+    ).toEqual(only('member'))
   })
 
-  it('sets published_at when the status becomes published, and clears it on unpublished', async () => {
+  it('refuses every member writing the system columns', async () => {
     const id = await newCourse()
-    expect(await canUpdate(c.admin, table, { id }, { status: 'published' })).toBe(true)
-    expect((await stored(table, { id }))?.published_at).not.toBeNull()
-    expect(await canUpdate(c.admin, table, { id }, { status: 'unpublished' })).toBe(true)
-    expect((await stored(table, { id }))?.published_at).toBeNull()
+    for (const patch of [
+      { status: 'published' },
+      { audience: 'everyone' },
+      { created_by: c.other.id },
+      { public_requested_at: new Date().toISOString() },
+      { disable_note: 'x' },
+    ]) {
+      for (const who of [c.member, c.admin])
+        expect(await errorCode(who.client.from(table).update(patch).eq('id', id))).toBe('42501')
+    }
+    for (const row of [{ status: 'published' }, { audience: 'everyone' }, { created_by: c.other.id }])
+      expect(await errorCode(c.member.client.from(table).insert({ title: 'C', ...row }))).toBe('42501')
   })
 
-  it('lets only an active admin soft-delete a course, and records who did', async () => {
+  it('lets only the owner or an admin soft-delete a course, and records who did', async () => {
     expect(await updaters(c, table, async () => ({ id: await newCourse() }), { is_deleted: true })).toEqual(
-      only('admin'),
+      only('admin', 'member'),
     )
     const id = await newCourse()
     await c.admin.client.from(table).update({ is_deleted: true }).eq('id', id)
@@ -81,10 +101,17 @@ describe('courses: update', () => {
     expect(await canRead(c.admin, table, { id })).toBe(false)
   })
 
-  it('refuses an admin restoring a deleted course', async () => {
+  it('refuses an admin changing anything else along with the soft delete', async () => {
     const id = await newCourse()
-    await c.admin.client.from(table).update({ is_deleted: true }).eq('id', id)
-    expect(await canUpdate(c.admin, table, { id }, { is_deleted: false })).toBe(false)
+    expect(await canUpdate(c.admin, table, { id }, { is_deleted: true, title: 'Changed' })).toBe(false)
+    expect(await stored(table, { id })).toMatchObject({ is_deleted: false, title: 'Course' })
+  })
+
+  it('refuses restoring a deleted course', async () => {
+    const id = await newCourse()
+    await c.member.client.from(table).update({ is_deleted: true }).eq('id', id)
+    for (const who of [c.member, c.admin])
+      expect(await canUpdate(who, table, { id }, { is_deleted: false })).toBe(false)
   })
 })
 
@@ -95,7 +122,7 @@ describe('courses: delete', () => {
 })
 
 describe('courses: constraints', () => {
-  const code = (row: Record<string, unknown>) => errorCode(c.admin.client.from(table).insert(row))
+  const code = (row: Record<string, unknown>) => errorCode(c.member.client.from(table).insert(row))
 
   it('keeps title 1 to 120 characters and description at most 500', async () => {
     expect(await code({ title: '' })).toBe('23514')
@@ -105,8 +132,20 @@ describe('courses: constraints', () => {
     expect(await code({ title: 'x'.repeat(120), description: 'x'.repeat(500) })).toBeNull()
   })
 
-  it('accepts only draft, published or unpublished as status', async () => {
-    expect(await code({ title: 'C', status: 'hidden' })).toBe('23514')
+  it('accepts only the four statuses, with the disable trio exactly when disabled', async () => {
+    const write = (row: Record<string, unknown>) => errorCode(service.from(table).insert({ title: 'C', ...row }))
+    expect(await write({ status: 'hidden' })).toBe('23514')
+    expect(await write({ status: 'disabled' })).toBe('23514')
+    expect(await write({ disable_note: 'x' })).toBe('23514')
+    const off = { status: 'disabled', disabled_at: new Date().toISOString(), disabled_by: c.admin.id }
+    expect(await write({ ...off, disable_note: 'x'.repeat(501) })).toBe('23514')
+    expect(await write({ ...off, disable_note: 'x' })).toBeNull()
+  })
+
+  it('never returns a course to draft, and names a member as owner', async () => {
+    const id = await newCourse('published')
+    expect((await service.from(table).update({ status: 'draft' }).eq('id', id)).error?.code).toBe('23514')
+    expect(await errorCode(service.from(table).insert({ title: 'C', created_by: crypto.randomUUID() }))).toBe('23503')
   })
 
   // E05-REQ-04.1
@@ -117,21 +156,21 @@ describe('courses: constraints', () => {
     expect((await insert(table, { title: 'C' })).theme).toBe('space')
   })
 
-  it('lets an admin change the theme and refuses an unknown one', async () => {
+  it('lets the owner change the theme and refuses an unknown one', async () => {
     const id = await newCourse()
-    expect(await canUpdate(c.admin, table, { id }, { theme: 'islands' })).toBe(true)
+    expect(await canUpdate(c.member, table, { id }, { theme: 'islands' })).toBe(true)
     expect(await stored(table, { id })).toMatchObject({ theme: 'islands' })
-    expect(await errorCode(c.admin.client.from(table).update({ theme: 'jungle' }).eq('id', id))).toBe('23514')
-    expect(await canUpdate(c.member, table, { id }, { theme: 'space' })).toBe(false)
+    expect(await errorCode(c.member.client.from(table).update({ theme: 'jungle' }).eq('id', id))).toBe('23514')
+    expect(await canUpdate(c.other, table, { id }, { theme: 'space' })).toBe(false)
   })
 
-  it('offers a final quiz by default, and lets only an admin turn it off', async () => {
+  it('offers a final quiz by default, and lets only the owner turn it off', async () => {
     expect((await insert(table, { title: 'C' })).has_final_quiz).toBe(true)
     const id = crypto.randomUUID()
-    expect(await canInsert(c.admin, table, { id, title: 'C', has_final_quiz: false }, { id })).toBe(true)
+    expect(await canInsert(c.member, table, { id, title: 'C', has_final_quiz: false }, { id })).toBe(true)
     expect(await stored(table, { id })).toMatchObject({ has_final_quiz: false })
-    expect(await canUpdate(c.admin, table, { id }, { has_final_quiz: true })).toBe(true)
-    expect(await canUpdate(c.member, table, { id }, { has_final_quiz: false })).toBe(false)
+    expect(await canUpdate(c.member, table, { id }, { has_final_quiz: true })).toBe(true)
+    expect(await canUpdate(c.other, table, { id }, { has_final_quiz: false })).toBe(false)
   })
 
   it('refuses a caller setting published_at by hand', async () => {

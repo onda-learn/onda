@@ -211,22 +211,6 @@ export const newCaptions = async (
 ) =>
   (await insert('lesson_captions', { lesson_id: t.lessonId, activity_id: t.videoId, language, passages })).id as string
 
-export type CourseTree = { courseId: string; lectureId: string; placementId: string }
-
-export async function courseTree(
-  lessonId: string,
-  state: { published?: boolean; deleted?: boolean } = {},
-): Promise<CourseTree> {
-  const courseId = (await insert('courses', { title: 'Course', status: state.published ? 'published' : 'draft' }))
-    .id as string
-  const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
-  const placementId = (
-    await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: 1 })
-  ).id as string
-  if (state.deleted) await update('courses', { id: courseId }, { is_deleted: true })
-  return { courseId, lectureId, placementId }
-}
-
 // Refusals surface as a Postgres error code, read through the client.
 export async function errorCode(q: PromiseLike<{ error: { code?: string } | null }>) {
   const { error } = await q

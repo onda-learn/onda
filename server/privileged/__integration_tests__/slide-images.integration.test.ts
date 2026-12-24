@@ -411,7 +411,7 @@ describe('reading a slide image (E11-REQ-60)', () => {
     return lessonId
   }
 
-  it('signs a URL for the author of a draft, that serves the image, and for any member once the lesson is shared', async () => {
+  it('signs a URL for the author of a draft, that serves the image, and for a member who accepted the share', async () => {
     const id = await file(author)
     const lessonId = await lessonWithImage(author, id)
     const mine = await slideImageUrls(deps(author), author.id, lessonId)
@@ -420,6 +420,8 @@ describe('reading a slide image (E11-REQ-60)', () => {
     expect(res.status).toBe(200)
     expect(Array.from(new Uint8Array(await res.arrayBuffer()))).toEqual(Array.from(PNG))
     await share(lessonId)
+    expect(await slideImageUrls(deps(other), other.id, lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect((await other.client.rpc('accept_lesson_share', { p_lesson: lessonId })).error).toBeNull()
     const theirs = await slideImageUrls(deps(other), other.id, lessonId)
     expect(theirs.success && Object.keys(theirs.data)).toEqual([id])
   })

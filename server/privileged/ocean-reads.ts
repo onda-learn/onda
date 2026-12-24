@@ -82,7 +82,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
               .order('id')
               .range(from, to),
           ),
-          // RLS lists the lessons this member may read now: a lesson that its courses gate shows no title (ADR-0040 decision 9).
+          // RLS lists the lessons this member may read now: a lesson this member can no longer read shows no title (ADR-0040 decision 9).
           readAll((from, to) => member.from('lessons').select('id').in('id', lessonIds).order('id').range(from, to)),
         ])
   if (lessons.error) return failure('lessons', lessons.error)

@@ -83,8 +83,9 @@ async function wideMaps(browser: Browser, baseURL: string) {
   const page = await context.newPage()
   await signInAs(page, who, baseURL)
   for (const theme of ['space', 'islands', 'mountains']) {
-    const courseId = (await insert('courses', { title: 'Everyday conversations', status: 'published', theme }))
-      .id as string
+    const courseId = (
+      await insert('courses', { title: 'Everyday conversations', status: 'published', audience: 'everyone', theme })
+    ).id as string
     for (const [s, stage] of ['Opening', 'Listening', 'Closing'].entries()) {
       const lectureId = (await insert('lectures', { course_id: courseId, title: stage, position: s + 1 })).id as string
       for (const k of [0, 1, 2])
