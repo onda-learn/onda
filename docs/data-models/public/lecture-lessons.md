@@ -3,7 +3,7 @@ title: "public.lecture_lessons"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-24
 related: [README.md, courses.md, lectures.md, lessons.md, ../../features/courses.md]
 tags: [data-model, courses, lectures, lessons]
 ---
@@ -32,13 +32,12 @@ One lesson placed in a lecture. **Built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Any admin. |
-| **Read** | Admin, Member | Whoever may read the course. A member reads a placement only when its lesson is published and not deleted. |
-| **Update** | Admin | At any time. |
-| **Delete** | Admin | Hard delete. The lesson stays. |
+| **Create** | Course owner | The lesson is published, or is the caller's own shared lesson. It is not deleted. |
+| **Read** | Course owner, Admin, Member | The owner and an admin read every placement of a course they may read. A member who may read the course reads a placement when its lesson is not deleted and is published. A [course member](course-members.md) of a course for invited members also reads the placement of a shared lesson. |
+| **Update** | Course owner | At any time. A new `lesson_id` meets the rule of Create. |
+| **Delete** | Course owner | Hard delete. The lesson stays. |
 
 ## Notes
 
 - The row references a lesson and copies nothing from it.
-- A member sees a placed lesson only when the lesson itself is published and not deleted.
 - A lesson can be placed in several courses.

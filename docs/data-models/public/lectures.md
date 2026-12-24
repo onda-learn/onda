@@ -30,10 +30,10 @@ One ordered section of a course. **Built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Admin | Any admin. |
-| **Read** | Admin, Member | Whoever may read the course. |
-| **Update** | Admin | At any time. |
-| **Delete** | Admin | Hard delete. Its lesson placements go with it. |
+| **Create** | Course owner | For their own course. |
+| **Read** | Course owner, Admin, Member | Whoever may read the course. |
+| **Update** | Course owner | At any time. |
+| **Delete** | Course owner | Hard delete. Its lesson placements go with it. |
 
 ## Notes
 

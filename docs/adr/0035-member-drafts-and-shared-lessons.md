@@ -20,6 +20,8 @@ tags: [lessons, publication, permissions, sharing]
 
 It replaces decisions 4 and 5 of [ADR-0012](0012-lesson-version-and-lock.md) and decision 7 of [ADR-0010](0010-member-rights.md), where only an admin changes a draft and a lesson is a draft or published.
 
+[ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decisions 7 and 9.
+
 ## Context
 
 Every member can prepare a lesson, and can share it by link before an admin reviews it. The [publication rules](../features/lesson-publication.md) hold the business rules.

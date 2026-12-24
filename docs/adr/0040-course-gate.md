@@ -18,6 +18,8 @@ tags: [access, rls, courses, lessons]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-23.
 
+[ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decisions 2 and 6.
+
 ## Context
 
 A course can be limited to invited members and can be unpublished. A lesson then follows the courses that place it. The [course rules](../features/courses.md) hold the product behavior.

@@ -17,17 +17,18 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
-| [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Members, once it is shared or published. | Its creator, while it is a draft. An admin publishes or declines it. |
+| [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Every member, once it is published. Its readers and course members, once it is shared. | Its creator, while it is a draft. An admin publishes or declines it. |
+| [`lesson_readers`](lesson-readers.md) | Built | One member who accepted the share of one lesson. | That member | That member, through a function |
 | [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
 | [`lesson_captions`](lesson-captions.md) | Built | The captions of one Video in one added language. | As its lesson | As its lesson |
 | [`quiz_questions`](quiz-questions.md) | Built | One question of a Quiz activity. | As its lesson | As its lesson |
 | [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Its creator. Admins once shared | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
-| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Admins. Members, once it is published and open to them. | Admins |
-| [`course_members`](course-members.md) | Built | One member added to one course. | Admins. That member. | Admins |
-| [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | Admins |
-| [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | Admins |
+| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Its owner. Admins. Members, once it is published and open to them. | Its owner. An admin opens it to everyone or disables it. |
+| [`course_members`](course-members.md) | Built | One member added to one course. | The course owner. Admins. That member. | The course owner. That member, through a function |
+| [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | The course owner |
+| [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | The course owner |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
 | [`lesson_flashcards`](lesson-flashcards.md) | Built | One flashcard of a lesson. | As its lesson | As its lesson |
@@ -48,6 +49,9 @@ Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#sch
 ```mermaid
 erDiagram
   members ||--o{ lessons : "created by"
+  members ||--o{ courses : "owns"
+  lessons ||--o{ lesson_readers : "opens to"
+  members ||--o{ lesson_readers : "accepted as"
   lessons ||--|{ lesson_activities : "orders"
   lesson_activities ||--o{ quiz_questions : "quiz holds"
   lesson_activities ||--o{ lesson_captions : "captioned by"

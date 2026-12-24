@@ -24,6 +24,8 @@ tags: [lessons, publication, versioning, concurrency]
 
 [ADR-0035](0035-member-drafts-and-shared-lessons.md) replaces decisions 4 and 5: a draft belongs to its author, and a lesson locks when it is shared or published.
 
+[ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decision 6 for the structural rules: the database function checks them too.
+
 ## Context
 
 The [publication rules](../features/lesson-publication.md) make a published lesson read-only. They also reject an edit from a form that was open before publication.

@@ -158,7 +158,7 @@ test('a long map opens scrolled to the current stop, and the continue action sta
   await page.setViewportSize({ width: 320, height: 640 })
   const who = await newMember()
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
-  const id = (await insert('courses', { title: 'Long course', status: 'published' })).id as string
+  const id = (await insert('courses', { title: 'Long course', status: 'published', audience: 'everyone' })).id as string
   const lectureId = (await insert('lectures', { course_id: id, title: 'Long lecture', position: 1 })).id as string
   const trees = []
   for (let i = 1; i <= 12; i++) {
@@ -256,7 +256,8 @@ test('the position control brings the current stop back into view and is absent 
   await page.setViewportSize({ width: 320, height: 640 })
   const who = await newMember()
   const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
-  const id = (await insert('courses', { title: 'Position course', status: 'published' })).id as string
+  const id = (await insert('courses', { title: 'Position course', status: 'published', audience: 'everyone' }))
+    .id as string
   const lectureId = (await insert('lectures', { course_id: id, title: 'Position lecture', position: 1 })).id as string
   const trees: Awaited<ReturnType<typeof lessonTree>>[] = []
   for (let i = 1; i <= 12; i++) {

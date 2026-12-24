@@ -4,10 +4,10 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-description: "Who can see and change a draft lesson, how a member shares it, how an admin reviews it, and what sharing and publishing change."
+description: "Who can see and change a draft lesson, how a member shares it, who reads a shared lesson, how an admin reviews it, and what sharing and publishing change."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/publish-lesson.md, lesson-activities.md, lesson-media.md]
+related: [README.md, ../workflows/publish-lesson.md, ../workflows/share-lesson.md, ../adr/0044-member-courses-and-lesson-readers.md, courses.md, lesson-activities.md, lesson-media.md]
 tags: [lessons, publication, permissions]
 ---
 
@@ -45,7 +45,8 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 
 ### Published lessons
 
-- Every member finds a published lesson, unless its [courses](courses.md#reading-a-lesson) keep it from them. They do not need to join a course first.
+- Every member finds a published lesson. They do not need to join a course first.
+- A published lesson belongs to the organization's lessons. Any member can [place it in a course](courses.md#lessons-in-a-course) they own.
 - An admin can remove a published lesson. [Removing a lesson](#removing-a-lesson) holds the rules.
 
 ## Drafts
@@ -83,7 +84,8 @@ A save fails when the draft changed in the meantime. The author keeps the text t
 
 ## Sharing a lesson
 
-- The author shares a draft that meets the [publication rules](#publication-rules). The server checks the rules first.
+- The author shares a draft that meets the [publication rules](#publication-rules). Onda checks the rules first.
+- A lesson that is not finished stays a draft. Nobody shares a draft.
 - Sharing locks the title, the goal, the activities, the flashcards and the notes. Onda says so before the author confirms.
 - Onda refuses every later edit, even from a draft that was already open.
 - The shared lesson has its own link. The author passes it on.
@@ -91,7 +93,12 @@ A save fails when the draft changed in the meantime. The author keeps the text t
 
 ### What members see
 
-- Any active member who has the link can learn a shared lesson. The [course rule](courses.md#reading-a-lesson) also applies: a lesson that sits only in courses the member cannot open stays closed, even by link.
+- A member reads a shared lesson only after they accepted its share. A member who has the link accepts for themself.
+- Before they accept, the member sees the lesson's title, its goal and its author, and nothing else of it.
+- The author does not choose the readers and cannot remove one. The number of readers has no limit.
+- A member of a [course for invited members](courses.md#reading-a-lesson) reads the shared lessons of that course without accepting each one.
+- The author and admins read a shared lesson without accepting.
+- Onda has no screen for accepting yet. Until it has one, opening the link accepts the share.
 - A shared lesson is labelled "Not reviewed yet". It also shows its author's name and picture.
 - A published lesson that a member wrote keeps showing its author, without the label.
 - A shared lesson appears in no list or search for other members. Mây does not find it. Its author sees it in My lessons. Admins see it in their review list while it waits.

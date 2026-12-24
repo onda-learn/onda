@@ -10,14 +10,16 @@ beforeAll(async () => {
 
 type Opts = { status?: 'draft' | 'published'; theme?: string }
 
-// One published course: lecture 1 holds a published lesson, a draft one and a shared one (E11-REQ-15), lecture 2 holds a draft one only,
+// One published course open to everyone: lecture 1 holds a published lesson, a draft one and a shared one (E11-REQ-15), lecture 2 holds a draft one only,
 // lecture 3 holds a second published lesson.
 async function course({ status = 'published', theme }: Opts = {}) {
   const published = await lessonTree({ publishedBy: c.admin.id })
   const second = await lessonTree({ publishedBy: c.admin.id })
   const draft = await lessonTree()
   const shared = await lessonTree({ authorId: c.member.id, shared: true })
-  const courseId = (await insert('courses', { title: 'Map course', status, ...(theme ? { theme } : {}) })).id as string
+  const courseId = (
+    await insert('courses', { title: 'Map course', status, audience: 'everyone', ...(theme ? { theme } : {}) })
+  ).id as string
   const lecture = async (position: number, ...lessonIds: string[]) => {
     const lectureId = (await insert('lectures', { course_id: courseId, title: `Lecture ${position}`, position }))
       .id as string

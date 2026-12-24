@@ -38,7 +38,7 @@ const upload = { source: 'upload' }
 const url = (who: Caller, activityId: string) => videoUrl({ member: who.client, service }, who.id, activityId)
 
 describe('signing a lesson video (ADR-0003, ADR-0013)', () => {
-  it('signs for the author of a draft and for any member once shared; the link serves the video and a Range', async () => {
+  it('signs for the author of a draft and for a member who accepted the share; the link serves the video and a Range', async () => {
     const { lessonId, activityId } = await lessonWith(upload, await file())
     const mine = await url(author, activityId)
     expect(mine.success).toBe(true)
@@ -50,6 +50,8 @@ describe('signing a lesson video (ADR-0003, ADR-0013)', () => {
     expect(part.status).toBe(206)
     expect((await part.arrayBuffer()).byteLength).toBe(100)
     await share(lessonId)
+    expect(await url(other, activityId)).toEqual({ success: false, error: 'not_found' })
+    expect((await other.client.rpc('accept_lesson_share', { p_lesson: lessonId })).error).toBeNull()
     expect((await url(other, activityId)).success).toBe(true)
   })
 
@@ -59,6 +61,7 @@ describe('signing a lesson video (ADR-0003, ADR-0013)', () => {
     expect(await url(suspended, activityId)).toEqual({ success: false, error: 'forbidden' })
     expect(await url(author, crypto.randomUUID())).toEqual({ success: false, error: 'not_found' })
     await share(lessonId)
+    expect((await other.client.rpc('accept_lesson_share', { p_lesson: lessonId })).error).toBeNull()
     await update('lessons', { id: lessonId }, { is_deleted: true })
     expect(await url(author, activityId)).toEqual({ success: false, error: 'not_found' })
     expect(await url(other, activityId)).toEqual({ success: false, error: 'not_found' })

@@ -4,8 +4,8 @@ type: workflow
 status: draft
 created: 2026-12-23
 updated: 2026-12-24
-description: "How an admin limits a course to invited members, adds and removes them, sets a cover, turns the course quiz on or off and unpublishes a course."
-audience: [admin]
+description: "How an operator changes a course by hand for its owner or an admin: its audience, its members, its cover, its quiz and its status."
+audience: [operator]
 shipped: true
 related: [README.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/files.md, take-lesson.md]
 tags: [courses, access, studio]
@@ -22,38 +22,41 @@ Change these parts of a [course](../features/courses.md):
 - whether it ends with a quiz;
 - whether members can open it at all.
 
-An admin may change a course. Onda has no screen for this yet. Until it has one, an admin with database access does it by hand in Supabase Studio.
+The owner changes their course. An admin opens it to everyone or disables it. Onda has no screen for these tasks yet. Until it has one, an operator with database access does them by hand in Supabase Studio, for the owner or the admin who asks.
 
 ## Prerequisites
 
 - Sign in to Supabase Studio.
 - Have the course id from `public.courses`.
 - Have each member's id from `public.members`.
+- Check that the person who asks is the course's owner in `created_by`, or an admin for the two admin tasks.
 
 ## Flow
 
 Each part below is a separate task. Run each command in the SQL editor.
 
-### Limit a course to invited members
+### Open a course to everyone
 
-1. The admin sets the audience. Do this while the course is a draft, so nobody sees it open.
+A new course is for invited members. Do this task only for an admin.
+
+1. The operator sets the audience.
 
    ```sql
-   update public.courses set audience = 'invited' where id = '<course id>';
+   update public.courses set audience = 'everyone' where id = '<course id>';
    ```
 
-2. Onda hides the course from every member who is not added. It also hides each of its lessons that no other open course places.
+2. Every member finds the published course in Explore. They see its published lessons.
 
 ### Add or remove a member
 
-1. The admin adds one member.
+1. The operator adds one member for the owner.
 
    ```sql
    insert into public.course_members (course_id, member_id) values ('<course id>', '<member id>');
    ```
 
-2. The member finds the course on their home page at the next visit.
-3. To remove the member, the admin soft-deletes the row.
+2. The member finds the course on their home page at the next visit. They also read the course's shared lessons.
+3. To remove the member, the operator soft-deletes the row.
 
    ```sql
    update public.course_members set is_deleted = true
@@ -62,9 +65,9 @@ Each part below is a separate task. Run each command in the SQL editor.
 
 ### Set a cover
 
-1. The admin makes an id with `select gen_random_uuid();`.
-2. In Storage, the admin uploads the image to the `course-covers` bucket. Name it with that id. Use a PNG, JPEG or WebP image of at most 5 MiB.
-3. The admin records the file and names it on the course.
+1. The operator makes an id with `select gen_random_uuid();`.
+2. In Storage, the operator uploads the image to the `course-covers` bucket. Name it with that id. Use a PNG, JPEG or WebP image of at most 5 MiB.
+3. The operator records the file and names it on the course.
 
    ```sql
    insert into public.files (id, purpose, filename, media_type, size_bytes, status, verified_at)
@@ -76,7 +79,7 @@ Each part below is a separate task. Run each command in the SQL editor.
 
 A new course has the [course quiz](../features/courses.md#course-quiz) on.
 
-1. The admin turns it off, at any time. To turn it on again, set `true`.
+1. The operator turns it off, at any time. To turn it on again, set `true`.
 
    ```sql
    update public.courses set has_final_quiz = false where id = '<course id>';
@@ -86,23 +89,43 @@ A new course has the [course quiz](../features/courses.md#course-quiz) on.
 
 ### Unpublish and publish again
 
-1. The admin finds each lesson that must stay open and that no other open course places. They take it out of this course by deleting its row in `public.lecture_lessons`. A lesson in no course stays readable.
-2. The admin unpublishes the course.
+1. The operator unpublishes the course for its owner.
 
    ```sql
    update public.courses set status = 'unpublished' where id = '<course id>';
    ```
 
-3. Onda hides the course from every member. It also hides each remaining lesson that no other open course places. The lesson's author and admins keep access to it. Learning records stay.
-4. To bring it back, the admin sets `status` to `published`.
+2. Onda hides the course from every member except its owner and admins. Its shared lessons close to its members. Its published lessons stay open. Learning records stay.
+3. To bring it back, the operator sets `status` to `published`.
+
+### Disable and enable
+
+Do this task only for an admin.
+
+1. The operator disables the published or unpublished course, with the admin's note and id.
+
+   ```sql
+   update public.courses
+   set status = 'disabled', disabled_at = now(), disabled_by = '<admin id>', disable_note = '<note>'
+   where id = '<course id>';
+   ```
+
+2. Onda treats the course as unpublished. Its owner cannot publish it.
+3. To enable it, the operator sets `status` to `unpublished` and clears the three disable columns. The owner then publishes it.
+
+   ```sql
+   update public.courses
+   set status = 'unpublished', disabled_at = null, disabled_by = null, disable_note = null
+   where id = '<course id>';
+   ```
 
 ## Result
 
-Sign in as a member who is not added:
+Sign in as a member who is not added to a course for invited members:
 
-- The course is absent from Home, Explore and the Lessons tab.
+- The course is absent from Home and Explore.
 - The course link shows that the course is not available.
-- A link to one of its lessons does not open the lesson, unless another open course places it.
+- A link to one of its shared lessons does not open the lesson. Its published lessons open.
 
 Sign in as an added member. The course is on Home with its cover.
 
@@ -113,4 +136,4 @@ Sign in as an added member. The course is on Home with its cover.
 | The database refuses to return a course to `draft`. | Use `unpublished`. |
 | The database refuses a new row in `public.course_members`. | The member is already in the course. |
 | Storage refuses the cover at upload. | The file is not an image, or is over 5 MiB. |
-| A lesson stays visible after its course is limited or unpublished. | Another open course places it. Check `public.lecture_lessons` for the lesson. |
+| The database refuses `disabled`. | A disable column is missing. |

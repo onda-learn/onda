@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-related: [README.md, lesson-activities.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
+related: [README.md, lesson-activities.md, lesson-readers.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
 
@@ -17,7 +17,7 @@ One lesson with one learning goal. **Built.**
 | `id` | `uuid` | Primary key. |
 | `title` | `text` | _Nullable._ The lesson title. |
 | `goal` | `text` | _Nullable._ The one learning goal. |
-| `content_language` | `text` | Language of the lesson content, as a language tag such as `vi` or `en`. An admin can change it while the lesson is a draft. |
+| `content_language` | `text` | Language of the lesson content, as a language tag such as `vi` or `en`. The author can change it while the lesson is a draft. |
 | `status` | `text` | `text` + `CHECK`: `draft`, `shared`, `published`. Default `draft`. See [Lesson publication](../../features/lesson-publication.md). |
 | `version` | `integer` | Default `1`. Each save raises it by one. The database stores the value it is given and does not raise or compare it. |
 | `shared_at` | `timestamptz` | _Nullable._ When the author shared the lesson. |
@@ -43,25 +43,32 @@ One lesson with one learning goal. **Built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Member | A draft whose `created_by` is the caller. |
-| **Read** | Creator, Admin, Member | The creator reads their lesson in every status. An admin reads every shared or published lesson. A member reads a shared or published lesson that passes the course gate. No read returns a deleted lesson. |
+| **Read** | Creator, Admin, Member | The creator reads their lesson in every status. An admin reads every shared or published lesson. A member reads every published lesson, and a shared lesson as [Reading a lesson](#reading-a-lesson) states. No read returns a deleted lesson. |
 | **Update** | Creator, Admin | The creator changes a draft, and the write names the `version` it read. The creator shares it, and an admin publishes or declines a shared lesson, each through a [function](#functions). These moves change only status columns. |
 | **Delete** | Creator, Admin | Soft delete only. The creator deletes their draft or shared lesson. An admin deletes a shared or published lesson. |
 
-## Course gate
+## Reading a lesson
 
-A lesson passes the gate for a member when it has no placement in a course that is not deleted, or when one such course is open to the member. A course is open when its `status` is not `unpublished`, and its `audience` is `everyone` or the member is its [course member](course-members.md). Every part of a lesson follows the lesson ([ADR-0040](../../adr/0040-course-gate.md)).
+A member reads a shared lesson when one of these holds:
+
+- A row of [`lesson_readers`](lesson-readers.md) names them for the lesson.
+- A course places the lesson, and the member is its [course member](course-members.md). The course is not deleted, its `status` is `published` and its `audience` is `invited`.
+
+No course limits the read of a published lesson. Every part of a lesson follows the lesson ([ADR-0044](../../adr/0044-member-courses-and-lesson-readers.md)).
 
 ## Functions
 
-Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON020` the lesson is not there for this caller in this state, `ON021` the version is stale, `ON022` the caller has no right, `ON023` the decline note is not 1 to 500 characters.
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON020` the lesson is not there for this caller in this state, `ON021` the version is stale, `ON022` the caller has no right, `ON023` the decline note is not 1 to 500 characters, `ON024` the lesson breaks a structural publication rule, `ON040` the lesson is not shared.
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
-| `public.share_lesson(lesson, version)` | The author | Moves the caller's own draft to `shared` and sets `shared_at`. Refuses a version other than the stored one. When the caller is an admin, publishes the lesson in the same write. Returns the new status. The server validates the [publication rules](../../features/lesson-publication.md) first. |
+| `public.share_lesson(lesson, version)` | The author | Moves the caller's own draft to `shared` and sets `shared_at`. Refuses a version other than the stored one. When the caller is an admin, publishes the lesson in the same write. Returns the new status. Refuses a lesson without a Video or Slides activity, without a Quiz, with a Quiz that has no question, or with a question whose key does not name exactly one of its choices. The server validates every [publication rule](../../features/lesson-publication.md#publication-rules) first. |
 | `public.approve_lesson(lesson)` | An admin | Moves a shared lesson that nobody declined to `published`, with the moment and the admin. Refuses any other lesson. |
 | `public.decline_lesson(lesson, note)` | An admin | Sets `declined_at`, `declined_by` and the trimmed `decline_note` of a shared lesson that nobody declined. The lesson stays `shared`. Refuses a note that is not 1 to 500 characters. |
 | `public.lessons_to_review()` | An admin | Returns the shared lessons that nobody declined, the oldest `shared_at` first, with title and the author's name. Refuses a caller who is not an admin now. |
 | `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards, sources and [caption tracks](lesson-captions.md). Choice ids and files stay. Returns the new id. |
+| `public.accept_lesson_share(lesson)` | A member | Adds a [reader row](lesson-readers.md) for the caller on a shared lesson. Does nothing when the row exists or the lesson is published. Refuses any other lesson. |
+| `public.shared_lesson_preview(lesson)` | A member | Returns the title, the goal, and the author's display name and avatar of a shared or published lesson. The caller need not be a reader. |
 | `public.lesson_author(lesson)` | A member | Returns the display name and avatar of the member who shared a lesson the caller may read. Returns nothing for a lesson never shared. |
 
 ## Notes

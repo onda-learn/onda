@@ -38,16 +38,11 @@ type LessonRow = {
 let member: SupabaseClient
 let admin: SupabaseClient
 let adminId: string
-// The lessons that a member reads: not those whose only course is unpublished.
-const hiddenKeys = courses
-  .filter((c) => c.status === 'unpublished')
-  .flatMap((c) => c.lectures.flatMap((l) => l.lessons))
 const titleOf = (status: 'published' | 'draft', inCourse?: boolean) =>
   lessons
     .filter(
       (l) =>
         l.status === status &&
-        !hiddenKeys.includes(l.key) &&
         (inCourse === undefined ||
           courses.some((c) => c.lectures.some((lec) => lec.lessons.includes(l.key))) === inCourse),
     )
@@ -177,7 +172,7 @@ describe('seeded flashcards (E09-REQ-9)', () => {
     expect(withCards.length).toBeGreaterThanOrEqual(2)
     expect(lessons.filter((l) => !l.flashcards?.length).length).toBeGreaterThanOrEqual(1)
     const rows = await readLessons(member, titleOf('published'))
-    for (const l of lessons.filter((x) => x.status === 'published' && !hiddenKeys.includes(x.key))) {
+    for (const l of lessons.filter((x) => x.status === 'published')) {
       const id = rows.find((r) => r.title === l.title)!.id
       const { data } = await member
         .from('lesson_flashcards')
@@ -220,7 +215,7 @@ describe('seeded course', () => {
     expect(expected).toHaveLength(2)
   })
 
-  it('shows the member who is added the invited course and its lesson, and no other member', async () => {
+  it('shows the invited course to the member who is added, and its published lesson to every member', async () => {
     const invited = courses.find((c) => c.audience === 'invited')!
     const titleOfCourse = invited.title
     const lesson = lessons.find((l) => l.key === invited.lectures[0]!.lessons[0])!.title
@@ -230,14 +225,14 @@ describe('seeded course', () => {
     }
     const { client: stranger } = await newCaller()
     expect((await stranger.from('courses').select('id').eq('title', titleOfCourse)).data).toEqual([])
-    expect(await readLessons(stranger, [lesson])).toEqual([])
+    expect(await readLessons(stranger, [lesson])).toHaveLength(1)
   })
 
-  it('hides the unpublished course and its lesson from a member, and shows them to an admin', async () => {
+  it('hides the unpublished course from a member, not its published lesson, and shows it to an admin', async () => {
     const hidden = courses.find((c) => c.status === 'unpublished')!
     const lesson = lessons.find((l) => l.key === hidden.lectures[0]!.lessons[0])!.title
     expect((await member.from('courses').select('id').eq('title', hidden.title)).data).toEqual([])
-    expect(await readLessons(member, [lesson])).toEqual([])
+    expect(await readLessons(member, [lesson])).toHaveLength(1)
     expect((await admin.from('courses').select('status, published_at').eq('title', hidden.title)).data).toEqual([
       { status: 'unpublished', published_at: null },
     ])

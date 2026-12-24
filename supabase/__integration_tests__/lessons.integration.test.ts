@@ -76,11 +76,16 @@ describe('lessons: read', () => {
     expect(await readers(c, 'lesson_sources', { id: t.sourceId })).toEqual(only('member'))
   })
 
-  it('shows a shared lesson and its parts to every active member, its key and sources to the author and an admin', async () => {
+  it('shows a shared lesson and its parts to the author, an admin and a member who accepted it, its key and sources to the author and an admin', async () => {
     const t = await lessonTree({ authorId: c.member.id, shared: true })
-    expect(await readers(c, 'lessons', { id: t.lessonId })).toEqual(activeMembers)
-    expect(await readers(c, 'lesson_activities', { id: t.videoId })).toEqual(activeMembers)
-    expect(await readers(c, 'quiz_questions', { id: t.questionId })).toEqual(activeMembers)
+    const parts = async () => [
+      await readers(c, 'lessons', { id: t.lessonId }),
+      await readers(c, 'lesson_activities', { id: t.videoId }),
+      await readers(c, 'quiz_questions', { id: t.questionId }),
+    ]
+    for (const found of await parts()) expect(found).toEqual(only('member', 'admin'))
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
+    for (const found of await parts()) expect(found).toEqual(activeMembers)
     expect(await readers(c, 'quiz_question_keys', { question_id: t.questionId })).toEqual(only('member', 'admin'))
     expect(await readers(c, 'lesson_sources', { id: t.sourceId })).toEqual(only('member', 'admin'))
   })

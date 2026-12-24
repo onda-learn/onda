@@ -7,6 +7,7 @@ import {
   draftLesson,
   insert,
   lessonTree,
+  newCaller,
   service,
   update,
   videoContent,
@@ -49,7 +50,8 @@ describe('listLessons (E01-REQ-01.1, 01.2)', () => {
     const title = `Shared ${crypto.randomUUID()}`
     const t = await lessonTree({ authorId: c.member.id, shared: true })
     await update('lessons', { id: t.lessonId }, { title })
-    const courseId = (await insert('courses', { title: 'Shared holder', status: 'published' })).id as string
+    const courseId = (await insert('courses', { title: 'Shared holder', status: 'published', audience: 'everyone' }))
+      .id as string
     const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
     await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: t.lessonId, position: 1 })
     for (const who of [c.member, c.other, c.admin]) {
@@ -80,9 +82,15 @@ describe('getLessonView', () => {
     expect(await getLessonView(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
   })
 
-  it('opens a shared lesson for any member as a lesson to learn, with its mark and its author (E11-REQ-42)', async () => {
+  it('opens a shared lesson for its author and a member who accepted it, as a lesson to learn, with its mark and its author (E11-REQ-42)', async () => {
     await service.from('members').update({ display_name: 'Lan', avatar: 'turtle' }).eq('id', c.member.id)
     const t = await lessonTree({ authorId: c.member.id, shared: true })
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
+    const stranger = await newCaller()
+    expect(await getLessonView(stranger.client, stranger.id, t.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     for (const who of [c.other, c.member]) {
       const r = await getLessonView(who.client, who.id, t.lessonId)
       expect(r).toMatchObject({
@@ -111,6 +119,8 @@ describe('getLessonView', () => {
 
   it('refuses a removed shared lesson as not found, to a member who learned it', async () => {
     const t = await lessonTree({ authorId: c.member.id, shared: true })
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
+    expect((await getLessonView(c.other.client, c.other.id, t.lessonId)).success).toBe(true)
     await update('lessons', { id: t.lessonId }, { is_deleted: true })
     expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
   })

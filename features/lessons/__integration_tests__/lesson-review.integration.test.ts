@@ -154,6 +154,7 @@ describe('declineLesson (E11-REQ-53, E11-REQ-54)', () => {
       success: false,
       error: 'forbidden',
     })
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
     expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, 'Add an example')).toEqual({
       success: true,
       data: null,
@@ -162,6 +163,11 @@ describe('declineLesson (E11-REQ-53, E11-REQ-54)', () => {
     const list = await listLessonsToReview(c.admin.client, c.admin.id)
     expect(list.success && list.data.map((l) => l.id)).not.toContain(t.lessonId)
     expect((await getLessonView(c.other.client, c.other.id, t.lessonId)).success).toBe(true)
+    const stranger = await newCaller()
+    expect(await getLessonView(stranger.client, stranger.id, t.lessonId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
     expect(await approveLesson(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
 
     const mine = await listMyLessons(c.member.client, c.member.id)
@@ -177,6 +183,8 @@ describe('removeLessonAsAdmin (E11-REQ-55, E11-REQ-56)', () => {
     const shared = await waiting('2026-01-08T00:00:00Z')
     const published = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
     for (const t of [shared, published]) {
+      expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
+      expect((await getLessonView(c.other.client, c.other.id, t.lessonId)).success).toBe(true)
       expect(await removeLessonAsAdmin(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: true, data: null })
       expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ is_deleted: true, deleted_by: c.admin.id })
       expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toEqual({

@@ -211,17 +211,22 @@ describe('a tool acts as the member', () => {
     }
   })
 
-  // A course is the write only an admin may make: any member may now start a draft lesson.
-  const insertCourse = (key: string, level: 'read' | 'write') =>
+  // A lecture is the write only the course's owner may make: any member may now own a course of their own.
+  const insertLecture = (level: 'read' | 'write', courseId: string) =>
     defineTool({
-      key,
-      description: 'Adds a draft course.',
+      key: 'add_lecture',
+      description: 'Adds a lecture to a course.',
       level,
       schema: z.strictObject({}),
       allow: () => true,
-      run: async (_a, { db }) => db((tx) => tx`insert into public.courses (title) values ('Tool draft') returning id`),
+      run: async (_a, { db }) =>
+        db(
+          (tx) => tx`insert into public.lectures (course_id, title, position)
+            select ${courseId}, 'Tool lecture', coalesce(max(position), 0) + 1 from public.lectures where course_id = ${courseId}
+            returning id`,
+        ),
     })
-  const run = (tool: ReturnType<typeof insertCourse>, who: Caller) =>
+  const run = (tool: ReturnType<typeof insertLecture>, who: Caller) =>
     runTool(
       tool,
       {},
@@ -237,14 +242,17 @@ describe('a tool acts as the member', () => {
     )
 
   it('lets a write tool write only what the member may, and never lets a read tool write', async () => {
-    const admin = await newCaller({ is_admin: true })
-    const member = await newCaller()
-    expect(await run(insertCourse('add_course', 'write'), admin)).toMatchObject({
+    const owner = await newCaller()
+    const other = await newCaller()
+    const [course] =
+      await sql`insert into public.courses (title, created_by) values ('Tool draft', ${owner.id}) returning id`
+    const courseId = course!.id as string
+    expect(await run(insertLecture('write', courseId), owner)).toMatchObject({
       ok: true,
       value: [{ id: expect.any(String) }],
     })
-    expect(await run(insertCourse('add_course', 'write'), member)).toMatchObject({ ok: false, code: 'tool_failed' })
-    expect(await run(insertCourse('add_course', 'read'), admin)).toMatchObject({ ok: false, code: 'tool_failed' })
+    expect(await run(insertLecture('write', courseId), other)).toMatchObject({ ok: false, code: 'tool_failed' })
+    expect(await run(insertLecture('read', courseId), owner)).toMatchObject({ ok: false, code: 'tool_failed' })
   })
 })
 

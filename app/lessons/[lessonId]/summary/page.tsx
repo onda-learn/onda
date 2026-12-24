@@ -8,7 +8,7 @@ import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonSummary } from '@/features/learning/components/lesson-summary'
 import { resumeTarget } from '@/features/learning/resume'
 import { getLessonCourseId } from '@/features/learning/services/course-reads'
-import { getLessonView } from '@/features/learning/services/lesson-reads'
+import { openLesson } from '@/features/learning/services/open-lesson'
 import { getSummaryRewards } from '@/features/ocean/services/ocean-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
@@ -20,7 +20,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   const t = await getTranslations('summary')
   const td = await getTranslations('draft')
   return memberPage(async ({ client, memberId }) => {
-    const found = await getLessonView(client, memberId, lessonId)
+    const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
     const { activities, completed, preview, title } = found.data
     const target = resumeTarget(

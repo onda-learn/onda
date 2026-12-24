@@ -307,15 +307,17 @@ describe('copy_lesson (E11-REQ-46)', () => {
 })
 
 describe('lesson_author (E11-REQ-42, E11-REQ-48)', () => {
-  it("gives any active member the name and portrait of a shared or published lesson's author, and nothing else", async () => {
+  it('gives the name and portrait of the author, and nothing else, to any active member once published and to a member who accepted a shared lesson', async () => {
     await setMember(c.member.id, { display_name: 'Lan' })
     await service.from('members').update({ avatar: 'otter' }).eq('id', c.member.id)
     const shared = await lessonTree({ authorId: c.member.id, shared: true })
     const published = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
-    for (const t of [shared, published]) {
-      const { data } = await c.other.client.rpc('lesson_author', { p_lesson: t.lessonId })
-      expect(data).toEqual([{ display_name: 'Lan', avatar: 'otter' }])
-    }
+    const author = async (lessonId: string) => (await c.other.client.rpc('lesson_author', { p_lesson: lessonId })).data
+    const lan = [{ display_name: 'Lan', avatar: 'otter' }]
+    expect(await author(published.lessonId)).toEqual(lan)
+    expect(await author(shared.lessonId)).toEqual([])
+    expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: shared.lessonId })).error).toBeNull()
+    expect(await author(shared.lessonId)).toEqual(lan)
   })
 
   it('gives nothing for a draft, a deleted lesson, a lesson never shared, or a caller who is not an active member', async () => {

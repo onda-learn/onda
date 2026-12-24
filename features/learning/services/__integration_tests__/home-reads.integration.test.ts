@@ -7,14 +7,14 @@ vi.mock('@/server/privileged/course-covers-server', () => ({
   coverUrlsOfCourses: async () => ({ success: false, error: 'unavailable' }),
 }))
 
-// A published course whose one lesson holds `activities` quiz activities.
+// A published course, open to everyone, whose one lesson holds `activities` quiz activities.
 async function course(title: string, activities: number, adminId: string) {
   const lessonId = await draftLesson()
   const rows = Array.from({ length: activities }, (_, i) => ({ lesson_id: lessonId, kind: 'quiz', position: i + 1 }))
   const { data, error } = await service.from('lesson_activities').insert(rows).select('id')
   if (error) throw new Error(error.message)
   await publish(lessonId, adminId)
-  const courseId = (await insert('courses', { title, status: 'published' })).id as string
+  const courseId = (await insert('courses', { title, status: 'published', audience: 'everyone' })).id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: 1 })
   return { courseId, lessonId, activityIds: data!.map((a) => a.id as string) }

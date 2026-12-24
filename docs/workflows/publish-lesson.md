@@ -29,7 +29,7 @@ A draft belongs to its author. An admin does not publish another member's draft.
 2. The admin plays each video and checks each quiz, including the feedback for incorrect answers.
 3. The admin confirms that the material is suitable for the intended audience.
 4. The admin [shares](share-lesson.md) the lesson.
-5. Onda checks the publication rules and the admin right. It locks the lesson against edits and publishes it. Permitted members can now open it.
+5. Onda checks the publication rules and the admin right. It locks the lesson against edits and publishes it. Every member can now open it.
 6. An invited member opens the lesson on a phone without joining a course.
 
 ## Sequence

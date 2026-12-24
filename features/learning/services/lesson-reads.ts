@@ -143,6 +143,8 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
     .from('lessons')
     .select('id, title, goal, status, shared_at')
     .eq('id', lessonId)
+    // A signal opts out of the render's fetch memo: openLesson reads again after accepting a share and must see the row.
+    .abortSignal(new AbortController().signal)
     .maybeSingle()
   if (lesson.error) return failure('getLessonView lesson', lesson.error)
   if (!lesson.data) return fail('not_found')

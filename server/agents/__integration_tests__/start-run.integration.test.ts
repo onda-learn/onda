@@ -194,7 +194,7 @@ describe('refusing a start', () => {
     await service.from('lessons').update({ is_deleted: true }).eq('id', deleted)
     const member = await newCaller()
     const before = await totals(member.id)
-    for (const lessonId of [draft, deleted, crypto.randomUUID()]) {
+    for (const lessonId of [draft, shared, deleted, crypto.randomUUID()]) {
       expect(await startRun(member.client, startInput('hi', { lessonId }))).toEqual({
         success: false,
         error: 'not_found',
@@ -202,6 +202,7 @@ describe('refusing a start', () => {
     }
     expect(await totals(member.id)).toEqual(before)
     expect((await startRun(member.client, startInput('hi', { lessonId: published }))).success).toBe(true)
+    expect((await member.client.rpc('accept_lesson_share', { p_lesson: shared })).error).toBeNull()
     expect((await startRun(member.client, startInput('hi', { lessonId: shared }))).success).toBe(true)
     expect((await startRun(c.admin.client, startInput('hi', { lessonId: draft }))).success).toBe(true)
     expect(await startRun(c.admin.client, startInput('hi', { lessonId: deleted }))).toEqual({

@@ -18,14 +18,16 @@ const lessonLink = (page: Page, name: string) =>
     .first()
 
 // E13-REQ-33
-test('a course member finds the invited course’s lesson with the course name, and a retired lesson is absent', async ({
+test('a course member finds lessons with readable course names, a lesson of an unpublished course without one', async ({
   page,
 }) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
   await expect(page.getByRole('heading', { level: 1, name: en.lessonList!.title })).toBeVisible()
   await expect(lessonLink(page, 'Welcome to the team')).toBeVisible()
-  await expect(page.getByText('A retired topic')).toHaveCount(0)
+  const retired = page.getByRole('listitem').filter({ has: lessonLink(page, 'A retired topic') })
+  await expect(retired).toHaveCount(1)
+  await expect(retired).not.toContainText('Retired catalogue')
   await expect(
     page.getByRole('navigation', { name: en.nav!.label }).getByRole('link', { name: en.nav!.lessons, exact: true }),
   ).toHaveAttribute('aria-current', 'page')
