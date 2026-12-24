@@ -17,7 +17,7 @@ tags: [companion, may, drafts, authoring]
 
 ## Purpose
 
-Let a member turn what they know into a draft lesson, under the [companion rules](../features/companion.md#preparing-a-lesson). Sharing and review come later, under [lesson publication](../features/lesson-publication.md).
+Let a member turn what they know into a draft lesson, under the [companion rules](../features/lesson-preparation.md). Sharing and review come later, under [lesson publication](../features/lesson-publication.md).
 
 ## Prerequisites
 

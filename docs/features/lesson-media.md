@@ -79,7 +79,7 @@ A Video can have a transcript: what is said, in time-marked passages, in the les
 
 **Built.** A note keeps source text with a lesson, such as a passage or a procedure the author pasted. A note is no learner step.
 
-- The author adds a note by [asking Mây](companion.md#preparing-a-lesson) to keep the text. Mây saves it unchanged. Mây removes a note only when the author asks.
+- The author adds a note by [asking Mây](lesson-preparation.md) to keep the text. Mây saves it unchanged. Mây removes a note only when the author asks.
 - A draft holds at most 3 notes of 6000 characters each.
 - The draft screen shows the notes. No form changes them.
 - The author reads their notes in every status. An admin reads them once the lesson is shared or published. No learner reads a note, and publishing keeps notes private.

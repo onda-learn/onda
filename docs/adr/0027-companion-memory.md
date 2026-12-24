@@ -105,4 +105,4 @@ We will keep the companion's memory in two stores and tidy it with one job.
 - [ADR-0004: agent runtime](0004-agent-runtime.md)
 - [ADR-0006: agent runs](0006-agent-runs.md)
 - [ADR-0022: agent reply guardrails](0022-agent-reply-guardrails.md)
-- [Companion](../features/companion.md)
+- [Companion memory](../features/companion-memory.md)

@@ -44,7 +44,7 @@ How future revisions affect past attempts and course references remains open. If
 
 ## Drafts
 
-**Built.** Every member starts a draft from My lessons and [prepares it with Mây](companion.md#preparing-a-lesson). An admin prepares lessons the same way. The author also changes the draft by hand.
+**Built.** Every member starts a draft from My lessons and [prepares it with Mây](lesson-preparation.md). An admin prepares lessons the same way. The author also changes the draft by hand.
 
 - The draft screen shows the draft as a learner reads it, with the answer key. "Edit" opens a form.
 - The form changes the title, the goal, each field of a slide by its layout, and each question with its choices, its correct choice and one explanation for each choice.

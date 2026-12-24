@@ -7,7 +7,7 @@ updated: 2026-12-22
 description: "How a learner reads what Mây remembers about them and removes any part of it."
 audience: [learner]
 shipped: true
-related: [README.md, ../features/companion.md, meet-may.md]
+related: [README.md, ../features/companion-memory.md, ../features/companion.md, meet-may.md]
 tags: [companion, may, memory, privacy]
 ---
 
@@ -15,7 +15,7 @@ tags: [companion, may, memory, privacy]
 
 ## Purpose
 
-Let a learner check and remove what Mây keeps about them, under the [companion rules](../features/companion.md).
+Let a learner check and remove what Mây keeps about them, under the [memory rules](../features/companion-memory.md).
 
 ## Prerequisites
 

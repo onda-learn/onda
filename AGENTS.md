@@ -37,7 +37,7 @@ Run the narrow command for what you changed. CI runs them all.
 
 | Touching | Read |
 | --- | --- |
-| Anything under `docs/` | `docs/README.md` |
+| Anything under `docs/` | `docs/README.md`, then activate the `diataxis-writer` skill before you write |
 | Onda screens, components, interaction states or UI copy | Use the `onda-design-system` skill and its visual and interaction references. |
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
@@ -90,7 +90,8 @@ These rules hold across all parts:
 
 ## Writing
 
-- Activate the `diataxis-writer` skill before you create, restructure or shorten a doc under `docs/`. Keep one reader job per page.
+- Activate the `diataxis-writer` skill before you write in a doc under `docs/`: a new page, an added line, a restructure or a cut. Keep one reader job per page.
+- Add a fact once, on the page that owns it, and link to it from the others. Split a page that holds more than one subject. Do not let it grow.
 - Write repository docs in English: short sentences, plain words, one idea per sentence.
 - Keep personal values, research findings and untested ideas distinguishable.
 - Use the `no-ai-slop` skill to tighten prose that people will read. Use the `system-prompt-creator` skill before you write an agent's system prompt or skill.

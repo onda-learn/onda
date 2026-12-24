@@ -25,7 +25,7 @@ An item of a lesson that is no longer available leaves review.
 
 ## Flashcards
 
-A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](companion.md#preparing-a-lesson) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. After the first draft, Mây says once that it can write them. Flashcards appear only in review, never among the lesson's videos and quizzes.
+A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](lesson-preparation.md) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. Flashcards appear only in review, never among the lesson's videos and quizzes.
 
 ## The daily session
 
