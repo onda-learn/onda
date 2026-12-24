@@ -52,7 +52,7 @@ We will keep the draw in the link.
 
 ### Harder
 
-- Onda cannot tell who took a course quiz or how they did. A pass mark, a certificate or a report needs a table first.
+- Onda cannot tell who took a course quiz or how they did.
 - A learner can choose their draw by editing the link. This gains nothing, because the quiz earns nothing.
 - Rearranging the course can change a quiz that is under way.
 
