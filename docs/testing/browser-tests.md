@@ -3,7 +3,7 @@ title: "Browser tests"
 type: reference
 status: accepted
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 related: [README.md, principles.md, test-data.md, ../adr/0018-integration-tests.md, ../adr/0005-language-and-time.md]
 tags: [testing, e2e, playwright, i18n, flaky]
 ---
@@ -18,7 +18,8 @@ A browser test proves that a member completes a critical journey in a real brows
 
 - A new browser test covers the happy path of one journey. It includes the steps that need a browser: playback, navigation, a dialog, a reload.
 - Write no new browser test for a denial, a validation error, an edge case, a boundary value or a layout measurement. [Principles](principles.md#choose-the-band) names the band for each.
-- Tests written before 2026-12-22 stay, including those outside this scope. When you change one of them, move its out-of-scope cases to a lower band if that takes little work.
+- A test outside this scope stays only when it shows a failure that needs a browser, such as a lost connection or a refused sign-in. Remove any other once a lower band proves its rule.
+- The studio mocks get no browser test. A mock prepares a screen for its build and holds no rule.
 - Add a case to an existing journey test before you add a new test.
 
 ## Language

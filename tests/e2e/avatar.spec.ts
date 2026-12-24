@@ -28,19 +28,6 @@ async function newMember() {
 
 const radio = (page: Page, key: string) => page.getByRole('radio', { name: m(key) })
 
-test('a new member sees the placeholder with their initial and nothing selected (E08-REQ-24.3)', async ({ page }) => {
-  const who = await newMember()
-  await signInAs(page, who)
-  // Home shows the placeholder once, in the greeting.
-  await expect(page.locator('main [data-avatar="none"]')).toHaveCount(1)
-  await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
-  await page.goto('/profile')
-  await expect(page.locator('main [data-avatar="none"]').first()).toHaveText('L')
-  await expect(page.getByRole('radio')).toHaveCount(8)
-  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
-  expect((await stored('members', { id: who.id }))?.avatar).toBeNull()
-})
-
 test('the turtle is saved, selected after a reload and shown on the profile, lessons and My Ocean (E08-REQ-24.2, 24.4)', async ({
   page,
 }) => {

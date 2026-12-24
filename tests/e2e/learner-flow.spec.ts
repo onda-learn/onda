@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
-import { draftLesson, insert, lessonTree, publish, service, update, videoContent } from '@/tests/support/onda-db'
+import { draftLesson, insert, publish, service, update, videoContent } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
@@ -76,14 +76,6 @@ test('the list shows every readable lesson A–Z with its course, never a draft;
 
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
-})
-
-test('a member who resumes straight into a quiz lands on its question (E01-REQ-02)', async ({ page }) => {
-  const who = await newMember()
-  const id = await lessonId(SAMPLE)
-  await signInAs(page, who)
-  await page.goto(`/lessons/${id}/2`)
-  await expect(heading(page, 'Which one is an open question?')).toBeVisible()
 })
 
 test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', async ({ page }) => {
@@ -278,31 +270,6 @@ test('an empty review list says so and links to the lessons (E01-REQ-16.1)', asy
   await expect(page).toHaveURL(/\/lessons$/)
 })
 
-test('an admin opens a draft by its link and sees the learner screens (E01-REQ-22.1)', async ({ page }) => {
-  const id = await lessonId('Listen before you ask (draft)')
-  await signInAs(page, seedAccounts.admin)
-  await page.goto(`/lessons/${id}`)
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
-  await expect(heading(page, 'Listen before you ask (draft)')).toBeVisible()
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-})
-
-test('a member who loses the lesson sees the access-lost state and no lesson content (E01-REQ-19.1)', async ({
-  page,
-}) => {
-  const who = await newMember()
-  const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
-  const t = await lessonTree({ publishedBy: admin.data!.id as string })
-  await update('lessons', { id: t.lessonId }, { title: 'Soon gone' })
-  await signInAs(page, who)
-  await page.goto(`/lessons/${t.lessonId}/1`)
-  await expect(heading(page, 'Soon gone')).toBeVisible()
-  await update('lessons', { id: t.lessonId }, { is_deleted: true })
-  await page.goto(`/lessons/${t.lessonId}/1`)
-  await expect(heading(page, m('accessLost.title'))).toBeVisible()
-  await expect(page.getByText('Soon gone')).toHaveCount(0)
-})
-
 test('a lesson page sets a Content-Security-Policy whose frame hosts are the allow-list (E01-REQ-04.3)', async ({
   page,
 }) => {
@@ -394,15 +361,6 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
-})
-
-test('a draft preview says nothing is saved (admin preview)', async ({ page }) => {
-  const id = await lessonId('Listen before you ask (draft)')
-  await signInAs(page, seedAccounts.admin)
-  await page.goto(`/lessons/${id}/1`)
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-  await page.goto(`/lessons/${id}/2`)
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
 })
 
 // Item 6: current, completed and upcoming segments each have their own colour.

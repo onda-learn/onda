@@ -49,8 +49,11 @@ jobs:
       - run: pnpm test:unit
 
   integration:
-    name: Integration (local Supabase)
+    name: Integration ${{ matrix.shard }}/3
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { shard: [1, 2, 3] }
     steps:
       # Linux may hand a Supabase port to an outgoing connection. Reserve them before anything connects.
       - run: |
@@ -61,11 +64,21 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install
-      - run: pnpm db:start
+      # No test uses these services, and each one is an image to pull.
+      - run: pnpm db:start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector
       - run: pnpm db:reset
-      - run: pnpm test:integration
+      - run: pnpm test:integration --shard=${{ matrix.shard }}/3
       - if: always()
         run: pnpm db:stop
+
+  # The ruleset on main requires this name. It passes only when every shard passed.
+  integration-all:
+    name: Integration (local Supabase)
+    needs: integration
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.integration.result }}" = success
 
   e2e:
     name: Browser (production build)
@@ -81,7 +94,8 @@ jobs:
         with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
       - run: pnpm install
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm db:start
+      # No test uses these services, and each one is an image to pull.
+      - run: pnpm db:start -x studio,postgres-meta,imgproxy,edge-runtime,logflare,vector
       - run: pnpm db:reset
       - run: pnpm test:e2e
       - if: ${{ !cancelled() }}

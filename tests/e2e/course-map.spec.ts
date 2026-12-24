@@ -44,7 +44,6 @@ const stop = (page: Page, title: string) =>
 // The pinned action names the current lesson by its position.
 const proceed = (page: Page, n: number) =>
   page.getByRole('link', { name: m('courseMap.continue').replace('{n}', String(n)) })
-const proceedAny = (page: Page) => page.getByRole('link', { name: m('courseMap.continue').split(' ')[0]! })
 // The numbers in the header chips, as on the home page: the stars, and whether the streak shows.
 const counters = async (page: Page) => ({
   stars: (await page.locator('[data-chip="stars"] [aria-hidden]').first().textContent())!.trim(),
@@ -182,34 +181,6 @@ test('a long map opens scrolled to the current stop, and the continue action sta
   ).toBeLessThanOrEqual(0)
 })
 
-test('a finished course shows the completed state and no continue action (E05-REQ-02.4)', async ({ page }) => {
-  const who = await newMember()
-  const id = await courseId()
-  const lessons = (await service.from('lecture_lessons').select('lesson_id').eq('course_id', id)).data!
-  for (const { lesson_id } of lessons) {
-    const activities = (await service.from('lesson_activities').select('id').eq('lesson_id', lesson_id)).data!
-    for (const a of activities) await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id })
-  }
-  await signInAs(page, who)
-  await page.goto(`/courses/${id}`)
-  await expect(page.getByText(m('courseMap.completeTitle'))).toBeVisible()
-  await expect(proceedAny(page)).toHaveCount(0)
-  await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
-  await expect(stop(page, SECOND)).toContainText(m('courseMap.stopDone'))
-})
-
-test('a draft course, a deleted course and an unknown id show the not-found state (E05-REQ-05.3)', async ({ page }) => {
-  await signInAs(page, await newMember())
-  const draft = (await insert('courses', { title: 'Hidden draft course', status: 'draft' })).id as string
-  const deleted = (await insert('courses', { title: 'Gone course', status: 'published' })).id as string
-  await update('courses', { id: deleted }, { is_deleted: true })
-  for (const id of [draft, deleted, crypto.randomUUID(), 'not-an-id']) {
-    await page.goto(`/courses/${id}`)
-    await expect(page.getByRole('heading', { level: 1, name: m('courseMap.notFoundTitle') })).toBeVisible()
-    await expect(page.getByText('Hidden draft course')).toHaveCount(0)
-  }
-})
-
 const lessonId = async (title: string) =>
   (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
 const landmark = (page: Page, title: string) =>
@@ -345,20 +316,6 @@ test('the marker travels once after a finished lesson; a reload, a tampered link
   await expect(page.getByRole('heading', { level: 1, name: COURSE })).toBeVisible()
   await expect(page.locator('[data-travel]')).toHaveCount(0, { timeout: 700 })
   await expect(stop(page, SECOND).locator('img[src^="/journey/"]')).toHaveCount(1)
-})
-
-test('a summary that earned nothing new links back to the map without a travel', async ({ page }) => {
-  const who = await newMember()
-  const id = await courseId()
-  const first = await lessonId(FIRST)
-  for (const a of (await service.from('lesson_activities').select('id').eq('lesson_id', first)).data!)
-    await insert('activity_progress', { member_id: who.id, activity_id: a.id, lesson_id: first })
-  await signInAs(page, who)
-  await page.goto(`/lessons/${first}/summary`)
-  await expect(page.getByRole('link', { name: m('summary.map') })).toHaveAttribute(
-    'href',
-    new RegExp(`^/courses/${id}(\\?from=${first})?$`),
-  )
 })
 
 test('from 761 px the map shows two columns, no pinned action, and a landmark changes the left card (E05-REQ-09.1–09.3)', async ({
