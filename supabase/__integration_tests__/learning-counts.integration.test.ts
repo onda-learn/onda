@@ -89,16 +89,17 @@ describe('lesson_learning_counts', () => {
 })
 
 describe('course_learning_counts', () => {
-  it('never counts an invited course, so removing a member reveals nothing, and keeps the list size', async () => {
+  it('counts only the invited list, and keeps the list size when the counts hide', async () => {
     const t = await lesson()
-    await learn(t, 6, 3)
+    await learn(t, 6, 6)
     const id = await course([t.lessonId])
-    await invite(id, learners)
+    await invite(id, learners.slice(0, 4))
+    // Removed from the list, and never on it: neither counts.
+    await invite(id, [learners[4]!], { is_deleted: true })
     for (const who of [c.member, c.admin])
-      expect((await courseCounts(who, id)).row).toEqual({ members: 6, started: null, finished: null, hidden: true })
-    await update('course_members', { course_id: id, member_id: learners[0]!.id }, { is_deleted: true })
-    for (const who of [c.member, c.admin])
-      expect((await courseCounts(who, id)).row).toEqual({ members: 5, started: null, finished: null, hidden: true })
+      expect((await courseCounts(who, id)).row).toEqual({ members: 4, started: null, finished: null, hidden: true })
+    await update('course_members', { course_id: id, member_id: learners[4]!.id }, { is_deleted: false })
+    expect((await courseCounts(c.member, id)).row).toEqual({ members: 5, started: 5, finished: 5, hidden: false })
   })
 
   it('counts every member for everyone, and finished only for every stop', async () => {
@@ -109,13 +110,7 @@ describe('course_learning_counts', () => {
     // A shared lesson is no stop: learning it neither starts nor blocks the course.
     await complete(learners[5]!, shared)
     const id = await course([first.lessonId, second.lessonId, shared.lessonId], { audience: 'everyone' })
-    const counts = { members: null, started: 5, finished: 2, hidden: false }
-    expect((await courseCounts(c.member, id)).row).toEqual(counts)
-    // The owner's list chooses nobody who is counted.
-    await invite(id, [learners[0]!, learners[5]!])
-    expect((await courseCounts(c.member, id)).row).toEqual(counts)
-    await update('course_members', { course_id: id, member_id: learners[0]!.id }, { is_deleted: true })
-    expect((await courseCounts(c.member, id)).row).toEqual(counts)
+    expect((await courseCounts(c.member, id)).row).toEqual({ members: null, started: 5, finished: 2, hidden: false })
   })
 
   it('is finished by nobody when a stop has no activity, and hides a course with no stop', async () => {
@@ -178,13 +173,13 @@ describe('course_lesson_counts', () => {
       })
   })
 
-  it('hides every stop of an invited course, however many started', async () => {
+  it('counts only the invited list, without a removed member', async () => {
     const t = await lesson()
     await learn(t, 6, 6)
     const id = await course([t.lessonId])
-    await invite(id, learners)
-    for (const who of [c.member, c.admin])
-      expect((await lessonRows(who, id)).byLesson).toEqual({ [t.lessonId]: [null, true] })
+    await invite(id, learners.slice(0, 5))
+    await invite(id, [learners[5]!], { is_deleted: true })
+    expect((await lessonRows(c.member, id)).byLesson).toEqual({ [t.lessonId]: [5, false] })
   })
 
   it('has no row for a course with no stop', async () => {

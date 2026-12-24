@@ -1,5 +1,5 @@
 -- Learning counts: an author or owner sees how many members started and finished, never who.
--- Under 5 starters, or for an invited course, a count would point at single members, so it is withheld from an admin too.
+-- Under 5 starters a count would point at single members, so both numbers are withheld from everyone, an admin too.
 -- Refusals: ON020 the lesson is not there, ON030 the course is not there, ON022 the caller has no right.
 
 -- The finishing rule of `complete_activity`: the lesson has activities and none is left.
@@ -21,11 +21,16 @@ returns setof uuid language sql stable set search_path = '' as $$
   where ll.course_id = p_course
 $$;
 
--- Every member who started the course. A caller must never choose who is counted: two counts would differ by one member.
+-- The population of a course that started it, so both course functions count the same people.
 create function private.course_starters(p_course uuid)
 returns setof uuid language sql stable set search_path = '' as $$
   select distinct ap.member_id from public.activity_progress ap
+  join public.courses c on c.id = p_course
   where ap.lesson_id in (select private.course_stops(p_course))
+    and (c.audience = 'everyone' or exists (
+      select 1 from public.course_members cm
+      where cm.course_id = p_course and cm.member_id = ap.member_id and not cm.is_deleted
+    ))
 $$;
 
 create function public.lesson_learning_counts(p_lesson uuid)
@@ -75,11 +80,8 @@ begin
   if not (select private.owns_course(p_course)) and not (select private.is_admin()) then
     raise exception using errcode = 'ON022', message = 'the caller is not the owner or an admin';
   end if;
-  -- The owner picks an invited list, so any count over it could single out the member they add or remove.
   if v_audience = 'invited' then
     select count(*) into v_members from public.course_members cm where cm.course_id = p_course and not cm.is_deleted;
-    return query select v_members, null::integer, null::integer, true;
-    return;
   end if;
   select count(*), count(*) filter (
     where not exists (
@@ -90,9 +92,9 @@ begin
   into v_started, v_finished
   from private.course_starters(p_course) s(member_id);
   if v_started < 5 then
-    return query select null::integer, null::integer, null::integer, true;
+    return query select v_members, null::integer, null::integer, true;
   else
-    return query select null::integer, v_started, v_finished, false;
+    return query select v_members, v_started, v_finished, false;
   end if;
 end $$;
 
@@ -102,7 +104,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare
   v_hidden boolean;
 begin
-  -- Refuses the same callers and hides in the same cases as the course numbers.
+  -- Refuses the same callers and hides at the same count as the course numbers.
   select c.hidden into v_hidden from public.course_learning_counts(p_course) c;
   return query
     select stop.id,

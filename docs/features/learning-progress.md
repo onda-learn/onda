@@ -70,12 +70,12 @@ Only the learner can see their position, answers, results and My Ocean. Other me
 
 - A lesson's author and an admin see how many members started the lesson and how many finished it.
 - A member started a lesson when they completed one of its activities.
-- For a course for everyone, its owner and an admin see how many members started the course and how many finished it. [Courses](courses.md#my-courses) say when a member started or finished a course.
-- They also see how many members finished each lesson of that course.
-- These counts cover every member, whether or not they joined the course.
-- For a course for invited members, the owner and an admin see only the size of its list. The owner chooses who is on the list. A count over a list they can change would tell them of one member.
+- A course's owner and an admin see how many members started the course and how many finished it. [Courses](courses.md#my-courses) say when a member started or finished a course.
+- They also see how many members finished each lesson of the course.
+- For a course for invited members, the counts cover the members on its list, and include the size of the list. For a course for everyone, they cover every member.
 - A count names no member and no date.
 - Onda hides every started and finished count while fewer than five members started. An admin gets the same answer.
+- A count can still tell of a member. When every member on a course's list finished, the owner knows it of each one. An owner who removes a member and counts again can work out that member's finished lessons.
 - A member who left the organization still counts.
 
 ### Pilot measurement
