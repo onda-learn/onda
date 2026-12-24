@@ -231,6 +231,62 @@ describe('read_transcript', () => {
     expect(await call('read_transcript', admin, { position: 0 }, video(draft), true)).toMatchObject({ ok: true })
   })
 
+  it('reads the last Video of the lesson at the summary, and finds none in a lesson with no Video', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const summary = (lessonId: string) => at(lessonId, { step: 'summary' })
+    const tree = await lesson(admin)
+    expect(starts(await call('read_transcript', member, { position: 0 }, summary(tree.lessonId)))).toEqual([
+      0, 30, 90, 200, 300,
+    ])
+    const two = await lesson(admin, { publish: false })
+    await insert('lesson_activities', {
+      lesson_id: two.lessonId,
+      kind: 'video',
+      position: 9,
+      content: { source: 'link', url: 'https://example.com/v.mp4', provider: 'mp4' },
+      transcript: [{ start: 0, text: 'last' }],
+    })
+    expect(await call('read_transcript', member, { position: 0 }, summary(two.lessonId))).toMatchObject({ ok: false })
+    await publish(two.lessonId, admin.id)
+    expect(await call('read_transcript', member, { position: 0 }, summary(two.lessonId))).toEqual({
+      ok: true,
+      value: { passages: [{ start: 0, text: 'last' }] },
+    })
+    const empty = await draftLesson()
+    expect(await call('read_transcript', admin, { position: 0 }, summary(empty), true)).toMatchObject({
+      ok: false,
+      code: 'no_video',
+    })
+  })
+
+  it('reads the whole Video in one call at the summary, and pages a long one with the position to go on from', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const passages = (n: number, size: number) =>
+      Array.from({ length: n }, (_, i) => ({ start: i * 8, text: `${i} ${'x'.repeat(size)}` }))
+    const read = (lessonId: string, position: number) =>
+      call('read_transcript', member, { position }, at(lessonId, { step: 'summary' }))
+
+    const short = await lesson(admin, { transcript: passages(40, 50) })
+    expect(await read(short.lessonId, 0)).toEqual({ ok: true, value: { passages: passages(40, 50) } })
+
+    const long = await lesson(admin, { transcript: passages(100, 300) })
+    const seen: number[] = []
+    let next: number | undefined = 0
+    let calls = 0
+    while (next !== undefined && calls < 4) {
+      const outcome = await read(long.lessonId, next)
+      if (!outcome.ok) throw new Error(outcome.code)
+      const value = outcome.value as { passages: { start: number }[]; next_position?: number }
+      seen.push(...value.passages.map((p) => p.start))
+      next = value.next_position
+      calls++
+    }
+    expect(calls).toBeGreaterThan(1)
+    expect(seen).toEqual(passages(100, 300).map((p) => p.start))
+  })
+
   describe('on a quiz step', () => {
     const quiz = (tree: { lessonId: string; questionId: string }) =>
       at(tree.lessonId, { step: 'quiz', question_id: tree.questionId })

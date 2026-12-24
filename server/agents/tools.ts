@@ -57,26 +57,46 @@ const getLesson = defineTool({
 const WINDOW_SECONDS = 60
 const NEAREST = 3
 const FIRST = 5
+const PAGE_CHARS = 14_000
 type Passage = { start: number; text: string }
+
+// The passages from `position` on that fit one result, and where the next page starts when some are left.
+function pageOf(passages: Passage[], position: number) {
+  const rest = passages.filter((p) => p.start >= position)
+  let size = 0
+  const over = rest.findIndex((p, i) => (size += JSON.stringify(p).length + 1) > PAGE_CHARS && i > 0)
+  return over < 0 ? { passages: rest } : { passages: rest.slice(0, over), next_position: rest[over]!.start }
+}
 
 const readTranscript = defineTool({
   key: 'read_transcript',
-  description: 'Read what the video says around a moment: the passages within one minute of the position, in seconds.',
+  description:
+    'Read what the video says. On a video or a quiz: the passages within one minute of the position, in seconds. At the summary: everything from the position on, so ask for 0. When the result has `next_position`, call again with it to read the rest.',
   level: 'read',
   schema: z.strictObject({ position: z.number().min(0).max(1_000_000) }),
   allow: () => true,
   maxCalls: 4,
+  maxResultChars: 16_000,
   run: async ({ position }, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
     const questionId = z.uuid().safeParse(ctx.conversation.context?.question_id)
-    if (!activityId.success && !questionId.success) throw new ToolError('no_video', 'The learner is not on a video.')
+    const atSummary = ctx.conversation.context?.step === 'summary'
+    if (!activityId.success && !questionId.success && !atSummary)
+      throw new ToolError('no_video', 'The learner is not on a video.')
     // On a video step the context names the Video. On a quiz step it names a question, and the Video is the nearest one before that Quiz.
+    // The summary names neither, and the Video is the last one of the lesson.
     const [row] = await ctx.db(async (tx) => {
       if (activityId.success)
         return tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`
+      if (!questionId.success) {
+        const last =
+          await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' order by position desc limit 1`
+        if (last.length === 0) throw new ToolError('no_video', 'This lesson has no video.')
+        return last
+      }
       const [question] =
-        await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data!} and q.lesson_id = ${lessonId}`
+        await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data} and q.lesson_id = ${lessonId}`
       if (!question) return []
       const video =
         await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
@@ -86,6 +106,9 @@ const readTranscript = defineTool({
     if (!row) throw new ToolError('not_found', 'The video is not available to you.')
     const passages = (row.transcript ?? []) as Passage[]
     if (passages.length === 0) return { no_transcript: true }
+    // At the summary the whole Video is behind the learner, so one call reads all of it.
+    if (!activityId.success && !questionId.success && position <= passages.at(-1)!.start)
+      return pageOf(passages, position)
     // A quiz has no playback position: the model asks for 0, and gets the first passages.
     if (!activityId.success && position === 0) return { passages: passages.slice(0, FIRST) }
     const near = passages.filter((p) => Math.abs(p.start - position) <= WINDOW_SECONDS)

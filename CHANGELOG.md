@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0
+
+- A learner can ask Mây to question them about an idea from their lessons, so that they understand it more deeply. Mây asks one question at a time, builds each on the last answer, and closes when the learner sums the idea up. A learner who stays stuck gets the lesson's point.
+- Mây can read all of the lesson's last video at the summary. Before, it could not read it there.
+
 ## 0.6.0
 
 - A lesson's author and an admin can count the members who started and finished the lesson. A course's owner and an admin can count the same for the course. Onda has no screen for the counts yet.

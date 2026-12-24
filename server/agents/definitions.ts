@@ -52,6 +52,8 @@ export const may: AgentDefinition = {
     'role-play',
     'about-onda',
     'find-in-lessons',
+    // After find-in-lessons: a refused tool names the first skill that unlocks it.
+    'socratic-dialogue',
     'open-conversation',
     'first-meeting',
   ],
