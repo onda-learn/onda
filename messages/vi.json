@@ -281,7 +281,8 @@
     "removeBody": "Liên kết sẽ không mở được nữa. Người đã học vẫn giữ tiến độ.",
     "open": "Duyệt bài",
     "error": "Chưa làm được. Bạn thử lại nhé.",
-    "gone": "Đã có người trả lời bài học này."
+    "gone": "Đã có người trả lời bài học này.",
+    "notesPrivate": "Chỉ tác giả và người duyệt bài xem được ghi chú."
   },
   "draft": {
     "share": "Chia sẻ điều bạn biết",
