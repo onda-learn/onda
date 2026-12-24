@@ -77,6 +77,7 @@ A tool gives the agent the most useful information in the fewest calls. Each mod
 - Read the batch with a fixed number of queries, whatever its size.
 - Cap the result. Past the cap, return one page and the argument that reads the next.
 - Name each item that the tool could not find or read.
+- An error says what the agent can do next, such as "This lesson has no slides. Read the video." It never reveals that something exists which the member may not read.
 - For a large group, return facts and counts, and point to a tool that pages through its items.
 - Say in the tool's description what one call returns and how to read the rest.
 - Test one call with many items, and a result past the cap.
