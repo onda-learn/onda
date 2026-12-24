@@ -69,7 +69,7 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 - Mây explains a passage when the learner asks for an explanation.
 - This choice is a product judgment, not a research finding.
 - For a video, Mây reads the [transcript](lesson-media.md#transcript) within one minute of the learner's place.
-- At the summary, Mây reads the lesson's last video.
+- At the summary, Mây reads all of the lesson's last video.
 - For slides, Mây explains the slide the learner is on.
 - In a role play, Mây plays a colleague and speaks in character. The learner writes each reply.
 - Mây steps out after three replies. It says what worked and one thing to try.
@@ -79,7 +79,7 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 
 A learner can ask Mây to question them about an idea, so that they understand it more deeply. This works in a lesson and in the conversation outside lessons. It has no quick question: the learner writes to Mây.
 
-- Mây may also offer it after it answers a why or a how question. It offers once in a conversation.
+- Mây may also offer it after it answers a why or a how question. It does not repeat an offer it made shortly before.
 - The idea must come from a lesson the learner may open. When no lesson covers it, Mây says so.
 - Mây first asks what the learner already thinks. Each later question follows from their last answer.
 - Mây asks one question at a time, about three to five in all. At least one brings the idea to the learner's own work.

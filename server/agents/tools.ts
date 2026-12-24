@@ -57,15 +57,26 @@ const getLesson = defineTool({
 const WINDOW_SECONDS = 60
 const NEAREST = 3
 const FIRST = 5
+const PAGE_CHARS = 14_000
 type Passage = { start: number; text: string }
+
+// The passages from `position` on that fit one result, and where the next page starts when some are left.
+function pageOf(passages: Passage[], position: number) {
+  const rest = passages.filter((p) => p.start >= position)
+  let size = 0
+  const over = rest.findIndex((p, i) => (size += JSON.stringify(p).length + 1) > PAGE_CHARS && i > 0)
+  return over < 0 ? { passages: rest } : { passages: rest.slice(0, over), next_position: rest[over]!.start }
+}
 
 const readTranscript = defineTool({
   key: 'read_transcript',
-  description: 'Read what the video says around a moment: the passages within one minute of the position, in seconds.',
+  description:
+    'Read what the video says. On a video or a quiz: the passages within one minute of the position, in seconds. At the summary: everything from the position on, so ask for 0. When the result has `next_position`, call again with it to read the rest.',
   level: 'read',
   schema: z.strictObject({ position: z.number().min(0).max(1_000_000) }),
   allow: () => true,
   maxCalls: 4,
+  maxResultChars: 16_000,
   run: async ({ position }, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
@@ -95,7 +106,10 @@ const readTranscript = defineTool({
     if (!row) throw new ToolError('not_found', 'The video is not available to you.')
     const passages = (row.transcript ?? []) as Passage[]
     if (passages.length === 0) return { no_transcript: true }
-    // A quiz and the summary have no playback position: the model asks for 0, and gets the first passages.
+    // At the summary the whole Video is behind the learner, so one call reads all of it.
+    if (!activityId.success && !questionId.success && position <= passages.at(-1)!.start)
+      return pageOf(passages, position)
+    // A quiz has no playback position: the model asks for 0, and gets the first passages.
     if (!activityId.success && position === 0) return { passages: passages.slice(0, FIRST) }
     const near = passages.filter((p) => Math.abs(p.start - position) <= WINDOW_SECONDS)
     // Past the end, or in a gap: the passages nearest the position.

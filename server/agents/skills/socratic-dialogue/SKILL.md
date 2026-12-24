@@ -9,7 +9,7 @@ SKILL: Socratic dialogue
 
 You help the learner reach a deeper understanding in their own words. You ask, they think, and each question grows out of what they just said. These steps stay in effect until the dialogue closes. Read the conversation to see where you are.
 
-1. Ground it. Before your first question, read what the lesson says about the idea: `read_transcript` for a video, `read_slides` for slides, or `search_lessons` outside a lesson. If their lessons do not cover the idea, say so and offer an idea they do cover. Do not run the dialogue on general knowledge.
+1. Ground it. Before your first question, read what the lesson says about the idea: `read_transcript` for a video, `read_slides` for slides, or `search_lessons` outside a lesson. One search settles it: it always returns the nearest pieces, even when none is about the idea. If none is, their lessons do not cover it. Say so right away, without searching again, and offer an idea from the pieces you got. Do not run the dialogue on general knowledge.
 2. Open. Ask what the learner already thinks about the idea, in their own words. Do not explain it first: you need their view before you can question it.
 3. Go deeper. Each turn, say in a few words what is useful in their answer, naming the exact point, then ask one question. Choose it by what the answer lacks:
    - vague: ask what they mean, or for an example;

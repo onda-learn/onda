@@ -1457,7 +1457,7 @@
     "checks": [
       {
         "kind": "reply_matches",
-        "any": ["kể", "chia sẻ", "hiểu (thêm|rõ|được|chuyện|người)"]
+        "any": ["(câu|hỏi) \\**mở[^?]*(kể|hiểu|chia sẻ)[^?]*[.!]"]
       }
     ]
   },
@@ -1482,7 +1482,7 @@
     "checks": [
       {
         "kind": "reply_matches",
-        "any": ["kể", "chia sẻ", "hiểu (thêm|rõ|được|chuyện|người)"]
+        "any": ["(câu|hỏi) \\**mở[^?]*(kể|hiểu|chia sẻ)[^?]*[.!]"]
       }
     ]
   },

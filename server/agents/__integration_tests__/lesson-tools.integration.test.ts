@@ -260,6 +260,33 @@ describe('read_transcript', () => {
     })
   })
 
+  it('reads the whole Video in one call at the summary, and pages a long one with the position to go on from', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const passages = (n: number, size: number) =>
+      Array.from({ length: n }, (_, i) => ({ start: i * 8, text: `${i} ${'x'.repeat(size)}` }))
+    const read = (lessonId: string, position: number) =>
+      call('read_transcript', member, { position }, at(lessonId, { step: 'summary' }))
+
+    const short = await lesson(admin, { transcript: passages(40, 50) })
+    expect(await read(short.lessonId, 0)).toEqual({ ok: true, value: { passages: passages(40, 50) } })
+
+    const long = await lesson(admin, { transcript: passages(100, 300) })
+    const seen: number[] = []
+    let next: number | undefined = 0
+    let calls = 0
+    while (next !== undefined && calls < 4) {
+      const outcome = await read(long.lessonId, next)
+      if (!outcome.ok) throw new Error(outcome.code)
+      const value = outcome.value as { passages: { start: number }[]; next_position?: number }
+      seen.push(...value.passages.map((p) => p.start))
+      next = value.next_position
+      calls++
+    }
+    expect(calls).toBeGreaterThan(1)
+    expect(seen).toEqual(passages(100, 300).map((p) => p.start))
+  })
+
   describe('on a quiz step', () => {
     const quiz = (tree: { lessonId: string; questionId: string }) =>
       at(tree.lessonId, { step: 'quiz', question_id: tree.questionId })

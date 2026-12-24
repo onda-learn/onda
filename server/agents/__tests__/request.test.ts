@@ -11,7 +11,7 @@ const user = (text: string, context: unknown = null) => ({ role: 'user', content
 const assistant = (text: string) => ({ role: 'assistant', content: [{ type: 'text', text }], context: null })
 
 describe('the agent declaration', () => {
-  it('holds the key, the prompt file, the twelve tools, the seven skills, and two limits', () => {
+  it('holds the key, the prompt file, the thirteen tools, the eight skills, and two limits', () => {
     expect(agents.may).toBe(may)
     expect(may).toMatchObject({
       key: 'may',
