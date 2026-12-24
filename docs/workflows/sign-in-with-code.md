@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-22
 updated: 2026-12-22
-description: "How a member signs in with a 6-digit code from an email, on an installation that uses codes instead of passwords."
+description: "How a member signs in with an 8-digit code from an email, on an installation that uses codes instead of passwords."
 audience: [learner, operator]
 shipped: true
 related: [README.md, ../features/account-access.md, invite-member.md, change-member-access.md]
@@ -27,7 +27,7 @@ The operator has set `ONDA_SIGN_IN=otp`. Email delivery works, and the sign-in e
 
 1. The member opens Onda and enters their email.
 2. Onda asks Supabase Auth to send a code to that address.
-3. The member opens the email and enters the 6-digit code in Onda.
+3. The member opens the email and enters the 8-digit code in Onda.
 4. Onda checks the code and the member's access, then opens the home page.
 5. On first sign-in, Onda asks for a display name, and offers a nickname and an avatar, before the home page.
 

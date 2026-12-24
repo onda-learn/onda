@@ -27,14 +27,14 @@ export function firstRunField(input: unknown, withPassword = true): 'displayName
   const failed = (field: string) => !r.success && r.error.issues.some((i) => i.path[0] === field)
   return failed('displayName') ? 'displayName' : failed('nickname') ? 'nickname' : 'password'
 }
-// The code sign-in: the email asks for a code, and the six digits come back with it.
+// The code sign-in: the email asks for a code, and the eight digits come back with it.
 export const codeRequestSchema = signInSchema.pick({ email: true })
 export const codeSchema = z.object({
   email: z.email(),
   code: z
     .string()
     .trim()
-    .regex(/^\d{6}$/),
+    .regex(/^\d{8}$/),
 })
 // First run without a password: only the name is new.
 export const nameSchema = firstRunSchema.pick({ displayName: true, nickname: true, avatar: true })

@@ -28,7 +28,7 @@ const form = (o: Record<string, string>) => Object.entries(o).reduce((f, [k, v])
 const refused = { success: false, error: 'invalid' }
 const login = form({ email: 'lan@example.test', password: 'a-long-password' })
 const ask = form({ email: 'lan@example.test' })
-const code = form({ email: 'lan@example.test', code: '123456' })
+const code = form({ email: 'lan@example.test', code: '12345678' })
 
 afterEach(() => {
   vi.unstubAllEnvs()

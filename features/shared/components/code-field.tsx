@@ -2,7 +2,7 @@ import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/features/shared/components/ui/input-otp'
 import { Label } from '@/features/shared/components/ui/label'
 
-// Six digits in six slots. The form still receives one `code` value.
+// Eight digits in eight slots. The form still receives one `code` value.
 export function CodeField({
   label,
   name,
@@ -20,7 +20,7 @@ export function CodeField({
       <InputOTP
         id={name}
         name={name}
-        maxLength={6}
+        maxLength={8}
         pattern={REGEXP_ONLY_DIGITS}
         inputMode="numeric"
         autoComplete="one-time-code"
@@ -30,7 +30,7 @@ export function CodeField({
         containerClassName="w-full"
       >
         <InputOTPGroup className="w-full gap-1.5">
-          {[0, 1, 2, 3, 4, 5].map((i) => (
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
             <InputOTPSlot key={i} index={i} aria-invalid={invalid ? true : undefined} />
           ))}
         </InputOTPGroup>

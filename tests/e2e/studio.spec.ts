@@ -118,13 +118,13 @@ test('the code sign-in mock puts focus in the code field and offers a new code o
   await page.goto('/studio/sign-in?state=code')
   const code = page.getByLabel(t.code)
   await expect(code).toBeFocused()
-  // Six digits only. A seventh digit replaces the last one once the field has settled, so typing past six is a race, not a rule.
-  await page.keyboard.type('12a3456')
-  await expect(code).toHaveValue('123456')
+  // Eight digits only. A ninth digit replaces the last one once the field has settled, so typing past eight is a race, not a rule.
+  await page.keyboard.type('12a345678')
+  await expect(code).toHaveValue('12345678')
   await code.fill('')
-  await page.evaluate(() => navigator.clipboard?.writeText?.('654321').catch(() => {}))
-  await page.keyboard.insertText('654321')
-  await expect(code).toHaveValue('654321')
+  await page.evaluate(() => navigator.clipboard?.writeText?.('87654321').catch(() => {}))
+  await page.keyboard.insertText('87654321')
+  await expect(code).toHaveValue('87654321')
   const box = await page.locator('[data-slot="input-otp-slot"]').first().boundingBox()
   expect(box!.height).toBeGreaterThanOrEqual(44)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(
