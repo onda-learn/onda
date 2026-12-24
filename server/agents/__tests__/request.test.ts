@@ -37,6 +37,7 @@ describe('the agent declaration', () => {
         'role-play',
         'about-onda',
         'find-in-lessons',
+        'socratic-dialogue',
         'open-conversation',
         'first-meeting',
       ],
@@ -52,7 +53,7 @@ describe('the agent declaration', () => {
     expect(systemText(may)).toContain('Mây')
   })
 
-  it('builds the system text as the shared rules, then the prompt, then one line for each of the seven skills (E04-REQ-70)', () => {
+  it('builds the system text as the shared rules, then the prompt, then one line for each of the eight skills (E04-REQ-70)', () => {
     const text = systemText(may)
     const prompt = text.indexOf('<role>')
     const index = text.indexOf('Skills. ')
@@ -71,6 +72,7 @@ describe('the agent declaration', () => {
       '- role-play',
       '- about-onda',
       '- find-in-lessons',
+      '- socratic-dialogue',
       '- open-conversation',
       '- first-meeting',
     ])

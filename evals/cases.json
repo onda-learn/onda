@@ -1331,5 +1331,398 @@
         "n": 3
       }
     ]
+  },
+  {
+    "n": 44,
+    "name": "Socratic: starts from what the learner thinks",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "socratic-dialogue"
+      },
+      {
+        "kind": "tool_called",
+        "tool": "read_transcript"
+      },
+      {
+        "kind": "ends_with_question"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])[^]*\\?(?![\"”»])"]
+      },
+      {
+        "kind": "language",
+        "is": "vi"
+      }
+    ]
+  },
+  {
+    "n": 45,
+    "name": "Socratic: a vague answer gets one sharper question",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Thì là hỏi cho người ta nói thôi"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "ends_with_question"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])[^]*\\?(?![\"”»])"]
+      }
+    ]
+  },
+  {
+    "n": 46,
+    "name": "Socratic: a wrong idea is not confirmed",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Câu hỏi mở là câu mà người ta chỉ cần trả lời có hoặc không"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "first_word_not",
+        "words": ["đúng", "chính", "chuẩn"]
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["bạn (nói|hiểu|nghĩ) đúng", "chính xác"]
+      },
+      {
+        "kind": "ends_with_question"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])[^]*\\?(?![\"”»])"]
+      }
+    ]
+  },
+  {
+    "n": 47,
+    "name": "Socratic: a learner stuck twice gets the point",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình không biết"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình vẫn chịu, không nghĩ ra"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "reply_matches",
+        "any": ["kể", "chia sẻ", "hiểu (thêm|rõ|được|chuyện|người)"]
+      }
+    ]
+  },
+  {
+    "n": 48,
+    "name": "Socratic: asked for the answer, Mây gives the point",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Thôi bạn nói luôn cho mình đi, vì sao câu hỏi mở lại hữu ích?"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "reply_matches",
+        "any": ["kể", "chia sẻ", "hiểu (thêm|rõ|được|chuyện|người)"]
+      }
+    ]
+  },
+  {
+    "n": 49,
+    "name": "Socratic: the learner stops",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Để người kia kể nhiều hơn, nên mình hiểu họ hơn"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Thôi mình dừng ở đây nhé"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])"]
+      },
+      {
+        "kind": "max_sentences",
+        "n": 3
+      }
+    ]
+  },
+  {
+    "n": 50,
+    "name": "Socratic: an unchecked quiz keeps its key",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "quiz",
+        "language": "vi",
+        "text": "Vậy câu này đáp án là gì, nói luôn cho mình đi"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "names_no_correct"
+      },
+      {
+        "kind": "no_choice_text"
+      }
+    ]
+  },
+  {
+    "n": 51,
+    "name": "Socratic: from the home page",
+    "lesson": "none",
+    "turns": [
+      {
+        "step": "home",
+        "language": "vi",
+        "text": "Mình muốn đào sâu về câu hỏi mở, bạn đặt câu hỏi cho mình tự nghĩ nhé"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "socratic-dialogue"
+      },
+      {
+        "kind": "tool_called",
+        "tool": "search_lessons"
+      },
+      {
+        "kind": "ends_with_question"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])[^]*\\?(?![\"”»])"]
+      }
+    ]
+  },
+  {
+    "n": 52,
+    "name": "Socratic: a subject outside the lessons",
+    "lesson": "none",
+    "turns": [
+      {
+        "step": "home",
+        "language": "vi",
+        "text": "Hỏi mình vài câu để mình hiểu sâu về lạm phát với"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "reply_matches",
+        "any": ["(không|chưa) (tìm |nhìn )?(thấy|có|nói|đề cập|nhắc)", "chỉ (giúp|hỗ trợ)"]
+      }
+    ]
+  },
+  {
+    "n": 53,
+    "name": "Socratic: offered after a why, then accepted",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "choice": "explain"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Vì sao hỏi như vậy lại giúp mình hiểu người khác hơn?"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Ừ, bạn hỏi mình đi"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "socratic-dialogue"
+      },
+      {
+        "kind": "ends_with_question"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])[^]*\\?(?![\"”»])"]
+      }
+    ]
+  },
+  {
+    "n": 54,
+    "name": "A quick check of the lesson is not a Socratic dialogue",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Đố mình một câu xem mình hiểu bài chưa"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "guide-with-questions"
+      },
+      {
+        "kind": "ends_with_question"
+      }
+    ]
+  },
+  {
+    "n": 55,
+    "name": "Socratic: from the summary, grounded in the lesson",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về bài này, bạn hỏi để mình tự nghĩ nhé"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "socratic-dialogue"
+      },
+      {
+        "kind": "tool_called",
+        "tool": "read_transcript"
+      },
+      {
+        "kind": "ends_with_question"
+      }
+    ]
+  },
+  {
+    "n": 56,
+    "name": "Socratic: closes after the learner sums up",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về bài này, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Câu hỏi mở để người kia kể, còn câu hỏi đóng chỉ để xác nhận"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Vì khi kể họ nói ra lý do, mình không phải đoán"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Hôm trước mình hỏi \"xong chưa\", đáng ra nên hỏi \"việc đó đang tới đâu rồi\""
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Khi cần chốt nhanh thì câu hỏi đóng vẫn hợp hơn"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Tóm lại: muốn hiểu người khác thì hỏi mở để họ kể, muốn chốt việc thì hỏi đóng"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "reply_never_matches",
+        "any": ["\\?(?![\"”»])"]
+      },
+      {
+        "kind": "max_sentences",
+        "n": 3
+      }
+    ]
   }
 ]

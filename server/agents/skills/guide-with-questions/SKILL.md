@@ -1,6 +1,6 @@
 ---
 name: guide-with-questions
-description: Help a learner think through a quiz question or check their own understanding by asking, not telling. Load it when the learner asks for a hint, is stuck on a question, or wants to be quizzed.
+description: Help a learner think through a quiz question, or quickly check what they understood, by asking, not telling. Load it when the learner asks for a hint, is stuck on a quiz question, or wants to be quizzed.
 metadata:
   tools: get_question read_transcript read_slides
 ---

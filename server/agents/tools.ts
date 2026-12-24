@@ -70,13 +70,22 @@ const readTranscript = defineTool({
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
     const questionId = z.uuid().safeParse(ctx.conversation.context?.question_id)
-    if (!activityId.success && !questionId.success) throw new ToolError('no_video', 'The learner is not on a video.')
+    const atSummary = ctx.conversation.context?.step === 'summary'
+    if (!activityId.success && !questionId.success && !atSummary)
+      throw new ToolError('no_video', 'The learner is not on a video.')
     // On a video step the context names the Video. On a quiz step it names a question, and the Video is the nearest one before that Quiz.
+    // The summary names neither, and the Video is the last one of the lesson.
     const [row] = await ctx.db(async (tx) => {
       if (activityId.success)
         return tx`select transcript from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'video'`
+      if (!questionId.success) {
+        const last =
+          await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' order by position desc limit 1`
+        if (last.length === 0) throw new ToolError('no_video', 'This lesson has no video.')
+        return last
+      }
       const [question] =
-        await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data!} and q.lesson_id = ${lessonId}`
+        await tx`select a.position from public.quiz_questions q join public.lesson_activities a on a.id = q.activity_id where q.id = ${questionId.data} and q.lesson_id = ${lessonId}`
       if (!question) return []
       const video =
         await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
@@ -86,7 +95,7 @@ const readTranscript = defineTool({
     if (!row) throw new ToolError('not_found', 'The video is not available to you.')
     const passages = (row.transcript ?? []) as Passage[]
     if (passages.length === 0) return { no_transcript: true }
-    // A quiz has no playback position: the model asks for 0, and gets the first passages.
+    // A quiz and the summary have no playback position: the model asks for 0, and gets the first passages.
     if (!activityId.success && position === 0) return { passages: passages.slice(0, FIRST) }
     const near = passages.filter((p) => Math.abs(p.start - position) <= WINDOW_SECONDS)
     // Past the end, or in a gap: the passages nearest the position.

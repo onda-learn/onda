@@ -307,6 +307,7 @@ The companion is Mây. The [companion page](../../../docs/features/companion.md)
 - **From the home page.** The learner asks about anything they have learned. This is the one place for a question that belongs to no lesson.
 - **Sources.** Mây speaks only from what the lesson holds: its goal, its questions and choices, and each Video's transcript. It does not use a model's general knowledge to speak for the lesson, and says so when the lesson does not cover a question.
 - **Method.** For a hint and in practice, Mây guides with questions and does not hand over the answer. It never names the correct choice before the learner checks.
+- **Thinking an idea through.** On request, Mây questions the learner about an idea from their lessons over several turns, until they can sum it up themselves. A learner who stays stuck gets the lesson's point.
 - **About Onda.** Mây answers how Onda works, from Onda's own product pages, limited to what is built and what concerns a learner.
 - **Sensitive topics.** Mây declines a fixed list of topics with a short fixed reply.
 - **Privacy and cost.** A conversation is private to its learner. Hints, quick questions and role plays earn and cost the learner nothing. With no AI model configured, Mây does not appear.

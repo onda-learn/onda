@@ -48,7 +48,7 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 - It tells Mây the learner's place: the step, the playback time, the slide or the question.
 - Mây answers a quick question in the interface language.
 - A later visit does not reset the number of hints.
-- A typed message starts none of these methods.
+- A typed message starts none of these methods by itself. Mây chooses how to help from the learner's words.
 - A video without a transcript offers no quick question. The learner can still write.
 - A hint, a quick question and a role play earn the learner nothing. They cost nothing.
 
@@ -69,10 +69,27 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 - Mây explains a passage when the learner asks for an explanation.
 - This choice is a product judgment, not a research finding.
 - For a video, Mây reads the [transcript](lesson-media.md#transcript) within one minute of the learner's place.
+- At the summary, Mây reads the lesson's last video.
 - For slides, Mây explains the slide the learner is on.
 - In a role play, Mây plays a colleague and speaks in character. The learner writes each reply.
 - Mây steps out after three replies. It says what worked and one thing to try.
 - The role play follows the lesson's goal and nothing else.
+
+### Thinking an idea through
+
+A learner can ask Mây to question them about an idea, so that they understand it more deeply. This works in a lesson and in the conversation outside lessons. It has no quick question: the learner writes to Mây.
+
+- Mây may also offer it after it answers a why or a how question. It offers once in a conversation.
+- The idea must come from a lesson the learner may open. When no lesson covers it, Mây says so.
+- Mây first asks what the learner already thinks. Each later question follows from their last answer.
+- Mây asks one question at a time, about three to five in all. At least one brings the idea to the learner's own work.
+- When an answer conflicts with the lesson, Mây says which detail does not fit. It does not confirm the answer.
+- When the learner is stuck twice or asks for the answer, Mây gives the lesson's point in one sentence. A quiz question that is not checked yet keeps its answer.
+- At the end, the learner sums up the idea in their own words. Mây names one thing they now see more clearly.
+- The learner can stop at any time.
+- It earns the learner nothing and costs nothing.
+
+This method is a product judgment, not a research finding.
 
 ## What Mây knows about how Onda works
 
