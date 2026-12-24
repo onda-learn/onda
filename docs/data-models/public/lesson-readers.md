@@ -27,7 +27,7 @@ One member who accepted the share of one lesson. **Built.**
 
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
-| **Create** | Member | Only through [`public.accept_lesson_share`](lessons.md#functions), for the caller. |
+| **Create** | Member, Admin | A member only through [`public.accept_lesson_share`](lessons.md#functions), for themself. An admin's [approval of a course](courses.md#functions) adds rows for its members. |
 | **Read** | Member | Their own rows. |
 | **Update** | Never | Append-only. |
 | **Delete** | Never | Append-only. |

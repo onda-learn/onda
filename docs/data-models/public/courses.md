@@ -46,7 +46,7 @@ One ordered path through existing lessons. **Built.**
 | :--- | :--- | :--- |
 | **Create** | Member | A draft for invited members whose `created_by` is the caller. |
 | **Read** | Creator, Admin, Member | The creator reads their course in every status. An admin reads every course. A member reads a published course whose `audience` is `everyone`, or that has them as a [course member](course-members.md). No read returns a deleted course. |
-| **Update** | Creator, Admin | The creator changes the title, description, theme, cover and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). |
+| **Update** | Creator, Admin | The creator changes the title, description, theme and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). No member writes `cover_file_id`. |
 | **Delete** | Creator, Admin | Soft delete only. |
 
 ## Functions
@@ -58,12 +58,12 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.publish_course(course)` | The owner | Moves a draft or unpublished course to `published`. |
 | `public.unpublish_course(course)` | The owner | Moves a published course to `unpublished`. |
 | `public.request_public_course(course)` | The owner | Sets `public_requested_at` of a published course for invited members. Clears an earlier decline. |
-| `public.approve_public_course(course)` | An admin | Sets `audience` to `everyone` on a published course whose request nobody declined. |
+| `public.approve_public_course(course)` | An admin | Sets `audience` to `everyone` on a published course whose request nobody declined. Adds a [reader row](lesson-readers.md) for each course member on each shared lesson the course places. |
 | `public.decline_public_course(course, note)` | An admin | Sets the decline columns of such a course, with the trimmed note. |
 | `public.courses_to_review()` | An admin | Returns the published courses for invited members whose request nobody declined, the oldest request first, with title and the owner's name. |
-| `public.disable_course(course, note)` | An admin | Moves a published course to `disabled` and sets the disable columns. |
-| `public.enable_course(course)` | An admin | Moves a disabled course to `published` and clears the disable columns. |
-| `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. |
+| `public.disable_course(course, note)` | An admin | Moves a published or unpublished course to `disabled` and sets the disable columns. |
+| `public.enable_course(course)` | An admin | Moves a disabled course to `unpublished` and clears the disable columns. |
+| `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. Refuses a member whom the owner removed. |
 | `public.course_preview(course)` | A member | Returns the title, the description and the owner's name of a published course. Returns nothing for any other course. |
 
 ## Notes

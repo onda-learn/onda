@@ -12,7 +12,7 @@ create table public.lesson_readers (
 
 create index on public.lesson_readers (member_id);
 
--- Append-only, and written for members by accept_lesson_share alone.
+-- Append-only, and written for members by accept_lesson_share and approve_public_course alone.
 revoke all on table public.lesson_readers from public, anon, authenticated, service_role;
 grant select on table public.lesson_readers to authenticated;
 grant select, insert on table public.lesson_readers to service_role;
@@ -45,6 +45,31 @@ language sql stable security definer set search_path = '' as $$
       )
   )
 $$;
+
+create function public.approve_public_course(p_course uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not (select private.is_admin()) then
+    raise exception using errcode = 'ON022', message = 'the caller is not an admin';
+  end if;
+  update public.courses set audience = 'everyone'
+  where id = p_course and status = 'published' and audience = 'invited' and not is_deleted
+    and public_requested_at is not null and public_declined_at is null;
+  if not found then
+    raise exception using errcode = 'ON030', message = 'no waiting course has this id';
+  end if;
+  -- An open course no longer brings a shared lesson to its members, so each keeps it as a reader.
+  insert into public.lesson_readers (lesson_id, member_id)
+  select l.id, cm.member_id
+  from public.lecture_lessons ll
+  join public.lessons l on l.id = ll.lesson_id and l.status = 'shared' and not l.is_deleted
+  join public.course_members cm on cm.course_id = ll.course_id and not cm.is_deleted
+  where ll.course_id = p_course
+  on conflict do nothing;
+end $$;
+
+revoke all on function public.approve_public_course(uuid) from public, anon, service_role;
+grant execute on function public.approve_public_course(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
 -- A shared link: what it shows before the member accepts, and the accept.

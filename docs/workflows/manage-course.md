@@ -102,7 +102,7 @@ A new course has the [course quiz](../features/courses.md#course-quiz) on.
 
 Do this task only for an admin.
 
-1. The operator disables the published course, with the admin's note and id.
+1. The operator disables the published or unpublished course, with the admin's note and id.
 
    ```sql
    update public.courses
@@ -111,11 +111,11 @@ Do this task only for an admin.
    ```
 
 2. Onda treats the course as unpublished. Its owner cannot publish it.
-3. To enable it, the operator sets `status` to `published` and clears the three disable columns.
+3. To enable it, the operator sets `status` to `unpublished` and clears the three disable columns. The owner then publishes it.
 
    ```sql
    update public.courses
-   set status = 'published', disabled_at = null, disabled_by = null, disable_note = null
+   set status = 'unpublished', disabled_at = null, disabled_by = null, disable_note = null
    where id = '<course id>';
    ```
 
@@ -136,4 +136,4 @@ Sign in as an added member. The course is on Home with its cover.
 | The database refuses to return a course to `draft`. | Use `unpublished`. |
 | The database refuses a new row in `public.course_members`. | The member is already in the course. |
 | Storage refuses the cover at upload. | The file is not an image, or is over 5 MiB. |
-| The database refuses `disabled`. | The course is not published, or a disable column is missing. |
+| The database refuses `disabled`. | A disable column is missing. |

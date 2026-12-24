@@ -37,5 +37,5 @@ One member added to one course. **Built.**
 ## Notes
 
 - A row grants the read of a course whose `audience` is `invited`, and of the shared lessons it places. On any course it puts the course among the member's courses ([courses](../../features/courses.md)).
-- Adding a removed member again creates a new row.
+- Adding a removed member again creates a new row. Only the course owner adds a removed member again.
 - An index on `member_id` serves the member's own courses and the [read of a shared lesson](lessons.md#reading-a-lesson).

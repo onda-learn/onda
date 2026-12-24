@@ -5,6 +5,7 @@ import {
   activeMembers,
   callers,
   canInsert,
+  errorCode,
   insert,
   lessonTree,
   only,
@@ -171,7 +172,7 @@ describe('request, approve and decline a public course', () => {
 })
 
 describe('disable_course and enable_course', () => {
-  it('lets an admin disable a published course with a note and enable it again', async () => {
+  it('lets an admin disable a published course with a note, and enable it as unpublished', async () => {
     const id = await newCourse({ status: 'published' })
     expect(await code(c.admin, 'disable_course', { p_course: id, p_note: ' Out of date. ' })).toBeNull()
     const row = await course(id)
@@ -184,8 +185,23 @@ describe('disable_course and enable_course', () => {
     expect(row?.disabled_at).not.toBeNull()
     expect(await code(c.admin, 'enable_course', { p_course: id })).toBeNull()
     const back = await course(id)
-    expect(back).toMatchObject({ status: 'published', disabled_at: null, disabled_by: null, disable_note: null })
-    expect(back?.published_at).not.toBeNull()
+    expect(back).toMatchObject({
+      status: 'unpublished',
+      published_at: null,
+      disabled_at: null,
+      disabled_by: null,
+      disable_note: null,
+    })
+    expect(await readers(c, 'courses', { id })).toEqual(only('admin', 'member'))
+    expect(await code(c.member, 'publish_course', { p_course: id })).toBeNull()
+    expect((await course(id))?.published_at).not.toBeNull()
+  })
+
+  it('disables an unpublished course, which the owner cannot publish until it is enabled', async () => {
+    const id = await newCourse({ status: 'unpublished' })
+    expect(await code(c.admin, 'disable_course', { p_course: id, p_note: 'No' })).toBeNull()
+    expect(await course(id)).toMatchObject({ status: 'disabled', published_at: null })
+    expect(await code(c.member, 'publish_course', { p_course: id })).toBe('ON030')
   })
 
   it('refuses a caller who is not an admin, the owner too, and a bad note', async () => {
@@ -200,15 +216,26 @@ describe('disable_course and enable_course', () => {
   })
 
   it('refuses the wrong state', async () => {
-    for (const state of [{}, { status: 'unpublished' }, disabled(), { status: 'published', is_deleted: true }])
+    for (const state of [{}, disabled(), { status: 'published', is_deleted: true }])
       expect(await code(c.admin, 'disable_course', { p_course: await newCourse(state), p_note: 'No' })).toBe('ON030')
     for (const state of [{}, { status: 'published' }, { ...disabled(), is_deleted: true }])
       expect(await code(c.admin, 'enable_course', { p_course: await newCourse(state) })).toBe('ON030')
   })
 })
 
+describe('a course cover', () => {
+  it('is set by the service role, never by the owner', async () => {
+    const id = await newCourse()
+    const file = { purpose: 'course_cover', filename: 'c.png', media_type: 'image/png', size_bytes: 1 }
+    const cover = (await insert('files', file)).id as string
+    expect(await errorCode(c.member.client.from('courses').update({ cover_file_id: cover }).eq('id', id))).toBe('42501')
+    await update('courses', { id }, { cover_file_id: cover })
+    expect(await course(id)).toMatchObject({ cover_file_id: cover })
+  })
+})
+
 describe('join_course and course_preview', () => {
-  it('adds the caller once to a published course, and again after a removal', async () => {
+  it('adds the caller once to a published course, and refuses them after a removal until the owner adds them', async () => {
     const id = await newCourse({ status: 'published' })
     const rows = async () =>
       (await service.from('course_members').select('id').eq('course_id', id).eq('is_deleted', false)).data ?? []
@@ -216,6 +243,10 @@ describe('join_course and course_preview', () => {
     expect(await code(c.other, 'join_course', { p_course: id })).toBeNull()
     expect(await rows()).toHaveLength(1)
     await update('course_members', { course_id: id }, { is_deleted: true })
+    expect(await code(c.other, 'join_course', { p_course: id })).toBe('ON030')
+    expect(await rows()).toHaveLength(0)
+    const added = await c.member.client.from('course_members').insert({ course_id: id, member_id: c.other.id })
+    expect(added.error).toBeNull()
     expect(await code(c.other, 'join_course', { p_course: id })).toBeNull()
     expect(await rows()).toHaveLength(1)
   })

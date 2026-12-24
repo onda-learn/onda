@@ -48,6 +48,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 - The owner adds members to a course one at a time. There is no group.
 - A member who has the course's link can also join by themself, once the course is published.
 - Both ways put the member on the same list. The owner can remove a member from it.
+- A member whom the owner removed cannot join again by themself. Only the owner adds them back.
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
 - Being added to a course sets no deadline, no required completion and no reminder.
 
@@ -57,6 +58,8 @@ A course is for invited members or for everyone. A new course is for invited mem
 - The owner of a published course asks for it. Admins find the request in a list, the oldest first.
 - An admin approves or declines. A decline needs a note of 1 to 500 characters. The owner can ask again.
 - An admin asks and approves for their own course in the same way.
+- The members of the course keep the shared lessons they could read.
+- The approval covers no later change. The owner still changes the course, and it stays for everyone. An admin who objects to a change [disables](#disabling-a-course) the course.
 
 ### Reading a course
 
@@ -74,7 +77,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 ### Losing a course
 
 - A member loses a course when its owner unpublishes it, when an admin disables it, or when the owner removes them from a course for invited members. The loss takes effect at the next check.
-- They also lose the course's shared lessons, unless they accepted the lesson's own link.
+- They also lose the course's shared lessons. A shared lesson stays open to a member who accepted its own link, and a member who has that link can still [accept it](lesson-publication.md#what-members-see).
 - Their progress, stars, reef and review records stay.
 - The [daily review](daily-review.md) offers no item of a lesson they cannot read. It offers the item again when access returns.
 - My Ocean keeps the reef piece and names no lesson.
@@ -169,10 +172,10 @@ An unpublished course follows these rules:
 
 ### Disabling a course
 
-- An admin can disable a published course, whoever owns it. The admin writes a note of 1 to 500 characters.
+- An admin can disable a published or an unpublished course, whoever owns it. The admin writes a note of 1 to 500 characters.
 - A disabled course follows the rules of an unpublished one.
 - The owner still changes its content. The owner cannot publish it.
-- Only an admin enables it again. It is then published as before.
+- Only an admin enables it again. It is then unpublished, and its owner publishes it.
 
 ## Planned
 

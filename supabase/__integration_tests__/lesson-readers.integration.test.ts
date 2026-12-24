@@ -57,6 +57,7 @@ async function invite(lessonId: string, who: Caller) {
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: lessonId, position: 1 })
   await insert('course_members', { course_id: courseId, member_id: who.id })
+  return courseId
 }
 
 describe.each(['shared', 'published'] as const)('a %s lesson', (status) => {
@@ -145,6 +146,18 @@ describe('accept_lesson_share', () => {
   })
 })
 
+describe('approve_public_course', () => {
+  it('leaves the course members, and nobody else, with the shared lessons they could read', async () => {
+    const l = await sharedLesson()
+    const courseId = await invite(l.lessonId, invited)
+    await update('courses', { id: courseId }, { public_requested_at: new Date().toISOString() })
+    expect(await sees(invited, 'lessons', l.lessonId)).toBe(true)
+    expect((await c.admin.client.rpc('approve_public_course', { p_course: courseId })).error).toBeNull()
+    expect(await sees(invited, 'lessons', l.lessonId)).toBe(true)
+    expect(await sees(c.other, 'lessons', l.lessonId)).toBe(false)
+  })
+})
+
 describe('shared_lesson_preview', () => {
   it('shows title, goal and author to any active member, reader or not', async () => {
     for (const status of ['shared', 'published'] as const) {
@@ -194,7 +207,7 @@ describe('lesson_readers', () => {
     const dir = 'supabase/migrations'
     const file = readdirSync(dir).find((f) => f.endsWith('_lesson_readers.sql'))!
     const backfill = readFileSync(`${dir}/${file}`, 'utf8').match(
-      /insert into public\.lesson_readers \(lesson_id, member_id\)\s*select[\s\S]*?;/,
+      /insert into public\.lesson_readers \(lesson_id, member_id\)\s*select learned[\s\S]*?;/,
     )![0]
 
     const [attempted, progressed, reviewing] = await Promise.all([newCaller(), newCaller(), newCaller()])

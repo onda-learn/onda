@@ -101,7 +101,6 @@ grant execute on function private.owns_course(uuid), private.is_invited_to(uuid)
 -- ---------------------------------------------------------------------------------------------
 
 revoke insert (status), update (status) on table public.courses from authenticated;
-grant update (cover_file_id) on table public.courses to authenticated;
 
 drop policy courses_select on public.courses;
 create policy courses_select on public.courses for select to authenticated
@@ -233,20 +232,6 @@ begin
   end if;
 end $$;
 
-create function public.approve_public_course(p_course uuid) returns void
-language plpgsql security definer set search_path = '' as $$
-begin
-  if not (select private.is_admin()) then
-    raise exception using errcode = 'ON022', message = 'the caller is not an admin';
-  end if;
-  update public.courses set audience = 'everyone'
-  where id = p_course and status = 'published' and audience = 'invited' and not is_deleted
-    and public_requested_at is not null and public_declined_at is null;
-  if not found then
-    raise exception using errcode = 'ON030', message = 'no waiting course has this id';
-  end if;
-end $$;
-
 create function public.decline_public_course(p_course uuid, p_note text) returns void
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -296,9 +281,9 @@ begin
   end if;
   update public.courses
   set status = 'disabled', disabled_at = now(), disabled_by = (select auth.uid()), disable_note = v_note
-  where id = p_course and status = 'published' and not is_deleted;
+  where id = p_course and status in ('published', 'unpublished') and not is_deleted;
   if not found then
-    raise exception using errcode = 'ON030', message = 'no published course has this id';
+    raise exception using errcode = 'ON030', message = 'no published or unpublished course has this id';
   end if;
 end $$;
 
@@ -308,7 +293,7 @@ begin
   if not (select private.is_admin()) then
     raise exception using errcode = 'ON022', message = 'the caller is not an admin';
   end if;
-  update public.courses set status = 'published', disabled_at = null, disabled_by = null, disable_note = null
+  update public.courses set status = 'unpublished', disabled_at = null, disabled_by = null, disable_note = null
   where id = p_course and status = 'disabled' and not is_deleted;
   if not found then
     raise exception using errcode = 'ON030', message = 'no disabled course has this id';
@@ -324,6 +309,13 @@ begin
   perform 1 from public.courses c where c.id = p_course and c.status = 'published' and not c.is_deleted;
   if not found then
     raise exception using errcode = 'ON030', message = 'no published course has this id';
+  end if;
+  -- A removed row with no live one means the owner removed the caller, who does not come back on their own.
+  if exists (
+    select 1 from public.course_members cm where cm.course_id = p_course and cm.member_id = (select auth.uid())
+    having bool_and(cm.is_deleted)
+  ) then
+    raise exception using errcode = 'ON030', message = 'the course is not open to this caller';
   end if;
   insert into public.course_members (course_id, member_id) values (p_course, (select auth.uid()))
   on conflict (course_id, member_id) where not is_deleted do nothing;
@@ -345,10 +337,10 @@ begin
 end $$;
 
 revoke all on function public.publish_course(uuid), public.unpublish_course(uuid), public.request_public_course(uuid),
-  public.approve_public_course(uuid), public.decline_public_course(uuid, text), public.courses_to_review(),
+  public.decline_public_course(uuid, text), public.courses_to_review(),
   public.disable_course(uuid, text), public.enable_course(uuid), public.join_course(uuid), public.course_preview(uuid)
   from public, anon, service_role;
 grant execute on function public.publish_course(uuid), public.unpublish_course(uuid), public.request_public_course(uuid),
-  public.approve_public_course(uuid), public.decline_public_course(uuid, text), public.courses_to_review(),
+  public.decline_public_course(uuid, text), public.courses_to_review(),
   public.disable_course(uuid, text), public.enable_course(uuid), public.join_course(uuid), public.course_preview(uuid)
   to authenticated;

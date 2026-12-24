@@ -67,8 +67,8 @@ We will give a course one owner, keep course moves in functions, and compute the
 1. The member in `created_by` is the course's owner. It never changes. A course that the service role wrote can have no owner.
 2. Only the owner writes a course, its lectures, its placements and its course members. An admin has no more right on a course's content than its owner's.
 3. A member never writes `status` or `audience`. One Postgres function makes each move and checks the caller's right in current rows, as for a lesson.
-4. The owner publishes and unpublishes. An admin opens a course to everyone after the owner's request, or declines the request with a note. An admin disables a published course with a note, and enables it again.
-5. A member joins a course through one function, or the owner adds them. Both write the same row of `course_members`.
+4. The owner publishes and unpublishes. An admin opens a course to everyone after the owner's request, or declines the request with a note. An admin disables a published or unpublished course with a note. Enabling returns it to `unpublished`.
+5. A member joins a course through one function, or the owner adds them. Both write the same row of `course_members`. The function refuses a member whom the owner removed.
 6. A placement accepts a published lesson, or a shared lesson of the caller.
 7. The service role writes every column of a course directly. The guards are column grants and policies for members.
 
@@ -78,7 +78,7 @@ We will give a course one owner, keep course moves in functions, and compute the
 9. Every active member reads a published lesson. No course gates it.
 10. A member reads a shared lesson when a row of `lesson_readers` names them for it. They also read it when they are a course member of a published course for invited members that places it.
 11. The author reads their lesson in every status. An admin reads every shared or published lesson.
-12. A member adds their own reader row through one function. Nobody else adds it, and no one removes it.
+12. A member adds their own reader row through one function. The approval of decision 4 adds one for each course member on each shared lesson of the course, so they keep it. No one removes a row.
 13. A second function returns the title, the goal and the author of a shared lesson to any active member. A member who holds the link can therefore see what they would accept.
 14. A function that runs with its owner's rights and returns something of a lesson calls the function of decision 8.
 
@@ -91,7 +91,7 @@ We will give a course one owner, keep course moves in functions, and compute the
 
 ### Easier
 
-- Removing a course member, unpublishing a course or disabling it is one write. It closes the course and its shared lessons at the next check.
+- Removing a course member, unpublishing a course or disabling it is one write. It closes the course at the next check.
 - A published lesson has one read rule that names no course.
 - A lesson that breaks a structural rule cannot be shared, whichever way the function is called.
 
@@ -101,6 +101,8 @@ We will give a course one owner, keep course moves in functions, and compute the
 - The structural rules exist twice. A new structural rule needs a change in SQL and in the server.
 - A course without an owner has nobody who can change it through the app.
 - Anyone who learns a course's id can join it once it is published. The id is a random UUID.
+- Losing a course does not keep a member from a shared lesson whose id they know. They can accept its share, as any member with the link can.
+- A course has no lock. Its owner changes it after an admin opened it to everyone.
 - A learning record can name a lesson that its member can no longer read. A reader of records must expect a missing lesson, as before.
 
 ### Not decided
