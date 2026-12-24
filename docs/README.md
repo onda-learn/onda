@@ -3,7 +3,7 @@ title: "Onda Documentation"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-22
+updated: 2026-12-24
 related: [testing/README.md, features/README.md, workflows/README.md, adr/README.md, data-models/README.md, research/README.md]
 tags: [index, documentation]
 ---
@@ -47,11 +47,43 @@ Each fact has one defining page. Choose it by the kind of fact.
 | How to test | [`testing/`](testing/README.md) | An ADR |
 
 - Another page names the fact in one sentence and links to its heading. Conditions, exceptions and reasons stay on the defining page.
+- A link under `related` is no reason to define the fact a second time.
+- A business rule says who may act, under which product conditions, and with what result. A technical guarantee says how the system keeps a contract, such as one save for each version.
 - A database rule that enforces a business rule does not make the business rule technical. The feature page defines the rule. The data-model page states the constraint and links to it.
+- A feature or workflow page names roles and permissions. It defines no table, column, function, policy or code path. It links to the data-model page.
+- A workflow links to the feature page for a prerequisite or a permission. It keeps no second list of who may do what.
+- An index names each page in one line. It keeps no second list of limits or exceptions.
+- State a default once, on its defining page. Another page mentions it only where it departs from the default.
 - An ADR holds no business rule and no release plan. It stays true whatever ships first.
 - Code, comments and test titles cite pages under `docs/`. They never cite a ticket or a plan.
-- When two accepted pages disagree, report both passages to the maintainer. Do not pick a winner.
-- Move a fact before you remove its old copy. Do not change product behavior during a cleanup.
+- Move a fact before you remove its old copy. Keep the heading anchors that other pages link to. Do not change product behavior during a cleanup.
+
+## What a feature or workflow page holds
+
+- It states behavior and business rules: who may do what, what a member gets, limits and failure paths.
+- It leaves out layout, breakpoints, motion, focus and other screen detail. The code and the design system hold them.
+- It names a control only when a member needs the name to find the feature.
+- A stopgap is not a rule. When a task has no screen yet, the feature page says who may do it and that Onda has no screen for it.
+- The manual steps, such as an edit in the database, stay in the operator's workflow page. That page says once that this is the current way.
+
+## When pages disagree
+
+- A page never contradicts the code, and pages never contradict each other.
+- For behavior that is built, the code decides. Check the code, then fix every page that states the fact.
+- The code may break a rule that a page states as a decision. That can be a defect. Report it to the maintainer, and leave the rule as it is.
+- For behavior that is not built, or when the code does not settle it, report both passages to the maintainer. Do not pick a winner.
+
+## Before you finish a change
+
+- Search the other pages for each fact you wrote or changed. Search by the entity and by the business term.
+- Settle each hit one of three ways: it agrees, you updated it, or you raised it with both passages.
+
+## Reviewing pages
+
+- A finding gives the file and line, the claim in its own words, the defining passage and the effect.
+- Two pages that contradict each other are the most serious finding. They need a decision.
+- A fact with no defining page comes next. An accurate copy of a fact that has a home comes last.
+- A reference of one sentence with a link is not a copy.
 
 ## Frontmatter
 
