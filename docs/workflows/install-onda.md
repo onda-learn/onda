@@ -31,7 +31,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 The operator does every step.
 
-1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.3.0`.
+1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.4.0`.
 2. From Supabase, note four values:
    - the API address;
    - the publishable key;
@@ -42,12 +42,12 @@ The operator does every step.
 3. On the server, fetch the two files of that release:
 
    ```bash
-   curl -fsSLo compose.yaml https://raw.githubusercontent.com/onda-learn/onda/v0.3.0/compose.example.yaml
-   curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.3.0/.env.example
+   curl -fsSLo compose.yaml https://raw.githubusercontent.com/onda-learn/onda/v0.4.0/compose.example.yaml
+   curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.4.0/.env.example
    ```
 
 4. Fill in `.env`. The file explains each setting.
-   - Set `ONDA_VERSION=0.3.0`.
+   - Set `ONDA_VERSION=0.4.0`.
    - Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `DATABASE_URL`.
    - Set the language, the time zone and the sign-in method.
    - If you have a model, add the AI settings.
@@ -77,7 +77,7 @@ The operator does every step.
    curl -fsS https://<address>/api/health
    ```
 
-   It answers `{"version":"0.3.0","database":"match"}`.
+   It answers `{"version":"0.4.0","database":"match"}`.
 9. [Invite](invite-member.md) the first member and [grant them admin rights](change-admin-access.md).
 10. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
 
@@ -90,7 +90,7 @@ The operator does every step.
     The command is the same for Supabase Cloud and for a self-hosted stack. It reaches Supabase with `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. You can therefore run it from any machine that has Docker and this `.env`:
 
     ```bash
-    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.3.0 node server/starter/main.ts
+    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.4.0 node server/starter/main.ts
     ```
 
 ## Result

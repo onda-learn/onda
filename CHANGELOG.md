@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.0
+
+- Mây writes flashcards for a draft lesson when the author asks.
+- Mây keeps source text that the author pastes, as notes on the draft. A draft holds up to 3 notes.
+- The author sees a draft's flashcards and notes beside the draft. The admin who reviews the lesson sees them too.
+- Mây follows written guidance when it designs slides, quiz questions and flashcards.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.4.0/docs/workflows/upgrade-onda.md) apply it.
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.3.0
 
 - Learners who finish a course can take a quiz drawn from its lessons.
