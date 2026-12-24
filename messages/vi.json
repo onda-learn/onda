@@ -83,7 +83,14 @@
     "completeTitle": "Đã hoàn thành khóa học",
     "allLessons": "Tất cả bài học",
     "notFoundTitle": "Khóa học này không có sẵn.",
-    "notFoundBody": "Khóa học có thể đã bị gỡ."
+    "notFoundBody": "Khóa học có thể đã bị gỡ.",
+    "quiz": "Làm quiz tổng kết"
+  },
+  "courseQuiz": {
+    "doneTitle": "Đã xong quiz tổng kết",
+    "doneBody": "Bạn đã ôn lại các bài trong khóa học.",
+    "again": "Làm lại",
+    "toMap": "Bản đồ khóa học"
   },
   "lesson": {
     "progress": "Bước {current}/{total}",

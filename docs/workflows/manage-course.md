@@ -3,8 +3,8 @@ title: Manage a course
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-23
-description: "How an admin limits a course to invited members, adds and removes them, sets a cover and unpublishes a course, in Supabase Studio."
+updated: 2026-12-24
+description: "How an admin limits a course to invited members, adds and removes them, sets a cover, turns the course quiz on or off and unpublishes a course, in Supabase Studio."
 audience: [admin]
 shipped: true
 related: [README.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/files.md, take-lesson.md]
@@ -15,7 +15,7 @@ tags: [courses, access, studio]
 
 ## Purpose
 
-Decide who sees a [course](../features/courses.md#who-reads-a-course), give it a cover and take it away again. Onda has no screen for this. The admin works in Supabase Studio.
+Decide who sees a [course](../features/courses.md#who-reads-a-course), give it a cover, choose whether it ends with a quiz and take it away again. Onda has no screen for this. The admin works in Supabase Studio.
 
 ## Prerequisites
 
@@ -60,6 +60,18 @@ Sign in to Supabase Studio. Have the course id from `public.courses`, and each m
    values ('<file id>', 'course_cover', 'cover.png', 'image/png', <size>, 'verified', now());
    update public.courses set cover_file_id = '<file id>' where id = '<course id>';
    ```
+
+### Turn the course quiz on or off
+
+A new course has the [course quiz](../features/courses.md#course-quiz) on.
+
+1. The admin turns it off, at any time. To turn it on again, they set `true`.
+
+   ```sql
+   update public.courses set has_final_quiz = false where id = '<course id>';
+   ```
+
+2. The course map stops offering the quiz at the next visit. Learning records stay.
 
 ### Unpublish and publish again
 

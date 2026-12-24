@@ -3,7 +3,7 @@ title: "public.courses"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-24
 related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
@@ -21,6 +21,7 @@ One ordered path through existing lessons. **Built.**
 | `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `everyone`. |
 | `cover_file_id` | `uuid` | _Nullable._ FK to `public.files`. The cover image. |
 | `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
+| `has_final_quiz` | `boolean` | Default `true`. Whether a finished course offers its [quiz](../../features/courses.md#course-quiz). |
 | `published_at` | `timestamptz` | _Nullable._ When the course was last published. |
 | `is_deleted`, `deleted_at`, `deleted_by` | Multiple | Soft-delete trio. |
 | `created_at`, `created_by`, `updated_at`, `updated_by` | Multiple | Audit fields. |

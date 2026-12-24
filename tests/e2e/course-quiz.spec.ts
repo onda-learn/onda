@@ -1,0 +1,91 @@
+import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { insert, lessonTree, newCaller, publish, service, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
+
+type Messages = Record<string, Record<string, string>>
+const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
+const m = (key: string) => {
+  const [group, name] = key.split('.')
+  return en[group!]![name!]!
+}
+
+test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
+
+// A published course of two one-question lessons, and a fresh member who finished both.
+async function setUp() {
+  const email = `e2e-${crypto.randomUUID()}@example.test`
+  const password = `pw-${crypto.randomUUID()}`
+  const created = await service.auth.admin.createUser({ email, password, email_confirm: true })
+  if (created.error) throw new Error(created.error.message)
+  const id = created.data.user.id
+  await update('members', { id }, { display_name: 'Lan' })
+
+  const publisher = (await newCaller({ is_admin: true })).id
+  const courseId = (await insert('courses', { title: 'Quiz course', status: 'published' })).id as string
+  const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
+  const questions: { id: string; prompt: string }[] = []
+  for (const position of [1, 2]) {
+    const tree = await lessonTree()
+    const prompt = `Question of lesson ${position}`
+    const { data } = await service.from('quiz_questions').select('content').eq('id', tree.questionId).single()
+    await update('quiz_questions', { id: tree.questionId }, { content: { ...data!.content, prompt } })
+    await publish(tree.lessonId, publisher)
+    await insert('lecture_lessons', {
+      lecture_id: lectureId,
+      course_id: courseId,
+      lesson_id: tree.lessonId,
+      position,
+    })
+    for (const activityId of [tree.videoId, tree.quizId])
+      await insert('activity_progress', { member_id: id, activity_id: activityId, lesson_id: tree.lessonId })
+    questions.push({ id: tree.questionId, prompt })
+  }
+  return { member: { id, email, password }, map: `/courses/${courseId}`, questions }
+}
+
+const quizLink = (page: Page) => page.getByRole('link', { name: m('courseMap.quiz') })
+const question = (page: Page, prompt: string) => page.getByRole('heading', { level: 1, name: prompt })
+
+// The first choice of a `lessonTree` question is the correct one.
+async function answer(page: Page) {
+  await page
+    .getByRole('group', { name: m('quiz.choices') })
+    .getByRole('button')
+    .first()
+    .click()
+  await page.getByRole('button', { name: m('quiz.check'), exact: true }).click()
+  await page.getByRole('link', { name: m('quiz.continue') }).click()
+}
+
+test('a member takes the quiz of a finished course, keeps the question on reload and returns to the map', async ({
+  page,
+}) => {
+  const { member, map, questions } = await setUp()
+  await signInAs(page, member)
+  await page.goto(map)
+  await expect(quizLink(page)).toBeVisible()
+  await quizLink(page).click()
+
+  await expect(question(page, questions[0]!.prompt)).toBeVisible()
+  await answer(page)
+
+  await expect(question(page, questions[1]!.prompt)).toBeVisible()
+  const url = page.url()
+  await page.reload()
+  await expect(question(page, questions[1]!.prompt)).toBeVisible()
+  expect(page.url()).toBe(url)
+  await answer(page)
+
+  await expect(page.getByRole('heading', { level: 1, name: m('courseQuiz.doneTitle') })).toBeVisible()
+  const attempts = await service.from('question_attempts').select('question_id').eq('member_id', member.id)
+  expect(attempts.data!.map((a) => a.question_id).sort()).toEqual(questions.map((q) => q.id).sort())
+
+  // The header exit carries the same name; the last one is the screen's main action.
+  await page
+    .getByRole('link', { name: m('courseQuiz.toMap') })
+    .last()
+    .click()
+  await expect(page).toHaveURL(new RegExp(`${map}$`))
+  await expect(quizLink(page)).toBeVisible()
+})

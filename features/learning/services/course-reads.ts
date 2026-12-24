@@ -7,7 +7,7 @@ import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
 export type CourseMapView = {
-  course: { id: string; title: string; description: string | null; theme: Theme }
+  course: { id: string; title: string; description: string | null; theme: Theme; hasFinalQuiz: boolean }
   map: CourseMap
 }
 
@@ -24,7 +24,7 @@ export async function getCourseMap(
 
   const course = await client
     .from('courses')
-    .select('id, title, description, theme')
+    .select('id, title, description, theme, has_final_quiz')
     .eq('id', courseId)
     .eq('status', 'published')
     .maybeSingle()
@@ -61,7 +61,8 @@ export async function getCourseMap(
     activityCounts: Object.fromEntries(lessons.data.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
     completedCounts: countCompleted(progress.data),
   })
-  return ok({ course: { ...course.data, theme: toTheme(course.data.theme) }, map })
+  const { has_final_quiz: hasFinalQuiz, theme, ...row } = course.data
+  return ok({ course: { ...row, theme: toTheme(theme), hasFinalQuiz }, map })
 }
 
 // The published course that places a lesson, for the way back from its summary. A lesson in several courses names the first by id.

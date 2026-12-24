@@ -11,7 +11,11 @@ const { stars, streak } = oceans.small
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('course-map'), (await searchParams).state)
-  const view = (theme: Theme, map: typeof midway, more: { travelFrom?: string; showStage?: boolean } = {}) => (
+  const view = (
+    theme: Theme,
+    map: typeof midway,
+    more: { travelFrom?: string; showStage?: boolean; quizHref?: string } = {},
+  ) => (
     <CourseMapView
       title="Everyday conversations"
       theme={theme}
@@ -28,7 +32,7 @@ export default async function Page({ searchParams }: StudioProps) {
       </ScreenShell>
     )
   }
-  if (state === 'complete') return view('space', finished)
+  if (state === 'complete') return view('space', finished, { quizHref: '/studio/course-quiz' })
   if (state === 'long') return view('islands', longMidway)
   // The stage card as a dialog on a phone (it is always in the left column on a wide screen), and the marker on its way from the last finished stop.
   if (state === 'stage') return view('islands', midway, { showStage: true })
