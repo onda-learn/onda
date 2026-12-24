@@ -4,7 +4,7 @@
 
 [project]
 name = "Onda"            # package.json
-updated = "2026-12-23"   # bump whenever any value here changes
+updated = "2026-12-24"   # bump whenever any value here changes
 locales = ["vi", "en"]   # messages/vi.json, messages/en.json; installation default from ONDA_DEFAULT_LOCALE
 
 [apps.web]               # package.json script "dev"

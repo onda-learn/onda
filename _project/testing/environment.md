@@ -3,7 +3,7 @@ title: "Testing — Environment Knowledge for Onda's Local Dev Stack"
 type: reference
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-24
 related:
   - environment.toml
   - verification-queries.md

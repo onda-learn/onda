@@ -60,7 +60,7 @@ describe('verifyCode', () => {
   it('gives one error for a wrong, a used and an unknown-email code, and no session (E08-REQ-12.2)', async () => {
     const a = await withCode()
     const wrong = fresh()
-    const wrongCode = await verifyCode(wrong, { email: a.email, code: a.code === '000000' ? '000001' : '000000' })
+    const wrongCode = await verifyCode(wrong, { email: a.email, code: a.code === '00000000' ? '00000001' : '00000000' })
     expect(wrongCode).toEqual({ success: false, error: 'unauthenticated' })
     expect(await hasSession(wrong)).toBe(false)
 
