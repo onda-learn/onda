@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.3.0
+
+- Learners who finish a course can take a quiz drawn from its lessons.
+- Admins turn that quiz on or off for each course, in Supabase Studio.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.3.0/docs/workflows/upgrade-onda.md) apply it.
+
+Every existing course gets the quiz. To leave a course without it, [turn its quiz off](https://github.com/onda-learn/onda/blob/v0.3.0/docs/workflows/manage-course.md#turn-the-course-quiz-on-or-off) after the upgrade.
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.2.0
 
 - Operators can send Mây's steps to an OpenTelemetry platform.
