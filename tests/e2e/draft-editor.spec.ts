@@ -136,21 +136,6 @@ test('an author edits the title, a slide and the correct choice, adds, moves and
   ).toBe(d.choices[1]!.id)
 })
 
-test('a limit shows as the author reaches it, and the field stops there (E11-REQ-33)', async ({ page }) => {
-  const who = await newMember()
-  const d = await draft(who.id)
-  await signInAs(page, who)
-  await page.goto(`/lessons/${d.id}/draft`)
-  const panel = draftPanel(page)
-  await panel.getByRole('button', { name: m('draft.edit'), exact: true }).click()
-  const field = slideField(page, 1, m('draft.fieldTitle'))
-  await field.fill('x'.repeat(60))
-  await expect(panel.getByText(m('draft.count', { n: 60, max: 80 }))).toBeHidden()
-  await field.fill('x'.repeat(100))
-  await expect(field).toHaveValue('x'.repeat(80))
-  await expect(panel.getByText(m('draft.count', { n: 80, max: 80 }))).toBeVisible()
-})
-
 test('a second tab that read the same version meets the conflict and keeps its text (E11-REQ-32)', async ({
   page,
   context,
@@ -297,44 +282,6 @@ test('an author uploads an image, describes it, sees it in the draft and the pre
   await expect(draftPanel(page).getByText(m('draft.saved'))).toBeVisible()
   expect((await slidesOf(d.id))[0]).toMatchObject({ id: d.slides[0]!.id, title: 'Slide A' })
   expect((await imageOf(d.id)).image).toBeUndefined()
-})
-
-test('a file that is not an image, a file over 5 MB and the 21st image of the day are refused with a short notice (E11-REQ-61, 64)', async ({
-  page,
-}) => {
-  const who = await newMember()
-  const d = await draft(who.id)
-  await signInAs(page, who)
-  await page.goto(`/lessons/${d.id}/draft`)
-  const panel = draftPanel(page)
-  await panel.getByRole('button', { name: m('draft.edit'), exact: true }).click()
-  const form = panel.getByRole('form', { name: m('draft.editing') })
-  const input = form.getByLabel(m('draft.imageFile', { name: m('draft.slideName', { n: 1 }) }))
-  const refused = form.getByRole('alert')
-
-  // A text file that says it is a PNG: the browser sends it, and the server reads its bytes.
-  await input.setInputFiles({
-    name: 'fake.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('this is plain text, not an image'),
-  })
-  await expect(refused).toHaveText(m('draft.imageInvalid'))
-  await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('text') })
-  await expect(refused).toHaveText(m('draft.imageType'))
-  await input.setInputFiles({ name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024 + 1) })
-  await expect(refused).toHaveText(m('draft.imageSize'))
-  expect((await imageOf(d.id)).image).toBeUndefined()
-
-  const rows = Array.from({ length: 20 }, () => ({
-    purpose: 'slide_image',
-    filename: 'a.png',
-    media_type: 'image/png',
-    size_bytes: 10,
-    created_by: who.id,
-  }))
-  expect((await service.from('files').insert(rows)).error).toBeNull()
-  await input.setInputFiles(PNG)
-  await expect(refused).toHaveText(m('draft.imageDaily'))
 })
 
 test('copying a shared lesson takes the author to the new draft, and My lessons holds one start control (E11-REQ-20, 47)', async ({

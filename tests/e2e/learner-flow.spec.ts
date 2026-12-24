@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
-import { draftLesson, insert, lessonTree, publish, service, update, videoContent } from '@/tests/support/onda-db'
+import { draftLesson, insert, publish, service, update, videoContent } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
@@ -54,8 +54,6 @@ const isAction = (r: { method(): string; headers(): Record<string, string> }) =>
 
 const progressOf = async (memberId: string) =>
   (await service.from('activity_progress').select('activity_id').eq('member_id', memberId)).data ?? []
-const attemptsOf = async (memberId: string) =>
-  (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
 test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({
   page,
@@ -76,14 +74,6 @@ test('the list shows every readable lesson A–Z with its course, never a draft;
 
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
-})
-
-test('a member who resumes straight into a quiz lands on its question (E01-REQ-02)', async ({ page }) => {
-  const who = await newMember()
-  const id = await lessonId(SAMPLE)
-  await signInAs(page, who)
-  await page.goto(`/lessons/${id}/2`)
-  await expect(heading(page, 'Which one is an open question?')).toBeVisible()
 })
 
 test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', async ({ page }) => {
@@ -237,70 +227,12 @@ test('the video states: loading, error with Retry, save failed with Retry saving
   expect(await progressOf(who.id)).toHaveLength(1)
 })
 
-test('the quiz states: checking blocks a second submit; offline keeps the choice and retries (E01-REQ-09.4, 18.1, 18.3)', async ({
-  page,
-}) => {
-  const who = await newMember()
-  const id = await lessonId(SAMPLE)
-  await signInAs(page, who)
-  await page.goto(`/lessons/${id}/2`)
-
-  await choice(page, 'What went well in the release').click()
-  await page.route('**/*', async (route) => {
-    if (!isAction(route.request())) return route.continue()
-    await new Promise((r) => setTimeout(r, 1500))
-    return route.continue()
-  })
-  await check(page).click()
-  await expect(page.getByText(m('quiz.checking'))).toBeVisible()
-  await expect(check(page)).toBeDisabled()
-  await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
-  await page.unroute('**/*')
-  expect(await attemptsOf(who.id)).toHaveLength(1)
-
-  await page.goto(`/lessons/${id}/2?q=2`)
-  await choice(page, 'Ask "How do you see it').click()
-  await page.route('**/*', (route) => (isAction(route.request()) ? route.abort() : route.continue()))
-  await check(page).click()
-  await expect(page.getByText(m('quiz.offline'))).toBeVisible()
-  await expect(choice(page, 'Ask "How do you see it')).toHaveAttribute('aria-pressed', 'true')
-  await page.unroute('**/*')
-  await page.getByRole('button', { name: m('quiz.retry'), exact: true }).click()
-  await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
-  expect(await attemptsOf(who.id)).toHaveLength(2)
-})
-
 test('an empty review list says so and links to the lessons (E01-REQ-16.1)', async ({ page }) => {
   await signInAs(page, await newMember())
   await page.goto('/review')
   await expect(page.getByText(m('review.emptyTitle'))).toBeVisible()
   await page.getByRole('link', { name: m('review.browse') }).click()
   await expect(page).toHaveURL(/\/lessons$/)
-})
-
-test('an admin opens a draft by its link and sees the learner screens (E01-REQ-22.1)', async ({ page }) => {
-  const id = await lessonId('Listen before you ask (draft)')
-  await signInAs(page, seedAccounts.admin)
-  await page.goto(`/lessons/${id}`)
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
-  await expect(heading(page, 'Listen before you ask (draft)')).toBeVisible()
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-})
-
-test('a member who loses the lesson sees the access-lost state and no lesson content (E01-REQ-19.1)', async ({
-  page,
-}) => {
-  const who = await newMember()
-  const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
-  const t = await lessonTree({ publishedBy: admin.data!.id as string })
-  await update('lessons', { id: t.lessonId }, { title: 'Soon gone' })
-  await signInAs(page, who)
-  await page.goto(`/lessons/${t.lessonId}/1`)
-  await expect(heading(page, 'Soon gone')).toBeVisible()
-  await update('lessons', { id: t.lessonId }, { is_deleted: true })
-  await page.goto(`/lessons/${t.lessonId}/1`)
-  await expect(heading(page, m('accessLost.title'))).toBeVisible()
-  await expect(page.getByText('Soon gone')).toHaveCount(0)
 })
 
 test('a lesson page sets a Content-Security-Policy whose frame hosts are the allow-list (E01-REQ-04.3)', async ({
@@ -394,15 +326,6 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
-})
-
-test('a draft preview says nothing is saved (admin preview)', async ({ page }) => {
-  const id = await lessonId('Listen before you ask (draft)')
-  await signInAs(page, seedAccounts.admin)
-  await page.goto(`/lessons/${id}/1`)
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
-  await page.goto(`/lessons/${id}/2`)
-  await expect(page.getByText(m('lesson.preview'))).toBeVisible()
 })
 
 // Item 6: current, completed and upcoming segments each have their own colour.

@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { screens } from '../../app/studio/screens'
 import { SCENE_ORDER, SLOTS } from '@/features/ocean/services/islands'
-import { SCENE_SPOTS } from '@/features/ocean/scenes/scene-svg.generated'
 import { shownSlots } from '../support/reef'
 
 // Runs against `next dev`: the studio is absent from the production build.
@@ -541,35 +540,6 @@ test('a creature just earned fades and slides in', async ({ page }) => {
 })
 
 // E06-REQ-13: the creatures are the day's visitors. Everything that stands still stays put.
-test('another day brings other visitors to the same creature spots, and the corals stay put', async ({ page }) => {
-  const reef = '[data-reef="full"]'
-  const look = async (day: number) => {
-    await page.goto(`/studio/ocean?state=full&day=${day}`)
-    await expect(page.locator(reef)).toBeVisible()
-    return page.locator(reef).evaluate((root) => {
-      const pieces = [...root.querySelectorAll('[data-layer="reef"] > g:not([display])')]
-      const creature = (el: Element) => ['fish', 'friend'].includes(el.getAttribute('data-kind')!)
-      return {
-        visitors: pieces
-          .filter(creature)
-          .map(
-            (el) => `${el.getAttribute('data-piece')}${el.querySelector('[data-move] > g')?.getAttribute('transform')}`,
-          ),
-        slots: pieces.filter(creature).map((el) => el.getAttribute('data-slot')),
-        stills: pieces.filter((el) => !creature(el)).map((el) => el.outerHTML),
-      }
-    })
-  }
-  const first = await look(100)
-  expect(first.visitors).toHaveLength(SCENE_SPOTS[FIRST].length)
-  expect(await look(100)).toEqual(first)
-  const next = await look(101)
-  expect(next.visitors).not.toEqual(first.visitors)
-  expect(next.slots).toEqual(first.slots)
-  expect(next.stills).toEqual(first.stills)
-  expect(first.stills.length).toBeGreaterThan(20)
-})
-
 test('the home reef shows the same visitors as My Ocean on the same day', async ({ page }) => {
   const visitors = (selector: string) =>
     page

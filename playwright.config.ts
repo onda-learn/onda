@@ -31,10 +31,12 @@ export default defineConfig({
       testMatch: /may(-memory)?\.spec|draft-editor\.spec/,
       use: { ...devices['Pixel 7'], baseURL: `http://localhost:${mayApp}` },
     },
-    // The studio exists only under `next dev`.
+    // The studio exists only under `next dev`. Its mocks hold no data, so its tests share nothing and a shard may
+    // take part of the file. The visual run is listed only when asked for: its skipped tests would fill a shard.
     {
       name: 'studio',
-      testMatch: /studio\.spec/,
+      testMatch: process.env.ONDA_VISUAL ? /studio\.spec/ : /\/studio\.spec/,
+      fullyParallel: true,
       timeout: 90_000,
       use: { ...devices['Pixel 7'], baseURL: `http://localhost:${dev}` },
     },
