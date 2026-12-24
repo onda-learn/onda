@@ -70,3 +70,15 @@ describe.each(['en', 'vi'] as const)('the %s starter course', (language) => {
     }
   })
 })
+
+it('supplies explicit defaults for courses in a batch insert', () => {
+  const course = { title: 'Example', theme: 'space' as const, description: '', lectures: [] }
+  const batch = prepareContent(
+    { lessons: [], courses: [course, { ...course, title: 'Second', is_featured: true }] },
+    crypto.randomUUID(),
+  )
+  expect(batch.courses.map((c) => c.row)).toMatchObject([
+    { is_featured: false, cover_preset: null },
+    { is_featured: true, cover_preset: null },
+  ])
+})

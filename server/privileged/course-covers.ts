@@ -47,14 +47,14 @@ export async function courseCoverUrls(
     .eq('is_deleted', false)
   if (fileError) {
     console.error(`course-covers files: ${fileError.code}: ${fileError.message}`)
-    return fail('unavailable')
+    return covers.size ? ok(covers) : fail('unavailable')
   }
   const urls = await signReads(
     deps.service,
     files.map((f) => ({ id: f.id, purpose: 'course_cover' as const })),
     READ_URL_SECONDS,
   )
-  if (!urls.success) return urls
+  if (!urls.success) return covers.size ? ok(covers) : urls
   for (const [courseId, fileId] of uploads) {
     const url = urls.data.get(fileId)
     if (url) covers.set(courseId, url)

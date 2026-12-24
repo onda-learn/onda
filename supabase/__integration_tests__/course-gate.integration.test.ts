@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import * as storage from '@/server/privileged/storage'
 import { courseCoverUrl, courseCoverUrls } from '@/server/privileged/course-covers'
 import { rateFlashcard, readReviewSession } from '@/server/privileged/review-records'
 import { storeObject } from '@/server/privileged/storage'
@@ -447,6 +448,20 @@ describe('the course cover', () => {
     expect(await url(other, free)).toEqual({ success: true, data: null })
     await update('courses', { id: courseId }, { status: 'unpublished' })
     expect(await url(courseMember, courseId)).toEqual({ success: true, data: null })
+  })
+
+  it('keeps presets when signing uploads fails', async () => {
+    const preset = await newCourse('everyone', 'published', false)
+    const uploaded = await newCourse('everyone', 'published', false)
+    await update('courses', { id: preset }, { cover_preset: 'palm' })
+    await update('courses', { id: uploaded }, { cover_file_id: await cover() })
+    const sign = vi.spyOn(storage, 'signReads').mockResolvedValueOnce({ success: false, error: 'unavailable' })
+    try {
+      const result = await courseCoverUrls({ member: other.client, service }, other.id, [preset, uploaded])
+      expect(result.success && result.data).toEqual(new Map([[preset, '/course-covers/palm.webp']]))
+    } finally {
+      sign.mockRestore()
+    }
   })
 
   it('is signed in one call only for the courses the caller reads', async () => {
