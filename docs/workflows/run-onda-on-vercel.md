@@ -21,7 +21,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 ## Prerequisites
 
-- A published [release](https://github.com/onda-learn/onda/releases). The steps use `0.3.0`.
+- A published [release](https://github.com/onda-learn/onda/releases). The steps use `0.4.0`.
 - A Vercel plan that allows the organization's use. The Hobby plan is for personal, non-commercial use. Its quota does not cover a worker that runs all month.
 - A Supabase Cloud project, in a region close to a Vercel region.
 - A computer with Git and Docker, for the database commands.
@@ -36,7 +36,7 @@ The operator does every step.
 2. In a clone of the fork, create the `production` branch from the release:
 
    ```bash
-   git switch -c production v0.3.0
+   git switch -c production v0.4.0
    cp vercel.example.json vercel.json
    ```
 
@@ -50,7 +50,7 @@ The operator does every step.
 5. Bring the database to the release:
 
    ```bash
-   docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.3.0 node server/migrations/main.ts
+   docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.4.0 node server/migrations/main.ts
    ```
 
 6. Set up Supabase Auth as in step 6 of [Install Onda](install-onda.md#flow).
@@ -60,7 +60,7 @@ The operator does every step.
    - Add `ENABLE_EXPERIMENTAL_COREPACK` with the value `1`. Vercel then uses the pnpm version in `package.json`.
    - Deploy.
 8. In the project settings, check that the production branch is `production`. Add the domain, and use it as the Site URL in Supabase Auth.
-9. Check that `https://<address>/api/health` answers `{"version":"0.3.0","database":"match"}`.
+9. Check that `https://<address>/api/health` answers `{"version":"0.4.0","database":"match"}`.
 10. Open the project's Daemons page. Check that it shows one running `worker`, and that its log says `worker ready`.
 11. Invite the first admin and load the starter course, as in the last two steps of [Install Onda](install-onda.md#flow).
 
@@ -74,9 +74,9 @@ Members can see errors between steps 3 and 4.
 4. Merge the release and push. Vercel deploys the web app and the worker:
 
    ```bash
-   git fetch https://github.com/onda-learn/onda.git tag v0.3.0
+   git fetch https://github.com/onda-learn/onda.git tag v0.4.0
    git switch production
-   git merge v0.3.0
+   git merge v0.4.0
    git push
    ```
 
