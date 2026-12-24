@@ -28,16 +28,16 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 ## Flow
 
-1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.2.0`.
+1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.3.0`.
 2. From Supabase, note the API address, the publishable key, the secret key and the direct Postgres connection string. On Supabase Cloud the direct address needs IPv6. Without IPv6, use the session pooler string, port 5432. A transaction pooler address does not work.
 3. On the server, fetch the two files of that release:
 
    ```bash
-   curl -fsSLo compose.yaml https://raw.githubusercontent.com/onda-learn/onda/v0.2.0/compose.example.yaml
-   curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.2.0/.env.example
+   curl -fsSLo compose.yaml https://raw.githubusercontent.com/onda-learn/onda/v0.3.0/compose.example.yaml
+   curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.3.0/.env.example
    ```
 
-4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.2.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model, and the trace settings if you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work).
+4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.3.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model, and the trace settings if you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work).
 5. Bring the database to the release:
 
    ```bash
@@ -58,7 +58,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
    curl -fsS https://<address>/api/health
    ```
 
-   It answers `{"version":"0.2.0","database":"match"}`.
+   It answers `{"version":"0.3.0","database":"match"}`.
 9. [Invite](invite-member.md) the first member and [grant them admin rights](change-admin-access.md).
 10. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
 
@@ -71,7 +71,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
     The command is the same for Supabase Cloud and for a self-hosted stack. It reaches Supabase with `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, so it runs from any machine that has Docker and this `.env`:
 
     ```bash
-    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.2.0 node server/starter/main.ts
+    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.3.0 node server/starter/main.ts
     ```
 
 ## Result
