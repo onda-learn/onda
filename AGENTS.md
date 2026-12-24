@@ -58,6 +58,18 @@ These rules apply to every agent and workflow, including BMad. Onda maintains it
 - Before finishing, check both indexes, links and diagrams. Keep `Planned` and `Built` accurate. Distinguish proposals from approved behavior. Leave unaffected pages unchanged.
 - In a read-only review, report missing or conflicting documentation with the affected paths.
 
+### What a business page holds
+
+- A page in `docs/features/` or `docs/workflows/` states behavior and business rules: who may do what, what a member gets, limits and failure paths.
+- Leave out layout, breakpoints, motion, focus and other screen detail. The code and the `onda-design-system` skill hold them. Name a control only when a member needs the name to find the feature.
+- A stopgap is not a rule. When a task has no screen yet, say who may do it and that Onda has no screen for it. Put the manual steps, such as an edit in Supabase Studio, only in the operator's workflow page.
+
+### No contradictions
+
+- A page never contradicts the code. For behavior that is built, the code decides: when they disagree, check the code and fix the page.
+- Pages never contradict each other. Before you finish, search the other pages for each fact you wrote or changed. Fix each copy, or replace it with a link to the page that owns the fact.
+- When the code cannot settle a conflict, raise it with the maintainer. Do not pick a side in a page.
+
 ## Architecture
 
 ADR-0001 owns the stack and its reasons. `docs/adr/README.md` lists the decisions on access, files, agents, language and ingestion.
