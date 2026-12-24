@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Operators can send Mây's steps to an OpenTelemetry platform.
 - Sign-in codes are 8 digits, up from 6.
@@ -10,6 +10,13 @@
 New optional settings: `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` and `ONDA_TELEMETRY_CONTENT`. Unset, nothing changes.
 
 With `ONDA_SIGN_IN=otp`, set Auth's email code length to 8 when you upgrade. A 6-digit code no longer signs anyone in. [Sign-in codes](CONTRIBUTING.md#email-links) says where.
+
+No database migration is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
 
 ## 0.1.0
 
