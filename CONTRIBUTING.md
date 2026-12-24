@@ -9,6 +9,13 @@ Thank you for helping. Onda is in its early concept and architecture stage, so i
 - **Security problems:** follow [SECURITY.md](SECURITY.md). Never open a public issue.
 - **Large changes:** agree on the approach in an issue first, so your work is not wasted.
 
+## Find something to build
+
+- Open issues labeled [`help wanted`](https://github.com/onda-learn/onda/labels/help%20wanted) are approved and unclaimed. The pinned Roadmap issue gives their order.
+- Each issue links to the feature page that holds its rules.
+- Comment on the issue to claim it. A maintainer assigns it to you.
+- For a feature that is not listed, start a Discussion. A maintainer turns an approved idea into an issue.
+
 ## Licensing of contributions
 
 Onda is source-available, not OSI-approved open source. It is free for internal use, and commercial use is paid. See [LICENSE.md](LICENSE.md) and [COMMERCIAL.md](COMMERCIAL.md).
