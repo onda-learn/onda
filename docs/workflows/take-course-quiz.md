@@ -23,18 +23,22 @@ Finish every lesson of a course whose quiz is on.
 
 ## Flow
 
-1. The learner opens the course map. It shows that the course is done and offers the quiz.
-2. The learner opens the quiz. Onda draws one Quiz from each lesson and shows the first question.
+1. The learner opens the course map of the finished course.
+2. The learner opens the quiz. Onda draws one Quiz from each lesson.
 3. The learner submits an answer. The server scores it and Onda explains the result.
-4. After a wrong answer, the learner tries again, continues or goes back to that lesson's video or slides.
-5. After the last question, Onda says the quiz is done. The learner returns to the map or takes the quiz again with a new draw.
+4. After a wrong answer, the learner chooses what to do next:
+   - "Try again" answers the same question again.
+   - "Continue" goes on.
+   - "See it again" goes back to the lesson's video or slides before that question.
+5. After the last question, Onda says the quiz is done. The learner returns to the map, or takes the quiz again with a new draw.
 
 ## Result
 
-Finish a course, take its quiz and check that Onda asks questions from each lesson, in course order. Reload the page in the middle and check that the same question is there.
+Finish a course and take its quiz. Check that Onda asks questions from each lesson, in course order.
 
 ## Failures
 
+- If the page reloads, Onda keeps the same draw and the same question.
 - If an answer does not reach the server, Onda keeps the choice. Use Retry to send it again.
 - If the map offers no quiz, a lesson is not finished or an admin turned the quiz off.
-- If the course is no longer available, the link shows the not-found state.
+- If the course is no longer available, the link shows that it is not available.

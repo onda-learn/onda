@@ -25,15 +25,14 @@ An item of a lesson that is no longer available leaves review.
 
 ## Flashcards
 
-A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](companion.md#preparing-a-lesson) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. After the first draft, Mây says once that it can write them. Flashcards appear only in review, never among the lesson's videos and quizzes.
+A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](lesson-preparation.md) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. Flashcards appear only in review, never among the lesson's videos and quizzes.
 
 ## The daily session
 
-- A session holds at most three items.
-- Onda picks the items that are due, the longest-waiting first, and shows them in random order. Questions and flashcards mix.
-- With nothing due, the Review screen says so and offers a lesson.
-- The home page and the Review screen offer the session when one is waiting, with no number.
-- After the last item Onda says the review is done and offers a lesson.
+- A learner rates at most three items a day. A session holds what is left of the three.
+- Onda picks the items that are due, the longest-waiting first. It mixes questions and flashcards in random order.
+- The home page and the Review screen offer the session while an item is due and the learner rated fewer than three that day.
+- With nothing due, or with three items rated, there is no session for the rest of that day.
 - A learner can stop after any item. What they rated is kept.
 - The older [review list](learning-progress.md#resuming-and-reviewing) stays: a learner can still open any question they answered.
 
@@ -41,9 +40,9 @@ A flashcard has a front and a back, both short text. The lesson's author [asks M
 
 | Item | The learner | Counts as |
 | --- | --- | --- |
-| Question, wrong | Answers. The server scores it. Onda shows the feedback and offers the video before that question's quiz. | Again |
+| Question, wrong | Answers. The server scores it. Onda shows the feedback. The learner can go back to the last Video or Slides before that quiz. | Again |
 | Question, correct | Answers, then says how it felt: Hard, Good or Easy. | Hard, Good or Easy |
-| Flashcard | Reads the front, recalls, turns the card, then rates Again, Hard, Good or Easy. | The rating |
+| Flashcard | Reads the front, recalls, checks the back, then rates Again, Hard, Good or Easy. | The rating |
 
 Onda does not ask a learner to rate a wrong answer. A learner who guessed right can say Hard.
 
@@ -65,7 +64,7 @@ Leaving creates no debt, as in the rest of Onda.
 
 A rated item counts as learning that day for the [daily star and the streak](my-ocean.md).
 
-Finishing the day's review earns 1 star, once per day. The review is finished when the learner has rated every item Onda offered that day and none is left. Stopping midway earns none. The end of the session shows the star.
+Finishing the day's review earns 1 star, once per day. The review is finished when the learner has rated every item Onda offered that day and none is left. Stopping midway earns none.
 
 A review earns less than a new lesson, which earns 3 stars and a piece of the reef. Untested: whether a star for review helps people return or adds pressure.
 
@@ -77,6 +76,6 @@ Only the learner sees their review items, ratings and schedule. The rules of [pr
 
 - Recalling an answer and then seeing the correction helps people remember it later. [Retrieval practice findings](../research/01-learning-science/ls3/findings.md).
 - A later attempt beats repeating at once, and a gap of a day is a sound first step. [Spacing findings](../research/01-learning-science/ls4/findings.md).
-- Watching a video again is not recall. It serves as the correction after a wrong answer.
+- To watch a video again is not recall. It serves as the correction after a wrong answer.
 - Untested: whether a personal schedule beats a simple rule for workplace skills. The evidence for it comes from narrow material such as vocabulary. [Adaptive review findings](../research/04-ai-in-education/aie5/findings.md).
 - Untested: three items a day, the Hard, Good, Easy rating after a correct answer, and the star for a finished review.

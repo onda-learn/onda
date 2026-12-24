@@ -37,7 +37,7 @@ Run the narrow command for what you changed. CI runs them all.
 
 | Touching | Read |
 | --- | --- |
-| Anything under `docs/` | `docs/README.md` |
+| Anything under `docs/` | `docs/README.md`, then activate the `diataxis-writer` skill before you write |
 | Onda screens, components, interaction states or UI copy | Use the `onda-design-system` skill and its visual and interaction references. |
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
@@ -57,6 +57,20 @@ These rules apply to every agent and workflow, including BMad. Onda maintains it
 - In the same change, update affected pages or create missing ones. Put behavior, permissions and business rules in `docs/features/`. Put end-to-end steps, handoffs and failure paths in `docs/workflows/`. Link each workflow to the features that own its rules.
 - Before finishing, check both indexes, links and diagrams. Keep `Planned` and `Built` accurate. Distinguish proposals from approved behavior. Leave unaffected pages unchanged.
 - In a read-only review, report missing or conflicting documentation with the affected paths.
+
+### What a business page holds
+
+- A page in `docs/features/` or `docs/workflows/` states behavior and business rules: who may do what, what a member gets, limits and failure paths.
+- Leave out layout, breakpoints, motion, focus and other screen detail. The code and the `onda-design-system` skill hold them. Name a control only when a member needs the name to find the feature.
+- A stopgap is not a rule. When a task has no screen yet, say who may do it and that Onda has no screen for it. Put the manual steps, such as an edit in Supabase Studio, only in the operator's workflow page.
+
+### No contradictions
+
+- A page never contradicts the code. For behavior that is built, the code decides: when they disagree, check the code and fix the page.
+- One exception: the code may break a rule that a page states as a decision. That can be a defect. Report it to the maintainer, and leave the rule as it is.
+- Pages never contradict each other. Before you finish, search the other pages for each fact you wrote or changed. Fix each copy, or replace it with a link to the page that owns the fact.
+- When the code cannot settle a conflict, raise it with the maintainer. Do not pick a side in a page.
+- `docs/README.md` holds the full rule, under "When pages disagree".
 
 ## Architecture
 
@@ -90,7 +104,8 @@ These rules hold across all parts:
 
 ## Writing
 
-- Activate the `diataxis-writer` skill before you create, restructure or shorten a doc under `docs/`. Keep one reader job per page.
+- Activate the `diataxis-writer` skill before you write in a doc under `docs/`: a new page, an added line, a restructure or a cut. Keep one reader job per page.
+- Add a fact once, on the page that owns it, and link to it from the others. Split a page that holds more than one subject. Do not let it grow.
 - Write repository docs in English: short sentences, plain words, one idea per sentence.
 - Keep personal values, research findings and untested ideas distinguishable.
 - Use the `no-ai-slop` skill to tighten prose that people will read. Use the `system-prompt-creator` skill before you write an agent's system prompt or skill.

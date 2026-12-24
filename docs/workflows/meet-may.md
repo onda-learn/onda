@@ -3,7 +3,7 @@ title: Meet Mây
 type: workflow
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-24
 description: "How a new learner meets Mây on their first visit, and what Mây keeps from that talk."
 audience: [learner]
 shipped: true
@@ -21,17 +21,20 @@ Let a new learner and Mây get to know each other, under the [companion rules](.
 
 ## Prerequisites
 
-The learner has finished [their first sign-in](invite-member.md). The organization has configured an AI model. The learner has not yet finished an activity, and has no conversation with Mây outside lessons.
+- The organization has configured an AI model.
+- The learner has finished [their first sign-in](invite-member.md).
+- The learner has not yet finished an activity.
+- The learner has no conversation with Mây outside lessons.
 
 ## Flow
 
 1. The learner reaches the home page for the first time.
-2. Onda opens Mây's conversation over the home page. Mây greets the learner by nickname, or by display name, and asks what work they do.
-3. The learner answers. Mây keeps the answer as a memory and asks what they want to get better at.
-4. The learner answers. Mây keeps that answer as a memory and closes in one short line.
-5. The learner returns to the home page with the return control.
+2. Onda opens Mây's conversation. Mây greets the learner by nickname, or by display name. It asks what work they do.
+3. The learner answers. Mây keeps the answer as a memory. It asks what they want to get better at.
+4. The learner answers. Mây keeps that answer as a memory. It closes in one short line.
+5. The learner returns to the home page.
 
-At any step the learner can skip. The conversation closes and the home page shows. The learner can also ignore a question and ask Mây something else.
+At any step the learner can skip and go to the home page. The learner can also ignore a question and ask Mây something else.
 
 ## Sequence
 
@@ -53,7 +56,8 @@ sequenceDiagram
 
 ## Failures
 
-- If a reply fails, one notice offers to try again. The learner can also skip.
+- If a reply fails, the learner can try again or skip.
 - If Mây cannot keep an answer, such as one about health or family, it says a kind word and goes on.
-- A learner who skipped, or whose greeting failed, opens Mây from the home page and tells it about themselves at any time. Onda does not open the meeting again.
-- With no AI model configured, nothing happens and the home page opens as before. A learner who has already finished an activity is not met as new when a model is configured later.
+- If the learner skipped or the greeting failed, Onda does not open the meeting again. The learner can open Mây from the home page at any time and tell it about themselves.
+- With no AI model configured, nothing happens. The home page opens as before.
+- If a model is configured later, Mây does not meet a learner who has already finished an activity as new.

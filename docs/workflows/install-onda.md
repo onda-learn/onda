@@ -21,15 +21,24 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 ## Prerequisites
 
-- A Supabase project in a version the [release notes](../../CHANGELOG.md) name: a Supabase Cloud project, or a [self-hosted stack](https://supabase.com/docs/guides/self-hosting/docker).
-- A server with Docker and Docker Compose, and a domain with HTTPS that forwards to port 3000.
+- A Supabase project in a version the [release notes](../../CHANGELOG.md) name. Use a Supabase Cloud project or a [self-hosted stack](https://supabase.com/docs/guides/self-hosting/docker).
+- A server with Docker and Docker Compose.
+- A domain with HTTPS that forwards to port 3000.
 - An SMTP account for sign-in emails.
 - Optional: a key for an OpenAI-compatible AI endpoint, or a local model. Without one, Onda runs without Mây.
 
 ## Flow
 
+The operator does every step.
+
 1. Choose a release from the [releases page](https://github.com/onda-learn/onda/releases) and read its notes. The steps below use `0.3.0`.
-2. From Supabase, note the API address, the publishable key, the secret key and the direct Postgres connection string. On Supabase Cloud the direct address needs IPv6. Without IPv6, use the session pooler string, port 5432. A transaction pooler address does not work.
+2. From Supabase, note four values:
+   - the API address;
+   - the publishable key;
+   - the secret key;
+   - the direct Postgres connection string.
+
+   On Supabase Cloud the direct address needs IPv6. Without IPv6, use the session pooler string, port 5432. A transaction pooler address does not work.
 3. On the server, fetch the two files of that release:
 
    ```bash
@@ -37,15 +46,25 @@ Give an organization its own [installation](../features/installation-and-upgrade
    curl -fsSLo .env https://raw.githubusercontent.com/onda-learn/onda/v0.3.0/.env.example
    ```
 
-4. Fill in `.env`. Each setting is explained there. Set `ONDA_VERSION=0.3.0`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, the language, the time zone and the sign-in method. Add the AI settings if you have a model, and the trace settings if you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work).
+4. Fill in `.env`. The file explains each setting.
+   - Set `ONDA_VERSION=0.3.0`.
+   - Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `DATABASE_URL`.
+   - Set the language, the time zone and the sign-in method.
+   - If you have a model, add the AI settings.
+   - If you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work), add the trace settings.
 5. Bring the database to the release:
 
    ```bash
    docker compose run --rm web node server/migrations/main.ts
    ```
 
-   It prints each file it applies.
-6. In Supabase Auth, turn off public signup. Set the Site URL to Onda's public address and add `<address>/auth/confirm` to the redirect list. Set SMTP and the three email templates as [Email links](../../CONTRIBUTING.md#email-links) describes. If `.env` sets `ONDA_SIGN_IN=otp`, also set Auth's email code length to 8, as the same section describes.
+   The command prints each file it applies.
+6. Set up Supabase Auth. [Email links](../../CONTRIBUTING.md#email-links) describes SMTP, the templates and the code length.
+   - Turn off public signup.
+   - Set the Site URL to Onda's public address.
+   - Add `<address>/auth/confirm` to the redirect list.
+   - Set SMTP and the three email templates.
+   - If `.env` sets `ONDA_SIGN_IN=otp`, set the email code length to 8.
 7. Start the web app and the worker:
 
    ```bash
@@ -66,9 +85,9 @@ Give an organization its own [installation](../features/installation-and-upgrade
     docker compose run --rm web node server/starter/main.ts
     ```
 
-    It loads the course in the language of `ONDA_DEFAULT_LOCALE`. Add `en`, `vi` or both to choose. It prints one line for each course.
+    The command loads the course in the language of `ONDA_DEFAULT_LOCALE`. To choose the language, add `en`, `vi` or both. The command prints one line for each course.
 
-    The command is the same for Supabase Cloud and for a self-hosted stack. It reaches Supabase with `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, so it runs from any machine that has Docker and this `.env`:
+    The command is the same for Supabase Cloud and for a self-hosted stack. It reaches Supabase with `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. You can therefore run it from any machine that has Docker and this `.env`:
 
     ```bash
     docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.3.0 node server/starter/main.ts
@@ -80,11 +99,13 @@ The first admin signs in on a phone and sees the home page. The version report s
 
 ## Failures
 
-- The database command stops and names a file: fix the cause it prints and run it again. Files applied before it stay applied.
-- The web app exits at start: its log names the missing setting.
-- The version report says `behind`: run the database command of the same release.
-- The version report says `ahead`: the database belongs to a newer release. Set `ONDA_VERSION` to that release.
-- No email arrives: check SMTP and the redirect list in Supabase.
-- The starter command says there is no admin: finish step 9, then run it again. It wrote nothing.
-- The starter command stops with an error: it removed what it wrote. Fix the cause it prints and run it again.
-- The starter command says a course is a draft: an earlier run was interrupted. In Supabase Studio, mark that course and its lessons as deleted, then run it again.
+| What you see | What to do |
+| --- | --- |
+| The database command stops and names a file. | Fix the cause it prints and run it again. Files applied before that file stay applied. |
+| The web app exits at start. | Read its log. The log names the missing setting. |
+| The version report says `behind`. | Run the database command of the same release. |
+| The version report says `ahead`. | The database belongs to a newer release. Set `ONDA_VERSION` to that release. |
+| No email arrives. | Check SMTP and the redirect list in Supabase. |
+| The starter command says there is no admin. | It wrote nothing. Finish step 9, then run it again. |
+| The starter command stops with an error. | It removed what it wrote. Fix the cause it prints and run it again. |
+| The starter command says a course is a draft. | An earlier run was interrupted. In Supabase Studio, mark that course and its lessons as deleted. Then run the command again. |

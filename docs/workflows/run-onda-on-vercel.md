@@ -22,13 +22,15 @@ Give an organization its own [installation](../features/installation-and-upgrade
 ## Prerequisites
 
 - A published [release](https://github.com/onda-learn/onda/releases). The steps use `0.3.0`.
-- A Vercel plan that allows the organization's use. The Hobby plan is for personal, non-commercial use, and its quota does not cover a worker that runs all month.
+- A Vercel plan that allows the organization's use. The Hobby plan is for personal, non-commercial use. Its quota does not cover a worker that runs all month.
 - A Supabase Cloud project, in a region close to a Vercel region.
 - A computer with Git and Docker, for the database commands.
 - An SMTP account for sign-in emails.
 - Optional: a key for an OpenAI-compatible AI endpoint.
 
 ## Install
+
+The operator does every step.
 
 1. Fork the repository on GitHub with all its branches and tags. A fork of a public repository is public: commit no secret.
 2. In a clone of the fork, create the `production` branch from the release:
@@ -38,8 +40,13 @@ Give an organization its own [installation](../features/installation-and-upgrade
    cp vercel.example.json vercel.json
    ```
 
-3. In `vercel.json`, set the Vercel region nearest to the database, in both `regions` and `instances`. Commit and push the branch. Make it the default branch of the fork.
-4. On your computer, copy `.env.example` to `.env` and fill it in as [Install Onda](install-onda.md#flow) describes. For `DATABASE_URL`, use the **session pooler** string of Supabase, port 5432. Vercel cannot reach the direct address, which needs IPv6. The transaction pooler, port 6543, does not work.
+3. Prepare the branch for Vercel.
+   - In `vercel.json`, set the Vercel region nearest to the database. Set it in both `regions` and `instances`.
+   - Commit and push the branch.
+   - Make it the default branch of the fork.
+4. On your computer, copy `.env.example` to `.env`. Fill it in as [Install Onda](install-onda.md#flow) describes. For `DATABASE_URL`, use the **session pooler** string of Supabase, port 5432.
+   - Vercel cannot reach the direct address, which needs IPv6.
+   - The transaction pooler, port 6543, does not work.
 5. Bring the database to the release:
 
    ```bash
@@ -47,10 +54,14 @@ Give an organization its own [installation](../features/installation-and-upgrade
    ```
 
 6. Set up Supabase Auth as in step 6 of [Install Onda](install-onda.md#flow).
-7. In Vercel, import the fork. Keep the root directory at the repository root. Add every setting of `.env` except `ONDA_VERSION`, for the Production environment only. Add `ENABLE_EXPERIMENTAL_COREPACK` with the value `1`, so that Vercel uses the pnpm version in `package.json`. Deploy.
+7. In Vercel, import the fork.
+   - Keep the root directory at the repository root.
+   - Add every setting of `.env` except `ONDA_VERSION`, for the Production environment only.
+   - Add `ENABLE_EXPERIMENTAL_COREPACK` with the value `1`. Vercel then uses the pnpm version in `package.json`.
+   - Deploy.
 8. In the project settings, check that the production branch is `production`. Add the domain, and use it as the Site URL in Supabase Auth.
 9. Check that `https://<address>/api/health` answers `{"version":"0.3.0","database":"match"}`.
-10. Check that the project's Daemons page shows one running `worker`, and that its log says `worker ready`.
+10. Open the project's Daemons page. Check that it shows one running `worker`, and that its log says `worker ready`.
 11. Invite the first admin and load the starter course, as in the last two steps of [Install Onda](install-onda.md#flow).
 
 ## Upgrade
@@ -69,7 +80,7 @@ Members can see errors between steps 3 and 4.
    git push
    ```
 
-5. Repeat the two checks of steps 9 and 10.
+5. Repeat the two checks of steps 9 and 10 above.
 
 ## Result
 
@@ -77,9 +88,11 @@ The first admin signs in on a phone and Mây answers a message.
 
 ## Failures
 
-- The build cannot pull the image: check that the release exists and that its image is public.
-- The worker cannot reach the database: check that `DATABASE_URL` is the session pooler string.
-- Mây does not answer: read the worker's log, then check the AI settings.
-- A setting changed and nothing happened: deploy again. Vercel applies settings to new deployments only.
-- The daemon does not stay up: set the `worker` instances in `vercel.json` to `{}` and run the [worker service](../../compose.example.yaml) on a container host with the same `.env`.
-- To go back after an upgrade: restore the backup, then deploy the earlier release. There is no downgrade.
+| What you see | What to do |
+| --- | --- |
+| The build cannot pull the image. | Check that the release exists and that its image is public. |
+| The worker cannot reach the database. | Check that `DATABASE_URL` is the session pooler string. |
+| Mây does not answer. | Read the worker's log, then check the AI settings. |
+| A setting changed and nothing happened. | Deploy again. Vercel applies settings to new deployments only. |
+| The daemon does not stay up. | Set the `worker` instances in `vercel.json` to `{}`. Run the [worker service](../../compose.example.yaml) on a container host with the same `.env`. |
+| You must go back after an upgrade. | Restore the backup, then deploy the earlier release. There is no downgrade. |
