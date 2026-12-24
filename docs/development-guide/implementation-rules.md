@@ -3,8 +3,8 @@ title: "Implementation rules"
 type: reference
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
-related: [../README.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../data-models/README.md]
+updated: 2026-12-25
+related: [../README.md, ../adr/0006-agent-runs.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../data-models/README.md]
 tags: [development-guide, implementation, conventions, testing]
 ---
 
@@ -67,6 +67,23 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - Write seeds in TypeScript. Create an Auth user through the Admin API, never with raw SQL.
 - Never query inside a loop over the rows of another query. Fetch related rows in one batch.
 - Read the [data-model pages](../data-models/README.md) before you change a table, a policy or a function. Change the page in the same pull request.
+
+## Agent tools
+
+A tool gives the agent the most useful information in the fewest calls. Each model call and each tool call uses one of the run's limited steps ([ADR-0006](../adr/0006-agent-runs.md)). A run that uses them all ends with no reply.
+
+- Return what the agent needs for its next decision. A tool that reads a parent, such as a lesson, also says which parts exist, so the agent never probes for a part that is absent.
+- When a task can name several items, take a list and handle it in one call.
+- Read the batch with a fixed number of queries, whatever its size.
+- Cap the result. Past the cap, return one page and the argument that reads the next.
+- Name each item that the tool could not find or read.
+- An error says what the agent can do next, such as "This lesson has no slides. Read the video." It never reveals that something exists which the member may not read.
+- For a large group, return facts and counts, and point to a tool that pages through its items.
+- Say in the tool's description what one call returns and how to read the rest.
+- Test one call with many items, and a result past the cap.
+- When an eval case ends in `step_limit`, read the run's steps and fix the tool or the skill first. Raise the step limit last.
+
+These rules apply to a new tool and to a tool you change.
 
 ## Commands
 
