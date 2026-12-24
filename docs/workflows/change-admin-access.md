@@ -6,7 +6,7 @@ created: 2026-12-21
 updated: 2026-12-24
 description: "How an operator grants or revokes a member's admin rights."
 audience: [operator]
-shipped: false
+shipped: true
 related: [README.md, ../features/account-access.md, change-member-access.md]
 tags: [access, admin]
 ---
@@ -17,6 +17,8 @@ tags: [access, admin]
 
 Change a member’s [Onda admin rights](../features/account-access.md). The member keeps their access to learning.
 
+Onda has no screen for this yet. Until it has one, the operator edits the member's row by hand in Supabase Studio.
+
 ## Prerequisites
 
 The installation operator has access to Supabase Studio. The member has an active account.
@@ -25,28 +27,28 @@ The installation operator has access to Supabase Studio. The member has an activ
 
 1. The operator finds the member in Supabase Studio.
 2. The operator confirms the member's identity.
-3. The operator manually grants or revokes Onda admin rights. Use the same process to grant the first admin access during setup.
-4. The member tries to create a draft in Onda. After revocation, test with a session that was already open.
+3. The operator grants or revokes Onda admin rights on that row. Use the same process to grant the first admin access during setup.
+4. The member opens their profile in Onda. After revocation, test with a session that was already open.
 
 ## Sequence
 
 ```mermaid
 sequenceDiagram
     Operator->>Studio: Grant or revoke Onda admin rights
-    Member->>Onda: Create a draft
+    Member->>Onda: Open profile
     Onda->>Server: Check current admin rights
     alt Admin rights granted
-        Server-->>Onda: Allow creation
-        Onda-->>Member: Show draft
+        Onda-->>Member: Show "Lessons to review"
     else Admin rights revoked
-        Server-->>Onda: Deny creation
-        Onda-->>Member: Show access denied
+        Onda-->>Member: Show the profile without it
     end
 ```
 
 ## Result
 
-An admin can create a draft without Studio access. After revocation, the next server check blocks draft creation. The member can still open permitted published lessons.
+- An admin sees "Lessons to review" on their profile. A member who is not an admin does not.
+- After revocation, the next server check refuses an approval. This holds in an open session too.
+- The member can still open permitted published lessons.
 
 ## Failures
 

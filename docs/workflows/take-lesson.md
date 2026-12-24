@@ -28,23 +28,20 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 1. The learner signs in. Onda opens the [home page](../features/home-page.md).
 2. The learner opens a lesson in one of three ways. A lesson needs no enrollment.
    - Tap Keep learning. The lesson opens at its saved position.
-   - Open a [course map](../features/courses.md#course-map) from a course card on Home or in Explore. Then continue from the current stop.
-   - Pick any lesson from the Lessons tab of the bottom bar.
-3. Onda shows the first activity or the saved position. It tells the learner who can see their progress.
+   - Open a [course map](../features/courses.md#course-map) from Home or Explore. Then continue from the current stop.
+   - Pick any lesson from Lessons.
+3. Onda shows the first activity or the saved position. [Practice and progress](../features/learning-progress.md) says who can see a learner's progress.
 4. The learner does the activity.
    - **Video.** The learner watches it. Under a video with [captions](../features/lesson-media.md#captions), they can choose the caption language or turn captions off.
-   - **[Slides](../features/lesson-activities.md#slides).** The learner moves by the controls, a swipe or the arrow keys.
+   - **[Slides](../features/lesson-activities.md#slides).** The learner goes through them to the last one.
 5. Onda leads to the next activity.
-   - A quiz follows a video: Onda shows the first question as soon as playback ends.
+   - A quiz follows a video: Onda shows the first question when playback ends.
    - Another video follows a video: the learner can start it.
    - The learner reaches the last slide: Onda saves the activity and offers the next one.
 6. In a quiz, the learner submits an answer. The server scores it. Onda explains the result.
 7. The learner retries or continues. Onda saves progress by activity.
-8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned, one line each. A repeat that earned nothing lists none.
-9. The learner leaves the summary.
-   - The back action leads to the home page.
-   - The learner can open [My Ocean](../features/my-ocean.md) from the summary or the home page. From a summary that earned a coral, that coral grows in once.
-   - The header link and other "back to lessons" links lead to the Lessons tab.
+8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
+9. The learner goes to the home page or opens [My Ocean](../features/my-ocean.md).
 
 The learner can stop at any step, sign out and return later.
 
@@ -68,20 +65,21 @@ sequenceDiagram
 ## Result
 
 - In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three.
-- Finish the last step. Check that the summary shows its reward lines.
+- Finish the last step. Check that the summary lists its rewards.
 - Open My Ocean. Check that the reef has one coral and a sentence that names the lesson.
-- Open the course map of a course that places the lesson. Check that the marker moved to the next stop.
+- Open the course map of a course that places the lesson. Check that the next stop is now the current one.
 
 ## Failures
 
 | What happens | Result, and how to continue |
 | --- | --- |
-| A video pauses or fails. | It stays incomplete. After a failure, use Retry to load it again. |
-| The link of an uploaded video expired. | Onda asks for a new link once and continues from where the video stopped. If that also fails, the learner sees the error notice. |
+| A video pauses or fails. | It stays incomplete. After a failure, use "Try again" to load it. |
+| The link of an uploaded video expired. | Onda asks for a new link once and continues from where the video stopped. If that also fails, use "Try again". |
 | The captions do not load. | The video plays without them. |
 | The next quiz does not appear automatically. | Use the manual quiz action. |
 | An answer does not reach the server. | Onda keeps the choice. Use Retry to send it again. |
 | A progress save fails, also at the last slide. | Use Retry saving. |
-| The lesson is deleted or your account is suspended. | Onda shows that the lesson is no longer available. It shows no lesson content. |
-| Mây cannot reply. | A short notice offers to try again. The learner's message stays. The lesson itself is not affected. |
+| The lesson is deleted. | Onda shows that the lesson is unavailable. It shows no lesson content. |
+| Your account is suspended or removed. | Onda signs you out at the next page load. The operator handles [reactivation](change-member-access.md). |
+| Mây cannot reply. | The learner can try again. Their message stays. The lesson itself is not affected. |
 | Sign-in fails because of a forgotten password. | [Recover the account](recover-account.md). |

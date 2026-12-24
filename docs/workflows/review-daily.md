@@ -23,14 +23,14 @@ Sign in. You finished at least one lesson on an earlier day.
 
 ## Flow
 
-1. The learner opens Onda. The home page and the Review screen offer today's review when items are due.
+1. The learner opens Onda. The home page and Review offer today's review when items are due.
 2. The learner starts the session. Onda shows the first of at most three items.
 3. For a question, the learner answers and the server scores it.
-   - Wrong: Onda shows the feedback and offers the video before that question's quiz. That video offers the way back to the review.
+   - Wrong: Onda rates it Again and shows the feedback. The learner can replay the Video or Slides before that question's quiz, then return to the review.
    - Correct: the learner rates it Hard, Good or Easy.
 4. For a flashcard, the learner reads the front and recalls the answer. They turn the card, then rate it Again, Hard, Good or Easy.
 5. Onda schedules the item's next return and shows the next item.
-6. After the last item, Onda says the review is done and offers a lesson. When the learner has rated every item Onda offered that day, the end shows the day's [review star](../features/daily-review.md#rewards).
+6. After the last item, Onda says the review is done and offers a lesson. When the learner has rated every item Onda offered that day, they earn the day's [review star](../features/daily-review.md#rewards).
 
 ## Result
 
@@ -38,7 +38,7 @@ Each rated item has a new return date. The day counts as a learning day. Rating 
 
 ## Failures
 
-- If the learner leaves midway, rated items keep their new dates. The others stay due. The learner can leave after any item, with the Lessons link at the top.
-- If nothing is due, the Review screen says so and offers a lesson.
+- If the learner leaves midway, rated items keep their new dates. The others stay due. The learner can leave after any item.
+- If nothing is due, Review says so and offers a lesson.
 - If a lesson was removed, its items no longer appear.
 - If the server cannot score or save, Onda keeps the item due and says to try again.

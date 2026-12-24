@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-23
 updated: 2026-12-24
-description: "How a member turns what they know into a draft lesson by talking with Mây, and what the draft screen shows."
+description: "How a member turns what they know into a draft lesson by talking with Mây."
 audience: [learner]
 shipped: true
 related: [README.md, ../features/companion.md, ../features/lesson-activities.md, ../features/lesson-publication.md, ../features/daily-review.md, ../features/lesson-media.md, ../data-models/public/lessons.md]
@@ -26,27 +26,25 @@ Let a member turn what they know into a draft lesson, under the [lesson preparat
 
 ## Flow
 
-On a phone, one panel shows at a time. A switch moves between "Chat" and "Draft".
-
 ### Make the first draft
 
-1. The member selects "Share what you know" on the home page or in "My lessons". Onda creates a draft and opens its screen. A second selection makes a second draft.
-2. The screen shows the conversation and the draft. Mây's first line asks what the member wants to share.
+1. The member selects "Share what you know" on the home page or in "My lessons". Onda creates a draft and opens it. A second selection makes a second draft.
+2. Mây asks what the member wants to share.
 3. The member answers. Mây asks what the lesson is for and who it is for, one or two questions at a time. It stops when it knows what a learner should remember.
-4. Mây reads the draft, then saves the title, the goal, the slides and the quiz. The draft panel reloads when the run ends.
+4. Mây reads the draft, then saves the title, the goal, the slides and the quiz.
 
 ### Improve the draft
 
 5. The member asks for a change, such as "make slide 2 shorter". Mây reads the draft again and changes only what was asked. It says what changed in one line.
-6. The member selects "Edit" to change the draft by hand. A form opens for the title, the goal, the slides and the questions. "Save" keeps the changes. The form is read-only while Mây writes.
+6. The member selects "Edit" to change the draft by hand. They can change the title, the goal, the slides and the questions. "Save" keeps the changes. The member cannot edit by hand while Mây writes.
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Onda saves nothing of it.
 8. The member adds a picture to a slide. They choose a file, or ask Mây for one. Either way they write or change its description.
-9. The member asks Mây for flashcards. Mây writes them from the slides. The draft panel lists them.
-10. The member pastes source text and asks Mây to keep it. Mây saves it as a note. The draft panel shows it.
+9. The member asks Mây for flashcards. Mây writes them from the slides.
+10. The member pastes source text, or asks Mây to keep something. Mây saves it as a note and says who can read it. The draft panel shows the note.
 
 ### Finish the draft
 
-11. The member reads what the lesson still lacks before it can be shared. The draft screen lists it.
+11. The member reads what the lesson still lacks before it can be shared. The draft lists it.
 12. The member returns later from "My lessons". The draft opens with its conversation. Mây reads the notes before it changes the draft.
 
 ## Sequence
@@ -60,7 +58,7 @@ sequenceDiagram
     Member->>Mây: Answers
     Mây->>Onda: Read the draft
     Mây->>Onda: Save title, goal, slides and quiz
-    Onda-->>Member: Draft panel reloads
+    Onda-->>Member: Updated draft
     Member->>Mây: Ask for a change
     Mây->>Onda: Read the draft, save the change
     Mây->>Member: One line on what changed
@@ -79,10 +77,10 @@ sequenceDiagram
 
 | What happens | Result, and how to continue |
 | --- | --- |
-| A reply fails. | One notice offers to try again. |
+| A reply fails. | The member tries again. |
 | The draft changed since Mây read it. | The save fails. Mây reads the draft again and repeats the change. |
-| The draft changed since the member opened the form. | "Save" fails. The form says so and reloads the draft. The fields the member changed keep their text. |
-| A field is blank or past its limit. | The form marks it and does not save. |
+| The draft changed since the member opened the form. | "Save" fails and Onda says so. The fields the member changed keep their text. The other fields take the new text. |
+| A field is blank or past its limit. | Onda does not save. The member corrects the field. |
 | The content breaks a rule, such as 11 slides. | The save fails and Mây fixes it. |
 | The draft already holds 3 notes. | Mây says so and asks which note to replace. |
 | The member asks Mây to share, publish, delete or copy the draft. | Mây never does. It says that sharing is the member's to do. |

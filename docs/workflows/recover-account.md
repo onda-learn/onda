@@ -19,6 +19,8 @@ tags: [access, recovery]
 
 Restore sign-in for an existing member. The account keeps its [permissions](../features/account-access.md).
 
+Onda has no screen for this yet. Until it has one, the operator sends the recovery email from Supabase Studio.
+
 ## Prerequisites
 
 - The installation signs in with passwords. An installation that [signs in with email codes](sign-in-with-code.md) needs no recovery.

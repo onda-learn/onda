@@ -17,11 +17,11 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 
 ## Starting a draft
 
-- "Share what you know" shows on the home page and in "My lessons". It creates a draft and opens its conversation.
-- Each draft has its own conversation with Mây. The conversation opens with one fixed line.
-- The conversation is private to the author.
+- Any active member can start a draft. "Share what you know" creates the draft and opens its conversation with Mây.
+- "Share what you know" needs an AI model configured for this work. Without one, a member cannot start a new lesson in Onda.
+- Each draft has its own conversation. It is private to the author.
+- The author sees the draft beside the conversation, with the answer key, the flashcards and the notes.
 - The [sensitive topics](companion.md#sensitive-topics) and the fixed replies apply as in every conversation.
-- With no AI model configured for this work, "Share what you know" does not show.
 
 ## What Mây asks and writes
 
@@ -50,14 +50,8 @@ Mây follows written guidance for slides, questions and flashcards. The guidance
 
 - The author changes the draft by asking Mây.
 - Mây reads the current draft before each change. It reports the change in one line.
-- Mây writes with tools that act as the member. Onda checks each save like any other save.
-- Each save names the version Mây read. A save with an old version fails, and Mây reads the draft again.
+- Mây acts with the member's own rights. Onda checks each save like any other save.
+- When the draft changed since Mây read it, the save fails. Mây then reads the draft again.
 - The author can also edit the draft by hand and try it as a learner. [Drafts](lesson-publication.md#drafts) holds the rules.
-- The form is read-only while Mây writes.
+- The author cannot edit by hand while Mây writes.
 - Mây never shares, publishes, deletes or copies a lesson.
-
-## The screen
-
-- The screen shows the conversation and the draft. The draft includes the answer key, the flashcards and the notes.
-- From 761 px the two sit side by side. On a phone the author switches between them.
-- The draft reloads when a run ends.

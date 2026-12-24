@@ -7,7 +7,7 @@ updated: 2026-12-24
 description: "How an admin checks their own draft in preview and publishes it by sharing it."
 audience: [admin]
 shipped: true
-related: [README.md, ../features/lesson-publication.md, prepare-lesson.md, take-lesson.md]
+related: [README.md, ../features/lesson-publication.md, prepare-lesson-with-may.md, share-lesson.md, review-shared-lesson.md, take-lesson.md]
 tags: [publication, preview]
 ---
 
@@ -15,11 +15,11 @@ tags: [publication, preview]
 
 ## Purpose
 
-Publish a [reviewed lesson](../features/lesson-publication.md) while keeping [supporting documents and notes](../features/lesson-media.md) private.
+Publish a [reviewed lesson](../features/lesson-publication.md) while its [notes](../features/lesson-media.md#notes) stay private.
 
 ## Prerequisites
 
-Sign in as an Onda admin. Open your own [prepared draft](prepare-lesson.md).
+Sign in as an Onda admin. Open your own [prepared draft](prepare-lesson-with-may.md).
 
 A draft belongs to its author. An admin does not publish another member's draft. A lesson that a member shared goes through [review](review-shared-lesson.md).
 
@@ -29,7 +29,7 @@ A draft belongs to its author. An admin does not publish another member's draft.
 2. The admin plays each video and checks each quiz, including the feedback for incorrect answers.
 3. The admin confirms that the material is suitable for the intended audience.
 4. The admin [shares](share-lesson.md) the lesson.
-5. Onda checks the publication rules and the admin right. It publishes the lesson and locks it against edits. Permitted members can now open it.
+5. Onda checks the publication rules and the admin right. It locks the lesson against edits and publishes it. Permitted members can now open it.
 6. An invited member opens the lesson on a phone without joining a course.
 
 ## Sequence
@@ -39,12 +39,13 @@ sequenceDiagram
     Admin->>Onda: Preview draft
     Onda-->>Admin: Show learner experience
     Admin->>Onda: Share own lesson
-    alt Authorized
-        Onda-->>Admin: Confirm publication and lock edits
+    Onda->>Onda: Check the rules and the admin right
+    alt Admin right is current
+        Onda-->>Admin: Lesson locked and published
         Member->>Onda: Open published lesson
-        Onda-->>Member: Show activities without admin documents or notes
-    else Unauthorized
-        Onda-->>Admin: Reject publication
+        Onda-->>Member: Show activities without notes
+    else Admin right was revoked
+        Onda-->>Admin: Lesson locked, waits for review
     end
 ```
 
@@ -53,7 +54,7 @@ sequenceDiagram
 The member can [start learning](take-lesson.md).
 
 - Check that the member cannot open drafts.
-- Check that the member cannot retrieve supporting documents or notes.
+- Check that the member cannot read the notes.
 - Check that the admin cannot edit the published lesson.
 
 ## Failures
@@ -61,4 +62,4 @@ The member can [start learning](take-lesson.md).
 - If the lesson is no longer a draft, Onda rejects further changes. Reopen the lesson to check its contents.
 - If preview fails, return to the draft and correct the activity.
 - If Onda names an unmet rule, correct it and share again.
-- If the admin right was revoked, Onda shares the lesson but does not publish it. The lesson waits for review.
+- If the admin right was revoked, Onda shares the lesson but does not publish it. The lesson waits for [review](review-shared-lesson.md) by another admin. Onda also refuses an approval by the person who lost the right.

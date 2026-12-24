@@ -4,7 +4,7 @@ type: workflow
 status: draft
 created: 2026-12-23
 updated: 2026-12-24
-description: "How an admin limits a course to invited members, adds and removes them, sets a cover, turns the course quiz on or off and unpublishes a course, in Supabase Studio."
+description: "How an admin limits a course to invited members, adds and removes them, sets a cover, turns the course quiz on or off and unpublishes a course."
 audience: [admin]
 shipped: true
 related: [README.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/files.md, take-lesson.md]
@@ -22,7 +22,7 @@ Change these parts of a [course](../features/courses.md):
 - whether it ends with a quiz;
 - whether members can open it at all.
 
-Onda has no screen for this. The admin works in Supabase Studio.
+An admin may change a course. Onda has no screen for this yet. Until it has one, an admin with database access does it by hand in Supabase Studio.
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ Each part below is a separate task. Run each command in the SQL editor.
    update public.courses set audience = 'invited' where id = '<course id>';
    ```
 
-2. Onda hides the course from every member who is not added. It also hides each lesson that no open course places.
+2. Onda hides the course from every member who is not added. It also hides each of its lessons that no other open course places.
 
 ### Add or remove a member
 
@@ -82,18 +82,18 @@ A new course has the [course quiz](../features/courses.md#course-quiz) on.
    update public.courses set has_final_quiz = false where id = '<course id>';
    ```
 
-2. The course map stops offering the quiz at the next visit. Learning records stay.
+2. The course no longer offers the quiz. Learning records stay.
 
 ### Unpublish and publish again
 
-1. The admin takes out each lesson that must stay open. To do so, delete its row in `public.lecture_lessons`.
+1. The admin finds each lesson that must stay open and that no other open course places. They take it out of this course by deleting its row in `public.lecture_lessons`. A lesson in no course stays readable.
 2. The admin unpublishes the course.
 
    ```sql
    update public.courses set status = 'unpublished' where id = '<course id>';
    ```
 
-3. Onda hides the course and its remaining lessons from every member. Learning records stay.
+3. Onda hides the course from every member. It also hides each remaining lesson that no other open course places. The lesson's author and admins keep access to it. Learning records stay.
 4. To bring it back, the admin sets `status` to `published`.
 
 ## Result
@@ -101,7 +101,8 @@ A new course has the [course quiz](../features/courses.md#course-quiz) on.
 Sign in as a member who is not added:
 
 - The course is absent from Home, Explore and the Lessons tab.
-- The course link shows the not-found state. So does a link to one of its lessons.
+- The course link shows that the course is not available.
+- A link to one of its lessons does not open the lesson, unless another open course places it.
 
 Sign in as an added member. The course is on Home with its cover.
 

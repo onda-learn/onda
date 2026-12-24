@@ -6,7 +6,7 @@ created: 2026-12-21
 updated: 2026-12-24
 description: "How an operator suspends or reactivates a member, and what the member then sees."
 audience: [operator]
-shipped: false
+shipped: true
 related: [README.md, ../features/account-access.md, ../adr/0010-member-rights.md]
 tags: [access, suspension]
 ---
@@ -16,6 +16,8 @@ tags: [access, suspension]
 ## Purpose
 
 Change whether an existing member can use Onda under the [account rules](../features/account-access.md).
+
+Onda has no screen for this yet. Until it has one, the operator edits the member's row by hand in Supabase Studio.
 
 ## Prerequisites
 
@@ -38,7 +40,7 @@ sequenceDiagram
     Studio-->>Operator: Show resulting state
     Member->>Onda: Request a lesson from an existing session or sign in again
     alt Suspended
-        Onda-->>Member: Deny access at the next server check
+        Onda-->>Member: Deny access and sign the member out
     else Reactivated
         Onda-->>Member: Allow access after authentication
     end
@@ -46,8 +48,8 @@ sequenceDiagram
 
 ## Result
 
-- After suspension, the next server permission check denies access, even in an existing session.
-- Onda signs a suspended member out at sign-in.
+- A suspended member loses access at the next page load, even in an existing session. Onda signs them out.
+- A suspended member cannot sign in again.
 - A reactivated member can sign in and open permitted lessons.
 
 The [member rights decision](../adr/0010-member-rights.md) explains why Onda keeps this status itself.

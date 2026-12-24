@@ -24,9 +24,9 @@ The learner is signed in. The organization has configured an AI model.
 ## Flow
 
 1. The learner opens their profile and finds "What Mây remembers".
-2. Onda lists the memories, the newest first, and the journal by day.
+2. The learner reads the memories and the journal.
 3. The learner removes one item. They can also remove everything, after a confirmation.
-4. Onda removes the item from the list at once. With nothing left, one line replaces the list. It says that Mây remembers nothing.
+4. Onda removes the item.
 
 The learner can also ask Mây in a conversation to forget something. Mây removes the matching memory.
 
@@ -36,5 +36,5 @@ The item is gone from the list. Mây no longer uses it in any conversation.
 
 ## Failures
 
-- If a removal fails, the item stays on the list with one short notice. The learner tries again.
+- If a removal fails, the item stays. The learner tries again.
 - Mây can learn the same thing again when the learner says it again.

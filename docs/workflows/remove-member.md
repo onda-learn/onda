@@ -6,7 +6,7 @@ created: 2026-12-21
 updated: 2026-12-24
 description: "How an operator removes a member who has left, and what stays of their records."
 audience: [operator]
-shipped: false
+shipped: true
 related: [README.md, ../features/account-access.md, change-member-access.md, ../adr/0017-soft-delete.md]
 tags: [access, removal]
 ---
@@ -16,6 +16,8 @@ tags: [access, removal]
 ## Purpose
 
 Remove a member who has left the organization, under the [account rules](../features/account-access.md). Use [suspension](change-member-access.md) for a temporary block.
+
+Onda has no screen for this yet. Until it has one, the operator edits the member's row by hand in Supabase Studio.
 
 ## Prerequisites
 
@@ -35,12 +37,12 @@ Remove a member who has left the organization, under the [account rules](../feat
 sequenceDiagram
     Operator->>Studio: Mark the member's row as deleted
     Member->>Onda: Request a lesson or sign in again
-    Onda-->>Member: Deny access at the next server check
+    Onda-->>Member: Deny access and sign the member out
 ```
 
 ## Result
 
-The removed member has no access, even in an existing session. Onda keeps the member's row and learning records.
+The removed member loses access at the next page load, even in an existing session. Onda signs them out. They see the same screen as a suspended member. Onda keeps the member's row and learning records.
 
 ## Failures
 

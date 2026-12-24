@@ -4,36 +4,33 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-24
-description: "Who can see a draft lesson, how its author previews it and finds it in My lessons, and what publishing it changes."
+description: "Who can see and change a draft lesson, how a member shares it, how an admin reviews it, and what sharing and publishing change."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, ../workflows/publish-lesson.md, lesson-activities.md, lesson-media.md]
 tags: [lessons, publication, permissions]
 ---
 
 # Lesson publication
 
-A member prepares a lesson and [shares it by link](../workflows/share-lesson.md). An admin [reviews](../workflows/review-shared-lesson.md) shared lessons and publishes the good ones. An admin's own lesson is published when they share it. The pilot assumes one audience of invited members.
+A member prepares a lesson and [shares it by link](../workflows/share-lesson.md). An admin [reviews](../workflows/review-shared-lesson.md) shared lessons and publishes the good ones. An admin's own lesson is published when they share it. **Built.**
 
 ## From draft to published lesson
 
 ### Who can see a draft
 
-- A draft belongs to its author. Any member can be an author.
+- A draft belongs to its author. Any active member can be an author.
 - No other member and no admin can open a draft or read its parts. They get no playback links for its private files.
-- The author checks the draft on a phone before anyone learns from it.
-- The preview follows the [activity order](lesson-activities.md) learners will see.
 
 ### My lessons
 
-- The author's profile lists their lessons under "My lessons", the newest first.
-- Each lesson shows its title and its state. A lesson with no title yet shows a placeholder.
-- The state is draft, waiting for review, declined with its note, or published.
-- The author shares or deletes a draft there. Each action needs one confirmation.
+- The author finds every lesson they wrote under "My lessons" in their profile.
+- Each lesson is a draft, waiting for review, declined or published. A declined lesson shows the admin's note.
+- The author shares or deletes a draft there. Onda asks for confirmation first.
 
 ### Publication rules
 
-A publishable lesson meets every rule below. Onda names each unmet rule when it rejects publication.
+A publishable lesson meets every rule below. Onda names each unmet rule when it refuses to share a lesson.
 
 | Part | Rule |
 | --- | --- |
@@ -44,104 +41,78 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 | Quiz | Has at least one question. |
 | Question | Has at least two choices and exactly one correct choice. Every choice has an explanation. |
 
-[Supporting material](lesson-media.md) is optional.
+[Notes](lesson-media.md#notes) and [flashcards](daily-review.md#flashcards) are optional.
 
 ### Published lessons
 
-- Onda checks the admin right in the database when an admin approves a lesson or shares their own.
-- Members with access can open a published lesson directly. They do not need to join a course.
-- An admin can delete a published lesson. Onda hides it from admins and members, and keeps its record.
-- Learners keep their attempts and progress for a deleted lesson.
-
-## Changes after publication
-
-- Only the author edits a draft.
-- Publication locks the title, goal, activities and supporting material.
-- Onda rejects later edits, even from a draft form that was already open.
+- Every member finds a published lesson, unless its [courses](courses.md#reading-a-lesson) keep it from them. They do not need to join a course first.
+- An admin can remove a published lesson. [Removing a lesson](#removing-a-lesson) holds the rules.
 
 ## Drafts
 
-**Built.** Every member starts a draft from My lessons and [prepares it with Mây](lesson-preparation.md). An admin prepares lessons the same way. The author also changes the draft by hand.
+Any active member starts a draft with "Share what you know" and [prepares it with Mây](lesson-preparation.md). An admin prepares lessons the same way. "Share what you know" needs a configured AI model.
 
-### The draft screen
+- A new draft holds no activity. Slides or a quiz appear with the first save that has slides or questions.
+- Only the author changes a draft. An admin has no extra right on another member's draft.
+- The draft includes its [flashcards](daily-review.md#flashcards) and [notes](lesson-media.md#notes), and the author changes them by asking Mây.
+- The author can try the draft as a learner, in the [activity order](lesson-activities.md) learners will see. Onda scores the answers. It saves no attempt, no progress, no review item and no reward.
+- Onda tells the author what the saved draft still lacks, by the [publication rules](#publication-rules). The author cannot share the draft until it lacks nothing.
 
-- The screen shows the draft as a learner reads it, with the answer key.
-- It also lists the draft's [flashcards](daily-review.md#flashcards) and [notes](lesson-media.md#notes). The form does not change them. The author asks Mây.
-- "Edit" opens the form.
-- "Try it as a learner" opens the draft in the learner screens. The server scores the answers. Onda saves no attempt, no progress, no review item and no reward.
+### Changes by hand
 
-The screen lists what the saved draft still lacks, in the author's language:
+The author can change these parts without Mây:
 
-- The list follows the [publication rules](#publication-rules). It also names an image that is missing or not ready.
-- The Share control waits until the list is empty.
-- While the draft is empty, the screen shows no list and no line that points to one.
+- the title and the goal;
+- the slides: add one of a chosen layout, delete it, reorder it, and change each field of its layout;
+- the questions: add, delete or reorder them, and change the question, its choices, the correct choice and the explanation of each choice.
 
-### The form
+The author cannot edit by hand while Mây writes. When the author changes the correct choice, Onda asks them to check the explanations. Onda does not rewrite them.
 
-- The form changes the title, the goal, the slides and the questions.
-- For a slide, it changes each field of the slide's layout.
-- For a question, it changes the choices, the correct choice and one explanation for each choice.
-- The author adds a slide of a chosen layout, deletes it, and moves it up or down. Questions work the same way. There is no drag.
-- The form is read-only while Mây writes. The author can edit again when Mây is done.
-
-A field stops at its limit. It shows a count as the author nears the limit. The server refuses anything past a limit.
+Onda refuses a save that goes past a limit:
 
 | Item | Limit |
 | --- | --- |
-| Title | 80 characters |
-| Point | 140 characters |
-| Points | 5 |
+| Lesson title | 120 characters |
+| Slide title | 80 characters |
+| Point on a slide | 140 characters |
+| Points on a slide | 5 |
 | Slides | 10 |
 | Choices of a question | 2 to 4 |
 
-### Saving
-
-- A save sends only what changed, with the version the form read.
-- When the draft changed in the meantime, the form says so and reloads the draft.
-- A field the author touched keeps their text. The other fields take the new text.
-
-### A new correct choice
-
-- When the author changes the correct choice, the form shows one line by that question. The line asks the author to check its explanations.
-- Onda does not rewrite the explanations.
-- The line goes when the author edits one of those explanations or saves.
+A save fails when the draft changed in the meantime. The author keeps the text they wrote and can save again.
 
 ## Sharing a lesson
 
-- The author shares a draft that meets the [publication rules](#publication-rules).
-- They share from My lessons or from the draft screen. Both show the same confirmation and the same list of unmet rules.
-- The one confirmation says that the lesson can no longer change.
-- The server checks the rules before it moves the lesson.
-- Sharing locks the lesson and gives it its own address, `/lessons/{id}`.
-- The author copies the link, or passes it to the device's share sheet.
+- The author shares a draft that meets the [publication rules](#publication-rules). The server checks the rules first.
+- Sharing locks the title, the goal, the activities, the flashcards and the notes. Onda says so before the author confirms.
+- Onda refuses every later edit, even from a draft that was already open.
+- The shared lesson has its own link. The author passes it on.
 - When an admin shares a lesson they wrote, Onda publishes it at once.
 
 ### What members see
 
-- Any active member who opens the link learns the lesson.
-- A shared lesson shows a "not reviewed" mark. It also shows its author's name and picture.
-- A published lesson that a member wrote keeps showing its author, without the mark.
-- A shared lesson appears in no list, search or index. Mây does not find it. Only its author sees it, in My lessons.
+- Any active member who has the link can learn a shared lesson. The [course rule](courses.md#reading-a-lesson) also applies: a lesson that sits only in courses the member cannot open stays closed, even by link.
+- A shared lesson is labelled "Not reviewed yet". It also shows its author's name and picture.
+- A published lesson that a member wrote keeps showing its author, without the label.
+- A shared lesson appears in no list or search for other members. Mây does not find it. Its author sees it in My lessons. Admins see it in their review list while it waits.
 - A shared lesson counts like any lesson for attempts, progress, review items and stars.
 - The author's own visit to a shared lesson is a normal learner visit. Only a draft is a preview.
 
 ## Review
 
-- An admin's profile shows "Lessons to review". A member who is not an admin sees no such section.
-- The section lists the shared lessons that nobody declined, the oldest first. Each shows its title, author and day.
-- An admin opens a waiting lesson on a review screen. The screen shows the lesson as a learner reads it. For each question, it shows the correct choice and every explanation.
-- An admin can also open the lesson as a learner does.
-- An admin reads no draft.
+- Admins find the shared lessons that wait under "Lessons to review" in their profile, the oldest first. No other member has this list.
+- An admin reads the lesson with the correct choice and every explanation of each question. They can also open it as a learner does.
+- The admin also sees the lesson's [flashcards](daily-review.md#flashcards) and the author's [notes](lesson-media.md#notes).
 
 An admin approves or declines:
 
 | Decision | Result |
 | --- | --- |
-| Approve | The lesson is published. Every member finds it. The "not reviewed" mark goes. |
-| Decline | The admin writes a note of 1 to 500 characters. The author reads it in My lessons. The lesson leaves the review list and is never published. Its link still works. Its author copies it into a new draft. |
+| Approve | The lesson is published. The label "Not reviewed yet" goes. |
+| Decline | The admin writes a note of 1 to 500 characters. The author reads it in My lessons. The lesson leaves the review list and is never published. Its link still works. Its author can copy it into a new draft. |
 
-- Onda checks the admin right in the database on every approval, decline and removal.
-- Onda refuses an admin whose right was revoked, even in an open session.
+- Onda checks the admin right on every approval, decline and removal.
+- Onda refuses a member whose admin right was revoked, even in an open session. A lesson they share afterwards waits for review. A lesson that already waits stays in the list for the other admins.
 - Onda sends no notice. The author sees the outcome in My lessons.
 
 ## After sharing
@@ -150,21 +121,20 @@ A shared or published lesson does not change. To correct it, its author copies i
 
 ### Copying a lesson
 
-- Only the author copies a lesson.
-- The copy holds the videos, transcripts, captions, slides, quiz, answer keys and images.
-- The copy has a new link.
-- After the copy, the author lands on the new draft's screen.
-- Where no model is set for authoring, My lessons shows a short notice and the new draft in the list.
+- Only the author copies a lesson. The lesson must be shared or published.
+- The copy holds the videos, transcripts, captions, slides, images, quiz, answer keys, flashcards and notes.
+- The copy is a new draft with a new link. The first lesson stays as it is.
+- Copying needs no AI model. Without one, the new draft waits in My lessons and the author cannot open it.
 
 ### Removing a lesson
 
-- The author removes their own shared lesson after one confirmation. Its link then opens the usual not-available screen.
-- An admin removes any shared or published lesson from its review screen, after one confirmation.
-- Members keep their records in both cases.
+- The author removes their own shared lesson. They cannot remove a published one.
+- An admin removes any shared or published lesson.
+- Onda asks for confirmation first. The lesson's link then stops working for everyone.
+- Onda keeps the lesson's record. Members keep their attempts and progress.
 
 Mây never shares, publishes or removes a lesson.
 
-## Planned: revisions and publication by an agent
+## Planned: publication by an agent
 
-- How future revisions affect past attempts and course references remains open.
-- If an agent publishes content in the future, an authorized person must approve it first.
+If an agent publishes content in the future, an authorized person must approve it first.

@@ -7,17 +7,19 @@ updated: 2026-12-24
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
-related: [README.md, ../workflows/prepare-lesson.md, lesson-media.md, learning-progress.md]
+related: [README.md, courses.md, lesson-preparation.md, ../workflows/prepare-lesson.md, lesson-media.md, learning-progress.md]
 tags: [lessons, activities, authoring]
 ---
 
 # Lessons and learning activities
 
-An admin builds a short lesson around one learning goal. Each learning activity gives the learner one step toward that goal.
+A member builds a short lesson around one learning goal. Each learning activity gives the learner one step toward that goal.
 
 ## One lesson can include several rounds of practice
 
-A new draft starts with a Video followed by a Quiz. The admin can add, remove and reorder activities in the [lesson form](../workflows/prepare-lesson.md). Each Video has one [media source](lesson-media.md) and can show [captions](lesson-media.md#captions). Each Quiz keeps its questions, correct answers and feedback when moved.
+A lesson holds its activities in order. Each Video has one [media source](lesson-media.md) and can show [captions](lesson-media.md#captions).
+
+A new draft holds no activity. A Slides activity or a Quiz appears with the first save that has slides or questions. The author [prepares both with Mây](lesson-preparation.md) or edits them by hand. Onda has no way yet for an author to add a Video.
 
 For example, a lesson on asking open questions could use four activities.
 
@@ -32,29 +34,27 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 
 ## What counts as an activity
 
-Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A document or note attached to the lesson adds no learner step.
+Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
 
-A lesson records the language of its content. A new draft takes the admin's interface language, and the admin can change it.
+A lesson records the language of its content. A new draft takes the author's interface language. The author cannot choose another in Onda.
 
-Each choice of a question has its own explanation. The lesson form can let an admin enter one explanation and reuse it for several choices. An explanation gives the reason only. It never opens with a verdict word, because the learner screen already says right or wrong.
+Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
-A lesson stands on its own. If courses ship later, the entire lesson will occupy one stop on the map. Moving that stop must preserve the original lesson.
+A lesson stands on its own. It can also be part of one or more [courses](courses.md). The entire lesson is one stop in each course. The done state follows the lesson, so it stays when the stop moves.
 
 ## Slides
 
-**Built** for the learner. Slides are a second way to teach, beside Video. A learner reads them one at a time on a phone.
+**Built.** Slides are a second way to teach, beside Video. A learner reads them one at a time.
 
 - One Slides activity holds 1 to 10 slides.
 - Each slide uses one layout: title, points, image, quote, comparison or steps. A slide holds only the fields of its layout.
 - A slide holds plain text. Onda draws every slide itself and stores no HTML. A value that looks like HTML or Markdown shows as written.
-- The learner moves forward and back by the controls, a swipe or the arrow keys. No move goes past the first or the last slide.
-- The learner sees their place, such as "3 of 6".
-- The activity is complete when the learner reaches the last slide. The server saves it once.
-- The last slide then offers the next activity. A learner who returns resumes after the Slides activity.
+- The learner can move forward and back.
+- The activity is complete when the learner reaches the last slide. A learner who returns resumes after it.
 - A lesson needs at least one Video or one Slides activity, and at least one Quiz.
-- [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the card offers to explain it or give another example.
+- [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the learner can ask Mây to explain it or give another example.
 - The search over lessons covers the text of each slide of a published lesson.
-- After a wrong answer, the quiz offers to go back over the last Video or Slides before it.
+- After a wrong answer, the learner can go back over the last Video or Slides before the quiz.
 
 ## Slide images
 

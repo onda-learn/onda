@@ -27,7 +27,7 @@ Try a previous question from memory using [saved practice](../features/learning-
 ## Flow
 
 1. The learner opens Review. Onda lists the lessons with their attempts. With no attempts, it says "Nothing to review yet." and links to the lessons.
-2. The learner opens a question. Onda shows it unanswered, with replay available.
+2. The learner opens a question. Onda hides the earlier answer. The learner can replay the video.
 3. The learner submits a fresh answer. The server scores it and keeps it as a new attempt. Onda shows the feedback.
 4. The learner chooses what to do next:
    - retry;

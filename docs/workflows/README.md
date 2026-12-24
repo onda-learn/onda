@@ -14,7 +14,7 @@ Each page follows one process from start to finish, across people, screens and s
 
 ## Pages
 
-These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). Taking, resuming, reviewing a lesson and the daily review are built. The rest are planned. The pilot works without courses or AI.
+These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). The Status column says what is built.
 
 | Page | Flow | Status |
 | --- | --- | --- |
@@ -24,9 +24,9 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Invite a member](invite-member.md) | E08 · First sign-in | Built |
 | [Sign in with an email code](sign-in-with-code.md) | E08 · Sign in without a password | Built |
 | [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Built |
-| [Suspend or reactivate a member](change-member-access.md) | E08 · Change account access | Planned |
-| [Remove a member](remove-member.md) | E08 · Remove a member who has left | Planned |
-| [Grant or revoke admin rights](change-admin-access.md) | E08 · Manage Onda admin rights in Supabase Studio | Planned |
+| [Suspend or reactivate a member](change-member-access.md) | E08 · Change account access | Built |
+| [Remove a member](remove-member.md) | E08 · Remove a member who has left | Built |
+| [Grant or revoke admin rights](change-admin-access.md) | E08 · Give or take away the admin right | Built |
 | [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
 | [Prepare a lesson with Mây](prepare-lesson-with-may.md) | E11 · Talk with Mây to turn what you know into a draft | Built |
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and publish your own lesson | Built |

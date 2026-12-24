@@ -13,66 +13,47 @@ tags: [companion, may, ai, safety, memory]
 
 # Companion
 
-Mây is the learner's companion. **Built.** A learner writes to Mây in a lesson. The reply appears as Mây writes it. Mây knows the lesson, how Onda works and the learner's own path. It gives a fixed reply on three sensitive topics.
+Mây is the learner's companion. **Built.** A learner writes to Mây in a lesson or outside one. Mây knows the lesson, how Onda works and the learner's own path. It gives a fixed reply on three sensitive topics.
+
+Mây needs an AI model that the organization configured. Without one, the learner cannot open a conversation with Mây. Lessons work as before.
 
 [Companion memory](companion-memory.md) holds what Mây remembers. [Lesson preparation](lesson-preparation.md) holds how Mây helps a member write a lesson.
 
 ## What Mây does
 
-- Mây answers one message at a time.
-- A message holds 1 to 4,000 characters.
-- A conversation is private to its learner. No other member, admin or manager can read it.
 - A learner has one conversation for each lesson. They have one more that belongs to no lesson.
-- Each conversation continues on the next visit. A reload keeps it.
+- Each conversation continues on the next visit.
+- A conversation is private to its learner. No other member, admin or manager can read it.
+- A message holds 1 to 4,000 characters.
+- Mây answers one message at a time.
+- The learner can stop a reply. The text written so far stays.
+- When a reply fails, the learner's message stays. The learner can try again.
+- Mây answers a typed message in the language of the message.
 
 ## Where the learner meets Mây
 
-### The card
+A learner can write to Mây at each step of a lesson and at its summary. Mây also offers quick questions there.
 
-- Each step shows one small Mây card. The lesson summary shows one too.
-- A closed card is one invitation. Nothing else in the lesson mentions Mây.
-- An open card offers quick questions. Mây's reply shows in the card.
+| Place | Quick question | What Mây does |
+| --- | --- | --- |
+| A video or a slide | Explain this part | Explains the passage |
+| A video or a slide | Give another example | Explains the passage with another example |
+| A quiz, before the learner checks | A hint, up to two for each question | Guides with questions |
+| The summary | A short role play | Practises the lesson's goal with the learner |
 
-| Place | Quick questions |
-| --- | --- |
-| A video or a slide | Explain this part. Give another example. |
-| A quiz, before the learner checks | A hint. Each question has up to two, shown as "Hint 1/2" and "Hint 2/2". A reload keeps the count. |
-| The summary | A short role play. It opens the full-screen conversation. The learner writes each reply. The card offers no reply buttons. |
-
-- A quick question is a message in the conversation.
-- It carries the learner's place: the step, the playback time, the slide or the question.
-- It carries the interface language. Mây answers a quick question in that language.
-- Mây answers a typed message in the language of the message.
-- Each quick question starts one method. "Explain" and "another example" explain the passage. A hint guides with questions. The role play practises the lesson's goal.
-- A typed message starts no method.
+- A quick question is a message in the lesson's conversation.
+- It tells Mây the learner's place: the step, the playback time, the slide or the question.
+- Mây answers a quick question in the interface language.
+- A later visit does not reset the number of hints.
+- A typed message starts none of these methods.
+- A video without a transcript offers no quick question. The learner can still write.
 - A hint, a quick question and a role play earn the learner nothing. They cost nothing.
-
-### The full-screen conversation
-
-- The card opens a full-screen conversation. The learner writes freely there.
-- The card and the conversation are one thread.
-- The header names the lesson and the learner's place.
-- One control returns to that place. It names the place: the video, the slides, the quiz or the lesson.
-- Opening the conversation pauses the video. Returning resumes a video that was playing.
-- The lesson keeps a selected answer and an unsent message while it stays open.
-
-### Replies
-
-- The reply appears as Mây writes it.
-- The learner cannot send another message during a reply.
-- The learner can stop a reply. The text written so far stays.
-- A reply can hold bold text and a short list.
-- A reply never shows an image, a heading, a table or a raw HTML tag.
-- A link opens only for http, https and mailto.
-- A failed reply shows one short notice. The notice offers to try again. The learner's message stays.
-- With no AI model configured, the invitation does not appear. The lesson works as before.
 
 ## What Mây knows about a lesson
 
-- Mây reads the lesson through four tools: the title and goal, the video's text around a moment, the slides' text, and one question.
-- Each tool acts as the learner. It reads only what the learner may read.
-- Mây does not find a draft lesson. It does not find a question of another lesson.
-- Mây reads the lesson of the conversation. It never takes another lesson from the learner's words.
+- Mây reads the lesson's title and goal, the video's transcript, the slides' text and the questions.
+- It reads only what the learner may read. It does not find a draft lesson.
+- In a lesson, Mây reads that lesson only. It never takes another lesson from the learner's words.
 - Mây does not speak for the lesson from a model's general knowledge. When the lesson does not cover a question, Mây says so.
 - Mây never names the correct choice before the learner checks an answer.
 - Mây reads no answer key and no explanation.
@@ -84,10 +65,9 @@ Mây is the learner's companion. **Built.** A learner writes to Mây in a lesson
 - A hint follows the Socratic questioning method. Mây asks one or two questions at a time. It opens with a short word of recognition. It asks a simpler question when the learner is stuck.
 - Mây explains a passage when the learner asks for an explanation.
 - This choice is a product judgment, not a research finding.
-- For a video, Mây reads the [transcript](lesson-media.md#transcript) within one minute of the pause.
-- A Video without a transcript offers no quick question. The learner can still write.
-- On a slide, Mây reads the slides' text. It explains the slide the learner is on.
-- In a role play, Mây plays a colleague and speaks in character.
+- For a video, Mây reads the [transcript](lesson-media.md#transcript) within one minute of the learner's place.
+- For slides, Mây explains the slide the learner is on.
+- In a role play, Mây plays a colleague and speaks in character. The learner writes each reply.
 - Mây steps out after three replies. It says what worked and one thing to try.
 - The role play follows the lesson's goal and nothing else.
 
@@ -102,10 +82,10 @@ Mây is the learner's companion. **Built.** A learner writes to Mây in a lesson
 
 ## What Mây knows about the learner
 
-Mây can read two things as the learner. This holds in every conversation.
+In every conversation, Mây can read two things about the learner:
 
-- The learner's display name, nickname and interface language.
-- The learner's own path:
+- Their display name, nickname and interface language.
+- Their own path:
   - the lessons they finished and the day of each, the 20 newest;
   - the questions they last checked wrong and the lesson of each, the 10 newest;
   - whether a review waits today;
@@ -113,61 +93,38 @@ Mây can read two things as the learner. This holds in every conversation.
 
 The path holds no count of waiting review items. It holds no count of missed days. Mây never mentions a missed day, a streak at risk or an amount of waiting work.
 
-Mây reads no other member's records. It reads nothing of a lesson the learner may not open. A deleted lesson therefore leaves the path: its finished lesson and its wrong questions do not show.
+Mây reads no other member's records. It reads nothing of a lesson the learner may not open. A deleted lesson therefore leaves the path, with its wrong questions.
 
 ## The conversation outside lessons
 
-A learner has one conversation with Mây outside lessons. Onda shows no list of conversations. No control starts a new one. A lesson keeps its own conversation.
-
-- With a model configured, Mây's picture is a control on four screens: the home page, [My Ocean](my-ocean.md), the [review](daily-review.md) and the profile.
-- Each control opens the same full-screen conversation, with the same messages.
-- With no model, none of these screens shows the control.
-- The return control names the screen the learner came from: "Back to home", "Back to My Ocean", "Back to review" or "Back to profile".
-- Focus returns to the control that opened the conversation.
-- The conversation works as in a lesson: the same writing field, stop, retry, fixed replies and language rule.
-- It has no card and no quick questions.
-- An empty conversation opens with one fixed line from Mây. It also shows one suggested question about how Onda works. The learner can start with a tap.
-- Mây finds the answer across the lessons the learner may open.
+- The learner opens this conversation from the home page, [My Ocean](my-ocean.md), the [review](daily-review.md) or the profile. It is the same conversation in each place.
+- It has no quick questions.
+- An empty conversation starts with a fixed greeting and one suggested question about how Onda works.
+- Mây finds the answer across the lessons the learner may open. It answers only from those lessons.
 - Mây names the lesson by its title. For a video, it says roughly where the video says it.
-- Mây answers only from those lessons.
 - When nothing fits, Mây says it could not find the answer in the learner's lessons. It says the same when the organization has set up no search over lessons.
-
-### Days
-
-- Every conversation shows a line above the first message of each day. The line reads "Today", "Yesterday" or the date, in the interface language.
-- A screen reader reads the line as a separator.
-- A day is a calendar day in the organization's time zone.
-- A conversation opens at its newest message.
-- The conversation outside lessons loads its newest 30 messages first. It loads 30 more on each scroll up, or on a tap on "Earlier messages".
-- The fixed first line sits above the very first message. It shows once that message has loaded.
-- A lesson's conversation loads whole. Its card, hints and quick choices count every message.
 
 ### Mây speaks first
 
 - Mây writes one short opening line when the learner opens the conversation outside lessons. It does so only when the last message is from an earlier day.
-- The line comes from Mây's memories, the journal and the learner's path.
 - Mây writes at most one opening line a day.
-- Opening again the same day writes none. Opening on the day of the last message writes none.
-- An empty conversation gets the fixed first line instead.
-- Two screens that open the conversation at once get one line.
-- The line streams like any reply. A reload shows it.
-- The learner can type during the line. The message sends once the line ends.
+- A day is a calendar day in the organization's time zone.
+- An empty conversation gets the fixed greeting instead.
+- The line comes from Mây's memories, the journal and the learner's path.
 - The line names no missed day, no time away, no number of waiting items and no streak.
 - The line earns and costs the learner nothing.
 - Mây sends nothing while the learner is away.
 
 ## The first meeting
 
-- With a model configured, a new learner's first home page opens Mây's conversation.
+- Mây's conversation opens on a new learner's first visit to the home page.
+- A learner is new when they have no conversation outside lessons and no finished activity.
 - Mây greets the learner by nickname, or by display name.
 - Mây asks what work they do. Then it asks what they want to get better at.
 - Each answer becomes a [memory](companion-memory.md). After the second answer, Mây closes in one line.
-- The conversation has no fixed opening line.
 - If the learner asks something else, Mây answers and does not press.
-- "Skip for now" closes the meeting. It shows until both answers are in.
-- A learner is new when they have no conversation outside lessons and no finished activity.
+- "Skip for now" closes the meeting at any time before both answers are in.
 - Onda never opens the meeting again by itself.
-- With no model, nothing happens.
 
 [Meet Mây](../workflows/meet-may.md) holds the steps.
 
@@ -195,10 +152,9 @@ Mây has two jobs: lessons and Onda. Other subjects fall outside them. Examples:
 ### The fixed reply
 
 - A learner's message with a listed term gets the fixed reply at once. The AI model is not called.
-- Onda checks Mây's own reply as Mây writes it. At a listed term, the text stops before the term. The fixed reply replaces it.
-- A fixed reply is interface text. The AI model does not write it.
-- A message with a listed term gets the reply in the language of that term. Every other fixed reply shows in the interface language.
-- A reload shows the same words.
+- Onda also checks Mây's own reply. The reply stops before a listed term. The fixed reply replaces it.
+- The AI model does not write a fixed reply.
+- A message with a listed term gets the reply in the language of that term. Every other fixed reply is in the interface language.
 - A fixed reply names no phone number and no organization.
 - Mây never shames the learner for asking.
 - A declined message earns and costs the learner nothing.

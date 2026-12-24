@@ -43,39 +43,27 @@ A memory is one lasting thing the learner said about themselves. Examples: their
 - A message that got a fixed reply on a [sensitive topic](companion.md#sensitive-topics) leaves no memory.
 - Onda refuses a memory whose text holds a listed term.
 
-## The journal and the tidy-up
+## The journal
 
-The journal holds one short entry for each day with a conversation. Mây writes the entry in a tidy-up, after the conversation goes quiet.
+The journal holds one short entry for each day with a conversation. Mây writes it after the conversation goes quiet.
 
 ### A journal entry
 
 - An entry has a title of at most 80 characters.
 - Its text holds at most 600 characters. It says what the learner asked, where they struggled and what Mây suggested.
-- A second tidy-up on the same day replaces that day's entry.
-- An entry the learner removed stays removed.
-
-### When the tidy-up runs
-
-- The tidy-up starts thirty minutes after a run of Mây ends.
-- A new run moves the tidy-up later.
-- The opening line that [Mây writes first](companion.md#mây-speaks-first) moves no tidy-up.
-- With no AI model configured, nothing is tidied.
-
-### What the tidy-up reads
-
-- It reads what the learner and Mây said since the last tidy-up, in every conversation with Mây.
-- It reads the memories.
-- It reads no tool result.
-
-### What the tidy-up writes
-
-- It writes the day's entry.
-- It adds, replaces or removes single memories. A memory it does not name stays as it was.
-- What the learner said last wins over an older memory.
-- It applies the same limits and refusals as the memory tools.
-- It does not store an entry whose text holds a listed term.
-- The journal covers only what the learner says and what Mây answers. Mây's opening line is not journaled.
+- A later conversation on the same day replaces that day's entry.
+- The journal covers every conversation with Mây. It covers only what the learner says and what Mây answers.
+- An [opening line](companion.md#mây-speaks-first) from Mây is not journaled.
 - A message that got a fixed reply leaves no journal line. The learner's message before it leaves none either.
+- Onda does not store an entry whose text holds a listed term.
+- An entry the learner removed stays removed.
+- With no AI model configured, Mây writes no entry.
+
+### Memories after a conversation
+
+- When Mây writes the entry, it can also add, replace or remove single memories.
+- What the learner said last wins over an older memory.
+- The limits and refusals under [Memories](#memories) apply.
 
 ### How Mây uses the journal
 
@@ -90,27 +78,22 @@ The journal holds one short entry for each day with a conversation. Mây writes 
 ### What goes to the AI model
 
 - Journal entries go to the configured AI model with each message.
-- The tidy-up sends the conversation to the model a second time.
-- A run sends only the last 20 messages of its conversation.
-- The conversation stays whole, and the learner can still read all of it. The hint count still comes from the whole conversation.
+- To write the entry, Onda sends the conversation to the model a second time.
 
 ## Reading and removing
 
 The profile section "What Mây remembers" shows both. [See or remove what Mây remembers](../workflows/manage-may-memory.md) holds the steps.
 
-- The section lists the memories first, the newest first.
-- The journal follows by day, the newest first. Each day shows its title.
-- One line says that only the learner can read them.
-- With nothing remembered, the section says so in one line.
+- The learner reads every memory, and the journal by day.
 - With no AI model configured, the section does not appear.
-- The learner cannot edit a memory in the section, search it or export it.
+- The learner cannot edit, search or export what the section holds.
 
 ### Removing
 
-- One control removes one memory or one journal entry. The row leaves the list at once.
+- The learner can remove one memory or one journal entry.
 - Mây no longer uses a removed item. It does not bring the item back from earlier messages.
 - Mây learns the item again only when the learner says it again.
-- One control removes everything, after one confirmation. The learner cannot undo this.
+- The learner can remove everything, after one confirmation. They cannot undo this.
 
 This design follows how long-lived AI agents keep memory. It is a product judgment, not a research finding. The limits are untested.
 
