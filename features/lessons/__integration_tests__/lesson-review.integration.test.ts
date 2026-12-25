@@ -130,11 +130,11 @@ describe('approveLesson (E11-REQ-52, E11-REQ-56)', () => {
     const t = await waiting('2026-01-06T00:00:00Z')
     expect(await approveLesson(c.member.client, c.member.id, t.lessonId)).toEqual({
       success: false,
-      error: 'forbidden',
+      error: 'not_admin',
     })
     const revoked = await newCaller({ is_admin: true })
     await setMember(revoked.id, { is_admin: false })
-    expect(await approveLesson(revoked.client, revoked.id, t.lessonId)).toEqual({ success: false, error: 'forbidden' })
+    expect(await approveLesson(revoked.client, revoked.id, t.lessonId)).toEqual({ success: false, error: 'not_admin' })
     expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ status: 'shared' })
   })
 })
@@ -152,7 +152,7 @@ describe('declineLesson (E11-REQ-53, E11-REQ-54)', () => {
     })
     expect(await declineLesson(c.member.client, c.member.id, t.lessonId, 'No')).toEqual({
       success: false,
-      error: 'forbidden',
+      error: 'not_admin',
     })
     expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
     expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, 'Add an example')).toEqual({
@@ -198,13 +198,13 @@ describe('removeLessonAsAdmin (E11-REQ-55, E11-REQ-56)', () => {
     const t = await waiting('2026-01-08T00:00:00Z')
     expect(await removeLessonAsAdmin(c.other.client, c.other.id, t.lessonId)).toEqual({
       success: false,
-      error: 'forbidden',
+      error: 'not_admin',
     })
     const revoked = await newCaller({ is_admin: true })
     await setMember(revoked.id, { is_admin: false })
     expect(await removeLessonAsAdmin(revoked.client, revoked.id, t.lessonId)).toEqual({
       success: false,
-      error: 'forbidden',
+      error: 'not_admin',
     })
     const draft = await lessonTree({ authorId: c.member.id })
     expect(await removeLessonAsAdmin(c.admin.client, c.admin.id, draft.lessonId)).toEqual({
@@ -213,4 +213,18 @@ describe('removeLessonAsAdmin (E11-REQ-55, E11-REQ-56)', () => {
     })
     expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ is_deleted: false })
   })
+})
+
+it('tells an admin who was suspended in the session from one whose right was revoked, on every answer', async () => {
+  const t = await waiting('2026-01-09T00:00:00Z')
+  const suspended = await newCaller({ is_admin: true })
+  await setMember(suspended.id, { status: 'suspended' })
+  const { client, id } = suspended
+  for (const answer of [
+    approveLesson(client, id, t.lessonId),
+    declineLesson(client, id, t.lessonId, 'No'),
+    removeLessonAsAdmin(client, id, t.lessonId),
+  ])
+    expect(await answer).toEqual({ success: false, error: 'forbidden' })
+  expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ status: 'shared', is_deleted: false })
 })

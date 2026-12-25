@@ -57,11 +57,17 @@ export async function readLessonForReview(
   return ok({ view: view.data, keys: parsed, ...extras.data, waiting })
 }
 
+// The caller passed the active-member check, so a refusal here means the admin right is gone.
+function answerFailure(where: string, error: Parameters<typeof moveFailure>[1]): Result<never> {
+  const failure = moveFailure(where, error)
+  return !failure.success && failure.error === 'forbidden' ? fail('not_admin') : failure
+}
+
 export async function approveLesson(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   const { error } = await client.rpc('approve_lesson', { p_lesson: lessonId })
-  return error ? moveFailure('approveLesson', error) : ok(null)
+  return error ? answerFailure('approveLesson', error) : ok(null)
 }
 
 export async function declineLesson(
@@ -73,7 +79,7 @@ export async function declineLesson(
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   const { error } = await client.rpc('decline_lesson', { p_lesson: lessonId, p_note: note })
-  return error ? moveFailure('declineLesson', error) : ok(null)
+  return error ? answerFailure('declineLesson', error) : ok(null)
 }
 
 // An admin removes any shared or published lesson. The policy checks the right in the current row, so a revoked
@@ -90,7 +96,10 @@ export async function removeLessonAsAdmin(client: Client, memberId: string, less
     .select('id')
   if (error) return moveFailure('removeLessonAsAdmin', error)
   if (data.length > 0) return ok(null)
-  return fail((await isAdminNow(client, memberId)) ? 'not_found' : 'forbidden')
+  const right = await client.from('members').select('is_admin').eq('id', memberId).maybeSingle()
+  if (right.error) return moveFailure('removeLessonAsAdmin right', right.error)
+  if (!right.data) return fail('forbidden')
+  return fail(right.data.is_admin ? 'not_found' : 'not_admin')
 }
 
 // Whether the member is an admin now. It grants nothing: every answer is checked again in the database.

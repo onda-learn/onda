@@ -72,8 +72,8 @@ export function LessonReviewScreen({
     setError(false)
     const result = await run().finally(() => setBusy(false))
     if (result.success) return router.push(backHref)
-    // The admin right is gone, not the session. A suspended member leaves when they next open a page.
-    if (result.error === 'forbidden') {
+    // The admin right is gone, not the session.
+    if (result.error === 'not_admin') {
       setStep(null)
       return setRevoked(true)
     }
