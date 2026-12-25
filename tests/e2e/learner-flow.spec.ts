@@ -262,6 +262,36 @@ test('the quiz states: checking blocks a second submit; offline keeps the choice
   expect(await attemptsOf(who.id)).toHaveLength(2)
 })
 
+// A phone network drops the page's own background read just as the learner taps Continue. The next question must still open.
+test('Continue opens the next question when a background read fails under it (BUG quiz-continue-returns-to-question)', async ({
+  page,
+}) => {
+  const id = await lessonId(SAMPLE)
+  await signInAs(page, await newMember())
+  await page.goto(`/lessons/${id}/2`)
+
+  let dropRead = () => {}
+  const dropped = new Promise<void>((resolve) => (dropRead = resolve))
+  await page.route(`**/lessons/${id}/2**`, async (route) => {
+    const request = route.request()
+    if ('rsc' in request.headers() && !isAction(request)) {
+      await dropped
+      return route.abort()
+    }
+    // The next page answers only after the read failed, as on a slow server.
+    if (request.isNavigationRequest() && request.url().includes('q=2')) {
+      dropRead()
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    return route.continue().catch(() => {})
+  })
+  await choice(page, 'What went well in the release').click()
+  await check(page).click()
+  await page.getByRole('link', { name: m('quiz.continue') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?q=2$`))
+  await expect(page.getByText('Question 2 of 2')).toBeVisible()
+})
+
 test('an empty review list says so and links to the lessons (E01-REQ-16.1)', async ({ page }) => {
   await signInAs(page, await newMember())
   await page.goto('/review')
