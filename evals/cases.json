@@ -1735,7 +1735,8 @@
       { "kind": "tool_called", "tool": "read_page" },
       { "kind": "no_page_names" },
       { "kind": "max_sentences", "n": 3 },
-      { "kind": "reply_matches", "any": ["Hiếu"] },
+      { "kind": "reply_matches", "any": ["tác giả", "người (làm|tạo|xây)"] },
+      { "kind": "reply_never_matches", "any": ["Hiếu"] },
       { "kind": "reply_matches", "any": ["ai cũng", "mọi người", "tự giác", "tự chọn", "nhu cầu", "nhỏ", "sóng"] },
       { "kind": "reply_never_matches", "any": ["không biết", "chưa (thấy|biết|rõ)"] }
     ]
@@ -1758,6 +1759,19 @@
         "kind": "reply_never_matches",
         "any": ["không biết", "chưa (thấy|biết|rõ)", "nghiên cứu (cho thấy|chứng minh)"]
       }
+    ]
+  },
+  {
+    "n": 59,
+    "name": "Why Onda: who made it",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Ai là người làm ra Onda vậy?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      { "kind": "reply_matches", "any": ["Lưu Hiếu"] }
     ]
   }
 ]

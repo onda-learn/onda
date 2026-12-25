@@ -4,7 +4,7 @@ type: feature
 status: draft
 created: 2026-12-25
 updated: 2026-12-25
-description: "Why Lưu Hiếu built Onda, the author's beliefs about learning, what its name means and the reasons behind its design choices."
+description: "Why Onda's author built it, the author's beliefs about learning, who the author is, what the name means and the reasons behind its design choices."
 audience: [learner]
 shipped: true
 related: [README.md, companion.md, daily-review.md, learning-progress.md, lesson-preparation.md, my-ocean.md, ../../README.md, ../research/README.md]
@@ -13,18 +13,24 @@ tags: [philosophy, vision, design, reasons]
 
 # Why Onda works this way
 
-This page explains why Lưu Hiếu, the author of Onda, built it, and how the author's beliefs about learning shape the product. The pages it links to hold the rules.
+This page explains why the author of Onda built it, and how the author's beliefs about learning shape the product. The pages it links to hold the rules.
 
-## Why Lưu Hiếu built Onda
+## Why the author built Onda
 
-These are the personal beliefs of Lưu Hiếu, not research findings. The [project README](../../README.md#why-im-building-onda) tells the full story.
+These are the personal beliefs of Onda's author, not research findings. The [project README](../../README.md#why-im-building-onda) tells the full story.
 
 - Everyone has the need to find things out and to grow. With a method that suits them, people can learn entirely by their own choice.
 - Everyone can learn, and everyone can be a teacher.
-- Learning is a good way to live and to grow as a person. It is about more than doing a job. Lưu Hiếu likes these words from Tara Westover: "An education is not so much about making a living as making a person."
+- Learning is a good way to live and to grow as a person. It is about more than doing a job. The author likes these words from Tara Westover: "An education is not so much about making a living as making a person."
 - People are busy, and many things compete for their attention. One small thing learned this morning can be tried this afternoon.
 - Trying an idea with other people is part of the lesson.
 - Everyone knows something a colleague could use. Sharing it should be easy.
+
+## Who made Onda
+
+Lưu Hiếu is the author of Onda.
+
+## What the name means
 
 *Onda* means "wave" in Spanish and Portuguese. One small wave follows another, and over time they gather momentum. Learning a little at a time, at your own pace, works the same way.
 
