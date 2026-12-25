@@ -100,7 +100,8 @@ No baseline or band is set yet (OQ-1). v0.1 uses the nine release checks instead
 - Non-goal: a member directory, admin screens for members, groups or a separate publisher role.
 - Non-goal: mandatory assignments, deadlines and required completion (INV-1).
 - Touch point: starter courses — the operator loads them; no member builds a course in Onda in V1; owner: E03.
-- Touch point: Supabase Studio — the operator manages accounts and admin rights; owner: E08.
+- Touch point: Supabase Studio — the operator manages accounts, admin rights and the sign-up domain list; owner: E08.
+- Touch point: Supabase Studio — the operator manages courses: members, audience, featuring, cover and disabling (`docs/operator-guide/manage-courses.md`); owner: E13.
 - Touch point: Supabase Auth — identity, sessions and email links; owner: E08.
 
 ## References
@@ -131,6 +132,7 @@ No baseline or band is set yet (OQ-1). v0.1 uses the nine release checks instead
 - Assumption: Epic ids in `tickets.toml` reuse the PRD epic number, so `8.4` reads as E08 story 4.
 - pnpm is the package manager ([ADR-0042](../../docs/adr/0042-pnpm.md)). Scripts `lint`, `typecheck`, `test:unit`, `test:integration` and `test:e2e` name the ADR-0018 bands.
 - Decision (2026-12-25): The maintainer set the V1 scope. In: the learner journey from sign-in to learning, and a member who creates a lesson and shares it. Out, to the next initiative: every admin or owner screen that is not built. Built code, tables and rules stay in V1.
+- Decision (2026-12-25): Admin tasks without a screen stay possible in V1. The operator does them in Supabase Studio. The next initiative replaces Studio with screens; it adds no new right.
 - Decision (2026-12-25): E02 and E07 leave V1. Story 2.2 is dropped. The unsliced screens of E03 leave with them. E05 no longer waits on E07, because starter courses come from the operator's load.
 - Decision (2026-12-25): The admin's review of shared lessons (11.6) stays in V1. It is built.
 - Parked: CAP-2, CAP-8, E02 and E07. They move to the next initiative (2026-12-25).

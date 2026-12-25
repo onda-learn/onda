@@ -87,7 +87,7 @@ V1 keeps every rule, table and screen that is built. It adds no admin or owner s
 | Screens to create a course, change its members or audience, feature it, disable it and choose its cover | E13 |
 | A screen for the list of sign-up domains, and a screen to close an account | E08 |
 
-Until those screens exist, the operator does these tasks by hand. The rules for courses and publication already apply.
+These tasks stay possible in V1. Until the screens exist, the operator does them in Supabase Studio: [courses](../../../docs/operator-guide/manage-courses.md) and [accounts](../../../docs/operator-guide/manage-accounts.md). The rules for courses and publication already apply.
 
 ### v0.1 — Learn
 
