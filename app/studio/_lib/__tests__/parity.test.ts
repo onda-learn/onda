@@ -122,3 +122,14 @@ it('opens new coral without a map after a rewarded standalone lesson', async () 
   expect(html).toContain('href="/studio/ocean?state=new-coral"')
   expect(html).not.toContain('/studio/course-map')
 })
+
+it.each(['en', 'vi'])('keeps the quiz optional and the course complete after a chest error (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  const messages = locale === 'en' ? en : vi
+  const failed = await render(Treasure, 'error', locale)
+  expect(failed).toContain(messages.courseMap.completeTitle)
+  expect(failed).toContain(messages.courseTreasure.retry)
+  expect(failed).toContain('href="/studio/course-quiz"')
+  expect(failed).not.toContain(messages.courseTreasure.name)
+  expect(await render(Treasure, 'revealed', locale)).toContain(messages.courseTreasure.name)
+})

@@ -87,6 +87,19 @@
     "notFoundBody": "It may have been removed.",
     "quiz": "Take the course quiz"
   },
+  "courseTreasure": {
+    "long": "Listening and asking follow-up questions to understand each other in everyday conversations",
+    "invite": "A treasure awaits you on the ocean floor.",
+    "open": "Open chest",
+    "opening": "Opening chest…",
+    "found": "You found a treasure!",
+    "name": "Golden compass",
+    "keep": "Add to collection",
+    "saved": "Added to your collection",
+    "error": "The chest couldn’t open. Your course is still marked complete.",
+    "retry": "Try again",
+    "replay": "Replay opening"
+  },
   "courseQuiz": {
     "doneTitle": "Course quiz done",
     "doneBody": "You went back over the lessons of this course.",

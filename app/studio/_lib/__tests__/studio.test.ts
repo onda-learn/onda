@@ -26,6 +26,11 @@ describe('studio registry', () => {
       'quiz:offline',
       'quiz:save-failed',
       'review:empty',
+      'course-treasure:closed',
+      'course-treasure:opening',
+      'course-treasure:revealed',
+      'course-treasure:error',
+      'course-treasure:saved',
     ])
       expect(all).toContain(want)
   })

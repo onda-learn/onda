@@ -87,6 +87,19 @@
     "notFoundBody": "Khóa học có thể đã bị gỡ.",
     "quiz": "Làm quiz tổng kết"
   },
+  "courseTreasure": {
+    "long": "Lắng nghe và đặt câu hỏi để hiểu nhau hơn trong những cuộc trò chuyện hằng ngày",
+    "invite": "Một kho báu đang chờ bạn dưới đáy biển.",
+    "open": "Mở rương",
+    "opening": "Đang mở rương…",
+    "found": "Bạn tìm thấy kho báu!",
+    "name": "La bàn vàng",
+    "keep": "Cất vào bộ sưu tập",
+    "saved": "Đã thêm vào bộ sưu tập",
+    "error": "Chưa mở được rương. Khóa học của bạn vẫn được ghi nhận là đã hoàn thành.",
+    "retry": "Thử lại",
+    "replay": "Mở lại rương"
+  },
   "courseQuiz": {
     "doneTitle": "Đã xong quiz tổng kết",
     "doneBody": "Bạn đã ôn lại các bài trong khóa học.",
