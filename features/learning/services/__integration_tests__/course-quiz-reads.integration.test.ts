@@ -7,7 +7,12 @@ beforeAll(async () => {
   c = await callers()
 })
 
-type Opts = { status?: 'draft' | 'published'; audience?: 'everyone' | 'invited'; has_final_quiz?: boolean }
+type Opts = {
+  status?: 'draft' | 'published'
+  audience?: 'everyone' | 'invited'
+  has_final_quiz?: boolean
+  shown?: number
+}
 
 const question = async (lessonId: string, activityId: string, position: number) =>
   (
@@ -21,10 +26,13 @@ const question = async (lessonId: string, activityId: string, position: number) 
   ).id as string
 
 // Lesson `first` has two quizzes (one question, then two), lesson `second` has one. The member has finished both.
-async function finishedCourse({ status = 'published', audience = 'everyone', ...opts }: Opts = {}) {
+// `shown` is the number of questions the two-question Quiz asks.
+async function finishedCourse({ status = 'published', audience = 'everyone', shown, ...opts }: Opts = {}) {
   const first = await lessonTree()
-  const extraQuizId = (await insert('lesson_activities', { lesson_id: first.lessonId, kind: 'quiz', position: 3 }))
-    .id as string
+  const content = shown ? { questions_shown: shown } : {}
+  const extraQuizId = (
+    await insert('lesson_activities', { lesson_id: first.lessonId, kind: 'quiz', position: 3, content })
+  ).id as string
   // Inserted out of order, so the read has to sort by position.
   const late = await question(first.lessonId, extraQuizId, 2)
   const early = await question(first.lessonId, extraQuizId, 1)
@@ -48,8 +56,7 @@ async function finishedCourse({ status = 'published', audience = 'everyone', ...
     for (const activityId of activityIds)
       await insert('activity_progress', { member_id: c.member.id, activity_id: activityId, lesson_id: lessonId })
 
-  const quizzes: Record<string, string[]> = { [first.quizId]: [first.questionId], [extraQuizId]: [early, late] }
-  return { courseId, first, second, quizzes }
+  return { courseId, first, second, extraQuizId, pool: [early, late] }
 }
 
 const read = (courseId: string, draw: string = crypto.randomUUID()) =>
@@ -57,25 +64,38 @@ const read = (courseId: string, draw: string = crypto.randomUUID()) =>
 const notFound = { success: false, error: 'not_found' }
 
 describe('getCourseQuiz', () => {
-  it('returns one whole quiz per lesson, lessons in course order and questions in the author order', async () => {
-    const { courseId, first, second, quizzes } = await finishedCourse()
+  const questionsOf = async (courseId: string, draw?: string) => {
+    const r = await read(courseId, draw)
+    if (!r.success) throw new Error('quiz expected')
+    return r.data
+  }
+
+  it('asks one question of every Quiz, lessons in course order and quizzes by position', async () => {
+    const { courseId, first, second, extraQuizId, pool } = await finishedCourse()
     const seen = new Set<string>()
-    for (let i = 0; i < 20 && seen.size < 2; i++) {
-      const r = await read(courseId, `draw-${i}`)
-      if (!r.success) throw new Error('quiz expected')
-      expect(r.data.title).toBe('Quiz course')
-      const quizId = r.data.questions[0]!.activityId
-      seen.add(quizId)
-      expect(r.data.questions.map((q) => q.id)).toEqual([...quizzes[quizId]!, second.questionId])
-      expect(r.data.questions.at(-1)).toMatchObject({
-        activityId: second.quizId,
+    for (let i = 0; i < 40 && seen.size < 2; i++) {
+      const data = await questionsOf(courseId, `draw-${i}`)
+      expect(data.title).toBe('Quiz course')
+      expect(data.questions.map((q) => q.activityId)).toEqual([first.quizId, extraQuizId, second.quizId])
+      expect(data.questions[0]).toMatchObject({ id: first.questionId, lessonId: first.lessonId, replayPosition: 1 })
+      expect(pool).toContain(data.questions[1]!.id)
+      expect(data.questions[2]).toMatchObject({
+        id: second.questionId,
         lessonId: second.lessonId,
         replayPosition: 1,
       })
-      expect(r.data.questions[0]).toMatchObject({ lessonId: first.lessonId, replayPosition: 1 })
-      expect(JSON.stringify(r.data)).not.toMatch(/correct_choice_id|explanations/)
+      expect(JSON.stringify(data)).not.toMatch(/correct_choice_id|explanations/)
+      seen.add(data.questions[1]!.id)
     }
-    expect([...seen].sort()).toEqual(Object.keys(quizzes).sort())
+    expect([...seen].sort()).toEqual([...pool].sort())
+  })
+
+  it.each([2, 20])('asks every question of a Quiz that shows %i of its two', async (shown) => {
+    const { courseId, first, second, pool } = await finishedCourse({ shown })
+    const ids = (await questionsOf(courseId)).questions.map((q) => q.id)
+    expect(ids[0]).toBe(first.questionId)
+    expect(ids.slice(1, -1).sort()).toEqual([...pool].sort())
+    expect(ids.at(-1)).toBe(second.questionId)
   })
 
   it('returns not found until the member has finished the course', async () => {

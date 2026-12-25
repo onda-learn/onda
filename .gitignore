@@ -30,3 +30,6 @@ tests/e2e/*-snapshots/
 
 # Eval results
 /evals/results/
+
+# Serena, a local code tool
+.serena/

@@ -276,6 +276,28 @@ export async function storeWrongAttempt(stack: Stack, member: Member, lesson: Le
 // Every activity of the lesson done, the way the application records it.
 export async function finishLesson(stack: Stack, member: Member, lesson: Lesson) {
   const service = serviceClient(stack)
+  // A finished lesson has an answered Quiz, and only an answered question is reviewed. An earlier answer stays the latest.
+  if (lesson.questionId) {
+    const answered = await service
+      .from('question_attempts')
+      .select('id')
+      .eq('member_id', member.id)
+      .eq('question_id', lesson.questionId)
+      .limit(1)
+    if (answered.error) throw new Error(`fixture attempts: ${answered.error.message}`)
+    if (answered.data.length === 0)
+      must(
+        await service.from('question_attempts').insert({
+          id: crypto.randomUUID(),
+          member_id: member.id,
+          question_id: lesson.questionId,
+          lesson_id: lesson.lessonId,
+          response: { choice_id: lesson.choices[lesson.correct]!.id },
+          is_correct: true,
+        }),
+        'attempt',
+      )
+  }
   const { data, error } = await service.from('lesson_activities').select('id').eq('lesson_id', lesson.lessonId)
   if (error) throw new Error(`fixture activities: ${error.message}`)
   for (const a of data)

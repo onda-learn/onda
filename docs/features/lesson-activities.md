@@ -34,7 +34,7 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 
 ## What counts as an activity
 
-Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
+Video, Slides and Quiz count. A quiz holds at least one single-choice question. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
 
 An activity can have a title and a short description. Both are optional. They help a learner find a part of the lesson, and they tell [Mây](companion.md) what each part covers.
 
@@ -49,6 +49,17 @@ A lesson records the language of its content. A new draft takes the author's int
 Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
 A lesson stands on its own. It can also be part of one or more [courses](courses.md). The entire lesson is one stop in each course. The done state follows the lesson, so it stays when the stop moves.
+
+## Questions of a quiz
+
+**Built.** A quiz holds a pool of questions. Each time a learner opens it, Onda asks some of them.
+
+- The author sets how many questions the quiz asks, from 1 to 20. The default is 1.
+- A number above the size of the pool asks every question.
+- Onda draws the questions at random and asks them in random order.
+- A reload keeps the drawn questions. Opening the quiz again makes a new draw.
+- The author changes the number while the lesson is a draft, by hand or with Mây.
+- An admin who reviews the lesson sees every question and the number.
 
 ## Slides
 

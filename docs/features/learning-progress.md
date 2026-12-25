@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
 audience: [learner, admin]
 shipped: true
@@ -40,7 +40,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | Video | Playback reaches the end. |
 | Slides | The learner reaches the last slide. |
-| Quiz | The learner has answered every question at least once, correctly or not. |
+| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. |
 | Lesson | Every activity is complete. |
 
 A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.

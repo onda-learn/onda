@@ -7,7 +7,13 @@ export const videoContentSchema = z.discriminatedUnion('source', [
   z.strictObject({ source: z.literal('upload') }),
 ])
 
-export const quizContentSchema = z.strictObject({})
+// How many questions of a Quiz one visit asks, drawn at random. A Quiz that names no number asks one.
+export const MAX_QUESTIONS_SHOWN = 20
+export const quizContentSchema = z.strictObject({
+  questions_shown: z.number().int().min(1).max(MAX_QUESTIONS_SHOWN).optional(),
+})
+export const questionsShown = (content: unknown): number =>
+  quizContentSchema.safeParse(content).data?.questions_shown ?? 1
 
 // Slides (docs/data-models/public/lesson-activities.md). Every value is plain text: nothing here is read as HTML or Markdown.
 const plain = (max: number) =>

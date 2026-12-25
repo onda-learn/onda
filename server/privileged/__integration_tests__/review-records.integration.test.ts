@@ -48,7 +48,10 @@ async function lesson(questions: number, flashcards = 0, shared = false): Promis
   const videoId = (
     await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
   ).id as string
-  const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
+  // The Quiz asks all its questions, so it is finished only once each one is answered.
+  const shown = { questions_shown: Math.max(questions, 1) }
+  const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2, content: shown }))
+    .id as string
   const qs: Lesson['questions'] = []
   for (let position = 1; position <= questions; position++) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]

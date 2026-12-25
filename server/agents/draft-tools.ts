@@ -1,6 +1,12 @@
 import { z } from 'zod'
 import type { Db } from './member-sql.ts'
-import { activityLabelLimits, slideSchema, slidesContentSchema } from '../lessons/lesson-content.ts'
+import {
+  activityLabelLimits,
+  MAX_QUESTIONS_SHOWN,
+  questionsShown,
+  slideSchema,
+  slidesContentSchema,
+} from '../lessons/lesson-content.ts'
 import { draftLimits, saveDraft, type DraftParts, type SaveResult } from '../lessons/save-draft.ts'
 import { generateSlideImage } from '../privileged/slide-images.ts'
 import { createWorkerServiceClient } from '../privileged/worker-service-client.ts'
@@ -78,7 +84,7 @@ const ownDraft = async (tx: Db, ctx: BodyContext, lessonId: string) => {
 const readDraft = defineTool({
   key: 'read_draft',
   description:
-    'Read the draft as it is now: its version, title, goal, the title and the description of the slides and of the quiz, slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
+    'Read the draft as it is now: its version, title, goal, the title and the description of the slides and of the quiz, `questions_shown` (how many quiz questions one learner gets each time), slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -103,6 +109,7 @@ const readDraft = defineTool({
         goal: lesson.goal,
         slides_label: { title: deck?.title ?? null, description: deck?.description ?? null },
         quiz_label: { title: quiz?.title ?? null, description: quiz?.description ?? null },
+        questions_shown: questionsShown(quiz?.content),
         slides: slides.success
           ? slides.data.slides.map(({ image, ...slide }) => (image ? { ...slide, has_image: true } : slide))
           : [],
@@ -215,7 +222,7 @@ const setSlide = defineTool({
 const setQuiz = defineTool({
   key: 'set_quiz',
   description:
-    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice. It can also set the title and the description of the quiz: send no `questions` to change only those.',
+    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice. It can also set the title and the description of the quiz, and `questions_shown`: send no `questions` to change only those.',
   level: 'write',
   schema: z.strictObject({
     version,
@@ -246,13 +253,32 @@ const setQuiz = defineTool({
       .min(1)
       .max(5)
       .optional(),
+    questions_shown: z
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_QUESTIONS_SHOWN)
+      .optional()
+      .describe(
+        'How many of the questions one learner gets each time, drawn at random. Absent keeps it; a new quiz asks 1.',
+      ),
     ...label,
   }),
   allow: () => true,
   maxCalls: 6,
-  run: async ({ version: read, questions, ...named }, ctx) => {
-    const quizLabel = labelOf(named)
-    if (!questions && !quizLabel) throw new ToolError('invalid_content', 'Send questions, a title or a description.')
+  run: async ({ version: read, questions, questions_shown, ...named }, ctx) => {
+    const text = labelOf(named)
+    const quizLabel =
+      text || questions_shown !== undefined
+        ? { ...text, ...(questions_shown === undefined ? {} : { questions_shown }) }
+        : undefined
+    if (!questions && !quizLabel)
+      throw new ToolError('invalid_content', 'Send questions, a title, a description or questions_shown.')
+    const saved = [
+      questions && `${questions.length} questions`,
+      !questions && text && 'title and description of the quiz',
+      questions_shown !== undefined && `${questions_shown} questions per visit`,
+    ]
     return outcomeOf(
       await saveDraft(ctx.db, draftOf(ctx), read, {
         ...(questions
@@ -260,7 +286,7 @@ const setQuiz = defineTool({
           : {}),
         ...(quizLabel ? { labels: { quiz: quizLabel } } : {}),
       }),
-      questions ? `${questions.length} questions` : 'title and description of the quiz',
+      saved.filter(Boolean).join(', '),
     )
   },
 })

@@ -3,6 +3,7 @@ import { sqlstates } from '../sqlstates.ts'
 import type { Db } from '../agents/member-sql.ts'
 import {
   activityLabelLimits,
+  quizContentSchema,
   singleChoiceKeySchema,
   singleChoiceQuestionSchema,
   slidesContentSchema,
@@ -31,14 +32,16 @@ export const draftLimits = {
 
 // An absent field keeps its value. Null clears it.
 export type ActivityLabel = { title?: string | null; description?: string | null }
+// `questions_shown`: how many of the Quiz's questions one visit asks.
+export type QuizLabel = ActivityLabel & { questions_shown?: number }
 
 export type DraftParts = {
   basics?: { title?: string; goal?: string; contentLanguage?: string }
   // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none; `image: null` removes it.
   slides?: Record<string, unknown>[]
   questions?: QuestionInput[]
-  // The title and the description of the draft's Slides and of its Quiz.
-  labels?: { slides?: ActivityLabel; quiz?: ActivityLabel }
+  // The title and the description of the draft's Slides and of its Quiz, and the Quiz's number of questions per visit.
+  labels?: { slides?: ActivityLabel; quiz?: QuizLabel }
   // Replaces every flashcard of the draft, in order. An empty list removes them all.
   flashcards?: { front: string; back: string }[]
   // One change to the draft's notes per save.
@@ -51,7 +54,7 @@ type Args = {
   questions?: { id: string; content: unknown; key: unknown }[]
   flashcards?: { id: string; front: string; back: string }[]
   notes?: { add: { id: string; text: string }[]; remove: string[] }
-  labels?: { slides?: ActivityLabel; quiz?: ActivityLabel }
+  labels?: { slides?: ActivityLabel; quiz?: QuizLabel }
 }
 
 const basicsSchema = z.strictObject({
@@ -97,7 +100,10 @@ const labelSchema = z.strictObject({
   title: z.string().trim().min(1).max(activityLabelLimits.title).nullable().optional(),
   description: z.string().trim().min(1).max(activityLabelLimits.description).nullable().optional(),
 })
-const labelsSchema = z.strictObject({ slides: labelSchema.optional(), quiz: labelSchema.optional() })
+const labelsSchema = z.strictObject({
+  slides: labelSchema.optional(),
+  quiz: labelSchema.extend(quizContentSchema.shape).optional(),
+})
 
 const describe = (error: z.ZodError) =>
   error.issues.map((i) => `${i.path.join('.') || 'value'}: ${i.message}`).slice(0, 5)

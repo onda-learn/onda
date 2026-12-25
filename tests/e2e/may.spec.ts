@@ -128,7 +128,7 @@ test('a learner asks Mây on a video, reads the reply as it is written, stops on
   // On the quiz, the hint count comes from the stored messages: a reload keeps it.
   await page.reload()
   await page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) }).click()
-  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/2$/)
+  await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/2\?draw=[0-9a-f-]{36}$/)
   await page.getByRole('button', { name: new RegExp(m('companion.askTitle')) }).click()
   const quizCard = page.getByRole('complementary', { name: m('companion.name') })
   await expect(quizCard.locator('[data-choice]').first()).toContainText('1/2')

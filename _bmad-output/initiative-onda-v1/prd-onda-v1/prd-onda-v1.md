@@ -91,7 +91,7 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 ### Learning activities
 
-Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart.
+Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart. A quiz holds a pool of questions and asks a number that the author sets, one by default. Each visit draws them at random.
 
 For example, a lesson on asking open questions can show a short demonstration, ask learners to identify an open question, show a workplace conversation and ask how they would respond.
 
@@ -367,7 +367,7 @@ Supports account access (OKR-5). No prior epic.
 
 ### E09: Review every day
 
-**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
+**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions they answered and the flashcards, from lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
 The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
 Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day, and finishing the day's review earns 1 star (E06).
 Check that the items of a lesson finished today are offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.

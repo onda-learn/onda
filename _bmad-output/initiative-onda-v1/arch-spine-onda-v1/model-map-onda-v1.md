@@ -45,7 +45,7 @@ Only the v0.1 rows are designed. The [`public` schema page](../../../docs/data-m
 
 | Later need | v0.1 choice |
 | --- | --- |
-| A course quiz draws whole Quizzes from its lessons and adds no question of its own. | A question is a row with a stable id. An attempt points at the question, never at the activity. The quiz needs no table (ADR-0043). |
+| A course quiz draws questions from the Quizzes of its lessons and adds no question of its own. | A question is a row with a stable id. An attempt points at the question, never at the activity. The quiz needs no table (ADR-0046). |
 | More activity kinds and question kinds | Kind-specific content is JSON (ADR-0016). |
 | Stars and streaks | Attempts and progress keep their time. A learning day is read from them. |
 | Agent approvals | The approval lives on the run step. No separate proposal table. |

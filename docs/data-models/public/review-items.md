@@ -3,7 +3,7 @@ title: "public.review_items"
 type: data-model
 status: draft
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-25
 related: [README.md, review-ratings.md, quiz-questions.md, lesson-flashcards.md, members.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0026-review-scheduling.md, ../../features/daily-review.md]
 tags: [data-model, review, schedule]
 ---
@@ -59,6 +59,6 @@ Each function is one transaction. The server passes every instant, so the databa
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
-| `public.complete_activity(member, activity, lesson, due_at)` | Server | Stores the completion. When it leaves every activity of the lesson done, creates the member's items of that lesson, one for each question and each flashcard, due at `due_at`. Creates nothing twice. |
+| `public.complete_activity(member, activity, lesson, due_at)` | Server | Stores the completion. When it leaves every activity of the lesson done, creates the member's items of that lesson, one for each question the member has answered and each flashcard, due at `due_at`. Creates nothing twice. |
 | `public.review_session(now, day_start, day_end)` | The caller | Returns at most three items with `due_at` up to `now`, the longest-waiting first in random order, less the items rated between `day_start` and `day_end`. Returns a question's content without its key, or a flashcard's front and back. Skips an item of a lesson that is a draft or deleted. |
 | `public.store_review_rating(...)` | Server | Stores one rating and the item's new `schedule`, `due_at` and `last_rated_at`. Returns the rating, the new `due_at`, `ends_review` and `earns_star` (this rating ends the day's review and no earlier rating of the day did). Returns the stored result for a repeated `id`. Refuses an item that is not the member's (`ON008`), not due (`ON009`), a fourth item in the day (`ON010`) or of a lesson that is gone (`ON011`). |

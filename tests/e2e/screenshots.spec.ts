@@ -135,7 +135,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await player(page, 'ready')
   await shot(page, 'video')
   await player(page, 'ended')
-  await expect(page.getByRole('heading', { level: 1, name: 'Which one is an open question?' })).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1, name: /open question|one-word answers/ })).toBeFocused()
   await shot(page, 'quiz-unanswered')
 
   await choice(page, 'Did the release go well').click()
