@@ -86,7 +86,7 @@ Members can see errors from the database change until the deployment ends.
    bash <(git show v0.9.0:scripts/upgrade-vercel.sh) 0.9.0 https://<address>
    ```
 
-   The script shows the changelog and the author of its commit, and waits for `yes`. Then it does these steps in order:
+   The script shows the changelog and waits for `yes`. The script of a release after 0.10.0 also shows the author of its commit. An earlier script does not, so the check in step 3 is the only one. Then the script does these steps in order:
    - It saves the database in a new `onda-backup-…` folder beside the clone.
    - It brings the database to the release.
    - It merges the release and pushes the branch. Vercel deploys the web app and the worker.

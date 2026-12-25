@@ -85,5 +85,5 @@ Onda reserves one treasure for every published [course the learner finishes](cou
 - Each chest holds a different item until all 36 are reserved. Then a new set of 36 begins. An item can appear again in a later set.
 - The learner can [open the chest](../workflows/collect-treasure.md) later. Repeating a course or reopening its chest earns nothing extra.
 - Onda celebrates briefly, with a sound, when the chest opens. A later visit to the treasure does not celebrate again.
-- The 20 treasures opened last lie on the reef floor, on the home page and in My Ocean. My Ocean lists them all below the reef, with unopened chests first.
+- The 20 treasures opened last lie on the reef floor, on the home page and in My Ocean. My Ocean lists every treasure and unopened chest.
 - My Ocean keeps the treasure and the date Onda reserved it through course changes, removal and loss of access. It shows the course only while the learner can open its published map.
