@@ -1,12 +1,9 @@
 ---
 title: Upgrade Onda
-type: workflow
+type: how-to
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
-description: "How an operator moves a running Onda to a newer release and keeps its data."
-audience: [operator]
-shipped: true
+updated: 2026-12-25
 related: [README.md, ../features/installation-and-upgrades.md, install-onda.md, ../adr/0037-one-image-and-database-command.md]
 tags: [upgrade, release, operator]
 ---

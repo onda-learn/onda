@@ -1,13 +1,10 @@
 ---
 title: Install Onda
-type: workflow
+type: how-to
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
-description: "How an operator sets up a new Onda for an organization, from an empty Supabase project to the first admin."
-audience: [operator]
-shipped: true
-related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, invite-member.md, change-admin-access.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
+updated: 2026-12-25
+related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, manage-accounts.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, operator]
 ---
 
@@ -49,7 +46,8 @@ The operator does every step.
 4. Fill in `.env`. The file explains each setting.
    - Set `ONDA_VERSION=0.4.0`.
    - Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` and `DATABASE_URL`.
-   - Set the language, the time zone and the sign-in method.
+   - Set the language and the sign-in method.
+   - Set `ONDA_TIME_ZONE` to an IANA name. The default is `UTC`. An invalid name stops My Ocean with a clear error.
    - If you have a model, add the AI settings.
    - If you have a [tracing platform](../features/installation-and-upgrades.md#traces-of-agent-work), add the trace settings.
 5. Bring the database to the release:
@@ -78,7 +76,7 @@ The operator does every step.
    ```
 
    It answers `{"version":"0.4.0","database":"match"}`.
-9. [Invite](invite-member.md) the first member and [grant them admin rights](change-admin-access.md).
+9. [Invite](manage-accounts.md#invite-a-member) the first member and [grant them admin rights](manage-accounts.md#grant-or-revoke-admin-rights).
 10. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
 
     ```bash

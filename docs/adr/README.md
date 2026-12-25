@@ -71,6 +71,7 @@ The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v
 - Use the sections of the BMad Decision Record: Status, Context, Decision drivers, Options considered, Decision, Consequences, Confirmation, Links.
 - Set `status` in the frontmatter to `proposed`, `accepted`, `rejected`, `deprecated` or `superseded`. Keep the Status section and this index in step with it.
 - Record a changed decision in a new ADR. In the old one, change only the status and link to its replacement.
+- Replace a business rule in an accepted ADR with a link to its feature page. This changes no decision, so it needs no new ADR. Keep the decision numbers.
 - Put table contracts in [`data-models/`](../data-models/README.md) and link to them.
 - Record technical decisions only. A business rule belongs in [`features/`](../features/README.md). Release scope and build order belong in `_bmad-output/`. [Where a fact lives](../README.md#where-a-fact-lives) holds the full rule.
 - Write a decision so that it stays true whatever ships first. Name no release.

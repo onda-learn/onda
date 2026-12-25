@@ -70,7 +70,7 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 - A slide holds plain text. Onda draws every slide itself and stores no HTML. A value that looks like HTML or Markdown shows as written.
 - The learner can move forward and back.
 - The activity is complete when the learner reaches the last slide. A learner who returns resumes after it.
-- A lesson needs at least one Video or one Slides activity, and at least one Quiz.
+- Slides can take the place of a Video in the [publication rules](lesson-publication.md#publication-rules).
 - [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the learner can ask Mây to explain it or give another example.
 - The search over lessons covers the text of each slide of a published lesson.
 - After a wrong answer, the learner can go back over the last Video or Slides before the quiz.

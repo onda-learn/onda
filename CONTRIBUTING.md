@@ -205,7 +205,7 @@ In your pull request, list the license of every package you add. Review rejects 
 
 ## Deploy
 
-An organization installs a published release: see [Install Onda](docs/workflows/install-onda.md) and [Upgrade Onda](docs/workflows/upgrade-onda.md).
+An organization installs a published release: see [Install Onda](docs/operator-guide/install-onda.md) and [Upgrade Onda](docs/operator-guide/upgrade-onda.md).
 
 To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> pnpm test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
 

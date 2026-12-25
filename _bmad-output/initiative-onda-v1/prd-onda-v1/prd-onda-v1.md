@@ -417,7 +417,7 @@ In scope:
 - **Release.** A version number, a git tag, a published image and release notes. "Upgrade notes" lists every action the operator must take.
 - **One image.** The same image runs every installation, as web and as worker. It holds no value of an installation.
 - **Database.** One command in the image brings a database to the image's version, on Supabase Cloud and on a self-hosted stack. A released migration never changes.
-- **Guides.** [Install Onda](../../../docs/workflows/install-onda.md) and [Upgrade Onda](../../../docs/workflows/upgrade-onda.md), with every setting listed.
+- **Guides.** [Install Onda](../../../docs/operator-guide/install-onda.md) and [Upgrade Onda](../../../docs/operator-guide/upgrade-onda.md), with every setting listed.
 
 Hosting, backups, the Supabase upgrade, automatic upgrades and a downgrade path are out of scope.
 Check that a fresh Supabase Cloud project and a fresh self-hosted stack each reach a working installation from the guide alone. Check that an installation with members and learning records moves from one release to the next and keeps them.

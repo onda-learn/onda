@@ -1,5 +1,5 @@
 # An Onda installation: the web app and the worker, from one published image.
-# Steps: docs/workflows/install-onda.md. Settings: .env, copied from .env.example.
+# Steps: docs/operator-guide/install-onda.md. Settings: .env, copied from .env.example.
 services:
   web:
     image: ghcr.io/onda-learn/onda:${ONDA_VERSION:?set ONDA_VERSION in .env}

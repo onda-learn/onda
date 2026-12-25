@@ -1,12 +1,9 @@
 ---
 title: Run Onda on Vercel
-type: workflow
+type: how-to
 status: draft
 created: 2026-12-23
 updated: 2026-12-25
-description: "How an operator installs and upgrades Onda on Vercel with Supabase Cloud, without a server."
-audience: [operator]
-shipped: false
 related: [README.md, ../features/installation-and-upgrades.md, install-onda.md, upgrade-onda.md, ../adr/0041-vercel-deployment.md]
 tags: [installation, upgrade, vercel, operator]
 ---

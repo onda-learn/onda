@@ -8,7 +8,7 @@ status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
 updated: 2026-12-23
-related: [README.md, 0005-language-and-time.md, 0019-studio-authoring.md, 0030-settings-in-environment.md, 0037-one-image-and-database-command.md, ../features/installation-and-upgrades.md, ../workflows/install-onda.md]
+related: [README.md, 0005-language-and-time.md, 0019-studio-authoring.md, 0030-settings-in-environment.md, 0037-one-image-and-database-command.md, ../features/installation-and-upgrades.md, ../operator-guide/install-onda.md]
 tags: [deployment, content, installation]
 ---
 

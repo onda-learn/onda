@@ -53,6 +53,5 @@ Mây follows written guidance for slides, questions and flashcards. The guidance
 - Mây reads the current draft before each change. It reports the change in one line.
 - Mây acts with the member's own rights. Onda checks each save like any other save.
 - When the draft changed since Mây read it, the save fails. Mây then reads the draft again.
-- The author can also edit the draft by hand and try it as a learner. [Drafts](lesson-publication.md#drafts) holds the rules.
-- The author cannot edit by hand while Mây writes.
+- The author can also edit the draft by hand and try it as a learner. [Changes by hand](lesson-publication.md#changes-by-hand) holds the rules.
 - Mây never shares, publishes, deletes or copies a lesson.
