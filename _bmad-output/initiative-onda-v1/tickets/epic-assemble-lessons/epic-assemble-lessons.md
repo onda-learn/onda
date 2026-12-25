@@ -8,6 +8,7 @@ invariants: [INV-10]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
 refined: false
+status: dropped
 risk: medium
 ---
 
@@ -38,3 +39,7 @@ An admin orders saved lessons within lectures in Onda without changing the lesso
 
 - parent — _bmad-output/initiative-onda-v1/initiative-onda-v1.md, section Capabilities
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Epic map
+
+## Notes
+
+- Dropped: this epic (2026-12-25). V1 serves the learner. The course editor moves to the next initiative.
