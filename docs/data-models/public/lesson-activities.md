@@ -3,7 +3,7 @@ title: "public.lesson_activities"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-25
 related: [README.md, lessons.md, files.md, quiz-questions.md, lesson-captions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
@@ -18,6 +18,8 @@ One step of a lesson: a Video, Slides or a Quiz. **Built.**
 | `lesson_id` | `uuid` | FK to `public.lessons`. |
 | `kind` | `text` | `text` + `CHECK`: `video`, `slides`, `quiz`. |
 | `position` | `integer` | Order within the lesson, lowest first. |
+| `title` | `text` | _Nullable._ What the activity is called. |
+| `description` | `text` | _Nullable._ What the activity covers. |
 | `file_id` | `uuid` | _Nullable._ FK to `public.files`. The uploaded video. |
 | `content` | `jsonb` | Kind-specific content. Default `{}`. Shape below. |
 | `transcript` | `jsonb` | _Nullable._ What a Video says, in time-marked passages. Shape below. |
@@ -66,6 +68,7 @@ An ordered array of passages.
 - `unique (lesson_id, position)`, checked at the end of the write.
 - `position` is at least 1.
 - `kind` never changes after creation.
+- `title` is at most 80 characters and `description` at most 200. Neither is blank.
 - `file_id` is set only when `kind` is `video`.
 - `content` is a JSON object of at most 16 KiB.
 - `transcript` and `file_id` stay `NULL` when `kind` is `slides`.

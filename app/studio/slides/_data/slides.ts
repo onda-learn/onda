@@ -1,7 +1,15 @@
 import type { SlidesLesson } from '@/features/learning/components/lesson-slides-view'
 import type { Slide } from '@/server/lessons/lesson-content'
+import { activityTitles } from '../../_lib/activities'
 
-export const lesson: SlidesLesson = { lessonTitle: 'Ask without leading', activityIndex: 1, activityCount: 3 }
+export const lesson: SlidesLesson = {
+  lessonTitle: 'Ask without leading',
+  activityIndex: 1,
+  activityCount: 3,
+  activityTitle: 'Open or closed',
+  activityDescription: 'Spot the question that hands over the answer.',
+  activityTitles,
+}
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
 

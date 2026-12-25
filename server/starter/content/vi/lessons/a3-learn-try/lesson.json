@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Ba bước đưa bài học vào công việc",
+      "description": "Chọn một việc, chọn thời điểm, rồi để ý chuyện gì xảy ra.",
       "url": "https://www.youtube.com/watch?v=Isw96OTNM-E",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Học xong rồi làm gì tiếp",
+      "description": "Ba tình huống ngắn về việc thử điều vừa học ngay trong ngày.",
       "questions": [
         {
           "prompt": "Bạn học xong một bài có năm mẹo hay. Bạn làm gì tiếp?",

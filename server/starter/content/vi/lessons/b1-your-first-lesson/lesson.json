@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Một bài học từ đầu đến cuối",
+      "description": "Bắt đầu từ Trang chủ, xem, trả lời, và học tiếp chỗ đang dở.",
       "url": "https://www.youtube.com/watch?v=tadQOg4_eYw",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Đi lại trong một bài học",
+      "description": "Ba câu hỏi về trả lời, dừng giữa chừng và học xong.",
       "questions": [
         {
           "prompt": "Bạn trả lời một câu hỏi và trả lời sai. Chuyện gì xảy ra?",

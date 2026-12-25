@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
+import { ActivityLabel } from './activity-label'
 import { ActivityProgress } from './activity-progress'
 import { VideoSlot, type VideoSlotState } from './video-slot'
 
@@ -14,6 +15,10 @@ export type VideoLesson = {
   // Which activities the server confirmed, and where each segment of the bar leads.
   completed?: boolean[]
   activityHrefs?: string[]
+  // The optional label of the activity in view, and each activity's title for its segment of the bar.
+  activityTitle?: string | null
+  activityDescription?: string | null
+  activityTitles?: (string | null)[]
 }
 
 // `ended` and `save-failed` follow a video that ran to its end: the first once the server confirmed the save.
@@ -26,6 +31,12 @@ const SLOT: Record<VideoViewState, VideoSlotState> = {
   ended: 'ready',
   'save-failed': 'ready',
 }
+
+// On a wide, low screen a full-width video would push the captions behind the pinned action. A label takes room too.
+const widthBesideCaptions = ({ activityTitle, activityDescription }: VideoLesson) =>
+  activityTitle || activityDescription
+    ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-28rem)*16/9))]'
+    : 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
 
 // The quiz action stays visible on every video state (AD-9).
 export function LessonVideoView({
@@ -64,16 +75,11 @@ export function LessonVideoView({
         total={lesson.activityCount}
         completed={lesson.completed}
         hrefs={lesson.activityHrefs}
+        titles={lesson.activityTitles}
       />
       <ScreenHeading title={lesson.lessonTitle} />
-      {/* On a wide, low screen a full-width video would push the captions behind the pinned action. */}
-      <div
-        className={
-          captions !== undefined
-            ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
-            : undefined
-        }
-      >
+      <ActivityLabel title={lesson.activityTitle} description={lesson.activityDescription} />
+      <div className={captions === undefined ? undefined : widthBesideCaptions(lesson)}>
         <VideoSlot title={lesson.videoTitle} state={SLOT[state]}>
           {children}
         </VideoSlot>

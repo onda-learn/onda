@@ -8,7 +8,7 @@ import type { ImageNotice } from '@/features/lessons/components/slide-image-cont
 import { RULE_KEYS } from '@/features/lessons/rule-keys'
 import { isBlankDraft, type EditDraft } from '@/features/lessons/draft-form'
 import { SlideCard } from '@/features/learning/components/slide-card'
-import type { DraftView } from '@/features/lessons/services/draft-view'
+import type { DraftLabel, DraftView } from '@/features/lessons/services/draft-view'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
 // What the studio shows first: the editor open, in a state.
@@ -127,6 +127,7 @@ export function DraftPanel({
         <h3 id="draft-slides" className="text-lg font-bold">
           {t('slides')}
         </h3>
+        <PartLabel label={draft.labels.slides} />
         {draft.slides.length === 0 ? (
           <p className="text-base text-muted">{t('noSlides')}</p>
         ) : (
@@ -148,6 +149,7 @@ export function DraftPanel({
         <h3 id="draft-quiz" className="text-lg font-bold">
           {t('quiz')}
         </h3>
+        <PartLabel label={draft.labels.quiz} />
         {draft.questions.length === 0 ? (
           <p className="text-base text-muted">{t('noQuiz')}</p>
         ) : (
@@ -177,6 +179,16 @@ export function DraftPanel({
         )}
       </section>
       <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />
+    </div>
+  )
+}
+
+function PartLabel({ label }: { label: DraftLabel | null }) {
+  if (!label?.title && !label?.description) return null
+  return (
+    <div className="break-words">
+      {label.title && <p className="text-base font-bold">{label.title}</p>}
+      {label.description && <p className="text-base text-muted">{label.description}</p>}
     </div>
   )
 }

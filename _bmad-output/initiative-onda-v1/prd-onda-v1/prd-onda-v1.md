@@ -5,7 +5,7 @@ label: Initiative PRD
 version: 1.14.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-25
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -91,7 +91,7 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 ### Learning activities
 
-Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order.
+Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart.
 
 For example, a lesson on asking open questions can show a short demonstration, ask learners to identify an open question, show a workplace conversation and ask how they would respond.
 

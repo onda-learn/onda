@@ -43,7 +43,17 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
     const id = await empty(who)
     expect(await call('read_draft', who, {}, id)).toEqual({
       ok: true,
-      value: { version: 1, title: null, goal: null, slides: [], questions: [], flashcards: [], notes: [] },
+      value: {
+        version: 1,
+        title: null,
+        goal: null,
+        slides_label: { title: null, description: null },
+        quiz_label: { title: null, description: null },
+        slides: [],
+        questions: [],
+        flashcards: [],
+        notes: [],
+      },
     })
     expect(
       await call('set_lesson_basics', who, { version: 1, title: 'Feedback', goal: 'Say it well' }, id),
@@ -74,6 +84,31 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
         ],
       },
     })
+  })
+
+  it('names the slides and the quiz with their content or alone, and reads the names back', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const labels = async () => {
+      const read = (await call('read_draft', who, {}, id)) as { value: Record<string, unknown> }
+      return [read.value.slides_label, read.value.quiz_label]
+    }
+    expect(await call('set_slides', who, { version: 1, title: 'Too early' }, id)).toMatchObject({ ok: false })
+    const slides = [slide('One')]
+    await call('set_slides', who, { version: 1, slides, title: 'The steps', description: 'What to say.' }, id)
+    await call('set_quiz', who, { version: 2, questions: [question('Q1')], title: 'Try it' }, id)
+    expect(await labels()).toEqual([
+      { title: 'The steps', description: 'What to say.' },
+      { title: 'Try it', description: null },
+    ])
+    expect(await call('set_quiz', who, { version: 3, title: 'Your turn' }, id)).toMatchObject({ ok: true })
+    expect(await call('set_slides', who, { version: 4, description: null }, id)).toMatchObject({ ok: true })
+    expect(await labels()).toEqual([
+      { title: 'The steps', description: null },
+      { title: 'Your turn', description: null },
+    ])
+    expect(await slidesOf(id)).toHaveLength(1)
+    expect(await call('set_quiz', who, { version: 5 }, id)).toMatchObject({ ok: false, code: 'invalid_content' })
   })
 
   it('keeps a slide and its image when the model passes its id and omits the image', async () => {

@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Mây giữ gì, và bạn làm chủ ra sao",
+      "description": "Mây ghi lại điều gì, ai đọc được, và cách xóa.",
       "url": "https://www.youtube.com/watch?v=j-GxsOPIWRA",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Bạn và trí nhớ của Mây",
+      "description": "Ba câu hỏi về ghi chú, chỉnh sửa và sự riêng tư.",
       "questions": [
         {
           "prompt": "Điều nào Mây sẽ ghi lại?",

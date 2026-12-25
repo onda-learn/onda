@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Khóa học và bản đồ hoạt động ra sao",
+      "description": "Khóa học thêm được gì so với từng bài lẻ, và cách đọc bản đồ.",
       "url": "https://www.youtube.com/watch?v=qHw-Drp8JOw",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Đọc bản đồ",
+      "description": "Ba câu hỏi về khóa học, các bài và dấu mốc của bạn.",
       "questions": [
         {
           "prompt": "Vì sao Onda có khóa học?",

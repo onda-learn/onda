@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Db } from './member-sql.ts'
-import { slideSchema, slidesContentSchema } from '../lessons/lesson-content.ts'
+import { activityLabelLimits, slideSchema, slidesContentSchema } from '../lessons/lesson-content.ts'
 import { draftLimits, saveDraft, type DraftParts, type SaveResult } from '../lessons/save-draft.ts'
 import { generateSlideImage } from '../privileged/slide-images.ts'
 import { createWorkerServiceClient } from '../privileged/worker-service-client.ts'
@@ -31,6 +31,30 @@ export const opensWithVerdict = (text: string) =>
 
 const version = z.number().int().min(1).describe('The version from read_draft, or from the last tool that saved.')
 
+// What the author's Slides or Quiz is called. The learner and Mây find a part of the lesson by it.
+const label = {
+  title: z
+    .string()
+    .trim()
+    .min(1)
+    .max(activityLabelLimits.title)
+    .nullable()
+    .optional()
+    .describe('What this part is called. Absent keeps it, null removes it.'),
+  description: z
+    .string()
+    .trim()
+    .min(1)
+    .max(activityLabelLimits.description)
+    .nullable()
+    .optional()
+    .describe('What this part covers, in one short sentence. Absent keeps it, null removes it.'),
+}
+const labelOf = ({ title, description }: { title?: string | null; description?: string | null }) =>
+  title === undefined && description === undefined
+    ? undefined
+    : { ...(title === undefined ? {} : { title }), ...(description === undefined ? {} : { description }) }
+
 const outcomeOf = (result: SaveResult, summary: string) => {
   if (result.success) return { version: result.data.version, saved: summary }
   if (result.error === 'conflict')
@@ -54,7 +78,7 @@ const ownDraft = async (tx: Db, ctx: BodyContext, lessonId: string) => {
 const readDraft = defineTool({
   key: 'read_draft',
   description:
-    'Read the draft as it is now: its version, title, goal, slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
+    'Read the draft as it is now: its version, title, goal, the title and the description of the slides and of the quiz, slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -63,18 +87,22 @@ const readDraft = defineTool({
   run: async (_args, ctx) => {
     const lessonId = draftOf(ctx)
     return ctx.db(async (tx) => {
-      const [lesson, [deck], questions, flashcards, notes] = await Promise.all([
+      const [lesson, activities, questions, flashcards, notes] = await Promise.all([
         ownDraft(tx, ctx, lessonId),
-        tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position limit 1`,
+        tx`select kind, title, description, content from public.lesson_activities where lesson_id = ${lessonId} order by position`,
         tx`select q.id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
         tx`select front, back from public.lesson_flashcards where lesson_id = ${lessonId} order by position`,
         tx`select id, left(content->>'text', 80) as opening from public.lesson_sources where lesson_id = ${lessonId} and kind = 'note' order by created_at, id`,
       ])
+      const deck = activities.find((a) => a.kind === 'slides')
+      const quiz = activities.find((a) => a.kind === 'quiz')
       const slides = slidesContentSchema.safeParse(deck?.content)
       return {
         version: lesson.version,
         title: lesson.title,
         goal: lesson.goal,
+        slides_label: { title: deck?.title ?? null, description: deck?.description ?? null },
+        quiz_label: { title: quiz?.title ?? null, description: quiz?.description ?? null },
         slides: slides.success
           ? slides.data.slides.map(({ image, ...slide }) => (image ? { ...slide, has_image: true } : slide))
           : [],
@@ -141,13 +169,22 @@ const setLessonBasics = defineTool({
 const setSlides = defineTool({
   key: 'set_slides',
   description:
-    'Change the list of slides: the first draft, or adding, removing or reordering slides. To change the text of a slide that stays, use set_slide instead. Replaces all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id.',
+    'Change the list of slides: the first draft, or adding, removing or reordering slides. To change the text of a slide that stays, use set_slide instead. Replaces all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id. It can also set the title and the description of the slides as a whole: send no `slides` to change only those.',
   level: 'write',
-  schema: z.strictObject({ version, slides: z.array(modelSlide).min(1).max(10) }),
+  schema: z.strictObject({ version, slides: z.array(modelSlide).min(1).max(10).optional(), ...label }),
   allow: () => true,
   maxCalls: 6,
-  run: async ({ version: read, slides }, ctx) =>
-    outcomeOf(await saveDraft(ctx.db, draftOf(ctx), read, { slides }), `${slides.length} slides`),
+  run: async ({ version: read, slides, ...named }, ctx) => {
+    const slidesLabel = labelOf(named)
+    if (!slides && !slidesLabel) throw new ToolError('invalid_content', 'Send slides, a title or a description.')
+    return outcomeOf(
+      await saveDraft(ctx.db, draftOf(ctx), read, {
+        ...(slides ? { slides } : {}),
+        ...(slidesLabel ? { labels: { slides: slidesLabel } } : {}),
+      }),
+      slides ? `${slides.length} slides` : 'title and description of the slides',
+    )
+  },
 })
 
 const setSlide = defineTool({
@@ -178,7 +215,7 @@ const setSlide = defineTool({
 const setQuiz = defineTool({
   key: 'set_quiz',
   description:
-    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice.',
+    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice. It can also set the title and the description of the quiz: send no `questions` to change only those.',
   level: 'write',
   schema: z.strictObject({
     version,
@@ -207,17 +244,25 @@ const setQuiz = defineTool({
         }),
       )
       .min(1)
-      .max(5),
+      .max(5)
+      .optional(),
+    ...label,
   }),
   allow: () => true,
   maxCalls: 6,
-  run: async ({ version: read, questions }, ctx) =>
-    outcomeOf(
+  run: async ({ version: read, questions, ...named }, ctx) => {
+    const quizLabel = labelOf(named)
+    if (!questions && !quizLabel) throw new ToolError('invalid_content', 'Send questions, a title or a description.')
+    return outcomeOf(
       await saveDraft(ctx.db, draftOf(ctx), read, {
-        questions: questions.map(({ correct_index, ...q }) => ({ ...q, correctIndex: correct_index })),
+        ...(questions
+          ? { questions: questions.map(({ correct_index, ...q }) => ({ ...q, correctIndex: correct_index })) }
+          : {}),
+        ...(quizLabel ? { labels: { quiz: quizLabel } } : {}),
       }),
-      `${questions.length} questions`,
-    ),
+      questions ? `${questions.length} questions` : 'title and description of the quiz',
+    )
+  },
 })
 
 const setFlashcards = defineTool({

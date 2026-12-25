@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Mây giúp thế nào khi bạn bí",
+      "description": "Mây làm gì ở quiz, làm gì ở video, và vì sao.",
       "url": "https://www.youtube.com/watch?v=hXQ5aaelfHg",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Nhờ Mây giúp",
+      "description": "Ba câu hỏi về điều bạn nhận được từ Mây.",
       "questions": [
         {
           "prompt": "Bạn bí một câu hỏi và hỏi Mây đáp án. Mây làm gì?",

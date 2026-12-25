@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Mây tự giới thiệu",
+      "description": "Mây đến từ đâu, giúp được gì, và tìm Mây ở chỗ nào.",
       "url": "https://www.youtube.com/watch?v=rBwhpXQUI3Y",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Làm quen với Mây",
+      "description": "Ba câu hỏi về Mây, cách hỏi Mây và sự riêng tư.",
       "questions": [
         {
           "prompt": "Ý tưởng làm nên Mây đến từ đâu?",

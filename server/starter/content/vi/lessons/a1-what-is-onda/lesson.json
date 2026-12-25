@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Onda trong hai phút",
+      "description": "Onda để làm gì, một bài học kết thúc ra sao, và ai học cùng bạn.",
       "url": "https://www.youtube.com/watch?v=fkPr-8Us-c0",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Học cùng Onda",
+      "description": "Ba tình huống ngắn về điều Onda mong ở bạn và cách Mây giúp.",
       "questions": [
         {
           "prompt": "Trưởng nhóm gợi ý cho bạn một khóa học trên Onda. Onda mong gì ở bạn?",

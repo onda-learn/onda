@@ -1,9 +1,12 @@
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
-import { activityHrefs } from '../../_lib/activities'
+import { activityHrefs, activityTitles } from '../../_lib/activities'
 
 export const lesson: VideoLesson = {
   lessonTitle: 'Ask without leading',
-  videoTitle: 'Ask without leading',
+  videoTitle: 'Watch the question land',
+  activityTitle: 'Watch the question land',
+  activityDescription: 'One minute: the same moment, asked two ways.',
+  activityTitles,
   hint: 'Both questions are about being late. Which one gives your colleague more room to tell the story?',
   activityIndex: 2,
   activityCount: activityHrefs.length,

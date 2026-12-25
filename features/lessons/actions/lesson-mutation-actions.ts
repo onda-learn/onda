@@ -30,6 +30,7 @@ const partsSchema = z.strictObject({
   basics: z.record(z.string(), z.string()).optional(),
   slides: z.array(z.record(z.string(), z.unknown())).optional(),
   questions: z.array(z.record(z.string(), z.unknown())).optional(),
+  labels: z.record(z.string(), z.unknown()).optional(),
 })
 
 // E11-REQ-32: the author saves what they changed, with the version the form read.

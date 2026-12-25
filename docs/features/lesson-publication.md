@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "Who can see and change a draft lesson, how a member shares it, who reads a shared lesson, how an admin reviews it, and what sharing and publishing change."
 audience: [learner, admin]
 shipped: true
@@ -121,7 +121,7 @@ An admin approves or declines:
 | Decline | The admin writes a note of 1 to 500 characters. The author reads it in My lessons. The lesson leaves the review list and is never published. Its link still works. Its author can copy it into a new draft. |
 
 - Onda checks the admin right on every approval, decline and removal.
-- Onda refuses a member whose admin right was revoked, even in an open session. A lesson they share afterwards waits for review. A lesson that already waits stays in the list for the other admins.
+- Onda refuses a member whose admin right was revoked, even in an open session. The member reads that they can no longer review, and stays signed in. A lesson they share afterwards waits for review. A lesson that already waits stays in the list for the other admins.
 - Onda sends no notice. The author sees the outcome in My lessons.
 
 ## After sharing

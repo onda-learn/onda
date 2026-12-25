@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 import { MayProvider } from '@/features/companion/components/may-provider'
 import { mayForLesson } from '@/features/companion/services/may-for-lesson'
 import { memberPage } from '@/features/access/components/member-page'
+import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { LessonSlidesActivity } from '@/features/learning/components/lesson-slides-activity'
 import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
@@ -46,12 +47,15 @@ export default async function Page({ params, searchParams }: Props) {
     const done = new Set(view.completed)
     const header: VideoLesson = {
       lessonTitle: view.title,
-      videoTitle: view.title,
+      videoTitle: activity.title ?? view.title,
       hint: view.goal || undefined,
       activityIndex: pos,
       activityCount: n,
       completed: view.activities.map((a) => done.has(a.id)),
       activityHrefs: view.activities.map((_, i) => at(i + 1)),
+      activityTitle: activity.title,
+      activityDescription: activity.description,
+      activityTitles: view.activities.map((a) => a.title),
     }
     const may = await mayForLesson(client, memberId, view)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
@@ -135,7 +139,15 @@ export default async function Page({ params, searchParams }: Props) {
         {byline}
         {preview}
         {leftNotice}
-        <ActivityProgress current={pos} total={n} completed={header.completed} hrefs={header.activityHrefs} />
+        <ActivityProgress
+          current={pos}
+          total={n}
+          completed={header.completed}
+          hrefs={header.activityHrefs}
+          titles={header.activityTitles}
+        />
+        {/* The title alone, so the question stays in view on a phone. Not a heading: the question is the h1. */}
+        <ActivityLabel as="p" title={activity.title} className="mb-3" />
         <LessonQuizActivity
           key={question.id}
           mode="practice"

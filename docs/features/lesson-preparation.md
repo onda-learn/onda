@@ -3,7 +3,7 @@ title: Lesson preparation
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a member prepares a draft lesson with Mây: what Mây asks, what it writes and what it never does."
 audience: [learner, admin]
 shipped: true
@@ -30,6 +30,7 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 - Mây asks three things: what the member knows, who it is for and what a learner should remember.
 - Mây asks one or two questions at a time. It drafts only when it knows all three.
 - Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz.
+- Mây also gives the slides and the quiz a [title and a short description](lesson-activities.md#what-counts-as-an-activity).
 - A first draft has 5 to 8 slides and 2 to 3 questions.
 - Each question has 2 to 4 choices and one correct choice. Every choice has an explanation.
 - The lesson says what the author told Mây. Mây adds no fact the author did not give. It asks when something is missing.

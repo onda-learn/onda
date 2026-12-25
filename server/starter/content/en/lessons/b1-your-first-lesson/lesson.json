@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "A lesson from first tap to last",
+      "description": "Start from Home, watch, answer, and pick up where you left off.",
       "url": "https://www.youtube.com/watch?v=Tuq5k-2BCII",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Finding your way in a lesson",
+      "description": "Three questions on answers, stopping and finishing.",
       "questions": [
         {
           "prompt": "You answer a quiz question, and you get it wrong. What happens?",

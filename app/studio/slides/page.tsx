@@ -23,6 +23,11 @@ export default async function Page({ searchParams }: StudioProps) {
           activityCount: hrefs.length,
           activityHrefs: hrefs,
           completed: hrefs.map(() => false),
+          ...(preview && {
+            activityTitle: drafted.labels.slides!.title,
+            activityDescription: drafted.labels.slides!.description,
+            activityTitles: [drafted.labels.slides!.title, drafted.labels.quiz!.title],
+          }),
         }}
         nextHref={hrefs[1]!}
         slides={preview ? drafted.slides : slides}

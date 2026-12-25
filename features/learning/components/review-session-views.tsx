@@ -128,7 +128,7 @@ function ReviewActions({
       {phase === 'wrong' && (
         <>
           <PrimaryAction onClick={onNext}>{isLast ? tr('done') : td('next')}</PrimaryAction>
-          <QuietAction href={replayHref}>↺ {td('watchVideo')}</QuietAction>
+          <QuietAction href={replayHref}>↺ {t('replay')}</QuietAction>
         </>
       )}
     </Footer>

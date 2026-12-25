@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "How a course and its map work",
+      "description": "What a course adds to single lessons, and how to read the map.",
       "url": "https://www.youtube.com/watch?v=W0Q72BYAAEU",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Reading the map",
+      "description": "Three questions on courses, stops and your marker.",
       "questions": [
         {
           "prompt": "Why does Onda have courses?",

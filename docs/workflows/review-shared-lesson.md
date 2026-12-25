@@ -3,7 +3,7 @@ title: Review a shared lesson
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How an admin finds a lesson that a member shared, reads it with its answers, and approves, declines or removes it."
 audience: [admin]
 shipped: true
@@ -57,7 +57,7 @@ An approved lesson appears in every member's lessons without the label. A declin
 
 ## Failures
 
-- If the admin right was revoked, Onda refuses the answer. Onda checks the right on every answer.
+- If the admin right was revoked, Onda refuses the answer and says that the member can no longer review lessons. The member stays signed in. Onda checks the right on every answer.
 - If another admin answered first, Onda says so. That answer stands.
 - If the author removed the lesson, there is nothing left to review.
 

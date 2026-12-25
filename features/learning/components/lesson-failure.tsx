@@ -12,7 +12,7 @@ export function lessonFailure(error: ErrorCode) {
   if (error === 'unavailable') return <Unavailable />
   return (
     <ScreenShell>
-      <AccessLostView lessonsHref="/lessons" />
+      <AccessLostView lost="lesson" backHref="/lessons" />
     </ScreenShell>
   )
 }

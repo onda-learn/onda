@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Find the thing you could teach",
+      "description": "Why small tips are worth passing on, and three questions to find yours.",
       "url": "https://www.youtube.com/watch?v=QQ2ITtSCw4s",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Worth passing on?",
+      "description": "Three short cases on sharing what you know.",
       "questions": [
         {
           "prompt": "A colleague says: \"I'm no expert. I have nothing to teach.\" What would you ask them?",

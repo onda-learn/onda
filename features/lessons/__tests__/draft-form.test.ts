@@ -35,6 +35,7 @@ const base = (): DraftView => {
         ],
       },
     ],
+    labels: { slides: { title: 'Basics', description: 'The idea' }, quiz: { title: '', description: '' } },
     flashcards: [],
     notes: [],
     unmet: [],
@@ -117,6 +118,52 @@ describe('rebase', () => {
     expect(next.goal).toBe('Mây goal')
     expect(next.questions).toEqual([])
     expect(next.slides).toEqual(was.slides)
+  })
+})
+
+describe('labels', () => {
+  it('sends only the changed field, and null for a cleared one', () => {
+    const view = base()
+    const edit = toEdit(view)
+    expect(toParts(edit, view).labels).toBeUndefined()
+    edit.labels.quiz.title = 'Check yourself'
+    expect(toParts(edit, view)).toEqual({ labels: { quiz: { title: 'Check yourself' } } })
+    edit.labels.quiz.title = '  '
+    expect(isDirty(edit, view)).toBe(false)
+    edit.labels.slides.description = ' '
+    expect(toParts(edit, view)).toEqual({ labels: { slides: { description: null } } })
+  })
+
+  it('sends a typed title with the first slides, and no label for a kind with nothing in it', () => {
+    const view: DraftView = { ...base(), slides: [], labels: { slides: null, quiz: null } }
+    const edit = toEdit(view)
+    expect(edit.labels.slides).toEqual({ title: '', description: '' })
+    edit.labels.slides.title = 'Basics'
+    expect(toParts(edit, view)).toEqual({})
+    edit.slides = [newSlide('points')]
+    expect(toParts(edit, view).labels).toEqual({ slides: { title: 'Basics' } })
+  })
+
+  it('keeps a touched field and takes an untouched one on rebase', () => {
+    const was = base()
+    const edit = toEdit(was)
+    edit.labels.slides.title = 'Mine'
+    const now: DraftView = {
+      ...was,
+      version: 4,
+      labels: { slides: { title: 'Theirs', description: 'New' }, quiz: { title: 'Quiz', description: '' } },
+    }
+    expect(rebase(edit, was, now).labels).toEqual({
+      slides: { title: 'Mine', description: 'New' },
+      quiz: { title: 'Quiz', description: '' },
+    })
+  })
+
+  it('names an over-long title', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.labels.slides.title = 'x'.repeat(81)
+    expect(problems(edit, view)).toEqual(['labels.slides.title'])
   })
 })
 

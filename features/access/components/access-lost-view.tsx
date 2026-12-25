@@ -4,9 +4,10 @@ import { Mascot } from '@/features/shared/components/mascot'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 
-// Shows no lesson content: the learner has lost access to it.
-export function AccessLostView({ lessonsHref }: { lessonsHref: string }) {
-  const t = useTranslations('accessLost')
+// Shows no lesson content. The learner lost one lesson, or the member lost their account's access to Onda. The text
+// never tells whether the account was suspended or removed.
+export function AccessLostView({ lost, backHref }: { lost: 'lesson' | 'account'; backHref: string }) {
+  const t = useTranslations(lost === 'account' ? 'accountLost' : 'accessLost')
   return (
     <>
       <Mascot size={88} />
@@ -15,7 +16,7 @@ export function AccessLostView({ lessonsHref }: { lessonsHref: string }) {
         {t('body')}
       </StateNotice>
       <Footer>
-        <PrimaryAction href={lessonsHref}>{t('back')}</PrimaryAction>
+        <PrimaryAction href={backHref}>{t('back')}</PrimaryAction>
       </Footer>
     </>
   )

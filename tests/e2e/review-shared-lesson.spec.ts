@@ -103,6 +103,30 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
   await member.goto('/lessons')
   await expect(member.getByText(`Second ${tag}`)).toBeVisible()
   await context.close()
+
+  // An admin whose right was revoked in the open screen is refused, and stays signed in.
+  await page.goto(`/lessons/${second.lessonId}/review`)
+  await page.getByRole('button', { name: m('lessonReview.remove'), exact: true }).click()
+  await update('members', { id: admin.id }, { is_admin: false })
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: m('lessonReview.remove'), exact: true })
+    .click()
+  await expect(page.getByText(m('lessonReview.revoked'))).toBeVisible()
+  await expect(page.getByRole('button', { name: m('lessonReview.remove'), exact: true })).toHaveCount(0)
+  await page.goto('/profile')
+  await expect(page.getByRole('region', { name: m('myLessons.title') })).toBeVisible()
+
+  // An admin suspended in the open screen leaves it at once, and reads that their access has ended.
+  await update('members', { id: admin.id }, { is_admin: true })
+  await page.goto(`/lessons/${second.lessonId}/review`)
+  await page.getByRole('button', { name: m('lessonReview.remove'), exact: true }).click()
+  await update('members', { id: admin.id }, { status: 'suspended' })
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: m('lessonReview.remove'), exact: true })
+    .click()
+  await expect(page.getByRole('heading', { name: m('accountLost.title') })).toBeVisible()
 })
 
 test('an admin sees the image of a slide on the review screen (E11-REQ-51, 60)', async ({ page }) => {

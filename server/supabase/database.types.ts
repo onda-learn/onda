@@ -319,14 +319,14 @@ isOneToOne: false
                   ]
                 },"lesson_activities": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"transcript": Json | null,"updated_at": string
+                    "content": NonNullable<Json>,"created_at": string,"description": string | null,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"title": string | null,"transcript": Json | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -766,7 +766,7 @@ isOneToOne: false
             }[]
                            },
 "save_lesson_draft":
-{ Args: { "p_basics"?: Json,"p_flashcards"?: Json,"p_lesson_id": string,"p_notes"?: Json,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
+{ Args: { "p_basics"?: Json,"p_flashcards"?: Json,"p_labels"?: Json,"p_lesson_id": string,"p_notes"?: Json,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
                            },
 "search_lesson_passages":
 { Args: { "match_count"?: number,"query_embedding": string,"query_model": string,"query_text": string }; Returns: {

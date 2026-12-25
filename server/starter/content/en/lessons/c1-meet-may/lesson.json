@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Mây introduces herself",
+      "description": "Where Mây comes from, what she helps with, and where to find her.",
       "url": "https://www.youtube.com/watch?v=pmbE9jTtv7E",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Getting to know Mây",
+      "description": "Three questions on Mây, asking her, and privacy.",
       "questions": [
         {
           "prompt": "Where does the idea behind Mây come from?",

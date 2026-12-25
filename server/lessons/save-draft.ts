@@ -1,7 +1,13 @@
 import { z } from 'zod'
 import { sqlstates } from '../sqlstates.ts'
 import type { Db } from '../agents/member-sql.ts'
-import { singleChoiceKeySchema, singleChoiceQuestionSchema, slidesContentSchema, type Slide } from './lesson-content.ts'
+import {
+  activityLabelLimits,
+  singleChoiceKeySchema,
+  singleChoiceQuestionSchema,
+  slidesContentSchema,
+  type Slide,
+} from './lesson-content.ts'
 
 // The one way to save a draft (ADR-0012 decision 8). The caller names which parts to replace; each part is independent.
 // Validation is here, never in the database (ADR-0016). Relative `.ts` imports only: the worker imports this file.
@@ -23,11 +29,16 @@ export const draftLimits = {
   noteChars: 6000,
 } as const
 
+// An absent field keeps its value. Null clears it.
+export type ActivityLabel = { title?: string | null; description?: string | null }
+
 export type DraftParts = {
   basics?: { title?: string; goal?: string; contentLanguage?: string }
   // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none; `image: null` removes it.
   slides?: Record<string, unknown>[]
   questions?: QuestionInput[]
+  // The title and the description of the draft's Slides and of its Quiz.
+  labels?: { slides?: ActivityLabel; quiz?: ActivityLabel }
   // Replaces every flashcard of the draft, in order. An empty list removes them all.
   flashcards?: { front: string; back: string }[]
   // One change to the draft's notes per save.
@@ -40,6 +51,7 @@ type Args = {
   questions?: { id: string; content: unknown; key: unknown }[]
   flashcards?: { id: string; front: string; back: string }[]
   notes?: { add: { id: string; text: string }[]; remove: string[] }
+  labels?: { slides?: ActivityLabel; quiz?: ActivityLabel }
 }
 
 const basicsSchema = z.strictObject({
@@ -80,6 +92,12 @@ const notesSchema = z.strictObject({
   add: z.string().trim().min(1).max(draftLimits.noteChars).optional(),
   remove: z.uuid().optional(),
 })
+
+const labelSchema = z.strictObject({
+  title: z.string().trim().min(1).max(activityLabelLimits.title).nullable().optional(),
+  description: z.string().trim().min(1).max(activityLabelLimits.description).nullable().optional(),
+})
+const labelsSchema = z.strictObject({ slides: labelSchema.optional(), quiz: labelSchema.optional() })
 
 const describe = (error: z.ZodError) =>
   error.issues.map((i) => `${i.path.join('.') || 'value'}: ${i.message}`).slice(0, 5)
@@ -156,6 +174,11 @@ export function prepareDraft(
     const { add, remove } = notes.data
     args.notes = { add: add ? [{ id: crypto.randomUUID(), text: add }] : [], remove: remove ? [remove] : [] }
   }
+  if (parts.labels) {
+    const labels = labelsSchema.safeParse(parts.labels)
+    if (!labels.success) return { ok: false, issues: describe(labels.error).map((m) => `labels.${m}`) }
+    args.labels = labels.data
+  }
   return { ok: true, args }
 }
 
@@ -199,9 +222,24 @@ export async function saveDraft(
             } as const
         }
       }
+      // A title needs something to name: a part saved before, or in this call.
+      const unnamed = (['slides', 'quiz'] as const).filter(
+        (kind) => args.labels?.[kind] && !(kind === 'slides' ? args.slides : args.questions),
+      )
+      if (unnamed.length > 0) {
+        const held =
+          await tx`select distinct kind from public.lesson_activities where lesson_id = ${lessonId} and kind = any(${unnamed})`
+        const missing = unnamed.find((kind) => !held.some((h) => h.kind === kind))
+        if (missing)
+          return {
+            success: false,
+            error: 'invalid',
+            issues: [`labels.${missing}: the draft has no ${missing} yet`],
+          } as const
+      }
       const json = (value: unknown) => (value === undefined ? null : tx.json(value as never))
       const [row] =
-        await tx`select public.save_lesson_draft(${lessonId}, ${version}, ${json(args.basics)}, ${json(args.slides)}, ${json(args.questions)}, ${json(args.flashcards)}, ${json(args.notes)}) as version`
+        await tx`select public.save_lesson_draft(${lessonId}, ${version}, ${json(args.basics)}, ${json(args.slides)}, ${json(args.questions)}, ${json(args.flashcards)}, ${json(args.notes)}, ${json(args.labels)}) as version`
       return { success: true, data: { version: row!.version as number } } as const
     })
   } catch (error) {

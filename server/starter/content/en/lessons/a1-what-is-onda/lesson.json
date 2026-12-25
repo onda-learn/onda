@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Onda in two minutes",
+      "description": "What Onda is for, how a lesson ends, and who learns beside you.",
       "url": "https://www.youtube.com/watch?v=6efKLovgeiU",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Learning with Onda",
+      "description": "Three short cases on what Onda asks of you and how Mây helps.",
       "questions": [
         {
           "prompt": "Your team lead recommends a course in Onda. What does Onda expect from you?",

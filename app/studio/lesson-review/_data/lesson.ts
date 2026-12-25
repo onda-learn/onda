@@ -18,6 +18,8 @@ export const lesson: LessonView = {
       id: id(2),
       kind: 'video',
       position: 1,
+      title: 'Watch the question land',
+      description: 'One minute: the same moment, asked two ways.',
       video: { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' },
       slides: [],
       questions: [],
@@ -26,6 +28,8 @@ export const lesson: LessonView = {
       id: id(3),
       kind: 'slides',
       position: 2,
+      title: 'Open or closed',
+      description: 'Spot the question that hands over the answer.',
       video: null,
       slides: [
         { id: id(4), layout: 'title', title: 'Ask without leading', subtitle: 'Two minutes to a better question' },
@@ -42,6 +46,8 @@ export const lesson: LessonView = {
       id: id(6),
       kind: 'quiz',
       position: 3,
+      title: 'Spot the open question',
+      description: null,
       video: null,
       slides: [],
       questions: [

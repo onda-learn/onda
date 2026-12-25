@@ -7,12 +7,16 @@
   "activities": [
     {
       "kind": "video",
+      "title": "How Mây helps when you are stuck",
+      "description": "What Mây does on a quiz, what she does on a video, and why.",
       "url": "https://www.youtube.com/watch?v=TWDc37OaFe0",
       "transcript": "transcript.srt",
       "captions": { "vi": "captions.vi.srt" }
     },
     {
       "kind": "quiz",
+      "title": "Asking Mây for help",
+      "description": "Three questions on what to expect from Mây.",
       "questions": [
         {
           "prompt": "You are stuck on a quiz question, and you ask Mây for the answer. What does she do?",

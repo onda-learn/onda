@@ -66,7 +66,7 @@ The database records every step an agent takes: the model, tokens, times, errors
 A new installation holds no lesson. The image carries one course to start with: "Getting to know Onda", and "Làm quen với Onda" in Vietnamese.
 
 - The operator loads it with [one command](../workflows/install-onda.md), in English, in Vietnamese or in both. With no choice, it loads the installation's default language.
-- Each course has three lectures and eleven published lessons. A lesson has a video, its transcript, captions in the other language, a quiz and flashcards.
+- Each course has three lectures and eleven published lessons. A lesson has a video, its transcript, captions in the other language, a quiz and flashcards. Each video and quiz has a title and a short description.
 - The videos are links to YouTube. A learner whose network blocks YouTube cannot play them.
 - The lessons are published by the admin who has been a member longest. With no admin, the command loads nothing.
 - The course is published and for everyone, so every member of the organization can learn it.
