@@ -44,8 +44,8 @@ export function LessonQuizActivity({
   questionCount,
   activityId,
   replayHref,
-  nextHref,
-  earlier,
+  nextHref: nextHrefNow,
+  earlier: earlierNow,
 }: Props) {
   const may = useMay()
   const leave = useLearningFailure()
@@ -53,6 +53,11 @@ export function LessonQuizActivity({
   // Try again remounts the view so its local selection clears.
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
+  // Both stay as they were when the question opened: the page can render again after Check, with this attempt counted.
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
+  const [nextHref] = useState(nextHrefNow)
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
+  const [earlier] = useState(earlierNow)
 
   async function submit(attemptId: string, index: number) {
     const choice = choices[index]

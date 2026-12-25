@@ -28,8 +28,12 @@ export async function seed(): Promise<Record<keyof typeof seedAccounts, string>>
     let user: Id | null = created.data.user
     if (!user) {
       // The account exists from an earlier run: find it.
-      const users = await admin.auth.admin.listUsers({ perPage: 1000 })
-      user = users.data.users.find((u) => u.email === a.email) ?? null
+      // Test runs leave accounts behind, so it can sit past the first page.
+      for (let page: number | null = 1; page && !user;) {
+        const { data } = await admin.auth.admin.listUsers({ page, perPage: 1000 })
+        user = data.users.find((u) => u.email === a.email) ?? null
+        page = data.users.length === 1000 ? page + 1 : null
+      }
       if (!user) throw new Error(`seed ${a.email}: ${created.error?.message}`)
       // Reset only a password that no longer works: a reset while a parallel test signs in fails that sign-in.
       const probe = createClient(stack.url, stack.secretKey, {

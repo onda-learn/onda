@@ -48,7 +48,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - A Server Component reads through a service function directly. It makes no HTTP call to its own server.
 - A Route Handler exists only for a caller that cannot use a Server Action, such as the email-link callback.
 - Only `server/privileged/` imports the service client ([ADR-0011](../adr/0011-database-clients.md)).
-- After a write, call `router.refresh()`. Keep interface state in the component. Add no store library.
+- After a write, call `router.refresh()`. Skip it where the member may tap a link right after the write, as in a quiz: a refresh that fails reloads the current page and cancels the tap. The next page reads its own data. Keep interface state in the component. Add no store library.
 
 ## Results and errors
 

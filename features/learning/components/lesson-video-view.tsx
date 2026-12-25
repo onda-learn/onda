@@ -108,7 +108,7 @@ export function LessonVideoView({
   lesson: VideoLesson
   state: VideoViewState
   quizHref: string
-  // The quiz is complete and this video is not, so the quiz is no longer the main action.
+  // Every quiz after this video is complete and the video is not, so a quiz is no longer the main action.
   quizDone?: boolean
   playNextHref?: string
   // Set when the learner came from the daily review: the way back to it.
