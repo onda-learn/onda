@@ -1,4 +1,4 @@
-// A soft rising two-note bell for a right answer. Made in the browser, so there is no audio file to load.
+// Three rising marimba notes for a right answer. Made in the browser, so there is no audio file to load.
 // A phone lets a page make sound only from a tap: call `readySound` in the tap on Check, and `playCorrect` once the
 // server has scored the answer. Sound is a bonus: any failure is silent.
 let context: AudioContext | undefined
@@ -12,27 +12,34 @@ export function readySound() {
   }
 }
 
-// Each note is a soft sine that rings out, with a faint octave above it that gives it the sound of a small bell.
+// Three warm wooden notes going up, G4 C5 E5, like a marimba. The last one rings longest.
 const NOTES = [
-  { hz: 523.25, at: 0, seconds: 1, peak: 0.16 },
-  { hz: 1046.5, at: 0, seconds: 0.5, peak: 0.025 },
-  { hz: 783.99, at: 0.2, seconds: 1.8, peak: 0.16 },
-  { hz: 1567.98, at: 0.2, seconds: 0.9, peak: 0.025 },
+  { hz: 392, at: 0, seconds: 0.7, peak: 0.16 },
+  { hz: 523.25, at: 0.13, seconds: 0.8, peak: 0.16 },
+  { hz: 659.26, at: 0.26, seconds: 1.4, peak: 0.17 },
+]
+// A struck bar sounds its own note and, much shorter, the octave and the double octave. Those give the knock of wood.
+const PARTIALS = [
+  { times: 1, length: 1, level: 1 },
+  { times: 2, length: 0.4, level: 0.1 },
+  { times: 4, length: 0.18, level: 0.22 },
 ]
 
 export function playCorrect() {
   if (context?.state !== 'running') return
   for (const { hz, at, seconds, peak } of NOTES) {
     const start = context.currentTime + at
-    const note = context.createOscillator()
-    const volume = context.createGain()
-    note.type = 'sine'
-    note.frequency.value = hz
-    volume.gain.setValueAtTime(0, start)
-    volume.gain.linearRampToValueAtTime(peak, start + 0.02)
-    volume.gain.exponentialRampToValueAtTime(0.001, start + seconds)
-    note.connect(volume).connect(context.destination)
-    note.start(start)
-    note.stop(start + seconds)
+    for (const { times, length, level } of PARTIALS) {
+      const end = start + seconds * length
+      const tone = context.createOscillator()
+      const volume = context.createGain()
+      tone.frequency.value = hz * times
+      volume.gain.setValueAtTime(0, start)
+      volume.gain.linearRampToValueAtTime(peak * level, start + 0.005)
+      volume.gain.exponentialRampToValueAtTime(0.001, end)
+      tone.connect(volume).connect(context.destination)
+      tone.start(start)
+      tone.stop(end)
+    }
   }
 }

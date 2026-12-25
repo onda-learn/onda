@@ -47,7 +47,7 @@ describe('the chime', () => {
     vi.resetModules()
   })
 
-  it('plays two notes once a tap has made sound ready, and nothing before', async () => {
+  it('plays three notes once a tap has made sound ready, and nothing before', async () => {
     const start = vi.fn()
     const param = {
       value: 0,
@@ -72,7 +72,7 @@ describe('the chime', () => {
     expect(start).not.toHaveBeenCalled()
     sound.readySound()
     sound.playCorrect()
-    expect(new Set(start.mock.calls.map(([at]) => at)).size).toBe(2)
+    expect(new Set(start.mock.calls.map(([at]) => at)).size).toBe(3)
   })
 
   it('stays silent in a browser without Web Audio', async () => {
