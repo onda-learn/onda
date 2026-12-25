@@ -14,7 +14,7 @@ Check the documentation too. `docs/README.md` holds the rules. Report:
 - an ADR that restates who may do what, in place of a link to the feature page. The access table of a data-model page is its policy contract, so it stays;
 - a fact written in full on two pages, or two pages that contradict each other.
 
-Reply with the review only, in Vietnamese, as GitHub Markdown:
+Reply with the review only, as GitHub Markdown:
 
 1. One sentence with your verdict.
 2. The findings, worst first. For each: `path:line`, what goes wrong and when, and the fix.

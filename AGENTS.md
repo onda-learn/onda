@@ -111,7 +111,7 @@ These rules hold across all parts:
 
 - Activate the `diataxis-writer` skill before you write in a doc under `docs/`: a new page, an added line, a restructure or a cut. Keep one reader job per page.
 - Add a fact once, on the page that owns it, and link to it from the others. Split a page that holds more than one subject. Do not let it grow.
-- Write repository docs in English: short sentences, plain words, one idea per sentence.
+- Write repository docs, commit messages, pull requests and review comments in English: short sentences, plain words, one idea per sentence.
 - Keep personal values, research findings and untested ideas distinguishable.
 - Use the `no-ai-slop` skill to tighten prose that people will read. Use the `system-prompt-creator` skill before you write an agent's system prompt or skill.
 - A page in `docs/features/` or `docs/workflows/` carries `description`, `audience` and `shipped` in its front matter, and keeps behavior that is not built under a heading that starts with `Planned`. Agents read these pages to answer members. `docs/README.md` defines the fields.
