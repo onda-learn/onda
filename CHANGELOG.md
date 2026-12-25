@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.11.0
+
+- A learner earns a treasure for every course they finish. There are 36 to collect. Courses finished before the upgrade count too.
+- The learner opens the chest from the lesson summary, the course map or My Ocean. It opens with confetti and a cheer.
+- The 20 treasures opened last lie on the reef floor. My Ocean lists every treasure and unopened chest.
+- On Vercel, the upgrade script shows who wrote its commit before it changes the database. Vercel can refuse to deploy a commit from an author outside the team.
+- Commands and manual database steps moved to a new [operator guide](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/README.md).
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.10.0
 
 - Mây can say why the author built Onda, what the author believes about learning and why Onda is designed the way it is.
