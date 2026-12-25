@@ -4,7 +4,7 @@
 
 - Mây looks up how Onda works for each new question. Before, it could repeat an answer from before an upgrade.
 - Mây reads a lesson, a draft or the learner's progress again for each new message. Before, it could answer from what it read earlier in the conversation.
-- Mây follows about 32,000 characters of a conversation. Before, it followed the last 20 messages.
+- Mây follows up to about 32,000 characters of a conversation. Before, it followed the last 20 messages.
 
 ## 0.11.0
 

@@ -108,7 +108,7 @@ const memoriesOf = (sql: Sql, memberId: string) =>
 const removedOf = (sql: Sql, memberId: string, since: Date | undefined) =>
   since
     ? asMember(sql, memberId, true, async (tx) =>
-        (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 20)`).map(
+        (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 200)`).map(
           (r) => r.body,
         ),
       )

@@ -82,6 +82,7 @@ We will keep the companion's memory in two stores and tidy it with one job.
 17. A run receives no call or result of an earlier turn's tool that reads. A tool reads the current state again, and a model that sees an old reading answers from it.
 18. The size of decision 4 counts the stored content and context of the earlier turns that are sent. The current turn is sent whole.
 19. The start of the conversation that is sent moves in steps of half that size, and lands on a message of the member. A provider's prompt cache then holds between two moves.
+20. The last earlier turn is always sent, because the reply to it needs it. Over that size, it is sent as its text only.
 
 ## Consequences
 

@@ -583,6 +583,22 @@ describe('what a run sends of the stored conversation', () => {
     expect(sentTools(request)).toEqual({ calls: ['load_skill'], results: ['load_skill'] })
   })
 
+  it.each([
+    ['before', ['find-in-lessons', 'about-onda']],
+    ['after', ['about-onda', 'find-in-lessons']],
+  ])('pairs each result with the nearest earlier call, with the kept skill loaded %s the other', (_, names) => {
+    const load = (name: string) => [
+      call('call_0', 'load_skill', { name }),
+      result('call_0', 'load_skill', { skill: name, instructions: `SKILL: ${name}` }),
+    ]
+    const request = buildRequest(may, [
+      ...run('r1', user('How?'), ...names.flatMap(load)),
+      ...run('r2', user('Thanks.')),
+    ])
+    expect(request.messages.filter((m) => m.role === 'tool').map((m) => m.content)).toEqual(['SKILL: find-in-lessons'])
+    expect(sentTools(request)).toEqual({ calls: ['load_skill'], results: ['load_skill'] })
+  })
+
   it('sends a long conversation of short messages whole while it is under the budget', () => {
     const stored = turns(100)
     expect(stored).toHaveLength(200)
@@ -679,9 +695,36 @@ describe('what a run sends of the stored conversation', () => {
     expect(historyOf(stored)).toEqual(stored.slice(2))
   })
 
-  it('sends only the current run when the last earlier turn alone is over the budget', () => {
-    // Earlier runs measure about 2.4 budgets, so the cut is at 1.5: after the learner message of r2, at about 1.2.
-    const stored = [...run('r1', user('a'), long(1.2)), ...run('r2', user('b'), long(1.2)), ...run('r3', user('now'))]
-    expect(historyOf(stored)).toEqual(stored.slice(-1))
+  it('keeps only the text of the last earlier turn when that turn alone is over the budget', () => {
+    // Earlier runs measure about 2.6 budgets, so the cut is at 2: after the start of r2, at about 1.4.
+    const stored = [
+      ...run('r1', user('a'), long(1.4)),
+      ...run(
+        'r2',
+        user('b'),
+        call('a', 'set_slides', { slides: 'x'.repeat(BUDGET * 1.2) }, 'Done.'),
+        result('a', 'set_slides', { ok: true }),
+      ),
+      ...run('r3', user('now')),
+    ]
+    expect(sizeOf(stored.slice(2, -1))).toBeGreaterThan(BUDGET)
+    expect(historyOf(stored, new Set(['set_slides']))).toEqual([
+      stored[2],
+      { ...stored[3]!, content: [{ type: 'text', text: 'Done.' }] },
+      stored.at(-1),
+    ])
+  })
+
+  it('starts at an opening line when no earlier run holds a learner message', () => {
+    const openings = Array.from({ length: 30 }, (_, i) =>
+      run(`r${i}`, assistant(`Chào ${i} ${'x'.repeat(2_000)}`)),
+    ).flat()
+    expect(sizeOf(openings)).toBeGreaterThan(BUDGET)
+    const stored = [...openings, ...run('now', user('hi'))]
+    const sent = historyOf(stored)
+    expect(sent.length).toBeGreaterThan(1)
+    expect(sent).toEqual(stored.slice(-sent.length))
+    expect(sent[0]!.role).toBe('assistant')
+    expect(sizeOf(sent.slice(0, -1))).toBeLessThanOrEqual(BUDGET)
   })
 })

@@ -72,51 +72,55 @@ export type Journal = {
 // says "noted" with no call would show the model that it can claim a save without making one. No other tool call or
 // result goes: a tool reads the current state again, and a model that sees an old reading answers from it.
 // `about-onda` goes with its pages, so a later turn loads it again before it reads one (ADR-0025).
-// A call and its result are matched by run, call id and tool together, because some servers restart their ids.
 // Earlier runs are sent up to BUDGET characters of stored content and context. The start moves in steps of half a
-// budget and lands on a learner message, so a provider's prompt cache holds between moves and no history opens on a reply.
+// budget and lands on a learner message, so a provider's prompt cache holds between moves and no history
+// opens on a reply.
 export const BUDGET = 32_000
 const sizeOf = (m: StoredMessage) =>
   JSON.stringify(m.content).length + (m.context ? JSON.stringify(m.context).length : 0)
 export function historyOf<T extends StoredMessage>(stored: T[], writes: ReadonlySet<string> = new Set()): T[] {
   const run = stored.at(-1)?.run_id
   const now = stored.findIndex((m) => m.run_id === run)
+  const current = stored.slice(now)
   const isTool = (p: Record<string, unknown>) => p.type === 'tool-call' || p.type === 'tool-result'
-  const keyOf = (m: T, p: Record<string, unknown>) => `${m.run_id} ${String(p.toolCallId)} ${String(p.toolName)}`
-  const kept = new Set(
-    stored.slice(0, now).flatMap((m) =>
-      partsOf(m.content)
-        .filter(
-          (p) =>
-            p.type === 'tool-call' &&
-            (p.toolName === 'load_skill'
-              ? (p.input as { name?: unknown } | undefined)?.name !== 'about-onda'
-              : writes.has(String(p.toolName))),
-        )
-        .map((p) => keyOf(m, p)),
-    ),
-  )
-  const past = stored.slice(0, now).flatMap((m) => {
+  const only = (m: T, keep: (p: Record<string, unknown>) => boolean): T[] => {
     const parts = partsOf(m.content)
-    const content = parts.filter((p) => !isTool(p) || kept.has(keyOf(m, p)))
+    const content = parts.filter(keep)
     return content.length === parts.length ? [m] : content.length > 0 ? [{ ...m, content }] : []
-  })
+  }
+  // A result goes the way of the nearest earlier call with its id, because some servers restart their ids.
+  const kept = new Map<string, boolean>()
+  const past = stored.slice(0, now).flatMap((m) =>
+    only(m, (p) => {
+      if (!isTool(p)) return true
+      const key = String(p.toolCallId)
+      if (p.type === 'tool-call')
+        kept.set(
+          key,
+          p.toolName === 'load_skill'
+            ? (p.input as { name?: unknown } | undefined)?.name !== 'about-onda'
+            : writes.has(String(p.toolName)),
+        )
+      return kept.get(key) ?? false
+    }),
+  )
   const sizes = past.map(sizeOf)
-  const size = sizes.reduce((a, b) => a + b, 0)
-  if (size <= BUDGET) return [...past, ...stored.slice(now)]
-  const cut = Math.ceil((size - BUDGET) / (BUDGET / 2)) * (BUDGET / 2)
+  const total = (from: number) => sizes.slice(from).reduce((a, b) => a + b, 0)
+  if (total(0) <= BUDGET) return [...past, ...current]
+  const cut = Math.ceil((total(0) - BUDGET) / (BUDGET / 2)) * (BUDGET / 2)
+  const starts = (i: number) => i === 0 || past[i]!.run_id !== past[i - 1]!.run_id
   let offset = 0
-  let from = past.findIndex((m, i) => {
+  const from = past.findIndex((_, i) => {
     const here = offset
     offset += sizes[i]!
-    return here >= cut && m.role === 'user'
+    return here >= cut && past[i]!.role === 'user'
   })
-  // One long last turn leaves no learner message after the cut. It still goes when it fits by itself.
-  if (from < 0) {
-    const last = past.findLastIndex((m) => m.role === 'user')
-    if (last >= 0 && sizes.slice(last).reduce((a, b) => a + b, 0) <= BUDGET) from = last
-  }
-  return [...(from >= 0 ? past.slice(from) : []), ...stored.slice(now)]
+  if (from >= 0) return [...past.slice(from), ...current]
+  // No learner message follows the cut: the last earlier run is a long one, or an opening line. The reply to it
+  // needs it, so it goes whole when it fits in a budget, and as its text when it does not.
+  const last = past.findLastIndex((_, i) => starts(i))
+  const tail = past.slice(last)
+  return [...(total(last) <= BUDGET ? tail : tail.flatMap((m) => only(m, (p) => !isTool(p)))), ...current]
 }
 
 // The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
