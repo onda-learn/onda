@@ -126,7 +126,10 @@ export function LessonFinish({
   const leads = next.kind === 'lesson' || next.kind === 'quiz'
   return (
     <>
-      <Mascot size={88} />
+      {/* On a short screen the picture gives way, so a long lesson name in the pinned footer never covers the headline. */}
+      <div className="[@media(max-height:600px)]:hidden">
+        <Mascot size={88} />
+      </div>
       <ScreenHeading title={headline} />
       <div className="flex flex-col gap-2.5">
         <OceanTile rewards={rewards} href={oceanHref} />

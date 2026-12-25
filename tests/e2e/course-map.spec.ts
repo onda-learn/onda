@@ -84,12 +84,10 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   await finishFirstLesson(page)
 
-  await page.getByRole('link', { name: m('summary.back') }).click()
-  await expect(page).toHaveURL(/\/$/)
-  await page
-    .getByRole('navigation', { name: m('nav.label') })
-    .getByRole('link', { name: m('nav.lessons') })
-    .click()
+  // One tap opens the course's next lesson.
+  await page.getByRole('link', { name: m('summary.nextLesson') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${await lessonId(SECOND)}/1$`))
+  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
   await page.getByRole('link', { name: COURSE }).first().click()
   await expect(page.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
@@ -295,7 +293,7 @@ test('the marker travels once after a finished lesson; a reload, a tampered link
   await proceed(page, 1).click()
   await finishFirstLesson(page)
 
-  await page.getByRole('link', { name: m('summary.map') }).click()
+  await page.getByRole('link', { name: m('courseMap.mapLabel') }).click()
   await expect(page.locator('[data-travel]')).toBeVisible()
   await expect(page.locator('[data-travel]')).toHaveCount(0)
   await expect(stop(page, SECOND).locator('img[src^="/journey/"]')).toHaveCount(1)

@@ -156,7 +156,11 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(heading(page, `You finished “${SAMPLE}”.`)).toBeVisible()
 
   // Review: the question comes first, the earlier answer behind a reveal, replay available.
-  await page.getByRole('link', { name: m('summary.review') }).click()
+  await page.getByRole('link', { name: m('summary.later') }).click()
+  await page
+    .getByRole('navigation', { name: m('nav.label') })
+    .getByRole('link', { name: m('nav.review') })
+    .click()
   await expect(page).toHaveURL(/\/review$/)
   await page.getByRole('link', { name: /Which one is an open question/ }).click()
   await expect(heading(page, 'Which one is an open question?')).toBeVisible()

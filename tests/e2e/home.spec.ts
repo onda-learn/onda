@@ -444,13 +444,13 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
   await expect(page).toHaveURL(/\/summary$/)
 
   // E06-REQ-07.2: the summary that earned a coral names it for My Ocean.
-  await expect(page.getByRole('link', { name: m('summary.ocean') })).toHaveAttribute('href', `/ocean?new=${id}`)
-  await page.getByRole('link', { name: m('summary.ocean') }).click()
+  await expect(page.getByRole('link', { name: m('summary.newPiece') })).toHaveAttribute('href', `/ocean?new=${id}`)
+  await page.getByRole('link', { name: m('summary.newPiece') }).click()
   await page.getByRole('link', { name: m('ocean.lessons') }).click()
   await onHome()
   await page.goBack()
   await page.goBack()
-  await page.getByRole('link', { name: m('summary.back') }).click()
+  await page.getByRole('link', { name: m('summary.later') }).click()
   await onHome()
 
   // The course map and the review list still lead to the full list.
