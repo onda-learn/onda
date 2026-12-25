@@ -14,14 +14,18 @@ export function ScreenShell({
   exitLabel,
   nav,
   width = 'column',
+  homeLink = true,
 }: {
   children: React.ReactNode
   exitHref?: string
   exitLabel?: string
   nav?: Nav
   width?: keyof typeof WIDTH
+  // Off where a stray tap on the mark would lose unsaved edits.
+  homeLink?: boolean
 }) {
   const t = useTranslations('shell')
+  const mark = <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
   return (
     <div className={`min-h-dvh bg-page min-[600px]:py-6 ${nav ? 'wide:pl-28' : ''}`}>
       <main
@@ -31,9 +35,13 @@ export function ScreenShell({
           className={`flex h-[52px] shrink-0 items-center justify-between gap-3 ${nav ? 'wide:hidden' : 'wide:h-[68px]'}`}
         >
           {/* The wordmark stays at least 72px wide (brand guide). */}
-          <a href={nav?.base ? `${nav.base}/home` : '/'} className="inline-flex min-h-11 items-center">
-            <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
-          </a>
+          {homeLink ? (
+            <a href={nav?.base ? `${nav.base}/home` : '/'} className="inline-flex min-h-11 items-center">
+              {mark}
+            </a>
+          ) : (
+            mark
+          )}
           {exitHref && (
             <a href={exitHref} className="inline-flex min-h-11 items-center px-1 text-sm font-bold text-muted">
               {exitLabel ?? t('lessons')}
