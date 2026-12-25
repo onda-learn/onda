@@ -67,46 +67,46 @@ export type Journal = {
   older: { day: string; title: string }[]
 }
 
-// A run sends the last 20 messages. The window starts at a learner message, so it never opens inside a tool exchange;
-// a turn longer than the window starts at its own learner message. Older messages reach the model only as memories and journal (ADR-0027).
-export const WINDOW = 20
-export function windowOf<T extends StoredMessage>(stored: T[]) {
-  if (stored.length <= WINDOW) return stored
-  const from = stored.findIndex((m, i) => i >= stored.length - WINDOW && m.role === 'user')
-  return stored.slice(
-    from >= 0
-      ? from
-      : Math.max(
-          stored.findLastIndex((m) => m.role === 'user'),
-          0,
-        ),
-  )
-}
-
-// Onda's own pages change with each release, and a model that sees an old lookup answers from it and does not look again.
-// So the calls that read them, and their results, are sent only in the turn that made them (ADR-0025). A turn is one run:
-// an opening line adds no message of the learner. The gate reads the same messages, so a later turn loads the skill again.
-const isPageLookup = (part: Record<string, unknown>) =>
-  part.toolName === 'list_pages' ||
-  part.toolName === 'read_page' ||
-  (part.toolName === 'load_skill' && (part.input as { name?: unknown } | undefined)?.name === 'about-onda')
-export function withoutPastLookups<T extends StoredMessage>(stored: T[]): T[] {
+// What a run sends of its conversation (ADR-0027). A turn is one run: an opening line adds no message of the learner.
+// The current run goes whole. Of an earlier run, the text goes and a loaded skill goes, and no other tool call or
+// result: a tool reads the current state again, and a model that sees an old reading answers from it. `about-onda` goes
+// with its pages, so a later turn loads it again before it reads one (ADR-0025). Calls and results go by call id, so
+// none is left without the other.
+// Earlier runs are sent up to BUDGET characters. The start moves in steps of half a budget and lands on a learner
+// message, so a provider's prompt cache holds between moves and no history opens on a reply.
+export const BUDGET = 32_000
+const isTool = (part: Record<string, unknown>) => part.type === 'tool-call' || part.type === 'tool-result'
+export function historyOf<T extends StoredMessage>(stored: T[]): T[] {
   const run = stored.at(-1)?.run_id
-  // By call id, so a result goes with its call whatever it holds.
-  const ids = new Set(
+  const now = stored.findIndex((m) => m.run_id === run)
+  const kept = new Set(
     stored
-      .filter((m) => m.run_id !== run)
+      .slice(0, now)
       .flatMap((m) => partsOf(m.content))
-      .filter(isPageLookup)
+      .filter(
+        (p) =>
+          p.type === 'tool-call' &&
+          p.toolName === 'load_skill' &&
+          (p.input as { name?: unknown } | undefined)?.name !== 'about-onda',
+      )
       .map((p) => p.toolCallId),
   )
-  if (ids.size === 0) return stored
-  return stored.flatMap((m) => {
+  const past = stored.slice(0, now).flatMap((m) => {
     const parts = partsOf(m.content)
-    if (m.run_id === run || !parts.some((p) => ids.has(p.toolCallId))) return [m]
-    const content = parts.filter((p) => !ids.has(p.toolCallId))
-    return content.length > 0 ? [{ ...m, content }] : []
+    const content = parts.filter((p) => !isTool(p) || kept.has(p.toolCallId))
+    return content.length === parts.length ? [m] : content.length > 0 ? [{ ...m, content }] : []
   })
+  const sizes = past.map((m) => JSON.stringify(m.content).length)
+  const size = sizes.reduce((a, b) => a + b, 0)
+  if (size <= BUDGET) return [...past, ...stored.slice(now)]
+  const cut = Math.ceil((size - BUDGET) / (BUDGET / 2)) * (BUDGET / 2)
+  let offset = 0
+  const from = past.findIndex((m, i) => {
+    const here = offset
+    offset += sizes[i]!
+    return here >= cut && m.role === 'user'
+  })
+  return [...(from >= 0 ? past.slice(from) : []), ...stored.slice(now)]
 }
 
 // The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
@@ -118,7 +118,7 @@ export function buildRequest(
   journal?: Journal,
   removed: string[] = [],
 ): ModelRequest {
-  const messages = withoutPastLookups(windowOf(stored)).flatMap((m): ModelMessage[] => {
+  const messages = historyOf(stored).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)

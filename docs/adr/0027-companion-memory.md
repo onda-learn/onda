@@ -3,11 +3,11 @@ title: "ADR-0027: Keep a companion's memory as single memories and a daily journ
 type: adr
 id: ADR-0027
 template: decision-record
-version: 1.4.0
+version: 1.5.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-26
 related: [README.md, 0004-agent-runtime.md, 0006-agent-runs.md, 0008-model-classes.md, 0010-member-rights.md, 0017-soft-delete.md, 0021-agent-telemetry.md, 0022-agent-reply-guardrails.md, ../data-models/public/companion-memories.md, ../data-models/public/companion-journal-entries.md, ../features/companion-memory.md, ../features/companion.md]
 tags: [ai, agents, companion, memory]
 ---
@@ -57,7 +57,7 @@ We will keep the companion's memory in two stores and tidy it with one job.
 
 ### What a run receives
 
-4. A run receives the member's live memories, the most recent journal entries in full, the day and title of older entries, and the most recent messages of its conversation. It receives no older message.
+4. A run receives the member's live memories, the most recent journal entries in full, the day and title of older entries, and the most recent messages of its conversation, up to a size set in code. It receives no older message.
 5. One tool returns a journal entry in full by its day. The agent calls it when a title matches what the member asks about.
 6. Memories and journal entries enter the prompt as marked untrusted content.
 
@@ -76,6 +76,12 @@ We will keep the companion's memory in two stores and tidy it with one job.
 14. A member removes a memory or a journal entry by soft delete ([ADR-0017](0017-soft-delete.md)). Neither a run nor the tidy-up uses a removed row as a memory.
 15. Removals since the oldest message read go to the run and to the tidy-up, so neither restores a removed memory. A function returns the member's own removed memories, because the read policy hides them.
 
+### Earlier turns
+
+16. Of an earlier turn, a run receives the text and each loaded skill. It receives no other tool call or result. A tool reads the current state again, and a model that sees an old reading answers from it.
+17. The size of decision 4 counts the characters of the earlier turns as they are sent. The current turn is sent whole.
+18. The start of the conversation that is sent moves in steps of half that size, and lands on a message of the member. A provider's prompt cache then holds between two moves.
+
 ## Consequences
 
 ### Easier
@@ -88,6 +94,7 @@ We will keep the companion's memory in two stores and tidy it with one job.
 
 - A detail that reached neither a memory nor the journal is lost to the agent once its message is no longer recent.
 - The agent finds an older day only when its title says enough.
+- A follow-up question makes the agent call its tools again, which takes longer and costs more than an answer from the earlier reading.
 - A removed memory keeps its text in the database until an operator erases the row. The messages it came from stay as well.
 - The model that tidies sees the member's conversations. An installation that sends them to an outside provider sends them twice.
 - The limits on memories, journal length and recent messages are untested starting values.
@@ -98,6 +105,8 @@ We will keep the companion's memory in two stores and tidy it with one job.
 - A test puts a marker word in a tool result and in a declined turn, runs the tidy-up, and finds the marker in no memory and no journal entry.
 - A test delivers the same tidy-up twice and finds the rows of one delivery.
 - A test removes a memory and finds it in no later run input.
+- A test builds the request of a later turn and finds the earlier text and skill in it, and no other earlier tool call or result.
+- A test adds a short turn to a long conversation and finds the same first message in the request.
 - A test reads memories and journal entries as an admin and as another member, and gets nothing.
 
 ## Links

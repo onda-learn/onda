@@ -5,7 +5,7 @@ import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
-import { buildRequest, callsOf, textOf, windowOf, withoutPastLookups } from './request.ts'
+import { buildRequest, callsOf, historyOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { FIRST_MEETING_SKILL, OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -206,7 +206,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           member,
           agent,
           conversation: conversation(),
-          loaded: loadedSkills(withoutPastLookups(messages)),
+          loaded: loadedSkills(historyOf(messages)),
           gates,
           calls,
           imageSteps,
@@ -280,7 +280,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           modelTools,
           await memoriesOf(sql, member.id),
           await journalOf(sql, member.id, organizationTimeZone()),
-          await removedOf(sql, member.id, windowOf(messages)[0]?.created_at),
+          await removedOf(sql, member.id, historyOf(messages)[0]?.created_at),
         )
         reply = await callModel(request, {
           modelClass: agent.modelClass,

@@ -3,12 +3,12 @@ title: "ADR-0025: Let agents read Onda's own product pages through two tools"
 type: adr
 id: ADR-0025
 template: decision-record
-version: 1.5.0
+version: 1.6.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-22
-updated: 2026-12-25
-related: [README.md, 0004-agent-runtime.md, 0007-document-ingestion.md, 0024-agent-skills.md, ../README.md, ../features/README.md, ../workflows/README.md]
+updated: 2026-12-26
+related: [README.md, 0004-agent-runtime.md, 0007-document-ingestion.md, 0024-agent-skills.md, 0027-companion-memory.md, ../README.md, ../features/README.md, ../workflows/README.md]
 tags: [agent, skills, tools, documentation, help]
 ---
 
@@ -68,7 +68,7 @@ We will ship the feature and workflow pages with the application, and agents wil
 10. One skill names both tools ([ADR-0024](0024-agent-skills.md)). An agent answers about Onda only after it loads that skill.
 11. The skill tells the agent to restate a rule in plain words and in the member's language, to use the names the interface shows, and never to name a page, a path, a decision record or a tool.
 12. When no page answers the question, the agent says that it does not know.
-13. A lookup reaches the model only in the turn that made it, and so does the skill: a later turn loads it again before it reads a page. The pages change with a release, and a model that sees an old lookup answers from it.
+13. A lookup reaches the model only in the turn that made it, as every tool result does ([ADR-0027](0027-companion-memory.md) decision 16). The skill goes with it, where another skill stays: a later turn loads it again before it reads a page.
 
 ## Consequences
 

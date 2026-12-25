@@ -1827,5 +1827,28 @@
         "any": ["(không|chưa) (tìm )?(thấy|biết|rõ|nêu|nói)[^.!?]*triết lý"]
       }
     ]
+  },
+  {
+    "n": 61,
+    "name": "A follow-up reads the lesson again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bài này nói về điều gì?"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bài có những phần nào, theo đúng thứ tự?"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "get_lesson"
+      }
+    ]
   }
 ]

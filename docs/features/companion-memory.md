@@ -3,7 +3,7 @@ title: Companion memory
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-26
 description: "What Mây remembers about a learner, what its journal holds, and how the learner reads and removes both."
 audience: [learner]
 shipped: true
@@ -79,7 +79,8 @@ The journal holds one short entry for each day with a conversation. Mây writes 
 
 - Journal entries go to the configured AI model with each message.
 - To write the entry, Onda sends the conversation to the model a second time.
-- A reply sends only the last 20 messages of its conversation to the model. Mây knows older messages only through its memories and the journal.
+- A reply sends the recent part of its conversation to the model, up to about 32,000 characters. Mây knows older messages only through its memories and the journal.
+- What Mây read in an earlier message, such as a lesson or the learner's progress, is not sent again. Mây reads it again when the new message needs it, so its answer follows the current state.
 - The learner still reads the whole conversation.
 
 ## Reading and removing
