@@ -52,11 +52,11 @@ An admin releases a checked lesson to every active member (OKR-3), and no one ca
 
 - A fresh `supabase db reset` plus the seed yields two published lessons, one draft and one published course with two lectures.
 - Unit tests prove the validator names each unmet publication rule.
-- Later: the preview, publish and delete screens pass release checks 1, 4, 6 and 8 in the browser band.
+- Next initiative: the preview, publish and delete screens pass release checks 1, 4, 6 and 8 in the browser band.
 
 ## Boundaries
 
-- Later work in this epic, unsliced: preview screen, publish screen with the server publication check and version (ADR-0012), lesson delete (ADR-0017).
+- Next initiative: preview screen, publish screen with the server publication check and version (ADR-0012), lesson delete (ADR-0017).
 - Non-goal: an approval queue, member proposals and revisions after publication (OQ-4).
 - Touch point: tables and RLS; owner: epic-connect-invited-members (8.4).
 - Touch point: seed accounts; owner: epic-connect-invited-members (8.5).
@@ -76,3 +76,4 @@ An admin releases a checked lesson to every active member (OKR-3), and no one ca
 
 - MVP shortcut: content comes from the seed script or from hand edits in Supabase Studio. This is a build-order choice, not a product decision.
 - Dropped: E03-REQ-01 to E03-REQ-14 with stories 3.1 and 3.2 (2026-12-21). ADR-0019 is rejected; publication returns to the server check of ADR-0012.
+- Decision (2026-12-25): The preview, publish and delete screens move to the next initiative. V1 keeps the publication validator and the seed load (3.3).

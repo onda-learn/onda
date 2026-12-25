@@ -13,7 +13,7 @@ okrs = ["OKR-5"]
 id = 2
 slug = "epic-submit-video-lesson"
 title = "Submit a video lesson"
-description = "An admin prepares a lesson draft in one form. In v0.1 only private uploads are sliced; the form is later work."
+description = "An admin prepares a lesson draft in one form. Moved to the next initiative on 2026-12-25."
 covers = ["CAP-2", "E02"]
 okrs = ["OKR-3"]
 after = [{ epic = 8, needs = "the schema, database rules and seed accounts" }]
@@ -22,7 +22,7 @@ after = [{ epic = 8, needs = "the schema, database rules and seed accounts" }]
 id = 3
 slug = "epic-publish-lesson"
 title = "Publish a lesson"
-description = "An admin previews and publishes a checked lesson, which then locks. In v0.1 a seed script loads valid sample lessons and a course through a small publication validator."
+description = "An admin previews and publishes a checked lesson, which then locks. V1 holds the publication validator and the seed load. The preview, publish and delete screens moved to the next initiative."
 covers = ["CAP-3", "E03"]
 okrs = ["OKR-3"]
 after = [{ epic = 8, needs = "the tables, RLS and seed accounts" }]
@@ -49,7 +49,7 @@ after = [{ epic = 1, needs = "attempts and progress records" }]
 id = 7
 slug = "epic-assemble-lessons"
 title = "Assemble existing lessons later"
-description = "An admin orders saved lessons within lectures in Onda without changing the lessons. Stub until v0.3."
+description = "An admin orders saved lessons within lectures in Onda without changing the lessons. Moved to the next initiative on 2026-12-25."
 covers = ["CAP-8", "E07"]
 okrs = ["OKR-3"]
 after = [{ epic = 3, needs = "published lessons and the course tables" }]
@@ -61,7 +61,7 @@ title = "Find your place in a course"
 description = "A member sees their current lecture as a landmark on a themed map and resumes without help. Stub until v0.3."
 covers = ["CAP-5", "E05"]
 okrs = ["OKR-1"]
-after = [{ epic = 1, needs = "standalone learning and the grouped lesson list" }, { epic = 7, needs = "assembled courses" }]
+after = [{ epic = 1, needs = "standalone learning and the grouped lesson list" }]
 
 [[epic]]
 id = 9
