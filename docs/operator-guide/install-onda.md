@@ -3,7 +3,7 @@ title: Install Onda
 type: how-to
 status: draft
 created: 2026-12-23
-updated: 2026-12-25
+updated: 2026-12-26
 related: [README.md, ../features/installation-and-upgrades.md, ../features/account-access.md, upgrade-onda.md, manage-accounts.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, operator]
 ---
@@ -58,7 +58,7 @@ The operator does every step.
 
    The command prints each file it applies.
 6. Set up Supabase Auth. [Email links](../../CONTRIBUTING.md#email-links) describes SMTP, the templates and the code length.
-   - Turn off public signup.
+   - Turn off public signup. It stays off when the organization accepts [sign-up by company email](manage-accounts.md#open-or-close-sign-up).
    - Set the Site URL to Onda's public address.
    - Add `<address>/auth/confirm` to the redirect list.
    - Set SMTP and the three email templates.

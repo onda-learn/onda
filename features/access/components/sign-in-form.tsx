@@ -1,6 +1,8 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { LocaleToggle } from '@/features/access/components/locale-toggle'
+import type { LocaleCode } from '@/features/access/components/language-switch'
 import { OndaAttribution } from '@/features/access/components/onda-attribution'
 import { CodeField } from '@/features/shared/components/code-field'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
@@ -11,10 +13,22 @@ import { TextField } from '@/features/shared/components/text-field'
 
 export type SignInStatus = 'idle' | 'submitting' | 'error' | 'unavailable'
 
-export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmit?: (form: FormData) => void }) {
+export function SignInForm({
+  status,
+  signUpHref,
+  onSubmit,
+  onLocaleChange,
+}: {
+  status: SignInStatus
+  signUpHref?: string
+  onSubmit?: (form: FormData) => void
+  onLocaleChange?: (locale: LocaleCode) => void
+}) {
+  const locale = useLocale()
   const t = useTranslations('signIn')
   const tu = useTranslations('unavailable')
   const busy = status === 'submitting'
+  const tn = useTranslations('signUp')
   return (
     <>
       {status === 'unavailable' && (
@@ -60,6 +74,8 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
           <PrimaryAction submit disabled={busy}>
             {busy ? t('submitting') : t('submit')}
           </PrimaryAction>
+          {signUpHref && <QuietAction href={signUpHref}>{tn('link')}</QuietAction>}
+          <LocaleToggle current={locale} onChange={onLocaleChange} />
           <OndaAttribution />
         </Footer>
       </form>
@@ -74,19 +90,31 @@ export function SignInCodeForm({
   step,
   email,
   status,
+  fromSignUp,
+  signUpHref,
   onSubmit,
   onResend,
   onChangeEmail,
+  changeEmailHref,
+  onLocaleChange,
 }: {
   step: CodeStep
   email: string
   status: SignInStatus | 'resent'
+  // Sign-up refuses outside addresses, so its intro need not hedge about accounts.
+  fromSignUp?: boolean
+  signUpHref?: string
   onSubmit?: (form: FormData) => void
   onResend?: () => void
   onChangeEmail?: () => void
+  // Set when another screen asked for the email, such as sign-up.
+  changeEmailHref?: string
+  onLocaleChange?: (locale: LocaleCode) => void
 }) {
+  const locale = useLocale()
   const t = useTranslations('signIn')
   const tu = useTranslations('unavailable')
+  const tn = useTranslations('signUp')
   const busy = status === 'submitting'
   const asking = step === 'email'
   return (
@@ -107,7 +135,7 @@ export function SignInCodeForm({
         <Mascot size={88} />
         <ScreenHeading
           title={asking ? t('title') : t('codeTitle')}
-          intro={asking ? undefined : t('codeIntro', { email })}
+          intro={asking ? undefined : fromSignUp ? tn('codeIntro', { email }) : t('codeIntro', { email })}
         />
         <div className="flex flex-col gap-4">
           {status === 'error' && (
@@ -137,19 +165,48 @@ export function SignInCodeForm({
           <PrimaryAction submit disabled={busy}>
             {busy ? t(asking ? 'sending' : 'submitting') : t(asking ? 'sendCode' : 'codeSubmit')}
           </PrimaryAction>
-          {!asking && (
-            <>
-              <QuietAction disabled={busy} onClick={onResend}>
-                {t('resend')}
-              </QuietAction>
-              <QuietAction disabled={busy} onClick={onChangeEmail}>
-                {t('otherEmail')}
-              </QuietAction>
-            </>
-          )}
+          <CodeActions
+            asking={asking}
+            busy={busy}
+            signUpHref={signUpHref}
+            onResend={onResend}
+            onChangeEmail={onChangeEmail}
+            changeEmailHref={changeEmailHref}
+          />
+          <LocaleToggle current={locale} onChange={onLocaleChange} />
           <OndaAttribution />
         </Footer>
       </form>
+    </>
+  )
+}
+
+function CodeActions({
+  asking,
+  busy,
+  signUpHref,
+  onResend,
+  onChangeEmail,
+  changeEmailHref,
+}: {
+  asking: boolean
+  busy: boolean
+  signUpHref?: string
+  onResend?: () => void
+  onChangeEmail?: () => void
+  changeEmailHref?: string
+}) {
+  const t = useTranslations('signIn')
+  const tn = useTranslations('signUp')
+  if (asking) return signUpHref ? <QuietAction href={signUpHref}>{tn('link')}</QuietAction> : null
+  return (
+    <>
+      <QuietAction disabled={busy} onClick={onResend}>
+        {t('resend')}
+      </QuietAction>
+      <QuietAction href={changeEmailHref} disabled={busy} onClick={onChangeEmail}>
+        {t('otherEmail')}
+      </QuietAction>
     </>
   )
 }

@@ -10,8 +10,10 @@ const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   submitting: 'submitting',
   'name-error': 'name-error',
   'password-error': 'password-error',
+  'confirm-error': 'confirm-error',
   unavailable: 'unavailable',
   'expired-link': 'expired-link',
+  'expired-link-sign-up': 'expired-link',
   'name-only': 'idle',
   'name-only-error': 'name-error',
   'nickname-error': 'nickname-error',
@@ -25,6 +27,7 @@ export default async function Page({ searchParams }: StudioProps) {
         status={STATUS[state]}
         recovery={state === 'recovery' || state === 'same-password'}
         nameOnly={state.startsWith('name-only')}
+        signUpHref={state === 'expired-link-sign-up' ? '/studio/sign-up' : undefined}
       />
     </ScreenShell>
   )

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import en from '@/messages/en.json'
 import { SetPasswordForm } from '@/features/access/components/set-password-form'
 import { SignInCodeForm, SignInForm } from '@/features/access/components/sign-in-form'
+import { SignUpForm } from '@/features/access/components/sign-up-form'
 import { ProfileForm } from '@/features/access/components/profile-form'
 
 const render = (node: React.ReactNode) =>
@@ -19,6 +20,18 @@ it.each([
   ['profile', createElement(ProfileForm, { status: 'idle', displayName: 'Lan', nickname: null, avatar: null })],
 ] as const)('links to Onda once on the %s screen', (_, screen) => {
   expect(render(screen).match(/Powered by <a [^>]*href="https:\/\/ondalearn\.com"[^>]*>Onda<\/a>/g)).toHaveLength(1)
+})
+
+it.each([
+  ['password sign-in', createElement(SignInForm, { status: 'idle' })],
+  ['email', createElement(SignInCodeForm, { step: 'email', email: '', status: 'idle' })],
+  ['code', createElement(SignInCodeForm, { step: 'code', email, status: 'idle' })],
+  ['sign-up', createElement(SignUpForm, { method: 'password', status: 'idle', signInHref: '/sign-in' })],
+  ['sign-up sent', createElement(SignUpForm, { method: 'password', status: 'sent', email, signInHref: '/sign-in' })],
+] as const)('offers each language by its own name on the %s screen', (_, screen) => {
+  const html = render(screen)
+  expect(html).toContain('>Tiếng Việt</button>')
+  expect(html).toContain('>English</button>')
 })
 
 describe('code sign-in screens', () => {
@@ -84,6 +97,31 @@ describe('code sign-in screens', () => {
     const html = render(createElement(SetPasswordForm, { status: 'idle', recovery: true }))
     expect(html).toContain('name="password"')
     for (const n of ['displayName', 'nickname', 'avatar']) expect(html).not.toContain(`name="${n}"`)
+  })
+
+  it('a password is asked twice, and a mismatch is flagged on the second field', () => {
+    for (const recovery of [false, true]) {
+      const html = render(createElement(SetPasswordForm, { status: 'confirm-error', recovery }))
+      expect(html.indexOf('name="confirmPassword"')).toBeGreaterThan(html.indexOf('name="password"'))
+      expect(html.match(/<input[^>]*name="confirmPassword"[^>]*>/)?.[0]).toContain('aria-invalid="true"')
+      expect(html.match(/<input[^>]*name="password"[^>]*>/)?.[0]).not.toContain('aria-invalid')
+      expect(html).toContain(en.setPassword.errorConfirmPassword)
+    }
+    expect(render(createElement(SetPasswordForm, { status: 'idle', nameOnly: true }))).not.toContain('confirmPassword')
+  })
+
+  it('offers sign-up on a dead link only when sign-up is open', () => {
+    const closed = render(createElement(SetPasswordForm, { status: 'expired-link' }))
+    expect(closed).not.toContain('href="/sign-up"')
+    expect(closed).toContain('>Tiếng Việt</button>')
+    expect(render(createElement(SetPasswordForm, { status: 'expired-link', signUpHref: '/sign-up' }))).toContain(
+      'href="/sign-up"',
+    )
+  })
+
+  it('hides the language choice from a member whose saved language wins anyway', () => {
+    expect(render(createElement(SetPasswordForm, { status: 'idle', languageChoice: false }))).not.toContain('English')
+    expect(render(createElement(SetPasswordForm, { status: 'idle' }))).toContain('>English</button>')
   })
 
   it('a password equal to the current one gets its own message', () => {

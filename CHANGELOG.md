@@ -3,6 +3,17 @@
 ## Unreleased
 
 - Mây looks up how Onda works for each new question. Before, it could repeat an answer from before an upgrade.
+- A person with a company email signs up without an invitation. The operator lists the accepted email domains. Sign-up stays closed until the list holds a domain.
+- A visitor switches between Vietnamese and English on the sign-in, sign-up and first-run pages.
+- A member types a new password twice.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](docs/operator-guide/upgrade-onda.md) apply it.
+
+Copy the Invite email template and its subject to Supabase Auth again, as [Email links](CONTRIBUTING.md#email-links) describes. With the old template, a person who signs up reads an invitation from Mây.
+
+To open sign-up, [add a domain](docs/operator-guide/manage-accounts.md#open-or-close-sign-up). No setting is new.
 
 ## 0.11.0
 

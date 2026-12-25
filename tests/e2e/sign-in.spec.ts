@@ -66,13 +66,15 @@ test('a first-run member sets a display name and a password before any lesson', 
   await expect(page).toHaveURL(/\/set-password$/)
 
   await page.getByLabel(en.setPassword!.displayName!).fill('x'.repeat(81))
-  await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
+  await page.getByLabel(en.setPassword!.password!, { exact: true }).fill('a-new-password-1')
+  await page.getByLabel(en.setPassword!.confirmPassword!).fill('a-new-password-1')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.errorDisplayName! })).toBeVisible()
   await expect(page.getByLabel(en.setPassword!.displayName!)).toHaveValue('x'.repeat(81))
 
   await page.getByLabel(en.setPassword!.displayName!).fill('Minh')
-  await page.getByLabel(en.setPassword!.password!).fill('short')
+  await page.getByLabel(en.setPassword!.password!, { exact: true }).fill('short')
+  await page.getByLabel(en.setPassword!.confirmPassword!).fill('short')
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
   await expect(page.getByRole('alert').filter({ hasText: en.setPassword!.error!.replace('{min}', '8') })).toBeVisible()
 
@@ -80,7 +82,8 @@ test('a first-run member sets a display name and a password before any lesson', 
     'at least 8 characters',
   )
 
-  await page.getByLabel(en.setPassword!.password!).fill('a-new-password-1')
+  await page.getByLabel(en.setPassword!.password!, { exact: true }).fill('a-new-password-1')
+  await page.getByLabel(en.setPassword!.confirmPassword!).fill('a-new-password-1')
   await page.getByLabel(en.profile!.nickname!).fill('Min')
   await page.getByRole('radio', { name: en.avatars!.otter! }).check()
   await page.getByRole('button', { name: en.setPassword!.submit! }).click()
@@ -99,11 +102,13 @@ test('first-run errors sit beside their field and name it for assistive technolo
   await signIn(page, who)
   await expect(page).toHaveURL(/\/set-password$/)
   const name = page.getByLabel(en.setPassword!.displayName!)
-  const password = page.getByLabel(en.setPassword!.password!)
+  const password = page.getByLabel(en.setPassword!.password!, { exact: true })
+  const confirm = page.getByLabel(en.setPassword!.confirmPassword!)
   const submit = page.getByRole('button', { name: en.setPassword!.submit! })
 
   await name.fill('x'.repeat(81))
   await password.fill('a-new-password-1')
+  await confirm.fill('a-new-password-1')
   await submit.click()
   await expect(name).toHaveAttribute('aria-invalid', 'true')
   await expect(name).toHaveAccessibleDescription(en.setPassword!.errorDisplayName!)
@@ -113,6 +118,7 @@ test('first-run errors sit beside their field and name it for assistive technolo
 
   await name.fill('Minh')
   await password.fill('short')
+  await confirm.fill('short')
   await submit.click()
   await expect(password).toHaveAttribute('aria-invalid', 'true')
   await expect(password).toHaveAccessibleDescription(

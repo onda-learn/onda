@@ -5,6 +5,7 @@ import { statesOf, type StateOf } from '../screens'
 
 const STATUS: Partial<Record<StateOf<'sign-in'>, SignInStatus>> = {
   form: 'idle',
+  'form-closed': 'idle',
   submitting: 'submitting',
   error: 'error',
   unavailable: 'unavailable',
@@ -13,6 +14,7 @@ const STATUS: Partial<Record<StateOf<'sign-in'>, SignInStatus>> = {
 // The code sign-in states: the step the screen is on and its status.
 const CODE: Partial<Record<StateOf<'sign-in'>, [CodeStep, SignInStatus | 'resent']>> = {
   'code-email': ['email', 'idle'],
+  'code-email-closed': ['email', 'idle'],
   'code-email-error': ['email', 'error'],
   code: ['code', 'idle'],
   'code-error': ['code', 'error'],
@@ -23,12 +25,19 @@ const CODE: Partial<Record<StateOf<'sign-in'>, [CodeStep, SignInStatus | 'resent
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('sign-in'), (await searchParams).state)
   const code = CODE[state]
+  // `-closed` is an installation with no sign-up domain.
+  const open = !state.endsWith('-closed')
   return (
     <ScreenShell>
       {code ? (
-        <SignInCodeForm step={code[0]} email="lan@example.com" status={code[1]} />
+        <SignInCodeForm
+          step={code[0]}
+          email="lan@example.com"
+          status={code[1]}
+          signUpHref={open ? '/studio/sign-up?state=code-idle' : undefined}
+        />
       ) : (
-        <SignInForm status={STATUS[state] ?? 'idle'} />
+        <SignInForm status={STATUS[state] ?? 'idle'} signUpHref={open ? '/studio/sign-up' : undefined} />
       )}
     </ScreenShell>
   )

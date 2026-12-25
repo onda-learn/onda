@@ -3,8 +3,8 @@ title: Manage accounts in Studio
 type: how-to
 status: draft
 created: 2026-12-25
-updated: 2026-12-25
-related: [README.md, ../features/account-access.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/change-admin-access.md, ../workflows/remove-member.md, ../data-models/public/members.md]
+updated: 2026-12-26
+related: [README.md, ../features/account-access.md, ../workflows/invite-member.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/change-admin-access.md, ../workflows/remove-member.md, ../data-models/public/members.md, ../data-models/public/signup-domains.md, ../workflows/sign-up-with-company-email.md]
 tags: [access, operator, studio]
 ---
 
@@ -26,6 +26,18 @@ Change a member's account by hand in Supabase Studio, because Onda has no screen
 2. Send an invitation to the address.
 
 The [invitation flow](../workflows/invite-member.md) continues with the member. If no email arrives, check the address and the mail delivery.
+
+## Open or close sign-up
+
+A person whose email is on a listed domain [creates their own account](../workflows/sign-up-with-company-email.md). Sign-up is closed while the list is empty.
+
+1. In the table editor, open [`public.signup_domains`](../data-models/public/signup-domains.md).
+2. To accept a domain, insert a row. Write the domain in lower case, without `@`, such as `example.com`.
+3. To accept a subdomain, insert its own row.
+4. To stop accepting a domain, delete its row. Existing accounts on that domain keep their access.
+5. To close sign-up, delete every row.
+
+An invitation does not read this list.
 
 ## Send a recovery email
 

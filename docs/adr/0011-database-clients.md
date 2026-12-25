@@ -18,7 +18,7 @@ tags: [access, service-role, scoring, rpc, idempotency]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
 
-[ADR-0032](0032-service-client-steps.md) refines decision 2 with two more steps for the service client. [ADR-0029](0029-worker-database-access.md) refines decision 18: the worker opens a direct connection. [ADR-0035](0035-member-drafts-and-shared-lessons.md) decision 11 replaces decision 13: the server stores an attempt or progress for a shared or a published lesson.
+[ADR-0032](0032-service-client-steps.md) refines decision 2 with two more steps for the service client. [ADR-0029](0029-worker-database-access.md) refines decision 18: the worker opens a direct connection. [ADR-0035](0035-member-drafts-and-shared-lessons.md) decision 11 replaces decision 13: the server stores an attempt or progress for a shared or a published lesson. [ADR-0047](0047-sign-up-as-self-service-invitation.md) adds one step that runs for a visitor with no session: sign-up.
 
 ## Context
 
