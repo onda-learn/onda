@@ -124,25 +124,19 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
   }
 }
 
-// What the learning of one lesson added, for its summary: the totals up to its last moment, minus the totals
-// before that visit began. The visit that ends a lesson is its moments on the day of the completing activity,
-// so an answer sent just before it belongs to it. A repeat is the moments after the completion, on their last
-// day: it earns the daily star when that day is new, and no lesson reward.
+// What the learning of one lesson added, for its summary. The visit is the lesson's moments on its last learning day.
+// On the day the lesson was completed they all belong to the completion, so a retry of the last question keeps the rewards.
+// On a later day they are a repeat: it earns the daily star when that day is new, and no lesson reward.
 export function rewardsOfCompletion(input: OceanInput, lessonId: string): Rewards {
   const completed = deriveOcean(input).lessons.find((l) => l.lessonId === lessonId)
   if (!completed) return { daily: 0, lesson: 0, bonus: null }
 
-  const finish = Date.parse(completed.completedAt)
+  const dayOf = (e: { at: string }) => dayNumber(e.at, input.timeZone)
   const mine = [...input.completions, ...input.attempts].filter(
     (e) => e.lessonId === lessonId && Date.parse(e.at) <= Date.parse(input.now),
   )
-  const repeats = mine.filter((e) => Date.parse(e.at) > finish)
-  const visit = repeats.length > 0 ? repeats : mine.filter((e) => Date.parse(e.at) <= finish)
-  const end = Math.max(...visit.map((e) => Date.parse(e.at)))
-  const endDay = dayNumber(end, input.timeZone)
-  const start = Math.min(
-    ...visit.filter((e) => dayNumber(e.at, input.timeZone) === endDay).map((e) => Date.parse(e.at)),
-  )
+  const day = Math.max(...mine.map(dayOf))
+  const visit = mine.filter((e) => dayOf(e) === day).map((e) => Date.parse(e.at))
   const upTo = (limit: number, inclusive: boolean) => {
     const keep = <T extends { at: string }>(rows: T[]) =>
       rows.filter((r) => (inclusive ? Date.parse(r.at) <= limit : Date.parse(r.at) < limit))
@@ -154,14 +148,15 @@ export function rewardsOfCompletion(input: OceanInput, lessonId: string): Reward
       now: new Date(limit).toISOString(),
     })
   }
-  const after = upTo(end, true)
-  const before = upTo(start, false)
+  const after = upTo(Math.max(...visit), true)
+  const before = upTo(Math.min(...visit), false)
 
   const earlier = new Set(before.bonuses.map((b) => b.key))
   const gained = after.bonuses.filter((b) => !earlier.has(b.key)).at(-1)
   return {
     daily: after.stars.daily - before.stars.daily,
-    lesson: after.stars.lesson - before.stars.lesson,
+    // Never the difference of the totals: another lesson can end during the visit.
+    lesson: day === dayOf({ at: completed.completedAt }) ? LESSON_STARS : 0,
     bonus: gained ? { stars: gained.stars, days: gained.days } : null,
   }
 }

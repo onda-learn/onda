@@ -59,8 +59,10 @@ A lesson completes when its last activity does, under the [progress rules](learn
 
 - The summary lists the rewards that this completion earned: daily star, lesson reward, streak bonus.
 - It lists a reward only when the learner earned it. A repeat with no reward lists none.
-- "This completion" is the learner's activity on this lesson, on the day of its last activity.
-- A repeat is activity after the lesson was complete. It counts as its own completion.
+- "This completion" is all the learner's activity on this lesson, on the [learning day](#rules) they completed it. A retry later that day belongs to it, so the rewards stay listed.
+- A repeat is activity on this lesson on a later learning day. A retry just after midnight, in the organization's time zone, is a repeat.
+- The summary lists a repeat's own rewards: the daily star when the day is new, and a streak bonus when that day reaches one. It never lists the lesson reward.
+- The summary lists no reward that another lesson earned.
 - The listed rewards stay the same until the learner repeats the lesson.
 
 [Practice and progress](learning-progress.md#the-lesson-summary) says what the summary leads to.

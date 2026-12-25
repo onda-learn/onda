@@ -95,7 +95,7 @@ Quick pass, 2026-12-25: 2 medium, 4 low.
 | --- | --- | --- |
 | The lesson that closed the course announces it again when reopened | low | patch: the rewards persist by the same rule in `my-ocean.md`; the docs sentence was too broad |
 | A course that later loses a lesson can look finished by an older one | low | rejected: rare, and the fix needs a history of the course |
-| Quizzes first and a video last: the visit counts as a repeat, so the finished course is not announced | medium | known limit of the reward rule, recorded in the reef-visitors session; reported to the maintainer |
+| Quizzes first and a video last: the visit counts as a repeat, so the finished course is not announced | medium | fixed on 2026-12-25 in `rewardsOfCompletion`: activity on the day of the completion belongs to it, and a repeat starts on a later day |
 | `getCompletion` had no test of its order | medium | patch: `features/ocean/__tests__/completion.test.ts` |
 | The page test skipped the finished course | low | patch: one case added |
 | Comments over the length rule | low | patch: shortened |
