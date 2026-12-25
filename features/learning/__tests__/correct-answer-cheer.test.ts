@@ -72,7 +72,7 @@ describe('the chime', () => {
     expect(start).not.toHaveBeenCalled()
     sound.readySound()
     sound.playCorrect()
-    expect(start).toHaveBeenCalledTimes(2)
+    expect(new Set(start.mock.calls.map(([at]) => at)).size).toBe(2)
   })
 
   it('stays silent in a browser without Web Audio', async () => {
