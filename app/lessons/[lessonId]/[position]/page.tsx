@@ -10,6 +10,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
+import { nextTarget } from '@/features/learning/resume'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -43,8 +44,13 @@ export default async function Page({ params, searchParams }: Props) {
     if (!activity) return lessonFailure('not_found')
 
     const at = (i: number) => `/lessons/${lessonId}/${i}`
-    const nextHref = pos < n ? at(pos + 1) : `/lessons/${lessonId}/summary`
     const done = new Set(view.completed)
+    const next = nextTarget(
+      view.activities.map((a) => a.id),
+      done,
+      pos,
+    )
+    const nextHref = next.kind === 'activity' ? at(next.position) : `/lessons/${lessonId}/summary`
     const header: VideoLesson = {
       lessonTitle: view.title,
       videoTitle: activity.title ?? view.title,
@@ -81,8 +87,11 @@ export default async function Page({ params, searchParams }: Props) {
     )
 
     if (activity.kind === 'video') {
-      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
-      const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
+      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1). A quiz still
+      // open comes first, so a finished one does not hide it.
+      const quizzes = view.activities.filter((a, i) => i >= pos && a.kind === 'quiz')
+      const openQuiz = quizzes.find((a) => !done.has(a.id))
+      const nextQuiz = (done.has(activity.id) ? undefined : openQuiz) ?? quizzes[0]
       // A new link is signed on each visit. Without one, the player shows its error state.
       const upload =
         activity.video?.source === 'upload'
@@ -99,9 +108,10 @@ export default async function Page({ params, searchParams }: Props) {
             signed={upload.success}
             activityId={activity.id}
             captions={await getCaptions(client, activity.id)}
-            quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
+            quizHref={nextQuiz ? at(nextQuiz.position) : nextHref}
             nextHref={nextHref}
-            nextIsVideo={view.activities[pos]?.kind === 'video'}
+            nextIsVideo={next.kind === 'activity' && view.activities[next.position - 1]?.kind === 'video'}
+            quizDone={!done.has(activity.id) && quizzes.length > 0 && !openQuiz}
             reviewHref={from === 'review' ? '/review/daily' : undefined}
           />
         </ScreenShell>,

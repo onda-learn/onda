@@ -1,7 +1,6 @@
 'use client'
 
 import { useReducer, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { LessonMay } from '@/features/companion/components/lesson-may'
 import { useMay } from '@/features/companion/components/may-provider'
 import { checkAnswerAction, completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
@@ -44,17 +43,18 @@ export function LessonQuizActivity({
   questionCount,
   activityId,
   replayHref,
-  nextHref,
+  nextHref: nextHrefNow,
   earlier: earlierNow,
 }: Props) {
-  const router = useRouter()
   const may = useMay()
   const leave = useLearningFailure()
   const [state, dispatch] = useReducer(quizReducer, initialQuizState)
   // Try again remounts the view so its local selection clears.
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
-  // Check refreshes the page, and the newest attempt becomes the "earlier" one. Keep the answer from when the question opened.
+  // Both stay as they were when the question opened: the page can render again after Check, with this attempt counted.
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
+  const [nextHref] = useState(nextHrefNow)
   // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
   const [earlier] = useState(earlierNow)
 
@@ -62,19 +62,16 @@ export function LessonQuizActivity({
     const choice = choices[index]
     if (!choice) return
     const r = await attempt(() => checkAnswerAction({ attemptId, questionId, choiceId: choice.id }))
-    if (r.success) {
-      dispatch({ type: 'scored', ...r.data })
-      router.refresh()
-    } else if (!leave(r.error)) dispatch({ type: 'failed' })
+    // No router.refresh() here: when that read fails, Next reloads this URL and cancels the learner's tap on Continue.
+    if (r.success) dispatch({ type: 'scored', ...r.data })
+    else if (!leave(r.error)) dispatch({ type: 'failed' })
   }
 
   async function retrySave() {
     if (!activityId) return
     const r = await attempt(() => completeActivityAction(activityId))
-    if (r.success) {
-      dispatch({ type: 'saved' })
-      router.refresh()
-    } else leave(r.error)
+    if (r.success) dispatch({ type: 'saved' })
+    else leave(r.error)
   }
 
   function onPrimary() {

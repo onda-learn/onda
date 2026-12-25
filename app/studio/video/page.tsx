@@ -19,6 +19,7 @@ export default async function Page({ searchParams }: StudioProps) {
         }
         reviewHref={state === 'from-review' ? '/studio/daily-review' : undefined}
         quizHref="/studio/quiz"
+        quizDone={state === 'left'}
         playNextHref="/studio/quiz"
         captions={state === 'captions' ? <StudioCaptions /> : undefined}
         companion={may && <MayChat key={state} {...may} />}

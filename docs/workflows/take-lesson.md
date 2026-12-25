@@ -37,6 +37,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 5. Onda leads to the next activity.
    - A quiz follows a video: Onda shows the first question when playback ends.
    - Another video follows a video: the learner can start it.
+   - The learner finishes an activity they had skipped: Onda passes the ones already complete.
    - The learner reaches the last slide: Onda saves the activity and offers the next one.
 6. In a quiz, the learner submits an answer. The server scores it. Onda explains the result.
 7. The learner retries or continues. Onda saves progress by activity.

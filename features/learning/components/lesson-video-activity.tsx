@@ -30,6 +30,8 @@ type Props = {
   // before another video it offers to play it (E01-REQ-05.1, 06.1).
   nextHref: string
   nextIsVideo: boolean
+  // Every quiz after this video is complete and the video is not.
+  quizDone?: boolean
   // Set when the learner came from the daily review.
   reviewHref?: string
 }
@@ -51,6 +53,7 @@ export function LessonVideoActivity({
   quizHref,
   nextHref,
   nextIsVideo,
+  quizDone,
   reviewHref,
 }: Props) {
   const router = useRouter()
@@ -128,6 +131,7 @@ export function LessonVideoActivity({
       lesson={lesson}
       state={state}
       quizHref={quizHref}
+      quizDone={quizDone}
       playNextHref={nextHref}
       reviewHref={reviewHref}
       captions={captionArea}
