@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-24
+updated: 2026-12-25
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -58,9 +58,10 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0040](0040-course-gate.md) | Let RLS gate a lesson by its courses | Accepted |
 | [0041](0041-vercel-deployment.md) | Run Onda on Vercel, with the worker as a daemon from the published image | Proposed |
 | [0042](0042-pnpm.md) | Install packages with pnpm | Accepted |
-| [0043](0043-course-quiz-draw.md) | Keep the draw of a course quiz in its link | Proposed |
+| [0043](0043-course-quiz-draw.md) | Keep the draw of a course quiz in its link | Superseded |
 | [0044](0044-member-courses-and-lesson-readers.md) | Let each member own courses, and open a shared lesson to named readers | Accepted |
 | [0045](0045-learning-counts.md) | Count learners for authors and course owners | Accepted |
+| [0046](0046-quiz-question-draw.md) | Draw quiz questions from a random id in the link | Accepted |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

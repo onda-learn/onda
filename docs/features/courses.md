@@ -7,7 +7,7 @@ updated: 2026-12-25
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/manage-course.md, ../adr/0044-member-courses-and-lesson-readers.md, ../workflows/take-course-quiz.md, ../adr/0043-course-quiz-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
+related: [README.md, ../workflows/manage-course.md, ../adr/0044-member-courses-and-lesson-readers.md, ../workflows/take-course-quiz.md, ../adr/0046-quiz-question-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
@@ -120,7 +120,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 
 ## Course quiz
 
-**Built.** A learner who finished a course can go back over it in one quiz. The quiz has no questions of its own. It draws whole Quizzes from the course's lessons. [Take the course quiz](../workflows/take-course-quiz.md) holds the steps.
+**Built.** A learner who finished a course can go back over it in one quiz. The quiz has no questions of its own. It draws questions from the Quizzes of the course's lessons. [Take the course quiz](../workflows/take-course-quiz.md) holds the steps.
 
 ### When the quiz opens
 
@@ -131,12 +131,12 @@ The Lessons tab lists every published lesson the member can read, in a course or
 
 ### The draw
 
-- Each published lesson gives one of its Quizzes, drawn at random. A lesson with a single Quiz always gives that one.
+- Every Quiz of every published lesson gives as many questions as it [asks in its lesson](lesson-activities.md#questions-of-a-quiz), drawn at random.
 - Each learner gets their own draw.
-- The drawn Quizzes follow the order of the lessons. Each shows all its questions, in the author's order.
+- The Quizzes follow the order of the course. The questions of one Quiz come in random order.
 - A reload keeps the draw and the question the learner is on.
 - Opening the quiz again from the map, or taking it again, makes a new draw.
-- The draw changes nothing inside a lesson. There, a learner meets every Quiz in the order the author set.
+- The draw changes nothing inside a lesson.
 
 ### Answers and rewards
 

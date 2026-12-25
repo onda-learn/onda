@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { draftLesson, insert, publish, service, videoContent } from '@/tests/support/onda-db'
+import { quizUrl } from '@/tests/support/quiz-url'
 import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
@@ -33,11 +34,12 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 test('review lists lessons in the order of the lesson list', async ({ page }) => {
   await signedIn(page)
   // Answer the later lesson first, so that attempt time cannot explain the order.
-  for (const [title, option] of [
-    ['Ask follow-up questions', 'Which step confused you most'],
-    ['Open and closed questions', 'Did the release go well'],
+  const sample = await lessonId('Open and closed questions')
+  for (const [url, option] of [
+    [`/lessons/${await lessonId('Ask follow-up questions')}/2`, 'Which step confused you most'],
+    [await quizUrl(sample, 2, 'Which one is an open question?'), 'Did the release go well'],
   ] as const) {
-    await page.goto(`/lessons/${await lessonId(title)}/2`)
+    await page.goto(url)
     await choice(page, option).click()
     await check(page).click()
     await expect(
@@ -62,7 +64,7 @@ for (const size of [
     await expect(page.getByText(m('lesson.loading'))).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) })).toBeInViewport({ ratio: 1 })
 
-    await page.goto(`/lessons/${id}/2`)
+    await page.goto(await quizUrl(id, 2, 'Which one is an open question?'))
     await choice(page, 'Did the release go well').click()
     await expect(check(page)).toBeInViewport({ ratio: 1 })
     await check(page).click()

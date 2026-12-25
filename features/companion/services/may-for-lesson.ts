@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import type { LoadedConversation } from '@/features/companion/conversation'
 import { declinedTexts, type DeclinedTexts } from '@/features/companion/services/declined-texts'
 import { getLessonConversation } from '@/features/companion/services/lesson-conversation'
-import type { LessonView } from '@/features/learning/services/lesson-reads'
+import type { LessonQuestion, LessonView } from '@/features/learning/services/lesson-reads'
 import { isModelConfigured } from '@/server/agents/gateway'
 import { organizationTimeZone } from '@/server/settings/time-zone'
 import type { Database } from '@/server/supabase/database.types'
@@ -23,7 +23,9 @@ export type MayInput = {
 export async function mayForLesson(
   client: SupabaseClient<Database>,
   memberId: string,
-  lesson: Pick<LessonView, 'id' | 'title' | 'activities'>,
+  lesson: Pick<LessonView, 'id' | 'title'>,
+  // The questions of the current draw, in the order on screen. Any other question has no number to show.
+  drawn: Pick<LessonQuestion, 'id'>[] = [],
 ): Promise<MayInput | null> {
   if (!isModelConfigured()) return null
   const read = await getLessonConversation(client, memberId, lesson.id)
@@ -36,9 +38,7 @@ export async function mayForLesson(
     .eq('kind', 'video')
     .neq('transcript', '[]')
   if (withText.error) return null
-  const questionLabels = Object.fromEntries(
-    lesson.activities.flatMap((a) => a.questions.map((q, i) => [q.id, `${i + 1}/${a.questions.length}`])),
-  )
+  const questionLabels = Object.fromEntries(drawn.map((q, i) => [q.id, `${i + 1}/${drawn.length}`]))
   return {
     lessonId: lesson.id,
     lessonTitle: lesson.title,

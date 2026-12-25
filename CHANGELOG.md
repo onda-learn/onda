@@ -3,6 +3,9 @@
 ## Unreleased
 
 - Mây can say why the author built Onda, what the author believes about learning and why Onda is designed the way it is.
+- A quiz asks a set number of its questions, drawn at random in random order. The author sets the number in the draft or asks Mây to. The default is 1, also for lessons published before.
+- The course quiz takes the same number of questions from every quiz of the course.
+- A quiz is complete when the learner has answered as many different questions as it asks. Daily review holds only questions the learner has answered.
 
 ## 0.9.0
 

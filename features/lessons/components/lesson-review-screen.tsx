@@ -57,6 +57,7 @@ export function LessonReviewScreen({
   lostRight?: boolean
 }) {
   const t = useTranslations('lessonReview')
+  const draft = useTranslations('draft')
   const router = useRouter()
   const redirectOnLoss = useAccessRedirect()
   const ids = useId()
@@ -104,6 +105,14 @@ export function LessonReviewScreen({
             <div>
               <h2 className="text-lg font-bold">{t(a.kind)}</h2>
               <ActivityLabel as="h3" title={a.title} description={a.description} className="mt-1" />
+              {a.kind === 'quiz' && a.questions.length > 1 && (
+                <p className="mt-1 text-base text-muted">
+                  {draft('questionsAsked', {
+                    shown: Math.min(a.questionsShown, a.questions.length),
+                    total: a.questions.length,
+                  })}
+                </p>
+              )}
             </div>
             {a.kind === 'video' && (
               <p className="text-base break-all">{a.video?.source === 'link' ? a.video.url : t('uploadedVideo')}</p>

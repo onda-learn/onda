@@ -179,6 +179,7 @@ describe('copy_lesson (E11-REQ-46)', () => {
     await insert('lesson_sources', { lesson_id: tree.lessonId, kind: 'document', file_id: fileId, content: {} })
     await insert('lesson_flashcards', { lesson_id: tree.lessonId, position: 1, front: 'F', back: 'B' })
     await newCaptions(tree)
+    await update('lesson_activities', { id: tree.quizId }, { content: { questions_shown: 3 } })
     await share(tree.lessonId)
     if (status === 'published')
       await update(
@@ -230,6 +231,8 @@ describe('copy_lesson (E11-REQ-46)', () => {
       expect(code).toBeNull()
       const id = data as string
       expect(id).not.toBe(src.lessonId)
+      const quiz = await service.from('lesson_activities').select('content').eq('lesson_id', id).eq('kind', 'quiz')
+      expect(quiz.data).toEqual([{ content: { questions_shown: 3 } }])
       expect(await stored('lessons', { id })).toMatchObject({
         status: 'draft',
         created_by: c.member.id,

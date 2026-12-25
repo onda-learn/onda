@@ -77,6 +77,7 @@ describe('getDraftView (E11-REQ-26)', () => {
             ],
           },
         ],
+        questionsShown: 1,
         flashcards: [
           { id: first, front: 'F1', back: 'B1' },
           { id: second, front: 'F2', back: 'B2' },
@@ -91,6 +92,13 @@ describe('getDraftView (E11-REQ-26)', () => {
         imageUrls: {},
       },
     })
+  })
+
+  it('says how many questions the quiz asks', async () => {
+    const author = await newCaller()
+    const id = await draftLesson({ created_by: author.id })
+    await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 1, content: { questions_shown: 3 } })
+    expect(await getDraftView(author.client, author.id, id, images)).toMatchObject({ data: { questionsShown: 3 } })
   })
 
   // E11-REQ-35

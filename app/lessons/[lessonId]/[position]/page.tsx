@@ -1,4 +1,6 @@
+import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
+import { z } from 'zod'
 import { MayProvider } from '@/features/companion/components/may-provider'
 import { mayForLesson } from '@/features/companion/services/may-for-lesson'
 import { memberPage } from '@/features/access/components/member-page'
@@ -11,6 +13,7 @@ import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
 import { nextTarget } from '@/features/learning/resume'
+import { drawQuestions } from '@/features/learning/services/draw-questions'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -23,13 +26,14 @@ import { StateNotice } from '@/features/shared/components/state-notice'
 
 type Props = {
   params: Promise<{ lessonId: string; position: string }>
-  searchParams: Promise<{ q?: string | string[]; left?: string; from?: string }>
+  searchParams: Promise<{ q?: string | string[]; draw?: string | string[]; left?: string; from?: string }>
 }
 
 // One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
+// A Quiz URL also holds its draw and the question, so a reload and Back keep the same questions.
 export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
-  const { q, left, from } = await searchParams
+  const { q, draw, left, from } = await searchParams
   const t = await getTranslations('lesson')
   const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
@@ -63,7 +67,16 @@ export default async function Page({ params, searchParams }: Props) {
       activityDescription: activity.description,
       activityTitles: view.activities.map((a) => a.title),
     }
-    const may = await mayForLesson(client, memberId, view)
+    // An empty Quiz draws nothing: it is not found below, with no redirect.
+    let questions: typeof activity.questions = []
+    let drawId = ''
+    if (activity.kind === 'quiz' && activity.questions.length > 0) {
+      const parsed = z.uuid().safeParse(draw)
+      if (!parsed.success) redirect(`${at(pos)}?draw=${crypto.randomUUID()}${left === '1' ? '&left=1' : ''}`)
+      drawId = parsed.data
+      questions = drawQuestions(activity.questions, activity.questionsShown, drawId)
+    }
+    const may = await mayForLesson(client, memberId, view, questions)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     // A member's own draft is previewed from the draft screen, and the exit goes back there.
@@ -137,7 +150,6 @@ export default async function Page({ params, searchParams }: Props) {
       )
     }
 
-    const questions = activity.questions
     if (questions.length === 0) return lessonFailure('not_found')
     // The question comes from the URL, not from the attempts: a refresh after Check must not move the learner on.
     const asked = Number(Array.isArray(q) ? q[0] : q)
@@ -168,7 +180,7 @@ export default async function Page({ params, searchParams }: Props) {
           questionCount={questions.length}
           activityId={activity.id}
           replayHref={at(replay ? replay.position : 1)}
-          nextHref={index + 1 < questions.length ? `${at(pos)}?q=${index + 2}` : nextHref}
+          nextHref={index + 1 < questions.length ? `${at(pos)}?draw=${drawId}&q=${index + 2}` : nextHref}
         />
       </ScreenShell>,
     )

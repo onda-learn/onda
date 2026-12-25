@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { readLessonExtras, type DraftFlashcard, type DraftNote } from '@/features/lessons/services/lesson-extras'
 import { fail, ok, type Result } from '@/server/result'
 import {
+  questionsShown,
   singleChoiceKeySchema,
   singleChoiceQuestionSchema,
   slidesContentSchema,
@@ -30,6 +31,8 @@ export type DraftView = {
   goal: string
   slides: Slide[]
   questions: DraftQuestion[]
+  // How many questions one visit of the Quiz asks. 1 when there is no quiz.
+  questionsShown: number
   labels: { slides: DraftLabel | null; quiz: DraftLabel | null }
   flashcards: DraftFlashcard[]
   notes: DraftNote[]
@@ -108,6 +111,7 @@ export async function getDraftView(
     goal: lesson.data.goal ?? '',
     slides,
     labels: { slides: labelOf('slides'), quiz: labelOf('quiz') },
+    questionsShown: questionsShown(activities.data!.find((a) => a.kind === 'quiz')?.content),
     ...extras.data,
     unmet: [...new Set(unmet.map((u) => u.rule))],
     imageUrls: await images.urls(client, memberId, lessonId, slides),

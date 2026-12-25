@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { prepareDraft, type DraftParts, type QuestionInput } from '../save-draft.ts'
+import type { Db } from '../../agents/member-sql.ts'
+import { prepareDraft, saveDraft, type DraftParts, type QuestionInput } from '../save-draft.ts'
 
 const id = () => crypto.randomUUID()
 const question = (extra: Partial<QuestionInput> = {}): QuestionInput => ({
@@ -157,5 +158,34 @@ describe('prepareDraft notes', () => {
     ['a remove that is not a uuid', { remove: 'first' }],
   ])('refuses %s', (_, notes) => {
     expect(prepareDraft({ notes }, [])).toMatchObject({ ok: false })
+  })
+})
+
+describe('prepareDraft questions shown', () => {
+  it.each([1, 20])('takes %i for the quiz', (questions_shown) => {
+    expect(prepareDraft({ labels: { quiz: { questions_shown } } }, [])).toMatchObject({
+      ok: true,
+      args: { labels: { quiz: { questions_shown } } },
+    })
+  })
+
+  it.each([0, 21, 1.5])('refuses %d', (questions_shown) => {
+    expect(prepareDraft({ labels: { quiz: { questions_shown } } }, [])).toMatchObject({ ok: false })
+  })
+
+  it('refuses it on the slides', () => {
+    expect(prepareDraft({ labels: { slides: { questions_shown: 1 } as never } }, [])).toMatchObject({ ok: false })
+  })
+})
+
+describe('saveDraft questions shown', () => {
+  it('refuses it when the draft has no quiz', async () => {
+    // The only query before the save asks which parts the draft has: none.
+    const db = <T>(fn: (tx: Db) => Promise<T>) => fn((() => Promise.resolve([])) as unknown as Db)
+    expect(await saveDraft(db, id(), 1, { labels: { quiz: { questions_shown: 2 } } })).toEqual({
+      success: false,
+      error: 'invalid',
+      issues: ['labels.quiz: the draft has no quiz yet'],
+    })
   })
 })

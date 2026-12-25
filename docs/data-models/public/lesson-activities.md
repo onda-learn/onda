@@ -32,7 +32,7 @@ One step of a lesson: a Video, Slides or a Quiz. **Built.**
 | `video` | `source` | `link` or `upload`. |
 | `video` | `url` | The HTTPS URL. Present only when `source` is `link`. |
 | `video` | `provider` | `youtube`, `vimeo`, `mp4` or `hls`. Present only when `source` is `link`. |
-| `quiz` | None | The object is empty. |
+| `quiz` | `questions_shown` | _Optional._ How many questions one visit asks. An integer from 1 to 20. Absent means 1. |
 | `slides` | `slides` | An ordered array of 1 to 10 slides. Shape below. |
 
 ## Slide shape

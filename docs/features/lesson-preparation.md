@@ -31,7 +31,7 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 - Mây asks one or two questions at a time. It drafts only when it knows all three.
 - Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz.
 - Mây also gives the slides and the quiz a [title and a short description](lesson-activities.md#what-counts-as-an-activity).
-- A first draft has 5 to 8 slides and 2 to 3 questions.
+- A first draft has 5 to 8 slides and 2 to 3 questions. The quiz [asks one of them](lesson-activities.md#questions-of-a-quiz) unless the author sets another number.
 - Each question has 2 to 4 choices and one correct choice. Every choice has an explanation.
 - The lesson says what the author told Mây. Mây adds no fact the author did not give. It asks when something is missing.
 

@@ -45,6 +45,8 @@ test.describe('Explore (E13-REQ-30, 31)', () => {
     const cover = page.getByRole('link', { name: new RegExp(OPEN) }).locator('img')
     await expect(cover).toBeVisible()
     await expect(cover).not.toHaveAttribute('src', /\/journey\//)
+    // It loads lazily, and rows of earlier runs can push it below the screen.
+    await cover.scrollIntoViewIfNeeded()
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 
     const search = page.getByRole('searchbox', { name: m('explore.search') })

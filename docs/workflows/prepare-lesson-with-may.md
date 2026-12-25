@@ -36,7 +36,7 @@ Let a member turn what they know into a draft lesson, under the [lesson preparat
 ### Improve the draft
 
 5. The member asks for a change, such as "make slide 2 shorter". Mây reads the draft again and changes only what was asked. It says what changed in one line.
-6. The member selects "Edit" to change the draft by hand. They can change the title, the goal, the slides, the questions, and the title and description of the slides and of the quiz. "Save" keeps the changes. The member cannot edit by hand while Mây writes.
+6. The member selects "Edit" to change the draft by hand. They can change the title, the goal, the slides, the questions, how many of them the quiz asks, and the title and description of the slides and of the quiz. "Save" keeps the changes. The member cannot edit by hand while Mây writes.
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Onda saves nothing of it.
 8. The member adds a picture to a slide. They choose a file, or ask Mây for one. Either way they write or change its description.
 9. The member asks Mây for flashcards. Mây writes them from the slides.

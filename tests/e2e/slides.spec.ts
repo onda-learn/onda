@@ -115,9 +115,9 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
 
   // A learner who returns resumes after the slides: at the quiz.
   await page.goto(`/lessons/${lessonId}`)
-  await expect(page).toHaveURL(/\/2$/)
+  await expect(page).toHaveURL(/\/2\?draw=[0-9a-f-]{36}$/)
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Câu nào nói về việc đã xảy ra, không đổ lỗi?' }),
+    page.getByRole('heading', { level: 1, name: /Câu nào nói về việc đã xảy ra|Nên nói phản hồi vào lúc nào/ }),
   ).toBeVisible()
 })
 
