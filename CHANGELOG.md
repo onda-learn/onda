@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0
+
+- An operator who runs Onda on Vercel can upgrade with one script. It backs up the database, brings it to the release, merges the release and waits until the new version answers. It stops at the first failure.
+
+### Upgrade notes
+
+This release has no database migration and no new setting.
+
+- On Vercel, the [upgrade steps](https://github.com/onda-learn/onda/blob/v0.9.0/docs/workflows/run-onda-on-vercel.md#upgrade) use the script. It needs Git 2.38 or later, Docker and Node.js on your computer.
+- The script backs up the database only. Back up the storage files yourself.
+- The script has not yet run on a real Vercel project.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.8.0
 
 - A video, a slide deck or a quiz in a lesson can have a title and a short description. The author writes them or asks Mây to. Learners and reviewing admins see them.
