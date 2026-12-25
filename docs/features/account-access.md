@@ -54,6 +54,19 @@ With codes:
 - No member has a password.
 - A member who cannot sign in needs no recovery email, only access to their mailbox.
 
+## Planned: sign-up by company email
+
+A person with a company email creates their own account. The operator does not invite them.
+
+- The organization keeps a list of email domains. The list can hold more than one domain.
+- A person signs up with an email on a listed domain. Onda refuses any other email.
+- A new account works only after the person proves the email address.
+- On an installation that uses codes, the emailed code is the proof.
+- On an installation that uses passwords, the person follows a confirmation link from an email.
+- Only the operator changes the list. Onda has no screen for this task.
+- Removing a domain from the list changes no existing account.
+- The operator still [invites](../workflows/invite-member.md) a person whose email is on another domain.
+
 ## Changing and removing access
 
 **Built.** Only the operator changes a member's access or admin rights. Onda has no screen for these tasks yet. The linked pages hold the flows.
