@@ -30,8 +30,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
       completed,
     )
     if (!preview && target.kind === 'activity') redirect(`/lessons/${id}/${target.position}?left=1`)
-    // A failed read leaves out what it would have told: the reward lines, or the next lesson and the course. The summary itself
-    // still stands.
+    // A failed read only leaves its own part out: the summary still stands.
     const [completion, list, may] = await Promise.all([
       preview ? null : getCompletion(client, memberId, id),
       preview ? null : listLessons(client, memberId),
@@ -48,7 +47,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
           headline={finishedCourse ? t('courseHeadline', { title: finishedCourse }) : t('headline', { title })}
           rewards={earned?.rewards ?? null}
           homeHref="/"
-          // A first completion names its lesson, so My Ocean grows its piece once (E06-REQ-07.2).
+          // `new` makes My Ocean grow the piece once (E06-REQ-07.2).
           oceanHref={earned?.rewards.lesson ? `/ocean?new=${id}` : '/ocean'}
           companion={may && <LessonMay step="summary" />}
         />

@@ -3,14 +3,14 @@ title: Lead from the lesson summary to the next lesson
 type: feature
 ticket: ''
 created: '2026-12-25'
-status: in-progress
+status: built
 baseline_revision: '98f2d441e656233502343d284c0be2516f9b72c7'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - AGENTS.md
@@ -67,13 +67,13 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `features/learning/services/finish-step.ts` -- pure decision with unit tests for M1 to M8, M11, M12
-- [ ] `features/ocean/services/ocean-reads.ts` -- return the finished lessons in order, so a reopened lesson claims nothing
-- [ ] `app/lessons/[lessonId]/summary/page.tsx` -- render `LessonFinish`; drop `getLessonCourseId`
-- [ ] `app/studio/` -- one set of states on the shared decision; retire `LessonSummary`
-- [ ] `messages/*.json` -- remove keys that nothing uses
-- [ ] `tests/e2e/` -- follow the new actions; prove the one tap in an existing journey
-- [ ] `docs/`, story 6.3 -- the rule on one page, links elsewhere, E06-REQ-10.2 marked
+- [x] `features/learning/services/finish-step.ts` -- pure decision with unit tests for M1 to M8, M11, M12
+- [x] `features/ocean/services/ocean-reads.ts` -- return the finished lessons in order, so a reopened lesson claims nothing
+- [x] `app/lessons/[lessonId]/summary/page.tsx` -- render `LessonFinish`; drop `getLessonCourseId`
+- [x] `app/studio/` -- one set of states on the shared decision; retire `LessonSummary`
+- [x] `messages/*.json` -- remove keys that nothing uses
+- [x] `tests/e2e/` -- follow the new actions; prove the one tap in an existing journey
+- [x] `docs/`, story 6.3 -- the rule on one page, links elsewhere, E06-REQ-10.2 marked
 
 **Acceptance Criteria:**
 - WHEN a learner finishes a lesson and another listed lesson is unfinished, the summary shall open it in one tap.
@@ -88,6 +88,17 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick pass, 2026-12-25: 2 medium, 4 low.
+
+| Finding | Verdict | Route and evidence |
+| --- | --- | --- |
+| The lesson that closed the course announces it again when reopened | low | patch: the rewards persist by the same rule in `my-ocean.md`; the docs sentence was too broad |
+| A course that later loses a lesson can look finished by an older one | low | rejected: rare, and the fix needs a history of the course |
+| Quizzes first and a video last: the visit counts as a repeat, so the finished course is not announced | medium | known limit of the reward rule, recorded in the reef-visitors session; reported to the maintainer |
+| `getCompletion` had no test of its order | medium | patch: `features/ocean/__tests__/completion.test.ts` |
+| The page test skipped the finished course | low | patch: one case added |
+| Comments over the length rule | low | patch: shortened |
 
 ## Verification
 

@@ -80,6 +80,19 @@ it('leads to the next lesson and names the finished one to the map and to My Oce
   expect(html).toContain(`>${en.summary.later}</a>`)
 })
 
+it('announces the course that this lesson finished and leads with its quiz', async () => {
+  const finished = {
+    ...course,
+    hasFinalQuiz: true,
+    done: 2,
+    lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
+  }
+  reads.listLessons.mockResolvedValue({ success: true, data: { courses: [finished], otherLessons: [] } })
+  const html = await show()
+  expect(html).toContain(en.summary.courseHeadline.replace('{title}', 'Course one'))
+  expect(primary(html)).toContain('href="/courses/c1/quiz"')
+})
+
 it('leads Home and claims nothing when the lessons cannot be read', async () => {
   reads.listLessons.mockResolvedValue(failed)
   const html = await show()

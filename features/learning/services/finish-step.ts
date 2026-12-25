@@ -18,8 +18,7 @@ export function finishStep(
 
   const course = courseHolding(list.courses, lessonId)
   const earned = !!completion && completion.rewards.lesson > 0
-  // A finished lesson keeps its rewards on screen when it is opened again, so the reward alone cannot tell that this
-  // completion closed the course: no other lesson of the course may have finished later.
+  // An older lesson keeps its rewards too, so the reward alone proves nothing.
   const closing = course && completion?.finished.findLast((id) => holds(course, id)) === lessonId
   const finished = course && earned && closing && course.done === course.total ? course : null
 
