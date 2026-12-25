@@ -1,9 +1,4 @@
-import type { SummaryData } from '@/features/learning/components/lesson-summary'
 import type { Rewards } from '@/features/ocean/services/derive-ocean'
-
-export const summary: SummaryData = {
-  headline: 'You let the other person tell the story!',
-}
 
 // `complete` is a repeat that earned nothing.
 export const rewards: Record<'complete' | 'daily-and-lesson' | 'lesson-only' | 'streak-bonus', Rewards> = {

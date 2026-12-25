@@ -5,7 +5,7 @@ export const lesson: SlidesLesson = { lessonTitle: 'Ask without leading', activi
 
 const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`
 
-// One slide of each layout. The image slide has no picture here: a slide draws none until it is given an address.
+export const imageUrls = { [id(3)]: '/brand/may.svg' }
 export const slides: Slide[] = [
   { id: id(1), layout: 'title', title: 'Ask without leading', subtitle: 'Two minutes to a better question' },
   {
@@ -19,7 +19,7 @@ export const slides: Slide[] = [
     layout: 'image',
     title: 'What a good question looks like',
     caption: 'A question that opens a door',
-    image: { file_id: id(7), alt: 'A door left open' },
+    image: { file_id: id(7), alt: 'A whale holding a small sign' },
   },
   {
     id: id(4),

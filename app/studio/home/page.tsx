@@ -1,4 +1,4 @@
-import { MayControl } from '@/features/companion/components/may-control'
+import { MockHomeMay } from '../_lib/mock-home-may'
 import { HomeView } from '@/features/learning/components/home-view'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
@@ -7,7 +7,7 @@ import { pickState, type StudioProps } from '../_lib/pick-state'
 import { oceans, onDay } from '../ocean/_data/oceans'
 import { statesOf, type StateOf } from '../screens'
 import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
-import { myCourses } from './_data/my-courses'
+import { myCourses, featured } from './_data/my-courses'
 import { longCourses, longName } from './_data/long-names'
 
 const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }
@@ -32,6 +32,7 @@ const SHOWS: Record<
   'long-names': { ocean: oceans.small, list: { courses: longCourses, otherLessons: [] } },
   'second-island': { ocean: oceans.second, list: { courses, otherLessons } },
   // The row holds the learner's own courses: one with a cover, one with theme artwork. `no-courses` shows the row absent.
+  featured: { ocean: oceans.small, list: { courses: myCourses, otherLessons } },
   'my-courses': { ocean: oceans.small, list: { courses: myCourses, otherLessons } },
   // Mây's picture is a control, as when a model is configured.
   may: { ocean: oceans.small, list: { courses, otherLessons } },
@@ -53,10 +54,11 @@ export default async function Page({ searchParams }: StudioProps) {
         displayName={state === 'long-names' ? longName : 'Lan'}
         target={chooseKeepLearning(list, null)}
         courses={list.courses}
+        featured={state === 'featured' ? featured : []}
         hasLessons={list.courses.length + list.otherLessons.length > 0}
         links={state === 'review' ? { ...links, review: '/studio/daily-review' } : links}
         share={state === 'share' ? <MockShare /> : undefined}
-        may={state === 'may' ? <MayControl /> : undefined}
+        may={state === 'may' ? <MockHomeMay returnTo="home" /> : undefined}
       />
     </ScreenShell>
   )

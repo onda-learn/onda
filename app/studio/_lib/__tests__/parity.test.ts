@@ -1,0 +1,113 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { expect, it, vi as vitest } from 'vitest'
+import en from '@/messages/en.json'
+import vi from '@/messages/vi.json'
+import Home from '../../home/page'
+import Summary from '../../summary/page'
+import Video from '../../video/page'
+import Slides from '../../slides/page'
+import Quiz from '../../quiz/page'
+import Language from '../../language/page'
+import Password from '../../set-password/page'
+import Review from '../../lesson-review/page'
+import Profile from '../../profile/page'
+import Daily from '../../daily-review/page'
+import MapPage from '../../course-map/page'
+import Draft from '../../draft/page'
+import { drafted } from '../../draft/_data/draft'
+import { lesson } from '../../video/_data/lesson'
+import type { StudioProps } from '../pick-state'
+
+vitest.mock('next/navigation', () => ({ useRouter: () => ({}) }))
+vitest.mock('@/features/companion/components/may-home-dialog', () => ({ MayHomeDialog: () => null }))
+
+async function render(page: (props: StudioProps) => Promise<React.ReactElement>, state: string, locale = 'en') {
+  const screen = await page({ searchParams: Promise.resolve({ state }) })
+  return renderToStaticMarkup(
+    // eslint-disable-next-line react/no-children-prop -- the provider requires children in its props
+    createElement(NextIntlClientProvider, {
+      locale,
+      timeZone: 'UTC',
+      messages: locale === 'en' ? en : vi,
+      children: screen,
+    }),
+  )
+}
+
+it('shows featured courses after the learner’s own courses', async () => {
+  const html = await render(Home, 'featured')
+  expect(html).toContain(en.home.courses)
+  expect(html.indexOf(en.home.featured)).toBeGreaterThan(html.indexOf(en.home.courses))
+})
+
+it.each([
+  ['leftVideo', Video],
+  ['leftSlides', Slides],
+  ['leftQuiz', Quiz],
+] as const)('shows %s with links to each step', async (message, page) => {
+  const html = await render(page, 'left')
+  expect(html).toContain(en.lesson[message])
+  expect(html).toContain('aria-current="step"')
+  for (const route of ['slides', 'video', 'quiz']) expect(html).toContain('href="/studio/' + route + '"')
+})
+
+it('uses the localized summary and omits the map for a standalone lesson', async () => {
+  const html = await render(Summary, 'standalone', 'vi')
+  expect(html).toContain(vi.summary.headline.replace('{title}', lesson.lessonTitle))
+  expect(html).not.toContain('/studio/course-map')
+})
+
+it('returns to the profile after changing language', async () => {
+  expect(await render(Language, 'en')).toContain('href="/studio/profile"')
+})
+
+it('shows the recovery error for a reused password', async () => {
+  expect(await render(Password, 'same-password')).toContain(en.setPassword.errorSamePassword)
+})
+
+it('shows the private notes notice during admin review', async () => {
+  expect(await render(Review, 'waiting')).toContain(en.lessonReview.notesPrivate)
+})
+
+it.each([
+  [MapPage, 'space', '/studio/video'],
+  [MapPage, 'not-found', '/studio/lessons'],
+  [Draft, 'draft-tab', '/studio/slides?state=preview'],
+] as const)('keeps %s %s links inside Studio', async (page, state, href) => {
+  const html = await render(page, state)
+  expect(html).toContain(`href="${href}"`)
+  expect(html).not.toContain('href="/lessons')
+})
+
+it('shows review, authored lessons and memory in production order', async () => {
+  const html = await render(Profile, 'full')
+  expect(html).toContain(en.lessonReview.listTitle)
+  expect(html.indexOf(en.myLessons.title)).toBeGreaterThan(html.indexOf(en.lessonReview.listTitle))
+  expect(html.indexOf(en.mayMemory.title)).toBeGreaterThan(html.indexOf(en.myLessons.title))
+})
+
+it('offers the way back to daily review after replay', async () => {
+  expect(await render(Daily, 'wrong')).toContain('href="/studio/video?state=from-review"')
+})
+
+it('disables the rating controls while saving a card', async () => {
+  expect((await render(Daily, 'card-saving')).match(/disabled=""/g)).toHaveLength(4)
+})
+
+it('previews the authored slides and questions and returns to the draft', async () => {
+  const slides = await render(Slides, 'preview')
+  expect(slides).toContain(drafted.title)
+  expect(slides).toContain('href="/studio/quiz?state=preview"')
+  const quiz = await render(Quiz, 'preview')
+  expect(quiz).toContain(drafted.questions[0]!.prompt)
+  expect(quiz).toContain('href="/studio/draft?state=draft-tab"')
+  expect(await render(Summary, 'preview')).toContain(drafted.title)
+})
+
+it('opens new coral without a map after a rewarded standalone lesson', async () => {
+  const html = await render(Summary, 'standalone')
+  expect(html).toContain('href="/studio/ocean?state=new-coral"')
+  expect(html).not.toContain('/studio/course-map')
+})

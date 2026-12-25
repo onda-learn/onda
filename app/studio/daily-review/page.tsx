@@ -36,17 +36,17 @@ export default async function Page({ searchParams }: StudioProps) {
           phase={q.phase}
           selectedIndex={q.selected}
           feedback={q.phase === 'wrong' ? question.wrongFeedback : question.rightFeedback}
-          replayHref="/studio/video"
+          replayHref="/studio/video?state=from-review"
           isLast={q.last ?? false}
         />
       )}
-      {(state === 'card' || state === 'card-back' || state === 'card-failed') && (
+      {(state === 'card' || state === 'card-back' || state === 'card-saving' || state === 'card-failed') && (
         <ReviewCardView
           key={state}
           front={flashcard.front}
           back={flashcard.back}
           turned={state !== 'card'}
-          busy={false}
+          busy={state === 'card-saving'}
           failed={state === 'card-failed'}
         />
       )}

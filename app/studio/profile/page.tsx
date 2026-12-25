@@ -1,4 +1,5 @@
-import { MayControl, MayCorner } from '@/features/companion/components/may-control'
+import { MayCorner } from '@/features/companion/components/may-control'
+import { MockHomeMay } from '../_lib/mock-home-may'
 import { ProfileForm, type ProfileStatus } from '@/features/access/components/profile-form'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { MockShare } from '../_lib/mock-share'
@@ -33,6 +34,7 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   'lessons-share': 'idle',
   'review-list': 'idle',
   'review-empty': 'idle',
+  full: 'idle',
   may: 'idle',
 }
 
@@ -46,13 +48,15 @@ const CONFIRMING: Partial<Record<StateOf<'profile'>, { kind: 'delete' | 'share' 
 // `form` is the profile with no model configured: the section stays out. The memory states show it.
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
+  const full = state === 'full'
+  const sharing = full || state === 'lessons-share'
   const initial =
     state === 'memory-empty' ? { memories: [], journal: [] } : state === 'memory-long' ? longMemory : memory
   return (
     <ScreenShell nav={{ base: '/studio' }}>
-      {state === 'may' && (
+      {(full || state === 'may') && (
         <MayCorner>
-          <MayControl />
+          <MockHomeMay returnTo="profile" />
         </MayCorner>
       )}
       <ProfileForm
@@ -64,23 +68,28 @@ export default async function Page({ searchParams }: StudioProps) {
         languageHref="/studio/language"
         privacyHref="/studio/privacy"
       >
-        {state.startsWith('review') && (
+        {(full || state.startsWith('review')) && (
           <LessonsToReview
             lessons={state === 'review-empty' ? [] : toReview}
             reviewHref={() => '/studio/lesson-review'}
           />
         )}
-        {state.startsWith('lessons') && (
-          <MockMyLessons
-            share={state === 'lessons-share' ? <MockShare /> : undefined}
-            openHref={state === 'lessons-share' ? '/studio/draft?state=drafted&lesson={id}' : undefined}
-            initial={state === 'lessons-empty' ? [] : state === 'lessons-long' ? longLessons : lessons}
-            failed={state === 'lessons-failed'}
-            confirming={CONFIRMING[state] ?? null}
-            unmet={state === 'lessons-unmet' ? ['lesson_has_quiz', 'question_two_choices'] : null}
-          />
-        )}
-        {state.startsWith('memory') && (
+
+        <MockMyLessons
+          share={sharing ? <MockShare /> : undefined}
+          openHref={sharing ? '/studio/draft?state=drafted&lesson={id}' : undefined}
+          initial={
+            state === 'lessons-empty' || (!full && !state.startsWith('lessons'))
+              ? []
+              : state === 'lessons-long'
+                ? longLessons
+                : lessons
+          }
+          failed={state === 'lessons-failed'}
+          confirming={CONFIRMING[state] ?? null}
+          unmet={state === 'lessons-unmet' ? ['lesson_has_quiz', 'question_two_choices'] : null}
+        />
+        {(full || state.startsWith('memory')) && (
           <MockMayMemory initial={initial} failed={state === 'memory-failed'} confirming={state === 'memory-confirm'} />
         )}
       </ProfileForm>
