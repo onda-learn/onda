@@ -26,7 +26,7 @@ main() {
   while [[ $url == */ ]]; do url=${url%/}; done
   [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $url == https://?* ]] || die "$usage"
   local tool
-  for tool in git docker npx curl; do
+  for tool in git docker node npx curl; do
     command -v "$tool" >/dev/null || die "$tool is not installed"
   done
   docker info >/dev/null 2>&1 || die 'Docker is not running'
@@ -40,6 +40,9 @@ main() {
   git check-ignore -q .env || die '.env is not ignored by git'
   git ls-files --error-unmatch vercel.json >/dev/null 2>&1 || die 'vercel.json is not committed'
   branch=$(git symbolic-ref -q --short HEAD) || die 'no branch is checked out'
+  # A push to any other branch deploys nothing, after the database has already changed.
+  node -e 'process.exit(JSON.parse(require("fs").readFileSync("vercel.json")).git?.deploymentEnabled?.[process.argv[1]] === true ? 0 : 1)' "$branch" ||
+    die "vercel.json does not deploy branch $branch; switch to the branch that Vercel deploys"
   [[ -z $(git status --porcelain) ]] || die 'commit or remove your local changes first'
 
   git fetch -q origin "$branch" || die "could not fetch $branch from origin"
@@ -58,7 +61,10 @@ main() {
   [[ $status != 1 ]] || die "$tag conflicts with your branch in: $(sed 1d <<<"$out" | tr '\n' ' ')"
   [[ $status == 0 ]] || die 'could not check for conflicts; this needs git 2.38 or later'
 
-  local image="ghcr.io/onda-learn/onda:$version"
+  # From the merged tree: an organization that changes Onda names its own image there (ADR-0041).
+  local image
+  image=$(git show "${out%%$'\n'*}:deploy/vercel-worker/Dockerfile" | sed -n 's/^FROM \([^ ]*\).*/\1/p' | head -n 1) || true
+  [[ -n $image ]] || die "$tag names no image in deploy/vercel-worker/Dockerfile"
   docker pull --platform linux/amd64 "$image" || die "could not pull $image"
 
   git diff --no-color --no-ext-diff "HEAD...$tag" -- CHANGELOG.md | sed -n '/^+++/d; s/^+//p'
@@ -69,8 +75,16 @@ main() {
   read -r answer || true
   [[ $answer == yes ]] || die 'stopped; nothing was changed'
 
-  local backup mask
+  local backup mask dir restore='' state='the database and your branch are unchanged'
   backup="$(dirname "$root")/onda-backup-$(date -u +%Y%m%dT%H%M%SZ)-before-$version"
+  # A run that reached the migration may have changed the database, so only its backup predates the upgrade.
+  # The names sort by time, so the first match is the oldest.
+  for dir in "$(dirname "$root")"/onda-backup-*-before-"$version"; do
+    [[ -f $dir/migration-started ]] || continue
+    restore="To go back, restore $dir, not $backup: an earlier run had already started the migration."
+    state="this run changed nothing. $restore"
+    break
+  done
   mask=$(umask)
   umask 077
   mkdir "$backup" || die "could not create $backup"
@@ -79,7 +93,7 @@ main() {
     shift
     # npx must not read the answers that a caller pipes in.
     npx --yes supabase@3.7 db dump --remote="$database_url" "$@" -f "$file" </dev/null && [[ -s $file ]] ||
-      die "database backup failed at ${file##*/}; the database and your branch are unchanged"
+      die "database backup failed at ${file##*/}; $state"
   }
   dump roles.sql --role-only
   dump schema.sql
@@ -89,8 +103,10 @@ main() {
   dump history_data.sql --data-only --use-copy --schema supabase_migrations
   umask "$mask"
   echo "Database backup: $backup"
+  [[ -z $restore ]] || echo "$restore"
 
-  local after="The backup is in $backup. Running the same command again is safe."
+  local after="${restore:-The backup is in $backup.} Running the same command again is safe."
+  : >"$backup/migration-started"
   docker run --rm --platform linux/amd64 --env-file .env "$image" node server/migrations/main.ts ||
     die "database migration failed. $after"
   git merge --no-edit "$tag" || die "merge failed. $after"

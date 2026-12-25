@@ -66,7 +66,7 @@ The operator does every step.
 
 ## Upgrade
 
-One script does the upgrade from a clone of the fork. It needs Git 2.38 or later, Docker, Node.js and the `.env` file of the installation. The steps use `0.9.0`, the first release that holds the script.
+One script does the upgrade from a clone of the fork. It needs Git 2.38 or later, Docker, Node.js and the `.env` file of the installation. Run it on a computer that nobody else uses, because other users of that computer can read the database password while the backup runs. The steps use `0.9.0`, the first release that holds the script.
 
 Members can see errors from the database change until the deployment ends.
 
@@ -108,5 +108,5 @@ The first admin signs in on a phone and Mây answers a message.
 | The daemon does not stay up. | Set the `worker` instances in `vercel.json` to `{}`. Run the [worker service](../../compose.example.yaml) on a container host with the same `.env`. |
 | The upgrade script stops before it asks for `yes`. | Nothing has changed. Fix the cause it prints and run it again. |
 | The upgrade script stops after the backup. | Fix the cause it prints and run the same command again. The database can already be at the new release. |
-| The upgrade script reports a conflict. | The fork changed a file that the release also changed. Merge the release on another branch first, and test it. |
-| You must go back after an upgrade. | Restore the backup, then deploy the earlier release. There is no downgrade. |
+| The upgrade script reports a conflict. | The fork changed a file that the release also changed. Merge the release into `production` on your computer, resolve the conflict and commit. Do not push: Vercel would deploy before the database changes. Then run the script again. |
+| You must go back after an upgrade. | Restore the backup, then deploy the earlier release. There is no downgrade. After several runs of the upgrade script, restore the backup folder that the script names. Then move the backup folders away from the clone, so that the next run does not name an old one. |

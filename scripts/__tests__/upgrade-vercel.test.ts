@@ -6,11 +6,12 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const script = resolve(import.meta.dirname, '../upgrade-vercel.sh')
@@ -29,8 +30,11 @@ esac
 exit 0
 `
 
-/** An upstream with v0.8.0 and v0.9.0, and an operator's clone on `production` at v0.8.0 with a bare origin. */
-function setup() {
+const dockerfile = 'deploy/vercel-worker/Dockerfile'
+const from = (image: string) => `FROM ${image}\nCMD ["node", "server/worker/main.ts"]\n`
+
+/** An upstream with v0.8.0 and v0.9.0, and an operator's clone at v0.8.0, on the branch Vercel deploys, with a bare origin. */
+function setup(deployed = 'production') {
   const root = mkdtempSync(join(tmpdir(), 'onda-upgrade-'))
   roots.push(root)
   const at = (name: string) => join(root, name)
@@ -51,12 +55,19 @@ function setup() {
   }
   const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim()
   const commit = (cwd: string, files: Record<string, string>) => {
-    for (const [name, text] of Object.entries(files)) writeFileSync(join(cwd, name), text)
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(cwd, name)), { recursive: true })
+      writeFileSync(join(cwd, name), text)
+    }
     git(cwd, 'add', '-A')
     git(cwd, 'commit', '-qm', 'change')
   }
   const release = (version: string, changelog: string) => {
-    commit(upstream, { 'package.json': `{\n  "version": "${version}"\n}\n`, 'CHANGELOG.md': changelog })
+    commit(upstream, {
+      'package.json': `{\n  "version": "${version}"\n}\n`,
+      'CHANGELOG.md': changelog,
+      [dockerfile]: from(`ghcr.io/onda-learn/onda:${version}`),
+    })
     git(upstream, 'tag', `v${version}`)
   }
 
@@ -64,12 +75,13 @@ function setup() {
   writeFileSync(join(upstream, '.gitignore'), '.env\n')
   release('0.8.0', '# Changelog\n\n## 0.8.0\n')
   release('0.9.0', '# Changelog\n\n## 0.9.0\n\n- New quiz.\n\n## 0.8.0\n')
-  git(root, 'init', '-qb', 'production', '--bare', origin)
+  git(root, 'init', '-qb', deployed, '--bare', origin)
   git(root, 'clone', '-q', upstream, clone)
-  git(clone, 'switch', '-qc', 'production', 'v0.8.0')
-  commit(clone, { 'vercel.json': '{}\n' })
+  git(clone, 'switch', '-qC', deployed, 'v0.8.0')
+  const vercel = { git: { deploymentEnabled: { '**': false, [deployed]: true } } }
+  commit(clone, { 'vercel.json': `${JSON.stringify(vercel)}\n` })
   git(clone, 'remote', 'set-url', 'origin', origin)
-  git(clone, 'push', '-q', 'origin', 'production')
+  git(clone, 'push', '-q', 'origin', deployed)
   writeFileSync(join(clone, '.env'), 'DATABASE_URL=postgresql://u:s3cret@db/postgres\n')
 
   mkdirSync(bin)
@@ -92,13 +104,14 @@ function setup() {
     expect(result.stdout + result.stderr).not.toContain('s3cret')
     return result
   }
+  const calls = () => readFileSync(log, 'utf8').split('\n')
+  const forget = () => writeFileSync(log, '')
   const steps = () =>
-    readFileSync(log, 'utf8')
-      .split('\n')
+    calls()
       .map((line) => (line.startsWith('npx ') ? 'backup' : line.startsWith('docker run ') ? 'migrate' : line))
       .filter((line) => ['backup', 'migrate', 'push'].includes(line))
   const backups = () => readdirSync(root).filter((name) => name.startsWith('onda-backup-'))
-  return { root, origin, clone, git, commit, run, steps, backups }
+  return { root, origin, clone, git, commit, run, calls, forget, steps, backups }
 }
 
 const dumps = Array<string>(5).fill('backup')
@@ -111,6 +124,11 @@ describe('upgrade-vercel.sh', () => {
     expect(result.status).toBe(0)
     expect(result.stdout).toContain('- New quiz.')
     expect(t.steps()).toEqual([...dumps, 'migrate', 'push'])
+    for (const call of t.calls().filter((line) => line.startsWith('npx ')))
+      expect(call).toContain('supabase@3.7 db dump --remote=postgresql://u:s3cret@db/postgres')
+    expect(t.calls()).toContain(
+      'docker run --rm --platform linux/amd64 --env-file .env ghcr.io/onda-learn/onda:0.9.0 node server/migrations/main.ts',
+    )
     t.git(t.clone, 'merge-base', '--is-ancestor', 'v0.9.0', t.git(t.origin, 'rev-parse', 'production'))
     const backup = String(t.backups()[0])
     expect(backup).toMatch(/^onda-backup-\d{8}T\d{6}Z-before-0\.9\.0$/)
@@ -158,15 +176,58 @@ describe('upgrade-vercel.sh', () => {
     expect(t.steps()).toEqual([])
   })
 
-  it('succeeds when run again after a failed push', () => {
+  it('refuses a branch that Vercel does not deploy', () => {
+    const t = setup()
+    t.git(t.clone, 'switch', '-qc', 'try')
+    t.git(t.clone, 'push', '-q', 'origin', 'try')
+    t.forget()
+    const result = t.run()
+    expect(result.status).toBe(1)
+    expect(result.stderr).toContain('vercel.json does not deploy branch try')
+    expect(t.steps()).toEqual([])
+    expect(t.backups()).toEqual([])
+  })
+
+  it('upgrades a deploy branch of any name', () => {
+    const t = setup('main')
+    expect(t.run().status).toBe(0)
+    expect(t.steps()).toEqual([...dumps, 'migrate', 'push'])
+  })
+
+  it("uses the image that the organization's merged branch names", () => {
+    const t = setup()
+    const image = 'registry.example.org/onda:0.9.0-ours'
+    t.git(t.clone, 'fetch', '-q', 'https://github.com/onda-learn/onda.git', 'tag', 'v0.9.0')
+    t.git(t.clone, 'merge', '-q', '--no-edit', 'v0.9.0')
+    t.commit(t.clone, { [dockerfile]: from(image) })
+    expect(t.run().status).toBe(0)
+    expect(t.calls()).toContain(`docker pull --platform linux/amd64 ${image}`)
+    expect(t.calls()).toContain(
+      `docker run --rm --platform linux/amd64 --env-file .env ${image} node server/migrations/main.ts`,
+    )
+  })
+
+  it('succeeds when run again after a failed push, and keeps naming the first backup', () => {
     const t = setup()
     const failed = t.run({ fail: 'push' })
     expect(failed.status).toBe(1)
     expect(failed.stderr).toContain('push failed')
     expect(failed.stderr).toContain('onda-backup-')
     // Two runs can share a second, and the script never writes into an existing backup.
-    for (const name of t.backups()) rmSync(join(t.root, name), { recursive: true })
-    expect(t.run().status).toBe(0)
+    const age = (stamp: string) => {
+      const name = `onda-backup-${stamp}-before-0.9.0`
+      const latest = String(t.backups().sort().at(-1))
+      renameSync(join(t.root, latest), join(t.root, name))
+      return new RegExp(`restore \\S*/${name}, not `)
+    }
+    const first = age('20200101T000000Z')
+    const again = t.run({ fail: 'push' })
+    expect(again.stdout).toMatch(first)
+    expect(again.stderr).toMatch(first)
+    age('20200102T000000Z')
+    const done = t.run()
+    expect(done.status).toBe(0)
+    expect(done.stdout).toMatch(first)
     t.git(t.clone, 'merge-base', '--is-ancestor', 'v0.9.0', t.git(t.origin, 'rev-parse', 'production'))
   })
 })
