@@ -4,7 +4,7 @@ type: adr
 id: ADR-0047
 template: decision-record
 version: 1.0.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-26
 updated: 2026-12-26
@@ -16,7 +16,7 @@ tags: [access, sign-up, invitations]
 
 ## Status
 
-**Proposed** on 2026-12-26. The maintainer approved the behavior. This record proposes the mechanism.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-26.
 
 ## Context
 

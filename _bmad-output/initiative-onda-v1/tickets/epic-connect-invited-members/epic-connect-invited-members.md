@@ -138,4 +138,4 @@ A member signs in and keeps their rights, while the operator manages every accou
 - Decision (2026-12-26): The sign-up link shows only while the domain list holds a row. The maintainer approved the flow.
 - Decision (2026-12-26): A member types a new password twice, at the maintainer's request. The sign-up screen keeps one field: a password set before the address is proved would let another person take the account.
 - Decision (2026-12-26): Two reviews and a manual session found a stuck account and no limit on sign-up. E08-REQ-41 to E08-REQ-43 answer them.
-- Assumption: A member on a listed domain may get a recovery email through sign-up, without the operator. The maintainer has not ruled on it.
+- Decision (2026-12-26): A member on a listed domain may get a recovery email through sign-up, without the operator. The maintainer accepted it with ADR-0047 and ADR-0048.
