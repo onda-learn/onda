@@ -4,12 +4,22 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import en from '@/messages/en.json'
 import { SetPasswordForm } from '@/features/access/components/set-password-form'
-import { SignInCodeForm } from '@/features/access/components/sign-in-form'
+import { SignInCodeForm, SignInForm } from '@/features/access/components/sign-in-form'
+import { ProfileForm } from '@/features/access/components/profile-form'
 
 const render = (node: React.ReactNode) =>
   // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
   renderToStaticMarkup(createElement(NextIntlClientProvider, { locale: 'en', messages: en, children: node }))
 const email = 'lan@example.test'
+
+it.each([
+  ['password', createElement(SignInForm, { status: 'idle' })],
+  ['email', createElement(SignInCodeForm, { step: 'email', email: '', status: 'idle' })],
+  ['code', createElement(SignInCodeForm, { step: 'code', email, status: 'idle' })],
+  ['profile', createElement(ProfileForm, { status: 'idle', displayName: 'Lan', nickname: null, avatar: null })],
+] as const)('links to Onda once on the %s screen', (_, screen) => {
+  expect(render(screen).match(/Powered by <a [^>]*href="https:\/\/ondalearn\.com"[^>]*>Onda<\/a>/g)).toHaveLength(1)
+})
 
 describe('code sign-in screens', () => {
   it('step one asks the email alone', () => {

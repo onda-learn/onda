@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { OndaAttribution } from '@/features/access/components/onda-attribution'
 import { CodeField } from '@/features/shared/components/code-field'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
@@ -59,6 +60,7 @@ export function SignInForm({ status, onSubmit }: { status: SignInStatus; onSubmi
           <PrimaryAction submit disabled={busy}>
             {busy ? t('submitting') : t('submit')}
           </PrimaryAction>
+          <OndaAttribution />
         </Footer>
       </form>
     </>
@@ -145,6 +147,7 @@ export function SignInCodeForm({
               </QuietAction>
             </>
           )}
+          <OndaAttribution />
         </Footer>
       </form>
     </>
