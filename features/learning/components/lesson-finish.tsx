@@ -1,0 +1,155 @@
+import { useTranslations } from 'next-intl'
+import type { KeepLearningTarget } from '@/features/learning/services/choose-keep-learning'
+import type { Rewards } from '@/features/ocean/services/derive-ocean'
+import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
+import { Mascot } from '@/features/shared/components/mascot'
+import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { StarCount } from '@/features/shared/components/star-count'
+import { Progress } from '@/features/shared/components/ui/progress'
+
+// What the learner can do next. `lesson` follows the home page's rule; `sameCourse` is false when that rule left the course.
+// `none`: every lesson is finished. `unknown`: a preview, or the read failed, so the screen claims nothing.
+export type FinishNext =
+  | { kind: 'lesson'; target: KeepLearningTarget; sameCourse: boolean }
+  | { kind: 'quiz'; href: string }
+  | { kind: 'none' }
+  | { kind: 'unknown' }
+
+export type FinishCourse = { title: string; done: number; total: number; mapHref: string }
+
+function OceanTile({ rewards, href }: { rewards: Rewards | null; href: string }) {
+  const t = useTranslations('summary')
+  const lines = [
+    { id: 'daily', label: t('rewardDaily'), stars: rewards?.daily ?? 0 },
+    { id: 'lesson', label: t('rewardLesson'), stars: rewards?.lesson ?? 0 },
+    { id: 'bonus', label: t('rewardBonus', { days: rewards?.bonus?.days ?? 0 }), stars: rewards?.bonus?.stars ?? 0 },
+  ].filter((l) => l.stars > 0)
+  return (
+    <section className="rounded-lg bg-tile px-4 py-1.5">
+      {lines.length > 0 && (
+        <>
+          <h2 className="sr-only">{t('rewardsTitle')}</h2>
+          <ul className="flex flex-col gap-1 pt-1.5">
+            {lines.map((l) => (
+              <li key={l.id} className="flex items-center justify-between gap-3">
+                <span className="font-semibold">{l.label}</span>
+                <StarCount label={t('rewardStars', { count: l.stars })}>{`+${l.stars}`}</StarCount>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <a href={href} className="flex min-h-11 items-center justify-between gap-3 text-sm font-bold text-primary">
+        {rewards?.lesson ? t('newPiece') : t('ocean')}
+        <span aria-hidden className="text-xl">
+          ›
+        </span>
+      </a>
+    </section>
+  )
+}
+
+function CourseTile({ course }: { course: FinishCourse }) {
+  const t = useTranslations('courseMap')
+  const percent = course.total > 0 ? Math.min(100, Math.round((course.done / course.total) * 100)) : 0
+  return (
+    <a href={course.mapHref} className="block rounded-lg bg-tile px-4 py-2.5">
+      <span className="sr-only">{`${t('mapLabel')}: `}</span>
+      <span className="flex items-center justify-between gap-3 font-semibold">
+        <span className="min-w-0 break-words">{course.title}</span>
+        <span aria-hidden className="text-xl font-bold text-primary">
+          ›
+        </span>
+      </span>
+      <span className="block text-sm font-semibold text-muted">
+        {t('progress', { done: course.done, total: course.total })}
+      </span>
+      <Progress
+        aria-hidden
+        value={percent}
+        className="mt-1.5 h-[7px] bg-disabled-lip"
+        indicatorClassName="bg-progress"
+      />
+    </a>
+  )
+}
+
+function NextStep({ next }: { next: Extract<FinishNext, { kind: 'lesson' }> }) {
+  const t = useTranslations('summary')
+  const home = useTranslations('home')
+  const { target, sameCourse } = next
+  const started = target.completed > 0
+  return (
+    <>
+      <div className="mb-2">
+        <p className="text-sm font-semibold text-muted">{sameCourse ? t('nextLabel') : t('suggestedLabel')}</p>
+        <h2 id="next-lesson-title" className="break-words text-lg font-extrabold leading-tight">
+          {target.title}
+        </h2>
+        <p className="mt-0.5 text-sm font-semibold text-muted">
+          {started
+            ? home('progress', { done: target.completed, total: target.activityCount })
+            : t('steps', { count: target.activityCount })}
+        </p>
+      </div>
+      <PrimaryAction href={target.href} describedBy="next-lesson-title">
+        {started ? home('keepLearning') : sameCourse ? t('nextLesson') : t('startLesson')}
+      </PrimaryAction>
+    </>
+  )
+}
+
+// The proposed lesson summary: it closes the lesson, then makes the next lesson the one main action and keeps Home a quiet
+// step away. Nothing starts by itself. Production still renders `LessonSummary`; only the studio shows this one.
+export function LessonFinish({
+  headline,
+  next,
+  course,
+  rewards,
+  homeHref,
+  oceanHref,
+  companion,
+}: {
+  headline: string
+  next: FinishNext
+  course: FinishCourse | null
+  rewards: Rewards | null
+  homeHref: string
+  oceanHref: string
+  // The invitation to Mây, when the installation has a model configured.
+  companion?: React.ReactNode
+}) {
+  const t = useTranslations('summary')
+  const home = useTranslations('home')
+  const map = useTranslations('courseMap')
+  const leads = next.kind === 'lesson' || next.kind === 'quiz'
+  return (
+    <>
+      <Mascot size={88} />
+      <ScreenHeading title={headline} />
+      <div className="flex flex-col gap-2.5">
+        <OceanTile rewards={rewards} href={oceanHref} />
+        {course && <CourseTile course={course} />}
+        {/* Opening Mây's card moves focus into it. The margin keeps the focused control above the pinned actions. */}
+        {companion && <div className="[&_button]:scroll-mb-72">{companion}</div>}
+      </div>
+      <Footer pinned>
+        {next.kind === 'lesson' && <NextStep next={next} />}
+        {next.kind === 'quiz' && (
+          <>
+            <p className="mb-2 font-semibold">{t('quizInvite')}</p>
+            <PrimaryAction href={next.href}>{map('quiz')}</PrimaryAction>
+          </>
+        )}
+        {next.kind === 'none' && <p className="mb-2 font-semibold">{home('allDone')}</p>}
+        {leads ? (
+          <div className="mt-1.5 flex justify-center">
+            <QuietAction href={homeHref}>{t('later')}</QuietAction>
+          </div>
+        ) : (
+          <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
+        )}
+      </Footer>
+    </>
+  )
+}

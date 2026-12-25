@@ -16,6 +16,8 @@ import Profile from '../../profile/page'
 import Daily from '../../daily-review/page'
 import MapPage from '../../course-map/page'
 import Draft from '../../draft/page'
+import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
+import { courses, otherLessons } from '../../lessons/_data/courses'
 import { drafted } from '../../draft/_data/draft'
 import { lesson } from '../../video/_data/lesson'
 import type { StudioProps } from '../pick-state'
@@ -121,4 +123,48 @@ it('opens new coral without a map after a rewarded standalone lesson', async () 
   const html = await render(Summary, 'standalone')
   expect(html).toContain('href="/studio/ocean?state=new-coral"')
   expect(html).not.toContain('/studio/course-map')
+})
+
+// Proposal A for the summary: the next lesson leads, Home stays one quiet step away. Production still shows the older states.
+const primary = (html: string) => html.match(/<a[^>]*bg-primary[^>]*>/)?.[0] ?? ''
+
+it.each([
+  ['next', 'vi', vi.summary.nextLesson, '/studio/video'],
+  ['next', 'en', en.summary.nextLesson, '/studio/video'],
+  ['next-started', 'en', en.home.keepLearning, '/studio/video'],
+  ['next-suggested', 'en', en.summary.startLesson, '/studio/video'],
+  ['next-repeat', 'en', en.summary.nextLesson, '/studio/video'],
+  ['next-course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
+  ['next-course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
+] as const)(
+  'leads from the %s summary (%s) to the next step and keeps Home quiet',
+  async (state, locale, label, href) => {
+    const html = await render(Summary, state, locale)
+    const m = locale === 'en' ? en : vi
+    expect(primary(html)).toContain(`href="${href}"`)
+    expect(html).toContain(`>${label}</a>`)
+    expect(html).toContain(`>${m.summary.later}</a>`)
+    expect(html).not.toMatch(/<a[^>]* href="\/(?!studio)|<a href="\/(?!studio)/)
+  },
+)
+
+it.each(['next-none', 'next-failed', 'next-preview'])('leads Home from the %s summary', async (state) => {
+  const html = await render(Summary, state)
+  expect(primary(html)).toContain('href="/studio/home"')
+  expect(html).not.toContain(en.summary.later)
+  expect(html.includes(en.home.allDone)).toBe(state === 'next-none')
+})
+
+it('names the same next lesson as the home rule', async () => {
+  const target = chooseKeepLearning({ courses, otherLessons }, 'open-questions')
+  expect(await render(Summary, 'next')).toContain(target!.title)
+})
+
+it('lists each reward on the new summary, and none after a repeat', async () => {
+  const html = await render(Summary, 'next-streak')
+  for (const line of [en.summary.rewardDaily, en.summary.rewardLesson, 'Streak bonus: 7 days in a row'])
+    expect(html).toContain(line)
+  const repeat = await render(Summary, 'next-repeat')
+  expect(repeat).not.toContain(en.summary.rewardsTitle)
+  expect(repeat).toContain('href="/studio/ocean?state=small"')
 })

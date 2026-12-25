@@ -146,7 +146,16 @@
     "rewardBonus": "Thưởng {days} ngày liên tiếp",
     "rewardStars": "+{count} sao",
     "map": "Bản đồ khóa học",
-    "ocean": "Xem Đại dương của tôi"
+    "ocean": "Xem Đại dương của tôi",
+    "courseHeadline": "Bạn đã hoàn thành khóa học “{title}”.",
+    "newPiece": "Xem mảnh mới trong Đại dương",
+    "nextLabel": "Bài tiếp theo",
+    "suggestedLabel": "Gợi ý cho bạn",
+    "steps": "{count} bước",
+    "nextLesson": "Học bài tiếp theo",
+    "startLesson": "Học bài này",
+    "quizInvite": "Ôn lại cả khóa học trong một quiz.",
+    "later": "Để sau, về trang chủ"
   },
   "review": {
     "tag": "Ôn tập",
