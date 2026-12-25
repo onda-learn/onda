@@ -123,6 +123,7 @@ describe('upgrade-vercel.sh', () => {
     expect(result.stderr).not.toContain('upgrade:')
     expect(result.status).toBe(0)
     expect(result.stdout).toContain('- New quiz.')
+    expect(result.stdout).toContain('commit as Test <test@example.org>')
     expect(t.steps()).toEqual([...dumps, 'migrate', 'push'])
     for (const call of t.calls().filter((line) => line.startsWith('npx ')))
       expect(call).toContain('supabase@3.7 db dump --remote=postgresql://u:s3cret@db/postgres')

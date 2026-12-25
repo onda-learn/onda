@@ -6,6 +6,7 @@ import en from '@/messages/en.json'
 import { QuizView } from '@/features/learning/components/quiz-view'
 import { ReviewQuestionView } from '@/features/learning/components/review-session-views'
 import type { QuizPhase } from '@/features/learning/quiz-state'
+import { Treasure } from '@/features/ocean/components/treasure'
 
 const render = (node: React.ReactNode) =>
   // eslint-disable-next-line react/no-children-prop -- the typed overload wants children as a prop
@@ -38,6 +39,33 @@ describe('the confetti', () => {
       expect(quiz(phase), phase).not.toContain('data-confetti')
     expect(review('correct')).toContain('data-confetti')
     expect(review('wrong')).not.toContain('data-confetti')
+  })
+})
+
+const treasure = (initial: 'closed' | 'opening' | 'revealed' | 'saved' | 'error', item: 'pearl' | null) =>
+  render(
+    createElement(
+      Treasure,
+      {
+        initial,
+        title: 'Course',
+        count: 1,
+        item,
+        collectionHref: '/c',
+        openAction: vi.fn(),
+      } as unknown as React.ComponentProps<typeof Treasure>,
+      null,
+    ),
+  )
+
+describe('the course treasure', () => {
+  it('cheers when the chest opens, not before and not on a later visit', () => {
+    for (const phase of ['opening', 'revealed'] as const)
+      expect(treasure(phase, 'pearl'), phase).toContain('data-confetti')
+    // 'opening' without a prize is the wait for the server, which can still fail.
+    for (const phase of ['closed', 'opening', 'error'] as const)
+      expect(treasure(phase, null), phase).not.toContain('data-confetti')
+    expect(treasure('saved', 'pearl')).not.toContain('data-confetti')
   })
 })
 
@@ -82,5 +110,37 @@ describe('the chime', () => {
       sound.readySound()
       sound.playCorrect()
     }).not.toThrow()
+  })
+})
+
+describe('the crowd', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.resetModules()
+  })
+
+  it('plays after a tap has loaded it, and a failed load stays silent and loads again', async () => {
+    const start = vi.fn()
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'running'
+        destination = {}
+        resume = async () => {}
+        decodeAudioData = async () => ({})
+        createBufferSource = () => ({ connect: vi.fn(), start })
+      },
+    )
+    const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(new Response('x'))
+    vi.stubGlobal('fetch', load)
+    const sound = await import('@/features/learning/correct-sound')
+    await sound.playCheer()
+    sound.readyCheer()
+    await sound.playCheer()
+    expect(start).not.toHaveBeenCalled()
+    sound.readyCheer()
+    await sound.playCheer()
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(start).toHaveBeenCalledOnce()
   })
 })

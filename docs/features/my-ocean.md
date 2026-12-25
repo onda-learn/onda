@@ -3,8 +3,8 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
-description: "How a learner earns stars, keeps a streak and grows a private reef, and who can see them."
+updated: 2026-12-25
+description: "How a learner earns stars, keeps a streak, grows a private reef and collects course treasures, and who can see them."
 audience: [learner]
 shipped: true
 related: [README.md, home-page.md, learning-progress.md, courses.md, ../workflows/take-lesson.md, ../adr/0005-language-and-time.md, ../adr/0010-member-rights.md, ../data-models/public/activity-progress.md, ../data-models/public/question-attempts.md, ../data-models/public/review-ratings.md, daily-review.md]
@@ -65,7 +65,7 @@ A lesson completes when its last activity does, under the [progress rules](learn
 
 ## Who can see it
 
-- Only the learner sees their stars, streak and reef. No other member and no admin can read them through the app ([ADR-0010](../adr/0010-member-rights.md)).
+- Only the learner sees their stars, streak, reef and treasures. No other member and no admin can read them through the app ([ADR-0010](../adr/0010-member-rights.md)).
 - The installation operator has database access and could read the underlying records.
 - The privacy page says so in plain words and covers My Ocean. The profile links to it.
 
@@ -77,3 +77,13 @@ A lesson completes when its last activity does, under the [progress rules](learn
 - A removed lesson keeps its reef piece and stars. Onda derives its completion from the records the learner kept and the lesson's stored activities.
 - The organization's time zone is one setting, `ONDA_TIME_ZONE`, an IANA name. It defaults to `UTC`. An invalid name stops My Ocean with a clear error ([ADR-0005](../adr/0005-language-and-time.md)).
 - A change of time zone moves day boundaries, and so past streaks.
+
+## Course treasures
+
+Onda reserves one treasure for every published [course the learner finishes](courses.md#course-map) and can read. This includes courses already finished when the collection becomes available. One lesson can finish several courses. Neither a correct answer nor a course quiz is required.
+
+- Each chest holds a different item until all 36 are reserved. Then a new set of 36 begins. An item can appear again in a later set.
+- The learner can [open the chest](../workflows/collect-treasure.md) later. Repeating a course or reopening its chest earns nothing extra.
+- Onda celebrates briefly, with a sound, when the chest opens. A later visit to the treasure does not celebrate again.
+- The 20 treasures opened last lie on the reef floor, on the home page and in My Ocean. My Ocean lists every treasure and unopened chest.
+- My Ocean keeps the treasure and the date Onda reserved it through course changes, removal and loss of access. It shows the course only while the learner can open its published map.

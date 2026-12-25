@@ -38,6 +38,11 @@ function Summary({ state }: { state: StateOf<'summary'> }) {
               ? '/studio/course-map?state=travel'
               : '/studio/course-map'
         }
+        offers={
+          state === 'complete'
+            ? [{ id: 'sample', title: 'Everyday conversations', href: '/studio/course-treasure' }]
+            : []
+        }
         rewards={reward}
         companion={may && <MayChat key={state} {...may} />}
       />

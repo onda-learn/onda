@@ -1,0 +1,67 @@
+import { expect, test } from '@playwright/test'
+import { insert, lessonTree, newCaller, publish, service, stored, update } from '@/tests/support/onda-db'
+import { signInAs } from '@/tests/support/sign-in'
+import { treasureIds, treasureThumb } from '@/features/ocean/services/treasures'
+import en from '@/messages/en.json' with { type: 'json' }
+import vi from '@/messages/vi.json' with { type: 'json' }
+
+for (const locale of ['en', 'vi'] as const) {
+  const m = locale === 'en' ? en : vi
+  test(`finish, delay opening, then find the same treasure after sign-in (${locale})`, async ({ page }) => {
+    const member = { email: `e2e-${crypto.randomUUID()}@example.test`, password: crypto.randomUUID() }
+    const created = await service.auth.admin.createUser({ ...member, email_confirm: true })
+    if (created.error) throw created.error
+    const id = created.data.user.id
+    await update('members', { id }, { display_name: 'Lan', locale })
+    const tree = await lessonTree()
+    await publish(tree.lessonId, (await newCaller({ is_admin: true })).id)
+    const title = 'Voyage ' + crypto.randomUUID().slice(0, 6)
+    const course = await insert('courses', {
+      title,
+      status: 'published',
+      audience: 'everyone',
+      has_final_quiz: locale === 'en',
+    })
+    const lecture = await insert('lectures', { course_id: course.id, title: 'Island', position: 1 })
+    await insert('lecture_lessons', {
+      lecture_id: lecture.id,
+      course_id: course.id,
+      lesson_id: tree.lessonId,
+      position: 1,
+    })
+    await insert('activity_progress', { member_id: id, lesson_id: tree.lessonId, activity_id: tree.videoId })
+    await signInAs(page, member)
+    await page.goto(`/lessons/${tree.lessonId}/2`)
+    await page.getByRole('group', { name: m.quiz.choices }).getByRole('button').last().click()
+    await page.getByRole('button', { name: m.quiz.check, exact: true }).click()
+    await page.getByRole('link', { name: m.quiz.continue }).click()
+    await expect(page.getByRole('link', { name: m.courseTreasure.offer.replace('{title}', title) })).toBeVisible()
+    const key = { member_id: id, course_id: course.id }
+    const row = await stored('course_treasures', key)
+    expect(row?.opened_at).toBeNull()
+    await page.getByRole('link', { name: m.summary.map }).click()
+    await expect(page.getByRole('link', { name: m.courseMap.quiz })).toHaveCount(locale === 'en' ? 1 : 0)
+    await page.getByRole('link', { name: m.courseTreasure.open }).click()
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.getByRole('button', { name: m.courseTreasure.open, exact: true }).press('Enter')
+    const item = treasureIds[Number(row!.item) - 1]!
+    await expect(page.getByRole('heading', { name: m.treasureNames[item] })).toBeVisible()
+    expect((await stored('course_treasures', key))?.opened_at).toBeTruthy()
+    await page.getByRole('link', { name: m.courseTreasure.view }).click()
+    const discovery = page.getByRole('link', { name: new RegExp(m.treasureNames[item]) })
+    await expect(discovery.locator('img')).toHaveAttribute('src', treasureThumb(item))
+    await discovery.click()
+    const earned = page.getByText(m.courseTreasure.earned.replace('{date}', ''))
+    const line = await earned.innerText()
+    await page.context().clearCookies()
+    await signInAs(page, member)
+    // The same find lies on the reef of the home page and of My Ocean.
+    for (const path of ['/', '/ocean']) {
+      await page.goto(path)
+      await expect(page.locator(`[data-treasure="${item}"]`)).toHaveCount(1)
+    }
+    await discovery.click()
+    await expect(page.getByRole('heading', { name: m.treasureNames[item] })).toBeVisible()
+    await expect(earned).toHaveText(line)
+  })
+}

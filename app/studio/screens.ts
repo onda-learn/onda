@@ -49,6 +49,7 @@ const defs = {
       'share',
       'my-courses',
       'featured',
+      'treasures',
     ],
   },
   lessons: { title: 'Lessons tab: all lessons', states: ['many', 'no-match', 'none'] },
@@ -56,6 +57,10 @@ const defs = {
   'course-map': {
     title: 'Course map',
     states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'],
+  },
+  'course-treasure': {
+    title: 'Course complete · Treasure chest',
+    states: ['closed', 'opening', 'revealed', 'saved', 'error', 'long'],
   },
   'course-quiz': { title: 'Course quiz', states: ['question', 'done'] },
   video: {
@@ -178,6 +183,8 @@ const defs = {
     states: [
       'empty',
       'small',
+      'collection',
+      'collection-error',
       'second',
       'large',
       'returning',

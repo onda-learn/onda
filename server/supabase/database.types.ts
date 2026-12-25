@@ -213,6 +213,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"course_treasures": {
+                  Row: {
+                    "course_id": string,"created_at": string,"cycle": number,"id": string,"item": number,"member_id": string,"opened_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "course_id": string,"created_at"?: string,"cycle": number,"id"?: string,"item": number,"member_id": string,"opened_at"?: string | null
+                  }
+                  Update: {
+                    "course_id"?: string,"created_at"?: string,"cycle"?: number,"id"?: string,"item"?: number,"member_id"?: string,"opened_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "course_treasures_course_id_fkey"
+      columns: ["course_id"]
+isOneToOne: false
+      referencedRelation: "courses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "course_treasures_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"courses": {
                   Row: {
                     "audience": string,"cover_file_id": string | null,"cover_preset": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"description": string | null,"disable_note": string | null,"disabled_at": string | null,"disabled_by": string | null,"has_final_quiz": boolean,"id": string,"is_deleted": boolean,"is_featured": boolean,"public_decline_note": string | null,"public_declined_at": string | null,"public_declined_by": string | null,"public_requested_at": string | null,"published_at": string | null,"status": string,"theme": string,"title": string,"updated_at": string,"updated_by": string | null
@@ -750,6 +776,14 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "author_name": string,"id": string,"shared_at": string,"title": string
             }[]
+                           },
+"my_course_treasures":
+{ Args: { "p_lesson"?: string }; Returns: {
+              "course_id": string,"created_at": string,"id": string,"item": number,"opened_at": string,"title": string
+            }[]
+                           },
+"open_course_treasure":
+{ Args: { "p_id": string }; Returns: number
                            },
 "publish_course":
 { Args: { "p_course": string }; Returns: undefined

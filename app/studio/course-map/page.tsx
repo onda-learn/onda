@@ -19,6 +19,7 @@ export default async function Page({ searchParams }: StudioProps) {
     <CourseMapView
       title="Everyday conversations"
       theme={theme}
+      treasureHref={map.complete ? '/studio/course-treasure' : null}
       map={map}
       counters={{ stars, streak }}
       links={{ home: '/studio/home', lessons: '/studio/lessons' }}

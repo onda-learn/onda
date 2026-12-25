@@ -9,6 +9,7 @@ import { statesOf, type StateOf } from '../screens'
 import { courses, finishedCourses, finishedOtherLessons, otherLessons } from '../lessons/_data/courses'
 import { myCourses, featured } from './_data/my-courses'
 import { longCourses, longName } from './_data/long-names'
+import { reefTreasures } from '../ocean/_data/discoveries'
 
 const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }
 
@@ -40,6 +41,8 @@ const SHOWS: Record<
   review: { ocean: oceans.small, list: { courses, otherLessons } },
   // "Share what you know" shows when a model is configured.
   share: { ocean: oceans.small, list: { courses, otherLessons } },
+  // Found treasures lie on the reef floor.
+  treasures: { ocean: oceans.small, list: { courses, otherLessons } },
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -59,6 +62,7 @@ export default async function Page({ searchParams }: StudioProps) {
         links={state === 'review' ? { ...links, review: '/studio/daily-review' } : links}
         share={state === 'share' ? <MockShare /> : undefined}
         may={state === 'may' ? <MockHomeMay returnTo="home" /> : undefined}
+        treasures={state === 'treasures' ? reefTreasures : undefined}
       />
     </ScreenShell>
   )

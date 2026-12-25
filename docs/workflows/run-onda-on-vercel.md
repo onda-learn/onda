@@ -72,26 +72,27 @@ Members can see errors from the database change until the deployment ends.
 
 1. Read the "Upgrade notes" of each release in between, in the [changelog](../../CHANGELOG.md). Change the settings in Vercel and in `.env`.
 2. Back up the storage files. The script backs up the database only.
-3. In the clone, switch to the `production` branch and get the release:
+3. If your repository is private, check who commits in the clone. Vercel deploys a commit only when its author is a member of the Vercel team. The GitHub account of the author must be connected to that member's Vercel account. To see the author, run `git var GIT_AUTHOR_IDENT`. To change the author for this clone only, set `git config user.name` and `git config user.email`.
+4. In the clone, switch to the `production` branch and get the release:
 
    ```bash
    git switch production
    git fetch https://github.com/onda-learn/onda.git tag v0.9.0
    ```
 
-4. Run the script of that release with the version and the address of Onda:
+5. Run the script of that release with the version and the address of Onda:
 
    ```bash
    bash <(git show v0.9.0:scripts/upgrade-vercel.sh) 0.9.0 https://<address>
    ```
 
-   The script shows the changelog and waits for `yes`. Then it does these steps in order:
+   The script shows the changelog and waits for `yes`. The script of a release after 0.10.0 also shows the author of its commit. An earlier script does not, so the check in step 3 is the only one. Then the script does these steps in order:
    - It saves the database in a new `onda-backup-…` folder beside the clone.
    - It brings the database to the release.
    - It merges the release and pushes the branch. Vercel deploys the web app and the worker.
    - It waits until `/api/health` reports the release and a matching database.
-5. Repeat the check of step 10 above.
-6. Move the backup folder to a safe place. It holds the personal data of members.
+6. Repeat the check of step 10 above.
+7. Move the backup folder to a safe place. It holds the personal data of members.
 
 ## Result
 
@@ -108,5 +109,6 @@ The first admin signs in on a phone and Mây answers a message.
 | The daemon does not stay up. | Set the `worker` instances in `vercel.json` to `{}`. Run the [worker service](../../compose.example.yaml) on a container host with the same `.env`. |
 | The upgrade script stops before it asks for `yes`. | Nothing has changed. Fix the cause it prints and run it again. |
 | The upgrade script stops after the backup. | Fix the cause it prints and run the same command again. The database can already be at the new release. |
+| Vercel says that the Git author must have access to the project. | The database is already at the new release, so act soon. Ask a member of the Vercel team to add a commit to the deployed branch, or add the author to the team and deploy again. A new member can cost a seat. |
 | The upgrade script reports a conflict. | The fork changed a file that the release also changed. Merge the release into `production` on your computer, resolve the conflict and commit. Do not push: Vercel would deploy before the database changes. Then run the script again. |
 | You must go back after an upgrade. | Restore the backup, then deploy the earlier release. There is no downgrade. After several runs of the upgrade script, restore the backup folder that the script names. Then move the backup folders away from the clone, so that the next run does not name an old one. |
