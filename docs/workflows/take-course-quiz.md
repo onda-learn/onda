@@ -23,7 +23,7 @@ Finish every lesson of a course whose quiz is on.
 
 ## Flow
 
-1. The learner opens the course map of the finished course.
+1. The learner opens the course map of the finished course, or stays on the [summary](../features/learning-progress.md#the-lesson-summary) of the lesson that finished it.
 2. The learner opens the quiz. Onda draws one Quiz from each lesson.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. After a wrong answer, the learner chooses what to do next:

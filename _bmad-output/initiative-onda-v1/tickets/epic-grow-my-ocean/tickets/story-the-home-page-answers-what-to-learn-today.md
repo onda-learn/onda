@@ -58,7 +58,7 @@ The home page shrinks to three blocks that fit one phone screen: a greeting from
 | E06-REQ-08.4 | Press the reef; then with reduced motion | Bubbles appear; none under reduced motion; no focusable element added | Browser |
 | E06-REQ-09.1, 09.2 | Home, then the Lessons tab | Course card opens the map; the tab shows the full grouped list | Browser |
 | E06-REQ-10.1 | Each of the five screens; a lesson activity; sign-in | Bar present with the current item marked on the five; absent on the others | Browser |
-| E06-REQ-10.2 | Sign-in, first-run end, summary back, My Ocean back | All land on Home | Browser |
+| E06-REQ-10.2 | Sign-in, first-run end, the quiet Home action of the summary, My Ocean back | All land on Home | Browser |
 | E06-REQ-10.3, 08.5 | Studio mocks: reef read failed; nothing left to learn; no courses; long names in Vietnamese at 320 px | Each renders with no overlap and no horizontal page scroll | Browser (studio) |
 
 Verify: Sign in on a phone-sized screen. Without scrolling, read Mây's greeting, see the reef and tap Keep learning. Come back, tap the reef for bubbles, open a course from its card and the full list from the Lessons tab.
