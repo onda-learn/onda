@@ -2,7 +2,7 @@ import { declinedTopic } from './declined.ts'
 import { systemText, type AgentDefinition } from './definitions.ts'
 import type { ModelMessage, ModelRequest, ModelTool, ToolCall } from './model-types.ts'
 
-export type StoredMessage = { role: string; content: unknown; context: unknown }
+export type StoredMessage = { role: string; content: unknown; context: unknown; run_id?: string }
 
 export const UNTRUSTED_OPEN = '<untrusted source="member-context">'
 export const UNTRUSTED_CLOSE = '</untrusted>'
@@ -83,6 +83,32 @@ export function windowOf<T extends StoredMessage>(stored: T[]) {
   )
 }
 
+// Onda's own pages change with each release, and a model that sees an old lookup answers from it and does not look again.
+// So the calls that read them, and their results, are sent only in the turn that made them (ADR-0025). A turn is one run:
+// an opening line adds no message of the learner. The gate reads the same messages, so a later turn loads the skill again.
+const isPageLookup = (part: Record<string, unknown>) =>
+  part.toolName === 'list_pages' ||
+  part.toolName === 'read_page' ||
+  (part.toolName === 'load_skill' && (part.input as { name?: unknown } | undefined)?.name === 'about-onda')
+export function withoutPastLookups<T extends StoredMessage>(stored: T[]): T[] {
+  const run = stored.at(-1)?.run_id
+  // By call id, so a result goes with its call whatever it holds.
+  const ids = new Set(
+    stored
+      .filter((m) => m.run_id !== run)
+      .flatMap((m) => partsOf(m.content))
+      .filter(isPageLookup)
+      .map((p) => p.toolCallId),
+  )
+  if (ids.size === 0) return stored
+  return stored.flatMap((m) => {
+    const parts = partsOf(m.content)
+    if (m.run_id === run || !parts.some((p) => ids.has(p.toolCallId))) return [m]
+    const content = parts.filter((p) => !ids.has(p.toolCallId))
+    return content.length > 0 ? [{ ...m, content }] : []
+  })
+}
+
 // The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
 export function buildRequest(
   agent: AgentDefinition,
@@ -92,7 +118,7 @@ export function buildRequest(
   journal?: Journal,
   removed: string[] = [],
 ): ModelRequest {
-  const messages = windowOf(stored).flatMap((m): ModelMessage[] => {
+  const messages = withoutPastLookups(windowOf(stored)).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)
