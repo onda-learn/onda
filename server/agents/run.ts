@@ -5,7 +5,7 @@ import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
-import { buildRequest, callsOf, textOf, windowOf, withoutPastLookups } from './request.ts'
+import { buildRequest, callsOf, historyOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { FIRST_MEETING_SKILL, OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -108,7 +108,7 @@ const memoriesOf = (sql: Sql, memberId: string) =>
 const removedOf = (sql: Sql, memberId: string, since: Date | undefined) =>
   since
     ? asMember(sql, memberId, true, async (tx) =>
-        (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 20)`).map(
+        (await tx<{ body: string }[]>`select body from public.companion_removed_memories(${since}, 200)`).map(
           (r) => r.body,
         ),
       )
@@ -146,6 +146,12 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const selfStarted = run.entry_skill === OPENING_SKILL || run.entry_skill === FIRST_MEETING_SKILL
   const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member) && (t.level === 'read' || !selfStarted))
   const modelTools = listed.map(modelTool)
+  // An earlier write is sent again, an earlier read is not. A self-started run lists no write tool, and still sends the earlier ones.
+  const writes = new Set(
+    toolsOf(agent, toolRegistry)
+      .filter((t) => t.level === 'write')
+      .map((t) => t.key),
+  )
   const gates = gatesOf(agent)
   const conversation = (): Conversation => {
     const context = messages.findLast((m) => m.role === 'user')?.context
@@ -206,7 +212,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           member,
           agent,
           conversation: conversation(),
-          loaded: loadedSkills(withoutPastLookups(messages)),
+          loaded: loadedSkills(historyOf(messages, writes)),
           gates,
           calls,
           imageSteps,
@@ -280,7 +286,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           modelTools,
           await memoriesOf(sql, member.id),
           await journalOf(sql, member.id, organizationTimeZone()),
-          await removedOf(sql, member.id, windowOf(messages)[0]?.created_at),
+          await removedOf(sql, member.id, historyOf(messages, writes)[0]?.created_at),
+          writes,
         )
         reply = await callModel(request, {
           modelClass: agent.modelClass,

@@ -137,6 +137,17 @@ describe('what a run receives of removed memories', () => {
     expect(block(marker)).toEqual(['Removed second', 'Removed first'])
   })
 
+  it('sends every memory removed since the oldest message sent, also when there are more than 20', async () => {
+    const who = await newCaller()
+    await finalRun(who, await startRunOk(who, scriptText({ reply: 'First.' })))
+    const run = crypto.randomUUID()
+    const gone = Array.from({ length: 25 }, (_, i) => `gone-${run}-${i}`)
+    for (const text of gone) await call('forget', who, { id: await remember(who, text) })
+    const marker = crypto.randomUUID()
+    await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
+    expect(block(marker)?.toSorted()).toEqual(gone.toSorted())
+  })
+
   it('sends nothing for a removal older than the oldest message sent, and no block for a member with no removal', async () => {
     const who = await newCaller()
     await call('forget', who, { id: await remember(who, 'Removed long ago') })
