@@ -22,14 +22,17 @@ function course(lectureCount: number, perLecture: number) {
     position: (n % perLecture) + 1,
   }))
   const activityCounts = Object.fromEntries(lessons.map((l) => [l.id, 2]))
-  return (done: number) =>
-    buildCourseMap({
+  return (done: number) => {
+    const map = buildCourseMap({
       lectures,
       placements,
       lessons,
       activityCounts,
       completedCounts: Object.fromEntries(lessons.slice(0, done).map((l) => [l.id, 2])),
     })
+    for (const lecture of map.lectures) for (const stop of lecture.stops) stop.href = '/studio/video'
+    return map
+  }
 }
 
 const short = course(5, 2)

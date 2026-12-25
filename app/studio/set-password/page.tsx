@@ -6,6 +6,7 @@ import { statesOf, type StateOf } from '../screens'
 const STATUS: Record<StateOf<'set-password'>, SetPasswordStatus> = {
   form: 'idle',
   recovery: 'idle',
+  'same-password': 'same-password',
   submitting: 'submitting',
   'name-error': 'name-error',
   'password-error': 'password-error',
@@ -22,7 +23,7 @@ export default async function Page({ searchParams }: StudioProps) {
     <ScreenShell>
       <SetPasswordForm
         status={STATUS[state]}
-        recovery={state === 'recovery'}
+        recovery={state === 'recovery' || state === 'same-password'}
         nameOnly={state.startsWith('name-only')}
       />
     </ScreenShell>

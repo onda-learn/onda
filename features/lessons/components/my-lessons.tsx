@@ -31,7 +31,7 @@ const CONFIRM = {
 
 const noopSubscribe = () => () => {}
 const canSendLink = () => typeof navigator.share === 'function'
-const linkOf = (id: string) => `${window.location.origin}/lessons/${id}`
+const lessonLink = (id: string) => `${window.location.origin}/lessons/${id}`
 
 // The profile section where a member finds the lessons they wrote. A draft is shared or deleted after one confirmation;
 // a shared lesson is linked, copied into a new draft or removed; a failed action leaves the row and one notice.
@@ -42,6 +42,7 @@ export function MyLessons({
   confirming = null,
   unmet = null,
   share,
+  linkOf = lessonLink,
   openHref,
 }: {
   initial: MyLesson[]
@@ -52,6 +53,7 @@ export function MyLessons({
   unmet?: PublicationRule[] | null
   // "Share what you know". Absent when no model is configured.
   share?: React.ReactNode
+  linkOf?: (id: string) => string
   // Where a draft opens, with `{id}` for the lesson: its conversation with Mây. Absent when no model is configured.
   openHref?: string
 }) {

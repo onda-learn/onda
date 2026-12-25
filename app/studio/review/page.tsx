@@ -1,4 +1,5 @@
-import { MayControl, MayCorner } from '@/features/companion/components/may-control'
+import { MayCorner } from '@/features/companion/components/may-control'
+import { MockHomeMay } from '../_lib/mock-home-may'
 import { QuizView } from '@/features/learning/components/quiz-view'
 import { ReviewEmptyView } from '@/features/learning/components/review-empty-view'
 import { ReviewNotAnsweredView } from '@/features/learning/components/review-not-answered-view'
@@ -19,7 +20,7 @@ export default async function Page({ searchParams }: StudioProps) {
     >
       {state === 'may' && (
         <MayCorner>
-          <MayControl />
+          <MockHomeMay returnTo="review" />
         </MayCorner>
       )}
       {state === 'empty' && <ReviewEmptyView lessonsHref="/studio/lessons" />}
@@ -43,7 +44,7 @@ export default async function Page({ searchParams }: StudioProps) {
           earlier={earlier}
           canReveal
           replayHref="/studio/video"
-          nextHref="/studio/lessons"
+          nextHref="/studio/review?state=list"
         />
       )}
     </ScreenShell>

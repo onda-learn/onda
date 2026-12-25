@@ -1,4 +1,5 @@
-import { MayControl, MayCorner } from '@/features/companion/components/may-control'
+import { MayCorner } from '@/features/companion/components/may-control'
+import { MockHomeMay } from '../_lib/mock-home-may'
 import { MyOceanView } from '@/features/ocean/components/my-ocean-view'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
@@ -13,7 +14,7 @@ export default async function Page({ searchParams }: StudioProps) {
       {/* With a model configured, Mây's control sits above the screen. */}
       {state === 'may' && (
         <MayCorner>
-          <MayControl />
+          <MockHomeMay returnTo="ocean" />
         </MayCorner>
       )}
       <MyOceanView

@@ -19,6 +19,7 @@ export function DraftLayout({
   actions,
   start,
   initialTab = 'chat',
+  previewHref,
   backHref = '/profile',
   onSend,
   onStop,
@@ -26,6 +27,7 @@ export function DraftLayout({
 }: {
   header?: React.ReactNode
   draft: DraftView
+  previewHref?: string
   backHref?: string
   items: ThreadItem[]
   status: MayStatus
@@ -81,7 +83,13 @@ export function DraftLayout({
           aria-label={t('lesson')}
           className={`${panel} ${tab === 'draft' ? 'flex' : 'hidden'} overflow-y-auto pb-4 wide:overflow-y-auto`}
         >
-          <DraftPanel draft={draft} locked={status === 'replying'} actions={actions} start={start} />
+          <DraftPanel
+            previewHref={previewHref}
+            draft={draft}
+            locked={status === 'replying'}
+            actions={actions}
+            start={start}
+          />
         </section>
       </div>
     </div>

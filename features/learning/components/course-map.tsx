@@ -566,13 +566,13 @@ export function CourseMapView({
   )
 }
 
-export function CourseNotFound() {
+export function CourseNotFound({ lessonsHref = '/lessons' }: { lessonsHref?: string }) {
   const t = useTranslations('courseMap')
   return (
     <>
       <ScreenHeading title={t('notFoundTitle')} intro={t('notFoundBody')} />
       <Footer>
-        <PrimaryAction href="/lessons">{t('allLessons')}</PrimaryAction>
+        <PrimaryAction href={lessonsHref}>{t('allLessons')}</PrimaryAction>
       </Footer>
     </>
   )

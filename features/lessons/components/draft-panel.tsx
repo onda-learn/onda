@@ -26,11 +26,13 @@ export function DraftPanel({
   draft,
   locked = false,
   actions,
+  previewHref = `/lessons/${draft.id}`,
   start = {},
 }: {
   draft: DraftView
   locked?: boolean
   actions: DraftActions
+  previewHref?: string
   start?: PanelStart
 }) {
   const t = useTranslations('draft')
@@ -74,7 +76,7 @@ export function DraftPanel({
       </button>
       {!blank && (
         <a
-          href={`/lessons/${draft.id}`}
+          href={previewHref}
           className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-bold text-primary"
         >
           {t('preview')}

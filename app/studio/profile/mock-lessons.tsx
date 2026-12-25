@@ -8,6 +8,7 @@ export function MockMyLessons(props: Omit<React.ComponentProps<typeof MyLessons>
   return (
     <MyLessons
       {...props}
+      linkOf={() => new URL('/studio/video', window.location.origin).href}
       actions={{
         remove: async () => ok(null),
         share: async () => ok({ outcome: 'shared' as const }),

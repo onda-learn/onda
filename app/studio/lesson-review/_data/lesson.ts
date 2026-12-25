@@ -59,6 +59,9 @@ export const lesson: LessonView = {
   ],
 }
 
+export const flashcards = [{ id: id(10), front: 'How can you invite a story?', back: 'Ask what happened.' }]
+export const notes = [{ id: id(11), text: 'Ask learners to try this with a colleague.' }]
+
 export const keys: Record<string, ReviewKey> = {
   [id(7)]: {
     correctChoiceId: id(9),

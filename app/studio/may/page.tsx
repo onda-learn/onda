@@ -2,7 +2,6 @@ import { getFormatter, getTranslations } from 'next-intl/server'
 import { dayLineWith } from '@/features/companion/day-line'
 import { DECLINED_KEY, homeItems } from '@/features/companion/conversation'
 import { quickChoices } from '@/features/companion/quick-choices'
-import { MayHomeDialog } from '@/features/companion/components/may-home-dialog'
 import { HomeView } from '@/features/learning/components/home-view'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { MayChat } from '@/features/companion/components/may-chat'
@@ -13,7 +12,8 @@ import { statesOf } from '../screens'
 import { lesson } from '../video/_data/lesson'
 import { courses, otherLessons } from '../lessons/_data/courses'
 import { oceans } from '../ocean/_data/oceans'
-import { MayControl, MayCorner } from '@/features/companion/components/may-control'
+import { MayCorner } from '@/features/companion/components/may-control'
+import { MockHomeMay } from '../_lib/mock-home-may'
 import { MyOceanView } from '@/features/ocean/components/my-ocean-view'
 import { ReviewListView } from '@/features/learning/components/review-list-view'
 import { ProfileForm } from '@/features/access/components/profile-form'
@@ -35,9 +35,10 @@ export default async function Page({ searchParams }: StudioProps) {
       earlier: stored.earlier,
       live: stored.live,
     })
-    const dialog = stored.closed ? null : (
-      <MayHomeDialog
-        defaultOpen
+    const entry = (
+      <MockHomeMay
+        key={state}
+        defaultOpen={!stored.closed}
         skip={stored.skip}
         items={items}
         status={stored.status}
@@ -49,31 +50,23 @@ export default async function Page({ searchParams }: StudioProps) {
     if (stored.behind === 'ocean') {
       return (
         <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
-          <MayCorner>
-            <MayControl />
-          </MayCorner>
+          <MayCorner>{entry}</MayCorner>
           <MyOceanView view={oceans.small} homeHref="/studio/home" avatar="turtle" displayName="Lan" />
-          {dialog}
         </ScreenShell>
       )
     }
     if (stored.behind === 'review') {
       return (
         <ScreenShell nav={{ current: 'review', base: '/studio' }}>
-          <MayCorner>
-            <MayControl />
-          </MayCorner>
+          <MayCorner>{entry}</MayCorner>
           <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" dailyHref="/studio/daily-review" />
-          {dialog}
         </ScreenShell>
       )
     }
     if (stored.behind === 'profile') {
       return (
         <ScreenShell nav={{ base: '/studio' }}>
-          <MayCorner>
-            <MayControl />
-          </MayCorner>
+          <MayCorner>{entry}</MayCorner>
           <ProfileForm
             status="idle"
             displayName="Lan"
@@ -83,7 +76,6 @@ export default async function Page({ searchParams }: StudioProps) {
             languageHref="/studio/language"
             privacyHref="/studio/privacy"
           />
-          {dialog}
         </ScreenShell>
       )
     }
@@ -97,9 +89,8 @@ export default async function Page({ searchParams }: StudioProps) {
           courses={courses}
           hasLessons
           links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
-          may={<MayControl />}
+          may={entry}
         />
-        {dialog}
       </ScreenShell>
     )
   }
@@ -122,9 +113,8 @@ export default async function Page({ searchParams }: StudioProps) {
           courses={courses}
           hasLessons
           links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
-          may={<MayControl />}
+          may={<MockHomeMay key={state} defaultOpen items={items} status={status} />}
         />
-        <MayHomeDialog defaultOpen items={items} status={status} />
       </ScreenShell>
     )
   }

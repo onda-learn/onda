@@ -28,7 +28,7 @@ export default async function Page({ searchParams }: StudioProps) {
   if (state === 'not-found') {
     return (
       <ScreenShell exitHref="/studio/lessons">
-        <CourseNotFound />
+        <CourseNotFound lessonsHref="/studio/lessons" />
       </ScreenShell>
     )
   }

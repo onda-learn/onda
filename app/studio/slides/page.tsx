@@ -1,5 +1,7 @@
+import { drafted } from '../draft/_data/draft'
 import { MayChat } from '@/features/companion/components/may-chat'
-import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { activityHrefs, previewHrefs } from '../_lib/activities'
+import { LessonFrame } from '../_lib/lesson-frame'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { cardFor } from '../may/_data/may'
 import { statesOf } from '../screens'
@@ -8,17 +10,26 @@ import { lesson, slides, START } from './_data/slides'
 
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('slides'), (await searchParams).state)
+  const preview = state === 'preview'
+  const hrefs = preview ? previewHrefs : activityHrefs
   const may = cardFor('slides', state, 'title')
   return (
-    <ScreenShell exitHref="/studio/lessons">
+    <LessonFrame kind="slides" state={state}>
       <SlidesMock
         key={state}
-        lesson={lesson}
-        slides={slides}
+        lesson={{
+          ...lesson,
+          lessonTitle: preview ? drafted.title : lesson.lessonTitle,
+          activityCount: hrefs.length,
+          activityHrefs: hrefs,
+          completed: hrefs.map(() => false),
+        }}
+        nextHref={hrefs[1]!}
+        slides={preview ? drafted.slides : slides}
         start={START[state] ?? 0}
         saveFailed={state === 'save-failed'}
         companion={may && <MayChat key={state} {...may} />}
       />
-    </ScreenShell>
+    </LessonFrame>
   )
 }
