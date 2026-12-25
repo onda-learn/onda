@@ -30,7 +30,7 @@ type Props = {
   // before another video it offers to play it (E01-REQ-05.1, 06.1).
   nextHref: string
   nextIsVideo: boolean
-  // The quiz is complete and this video is not: the video is what is left.
+  // Every quiz after this video is complete and the video is not.
   quizDone?: boolean
   // Set when the learner came from the daily review.
   reviewHref?: string

@@ -32,4 +32,4 @@ An activity always led to the one after it, complete or not.
 
 ## Fix
 
-An incomplete activity leads to the next incomplete one, or to the summary. When only the video is left, its quiz button becomes a quiet "Do the quiz again".
+An incomplete activity leads to the next incomplete one, or to the summary. When every quiz after the video is complete, its quiz button becomes a quiet "Do the quiz again". A quiz still open keeps the main button.

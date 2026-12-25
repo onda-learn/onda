@@ -391,6 +391,7 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
+  await expect(page.getByRole('link', { name: m('lesson.redoQuiz') })).toHaveAttribute('href', `/lessons/${id}/3`)
 
   // The quiz is done, so finishing the videos leads past it, to the summary (BUG finished-quiz-opens-again-after-video).
   await player(page, 'ended')

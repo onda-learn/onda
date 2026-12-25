@@ -87,8 +87,11 @@ export default async function Page({ params, searchParams }: Props) {
     )
 
     if (activity.kind === 'video') {
-      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1).
-      const nextQuiz = view.activities.findIndex((a, i) => i >= pos && a.kind === 'quiz')
+      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1). A quiz still
+      // open comes first, so a finished one does not hide it.
+      const quizzes = view.activities.filter((a, i) => i >= pos && a.kind === 'quiz')
+      const openQuiz = quizzes.find((a) => !done.has(a.id))
+      const nextQuiz = (done.has(activity.id) ? undefined : openQuiz) ?? quizzes[0]
       // A new link is signed on each visit. Without one, the player shows its error state.
       const upload =
         activity.video?.source === 'upload'
@@ -105,10 +108,10 @@ export default async function Page({ params, searchParams }: Props) {
             signed={upload.success}
             activityId={activity.id}
             captions={await getCaptions(client, activity.id)}
-            quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
+            quizHref={nextQuiz ? at(nextQuiz.position) : nextHref}
             nextHref={nextHref}
             nextIsVideo={next.kind === 'activity' && view.activities[next.position - 1]?.kind === 'video'}
-            quizDone={!done.has(activity.id) && nextQuiz >= 0 && done.has(view.activities[nextQuiz]!.id)}
+            quizDone={!done.has(activity.id) && quizzes.length > 0 && !openQuiz}
             reviewHref={from === 'review' ? '/review/daily' : undefined}
           />
         </ScreenShell>,
