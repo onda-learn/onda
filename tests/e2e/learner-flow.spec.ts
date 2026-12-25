@@ -395,6 +395,14 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
+
+  // The quiz is done, so finishing the videos leads past it, to the summary (BUG finished-quiz-opens-again-after-video).
+  await player(page, 'ended')
+  await page.getByRole('link', { name: m('lesson.playNext') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await player(page, 'ended')
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/summary$`))
+  expect(await attemptsOf(who.id)).toHaveLength(1)
 })
 
 // Item 6: current, completed and upcoming segments each have their own colour.

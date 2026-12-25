@@ -10,6 +10,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
+import { nextTarget } from '@/features/learning/resume'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -43,8 +44,13 @@ export default async function Page({ params, searchParams }: Props) {
     if (!activity) return lessonFailure('not_found')
 
     const at = (i: number) => `/lessons/${lessonId}/${i}`
-    const nextHref = pos < n ? at(pos + 1) : `/lessons/${lessonId}/summary`
     const done = new Set(view.completed)
+    const next = nextTarget(
+      view.activities.map((a) => a.id),
+      done,
+      pos,
+    )
+    const nextHref = next.kind === 'activity' ? at(next.position) : `/lessons/${lessonId}/summary`
     const header: VideoLesson = {
       lessonTitle: view.title,
       videoTitle: activity.title ?? view.title,
@@ -101,7 +107,8 @@ export default async function Page({ params, searchParams }: Props) {
             captions={await getCaptions(client, activity.id)}
             quizHref={nextQuiz >= 0 ? at(nextQuiz + 1) : nextHref}
             nextHref={nextHref}
-            nextIsVideo={view.activities[pos]?.kind === 'video'}
+            nextIsVideo={next.kind === 'activity' && view.activities[next.position - 1]?.kind === 'video'}
+            quizDone={!done.has(activity.id) && nextQuiz >= 0 && done.has(view.activities[nextQuiz]!.id)}
             reviewHref={from === 'review' ? '/review/daily' : undefined}
           />
         </ScreenShell>,
