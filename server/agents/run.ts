@@ -5,7 +5,7 @@ import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
 import { ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
-import { buildRequest, callsOf, textOf, windowOf } from './request.ts'
+import { buildRequest, callsOf, textOf, windowOf, withoutPastLookups } from './request.ts'
 import { openRunStream } from './run-stream.ts'
 import { FIRST_MEETING_SKILL, OPENING_SKILL } from './start-run.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
@@ -206,7 +206,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           member,
           agent,
           conversation: conversation(),
-          loaded: loadedSkills(messages),
+          loaded: loadedSkills(withoutPastLookups(messages)),
           gates,
           calls,
           imageSteps,

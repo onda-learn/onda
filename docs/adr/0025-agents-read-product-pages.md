@@ -68,7 +68,7 @@ We will ship the feature and workflow pages with the application, and agents wil
 10. One skill names both tools ([ADR-0024](0024-agent-skills.md)). An agent answers about Onda only after it loads that skill.
 11. The skill tells the agent to restate a rule in plain words and in the member's language, to use the names the interface shows, and never to name a page, a path, a decision record or a tool.
 12. When no page answers the question, the agent says that it does not know.
-13. A lookup reaches the model only in the turn that made it. The pages change with a release, and a model that sees an old lookup answers from it.
+13. A lookup reaches the model only in the turn that made it, and so does the skill: a later turn loads it again before it reads a page. The pages change with a release, and a model that sees an old lookup answers from it.
 
 ## Consequences
 
