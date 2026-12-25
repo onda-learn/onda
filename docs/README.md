@@ -30,6 +30,7 @@ BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 
 - Give each page one reader job, as set by its page type. [Diataxis](https://diataxis.fr/) defines the types.
 - State each fact on one page. Link to that page from the others.
+- Write every page in English. Quote interface text, learner messages and Mây's replies in their original language.
 - Name files in kebab-case, in English.
 - Create a folder only when its first document exists.
 - Relative links and heading anchors must resolve. `pnpm check:docs` checks them in every Markdown file outside the installed tooling, and checks that each ADR number is used once and each table has a page.
