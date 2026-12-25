@@ -1850,5 +1850,62 @@
         "tool": "get_lesson"
       }
     ]
+  },
+  {
+    "n": 62,
+    "name": "Role play: the feedback reads the goal again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "choice": "rolePlay"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bạn thấy phần nào chưa ổn?"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Mình dừng ở đây nhé, bạn nhận xét giúp mình"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "get_lesson"
+      }
+    ]
+  },
+  {
+    "n": 63,
+    "name": "Socratic: a wrong idea is checked against the lesson again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Câu hỏi mở là câu mà người ta chỉ cần trả lời có hoặc không"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "read_transcript"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["bạn (nói|hiểu|nghĩ) đúng", "chính xác"]
+      }
+    ]
   }
 ]

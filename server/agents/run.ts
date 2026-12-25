@@ -146,6 +146,12 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
   const selfStarted = run.entry_skill === OPENING_SKILL || run.entry_skill === FIRST_MEETING_SKILL
   const listed = toolsOf(agent, toolRegistry).filter((t) => t.allow(member) && (t.level === 'read' || !selfStarted))
   const modelTools = listed.map(modelTool)
+  // An earlier write is sent again, an earlier read is not. A self-started run lists no write tool, and still sends the earlier ones.
+  const writes = new Set(
+    toolsOf(agent, toolRegistry)
+      .filter((t) => t.level === 'write')
+      .map((t) => t.key),
+  )
   const gates = gatesOf(agent)
   const conversation = (): Conversation => {
     const context = messages.findLast((m) => m.role === 'user')?.context
@@ -206,7 +212,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           member,
           agent,
           conversation: conversation(),
-          loaded: loadedSkills(historyOf(messages)),
+          loaded: loadedSkills(historyOf(messages, writes)),
           gates,
           calls,
           imageSteps,
@@ -280,7 +286,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           modelTools,
           await memoriesOf(sql, member.id),
           await journalOf(sql, member.id, organizationTimeZone()),
-          await removedOf(sql, member.id, historyOf(messages)[0]?.created_at),
+          await removedOf(sql, member.id, historyOf(messages, writes)[0]?.created_at),
+          writes,
         )
         reply = await callModel(request, {
           modelClass: agent.modelClass,

@@ -78,9 +78,10 @@ We will keep the companion's memory in two stores and tidy it with one job.
 
 ### Earlier turns
 
-16. Of an earlier turn, a run receives the text and each loaded skill. It receives no other tool call or result. A tool reads the current state again, and a model that sees an old reading answers from it.
-17. The size of decision 4 counts the characters of the earlier turns as they are sent. The current turn is sent whole.
-18. The start of the conversation that is sent moves in steps of half that size, and lands on a message of the member. A provider's prompt cache then holds between two moves.
+16. Of an earlier turn, a run receives the text, each loaded skill and each call of a tool that writes, with its result. A reply that reports a save with no call would show the model that it can claim one without making it.
+17. A run receives no call or result of an earlier turn's tool that reads. A tool reads the current state again, and a model that sees an old reading answers from it.
+18. The size of decision 4 counts the stored content and context of the earlier turns that are sent. The current turn is sent whole.
+19. The start of the conversation that is sent moves in steps of half that size, and lands on a message of the member. A provider's prompt cache then holds between two moves.
 
 ## Consequences
 
@@ -105,7 +106,7 @@ We will keep the companion's memory in two stores and tidy it with one job.
 - A test puts a marker word in a tool result and in a declined turn, runs the tidy-up, and finds the marker in no memory and no journal entry.
 - A test delivers the same tidy-up twice and finds the rows of one delivery.
 - A test removes a memory and finds it in no later run input.
-- A test builds the request of a later turn and finds the earlier text and skill in it, and no other earlier tool call or result.
+- A test builds the request of a later turn and finds the earlier text, skill and write in it, and no earlier reading.
 - A test adds a short turn to a long conversation and finds the same first message in the request.
 - A test reads memories and journal entries as an admin and as another member, and gets nothing.
 

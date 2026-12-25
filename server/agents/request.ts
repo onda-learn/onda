@@ -68,44 +68,54 @@ export type Journal = {
 }
 
 // What a run sends of its conversation (ADR-0027). A turn is one run: an opening line adds no message of the learner.
-// The current run goes whole. Of an earlier run, the text goes and a loaded skill goes, and no other tool call or
-// result: a tool reads the current state again, and a model that sees an old reading answers from it. `about-onda` goes
-// with its pages, so a later turn loads it again before it reads one (ADR-0025). Calls and results go by call id, so
-// none is left without the other.
-// Earlier runs are sent up to BUDGET characters. The start moves in steps of half a budget and lands on a learner
-// message, so a provider's prompt cache holds between moves and no history opens on a reply.
+// The current run goes whole. Of an earlier run, the text goes, a loaded skill goes and a write goes: a reply that
+// says "noted" with no call would show the model that it can claim a save without making one. No other tool call or
+// result goes: a tool reads the current state again, and a model that sees an old reading answers from it.
+// `about-onda` goes with its pages, so a later turn loads it again before it reads one (ADR-0025).
+// A call and its result are matched by run, call id and tool together, because some servers restart their ids.
+// Earlier runs are sent up to BUDGET characters of stored content and context. The start moves in steps of half a
+// budget and lands on a learner message, so a provider's prompt cache holds between moves and no history opens on a reply.
 export const BUDGET = 32_000
-const isTool = (part: Record<string, unknown>) => part.type === 'tool-call' || part.type === 'tool-result'
-export function historyOf<T extends StoredMessage>(stored: T[]): T[] {
+const sizeOf = (m: StoredMessage) =>
+  JSON.stringify(m.content).length + (m.context ? JSON.stringify(m.context).length : 0)
+export function historyOf<T extends StoredMessage>(stored: T[], writes: ReadonlySet<string> = new Set()): T[] {
   const run = stored.at(-1)?.run_id
   const now = stored.findIndex((m) => m.run_id === run)
+  const isTool = (p: Record<string, unknown>) => p.type === 'tool-call' || p.type === 'tool-result'
+  const keyOf = (m: T, p: Record<string, unknown>) => `${m.run_id} ${String(p.toolCallId)} ${String(p.toolName)}`
   const kept = new Set(
-    stored
-      .slice(0, now)
-      .flatMap((m) => partsOf(m.content))
-      .filter(
-        (p) =>
-          p.type === 'tool-call' &&
-          p.toolName === 'load_skill' &&
-          (p.input as { name?: unknown } | undefined)?.name !== 'about-onda',
-      )
-      .map((p) => p.toolCallId),
+    stored.slice(0, now).flatMap((m) =>
+      partsOf(m.content)
+        .filter(
+          (p) =>
+            p.type === 'tool-call' &&
+            (p.toolName === 'load_skill'
+              ? (p.input as { name?: unknown } | undefined)?.name !== 'about-onda'
+              : writes.has(String(p.toolName))),
+        )
+        .map((p) => keyOf(m, p)),
+    ),
   )
   const past = stored.slice(0, now).flatMap((m) => {
     const parts = partsOf(m.content)
-    const content = parts.filter((p) => !isTool(p) || kept.has(p.toolCallId))
+    const content = parts.filter((p) => !isTool(p) || kept.has(keyOf(m, p)))
     return content.length === parts.length ? [m] : content.length > 0 ? [{ ...m, content }] : []
   })
-  const sizes = past.map((m) => JSON.stringify(m.content).length)
+  const sizes = past.map(sizeOf)
   const size = sizes.reduce((a, b) => a + b, 0)
   if (size <= BUDGET) return [...past, ...stored.slice(now)]
   const cut = Math.ceil((size - BUDGET) / (BUDGET / 2)) * (BUDGET / 2)
   let offset = 0
-  const from = past.findIndex((m, i) => {
+  let from = past.findIndex((m, i) => {
     const here = offset
     offset += sizes[i]!
     return here >= cut && m.role === 'user'
   })
+  // One long last turn leaves no learner message after the cut. It still goes when it fits by itself.
+  if (from < 0) {
+    const last = past.findLastIndex((m) => m.role === 'user')
+    if (last >= 0 && sizes.slice(last).reduce((a, b) => a + b, 0) <= BUDGET) from = last
+  }
   return [...(from >= 0 ? past.slice(from) : []), ...stored.slice(now)]
 }
 
@@ -117,8 +127,9 @@ export function buildRequest(
   memories: Memory[] = [],
   journal?: Journal,
   removed: string[] = [],
+  writes?: ReadonlySet<string>,
 ): ModelRequest {
-  const messages = historyOf(stored).flatMap((m): ModelMessage[] => {
+  const messages = historyOf(stored, writes).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)

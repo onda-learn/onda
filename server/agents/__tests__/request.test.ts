@@ -451,9 +451,12 @@ describe('what Mây looked up about Onda in an earlier turn', () => {
 })
 
 describe('what a run sends of the stored conversation', () => {
-  // The size of a message is the length of its stored content.
-  const sizeOf = (messages: { content: unknown }[]) =>
-    messages.reduce((total, m) => total + JSON.stringify(m.content).length, 0)
+  // The size of a message is the length of its stored content and of its context.
+  const sizeOf = (messages: { content: unknown; context: unknown }[]) =>
+    messages.reduce(
+      (total, m) => total + JSON.stringify(m.content).length + (m.context ? JSON.stringify(m.context).length : 0),
+      0,
+    )
 
   // Turns of one size: a learner message and a short answer, each turn in its own run.
   const turns = (count: number, length = 10) =>
@@ -493,21 +496,91 @@ describe('what a run sends of the stored conversation', () => {
     ])
   })
 
-  it('drops an earlier write and its result together', () => {
-    const { messages } = buildRequest(may, [
+  // The tools a request names in its calls, and those it holds results of.
+  const sentTools = ({ messages }: ReturnType<typeof buildRequest>) => ({
+    calls: messages.flatMap((m) => (m.role === 'assistant' ? (m.toolCalls ?? []).map((c) => c.name) : [])),
+    results: messages.flatMap((m) => (m.role === 'tool' ? [m.toolName] : [])),
+  })
+
+  // A reply such as "Noted." with no call would show the model that it can claim a save without making one.
+  it('sends an earlier write with its result again, and drops an earlier read and any tool not named as a write', () => {
+    const stored = [
       ...run(
         'r1',
         user('I lead a team.'),
-        call('a', 'remember', { text: 'Leads a team' }, 'Noted.'),
+        call('a', 'remember', { text: 'Leads a team' }),
         result('a', 'remember', { id: 'm1' }),
+        call('b', 'get_lesson', { lesson_id: 'l1' }),
+        result('b', 'get_lesson', { title: 'Old' }),
+        assistant('Noted.'),
       ),
       ...run('r2', user('Thanks.')),
-    ])
-    expect(messages).toEqual([
+    ]
+    const request = buildRequest(may, stored, [], [], undefined, [], new Set(['remember']))
+    expect(request.messages).toEqual([
       { role: 'user', content: 'I lead a team.' },
+      { role: 'assistant', content: '', toolCalls: [{ id: 'a', name: 'remember', input: { text: 'Leads a team' } }] },
+      { role: 'tool', content: `${TOOL_OPEN}{"id":"m1"}${UNTRUSTED_CLOSE}`, toolCallId: 'a', toolName: 'remember' },
       { role: 'assistant', content: 'Noted.' },
       { role: 'user', content: 'Thanks.' },
     ])
+    expect(sentTools(buildRequest(may, stored))).toEqual({ calls: [], results: [] })
+  })
+
+  // Some OpenAI-compatible servers restart call ids in each response.
+  it('does not send an old reading because a skill load of another run had the same call id', () => {
+    const request = buildRequest(may, [
+      ...run(
+        'r1',
+        user('Play'),
+        call('call_0', 'load_skill', { name: 'role-play' }),
+        result('call_0', 'load_skill', { skill: 'role-play', instructions: 'SKILL: Play' }),
+      ),
+      ...run(
+        'r2',
+        user('What is it about?'),
+        call('call_0', 'get_lesson', { lesson_id: 'l1' }),
+        result('call_0', 'get_lesson', { title: 'Old' }),
+      ),
+      ...run('r3', user('Thanks.')),
+    ])
+    expect(sentTools(request)).toEqual({ calls: ['load_skill'], results: ['load_skill'] })
+  })
+
+  it('does not send the skill about Onda again because another skill of another run had the same call id', () => {
+    const request = buildRequest(may, [
+      ...run(
+        'r1',
+        user('Play'),
+        call('call_0', 'load_skill', { name: 'role-play' }),
+        result('call_0', 'load_skill', { skill: 'role-play', instructions: 'SKILL: Play' }),
+      ),
+      ...run(
+        'r2',
+        user('Why?'),
+        call('call_0', 'load_skill', { name: 'about-onda' }),
+        result('call_0', 'load_skill', { skill: 'about-onda', instructions: 'SKILL: Answer how Onda works' }),
+      ),
+      ...run('r3', user('Thanks.')),
+    ])
+    expect(request.messages.filter((m) => m.role === 'tool').map((m) => m.content)).toEqual([
+      expect.stringContaining('SKILL: Play'),
+    ])
+  })
+
+  it('does not send an old reading because a skill load of the same run had the same call id', () => {
+    const request = buildRequest(may, [
+      ...run(
+        'r1',
+        user('Play'),
+        call('call_0', 'load_skill', { name: 'role-play' }),
+        result('call_0', 'load_skill', { skill: 'role-play', instructions: 'SKILL: Play' }),
+        call('call_0', 'get_lesson', { lesson_id: 'l1' }),
+        result('call_0', 'get_lesson', { title: 'Old' }),
+      ),
+      ...run('r2', user('Thanks.')),
+    ])
+    expect(sentTools(request)).toEqual({ calls: ['load_skill'], results: ['load_skill'] })
   })
 
   it('sends a long conversation of short messages whole while it is under the budget', () => {
@@ -582,5 +655,33 @@ describe('what a run sends of the stored conversation', () => {
     const now = run('now', user('now'))
     const sent = historyOf([...answered.flat(), ...now])
     expect(sent).toEqual([...answered.flatMap(([q, , , a]) => [q, a]), ...now])
+  })
+
+  it("counts the member's context toward the budget", () => {
+    const context = { step: 'home', note: 'x'.repeat(1_000) }
+    const stored = Array.from({ length: Math.ceil(BUDGET / 1_000) + 1 }, (_, i) =>
+      run(`r${i}`, user(`q${i}`, context), assistant(`a${i}`)),
+    ).flat()
+    expect(sizeOf(stored.map((m) => ({ ...m, context: null })))).toBeLessThan(BUDGET)
+    expect(sizeOf(stored.slice(0, -2))).toBeGreaterThan(BUDGET)
+    const sent = historyOf(stored)
+    expect(sent.length).toBeLessThan(stored.length)
+    expect(sent).toEqual(stored.slice(-sent.length))
+    expect(sizeOf(sent.slice(0, -2))).toBeLessThanOrEqual(BUDGET)
+  })
+
+  const long = (share: number) => assistant('x'.repeat(BUDGET * share))
+
+  it('keeps the last earlier turn when one long turn would leave no learner message after the cut', () => {
+    // Earlier runs measure about 2.1 budgets, so the cut is at 1.5: after the learner message of r2, at about 1.2.
+    const stored = [...run('r1', user('a'), long(1.2)), ...run('r2', user('b'), long(0.9)), ...run('r3', user('now'))]
+    expect(sizeOf(stored.slice(2, 4))).toBeLessThanOrEqual(BUDGET)
+    expect(historyOf(stored)).toEqual(stored.slice(2))
+  })
+
+  it('sends only the current run when the last earlier turn alone is over the budget', () => {
+    // Earlier runs measure about 2.4 budgets, so the cut is at 1.5: after the learner message of r2, at about 1.2.
+    const stored = [...run('r1', user('a'), long(1.2)), ...run('r2', user('b'), long(1.2)), ...run('r3', user('now'))]
+    expect(historyOf(stored)).toEqual(stored.slice(-1))
   })
 })
