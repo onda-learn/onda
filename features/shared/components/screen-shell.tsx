@@ -29,7 +29,9 @@ export function ScreenShell({
       >
         <header className={`flex h-[68px] shrink-0 items-center justify-between gap-3 ${nav ? 'wide:hidden' : ''}`}>
           {/* The wordmark stays at least 72px wide (brand guide). */}
-          <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
+          <a href={nav?.base ? `${nav.base}/home` : '/'} className="inline-flex min-h-11 items-center">
+            <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
+          </a>
           {exitHref && (
             <a href={exitHref} className="inline-flex min-h-11 items-center px-1 text-sm font-bold text-muted">
               {exitLabel ?? t('lessons')}

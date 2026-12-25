@@ -44,6 +44,8 @@ A flashcard has a front and a back, both short text. The lesson's author [asks M
 | Question, correct | Answers, then says how it felt: Hard, Good or Easy. | Hard, Good or Easy |
 | Flashcard | Reads the front, recalls, checks the back, then rates Again, Hard, Good or Easy. | The rating |
 
+A right answer gets the same [short celebration](learning-progress.md#what-the-learner-sees-next) as in a lesson.
+
 Onda does not ask a learner to rate a wrong answer. A learner who guessed right can say Hard.
 
 ## When an item returns

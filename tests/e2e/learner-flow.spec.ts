@@ -372,6 +372,10 @@ test('review keeps "show my earlier answer" after Check (BUG review-reveal-missi
   await expect(earlier).toBeVisible()
   await expect(earlier).toBeFocused()
   await expect(page.getByRole('button', { name: m('review.reveal') })).toHaveCount(0)
+
+  // The Onda mark leads home from a screen inside a lesson or a review.
+  await page.getByRole('link', { name: m('shell.brand') }).click()
+  await expect(page).toHaveURL(/\/$/)
 })
 
 // Item 4: a Continue that leads back to an unfinished activity says so.
