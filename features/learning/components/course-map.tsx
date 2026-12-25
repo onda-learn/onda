@@ -351,8 +351,19 @@ const PINNED =
   'flex min-h-[54px] w-full items-center justify-center gap-2 rounded-md bg-(--accent) px-4 text-base font-bold text-[#101537] shadow-[0_5px_var(--edge)] motion-safe:active:translate-y-0.5'
 
 // The action at the bottom: continue to the current stop, or the finished course's quiz and way to all lessons.
-function PinnedAction({ map, lessons, quizHref }: { map: CourseMap; lessons: string; quizHref: string | null }) {
+function PinnedAction({
+  map,
+  lessons,
+  quizHref,
+  treasureHref,
+}: {
+  treasureHref: string | null
+  map: CourseMap
+  lessons: string
+  quizHref: string | null
+}) {
   const t = useTranslations('courseMap')
+  const chest = useTranslations('courseTreasure')
   return (
     <div
       className={`sticky bottom-0 z-20 bg-(--sky)/90 backdrop-blur-sm wide:static wide:col-start-1 wide:row-start-3 wide:bg-transparent wide:backdrop-blur-none ${map.current ? 'wide:hidden' : ''}`}
@@ -379,6 +390,11 @@ function PinnedAction({ map, lessons, quizHref }: { map: CourseMap; lessons: str
                   {t('allLessons')}
                 </a>
               </div>
+              {treasureHref && (
+                <a className={PINNED} href={treasureHref}>
+                  {chest('open')}
+                </a>
+              )}
               {quizHref && (
                 <a href={quizHref} className={PINNED}>
                   <span>{t('quiz')}</span>
@@ -405,6 +421,7 @@ export type CourseMapViewProps = {
   travelFrom?: string | null
   // The finished course's quiz. Null when none is offered.
   quizHref?: string | null
+  treasureHref?: string | null
   // Opens the current stage's dialog at once. The studio mock uses it to show the card.
   showStage?: boolean
 }
@@ -420,6 +437,7 @@ export function CourseMapView({
   links = { home: '/', lessons: '/lessons' },
   travelFrom = null,
   quizHref = null,
+  treasureHref = null,
   showStage = false,
 }: CourseMapViewProps) {
   const t = useTranslations('courseMap')
@@ -540,7 +558,7 @@ export function CourseMapView({
             onChoose={choose}
           />
         </div>
-        <PinnedAction map={map} lessons={links.lessons} quizHref={quizHref} />
+        <PinnedAction treasureHref={treasureHref} map={map} lessons={links.lessons} quizHref={quizHref} />
       </div>
       <Dialog open={open && !wide} onOpenChange={setOpen}>
         <DialogContent

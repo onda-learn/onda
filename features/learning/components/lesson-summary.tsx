@@ -42,6 +42,7 @@ export function LessonSummary({
   mapHref = null,
   rewards = null,
   companion,
+  offers = [],
 }: {
   summary: SummaryData
   homeHref: string
@@ -51,9 +52,11 @@ export function LessonSummary({
   mapHref?: string | null
   rewards?: Rewards | null
   // The invitation to Mây, when the installation has a model configured.
+  offers?: { id: string; href: string; title: string }[]
   companion?: React.ReactNode
 }) {
   const t = useTranslations('summary')
+  const chest = useTranslations('courseTreasure')
   return (
     <>
       <Mascot size={88} />
@@ -61,6 +64,11 @@ export function LessonSummary({
       {rewards && <RewardLines rewards={rewards} />}
       {companion && <div className="mt-4">{companion}</div>}
       <Footer>
+        {offers.map((o) => (
+          <QuietAction key={o.id} href={o.href}>
+            {chest('offer', { title: o.title })}
+          </QuietAction>
+        ))}
         <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
         {mapHref && <QuietAction href={mapHref}>{t('map')}</QuietAction>}
         <QuietAction href={oceanHref}>{t('ocean')}</QuietAction>

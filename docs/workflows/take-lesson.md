@@ -42,6 +42,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 6. In a quiz, Onda [draws the questions](../features/lesson-activities.md#questions-of-a-quiz). The learner submits an answer. The server scores it. Onda explains the result.
 7. The learner retries or continues. Onda saves progress by activity.
 8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
+   If this finishes a course, the learner can [open its chest](collect-treasure.md) now or later.
 9. The learner goes to the home page or opens [My Ocean](../features/my-ocean.md).
 
 The learner can stop at any step, sign out and return later.

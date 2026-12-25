@@ -1,3 +1,4 @@
+import { treasureIds, treasureImage } from '@/features/ocean/services/treasures'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
@@ -23,8 +24,13 @@ import type { StudioProps } from '../pick-state'
 vitest.mock('next/navigation', () => ({ useRouter: () => ({}) }))
 vitest.mock('@/features/companion/components/may-home-dialog', () => ({ MayHomeDialog: () => null }))
 
-async function render(page: (props: StudioProps) => Promise<React.ReactElement>, state: string, locale = 'en') {
-  const screen = await page({ searchParams: Promise.resolve({ state }) })
+async function render(
+  page: (props: StudioProps) => Promise<React.ReactElement>,
+  state: string,
+  locale = 'en',
+  item?: string,
+) {
+  const screen = await page({ searchParams: Promise.resolve({ state, item }) })
   return renderToStaticMarkup(
     // eslint-disable-next-line react/no-children-prop -- the provider requires children in its props
     createElement(NextIntlClientProvider, {
@@ -130,6 +136,55 @@ it.each(['en', 'vi'])('keeps the quiz optional and the course complete after a c
   expect(failed).toContain(messages.courseMap.completeTitle)
   expect(failed).toContain(messages.courseTreasure.retry)
   expect(failed).toContain('href="/studio/course-quiz"')
-  expect(failed).not.toContain(messages.courseTreasure.name)
-  expect(await render(Treasure, 'revealed', locale)).toContain(messages.courseTreasure.name)
+  expect(failed).not.toContain(messages.treasureNames.compass)
+  expect(await render(Treasure, 'revealed', locale)).toContain(messages.treasureNames.compass)
+})
+
+it.each(['en', 'vi'])('links a completed course to its chest and private finds (%s)', async (locale) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  expect(await render(MapPage, 'complete', locale)).toContain('href="/studio/course-treasure"')
+  expect(await render(Summary, 'complete', locale)).toContain('href="/studio/course-treasure"')
+  expect(await render(Ocean, 'collection', locale)).toContain('/rewards/treasures/small/compass.webp')
+  expect(await render(Ocean, 'collection-error', locale)).toContain('href="/studio/ocean?state=collection"')
+})
+
+it.each(['en', 'vi'])('reveals the corresponding illustration and name for every collectible (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  const messages = locale === 'en' ? en : vi
+  for (const id of treasureIds) {
+    const html = await render(Treasure, 'saved', locale, id)
+    expect(html).toContain(treasureImage(id))
+    expect(html).toContain(messages.treasureNames[id])
+  }
+})
+
+it.each(['full', 'full-2', 'full-3', 'full-4'])('lays twenty treasures on the live reef only (%s)', async (state) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const html = await render(Ocean, state)
+  expect(html.match(/data-treasure=/g)).toHaveLength(20)
+  expect(await render(Ocean, 'small')).not.toContain('data-treasure=')
+})
+
+it('shows the same treasures on the home reef', async () => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const ids = (html: string) => html.match(/data-treasure="[^"]+"/g)
+  expect(ids(await render(Home, 'treasures'))).toEqual(ids(await render(Ocean, 'collection')))
+  expect(await render(Home, 'courses')).not.toContain('data-treasure=')
+})
+
+it.each(['en', 'vi'])('puts an unopened chest first and folds the older finds (%s)', async (locale) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const messages = locale === 'en' ? en : vi
+  const html = await render(Ocean, 'collection', locale)
+  const grid = html.slice(html.indexOf('id="treasures"'))
+  const [shown, folded] = grid.split('<details')
+  expect(shown!.match(/<li/g)).toHaveLength(6)
+  expect(folded!.split('</details>')[0]!.match(/<li/g)).toHaveLength(31)
+  expect(shown!.indexOf(messages.courseTreasure.open)).toBeLessThan(shown!.indexOf(messages.treasureNames.pearl))
+  expect(shown).not.toContain('<time')
+})
+
+it.each(['en', 'vi'])('shows the date of a saved treasure on its own screen (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  expect(await render(Treasure, 'saved', locale)).toContain('2026')
 })

@@ -4,13 +4,21 @@ import { Reef } from '@/features/ocean/components/reef'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
 import { course } from './_data/treasure'
-import { Treasure } from './treasure'
+import { treasureIds } from '@/features/ocean/services/treasures'
+import { Treasure } from './mock-treasure'
 
 export default async function Page({ searchParams }: StudioProps) {
+  const selected = (await searchParams).item
   const state = pickState(statesOf('course-treasure'), (await searchParams).state)
   return (
     <Frame>
-      <Treasure key={state} initial={state} title={course.title} count={course.count}>
+      <Treasure
+        item={treasureIds.find((id) => id === selected) ?? 'compass'}
+        key={state + selected}
+        initial={state}
+        title={course.title}
+        count={course.count}
+      >
         <Reef island={course.island} visitorKey="studio|100" size="thumb" />
       </Treasure>
     </Frame>

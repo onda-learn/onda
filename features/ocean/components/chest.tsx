@@ -1,6 +1,8 @@
+import { treasureImage, type TreasureId } from '../services/treasures'
 import styles from './treasure.module.css'
 
-export function Chest({ open }: { open: boolean }) {
+export function Chest({ item }: { item: TreasureId | null }) {
+  const open = !!item
   return (
     <svg
       viewBox="0 0 400 250"
@@ -10,6 +12,10 @@ export function Chest({ open }: { open: boolean }) {
       strokeLinejoin="round"
     >
       <defs>
+        <radialGradient id="ray" gradientUnits="userSpaceOnUse" cx="200" cy="71" r="190">
+          <stop offset=".2" stopColor="#fffbd0" stopOpacity=".95" />
+          <stop offset="1" stopColor="#ffd84a" stopOpacity="0" />
+        </radialGradient>
         <linearGradient id="gold" x2="0" y2="1">
           <stop stopColor="#fff8ad" />
           <stop offset=".45" stopColor="#ffce35" />
@@ -26,6 +32,18 @@ export function Chest({ open }: { open: boolean }) {
           <stop offset="1" stopColor="#ffe454" stopOpacity="0" />
         </radialGradient>
       </defs>
+      {/* The halo stands behind the chest and the prize, so neither loses contrast. */}
+      {open && (
+        <g className={styles.halo} stroke="none" fill="url(#ray)">
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              key={i}
+              transform={`rotate(${i * 30} 200 71)`}
+              d={i % 2 ? 'M200 71L187 -119H213Z' : 'M200 71L180 -119H220Z'}
+            />
+          ))}
+        </g>
+      )}
       <ellipse cx="200" cy="220" rx="92" ry="12" stroke="none" fill="#112257" opacity=".32" />
       <g className={styles.box}>
         <path d="M119 144L133 111H267L281 144Z" fill="#552641" stroke="#ffbe2f" strokeWidth="6" />
@@ -54,21 +72,7 @@ export function Chest({ open }: { open: boolean }) {
         )}
       </g>
       <circle className={styles.light} cx="200" cy="87" r="110" stroke="none" fill="url(#beam)" />
-      {open && (
-        <g className={styles.prize}>
-          <circle cx="200" cy="24" r="10" fill="none" strokeWidth="8" />
-          <circle cx="200" cy="24" r="10" fill="none" stroke="#ffc738" strokeWidth="4" />
-          <circle cx="200" cy="81" r="50" fill="url(#gold)" />
-          <circle cx="200" cy="81" r="39" fill="#097e91" />
-          <circle cx="200" cy="81" r="34" stroke="#8af8e1" strokeDasharray="2 11.35" fill="none" strokeWidth="6" />
-          <path d="M173 81L200 75L227 81L200 87Z" stroke="none" fill="#86efdf" />
-          <g transform="rotate(28 200 81)" strokeWidth="2">
-            <path d="M200 45L211 81L200 117L189 81Z" fill="white" />
-            <path d="M200 45L211 81H189Z" fill="#ff544a" />
-            <circle cx="200" cy="81" r="6" fill="url(#gold)" />
-          </g>
-        </g>
-      )}
+      {item && <image className={styles.prize} href={treasureImage(item)} x="136" y="7" width="128" height="128" />}
       <g className={styles.stars} stroke="none" fill="#fff9ac">
         {['100 101', '297 64', '308 163', '149 43', '86 181', '268 105'].map((pos) => (
           <path key={pos} transform={`translate(${pos})`} d="M0-13Q1-2 10 0Q1 2 0 13Q-1 2-10 0Q-1-2 0-13" />

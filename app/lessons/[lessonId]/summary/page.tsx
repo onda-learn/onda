@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { LessonMay } from '@/features/companion/components/lesson-may'
 import { MayProvider } from '@/features/companion/components/may-provider'
 import { mayForLesson } from '@/features/companion/services/may-for-lesson'
+import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonSummary } from '@/features/learning/components/lesson-summary'
@@ -30,7 +31,9 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}?left=1`)
     // A failed reward read leaves the lines out. The summary itself still stands.
     const rewards = preview ? null : await getSummaryRewards(client, memberId, lessonId)
-    const courseId = preview ? null : await getLessonCourseId(client, lessonId)
+    const [courseId, collection] = preview
+      ? [null, null]
+      : await Promise.all([getLessonCourseId(client, lessonId), getTreasures(client, lessonId)])
     // A first completion names its lesson, so the map moves the marker once (E05-REQ-08.1) and My Ocean grows its coral (E06-REQ-07.2).
     const may = await mayForLesson(client, memberId, found.data)
     const earned = rewards?.success === true && rewards.data.lesson > 0
@@ -43,6 +46,13 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
         <LessonSummary
           summary={{ headline: t('headline', { title }) }}
           homeHref="/"
+          offers={
+            collection?.success
+              ? collection.data.flatMap((row) =>
+                  !row.item && row.title ? [{ id: row.id, title: row.title, href: '/ocean/treasures/' + row.id }] : [],
+                )
+              : []
+          }
           reviewHref="/review"
           mapHref={courseId ? `/courses/${courseId}${earned ? `?from=${lessonId}` : ''}` : null}
           oceanHref={earned ? `/ocean?new=${lessonId}` : '/ocean'}

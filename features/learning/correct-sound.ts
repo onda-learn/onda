@@ -43,3 +43,36 @@ export function playCorrect() {
     }
   }
 }
+
+// A crowd cheering a win, for a finished course. Recorded by FoolBoyMedia, CC0: https://freesound.org/s/397434/
+let cheer: Promise<AudioBuffer> | undefined
+
+// Call it in the tap, like `readySound`. It loads the recording while the server answers.
+export function readyCheer() {
+  readySound()
+  const ready = context
+  if (!ready) return
+  cheer ??= fetch('/sounds/crowd-cheer.mp3')
+    .then((response) => {
+      if (!response.ok) throw new Error(`cheer ${response.status}`)
+      return response.arrayBuffer()
+    })
+    .then((bytes) => ready.decodeAudioData(bytes))
+  // A failed load tries again at the next tap.
+  cheer.catch(() => {
+    cheer = undefined
+  })
+}
+
+export async function playCheer() {
+  try {
+    const buffer = await cheer
+    if (!buffer || context?.state !== 'running') return
+    const source = context.createBufferSource()
+    source.buffer = buffer
+    source.connect(context.destination)
+    source.start()
+  } catch {
+    // The recording did not load.
+  }
+}

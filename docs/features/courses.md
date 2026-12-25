@@ -115,7 +115,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 - The current stop is the first stop in course order that is not done.
 - A member can finish a later stop first. It stays done.
 - The member can continue the current lesson from the map, at their [resume point](learning-progress.md#resuming-and-reviewing).
-- A course is finished when every stop is done. The map then offers the [course quiz](#course-quiz) when the course has one. It names no other work.
+- A course is finished when it has at least one stop and every stop is done. The learner earns a [treasure](my-ocean.md#course-treasures). The map also offers the optional [course quiz](#course-quiz) when enabled.
 - The map adds no progress record. It reads the member's [learning progress](learning-progress.md).
 
 ## Course quiz

@@ -1,3 +1,4 @@
+import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { CourseMapView, CourseNotFound } from '@/features/learning/components/course-map'
@@ -29,6 +30,8 @@ export default async function Page({
     }
     if (!view.success) return lessonFailure(view.error)
     const { course, map } = view.data
+    const collection = map.complete ? await getTreasures(client) : null
+    const chest = collection?.success ? collection.data.find((d) => d.course_id === courseId && !d.item) : null
     const travelFrom = travelOrigin(map, typeof from === 'string' ? from : undefined)
     return (
       <CourseMapView
@@ -37,6 +40,7 @@ export default async function Page({
         map={map}
         counters={ocean.success ? ocean.data : null}
         travelFrom={travelFrom}
+        treasureHref={chest ? '/ocean/treasures/' + chest.id : null}
         quizHref={course.hasFinalQuiz ? `/courses/${courseId}/quiz` : null}
       />
     )

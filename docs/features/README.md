@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-24
+updated: 2026-12-25
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -26,7 +26,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Courses](courses.md) | E05, E07, E13 · Course ownership, access, lectures and discovery | Built, Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position, review and who sees learning | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
-| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef and summary rewards | Built |
+| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, course treasures and summary rewards | Built |
 | [Home page](home-page.md) | E06, E13 · The next lesson, My courses and featured courses | Built |
 | [Installation and upgrades](installation-and-upgrades.md) | E12 · Releases, upgrades and the starter course | Built |
 | [Companion](companion.md) | E04, E10 · What Mây answers, where a learner meets it, privacy of conversations and sensitive topics | Built, Planned |

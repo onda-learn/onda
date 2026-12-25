@@ -4,6 +4,7 @@ import { ReefChips } from '@/features/ocean/components/reef-chips'
 import { ReefPress } from '@/features/ocean/components/reef-press'
 import { islandsFor } from '@/features/ocean/services/islands'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
+import type { TreasureId } from '@/features/ocean/services/treasures'
 import { Avatar } from '@/features/shared/components/avatar'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 
@@ -17,12 +18,16 @@ export function MyOceanView({
   avatar,
   displayName,
   growLessonId,
+  collection,
+  treasures,
 }: {
   view: OceanView
   homeHref: string
   avatar: string | null
   displayName: string
   growLessonId?: string
+  collection?: React.ReactNode
+  treasures?: TreasureId[]
 }) {
   const t = useTranslations('ocean')
   const line =
@@ -47,7 +52,7 @@ export function MyOceanView({
       <p className="mb-4 font-bold wide:col-start-2">{line}</p>
       {/* A press lifts bubbles (E06-REQ-08.4). On the home page the same picture is a link instead. */}
       <ReefPress className="wide:col-start-1 wide:row-span-4 wide:row-start-1">
-        <Reef island={islands.at(-1)!} visitorKey={view.visitorKey} />
+        <Reef island={islands.at(-1)!} visitorKey={view.visitorKey} treasures={treasures} />
         <div data-reef-overlay className="pointer-events-none absolute left-2 top-2">
           <ReefChips stars={view.stars} streak={view.streak} pieces={view.corals.length} />
         </div>
@@ -63,6 +68,7 @@ export function MyOceanView({
         </ul>
       )}
       <div className="mt-auto flex flex-col wide:col-start-2 wide:mt-6">
+        {collection}
         <Footer>
           <PrimaryAction href={homeHref}>{view.state === 'empty' ? t('start') : t('lessons')}</PrimaryAction>
         </Footer>

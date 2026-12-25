@@ -1,5 +1,6 @@
 import { sceneMarkup } from '@/features/ocean/scenes/scene-markup'
 import type { Island } from '@/features/ocean/services/islands'
+import type { TreasureId } from '@/features/ocean/services/treasures'
 
 // One island scene, drawn inline so CSS can move each piece (the artwork is a trusted repository asset).
 // `compact` is the home picture and `full` the large My Ocean picture: both move. `thumb` is a finished island: still.
@@ -10,10 +11,12 @@ export function Reef({
   island,
   visitorKey,
   size = 'full',
+  treasures,
 }: {
   island: Island
   visitorKey: string
   size?: 'compact' | 'full' | 'thumb'
+  treasures?: TreasureId[]
 }) {
   const live = size !== 'thumb'
   const seed = `${visitorKey}|${island.number}`
@@ -22,6 +25,7 @@ export function Reef({
     grownSlot: live ? island.grownSlot : null,
     uid: `${size}-${island.number}`,
     seed,
+    treasures: live ? treasures : undefined,
   })
   return (
     <div
