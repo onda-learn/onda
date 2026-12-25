@@ -1,6 +1,6 @@
 export function OndaAttribution() {
   return (
-    <p lang="en" className="text-center text-xs text-muted">
+    <p lang="en" className="text-center text-sm text-muted">
       Powered by{' '}
       <a
         href="https://ondalearn.com"
