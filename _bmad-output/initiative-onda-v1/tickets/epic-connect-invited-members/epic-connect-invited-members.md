@@ -28,7 +28,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 
 | ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-5 | Account access | None | Open (OQ-1) | Open | Open | Manual invitation, sign-in and recovery test with a learner outside the project team | 5, 6 |
+| OKR-5 | Account access | None | Open (OQ-1) | Open | Open | Manual invitation, sign-in and recovery test with a learner outside the project team | 5, 6, 10 |
 
 ## Invariants
 
@@ -59,7 +59,24 @@ A member signs in and keeps their rights, while the operator manages every accou
 - **E08-REQ-21 — Email link:** WHEN a member follows a valid invitation or recovery link, Onda shall ask the member to set a password.
 - **E08-REQ-22 — Invalid link:** IF an email link is invalid or expired, THEN Onda shall tell the member to ask the operator for a fresh email.
 - **E08-REQ-23 (OKR-5) — Recovery keeps rights:** WHEN a member sets a new password through recovery, Onda shall keep that member's status and admin right unchanged.
-- **E08-REQ-26 — Email code:** WHERE the operator sets `ONDA_SIGN_IN=otp`, Onda shall sign a member in with a 6-digit code sent by email in place of a password.
+- **E08-REQ-26 — Email code:** WHERE the operator sets `ONDA_SIGN_IN=otp`, Onda shall sign a member in with an 8-digit code sent by email in place of a password.
+- **E08-REQ-27 — Sign-up by domain:** WHEN a person submits an email on a listed domain, Onda shall create an account for that email.
+- **E08-REQ-28 — Refused domain:** IF the email's domain is not on the list, THEN Onda shall create no account.
+- **E08-REQ-29 — Refusal message:** IF the email's domain is not on the list, THEN Onda shall tell the person to ask for an invitation.
+- **E08-REQ-30 — Proof by link:** WHERE the installation signs in with passwords, Onda shall send the new account an email link that opens the first password step.
+- **E08-REQ-31 — Proof by code:** WHERE the installation signs in with codes, Onda shall send the new account an 8-digit code.
+- **E08-REQ-32 — Same answer:** IF the submitted email already has an account, THEN Onda shall answer as it answers for a new account.
+- **E08-REQ-33 — Direct sign-up closed:** IF a request asks Supabase Auth to create an account without Onda's check, THEN Supabase Auth shall reject the request.
+- **E08-REQ-34 — Private list:** Onda shall refuse a read of the domain list by any member or visitor.
+- **E08-REQ-35 — Invitation ignores the list:** WHEN the operator invites an email on an unlisted domain, Onda shall accept the invitation link.
+- **E08-REQ-36 — Domain removal:** WHEN the operator removes a domain from the list, Onda shall keep the access of existing accounts on that domain.
+- **E08-REQ-37 — Visitor language:** WHEN a visitor picks a language on the sign-in or sign-up screen, Onda shall show that browser's signed-out screens in that language.
+- **E08-REQ-38 — Member choice wins:** WHERE a member has a saved language, Onda shall use the saved language in place of the visitor's choice.
+- **E08-REQ-39 — First language:** WHEN a new member has no saved language, Onda shall keep the language the visitor picked on that browser.
+- **E08-REQ-40 — Password typed twice:** IF the two password entries differ, THEN Onda shall keep the current password.
+- **E08-REQ-41 — Way in for an existing account:** WHEN a person signs up with an email that has an account, Onda shall send that email its usual way in.
+- **E08-REQ-42 — Address interval:** IF an address signs up twice within 60 seconds, THEN Onda shall send one email.
+- **E08-REQ-43 — Installation limit:** IF 120 addresses signed up within the last hour, THEN Onda shall answer that sign-up is unavailable.
 
 ## Story Coverage Matrix
 
@@ -72,6 +89,8 @@ A member signs in and keeps their rights, while the operator manages every accou
 | **5** | Sign-in, first password, names and language | E08-REQ-12 to E08-REQ-20 | INV-1 | OKR-5 |
 | **6** | Email invitation and recovery (after MVP) | E08-REQ-21, E08-REQ-22, E08-REQ-23 | None | OKR-5 |
 | **9** | Sign-in with an email code, and the email templates | E08-REQ-26 | INV-1 | OKR-5 |
+| **10** | Sign-up by company email | E08-REQ-27 to E08-REQ-36, E08-REQ-40 to E08-REQ-43 | None | OKR-5 |
+| **11** | Language choice before sign-in | E08-REQ-37, E08-REQ-38, E08-REQ-39 | None | OKR-5 |
 
 ## Done when
 
@@ -84,7 +103,8 @@ A member signs in and keeps their rights, while the operator manages every accou
 ## Boundaries
 
 - Non-goal: a member directory, Onda screens for managing members, groups or a publisher role.
-- Non-goal: public signup, social sign-in and rate limits on sign-in.
+- Non-goal: sign-up open to every email, social sign-in and rate limits on sign-in.
+- Non-goal: an Onda screen for the domain list. The operator edits it in Studio.
 - Touch point: Supabase Studio — create, invite, recover, suspend and remove accounts, and set `is_admin`; owner: operator.
 - Touch point: Supabase Auth — sessions and email delivery; owner: operator configuration.
 
@@ -95,6 +115,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 - architecture — _bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md, section Structural seed and operations
 - convention — docs/development-guide/implementation-rules.md
 - feature — docs/features/account-access.md
+- adr — docs/adr/0047-sign-up-as-self-service-invitation.md
 - workflow — docs/workflows/invite-member.md
 - workflow — docs/workflows/recover-account.md
 - workflow — docs/workflows/change-member-access.md
@@ -109,3 +130,12 @@ A member signs in and keeps their rights, while the operator manages every accou
 - Decision (2026-12-21): The schema story builds all twelve tables at once, because every access helper and test spans them.
 - Decision (2026-12-21): Email invitation and recovery (6) sit after the MVP boundary. MVP accounts come from the seed or from Studio.
 - Dropped: E08-REQ-10 (database rules for every role, 2026-12-21). ADR-0019 is rejected; RLS and server code enforce the rules.
+- Decision (2026-12-25): Sign-up by company email joins this epic as story 10. The initiative Notes hold the rules the maintainer set.
+- Decision (2026-12-26): A refused person reads a clear message. The domain list gates sign-up only; an invitation does not read it.
+- Decision (2026-12-26): The mock for the sign-up screen is built in `/studio` before the production screen, at the maintainer's request.
+- Decision (2026-12-26): A listed address that already has an account gets the same answer as a new one. The maintainer approved the flow.
+- Decision (2026-12-26): A visitor can change the language before sign-in (story 11). Many phones are set to English while their owner reads Vietnamese. ADR-0048 holds the mechanism.
+- Decision (2026-12-26): The sign-up link shows only while the domain list holds a row. The maintainer approved the flow.
+- Decision (2026-12-26): A member types a new password twice, at the maintainer's request. The sign-up screen keeps one field: a password set before the address is proved would let another person take the account.
+- Decision (2026-12-26): Two reviews and a manual session found a stuck account and no limit on sign-up. E08-REQ-41 to E08-REQ-43 answer them.
+- Decision (2026-12-26): A member on a listed domain may get a recovery email through sign-up, without the operator. The maintainer accepted it with ADR-0047 and ADR-0048.
