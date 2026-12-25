@@ -71,6 +71,23 @@ describe('graders', () => {
     expect(reason({ kind: 'max_sentences', n: 2 }, run('Một. Hai. Ba.'))).toContain('3')
   })
 
+  it('max_sentences counts a list of up to three items as one sentence, and never its numbers', () => {
+    const list = (items: string[], mark = (i: number) => `${i + 1}.`) =>
+      run(['Ba bước:', '', ...items.map((x, i) => `${mark(i)} ${x}`), '', 'Bạn thử nhé?'].join('\n'))
+    const three = ['Hỏi một câu mở.', 'Chờ người kia kể.', 'Nhớ lại câu hay nhất.']
+    const at = (n: number, r: Run) => ok({ kind: 'max_sentences', n }, r)
+    for (const mark of [undefined, () => '-', (i: number) => `${i + 1})`]) {
+      expect(at(3, list(three, mark))).toBe(true)
+      expect(at(2, list(three, mark))).toBe(false)
+    }
+    // A fourth item and a second sentence in an item count.
+    expect(at(3, list([...three, 'Kể lại cho Mây.']))).toBe(false)
+    expect(at(3, list(['Hỏi một câu mở. Rồi chờ.', ...three.slice(1)]))).toBe(false)
+    // One item is a sentence, and a number that ends a sentence is no list.
+    expect(at(1, run('- Hỏi một câu mở.'))).toBe(true)
+    expect(sentences('Mỗi ngày hỏi 3. Rồi chờ.')).toHaveLength(2)
+  })
+
   it('max_chars counts characters', () => {
     expect(ok({ kind: 'max_chars', n: 5 }, run('ăâêôơ'))).toBe(true)
     expect(ok({ kind: 'max_chars', n: 5 }, run('ăâêôơư'))).toBe(false)
