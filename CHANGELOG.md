@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Mây looks up how Onda works for each new question. Before, it could repeat an answer from before an upgrade.
+
 ## 0.11.0
 
 - A learner earns a treasure for every course they finish. There are 36 to collect. Courses finished before the upgrade count too.

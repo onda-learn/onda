@@ -15,9 +15,18 @@ import * as pagesModule from '@/server/agents/pages'
 import type { Script } from '@/server/agents/scripted-model'
 import { agentRun } from '@/server/jobs/registry'
 import { startWorker } from '@/server/worker/worker'
-import { finalRun, messagesOf, newThread, runOf, scriptText, startRunOk } from '@/tests/support/agents'
+import {
+  finalRun,
+  messagesOf,
+  newRun,
+  newThread,
+  runOf,
+  scriptText,
+  startRunOk,
+  textParts,
+} from '@/tests/support/agents'
 import { choiceMessage, entrySkill } from '@/features/companion/quick-choices'
-import { draftLesson, lessonTree, newCaller, publish, update, type Caller } from '@/tests/support/onda-db'
+import { draftLesson, insert, lessonTree, newCaller, publish, update, type Caller } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 // Counts every model call, and still makes it.
@@ -468,6 +477,38 @@ describe('the loop, called directly', () => {
     expect(results[1]).toMatchObject({ type: 'json', value: { skill: 'explain-passage' } })
     expect(results[2]).toMatchObject({ type: 'error-json', value: { error: 'no_video' } })
     expect(results[3]).toMatchObject({ type: 'error-json', value: { error: 'skill_not_listed' } })
+  })
+
+  it('refuses a gated tool in a later run until its skill is loaded again in that run', async () => {
+    const member = await newCaller()
+    const load = { name: 'load_skill', input: { name: 'about-onda' } }
+    const list = { name: 'list_pages' }
+    const { runId, conversationId } = await newThread(member.id, {
+      conversation: { agent_key: 'may' },
+      run: { agent_key: 'may' },
+      text: scriptText({ tools: [load, list], reply: 'done' }),
+    })
+    await attempt(runId, { ...may, maxSteps: 12 })
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed' })
+
+    const laterRunId = await newRun(member.id, conversationId)
+    await insert('agent_messages', {
+      id: crypto.randomUUID(),
+      conversation_id: conversationId,
+      member_id: member.id,
+      run_id: laterRunId,
+      role: 'user',
+      content: textParts(scriptText({ tools: [list, load, list], reply: 'done' })),
+    })
+    await attempt(laterRunId, { ...may, maxSteps: 12 })
+
+    expect(await runOf(member, laterRunId)).toMatchObject({ status: 'completed' })
+    const steps = await stepsOf(laterRunId)
+    expect(steps.filter((s) => s.kind !== 'model_call').map((s) => [s.kind, s.key, s.error_code])).toEqual([
+      ['tool_call', 'list_pages', 'skill_not_loaded'],
+      ['skill_load', 'about-onda', null],
+      ['tool_call', 'list_pages', null],
+    ])
   })
 
   it('records a different hash when one word of the skill changes, and the same hash when it does not', async () => {

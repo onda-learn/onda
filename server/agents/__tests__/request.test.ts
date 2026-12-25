@@ -396,3 +396,91 @@ describe('the journal and the window (E10-REQ-25)', () => {
     expect(request.messages[0]!.content).toBe('latest')
   })
 })
+
+describe('what Mây looked up about Onda in an earlier turn', () => {
+  const call = (id: string, toolName: string, input: unknown, text?: string) => ({
+    role: 'assistant',
+    content: [...(text ? [{ type: 'text', text }] : []), { type: 'tool-call', toolCallId: id, toolName, input }],
+    context: null,
+  })
+  const result = (id: string, toolName: string, value: unknown) => ({
+    role: 'tool',
+    content: [{ type: 'tool-result', toolCallId: id, toolName, output: { type: 'json', value } }],
+    context: null,
+  })
+  const lookup = [
+    call('a', 'load_skill', { name: 'about-onda' }, 'Let me look.'),
+    result('a', 'load_skill', { skill: 'about-onda', instructions: 'SKILL: Answer how Onda works' }),
+    call('b', 'list_pages', {}),
+    result('b', 'list_pages', { pages: [] }),
+    call('c', 'read_page', { page: 'features/companion' }),
+    result('c', 'read_page', { page: 'features/companion', content: 'old' }),
+  ]
+  const other = [
+    call('d', 'load_skill', { name: 'role-play' }),
+    result('d', 'load_skill', { skill: 'role-play', instructions: 'SKILL: Play' }),
+  ]
+
+  // A run is one turn: the learner's message, or nothing for an opening line, and what the agent stored after it.
+  const run = (id: string, ...messages: { role: string; content: unknown; context: unknown }[]) =>
+    messages.map((m) => ({ ...m, run_id: id }))
+
+  it('is not sent again, so an answer never rests on a page that has changed since', () => {
+    const { messages } = buildRequest(may, [
+      ...run('r1', user('Why?'), ...lookup, assistant('I do not know.')),
+      ...run('r2', user('Why, again?')),
+    ])
+    expect(messages).toEqual([
+      { role: 'user', content: 'Why?' },
+      { role: 'assistant', content: 'Let me look.' },
+      { role: 'assistant', content: 'I do not know.' },
+      { role: 'user', content: 'Why, again?' },
+    ])
+  })
+
+  it('stays in the turn that looked it up, and another skill stays in later turns', () => {
+    const { messages } = buildRequest(may, [
+      ...run('r1', user('Play'), ...other, assistant('Go.')),
+      ...run('r2', user('Why?'), ...lookup),
+    ])
+    expect(messages.filter((m) => m.role === 'tool').map((m) => m.toolCallId)).toEqual(['d', 'a', 'b', 'c'])
+  })
+
+  it('leaves no result without its call when the load failed', () => {
+    const failed = {
+      role: 'tool',
+      content: [
+        {
+          type: 'tool-result',
+          toolCallId: 'e',
+          toolName: 'load_skill',
+          output: { type: 'error-json', value: { error: 'invalid_arguments', message: 'no' } },
+        },
+      ],
+      context: null,
+    }
+    const { messages } = buildRequest(may, [
+      ...run(
+        'r1',
+        user('Why?'),
+        call('e', 'load_skill', { name: 'about-onda', reason: 'x' }),
+        failed,
+        assistant('Hm.'),
+      ),
+      ...run('r2', user('Why, again?')),
+    ])
+    expect(messages.map((m) => m.role)).toEqual(['user', 'assistant', 'user'])
+  })
+
+  it('is not sent to an opening line, which adds no message of the learner', () => {
+    const opening = [
+      call('o', 'load_skill', { name: 'opening-line' }),
+      result('o', 'load_skill', { skill: 'opening-line', instructions: 'SKILL: Open' }),
+    ]
+    const { messages } = buildRequest(may, [
+      ...run('r1', user('Why?'), ...lookup, assistant('I do not know.')),
+      ...run('r2', ...opening),
+    ])
+    expect(messages.filter((m) => m.role === 'tool').map((m) => m.toolCallId)).toEqual(['o'])
+  })
+})
