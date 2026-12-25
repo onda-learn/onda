@@ -12,7 +12,7 @@ const m = (key: string) => {
 
 test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
 
-// A published course of two one-question lessons, and a fresh member who finished both.
+// A published course of two one-question lessons, and a fresh member with only the last question left to answer.
 async function setUp() {
   const email = `e2e-${crypto.randomUUID()}@example.test`
   const password = `pw-${crypto.randomUUID()}`
@@ -26,6 +26,7 @@ async function setUp() {
     .id as string
   const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
   const questions: { id: string; prompt: string }[] = []
+  let lastLesson = ''
   for (const position of [1, 2]) {
     const tree = await lessonTree()
     const prompt = `Question of lesson ${position}`
@@ -38,11 +39,12 @@ async function setUp() {
       lesson_id: tree.lessonId,
       position,
     })
-    for (const activityId of [tree.videoId, tree.quizId])
+    lastLesson = `/lessons/${tree.lessonId}`
+    for (const activityId of position === 1 ? [tree.videoId, tree.quizId] : [tree.videoId])
       await insert('activity_progress', { member_id: id, activity_id: activityId, lesson_id: tree.lessonId })
     questions.push({ id: tree.questionId, prompt })
   }
-  return { member: { id, email, password }, map: `/courses/${courseId}`, questions }
+  return { member: { id, email, password }, map: `/courses/${courseId}`, lastLesson, questions }
 }
 
 const quizLink = (page: Page) => page.getByRole('link', { name: m('courseMap.quiz') })
@@ -59,13 +61,19 @@ async function answer(page: Page) {
   await page.getByRole('link', { name: m('quiz.continue') }).click()
 }
 
-test('a member takes the quiz of a finished course, keeps the question on reload and returns to the map', async ({
+test('a member finishes a course, takes its quiz from the summary, keeps the question on reload and returns to the map', async ({
   page,
 }) => {
-  const { member, map, questions } = await setUp()
+  const { member, map, lastLesson, questions } = await setUp()
   await signInAs(page, member)
-  await page.goto(map)
-  await expect(quizLink(page)).toBeVisible()
+  await page.goto(lastLesson)
+  await expect(question(page, questions[1]!.prompt)).toBeVisible()
+  await answer(page)
+
+  // The last lesson of the course: the summary names the course and leads to its quiz.
+  await expect(page).toHaveURL(new RegExp(`${lastLesson}/summary$`))
+  await expect(page.getByRole('heading', { level: 1, name: 'Quiz course' })).toBeVisible()
+  await expect(quizLink(page)).toHaveAttribute('href', `${map}/quiz`)
   await quizLink(page).click()
 
   await expect(question(page, questions[0]!.prompt)).toBeVisible()
@@ -80,7 +88,8 @@ test('a member takes the quiz of a finished course, keeps the question on reload
 
   await expect(page.getByRole('heading', { level: 1, name: m('courseQuiz.doneTitle') })).toBeVisible()
   const attempts = await service.from('question_attempts').select('question_id').eq('member_id', member.id)
-  expect(attempts.data!.map((a) => a.question_id).sort()).toEqual(questions.map((q) => q.id).sort())
+  // The last question was answered in its lesson and again in the quiz.
+  expect(attempts.data!.map((a) => a.question_id).sort()).toEqual([...questions, questions[1]!].map((q) => q.id).sort())
 
   // The header exit carries the same name; the last one is the screen's main action.
   await page

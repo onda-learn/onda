@@ -7,10 +7,11 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StarCount } from '@/features/shared/components/star-count'
 import { Progress } from '@/features/shared/components/ui/progress'
 
-// What the learner can do next. `lesson` follows the home page's rule; `sameCourse` is false when that rule left the course.
+// What the learner can do next. `lesson` follows the home page's rule. `place` says where it stands: after the finished lesson in
+// the course, before it because the learner skipped ahead, or outside the course.
 // `none`: every lesson is finished. `unknown`: a preview, or the read failed, so the screen claims nothing.
 export type FinishNext =
-  | { kind: 'lesson'; target: KeepLearningTarget; sameCourse: boolean }
+  | { kind: 'lesson'; target: KeepLearningTarget; place: 'next' | 'earlier' | 'elsewhere' }
   | { kind: 'quiz'; href: string }
   | { kind: 'none' }
   | { kind: 'unknown' }
@@ -25,11 +26,14 @@ function OceanTile({ rewards, href }: { rewards: Rewards | null; href: string })
     { id: 'lesson', label: t('rewardLesson'), stars: rewards?.lesson ?? 0 },
     { id: 'bonus', label: t('rewardBonus', { days: rewards?.bonus?.days ?? 0 }), stars: rewards?.bonus?.stars ?? 0 },
   ].filter((l) => l.stars > 0)
+  const Tile = lines.length > 0 ? 'section' : 'div'
   return (
-    <section className="rounded-lg bg-tile px-4 py-1.5">
+    <Tile aria-labelledby={lines.length > 0 ? 'rewards-title' : undefined} className="rounded-lg bg-tile px-4 py-1.5">
       {lines.length > 0 && (
         <>
-          <h2 className="sr-only">{t('rewardsTitle')}</h2>
+          <h2 id="rewards-title" className="sr-only">
+            {t('rewardsTitle')}
+          </h2>
           <ul className="flex flex-col gap-1 pt-1.5">
             {lines.map((l) => (
               <li key={l.id} className="flex items-center justify-between gap-3">
@@ -46,7 +50,7 @@ function OceanTile({ rewards, href }: { rewards: Rewards | null; href: string })
           ›
         </span>
       </a>
-    </section>
+    </Tile>
   )
 }
 
@@ -78,12 +82,13 @@ function CourseTile({ course }: { course: FinishCourse }) {
 function NextStep({ next }: { next: Extract<FinishNext, { kind: 'lesson' }> }) {
   const t = useTranslations('summary')
   const home = useTranslations('home')
-  const { target, sameCourse } = next
+  const { target, place } = next
+  const label = { next: t('nextLabel'), earlier: t('remainingLabel'), elsewhere: t('suggestedLabel') }[place]
   const started = target.completed > 0
   return (
     <>
       <div className="mb-2">
-        <p className="text-sm font-semibold text-muted">{sameCourse ? t('nextLabel') : t('suggestedLabel')}</p>
+        <p className="text-sm font-semibold text-muted">{label}</p>
         <h2 id="next-lesson-title" className="break-words text-lg font-extrabold leading-tight">
           {target.title}
         </h2>
@@ -94,7 +99,7 @@ function NextStep({ next }: { next: Extract<FinishNext, { kind: 'lesson' }> }) {
         </p>
       </div>
       <PrimaryAction href={target.href} describedBy="next-lesson-title">
-        {started ? home('keepLearning') : sameCourse ? t('nextLesson') : t('startLesson')}
+        {started ? home('keepLearning') : place === 'next' ? t('nextLesson') : t('startLesson')}
       </PrimaryAction>
     </>
   )
@@ -126,18 +131,15 @@ export function LessonFinish({
   const leads = next.kind === 'lesson' || next.kind === 'quiz'
   return (
     <>
-      {/* Hidden on short screens, where the pinned footer would cover the headline. */}
-      <div className="[@media(max-height:600px)]:hidden">
-        <Mascot size={88} />
-      </div>
+      <Mascot size={88} />
       <ScreenHeading title={headline} />
-      <div className="flex flex-col gap-2.5">
+      {/* The margin keeps a focused control above the pinned actions. */}
+      <div className="flex flex-col gap-2.5 [@media(min-height:600px)]:[&_:is(a,button)]:scroll-mb-72">
         <OceanTile rewards={rewards} href={oceanHref} />
         {course && <CourseTile course={course} />}
-        {/* Opening Mây's card moves focus into it. The margin keeps the focused control above the pinned actions. */}
-        {companion && <div className="[&_button]:scroll-mb-72">{companion}</div>}
+        {companion}
       </div>
-      <Footer pinned>
+      <Footer pinned="tall">
         {next.kind === 'lesson' && <NextStep next={next} />}
         {next.kind === 'quiz' && (
           <>

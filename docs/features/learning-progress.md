@@ -62,8 +62,9 @@ The summary appears only when every activity is complete. It lists the [rewards]
 
 - The home page is always one tap away. Nothing starts by itself.
 - When the next lesson is outside the course, the summary calls it a suggestion.
+- When the learner skipped ahead, the lesson to learn can come before the one just finished. The summary then says that it is still to learn in the course.
 - The summary shows the lesson's course, its done stops and a link to its [map](courses.md#course-map). When several courses hold the lesson, the first one in the lesson list counts. The next lesson follows the same course.
-- The summary announces a finished course only after the completion that finished it. Like the rewards, the announcement stays until the learner repeats that lesson. The course's other lessons do not announce it.
+- The summary announces a finished course only after the completion that finished it. Like the rewards, the announcement stays until the learner repeats that lesson. An answer in the [course quiz](courses.md#course-quiz) on a later day is such a [repeat](my-ocean.md#the-lesson-summary). The course's other lessons do not announce it.
 - After a shared lesson that is in no listed course, the summary shows no course and suggests a lesson.
 
 ## Resuming and reviewing

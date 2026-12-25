@@ -148,6 +148,7 @@
     "courseHeadline": "You finished the course “{title}”.",
     "newPiece": "See the new piece in My Ocean",
     "nextLabel": "Next lesson",
+    "remainingLabel": "Still to learn in this course",
     "suggestedLabel": "Suggested for you",
     "steps": "{count, plural, one {# step} other {# steps}}",
     "nextLesson": "Start next lesson",

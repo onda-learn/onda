@@ -118,6 +118,7 @@ const defs = {
       'next',
       'started',
       'suggested',
+      'skipped',
       'repeat',
       'streak',
       'course-done',

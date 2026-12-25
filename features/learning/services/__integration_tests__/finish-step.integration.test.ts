@@ -48,5 +48,5 @@ it('shows no course and no "next lesson" claim after a lesson opened by its shar
 
   const step = await stepAfter(who, shared.lessonId)
   expect(step.course).toBeNull()
-  expect(step.next).toMatchObject({ kind: 'lesson', sameCourse: false })
+  expect(step.next).toMatchObject({ kind: 'lesson', place: 'elsewhere' })
 })

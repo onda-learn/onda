@@ -127,6 +127,7 @@ it.each([
   ['next', 'en', en.summary.nextLesson, '/studio/video'],
   ['started', 'en', en.home.keepLearning, '/studio/video'],
   ['suggested', 'en', en.summary.startLesson, '/studio/video'],
+  ['skipped', 'en', en.summary.startLesson, '/studio/video'],
   ['repeat', 'en', en.summary.nextLesson, '/studio/video'],
   ['course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
   ['course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
@@ -173,4 +174,23 @@ it('announces a finished course in the headline', async () => {
   const headline = en.summary.courseHeadline.replace('{title}', courses[0]!.title)
   expect(await render(Summary, 'course-done')).toContain(headline)
   expect(await render(Summary, 'next')).not.toContain(headline)
+})
+
+it('does not call an earlier lesson of the course the next one', async () => {
+  for (const [locale, m] of [
+    ['en', en],
+    ['vi', vi],
+  ] as const) {
+    const html = await render(Summary, 'skipped', locale)
+    expect(html).toContain(m.summary.remainingLabel)
+    expect(html).not.toContain(`>${m.summary.nextLabel}<`)
+    expect(html).not.toContain(m.summary.nextLesson)
+  }
+})
+
+it('names the rewards region, and has none when the summary lists no reward', async () => {
+  const html = await render(Summary, 'next')
+  const id = html.match(/<section aria-labelledby="([^"]+)"/)?.[1]
+  expect(html).toContain(`<h2 id="${id}" class="sr-only">${en.summary.rewardsTitle}</h2>`)
+  expect(await render(Summary, 'repeat')).not.toContain('<section class="rounded-lg bg-tile')
 })

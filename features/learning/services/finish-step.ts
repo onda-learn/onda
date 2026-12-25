@@ -5,6 +5,13 @@ import type { Completion } from '@/features/ocean/services/derive-ocean'
 
 const holds = (course: Course, id: string) => courseHolding([course], id) !== undefined
 
+// Where the offered lesson stands, seen from the finished one.
+function placeOf(course: Course | undefined, targetId: string, lessonId: string) {
+  const ids = course?.lectures.flatMap((lec) => lec.lessons.map((l) => l.id)) ?? []
+  if (!ids.includes(targetId)) return 'elsewhere'
+  return ids.indexOf(targetId) < ids.indexOf(lessonId) ? 'earlier' : 'next'
+}
+
 // What the summary of a finished lesson offers next. The home page's rule picks the lesson, and the course shown is the one
 // that rule walks, so the tile, its map and the next lesson agree when several courses hold the lesson.
 // `list` is null for a preview or a failed read, `completion` is null when the rewards are unknown: neither claims anything.
@@ -26,7 +33,7 @@ export function finishStep(
   const next: FinishNext = finished?.hasFinalQuiz
     ? { kind: 'quiz', href: `${finished.href}/quiz` }
     : target
-      ? { kind: 'lesson', target, sameCourse: !!course && holds(course, target.id) }
+      ? { kind: 'lesson', target, place: placeOf(course, target.id, lessonId) }
       : { kind: 'none' }
   return {
     next,

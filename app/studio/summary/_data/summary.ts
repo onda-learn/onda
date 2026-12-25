@@ -71,6 +71,8 @@ export const examples: Record<StateOf<'summary'>, Example> = {
     'travel',
     both,
   ),
+  // The learner finished the last lesson before the one in the middle.
+  skipped: after(withDone(['pauses']), 'pauses', 'travel', both),
   repeat: after(all, 'open-questions', 'space', nothing),
   streak: { ...next, rewards: streak },
   'course-done': after(withDone(['follow-up', 'pauses'], true), 'pauses', 'complete', both),

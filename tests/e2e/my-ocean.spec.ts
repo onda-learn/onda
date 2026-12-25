@@ -36,7 +36,8 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
 
-// Finishes the four activities of the sample lesson from the first one.
+// Finishes the four activities of the sample lesson from the first one. The last answer is wrong at first: it completes the
+// lesson, and the retry comes after the completion.
 async function finishSample(page: Page) {
   await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
@@ -48,6 +49,9 @@ async function finishSample(page: Page) {
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')
+  await choice(page, 'Will you meet the next one').click()
+  await check(page).click()
+  await page.getByRole('button', { name: m('quiz.tryAgain') }).click()
   await choice(page, 'What got in the way of the deadline').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
@@ -56,7 +60,7 @@ async function finishSample(page: Page) {
 
 const rewardLine = (page: Page, label: string) => page.getByRole('listitem').filter({ hasText: label })
 
-test('a first lesson: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({
+test('a first lesson with a retried last answer: separate reward lines, then one reef piece and the sentence that names the lesson (E06-REQ-04.1, 03.1, 03.2, 03.3)', async ({
   page,
 }) => {
   await signInAs(page, await newMember())

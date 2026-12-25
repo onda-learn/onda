@@ -34,10 +34,17 @@ describe('finishStep', () => {
 
   it('leads to the next stop of the same course, as the home page does', () => {
     const step = finishStep(open, 'a', first('a'))
-    expect(step.next).toEqual({ kind: 'lesson', target: chooseKeepLearning(open, 'a'), sameCourse: true })
+    expect(step.next).toEqual({ kind: 'lesson', target: chooseKeepLearning(open, 'a'), place: 'next' })
     expect(step.next).toMatchObject({ target: { id: 'b' } })
     expect(step.course).toEqual({ title: 'Course c1', done: 1, total: 3, mapHref: '/courses/c1?from=a' })
     expect(step.finishedCourse).toBeNull()
+  })
+
+  it('says that the lesson comes earlier in the course when the learner skipped ahead', () => {
+    const skipped = { courses: [course('c1', [lesson('a'), lesson('b', true), lesson('c')])], otherLessons: [] }
+    const step = finishStep(skipped, 'b', first('b'))
+    expect(step.next).toEqual({ kind: 'lesson', target: chooseKeepLearning(skipped, 'b'), place: 'earlier' })
+    expect(step.next).toMatchObject({ target: { id: 'a' } })
   })
 
   it('names the lesson in the map link on a rewarded completion only', () => {
@@ -47,13 +54,13 @@ describe('finishStep', () => {
 
   it('suggests a lesson and shows no course after a lesson outside every course', () => {
     const step = finishStep(open, 'y', first('y'))
-    expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'b' }, sameCourse: false })
+    expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'b' }, place: 'elsewhere' })
     expect(step.course).toBeNull()
   })
 
   it('does the same after a shared lesson that no list holds', () => {
     const step = finishStep(open, 'shared', first('shared'))
-    expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'b' }, sameCourse: false })
+    expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'b' }, place: 'elsewhere' })
     expect(step.course).toBeNull()
   })
 
@@ -77,7 +84,7 @@ describe('finishStep', () => {
     it('suggests the next lesson when the course has no quiz', () => {
       const step = finishStep(done(false), 'b', first('a', 'b'))
       expect(step.finishedCourse).toBe('Course c1')
-      expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'd' }, sameCourse: false })
+      expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'd' }, place: 'elsewhere' })
     })
 
     it.each([
@@ -100,7 +107,7 @@ describe('finishStep', () => {
     }
     const step = finishStep(both, 'a', first('a'))
     expect(step.course).toMatchObject({ title: 'Course c9', mapHref: '/courses/c9?from=a' })
-    expect(step.next).toMatchObject({ target: { id: 'z' }, sameCourse: true })
+    expect(step.next).toMatchObject({ target: { id: 'z' }, place: 'next' })
     expect(step.finishedCourse).toBeNull()
   })
 
