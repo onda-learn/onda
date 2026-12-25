@@ -20,6 +20,8 @@
 
 **Onda** is a source-available, AI-native microlearning LMS for teams. The idea is to make it easy to share what you know and spend a few minutes each day learning something you can put to use.
 
+[Watch the introduction to Onda for organizations on YouTube](https://www.youtube.com/watch?v=6e0BgnwKaGU)
+
 ## Why I’m building Onda
 
 I’m no expert in education. I do learn something every day, though. I believe that wanting to find things out is a basic human need, and that people learn best when they choose to. Continuing to learn and grow as a person is a good way to live. That’s why I like those words from Tara Westover so much.
@@ -92,8 +94,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Everyone 
 
 ## License
 
-Onda is source-available under the [Sustainable Use License](LICENSE.md).
+Onda is source-available under the [Onda Community License](LICENSE.md).
 
 You can self-host and modify Onda for your organization’s own internal use free of charge. Personal and non-commercial use is also free.
+Keep at least one [“Powered by Onda” link](LICENSE.md#attribution) visible and accessible to all users.
 
 If you want to sell Onda, embed it in a commercial product, or offer it as a paid service (including SaaS), you’ll need a separate paid commercial license in writing first. See [Commercial licensing](COMMERCIAL.md) for examples and how to request one.

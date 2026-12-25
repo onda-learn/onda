@@ -6,11 +6,11 @@ Onda is licensed as follows:
 
 - Third-party components, including the development tooling under `.agents/`, `.claude/` and `_bmad/`, remain under
   the licenses provided by their respective owners.
-- Everything else in this repository is available under the Sustainable Use License below.
+- Everything else in this repository is available under the Onda Community License below.
 
 Commercial products and services built on Onda need a separate commercial license. See [COMMERCIAL.md](COMMERCIAL.md).
 
-## Sustainable Use License
+## Onda Community License
 
 Version 1.0
 
@@ -28,8 +28,15 @@ to the limitations below.
 
 You may use or modify the software only for your own internal business purposes or for non-commercial or
 personal use. You may distribute the software or provide it to others only if you do so free of charge for
-non-commercial purposes. You may not alter, remove, or obscure any licensing, copyright, or other notices of
-the licensor in the software. Any use of the licensor’s trademarks is subject to applicable law.
+non-commercial purposes. Except as permitted under Attribution, you may not alter, remove, or obscure any
+licensing, copyright, or other notices of the licensor in the software. Any use of the licensor’s trademarks
+is subject to applicable law.
+
+### Attribution
+
+For each deployment of the software, including modified versions, you must keep at least one visible,
+working “Powered by Onda” link to https://ondalearn.com in the user interface. You may change its style
+and location or remove duplicate links as long as the remaining link is reasonably accessible to all users.
 
 ### Patents
 

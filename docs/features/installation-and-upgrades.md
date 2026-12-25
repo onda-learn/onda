@@ -3,7 +3,7 @@ title: Installation and upgrades
 type: feature
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 description: "What an organization runs to have its own Onda, what a release holds, what an upgrade keeps and the course a new installation can start with."
 audience: [operator]
 shipped: true
@@ -24,6 +24,8 @@ Each organization runs its own Onda. Its operator installs it and decides when t
 - Settings in [environment variables](../adr/0030-settings-in-environment.md). They hold every difference between installations. [`.env.example`](../../.env.example) lists them.
 
 The image is the same for every organization. The operator owns the servers, the domain, HTTPS, backups, sizing, SMTP and the Supabase upgrade.
+
+Onda links to its website from sign-in and each member’s profile. If you customize the interface, follow the [attribution terms](../../LICENSE.md#attribution).
 
 ## Releases
 

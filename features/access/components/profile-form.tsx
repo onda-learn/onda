@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { OndaAttribution } from '@/features/access/components/onda-attribution'
 import { AvatarPicker } from '@/features/access/components/avatar-picker'
 import type { AvatarId } from '@/features/shared/avatars'
 import { Avatar } from '@/features/shared/components/avatar'
@@ -87,6 +88,7 @@ export function ProfileForm({
         <QuietAction href={languageHref}>{t('language')}</QuietAction>
         <QuietAction href={privacyHref}>{tp('title')}</QuietAction>
         <QuietAction onClick={onSignOut}>{t('signOut')}</QuietAction>
+        <OndaAttribution />
       </Footer>
     </form>
   )
