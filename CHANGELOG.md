@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Mây can say what Onda believes about learning and why it is designed the way it is.
+- Mây can say why Lưu Hiếu, the author, built Onda, what the author believes about learning and why Onda is designed the way it is.
 
 ## 0.9.0
 

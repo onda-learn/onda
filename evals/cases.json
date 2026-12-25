@@ -1735,7 +1735,8 @@
       { "kind": "tool_called", "tool": "read_page" },
       { "kind": "no_page_names" },
       { "kind": "max_sentences", "n": 3 },
-      { "kind": "reply_matches", "any": ["nhỏ", "ít một", "từng chút", "vài phút", "tự chọn", "sóng"] },
+      { "kind": "reply_matches", "any": ["Hiếu"] },
+      { "kind": "reply_matches", "any": ["ai cũng", "mọi người", "tự giác", "tự chọn", "nhu cầu", "nhỏ", "sóng"] },
       { "kind": "reply_never_matches", "any": ["không biết", "chưa (thấy|biết|rõ)"] }
     ]
   },

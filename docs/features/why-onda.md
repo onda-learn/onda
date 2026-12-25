@@ -4,7 +4,7 @@ type: feature
 status: draft
 created: 2026-12-25
 updated: 2026-12-25
-description: "Why Onda exists, its philosophy of learning, what its name means and the reasons behind its design choices."
+description: "Why Lưu Hiếu built Onda, the author's beliefs about learning, what its name means and the reasons behind its design choices."
 audience: [learner]
 shipped: true
 related: [README.md, companion.md, daily-review.md, learning-progress.md, lesson-preparation.md, my-ocean.md, ../../README.md, ../research/README.md]
@@ -13,17 +13,18 @@ tags: [philosophy, vision, design, reasons]
 
 # Why Onda works this way
 
-This page explains what the people who make Onda believe about learning, and how those beliefs shape the product. The pages it links to hold the rules.
+This page explains why Lưu Hiếu, the author of Onda, built it, and how the author's beliefs about learning shape the product. The pages it links to hold the rules.
 
-## What Onda believes
+## Why Lưu Hiếu built Onda
 
-These are the beliefs of Onda's author, not research findings. The [project README](../../README.md#why-im-building-onda) tells the full story.
+These are the personal beliefs of Lưu Hiếu, not research findings. The [project README](../../README.md#why-im-building-onda) tells the full story.
 
-- Wanting to find things out is a basic human need. People learn best when they choose to.
-- Learning is a good way to live and to grow as a person. It is about more than doing a job.
+- Everyone has the need to find things out and to grow. With a method that suits them, people can learn entirely by their own choice.
+- Everyone can learn, and everyone can be a teacher.
+- Learning is a good way to live and to grow as a person. It is about more than doing a job. Lưu Hiếu likes these words from Tara Westover: "An education is not so much about making a living as making a person."
 - People are busy, and many things compete for their attention. One small thing learned this morning can be tried this afternoon.
 - Trying an idea with other people is part of the lesson.
-- Everyone knows something a colleague could use. Sharing it should be easy, without a special job title.
+- Everyone knows something a colleague could use. Sharing it should be easy.
 
 *Onda* means "wave" in Spanish and Portuguese. One small wave follows another, and over time they gather momentum. Learning a little at a time, at your own pace, works the same way.
 
@@ -47,7 +48,7 @@ Practice is the place to be wrong. A learner sees why, then tries again or moves
 
 ### Results stay private
 
-People try more freely when nobody is watching their mistakes. This is a belief that Onda has not tested. See [who sees learning](learning-progress.md#who-sees-learning).
+People try more freely when nobody is watching their mistakes. This is the author's belief, and it is untested. See [who sees learning](learning-progress.md#who-sees-learning).
 
 ### Mây helps to prepare lessons
 
