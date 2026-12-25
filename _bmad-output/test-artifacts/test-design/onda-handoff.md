@@ -127,7 +127,7 @@ Callers: A admin, M member, M2 another member, S suspended, R removed, X signed 
 - P1-006 (R-012): When a video completion is reported twice, the server shall store one progress row.
 - P1-007 (R-014): If a response names a choice of another question, then scoring shall return `invalid` and store nothing.
 - P1-018: When a video ends, the server shall store progress and no score.
-- P1-018: When every question of a quiz has one attempt, the server shall count the quiz complete.
+- P1-018: When a member has answered as many different questions as a quiz asks, the server shall count the quiz complete.
 - P1-018: The resume position shall be the activity after the furthest completed one.
 - P1-019: When an admin answers a question in a draft preview, the server shall return the result and store no attempt and no progress.
 - P1-021: When a learner checks a wrong choice, the screen shall show that choice's explanation and a Retry action.

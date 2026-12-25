@@ -52,7 +52,7 @@ A member practices a lesson at their own pace and returns on another day to revi
 - **E01-REQ-09 — Server scoring:** WHEN a member submits a choice, the server shall score it and return the explanation of that choice only.
 - **E01-REQ-10 — One attempt per id:** IF the server receives an attempt id it already stored, THEN it shall return the stored result and store nothing.
 - **E01-REQ-11 — Retry or continue:** WHEN a member reads feedback, Onda shall offer a retry and a continuation in the planned order.
-- **E01-REQ-12 — Completion:** The server shall record a Video complete at its end and a Quiz complete when every question has an attempt.
+- **E01-REQ-12 — Completion:** The server shall record a Video complete at its end and a Quiz complete when the member has answered as many different questions as it asks.
 - **E01-REQ-13 — Resume:** WHEN a member reopens a lesson, Onda shall open the activity after the furthest completed one, or the first.
 - **E01-REQ-14 — Free order:** Onda shall let a member open any activity of a lesson in any order.
 - **E01-REQ-15 — Summary:** WHEN every activity of a lesson is complete, Onda shall show the lesson summary.

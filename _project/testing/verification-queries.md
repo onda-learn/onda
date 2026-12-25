@@ -134,5 +134,5 @@ Times are UTC. The local organization time zone is UTC too, so a journal day is 
 
 - `psql` connects as `postgres`, which bypasses RLS. A row visible here says nothing about what a member can read; judge access from the app.
 - Attempts are append-only. A retry adds a row; nothing updates one.
-- A wrong answer still counts toward quiz completion: a quiz is complete when every question has at least one attempt.
+- A wrong answer still counts toward quiz completion: a quiz is complete when the member has attempts at `min(questions_shown, number of questions)` different questions. An absent `questions_shown` in the activity's `content` means 1.
 - Compare counts before and after an action, never absolute numbers: earlier sessions leave rows.

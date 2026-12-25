@@ -57,7 +57,7 @@ risk: high
 - **E01-REQ-11.1 — After feedback:** WHEN feedback shows, Onda shall offer Try again and Continue.
 - **E01-REQ-11.2 — No forced replay:** IF an answer is wrong, THEN Onda shall still offer Continue without a replay.
 - **E01-REQ-12.1 — Video complete:** WHEN the browser reports `ended`, the server shall store progress for that Video once.
-- **E01-REQ-12.2 — Quiz complete:** WHEN every question of a Quiz has an attempt by the member, the server shall store progress for that Quiz once.
+- **E01-REQ-12.2 — Quiz complete:** WHEN the member has attempts at as many different questions of a Quiz as it asks (one by default), the server shall store progress for that Quiz once.
 - **E01-REQ-12.3 — Confirmed only:** Onda shall show saved progress only after the server confirms it.
 - **E01-REQ-13.1 — Resume:** WHEN a member reopens a lesson, Onda shall open the activity after the furthest completed one, or the first.
 - **E01-REQ-14.1 — Free order:** Onda shall let a member open any activity from the progress bar in any order.
