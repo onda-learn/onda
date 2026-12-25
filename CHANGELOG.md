@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.8.0
+
+- A video, a slide deck or a quiz in a lesson can have a title and a short description. The author writes them or asks Mây to. Learners and reviewing admins see them.
+- Mây sees every part of a lesson and can read any of them at the summary. Before, it could run out of steps there and not answer.
+- An admin can feature a course. Home offers up to eight featured courses that the learner has yet to start, and Explore lists them first. Onda has no screen for the mark yet.
+- A course's owner can choose one of 24 cover illustrations.
+- A new starter course is featured, has a cover, and names each video and quiz.
+- Sign-in and each member's profile link to Onda's website.
+- A suspended or removed member reads that their access to Onda ended. Before, they read that a lesson was unavailable.
+- An admin whose right was revoked reads so on the review screen and stays signed in.
+- In Vietnamese, a declined lesson reads "Bị từ chối".
+- Daily review no longer says "Watch the video" for a lesson that has only slides.
+
+### Upgrade notes
+
+Three database migrations are new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.8.0/docs/workflows/upgrade-onda.md) apply them.
+
+- The license is now the [Onda Community License](https://github.com/onda-learn/onda/blob/v0.8.0/LICENSE.md). Each deployment keeps at least one visible, working "Powered by Onda" link. Removing every link needs [written permission](https://github.com/onda-learn/onda/blob/v0.8.0/COMMERCIAL.md).
+- A starter course that is already loaded does not change. It gets no cover, no featured mark and no titles.
+- To feature a course, see [Manage a course](https://github.com/onda-learn/onda/blob/v0.8.0/docs/workflows/manage-course.md#feature-a-course).
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.7.0
 
 - A learner can ask Mây to question them about an idea from their lessons, so that they understand it more deeply. Mây asks one question at a time, builds each on the last answer, and closes when the learner sums the idea up. A learner who stays stuck gets the lesson's point.
