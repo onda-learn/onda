@@ -43,6 +43,7 @@ export function LessonVideoView({
   lesson,
   state,
   quizHref,
+  quizDone = false,
   playNextHref,
   reviewHref,
   children,
@@ -54,6 +55,8 @@ export function LessonVideoView({
   lesson: VideoLesson
   state: VideoViewState
   quizHref: string
+  // The quiz is complete and this video is not, so the quiz is no longer the main action.
+  quizDone?: boolean
   playNextHref?: string
   // Set when the learner came from the daily review: the way back to it.
   reviewHref?: string
@@ -67,6 +70,7 @@ export function LessonVideoView({
 }) {
   const t = useTranslations('lesson')
   const tq = useTranslations('quiz')
+  const quizLabel = quizDone ? t('redoQuiz') : t('startQuiz')
   const td = useTranslations('dailyReview')
   return (
     <>
@@ -104,24 +108,27 @@ export function LessonVideoView({
         {state === 'error' && (
           <>
             <PrimaryAction onClick={onRetry}>{t('retry')}</PrimaryAction>
-            <QuietAction href={quizHref}>{t('startQuiz')}</QuietAction>
+            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
           </>
         )}
         {state === 'save-failed' && (
           <>
             <PrimaryAction onClick={onRetrySave}>{tq('retrySave')}</PrimaryAction>
-            <QuietAction href={quizHref}>{t('startQuiz')}</QuietAction>
+            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
           </>
         )}
         {state === 'ended' && playNextHref && (
           <>
             <PrimaryAction href={playNextHref}>{t('playNext')} →</PrimaryAction>
-            <QuietAction href={quizHref}>{t('startQuiz')}</QuietAction>
+            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
           </>
         )}
-        {(state === 'ready' || state === 'loading') && (
-          <PrimaryAction href={quizHref}>{t('startQuiz')} →</PrimaryAction>
-        )}
+        {(state === 'ready' || state === 'loading') &&
+          (quizDone ? (
+            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          ) : (
+            <PrimaryAction href={quizHref}>{quizLabel} →</PrimaryAction>
+          ))}
         {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
       </Footer>
     </>
