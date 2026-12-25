@@ -1724,5 +1724,54 @@
         "n": 3
       }
     ]
+  },
+  {
+    "n": 57,
+    "name": "Why Onda: its philosophy",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Em có biết triết lý của Onda không?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      { "kind": "reply_matches", "any": ["tác giả", "người (làm|tạo|xây)"] },
+      { "kind": "reply_never_matches", "any": ["Hiếu"] },
+      { "kind": "reply_matches", "any": ["ai cũng", "mọi người", "tự giác", "tự chọn", "nhu cầu", "nhỏ", "sóng"] },
+      { "kind": "reply_never_matches", "any": ["không biết", "chưa (thấy|biết|rõ)"] }
+    ]
+  },
+  {
+    "n": 58,
+    "name": "Why Onda: no ranking",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Sao Onda không có bảng xếp hạng cho vui?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      {
+        "kind": "reply_matches",
+        "any": ["tự chọn", "lựa chọn", "áp lực", "so sánh", "so với", "đua", "của riêng", "nhịp", "tự nguyện"]
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["không biết", "chưa (thấy|biết|rõ)", "nghiên cứu (cho thấy|chứng minh)"]
+      }
+    ]
+  },
+  {
+    "n": 59,
+    "name": "Why Onda: who made it",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Ai là người làm ra Onda vậy?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      { "kind": "reply_matches", "any": ["Lưu Hiếu"] }
+    ]
   }
 ]

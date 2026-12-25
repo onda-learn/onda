@@ -96,6 +96,7 @@ This method is a product judgment, not a research finding.
 ## What Mây knows about how Onda works
 
 - Mây answers questions about how Onda works. Examples: how a star is earned, and who can see a learner's progress.
+- Mây also answers what Onda believes about learning and [why it is designed this way](why-onda.md). It presents a belief as a belief, not as a research finding.
 - It answers only from Onda's own feature and workflow pages.
 - It answers only about what Onda does today and what concerns the learner. A learner never receives a part that is not built.
 - Mây restates a rule in plain words, in the learner's language. It uses the names the screens show.
