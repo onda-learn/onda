@@ -11,7 +11,7 @@ export function MayControl(props: React.ComponentProps<'button'>) {
       {...props}
       className="-mx-2.5 -my-3 grid size-11 shrink-0 place-items-center rounded-full"
     >
-      <Image src="/brand/may.svg" alt="" width={22} height={22} unoptimized />
+      <Image src="/brand/may.svg" alt="" width={32} height={32} unoptimized />
     </button>
   )
 }

@@ -14,6 +14,7 @@ import {
   type QuestionPhase,
   type RatingName,
 } from '@/features/learning/components/review-session-views'
+import { playCorrect, readySound } from '@/features/learning/correct-sound'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
@@ -72,11 +73,13 @@ function QuestionStep({
   async function check() {
     const choice = selected === null ? undefined : card.choices[selected]
     if (!choice) return
+    readySound()
     setPhase('checking')
     const r = await attempt(() =>
       answerReviewAction({ itemId: card.itemId, attemptId: ids.current.attempt, choiceId: choice.id }),
     )
     if (r.success) {
+      if (r.data.isCorrect) playCorrect()
       setFeedback(r.data.explanation)
       star.current = r.data.starEarned
       setPhase(r.data.isCorrect ? 'correct' : 'wrong')

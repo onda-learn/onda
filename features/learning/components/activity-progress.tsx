@@ -17,7 +17,7 @@ export function ActivityProgress({
 }) {
   const t = useTranslations('lesson')
   return (
-    <div className="mb-5">
+    <div className="mb-1 wide:mb-5">
       <div className="flex gap-1.5">
         {Array.from({ length: total }, (_, i) => {
           const isCurrent = i === current - 1

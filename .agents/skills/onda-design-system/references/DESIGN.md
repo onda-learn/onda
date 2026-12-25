@@ -114,4 +114,6 @@ Not shadcn, on purpose: Avatar (a server-rendered local image that cannot fail, 
 
 ## Do's and Don'ts
 
+A right answer gets one burst of confetti and three rising marimba notes. A wrong answer gets neither, and no sound of its own. The Onda mark in a header leads home, except on a screen that holds unsaved edits. When a picture and a line belong to one control, make the whole area the target.
+
 Prefer “Try another question” to a vague “Next” when the destination matters. Avoid nested card grids, punitive red screens and decorative motion during playback. Keep the space theme on the journey map.

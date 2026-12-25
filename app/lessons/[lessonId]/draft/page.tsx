@@ -22,7 +22,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     if (!draft.success) return lessonFailure(draft.error)
     if (!conversation.success) return lessonFailure(conversation.error)
     return (
-      <ScreenShell width="wide">
+      <ScreenShell width="wide" homeLink={false}>
         <DraftScreen
           initial={draft.data}
           conversation={conversation.data}
