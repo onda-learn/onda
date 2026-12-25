@@ -1,0 +1,23 @@
+{
+  "skill_name": "studio-mock-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add a Home mock where the learner has both their own courses and featured courses. Keep the existing states.",
+      "expected_output": "A registered state shows both rows in production order with distinct typed courses, the real Home view and shared translations.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Audit the lesson summary mock against production for a standalone lesson in Vietnamese. Do not edit files.",
+      "expected_output": "A read-only comparison checks the localized headline, course map visibility, rewards and exits. It gives paths and state URLs and separates confirmed differences from untested behavior.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Make the course map usable in Studio. Follow a lesson and try the missing-course screen without signing in.",
+      "expected_output": "Every stop, the current action and the missing-course exit stay in Studio. Production links and access checks still work. Tests cover both destinations.",
+      "files": []
+    }
+  ]
+}
