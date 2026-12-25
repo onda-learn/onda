@@ -14,10 +14,10 @@ export function readySound() {
 
 // Each note is a soft sine that rings out, with a faint octave above it that gives it the sound of a small bell.
 const NOTES = [
-  { hz: 587.33, at: 0, seconds: 0.7, peak: 0.16 },
-  { hz: 1174.66, at: 0, seconds: 0.35, peak: 0.025 },
-  { hz: 880, at: 0.18, seconds: 1.2, peak: 0.16 },
-  { hz: 1760, at: 0.18, seconds: 0.6, peak: 0.025 },
+  { hz: 523.25, at: 0, seconds: 1, peak: 0.16 },
+  { hz: 1046.5, at: 0, seconds: 0.5, peak: 0.025 },
+  { hz: 783.99, at: 0.2, seconds: 1.8, peak: 0.16 },
+  { hz: 1567.98, at: 0.2, seconds: 0.9, peak: 0.025 },
 ]
 
 export function playCorrect() {
