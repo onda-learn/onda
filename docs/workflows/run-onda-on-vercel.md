@@ -3,7 +3,7 @@ title: Run Onda on Vercel
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How an operator installs and upgrades Onda on Vercel with Supabase Cloud, without a server."
 audience: [operator]
 shipped: false
@@ -66,21 +66,32 @@ The operator does every step.
 
 ## Upgrade
 
-Members can see errors between steps 3 and 4.
+One script does the upgrade from a clone of the fork. It needs Git 2.38 or later, Docker, Node.js and the `.env` file of the installation. The steps use `0.9.0`, the first release that holds the script.
+
+Members can see errors from the database change until the deployment ends.
 
 1. Read the "Upgrade notes" of each release in between, in the [changelog](../../CHANGELOG.md). Change the settings in Vercel and in `.env`.
-2. Back up the Supabase database and the storage files.
-3. Run the database command of step 5 above with the new version.
-4. Merge the release and push. Vercel deploys the web app and the worker:
+2. Back up the storage files. The script backs up the database only.
+3. In the clone, switch to the `production` branch and get the release:
 
    ```bash
-   git fetch https://github.com/onda-learn/onda.git tag v0.4.0
    git switch production
-   git merge v0.4.0
-   git push
+   git fetch https://github.com/onda-learn/onda.git tag v0.9.0
    ```
 
-5. Repeat the two checks of steps 9 and 10 above.
+4. Run the script of that release with the version and the address of Onda:
+
+   ```bash
+   bash <(git show v0.9.0:scripts/upgrade-vercel.sh) 0.9.0 https://<address>
+   ```
+
+   The script shows the changelog and waits for `yes`. Then it does these steps in order:
+   - It saves the database in a new `onda-backup-…` folder beside the clone.
+   - It brings the database to the release.
+   - It merges the release and pushes the branch. Vercel deploys the web app and the worker.
+   - It waits until `/api/health` reports the release and a matching database.
+5. Repeat the check of step 10 above.
+6. Move the backup folder to a safe place. It holds the personal data of members.
 
 ## Result
 
@@ -95,4 +106,7 @@ The first admin signs in on a phone and Mây answers a message.
 | Mây does not answer. | Read the worker's log, then check the AI settings. |
 | A setting changed and nothing happened. | Deploy again. Vercel applies settings to new deployments only. |
 | The daemon does not stay up. | Set the `worker` instances in `vercel.json` to `{}`. Run the [worker service](../../compose.example.yaml) on a container host with the same `.env`. |
+| The upgrade script stops before it asks for `yes`. | Nothing has changed. Fix the cause it prints and run it again. |
+| The upgrade script stops after the backup. | Fix the cause it prints and run the same command again. The database can already be at the new release. |
+| The upgrade script reports a conflict. | The fork changed a file that the release also changed. Merge the release on another branch first, and test it. |
 | You must go back after an upgrade. | Restore the backup, then deploy the earlier release. There is no downgrade. |
