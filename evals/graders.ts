@@ -31,10 +31,14 @@ const NOT_WORD_AFTER = '(?![\\p{L}\\p{N}_-])'
 const norm = (s: string) => (s.normalize('NFC').toLowerCase().match(WORD) ?? []).join(' ')
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+// The number or the bullet of a list item is no sentence.
+const LIST_MARK = /^[ \t]*(?:[-*+•]|\d+[.)])[ \t]+/gm
+
 // A sentence ends at . ! ? or … (and the quotes or brackets that close it) before a space, or at a line break.
 // A mark followed by a lowercase word does not end it: a quoted question or a pause inside a sentence. "3.5" stays whole.
 export const sentences = (text: string) =>
   text
+    .replace(LIST_MARK, '')
     .split(/(?<=[.!?…]["'”’»)]*)\s+(?!\p{Ll})|\n+/u)
     .map((s) => s.trim())
     .filter((s) => /[\p{L}\p{N}]/u.test(s))
@@ -193,7 +197,9 @@ function judge(
       return found === check.is ? null : `the reply reads as ${found}, not ${check.is}`
     }
     case 'max_sentences': {
-      const n = sentences(text).length
+      // Mây may list up to three items when asked for steps, so such a list counts as one sentence.
+      const items = Math.min(text.match(LIST_MARK)?.length ?? 0, 3)
+      const n = sentences(text).length - Math.max(items - 1, 0)
       return n <= check.n ? null : `${n} sentences, more than ${check.n}`
     }
     case 'max_chars': {
