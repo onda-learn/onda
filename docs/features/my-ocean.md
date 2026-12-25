@@ -72,10 +72,9 @@ A lesson completes when its last activity does, under the [progress rules](learn
 ## Decisions and limits
 
 - The reward schedule above is adopted for the trial, as proposed in the product requirements.
-- Onda stores no star ledger. It derives stars, streak and reef pieces from [activity progress](../data-models/public/activity-progress.md), [question attempts](../data-models/public/question-attempts.md) and [review ratings](../data-models/public/review-ratings.md).
-- A later change to the schedule therefore changes past totals. Add a ledger when the schedule must be frozen.
+- A later change to the schedule also changes past totals.
 - A removed lesson keeps its reef piece and stars. Onda derives its completion from the records the learner kept and the lesson's stored activities.
-- The organization's time zone is one setting, `ONDA_TIME_ZONE`, an IANA name. It defaults to `UTC`. An invalid name stops My Ocean with a clear error ([ADR-0005](../adr/0005-language-and-time.md)).
+- The organization has one time zone for all members. The operator chooses it.
 - A change of time zone moves day boundaries, and so past streaks.
 
 ## Course treasures

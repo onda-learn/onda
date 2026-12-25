@@ -3,11 +3,11 @@ title: Suspend or reactivate a member
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How an operator suspends or reactivates a member, and what the member then sees."
 audience: [operator]
 shipped: true
-related: [README.md, ../features/account-access.md, ../adr/0010-member-rights.md]
+related: [README.md, ../features/account-access.md, ../operator-guide/manage-accounts.md]
 tags: [access, suspension]
 ---
 
@@ -17,27 +17,24 @@ tags: [access, suspension]
 
 Change whether an existing member can use Onda under the [account rules](../features/account-access.md).
 
-Onda has no screen for this yet. Until it has one, the operator edits the member's row by hand in Supabase Studio.
+Onda has no screen for this yet. The operator [makes the change by hand](../operator-guide/manage-accounts.md#suspend-or-reactivate-a-member).
 
 ## Prerequisites
 
-- The operator can look up the member in the deployed Studio.
-- The operator has checked which account needs the change.
+The operator has checked which account needs the change.
 
 ## Flow
 
-1. The operator opens the member's row in the Studio table editor.
-2. The operator checks the current status.
-3. The operator sets the new status. Use suspended to block access. Use active to restore it.
-4. The operator checks the resulting state.
-5. During the pilot, the operator tests a protected action in an existing session. They also try a fresh sign-in.
+1. The operator finds the member and checks whether they are active or suspended.
+2. The operator suspends the member to block access, or reactivates them to restore it.
+3. The member opens a page or signs in again.
+4. Onda refuses a suspended member and lets a reactivated one in.
 
 ## Sequence
 
 ```mermaid
 sequenceDiagram
-    Operator->>Studio: Find member and change account state
-    Studio-->>Operator: Show resulting state
+    Operator->>Onda: Suspend or reactivate member
     Member->>Onda: Request a lesson from an existing session or sign in again
     alt Suspended
         Onda-->>Member: Deny access and sign the member out
@@ -52,8 +49,6 @@ sequenceDiagram
 - A suspended member cannot sign in again.
 - A reactivated member can sign in and open permitted lessons.
 
-The [member rights decision](../adr/0010-member-rights.md) explains why Onda keeps this status itself.
-
 ## Failures
 
-If either test still allows access after suspension, recheck the account and state in Studio. Report any protected request that still succeeds.
+If a suspended member still has access, the operator checks the change again and reports the problem.

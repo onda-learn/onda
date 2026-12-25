@@ -46,7 +46,7 @@ async function firstAdmin(client: SupabaseClient) {
   if (error) throw new Error(`admin lookup: ${error.message}`)
   if (!data)
     throw new Error(
-      'no admin yet. Invite the first member and grant admin rights first: docs/workflows/install-onda.md, step 9.',
+      'no admin yet. Invite the first member and grant admin rights first: docs/operator-guide/install-onda.md, step 9.',
     )
   return data as { id: string; display_name: string | null }
 }

@@ -23,7 +23,7 @@ An installation operator manages accounts for one organization. Members use Onda
 | Member | Sign in and out, set a password or enter a sign-in code, open the lessons they have access to, [prepare a draft](lesson-preparation.md), [share it](lesson-publication.md#sharing-a-lesson), and [build a course](courses.md#who-manages-a-course) |
 | Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
 
-- Only its author edits a draft. An admin has no extra right on another member's draft.
+- [Who can see a draft](lesson-publication.md#who-can-see-a-draft) does not depend on admin rights. Neither does [who can change it](lesson-publication.md#drafts).
 - Only the owner edits course content. An admin can [feature a course](courses.md#featured-courses) by any owner.
 - An admin publishes without operator access.
 - An invitation alone grants no admin rights.
@@ -43,7 +43,7 @@ An installation operator manages accounts for one organization. Members use Onda
 
 ## Sign-in method
 
-**Built.** Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it with the `ONDA_SIGN_IN` setting. Password is the default. Onda never offers the two together.
+**Built.** Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it. Password is the default. Onda never offers the two together.
 
 With codes:
 
@@ -56,12 +56,12 @@ With codes:
 
 ## Changing and removing access
 
-**Built.** Only the operator changes a member's access or admin rights. Onda has no screen for these tasks yet. The linked pages hold the steps.
+**Built.** Only the operator changes a member's access or admin rights. Onda has no screen for these tasks yet. The linked pages hold the flows.
 
 | Change | What the member gets | What stays |
 | --- | --- | --- |
 | [Suspend](../workflows/change-member-access.md) | No access to Onda | Their account and learning records. The operator can reactivate the member. |
-| [Remove](../workflows/remove-member.md), for a member who has left | No access to Onda | Their account row and learning records |
+| [Remove](../workflows/remove-member.md), for a member who has left | No access to Onda | Their account and learning records |
 | [Grant admin rights](../workflows/change-admin-access.md) | The rights of an admin | Their access to learning |
 | [Revoke admin rights](../workflows/change-admin-access.md) | The rights of a member | Their access to learning |
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Moves an operator's Vercel clone to a release: docs/workflows/run-onda-on-vercel.md.
+# Moves an operator's Vercel clone to a release: docs/operator-guide/run-onda-on-vercel.md.
 # Also runs as `bash <(git show vX.Y.Z:scripts/upgrade-vercel.sh)`, so it never reads its own path.
 set -euo pipefail
 

@@ -131,5 +131,5 @@ The mock studio is a dev-only area at `/studio`. It shows whole screens with fix
 
 ## Documents
 
-- A rule has one home: meaning in `docs/features/`, steps in `docs/workflows/`, decisions in `docs/adr/`, table contracts in `docs/data-models/`. Other pages link to it.
+- A rule has one home: meaning in `docs/features/`, business flows in `docs/workflows/`, operator commands in `docs/operator-guide/`, decisions in `docs/adr/`, table contracts in `docs/data-models/`. Other pages link to it.
 - Feature, workflow, ADR and data-model pages name no other product. Research pages can.

@@ -4,13 +4,13 @@ type: index
 status: accepted
 created: 2026-12-20
 updated: 2026-12-25
-related: [../README.md, ../features/README.md, ../adr/README.md]
+related: [../README.md, ../features/README.md, ../operator-guide/README.md, ../adr/README.md]
 tags: [index, workflows]
 ---
 
 # Workflows
 
-Each page follows one process from start to finish, across people, screens and services. The rules behind the steps belong in [`features/`](../features/README.md).
+Each page follows one business process from start to finish, across people and Onda. The rules behind the steps belong in [`features/`](../features/README.md). Commands and edits in the database belong in the [operator guide](../operator-guide/README.md).
 
 ## Pages
 
@@ -18,9 +18,6 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 
 | Page | Flow | Status |
 | --- | --- | --- |
-| [Install Onda](install-onda.md) | E12 · Set up a new installation from a release | Built |
-| [Upgrade Onda](upgrade-onda.md) | E12 · Move an installation to a newer release | Built |
-| [Run Onda on Vercel](run-onda-on-vercel.md) | E12 · Install and upgrade without a server | Planned |
 | [Invite a member](invite-member.md) | E08 · First sign-in | Built |
 | [Sign in with an email code](sign-in-with-code.md) | E08 · Sign in without a password | Built |
 | [Recover an account](recover-account.md) | E08 · Restore sign-in for an existing member | Built |
@@ -30,7 +27,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Prepare a lesson](prepare-lesson.md) | E02 · Turn existing material into an ordered draft | Planned |
 | [Prepare a lesson with Mây](prepare-lesson-with-may.md) | E11 · Talk with Mây to turn what you know into a draft | Built |
 | [Publish a lesson](publish-lesson.md) | E03 · Check the preview and publish your own lesson | Built |
-| [Manage a course](manage-course.md) | E13 · Feature a course or change its audience, members, cover, quiz and status by hand | Built |
+| [Manage a course](manage-course.md) | E13 · Feature a course or change its audience, members, cover, quiz and status | Built |
 | [Share a lesson](share-lesson.md) | E11 · Share a draft by link, copy it or remove it | Built |
 | [Review a shared lesson](review-shared-lesson.md) | E11 · Approve, decline or remove a lesson a member shared | Built |
 | [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |
@@ -50,8 +47,8 @@ Use one page per process, such as `lesson-authoring.md`. Follow the [rules for e
 1. **Purpose:** one or two sentences, with links to the features that own the rules.
 2. **Prerequisites:** what must be true before the first step.
 3. **Flow:** numbered steps. Each step names who or what acts.
-4. **Sequence:** a Mermaid sequence diagram when two or more services or people take part.
+4. **Sequence:** a Mermaid sequence diagram when two or more people take part. Show Onda as one participant.
 5. **Result:** how the person confirms that the process worked.
 6. **Failures:** what the person sees, and how they continue.
 
-Document product flows here. Put contributor and setup steps in [CONTRIBUTING.md](../../CONTRIBUTING.md).
+Document business flows here. Name no table, column, setting, command or service such as Supabase. When a step needs one, link to the [operator guide](../operator-guide/README.md). Put contributor steps in [CONTRIBUTING.md](../../CONTRIBUTING.md).

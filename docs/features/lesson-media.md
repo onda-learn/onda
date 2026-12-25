@@ -3,7 +3,7 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
 audience: [learner, admin]
 shipped: true
@@ -24,7 +24,7 @@ A Video plays from one of two sources.
 | HTTPS link | The video plays from its original host: YouTube, Vimeo, a direct MP4 link or on-demand HLS. | The host controls access and embedding. A restricted lesson cannot make an external URL private. Learners may see the URL. |
 | Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. |
 
-Onda has no screen to add a video file or a transcript. An operator adds them by hand. [Prepare a lesson](../workflows/prepare-lesson.md) holds the steps for a video file.
+Onda has no screen to add a video file or a transcript. An operator adds them by hand. [Add a private video](../operator-guide/add-private-video.md) holds the steps for a video file.
 
 ## Uploaded video
 

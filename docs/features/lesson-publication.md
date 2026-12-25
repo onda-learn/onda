@@ -53,7 +53,7 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 
 ## Drafts
 
-Any active member starts a draft with "Share what you know" and [prepares it with Mây](lesson-preparation.md). An admin prepares lessons the same way. "Share what you know" needs a configured AI model.
+Any active member starts a draft with "Share what you know" and [prepares it with Mây](lesson-preparation.md). An admin prepares lessons the same way.
 
 - A new draft holds no activity. Slides or a quiz appear with the first save that has slides or questions.
 - Only the author changes a draft. An admin has no extra right on another member's draft.

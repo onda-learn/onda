@@ -32,7 +32,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the steps.
+Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the flow.
 
 ### Lessons in a course
 
@@ -180,7 +180,7 @@ An unpublished course follows these rules:
 
 ## Featured courses
 
-Only an admin can feature a course or remove the mark. An admin can feature any number of courses. Onda has no screen for this yet. See [Manage a course](../workflows/manage-course.md#feature-a-course).
+Only an admin can feature a course or remove the mark. An admin can feature any number of courses. Onda has no screen for this yet. See [Manage a course](../workflows/manage-course.md).
 
 Featuring a course grants no access. Only published courses the learner can read appear on [Home](home-page.md#featured-courses) or in Explore.
 

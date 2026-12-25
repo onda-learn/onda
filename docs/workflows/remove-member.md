@@ -3,11 +3,11 @@ title: Remove a member
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How an operator removes a member who has left, and what stays of their records."
 audience: [operator]
 shipped: true
-related: [README.md, ../features/account-access.md, change-member-access.md, ../adr/0017-soft-delete.md]
+related: [README.md, ../features/account-access.md, change-member-access.md, ../operator-guide/manage-accounts.md]
 tags: [access, removal]
 ---
 
@@ -17,36 +17,32 @@ tags: [access, removal]
 
 Remove a member who has left the organization, under the [account rules](../features/account-access.md). Use [suspension](change-member-access.md) for a temporary block.
 
-Onda has no screen for this yet. Until it has one, the operator edits the member's row by hand in Supabase Studio.
+Onda has no screen for this yet. The operator [removes the member by hand](../operator-guide/manage-accounts.md#remove-a-member).
 
 ## Prerequisites
 
-- The operator can open the Studio table editor.
-- The operator has checked which account to remove.
+The operator has checked which account to remove.
 
 ## Flow
 
-1. The operator opens the member's row in the Studio table editor.
-2. The operator marks the row as deleted.
-3. The operator tests a protected action in a session that was already open.
-4. The operator tries a fresh sign-in.
+1. The operator finds the member and removes them.
+2. The member opens a page or signs in again.
+3. Onda refuses access and signs the member out.
 
 ## Sequence
 
 ```mermaid
 sequenceDiagram
-    Operator->>Studio: Mark the member's row as deleted
+    Operator->>Onda: Remove member
     Member->>Onda: Request a lesson or sign in again
     Onda-->>Member: Deny access and sign the member out
 ```
 
 ## Result
 
-The removed member loses access at the next page load, even in an existing session. Onda signs them out. They see the same screen as a suspended member. Onda keeps the member's row and learning records.
+The removed member loses access at the next page load, even in an existing session. Onda signs them out. They see the same screen as a suspended member. Onda keeps the member's account and learning records.
 
 ## Failures
 
-- If a test still allows access, recheck the row in Studio.
-- To undo a removal, clear the deleted mark on the same row.
-
-Do not delete the account in the Studio Users screen. The database refuses that deletion while the member's row exists.
+- If a removed member still has access, the operator checks the removal again and reports the problem.
+- The operator can undo a removal. The member then has the access they had before.

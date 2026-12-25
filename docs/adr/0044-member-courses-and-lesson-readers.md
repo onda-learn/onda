@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0012-lesson-version-and-lock.md, 0035-member-drafts-and-shared-lessons.md, 0040-course-gate.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/lesson-readers.md, ../data-models/public/lessons.md, ../features/courses.md, ../features/lesson-publication.md]
 tags: [access, rls, courses, lessons, sharing, publication]
 ---
@@ -26,7 +26,7 @@ It replaces these decisions:
 
 ## Context
 
-Every member can build a course. An admin approves a lesson for the whole organization, approves a course for everyone, and disables a course. The [course rules](../features/courses.md) and the [publication rules](../features/lesson-publication.md) hold the product behavior.
+Every member can build a course. The [course rules](../features/courses.md) and the [publication rules](../features/lesson-publication.md) say who may do what. This decision says how the database holds them.
 
 - Only an admin could write a course. A course had no owner.
 - A lesson's courses gated it, also when it was published. With member courses, any member could then hide another author's published lesson by placing it in their own course.
@@ -65,26 +65,26 @@ We will give a course one owner, keep course moves in functions, and compute the
 ### Course ownership
 
 1. The member in `created_by` is the course's owner. It never changes. A course that the service role wrote can have no owner.
-2. Only the owner writes a course, its lectures, its placements and its course members. An admin has no more right on a course's content than its owner's.
+2. The write policies of a course, its lectures, its placements and its course members check the caller against [who manages a course](../features/courses.md#who-manages-a-course).
 3. A member never writes `status` or `audience`. One Postgres function makes each move and checks the caller's right in current rows, as for a lesson.
-4. The owner publishes and unpublishes. An admin opens a course to everyone after the owner's request, or declines the request with a note. An admin disables a published or unpublished course with a note. Enabling returns it to `unpublished`.
-5. A member joins a course through one function, or the owner adds them. Both write the same row of `course_members`. The function refuses a member whom the owner removed.
-6. A placement accepts a published lesson, or a shared lesson of the caller.
+4. The moves of decision 3 are the ones that [Publication and removal](../features/courses.md#publication-and-removal) and [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) define. Those pages say who may make each move.
+5. One function lets a member join a course. It writes the same row of `course_members` as an addition by the owner. It checks the [rules for course members](../features/courses.md#course-members) itself.
+6. The database checks each placement against the [rules for lessons in a course](../features/courses.md#lessons-in-a-course).
 7. The service role writes every column of a course directly. The guards are column grants and policies for members.
 
 ### Reading a lesson
 
 8. One function in `private` answers whether the caller may read a lesson. The read policy of `lessons` uses it. Each part table keeps following the lesson.
-9. Every active member reads a published lesson. No course gates it.
-10. A member reads a shared lesson when a row of `lesson_readers` names them for it. They also read it when they are a course member of a published course for invited members that places it.
-11. The author reads their lesson in every status. An admin reads every shared or published lesson.
-12. A member adds their own reader row through one function. The approval of decision 4 adds one for each course member on each shared lesson of the course, so they keep it. No one removes a row.
-13. A second function returns the title, the goal and the author of a shared lesson to any active member. A member who holds the link can therefore see what they would accept.
+9. For a published lesson, the function checks the status only. No course gates it.
+10. For a shared lesson, the function looks for a row of `lesson_readers` that names the member. Without one, it looks for a row of `course_members` in a published course for invited members that places the lesson.
+11. The function also passes the author and an admin, under the rules of [who can see a draft](../features/lesson-publication.md#who-can-see-a-draft) and [what members see](../features/lesson-publication.md#what-members-see).
+12. One function adds a member's own reader row. The function that opens a course to everyone adds one for each course member on each shared lesson of the course. No function removes a row.
+13. A second function returns the [preview of a shared lesson](../features/lesson-publication.md#what-members-see) to any active member, because the read policy hides the lesson until they accept.
 14. A function that runs with its owner's rights and returns something of a lesson calls the function of decision 8.
 
 ### Publication rules
 
-15. The function that moves a draft out of `draft` checks the structural rules itself: a Video or a Slides activity, a Quiz, a question in each Quiz, and one correct choice for each question.
+15. The function that moves a draft out of `draft` checks the structural part of the [publication rules](../features/lesson-publication.md#publication-rules) itself: which activities exist, the questions of each Quiz and the correct choice of each question.
 16. The server keeps validating every publication rule before the call.
 
 ## Consequences
