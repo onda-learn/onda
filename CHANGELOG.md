@@ -1,11 +1,29 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - Mây can say why the author built Onda, what the author believes about learning and why Onda is designed the way it is.
 - A quiz asks a set number of its questions, drawn at random in random order. The author sets the number in the draft or asks Mây to. The default is 1, also for lessons published before.
 - The course quiz takes the same number of questions from every quiz of the course.
-- A quiz is complete when the learner has answered as many different questions as it asks. Daily review holds only questions the learner has answered.
+- A quiz is complete when the learner has answered as many different questions as it asks. Daily review adds only questions the learner has answered.
+- A right answer brings a short burst of confetti and three soft notes. Confetti stays off for a learner who asks for reduced motion.
+- On phones, the Onda mark leads home, Mây is easier to tap in the greeting, and less space is empty at the top.
+- "Continue" in a quiz always opens the next question. Before, a slow connection could bring the same question back.
+- A quiz the learner finished no longer opens again after a video they had skipped.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.10.0/docs/workflows/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.10.0/docs/workflows/run-onda-on-vercel.md#upgrade).
+
+- Every quiz now asks one question, also in lessons published before and in the starter course. A published lesson cannot change. To ask more, its author copies the lesson, sets the number in the draft and shares the copy.
+- Questions already in a learner's daily review stay there.
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
 
 ## 0.9.0
 
