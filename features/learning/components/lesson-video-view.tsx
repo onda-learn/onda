@@ -38,6 +38,59 @@ const widthBesideCaptions = ({ activityTitle, activityDescription }: VideoLesson
     ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-28rem)*16/9))]'
     : 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
 
+// The pinned actions of each video state.
+function VideoActions({
+  state,
+  quizHref,
+  quizDone,
+  playNextHref,
+  reviewHref,
+  onRetry,
+  onRetrySave,
+}: {
+  state: VideoViewState
+  quizHref: string
+  quizDone: boolean
+  playNextHref?: string
+  reviewHref?: string
+  onRetry?: () => void
+  onRetrySave?: () => void
+}) {
+  const t = useTranslations('lesson')
+  const tq = useTranslations('quiz')
+  const td = useTranslations('dailyReview')
+  const quizLabel = quizDone ? t('redoQuiz') : t('startQuiz')
+  return (
+    <Footer pinned>
+      {state === 'error' && (
+        <>
+          <PrimaryAction onClick={onRetry}>{t('retry')}</PrimaryAction>
+          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+        </>
+      )}
+      {state === 'save-failed' && (
+        <>
+          <PrimaryAction onClick={onRetrySave}>{tq('retrySave')}</PrimaryAction>
+          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+        </>
+      )}
+      {state === 'ended' && playNextHref && (
+        <>
+          <PrimaryAction href={playNextHref}>{t('playNext')} →</PrimaryAction>
+          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+        </>
+      )}
+      {(state === 'ready' || state === 'loading') &&
+        (quizDone ? (
+          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+        ) : (
+          <PrimaryAction href={quizHref}>{quizLabel} →</PrimaryAction>
+        ))}
+      {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
+    </Footer>
+  )
+}
+
 // The quiz action stays visible on every video state (AD-9).
 export function LessonVideoView({
   lesson,
@@ -70,8 +123,6 @@ export function LessonVideoView({
 }) {
   const t = useTranslations('lesson')
   const tq = useTranslations('quiz')
-  const quizLabel = quizDone ? t('redoQuiz') : t('startQuiz')
-  const td = useTranslations('dailyReview')
   return (
     <>
       <ActivityProgress
@@ -104,33 +155,15 @@ export function LessonVideoView({
         {state === 'ready' && lesson.hint && <StateNotice>{lesson.hint}</StateNotice>}
       </div>
       {companion && <div className="mt-4">{companion}</div>}
-      <Footer pinned>
-        {state === 'error' && (
-          <>
-            <PrimaryAction onClick={onRetry}>{t('retry')}</PrimaryAction>
-            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
-          </>
-        )}
-        {state === 'save-failed' && (
-          <>
-            <PrimaryAction onClick={onRetrySave}>{tq('retrySave')}</PrimaryAction>
-            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
-          </>
-        )}
-        {state === 'ended' && playNextHref && (
-          <>
-            <PrimaryAction href={playNextHref}>{t('playNext')} →</PrimaryAction>
-            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
-          </>
-        )}
-        {(state === 'ready' || state === 'loading') &&
-          (quizDone ? (
-            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
-          ) : (
-            <PrimaryAction href={quizHref}>{quizLabel} →</PrimaryAction>
-          ))}
-        {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
-      </Footer>
+      <VideoActions
+        state={state}
+        quizHref={quizHref}
+        quizDone={quizDone}
+        playNextHref={playNextHref}
+        reviewHref={reviewHref}
+        onRetry={onRetry}
+        onRetrySave={onRetrySave}
+      />
     </>
   )
 }
