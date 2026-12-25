@@ -3,7 +3,7 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a learner earns stars, keeps a streak and grows a private reef, and who can see them."
 audience: [learner]
 shipped: true
@@ -62,6 +62,8 @@ A lesson completes when its last activity does, under the [progress rules](learn
 - "This completion" is the learner's activity on this lesson, on the day of its last activity.
 - A repeat is activity after the lesson was complete. It counts as its own completion.
 - The listed rewards stay the same until the learner repeats the lesson.
+
+[Practice and progress](learning-progress.md#the-lesson-summary) says what the summary leads to.
 
 ## Who can see it
 
