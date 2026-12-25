@@ -19,7 +19,6 @@ import Draft from '../../draft/page'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { courses, otherLessons } from '../../lessons/_data/courses'
 import { drafted } from '../../draft/_data/draft'
-import { lesson } from '../../video/_data/lesson'
 import type { StudioProps } from '../pick-state'
 
 vitest.mock('next/navigation', () => ({ useRouter: () => ({}) }))
@@ -64,12 +63,6 @@ it.each([
   const html = await render(page, state)
   expect(html).toContain(`>${title}</`)
   expect(html).toMatch(new RegExp(`aria-label="Open step \\d: ${title}"`))
-})
-
-it('uses the localized summary and omits the map for a standalone lesson', async () => {
-  const html = await render(Summary, 'standalone', 'vi')
-  expect(html).toContain(vi.summary.headline.replace('{title}', lesson.lessonTitle))
-  expect(html).not.toContain('/studio/course-map')
 })
 
 it('returns to the profile after changing language', async () => {
@@ -119,23 +112,24 @@ it('previews the authored slides and questions and returns to the draft', async 
   expect(await render(Summary, 'preview')).toContain(drafted.title)
 })
 
-it('opens new coral without a map after a rewarded standalone lesson', async () => {
-  const html = await render(Summary, 'standalone')
+it('opens the new reef piece without a map after a rewarded lesson outside every course', async () => {
+  const html = await render(Summary, 'suggested', 'vi')
+  expect(html).toContain(vi.summary.headline.replace('{title}', otherLessons[0]!.title))
   expect(html).toContain('href="/studio/ocean?state=new-coral"')
   expect(html).not.toContain('/studio/course-map')
 })
 
-// Proposal A for the summary: the next lesson leads, Home stays one quiet step away. Production still shows the older states.
+// The next lesson leads and Home stays one quiet step away.
 const primary = (html: string) => html.match(/<a[^>]*bg-primary[^>]*>/)?.[0] ?? ''
 
 it.each([
   ['next', 'vi', vi.summary.nextLesson, '/studio/video'],
   ['next', 'en', en.summary.nextLesson, '/studio/video'],
-  ['next-started', 'en', en.home.keepLearning, '/studio/video'],
-  ['next-suggested', 'en', en.summary.startLesson, '/studio/video'],
-  ['next-repeat', 'en', en.summary.nextLesson, '/studio/video'],
-  ['next-course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
-  ['next-course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
+  ['started', 'en', en.home.keepLearning, '/studio/video'],
+  ['suggested', 'en', en.summary.startLesson, '/studio/video'],
+  ['repeat', 'en', en.summary.nextLesson, '/studio/video'],
+  ['course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
+  ['course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
 ] as const)(
   'leads from the %s summary (%s) to the next step and keeps Home quiet',
   async (state, locale, label, href) => {
@@ -148,11 +142,11 @@ it.each([
   },
 )
 
-it.each(['next-none', 'next-failed', 'next-preview'])('leads Home from the %s summary', async (state) => {
+it.each(['none', 'failed', 'preview'])('leads Home from the %s summary', async (state) => {
   const html = await render(Summary, state)
   expect(primary(html)).toContain('href="/studio/home"')
   expect(html).not.toContain(en.summary.later)
-  expect(html.includes(en.home.allDone)).toBe(state === 'next-none')
+  expect(html.includes(en.home.allDone)).toBe(state === 'none')
 })
 
 it('names the same next lesson as the home rule', async () => {
@@ -160,11 +154,23 @@ it('names the same next lesson as the home rule', async () => {
   expect(await render(Summary, 'next')).toContain(target!.title)
 })
 
-it('lists each reward on the new summary, and none after a repeat', async () => {
-  const html = await render(Summary, 'next-streak')
+it('lists each reward on the summary, and none after a repeat', async () => {
+  const html = await render(Summary, 'streak')
   for (const line of [en.summary.rewardDaily, en.summary.rewardLesson, 'Streak bonus: 7 days in a row'])
     expect(html).toContain(line)
-  const repeat = await render(Summary, 'next-repeat')
+  const repeat = await render(Summary, 'repeat')
   expect(repeat).not.toContain(en.summary.rewardsTitle)
   expect(repeat).toContain('href="/studio/ocean?state=small"')
+})
+
+it('shows no course and no claim when the lessons cannot be read', async () => {
+  const html = await render(Summary, 'failed')
+  expect(html).not.toContain('/studio/course-map')
+  expect(html).toContain(en.summary.rewardsTitle)
+})
+
+it('announces a finished course in the headline', async () => {
+  const headline = en.summary.courseHeadline.replace('{title}', courses[0]!.title)
+  expect(await render(Summary, 'course-done')).toContain(headline)
+  expect(await render(Summary, 'next')).not.toContain(headline)
 })

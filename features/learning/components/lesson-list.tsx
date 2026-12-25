@@ -19,6 +19,7 @@ export type Course = {
   featured?: boolean
   started?: boolean
   publishedAt?: string
+  hasFinalQuiz?: boolean
   lectures: Lecture[]
   done: number
   total: number

@@ -139,13 +139,11 @@
   "summary": {
     "headline": "Bạn đã hoàn thành “{title}”.",
     "back": "Về trang chủ",
-    "review": "Ôn lại câu hỏi",
     "rewardsTitle": "Bạn nhận được lần này",
     "rewardDaily": "Sao mỗi ngày",
     "rewardLesson": "Thưởng hoàn thành bài",
     "rewardBonus": "Thưởng {days} ngày liên tiếp",
     "rewardStars": "+{count} sao",
-    "map": "Bản đồ khóa học",
     "ocean": "Xem Đại dương của tôi",
     "courseHeadline": "Bạn đã hoàn thành khóa học “{title}”.",
     "newPiece": "Xem mảnh mới trong Đại dương",

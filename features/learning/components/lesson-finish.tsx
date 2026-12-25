@@ -17,6 +17,7 @@ export type FinishNext =
 
 export type FinishCourse = { title: string; done: number; total: number; mapHref: string }
 
+// One line for each reward this completion earned. A repeat with no reward shows none (E06-REQ-04.1).
 function OceanTile({ rewards, href }: { rewards: Rewards | null; href: string }) {
   const t = useTranslations('summary')
   const lines = [
@@ -99,8 +100,8 @@ function NextStep({ next }: { next: Extract<FinishNext, { kind: 'lesson' }> }) {
   )
 }
 
-// The proposed lesson summary: it closes the lesson, then makes the next lesson the one main action and keeps Home a quiet
-// step away. Nothing starts by itself. Production still renders `LessonSummary`; only the studio shows this one.
+// The lesson summary, shown only after every activity is complete and saved. The next lesson is the one main action and Home
+// stays a quiet step away. Nothing starts by itself.
 export function LessonFinish({
   headline,
   next,

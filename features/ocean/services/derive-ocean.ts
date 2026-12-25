@@ -28,6 +28,9 @@ export type Ocean = {
 export type Bonus = { key: string; days: number; stars: number }
 export type Rewards = { daily: number; lesson: number; bonus: { stars: number; days: number } | null }
 
+// `finished` holds the ids of every lesson the member finished, the first finished first.
+export type Completion = { rewards: Rewards; finished: string[] }
+
 export const DAILY_STAR = 1
 export const LESSON_STARS = 3
 // One for each day whose review ended (E09). The rating that ends it carries `endsReview`.
