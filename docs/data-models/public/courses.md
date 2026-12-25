@@ -3,7 +3,7 @@ title: "public.courses"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
@@ -20,7 +20,7 @@ One ordered path through existing lessons. **Built.**
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`, `unpublished`, `disabled`. Default `draft`. See [Courses](../../features/courses.md#publication-and-removal). |
 | `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `invited`. |
 | `cover_file_id` | `uuid` | _Nullable._ FK to `public.files`. The cover image. |
-| `cover_preset` | `text` | _Nullable._ One of the twelve [cover keys](../../workflows/manage-course.md#set-a-cover). |
+| `cover_preset` | `text` | _Nullable._ One of the 24 [cover keys](../../workflows/manage-course.md#set-a-cover). |
 | `is_featured` | `boolean` | Default `false`. Whether an admin [featured the course](../../features/courses.md#featured-courses). |
 | `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
 | `has_final_quiz` | `boolean` | Default `true`. Whether a finished course offers its [quiz](../../features/courses.md#course-quiz). |

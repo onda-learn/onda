@@ -25,7 +25,7 @@ An owner gives a course a recognizable image on Home and in Explore.
 
 ## Requirements
 
-- **E13-REQ-60** The owner shall choose an uploaded cover or one of twelve preset illustrations across islands, mountains and space.
+- **E13-REQ-60** The owner shall choose an uploaded cover or one of 24 preset illustrations across islands, mountains and space.
 - **E13-REQ-61** If the owner clears the cover, then course cards shall display the map theme artwork.
 - **E13-REQ-62** When creating starter courses, the loader shall assign the palm beach to Vietnamese and the waterfall island to English.
 

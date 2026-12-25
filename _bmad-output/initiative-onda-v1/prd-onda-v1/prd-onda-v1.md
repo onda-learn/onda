@@ -435,7 +435,7 @@ In scope:
 - **Lessons.** A lesson follows its courses: it is open when one of them is open to the member and not unpublished. A lesson in no course stays open to every member.
 - **My courses.** The home page shows the courses a member was added to and the courses they started.
 - **Featured courses.** Admins can [feature courses](../../../docs/features/courses.md#featured-courses) for discovery on Home and in Explore. The starter loader features new courses.
-- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. Owners can upload a cover or choose from twelve images.
+- **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. Owners can upload a cover or choose from 24 images.
 - **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
 - **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 

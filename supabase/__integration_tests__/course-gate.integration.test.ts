@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import * as storage from '@/server/privileged/storage'
 import { courseCoverUrl, courseCoverUrls } from '@/server/privileged/course-covers'
@@ -407,6 +408,19 @@ describe('the course cover', () => {
     return id
   }
   const url = (who: Caller, courseId: string) => courseCoverUrl({ member: who.client, service }, who.id, courseId)
+
+  it('accepts all 24 bundled covers and resolves each to its image', async () => {
+    const files = readdirSync('public/course-covers').filter((file) => file.endsWith('.webp'))
+    expect(files).toHaveLength(24)
+    const drafts = files.map((file) => ({ title: file, cover_preset: file.slice(0, -5) }))
+    const { data, error } = await owner.client.from('courses').insert(drafts).select('id, title')
+    expect(error).toBeNull()
+    const ids = data!.map((course) => course.id)
+    const covers = await courseCoverUrls({ member: owner.client, service }, owner.id, ids)
+    expect(covers.success && covers.data).toEqual(
+      new Map(data!.map((course) => [course.id, '/course-covers/' + course.title])),
+    )
+  })
 
   it('names only a course_cover file', async () => {
     const courseId = await newCourse('everyone', 'draft', false)
