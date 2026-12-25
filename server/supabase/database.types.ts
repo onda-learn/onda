@@ -736,6 +736,9 @@ isOneToOne: false
 "approve_public_course":
 { Args: { "p_course": string }; Returns: undefined
                            },
+"claim_signup_request":
+{ Args: { "p_email": string }; Returns: string
+                           },
 "companion_removed_memories":
 { Args: { "p_limit": number,"p_since": string }; Returns: {
               "body": string,"deleted_at": string

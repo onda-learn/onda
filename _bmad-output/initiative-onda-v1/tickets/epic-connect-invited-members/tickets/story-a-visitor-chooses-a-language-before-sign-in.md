@@ -7,7 +7,7 @@ covers: [E08-REQ-37, E08-REQ-38, E08-REQ-39]
 okrs: [OKR-5]
 invariants: []
 context:
-  - docs/adr/0005-language-and-time.md
+  - docs/adr/0048-visitor-language-cookie.md
   - docs/features/account-access.md
   - docs/development-guide/implementation-rules.md
 after: [10]
@@ -49,6 +49,6 @@ Verify: set the browser to English, open the sign-in screen, pick Vietnamese and
 ## References
 
 - parent — _bmad-output/initiative-onda-v1/tickets/epic-connect-invited-members/epic-connect-invited-members.md, section Requirements
-- adr — docs/adr/0005-language-and-time.md, section Decision
+- adr — docs/adr/0048-visitor-language-cookie.md, section Decision
 - design — the `/studio` mocks of the sign-in and sign-up screens
 - convention — docs/development-guide/implementation-rules.md

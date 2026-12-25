@@ -55,7 +55,7 @@ The person is a member. They sign in the same way as an invited member.
 ## Failures
 
 - **The domain is not on the list.** Onda creates no account and sends no email. The person reads [the refusal](../features/account-access.md#sign-up-by-company-email). The operator handles the [invitation](invite-member.md).
-- **The email already has an account.** Onda shows the same screen as for a new email. The email holds a sign-in code, or a link that sets a new password.
+- **The email already has an account.** Onda [answers as for a new email](../features/account-access.md#sign-up-by-company-email).
 - **No email arrives.** The person checks the address, waits a minute and signs up again.
 - **The link is invalid, used or expired.** The person signs up again and follows the new link.
 - **Sign-up is unavailable.** Onda says the service is unavailable. The person tries again later.

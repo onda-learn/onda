@@ -74,7 +74,7 @@ describe('a refused address (E08-REQ-28)', () => {
 describe('a listed address on a password installation (E08-REQ-27, 30)', () => {
   it('sends one invitation whose link starts a session for a member with no name', async () => {
     const email = address()
-    expect(await signUp(db, { email, method: 'password' })).toEqual({ success: true, data: null })
+    expect(await signUp(db, { email, method: 'password' })).toEqual({ success: true, data: { fresh: true } })
     const sent = await mails(email)
     expect(sent).toHaveLength(1)
     const client = fresh()
@@ -89,14 +89,14 @@ describe('a listed address on a password installation (E08-REQ-27, 30)', () => {
 
   it('accepts an upper-case domain', async () => {
     const email = address(domain.toUpperCase())
-    expect(await signUp(db, { email, method: 'password' })).toEqual({ success: true, data: null })
+    expect(await signUp(db, { email, method: 'password' })).toEqual({ success: true, data: { fresh: true } })
     expect(await userOf(email)).toBeDefined()
   })
 
   it('sends one email for two sign-ups inside 60 seconds', async () => {
     const email = address()
     const first = await signUp(db, { email, method: 'password' })
-    expect(await signUp(db, { email, method: 'password' })).toEqual(first)
+    expect(await signUp(db, { email, method: 'password' })).toEqual({ ...first, data: { fresh: false } })
     expect(await mails(email)).toHaveLength(1)
   })
 
@@ -125,7 +125,7 @@ describe('a listed address on a password installation (E08-REQ-27, 30)', () => {
 describe('a listed address on a code installation (E08-REQ-27, 31)', () => {
   it('creates the account, sends nothing, and a code then signs the person in', async () => {
     const email = address()
-    expect(await signUp(db, { email, method: 'otp' })).toEqual({ success: true, data: null })
+    expect(await signUp(db, { email, method: 'otp' })).toEqual({ success: true, data: { fresh: true } })
     expect(await userOf(email)).toBeDefined()
     expect(await mails(email)).toEqual([])
     const client = fresh()
@@ -137,7 +137,35 @@ describe('a listed address on a code installation (E08-REQ-27, 31)', () => {
     expect(await verifyCode(client, { email, code })).toEqual({ success: true, data: { needsSetup: true } })
     // The address now has an account: the same answer (E08-REQ-32).
     await later(email)
-    expect(await signUp(db, { email, method: 'otp' })).toEqual({ success: true, data: null })
+    expect(await signUp(db, { email, method: 'otp' })).toEqual({ success: true, data: { fresh: true } })
+  })
+})
+
+describe('the sign-up limits', () => {
+  it('sends one email for ten sign-ups of one address at once', async () => {
+    const email = address()
+    const results = await Promise.all(Array.from({ length: 10 }, () => signUp(db, { email, method: 'password' })))
+    expect(results.every((result) => result.success)).toBe(true)
+    expect(await mails(email)).toHaveLength(1)
+  })
+
+  // Rolled back, so a full hour never reaches another test.
+  it('answers full once the hour holds 120 addresses', async () => {
+    const rollback = new Error('rollback')
+    await expect(
+      sql.begin(async (tx) => {
+        await tx`insert into public.signup_requests (email)
+          select n || '@' || ${domain} from generate_series(1, 120) as n`
+        const [row] = await tx`select public.claim_signup_request(${address()}) as answer`
+        expect(row!.answer).toBe('full')
+        throw rollback
+      }),
+    ).rejects.toBe(rollback)
+  })
+
+  it('lets only the server claim a request', async () => {
+    const { error } = await fresh().rpc('claim_signup_request', { p_email: address() })
+    expect(error?.code).toBe('42501')
   })
 })
 

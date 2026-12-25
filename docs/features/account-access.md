@@ -65,7 +65,8 @@ With codes:
 - Onda refuses any other email and creates no account. The person reads that the email is not from the organization and that the Onda manager can invite them.
 - Onda gives one answer for an email on a listed domain, whether or not the email has an account.
 - An email that already has an account gets the usual way in: a sign-in code, or an email that sets a new password.
-- Onda sends one address at most one email a minute. It also limits sign-ups for the whole installation in an hour.
+- Onda sends one address at most one email a minute.
+- At most 120 addresses can sign up in one hour. After that, Onda says sign-up is unavailable.
 - A new account works only after the person proves the email address.
 - On an installation that uses codes, the emailed code is the proof.
 - On an installation that uses passwords, the person follows a link from an email and sets a password.

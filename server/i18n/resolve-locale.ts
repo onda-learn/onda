@@ -3,7 +3,7 @@ export type Locale = (typeof locales)[number]
 
 export const isLocale = (v: string | null | undefined): v is Locale => locales.includes(v as Locale)
 
-// Order of ADR-0005: the member's saved choice, the visitor's cookie, the browser language, the installation default.
+// Order of ADR-0048: the member's saved choice, the visitor's cookie, the browser language, the installation default.
 export function resolveLocale(
   saved: string | null,
   visitor: string | null | undefined,

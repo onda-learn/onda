@@ -6,7 +6,7 @@ app: web
 route: /set-password?link=invalid
 date: 2026-12-26
 session: 2026-12-26-sign-up-and-language-session.md
-status: open
+status: fixed
 ---
 
 # BUG: A used sign-up link tells the person to ask the manager, not to sign up again
@@ -42,3 +42,7 @@ The page sends the person back to sign-up. [The workflow](../../workflows/sign-u
 ## Suggested regression check
 
 Browser test: open a used sign-up link and assert a way to sign-up.
+
+## Fix
+
+The page for an invalid link now offers sign-up while sign-up is open, and signing up again sends a fresh email. PR #89 holds the change.

@@ -5,10 +5,6 @@ import type { Database } from '@/server/supabase/database.types'
 
 // Sign-up as a self-service invitation (ADR-0047). No session exists, so the domain list is the only gate.
 
-// The function needs no session, so this caps what a script can send and create in an hour.
-const HOURLY_LIMIT = 120
-const ADDRESS_INTERVAL_MS = 60_000
-
 function failure(where: string, error: { code?: string; message: string }): Result<never> {
   console.error(`signup ${where}: ${error.code ?? 'error'}: ${error.message}`)
   return fail('unavailable')
@@ -21,10 +17,19 @@ export async function signUpOpen(service: SupabaseClient<Database>): Promise<boo
   return !error && data.length > 0
 }
 
+// Nothing was sent, so a retry must not read as throttled. Lower case, as the claim stores it.
+export async function releaseClaim(service: SupabaseClient<Database>, email: string): Promise<void> {
+  const { error } = await service
+    .from('signup_requests')
+    .update({ requested_at: new Date(0).toISOString() })
+    .eq('email', email.toLowerCase())
+  if (error) failure('release', error)
+}
+
 export async function signUp(
   service: SupabaseClient<Database>,
   { email, method }: { email: string; method: SignInMethod },
-): Promise<Result<null>> {
+): Promise<Result<{ fresh: boolean }>> {
   const at = email.lastIndexOf('@')
   if (at < 1) return fail('forbidden')
   const domain = email.slice(at + 1).toLowerCase()
@@ -34,23 +39,20 @@ export async function signUp(
 
   // Lower case, so changing the case of an address does not skip the interval.
   const address = email.toLowerCase()
-  const requests = () => service.from('signup_requests')
-  const now = Date.now()
-  const recent = await requests()
-    .select('*', { count: 'exact', head: true })
-    .gte('requested_at', new Date(now - 3_600_000).toISOString())
-  if (recent.error) return failure('limit', recent.error)
-  if ((recent.count ?? 0) >= HOURLY_LIMIT) return fail('unavailable')
-  const last = await requests().select('requested_at').eq('email', address).maybeSingle()
-  if (last.error) return failure('interval', last.error)
-  if (last.data && now - Date.parse(last.data.requested_at) < ADDRESS_INTERVAL_MS) return ok(null)
-  const stored = await requests().upsert({ email: address, requested_at: new Date(now).toISOString() })
-  if (stored.error) return failure('request', stored.error)
+  const claim = await service.rpc('claim_signup_request', { p_email: address })
+  if (claim.error) return failure('claim', claim.error)
+  if (claim.data === 'full') return fail('unavailable')
+  if (claim.data === 'wait') return ok({ fresh: false })
+
+  const outage = async (cause: AuthError) => {
+    await releaseClaim(service, address)
+    return failure(method, cause)
+  }
 
   if (method === 'otp') {
     const { error } = await service.auth.admin.createUser({ email, email_confirm: true })
     // An address with an account reads as a new one, so the answer never tells whether it exists.
-    return error && error.code !== 'email_exists' ? failure(method, error) : ok(null)
+    return error && error.code !== 'email_exists' ? outage(error) : ok({ fresh: true })
   }
   // The flag lets the invite template word a self sign-up differently from an operator invitation.
   let { error }: { error: AuthError | null } = await service.auth.admin.inviteUserByEmail(email, {
@@ -59,5 +61,5 @@ export async function signUp(
   // An account may still lack a password, for example after a used link. Recovery gives its owner a way in.
   if (error?.code === 'email_exists') ({ error } = await service.auth.resetPasswordForEmail(email))
   // Answering alike on the email limit keeps the answer independent of whether the account exists.
-  return error && error.code !== 'over_email_send_rate_limit' ? failure(method, error) : ok(null)
+  return error && error.code !== 'over_email_send_rate_limit' ? outage(error) : ok({ fresh: true })
 }

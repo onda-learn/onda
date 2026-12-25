@@ -63,6 +63,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0045](0045-learning-counts.md) | Count learners for authors and course owners | Accepted |
 | [0046](0046-quiz-question-draw.md) | Draw quiz questions from a random id in the link | Accepted |
 | [0047](0047-sign-up-as-self-service-invitation.md) | Open sign-up as a self-service invitation | Proposed |
+| [0048](0048-visitor-language-cookie.md) | Keep a visitor's language in a cookie | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

@@ -134,7 +134,7 @@ A member signs in and keeps their rights, while the operator manages every accou
 - Decision (2026-12-26): A refused person reads a clear message. The domain list gates sign-up only; an invitation does not read it.
 - Decision (2026-12-26): The mock for the sign-up screen is built in `/studio` before the production screen, at the maintainer's request.
 - Decision (2026-12-26): A listed address that already has an account gets the same answer as a new one. The maintainer approved the flow.
-- Decision (2026-12-26): A visitor can change the language before sign-in (story 11). Many phones are set to English while their owner reads Vietnamese. ADR-0005 holds the rule.
+- Decision (2026-12-26): A visitor can change the language before sign-in (story 11). Many phones are set to English while their owner reads Vietnamese. ADR-0048 holds the mechanism.
 - Decision (2026-12-26): The sign-up link shows only while the domain list holds a row. The maintainer approved the flow.
 - Decision (2026-12-26): A member types a new password twice, at the maintainer's request. The sign-up screen keeps one field: a password set before the address is proved would let another person take the account.
 - Decision (2026-12-26): Two reviews and a manual session found a stuck account and no limit on sign-up. E08-REQ-41 to E08-REQ-43 answer them.

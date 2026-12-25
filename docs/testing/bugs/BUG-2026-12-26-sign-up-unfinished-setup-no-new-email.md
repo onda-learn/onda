@@ -6,7 +6,7 @@ app: web
 route: /sign-up
 date: 2026-12-26
 session: 2026-12-26-sign-up-and-language-session.md
-status: open
+status: fixed
 ---
 
 # BUG: Signing up again sends no email after the first link was opened and no password was set
@@ -48,3 +48,7 @@ Opening the link confirms the address. `server/privileged/signup.ts` then gets `
 ## Suggested regression check
 
 Integration test: sign up, verify the token, sign up again, then assert that an email reaches the address.
+
+## Fix
+
+Signing up again now sends a recovery email to an address that has an account. PR #89 holds the change.

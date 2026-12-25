@@ -29,3 +29,4 @@ The last accepted sign-up request of one email address. **Built.**
 ## Notes
 
 - The table throttles sign-up, which needs no session ([ADR-0047](../../adr/0047-sign-up-as-self-service-invitation.md)).
+- The system records each request atomically ([ADR-0047](../../adr/0047-sign-up-as-self-service-invitation.md)).

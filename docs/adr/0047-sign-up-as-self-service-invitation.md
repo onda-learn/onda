@@ -54,7 +54,7 @@ We will treat sign-up as an invitation that the person sends to themself.
 6. On a code installation, the function creates the account. The existing sign-in code then proves the address.
 7. The invitation carries a mark for a self sign-up, so one email template words both cases.
 8. An invitation from the operator does not pass through the function.
-9. The table [`signup_requests`](../data-models/public/signup-requests.md) holds the time of each address's last request. The function reads it before it calls Supabase Auth: one email a minute for an address, and 120 addresses an hour for the installation.
+9. One database function checks the limits and records the request under a lock, so parallel requests cannot pass together. The table [`signup_requests`](../data-models/public/signup-requests.md) holds the time of each address's last request. A send that fails releases the record. [Account access](../features/account-access.md#sign-up-by-company-email) states the limits.
 10. For an address that has an account on a password installation, the function sends the recovery email. An opened link then never leaves a person without a way in.
 11. A refusal by the Auth email limit reads as accepted, so the answer never depends on whether the account exists.
 
@@ -70,8 +70,7 @@ Rule 3 is an exception to [ADR-0011](0011-database-clients.md): no member row ex
 ### Harder
 
 - Sign-ups share the installation's email limit with invitation and recovery emails. The limits of rule 9 bound that share.
-- More than 120 people cannot sign up in one hour.
-- A member on a listed domain can ask for a recovery email without the operator.
+- A visitor can fill the hourly limit with made-up addresses on a listed domain and close sign-up for that hour. Onda has no limit by network address and no captcha.
 - A visitor can learn which domains are listed by trying addresses. The maintainer accepted this for a clear refusal message.
 - On a code installation the account exists before the person proves the address. It opens nothing until a code is entered.
 
@@ -82,7 +81,7 @@ Rule 3 is an exception to [ADR-0011](0011-database-clients.md): no member row ex
 - An integration test signs up an unlisted address and finds no new account.
 - An integration test signs up a listed address twice and gets the same answer both times.
 - An integration test signs up an address whose link was used and finds a recovery email.
-- An integration test signs up one address twice in a minute and finds one email.
+- An integration test signs up one address ten times in parallel and finds one email.
 - A browser test signs up, follows the email and reaches the home page.
 
 ## Links

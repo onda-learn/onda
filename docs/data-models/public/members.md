@@ -4,7 +4,7 @@ type: data-model
 status: draft
 created: 2026-12-21
 updated: 2026-12-21
-related: [README.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../workflows/remove-member.md, ../../adr/0005-language-and-time.md, ../../features/account-access.md]
+related: [README.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../workflows/remove-member.md, ../../adr/0005-language-and-time.md, ../../adr/0048-visitor-language-cookie.md, ../../features/account-access.md]
 tags: [data-model, members, access]
 ---
 
@@ -48,4 +48,4 @@ One person with an account in the installation. **Built.**
 - The row and the learning records of a deleted member stay.
 - `status` and the soft-delete trio are independent. Suspension is reversible and marks no removal.
 - An invited person who has not yet signed in already has a row. Supabase Auth holds the invitation state.
-- The saved `locale` comes first in the language order ([ADR-0005](../../adr/0005-language-and-time.md)).
+- The saved `locale` comes first in the language order ([ADR-0048](../../adr/0048-visitor-language-cookie.md)).
