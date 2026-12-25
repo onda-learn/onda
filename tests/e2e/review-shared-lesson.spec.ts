@@ -126,7 +126,7 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
     .getByRole('dialog')
     .getByRole('button', { name: m('lessonReview.remove'), exact: true })
     .click()
-  await expect(page.getByText(m('accountLost.title'))).toBeVisible()
+  await expect(page.getByRole('heading', { name: m('accountLost.title') })).toBeVisible()
 })
 
 test('an admin sees the image of a slide on the review screen (E11-REQ-51, 60)', async ({ page }) => {
