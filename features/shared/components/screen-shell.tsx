@@ -27,7 +27,9 @@ export function ScreenShell({
       <main
         className={`mx-auto flex min-h-dvh w-full max-w-column flex-col bg-surface px-compact min-[366px]:px-gutter min-[600px]:min-h-[calc(100dvh-3rem)] min-[600px]:rounded-xl min-[600px]:px-wide wide:px-10 ${WIDTH[width]} ${nav ? 'pb-[calc(5rem+env(safe-area-inset-bottom))] wide:pb-[max(1.25rem,env(safe-area-inset-bottom))] wide:pt-8' : 'pb-[max(1.25rem,env(safe-area-inset-bottom))]'}`}
       >
-        <header className={`flex h-[68px] shrink-0 items-center justify-between gap-3 ${nav ? 'wide:hidden' : ''}`}>
+        <header
+          className={`flex h-[52px] shrink-0 items-center justify-between gap-3 ${nav ? 'wide:hidden' : 'wide:h-[68px]'}`}
+        >
           {/* The wordmark stays at least 72px wide (brand guide). */}
           <a href={nav?.base ? `${nav.base}/home` : '/'} className="inline-flex min-h-11 items-center">
             <Image src="/brand/onda.svg" alt={t('brand')} width={93} height={31} priority unoptimized />
