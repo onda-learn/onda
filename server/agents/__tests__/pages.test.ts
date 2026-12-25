@@ -179,6 +179,7 @@ describe('the real pages', () => {
         'features/my-ocean',
         'features/learning-progress',
         'features/companion',
+        'features/why-onda',
         'workflows/take-lesson',
       ]),
     )

@@ -18,6 +18,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 
 | Page | Covers | Status |
 | --- | --- | --- |
+| [Why Onda works this way](why-onda.md) | What Onda believes about learning, and the reasons behind its design | Built |
 | [Account access](account-access.md) | E08 · Operator, admin and member permissions | Built |
 | [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Built, Planned |
 | [Video and lesson sources](lesson-media.md) | E01, E02, E11 · Playback, captions, uploads, slide images and notes | Built, Planned |

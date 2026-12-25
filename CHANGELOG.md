@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Mây can say what Onda believes about learning and why it is designed the way it is.
+
 ## 0.9.0
 
 - An operator who runs Onda on Vercel can upgrade with one script. It backs up the database, brings it to the release, merges the release and waits until the new version answers. It stops at the first failure.
