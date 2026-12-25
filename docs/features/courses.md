@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
@@ -21,7 +21,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - A course places a lesson by reference. The lesson itself stays unchanged.
 - A lesson appears at most once in a course.
 - A lesson can belong to several courses or to none.
-- The owner can upload a cover or choose one of twelve illustrations. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
+- The owner can upload a cover or choose one of 24 illustrations. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
 - A course has one of three themes: islands, mountains or space. The theme changes the artwork only.
 
 ### Who manages a course

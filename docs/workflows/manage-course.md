@@ -3,7 +3,7 @@ title: Manage a course
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How an operator changes a course by hand for its owner or an admin: its audience, its members, its cover, its quiz and its status."
 audience: [operator]
 shipped: true
@@ -77,9 +77,9 @@ For a preset, set `cover_file_id` to `null` and `cover_preset` to one of these k
 
 | Collection | Keys |
 | --- | --- |
-| Islands | `palm`, `falls`, `beacon`, `sailboat` |
-| Mountains | `camp`, `cabin`, `summit`, `backpack` |
-| Space | `saturn`, `earth`, `mars`, `rocket` |
+| Islands | `palm`, `falls`, `beacon`, `sailboat`, `arch`, `seaplane`, `surfboard`, `pier` |
+| Mountains | `camp`, `cabin`, `summit`, `backpack`, `cable-car`, `bridge`, `compass`, `aurora` |
+| Space | `saturn`, `earth`, `mars`, `rocket`, `satellite`, `comet`, `rover`, `galaxy` |
 
 For an upload, follow these steps.
 
