@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
@@ -12,7 +13,14 @@ import type { Slide } from '@/server/lessons/lesson-content'
 
 export type SlidesLesson = Pick<
   VideoLesson,
-  'lessonTitle' | 'activityIndex' | 'activityCount' | 'completed' | 'activityHrefs'
+  | 'lessonTitle'
+  | 'activityIndex'
+  | 'activityCount'
+  | 'completed'
+  | 'activityHrefs'
+  | 'activityTitle'
+  | 'activityDescription'
+  | 'activityTitles'
 >
 
 // The slide in view, and the three ways to move: the controls, a swipe and the arrow keys. No move goes past either end.
@@ -74,8 +82,10 @@ export function LessonSlidesView({
         total={lesson.activityCount}
         completed={lesson.completed}
         hrefs={lesson.activityHrefs}
+        titles={lesson.activityTitles}
       />
       <ScreenHeading title={lesson.lessonTitle} />
+      <ActivityLabel title={lesson.activityTitle} description={lesson.activityDescription} />
       <section
         aria-label={t('slideLabel', { current: index + 1, total: slides.length })}
         data-slide={slide.layout}

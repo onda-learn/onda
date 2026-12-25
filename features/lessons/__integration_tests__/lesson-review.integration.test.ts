@@ -198,13 +198,13 @@ describe('removeLessonAsAdmin (E11-REQ-55, E11-REQ-56)', () => {
     const t = await waiting('2026-01-08T00:00:00Z')
     expect(await removeLessonAsAdmin(c.other.client, c.other.id, t.lessonId)).toEqual({
       success: false,
-      error: 'not_found',
+      error: 'forbidden',
     })
     const revoked = await newCaller({ is_admin: true })
     await setMember(revoked.id, { is_admin: false })
     expect(await removeLessonAsAdmin(revoked.client, revoked.id, t.lessonId)).toEqual({
       success: false,
-      error: 'not_found',
+      error: 'forbidden',
     })
     const draft = await lessonTree({ authorId: c.member.id })
     expect(await removeLessonAsAdmin(c.admin.client, c.admin.id, draft.lessonId)).toEqual({

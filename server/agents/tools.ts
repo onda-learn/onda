@@ -38,22 +38,37 @@ const lessonOf = ({ conversation }: BodyContext) => {
 // RLS decides what the member may read: another member's draft, a deleted lesson and a lesson of a suspended member all come back as not found.
 const getLesson = defineTool({
   key: 'get_lesson',
-  description: 'Read the title, the goal and the content language of the lesson.',
+  description:
+    "Read the lesson's title, goal and content language, and every part it has, in order: its number `n`, its kind, whether it has text to read, and its title and description when it has them. A kind that `parts` does not list is not in the lesson. To read a part, pass its `n` as `part` to read_transcript for a video or to read_slides for slides.",
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
   maxCalls: 3,
   run: async (_args, ctx) => {
     const lessonId = lessonOf(ctx)
-    const [lesson] = await ctx.db(
-      (tx) => tx`select title, goal, content_language from public.lessons where id = ${lessonId}`,
-    )
-    if (!lesson) throw new ToolError('not_found', 'The lesson is not available to you.')
-    return lesson
+    return ctx.db(async (tx) => {
+      const [lesson] = await tx`select title, goal, content_language from public.lessons where id = ${lessonId}`
+      if (!lesson) throw new ToolError('not_found', 'The lesson is not available to you.')
+      const parts =
+        await tx`select position, kind, title, description, content, coalesce(jsonb_array_length(transcript), 0) > 0 as spoken from public.lesson_activities where lesson_id = ${lessonId} order by position`
+      return {
+        ...lesson,
+        parts: parts.map(({ position, kind, title, description, content, spoken }) => ({
+          n: position,
+          kind,
+          ...(title === null ? {} : { title }),
+          ...(description === null ? {} : { description }),
+          ...(kind === 'quiz'
+            ? {}
+            : { has_text: kind === 'video' ? spoken : slidesContentSchema.safeParse(content).success }),
+        })),
+      }
+    })
   },
 })
 
 // What the video says within a minute of `position`. The Video is the one the learner is on, named by the message's context.
+const part = z.number().int().min(1).max(1000).optional().describe('The number of a part, from get_lesson.')
 const WINDOW_SECONDS = 60
 const NEAREST = 3
 const FIRST = 5
@@ -71,19 +86,29 @@ function pageOf(passages: Passage[], position: number) {
 const readTranscript = defineTool({
   key: 'read_transcript',
   description:
-    'Read what the video says. On a video or a quiz: the passages within one minute of the position, in seconds. At the summary: everything from the position on, so ask for 0. When the result has `next_position`, call again with it to read the rest.',
+    'Read what the video says. On a video or a quiz: the passages within one minute of the position, in seconds. At the summary, or for a `part` you name: everything from the position on, so ask for 0. When the result has `next_position`, call again with it to read the rest.',
   level: 'read',
-  schema: z.strictObject({ position: z.number().min(0).max(1_000_000) }),
+  schema: z.strictObject({ position: z.number().min(0).max(1_000_000), part }),
   allow: () => true,
   maxCalls: 4,
   maxResultChars: 16_000,
-  run: async ({ position }, ctx) => {
+  run: async ({ position, part: named }, ctx) => {
     const lessonId = lessonOf(ctx)
+    if (named !== undefined) {
+      const [video] = await ctx.db(
+        (tx) =>
+          tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and position = ${named} and kind = 'video'`,
+      )
+      if (!video) throw new ToolError('no_video', 'That part is not a video. Call get_lesson to see the parts.')
+      const all = (video.transcript ?? []) as Passage[]
+      if (all.length === 0) return { no_transcript: true }
+      return pageOf(all, Math.min(position, all.at(-1)!.start))
+    }
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
     const questionId = z.uuid().safeParse(ctx.conversation.context?.question_id)
     const atSummary = ctx.conversation.context?.step === 'summary'
     if (!activityId.success && !questionId.success && !atSummary)
-      throw new ToolError('no_video', 'The learner is not on a video.')
+      throw new ToolError('no_video', 'The learner is not on a video. For slides, call read_slides.')
     // On a video step the context names the Video. On a quiz step it names a question, and the Video is the nearest one before that Quiz.
     // The summary names neither, and the Video is the last one of the lesson.
     const [row] = await ctx.db(async (tx) => {
@@ -92,7 +117,8 @@ const readTranscript = defineTool({
       if (!questionId.success) {
         const last =
           await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' order by position desc limit 1`
-        if (last.length === 0) throw new ToolError('no_video', 'This lesson has no video.')
+        if (last.length === 0)
+          throw new ToolError('no_video', 'This lesson has no video. Call get_lesson to see its parts.')
         return last
       }
       const [question] =
@@ -100,7 +126,11 @@ const readTranscript = defineTool({
       if (!question) return []
       const video =
         await tx`select transcript from public.lesson_activities where lesson_id = ${lessonId} and kind = 'video' and position < ${question.position} order by position desc limit 1`
-      if (video.length === 0) throw new ToolError('no_video', 'There is no video before this question.')
+      if (video.length === 0)
+        throw new ToolError(
+          'no_video',
+          'There is no video before this question. Call get_lesson to see the parts of the lesson.',
+        )
       return video
     })
     if (!row) throw new ToolError('not_found', 'The video is not available to you.')
@@ -129,28 +159,35 @@ const readTranscript = defineTool({
 const readSlides = defineTool({
   key: 'read_slides',
   description:
-    "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on.",
+    "Read the text of the lesson's slides, in order, each with its number. `current` is the number of the slide the learner is on. Name a `part` to read the slides of that part only.",
   level: 'read',
-  schema: z.strictObject({}),
+  schema: z.strictObject({ part }),
   allow: () => true,
   maxCalls: 3,
   maxResultChars: 16_000,
-  run: async (_args, ctx) => {
+  run: async ({ part: named }, ctx) => {
     const lessonId = lessonOf(ctx)
     const activityId = z.uuid().safeParse(ctx.conversation.context?.activity_id)
     const decks = await ctx.db((tx) =>
-      activityId.success
-        ? tx`select content from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'slides'`
-        : tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position`,
+      named !== undefined
+        ? tx`select content, id from public.lesson_activities where lesson_id = ${lessonId} and position = ${named} and kind = 'slides'`
+        : activityId.success
+          ? tx`select content, id from public.lesson_activities where id = ${activityId.data} and lesson_id = ${lessonId} and kind = 'slides'`
+          : tx`select content from public.lesson_activities where lesson_id = ${lessonId} and kind = 'slides' order by position`,
     )
     const slides = decks.flatMap((d) => {
       const parsed = slidesContentSchema.safeParse(d.content)
       return parsed.success ? parsed.data.slides : []
     })
-    if (slides.length === 0) throw new ToolError('not_found', 'The slides are not available to you.')
+    if (slides.length === 0)
+      throw new ToolError(
+        'not_found',
+        'There are no slides to read here. Call get_lesson to see the parts of the lesson.',
+      )
     const position = z.number().int().positive().safeParse(ctx.conversation.context?.position)
     return {
-      ...(activityId.success && position.success ? { current: position.data } : {}),
+      // The learner's place counts only in the slides they are on.
+      ...(activityId.success && decks[0]!.id === activityId.data && position.success ? { current: position.data } : {}),
       slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })),
     }
   },

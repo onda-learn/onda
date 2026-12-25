@@ -3,7 +3,7 @@ title: Account access
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "Who can sign in, join by invitation and recover an account, and what an operator, an admin and a member may each do."
 audience: [learner, admin, operator]
 shipped: true
@@ -68,7 +68,7 @@ With codes:
 - The operator grants the first admin rights during setup.
 - A change applies at the next permission check, even in an existing session. The session does not need to expire first.
 - Onda signs a suspended or removed member out when they next open a page.
-- Onda does not tell the member whether they were suspended or removed.
+- The member reads that their access to Onda ended and whom to ask. Onda does not tell them whether they were suspended or removed.
 - Suspension is the choice for a temporary block.
 - [Issued playback links](lesson-media.md#uploaded-video) can remain valid until they expire.
 - A lesson that a former admin shares waits for review. A lesson already waiting stays in the queue for other admins.

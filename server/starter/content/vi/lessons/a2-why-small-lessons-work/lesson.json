@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Điều gì giúp bài học nhỏ ở lại",
+      "description": "Microlearning là gì, và ba điều giúp bạn nhớ lâu hơn.",
       "url": "https://www.youtube.com/watch?v=GPEA2smrdbw",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Nhận ra microlearning",
+      "description": "Ba tình huống ngắn về việc nhớ điều đã học.",
       "questions": [
         {
           "prompt": "Một đồng nghiệp nói: “Bài học của tôi chỉ ba phút, nên tôi sẽ nhớ thôi.” Còn thiếu điều gì?",

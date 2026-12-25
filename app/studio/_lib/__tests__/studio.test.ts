@@ -20,6 +20,8 @@ describe('studio registry', () => {
       'video:loading',
       'video:error',
       'access-lost:lost',
+      'access-lost:account',
+      'lesson-review:revoked',
       'quiz:checking',
       'quiz:offline',
       'quiz:save-failed',
@@ -42,6 +44,7 @@ describe('studio registry', () => {
         'review',
         'summary',
         'accessLost',
+        'accountLost',
         'privacy',
         'language',
       ])

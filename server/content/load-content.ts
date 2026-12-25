@@ -94,6 +94,8 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
       lesson_id: id,
       kind: a.kind,
       position: i + 1,
+      title: a.title ?? null,
+      description: a.description ?? null,
       content: check.content,
       file_id: check.file_id ?? null,
       transcript: transcript ?? null,

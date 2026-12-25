@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "What Mây keeps, and how you stay in charge",
+      "description": "What Mây notes, who can read it, and how to remove it.",
       "url": "https://www.youtube.com/watch?v=ZPHqe9VYz3Y",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "You and Mây’s memory",
+      "description": "Three questions on notes, corrections and privacy.",
       "questions": [
         {
           "prompt": "Which of these would Mây keep a note about?",

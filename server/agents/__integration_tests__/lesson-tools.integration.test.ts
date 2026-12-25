@@ -58,6 +58,79 @@ describe('get_lesson', () => {
     expect(await call('get_lesson', member, {}, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
   })
 
+  it('lists every part of the lesson in order, with its title and description, and says which have text to read', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const parts = async (lessonId: string) => {
+      const outcome = await call('get_lesson', member, {}, at(lessonId))
+      return outcome.ok ? (outcome.value as { parts: unknown }).parts : outcome
+    }
+    const both = await lesson(admin, { publish: false })
+    const slide = { id: crypto.randomUUID(), layout: 'title', title: 'Welcome' }
+    for (const [position, slides] of [
+      [8, [slide]],
+      [9, [{ layout: 'gallery' }]],
+    ])
+      await insert('lesson_activities', { lesson_id: both.lessonId, kind: 'slides', position, content: { slides } })
+    await update('lesson_activities', { id: both.videoId }, { title: 'Watch', description: 'What waiting does.' })
+    await update('lesson_activities', { id: both.quizId }, { title: 'Try it' })
+    await publish(both.lessonId, admin.id)
+    expect(await parts(both.lessonId)).toEqual([
+      { n: 1, kind: 'video', title: 'Watch', description: 'What waiting does.', has_text: true },
+      { n: 2, kind: 'quiz', title: 'Try it' },
+      { n: 8, kind: 'slides', has_text: true },
+      { n: 9, kind: 'slides', has_text: false },
+    ])
+    for (const transcript of [null, []]) {
+      const silent = await lesson(admin, { transcript })
+      expect(await parts(silent.lessonId)).toEqual([
+        { n: 1, kind: 'video', has_text: false },
+        { n: 2, kind: 'quiz' },
+      ])
+    }
+  })
+
+  it('reads a named part whole from any step, and only a part of that kind in this lesson', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await lesson(admin, { publish: false })
+    const slide = { id: crypto.randomUUID(), layout: 'title', title: 'Welcome' }
+    await insert('lesson_activities', {
+      lesson_id: tree.lessonId,
+      kind: 'slides',
+      position: 3,
+      content: { slides: [slide] },
+    })
+    await insert('lesson_activities', {
+      lesson_id: tree.lessonId,
+      kind: 'video',
+      position: 4,
+      content: { source: 'link', url: 'https://example.com/v.mp4', provider: 'mp4' },
+      transcript: [{ start: 0, text: 'last' }],
+    })
+    await publish(tree.lessonId, admin.id)
+    for (const context of [{ step: 'summary' }, { step: 'video', activity_id: tree.videoId, position: 2 }]) {
+      const read = (key: string, input: unknown) => call(key, member, input, at(tree.lessonId, context))
+      expect(starts(await read('read_transcript', { position: 0, part: 1 }))).toEqual([0, 30, 90, 200, 300])
+      expect(starts(await read('read_transcript', { position: 90, part: 1 }))).toEqual([90, 200, 300])
+      expect(await read('read_transcript', { position: 0, part: 4 })).toMatchObject({
+        value: { passages: [{ text: 'last' }] },
+      })
+      expect(await read('read_slides', { part: 3 })).toEqual({
+        ok: true,
+        value: { slides: [{ n: 1, text: 'Welcome' }] },
+      })
+      for (const part of [2, 3, 9])
+        expect(await read('read_transcript', { position: 0, part })).toMatchObject({ ok: false, code: 'no_video' })
+      for (const part of [1, 9])
+        expect(await read('read_slides', { part })).toMatchObject({ ok: false, code: 'not_found' })
+    }
+    const draft = await lesson(admin, { publish: false })
+    expect(await call('read_transcript', member, { position: 0, part: 1 }, at(draft.lessonId))).toMatchObject({
+      ok: false,
+    })
+  })
+
   it('takes no lesson id from the model', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()

@@ -89,6 +89,44 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     expect(await rows('quiz_questions', id)).toHaveLength(1)
   })
 
+  it('names the slides and the quiz with their first save, keeps a name it is not given, and clears one on null', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    const names = async () =>
+      ((await rows('lesson_activities', id)) as unknown as Record<string, unknown>[])
+        .sort((a, b) => Number(a.position) - Number(b.position))
+        .map((a) => [a.kind, a.title, a.description])
+    expect(await save(author.id, id, 1, { labels: { quiz: { title: 'Too early' } } })).toMatchObject({
+      error: 'invalid',
+    })
+    const slides = [{ layout: 'title', title: 'Hello' }]
+    expect(
+      await save(author.id, id, 1, {
+        slides,
+        questions: questions(1),
+        labels: { slides: { title: 'The three steps', description: 'What to say first.' }, quiz: { title: 'Try it' } },
+      }),
+    ).toMatchObject({ success: true })
+    expect(await names()).toEqual([
+      ['slides', 'The three steps', 'What to say first.'],
+      ['quiz', 'Try it', null],
+    ])
+    await save(author.id, id, 2, { slides })
+    expect(await save(author.id, id, 3, { labels: { slides: { description: null } } })).toMatchObject({ success: true })
+    expect(await names()).toEqual([
+      ['slides', 'The three steps', null],
+      ['quiz', 'Try it', null],
+    ])
+    for (const title of ['x'.repeat(81), '  '])
+      expect(await save(author.id, id, 4, { labels: { quiz: { title } } })).toMatchObject({ error: 'invalid' })
+    // The database holds the same limits.
+    const long = await author.client
+      .from('lesson_activities')
+      .update({ title: 'x'.repeat(81) })
+      .eq('lesson_id', id)
+    expect(long.error?.code).toBe('23514')
+  })
+
   it('keeps a question and its choices by id, in a new order', async () => {
     const author = await newCaller()
     const id = await lesson(author.id)

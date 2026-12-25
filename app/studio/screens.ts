@@ -214,9 +214,9 @@ const defs = {
   },
   'lesson-review': {
     title: 'Admin review of a shared lesson',
-    states: ['waiting', 'decline', 'remove', 'failed', 'published'],
+    states: ['waiting', 'decline', 'remove', 'failed', 'revoked', 'published'],
   },
-  'access-lost': { title: 'Access lost', states: ['lost'] },
+  'access-lost': { title: 'Access lost', states: ['lost', 'account'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
   profile: {
     title: 'Profile',

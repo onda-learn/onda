@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -35,6 +35,14 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 ## What counts as an activity
 
 Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
+
+An activity can have a title and a short description. Both are optional. They help a learner find a part of the lesson, and they tell [Mây](companion.md) what each part covers.
+
+- A title holds at most 80 characters and a description at most 200.
+- The author names the slides and the quiz of a draft, by hand or with Mây.
+- A learner sees both on a video and on slides. On a quiz, a learner sees only the title.
+- A quiz title should not hint at an answer.
+- An admin who reviews the lesson sees both on every activity.
 
 A lesson records the language of its content. A new draft takes the author's interface language. The author cannot choose another in Onda.
 

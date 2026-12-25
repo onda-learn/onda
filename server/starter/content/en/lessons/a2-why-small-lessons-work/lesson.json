@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "What makes a small lesson stay",
+      "description": "What microlearning means, and three things that help you remember.",
       "url": "https://www.youtube.com/watch?v=b5o-dC3B6mQ",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Spot microlearning",
+      "description": "Three short cases on remembering what you learn.",
       "questions": [
         {
           "prompt": "A colleague says: \"My lessons are only three minutes, so I'll remember them.\" What is missing?",

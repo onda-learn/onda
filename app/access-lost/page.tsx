@@ -7,7 +7,7 @@ export default function Page() {
   return (
     <ScreenShell>
       <SignOutOnMount />
-      <AccessLostView lessonsHref="/lessons" />
+      <AccessLostView lost="account" backHref="/sign-in" />
     </ScreenShell>
   )
 }

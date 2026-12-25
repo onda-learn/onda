@@ -53,6 +53,17 @@ it.each([
   for (const route of ['slides', 'video', 'quiz']) expect(html).toContain('href="/studio/' + route + '"')
 })
 
+it.each([
+  ['video', Video, 'ready', 'Watch the question land'],
+  ['slides', Slides, 'preview', drafted.labels.slides!.title],
+  ['quiz', Quiz, 'question', 'Spot the open question'],
+  ['quiz preview', Quiz, 'preview', drafted.labels.quiz!.title],
+] as const)('names the step on the %s and on its segment of the bar', async (_, page, state, title) => {
+  const html = await render(page, state)
+  expect(html).toContain(`>${title}</`)
+  expect(html).toMatch(new RegExp(`aria-label="Open step \\d: ${title}"`))
+})
+
 it('uses the localized summary and omits the map for a standalone lesson', async () => {
   const html = await render(Summary, 'standalone', 'vi')
   expect(html).toContain(vi.summary.headline.replace('{title}', lesson.lessonTitle))

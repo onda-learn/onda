@@ -1,9 +1,10 @@
 import { drafted } from '../draft/_data/draft'
+import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { MayChat } from '@/features/companion/components/may-chat'
 import { QuizView } from '@/features/learning/components/quiz-view'
 import type { QuizPhase } from '@/features/learning/quiz-state'
-import { activityHrefs, previewHrefs } from '../_lib/activities'
+import { activityHrefs, activityTitles, previewHrefs } from '../_lib/activities'
 import { LessonFrame } from '../_lib/lesson-frame'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf, type StateOf } from '../screens'
@@ -29,6 +30,7 @@ export default async function Page({ searchParams }: StudioProps) {
   const { phase, selected, feedback } = PHASE[state]
   const preview = state === 'preview'
   const hrefs = preview ? previewHrefs : activityHrefs
+  const titles = preview ? [drafted.labels.slides!.title, drafted.labels.quiz!.title] : activityTitles
   const question = drafted.questions[0]!
   const may = cardFor('quiz', state, 'question')
   return (
@@ -38,7 +40,9 @@ export default async function Page({ searchParams }: StudioProps) {
         total={hrefs.length}
         completed={preview ? [false, false] : [true, true, false]}
         hrefs={hrefs}
+        titles={titles}
       />
+      <ActivityLabel as="p" title={titles.at(-1)} className="mb-3" />
       <QuizView
         key={state}
         quiz={

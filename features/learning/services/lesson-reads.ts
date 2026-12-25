@@ -30,6 +30,8 @@ export type LessonActivity = {
   id: string
   kind: (typeof KINDS)[number]
   position: number
+  title: string | null
+  description: string | null
   video: VideoContent | null
   slides: Slide[]
   questions: LessonQuestion[]
@@ -155,7 +157,11 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
   if (!lesson.data) return fail('not_found')
 
   const [activities, questions, progress, attempts, placement, author] = await Promise.all([
-    client.from('lesson_activities').select('id, kind, position, content').eq('lesson_id', lessonId).order('position'),
+    client
+      .from('lesson_activities')
+      .select('id, kind, position, title, description, content')
+      .eq('lesson_id', lessonId)
+      .order('position'),
     client
       .from('quiz_questions')
       .select('id, activity_id, position, content')
@@ -195,6 +201,8 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
           id: a.id,
           kind,
           position: a.position,
+          title: a.title,
+          description: a.description,
           video: video?.success ? video.data : null,
           slides: slides?.success ? slides.data.slides : [],
           questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],

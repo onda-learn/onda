@@ -163,7 +163,11 @@ describe('copy_lesson (E11-REQ-46)', () => {
   async function sourceLesson(status: 'shared' | 'published') {
     const tree = await lessonTree({ authorId: c.member.id })
     const fileId = await newFile()
-    await update('lesson_activities', { id: tree.videoId }, { transcript: [{ start: 0, text: 'Hi' }] })
+    await update(
+      'lesson_activities',
+      { id: tree.videoId },
+      { transcript: [{ start: 0, text: 'Hi' }], title: 'Watch', description: 'What to look for.' },
+    )
     const slides = (
       await insert('lesson_activities', {
         lesson_id: tree.lessonId,
@@ -241,12 +245,13 @@ describe('copy_lesson (E11-REQ-46)', () => {
         (
           await service
             .from('lesson_activities')
-            .select('id, kind, position, content, transcript')
+            .select('id, kind, position, title, description, content, transcript')
             .eq('lesson_id', lessonId)
             .order('position')
         ).data ?? []
       const [from, to] = [await kinds(src.lessonId), await kinds(id)]
       expect(to.map((a) => [a.kind, a.position])).toEqual(from.map((a) => [a.kind, a.position]))
+      expect(to[0]).toMatchObject({ title: 'Watch', description: 'What to look for.' })
       expect(to.some((a) => from.some((b) => b.id === a.id))).toBe(false)
       expect(to[0]!.transcript).toEqual([{ start: 0, text: 'Hi' }])
       const [oldSlides, newSlides] = [

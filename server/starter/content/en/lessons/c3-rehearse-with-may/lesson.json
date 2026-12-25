@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Try a conversation before it counts",
+      "description": "How a role play starts, how it runs, and an example.",
       "url": "https://www.youtube.com/watch?v=viZFa9pm1sM",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "How a role play goes",
+      "description": "Three questions on starting, taking turns and ending.",
       "questions": [
         {
           "prompt": "When can you start a role play with Mây?",

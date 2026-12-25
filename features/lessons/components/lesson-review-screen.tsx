@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import type { LessonView } from '@/features/learning/services/lesson-reads'
+import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
 import { DraftExtras } from '@/features/lessons/components/draft-extras'
@@ -39,6 +40,7 @@ export function LessonReviewScreen({
   backHref = '/profile',
   deciding = null,
   failed = false,
+  lostRight = false,
 }: {
   lesson: LessonView
   keys: Record<string, ReviewKey>
@@ -52,6 +54,7 @@ export function LessonReviewScreen({
   // The step that shows first. For a mock.
   deciding?: 'decline' | 'remove' | null
   failed?: boolean
+  lostRight?: boolean
 }) {
   const t = useTranslations('lessonReview')
   const router = useRouter()
@@ -61,6 +64,7 @@ export function LessonReviewScreen({
   const [note, setNote] = useState('')
   const [error, setError] = useState(failed)
   const [gone, setGone] = useState(false)
+  const [revoked, setRevoked] = useState(lostRight)
   const [busy, setBusy] = useState(false)
 
   async function answer(run: () => Promise<Result<null>>) {
@@ -68,6 +72,11 @@ export function LessonReviewScreen({
     setError(false)
     const result = await run().finally(() => setBusy(false))
     if (result.success) return router.push(backHref)
+    // The admin right is gone, not the session. A suspended member leaves when they next open a page.
+    if (result.error === 'forbidden') {
+      setStep(null)
+      return setRevoked(true)
+    }
     if (redirectOnLoss(result.error)) return
     // A lesson another admin answered first, or one that is gone, is not a failure to retry.
     if (result.error === 'not_found') return setGone(true)
@@ -92,7 +101,10 @@ export function LessonReviewScreen({
       <ol className="mt-4 flex flex-col gap-6">
         {lesson.activities.map((a) => (
           <li key={a.id} className="flex flex-col gap-3">
-            <h2 className="text-lg font-bold">{t(a.kind)}</h2>
+            <div>
+              <h2 className="text-lg font-bold">{t(a.kind)}</h2>
+              <ActivityLabel as="h3" title={a.title} description={a.description} className="mt-1" />
+            </div>
             {a.kind === 'video' && (
               <p className="text-base break-all">{a.video?.source === 'link' ? a.video.url : t('uploadedVideo')}</p>
             )}
@@ -139,45 +151,53 @@ export function LessonReviewScreen({
         <DraftExtras flashcards={flashcards ?? []} notes={notes ?? []} notesHint={t('notesPrivate')} heading="h2" />
       </div>
 
-      <Footer>
-        {waiting && step !== 'decline' && (
-          <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>
-            {t('approve')}
-          </PrimaryAction>
-        )}
-        {step === 'decline' ? (
-          <form
-            className="flex flex-col gap-1.5"
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (trimmed) void answer(() => actions.decline(lesson.id, trimmed))
-            }}
-          >
-            <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>
-            <textarea
-              id={`${ids}-note`}
-              rows={4}
-              value={note}
-              maxLength={MAX_NOTE}
-              aria-describedby={`${ids}-hint`}
-              autoFocus
-              onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 text-base"
-            />
-            <p id={`${ids}-hint`} className="text-sm text-muted">
-              {t('noteHint')}
-            </p>
-            <PrimaryAction submit disabled={busy || !trimmed}>
-              {t('decline')}
+      {revoked ? (
+        <Footer>
+          <StateNotice tone="warning" alert>
+            {t('revoked')}
+          </StateNotice>
+        </Footer>
+      ) : (
+        <Footer>
+          {waiting && step !== 'decline' && (
+            <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>
+              {t('approve')}
             </PrimaryAction>
-            <QuietAction onClick={() => setStep(null)}>{t('cancel')}</QuietAction>
-          </form>
-        ) : (
-          waiting && <QuietAction onClick={() => setStep('decline')}>{t('decline')}</QuietAction>
-        )}
-        <QuietAction href={learnerHref}>{t('tryIt')}</QuietAction>
-        <QuietAction onClick={() => setStep('remove')}>{t('remove')}</QuietAction>
-      </Footer>
+          )}
+          {step === 'decline' ? (
+            <form
+              className="flex flex-col gap-1.5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (trimmed) void answer(() => actions.decline(lesson.id, trimmed))
+              }}
+            >
+              <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>
+              <textarea
+                id={`${ids}-note`}
+                rows={4}
+                value={note}
+                maxLength={MAX_NOTE}
+                aria-describedby={`${ids}-hint`}
+                autoFocus
+                onChange={(e) => setNote(e.target.value)}
+                className="w-full rounded-2xl border-2 border-line bg-surface px-3.5 py-2.5 text-base"
+              />
+              <p id={`${ids}-hint`} className="text-sm text-muted">
+                {t('noteHint')}
+              </p>
+              <PrimaryAction submit disabled={busy || !trimmed}>
+                {t('decline')}
+              </PrimaryAction>
+              <QuietAction onClick={() => setStep(null)}>{t('cancel')}</QuietAction>
+            </form>
+          ) : (
+            waiting && <QuietAction onClick={() => setStep('decline')}>{t('decline')}</QuietAction>
+          )}
+          <QuietAction href={learnerHref}>{t('tryIt')}</QuietAction>
+          <QuietAction onClick={() => setStep('remove')}>{t('remove')}</QuietAction>
+        </Footer>
+      )}
 
       <Dialog open={step === 'remove'} onOpenChange={(open) => !open && setStep(null)}>
         <DialogContent className="bg-surface p-5">

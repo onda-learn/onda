@@ -77,7 +77,7 @@ export async function declineLesson(
 }
 
 // An admin removes any shared or published lesson. The policy checks the right in the current row, so a revoked
-// admin matches nothing.
+// admin matches nothing. They read that the right is gone, not that the lesson is.
 export async function removeLessonAsAdmin(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
@@ -89,10 +89,11 @@ export async function removeLessonAsAdmin(client: Client, memberId: string, less
     .eq('is_deleted', false)
     .select('id')
   if (error) return moveFailure('removeLessonAsAdmin', error)
-  return data.length > 0 ? ok(null) : fail('not_found')
+  if (data.length > 0) return ok(null)
+  return fail((await isAdminNow(client, memberId)) ? 'not_found' : 'forbidden')
 }
 
-// Whether the member is an admin now. Only a link depends on it: every answer is checked again in the database.
+// Whether the member is an admin now. It grants nothing: every answer is checked again in the database.
 export async function isAdminNow(client: Client, memberId: string): Promise<boolean> {
   const { data } = await client.from('members').select('is_admin').eq('id', memberId).maybeSingle()
   return data?.is_admin === true

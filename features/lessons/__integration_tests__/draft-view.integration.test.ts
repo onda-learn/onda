@@ -17,6 +17,8 @@ describe('getDraftView (E11-REQ-26)', () => {
       lesson_id: id,
       kind: 'slides',
       position: 1,
+      title: 'The steps',
+      description: 'What to say.',
       content: { slides: [{ id: slideId, layout: 'title', title: 'Hello' }] },
     })
     const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2 })).id as string
@@ -64,6 +66,7 @@ describe('getDraftView (E11-REQ-26)', () => {
         title: 'T',
         goal: 'G',
         slides: [{ id: slideId, layout: 'title', title: 'Hello' }],
+        labels: { slides: { title: 'The steps', description: 'What to say.' }, quiz: { title: '', description: '' } },
         questions: [
           {
             id: q,

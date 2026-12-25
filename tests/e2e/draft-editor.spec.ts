@@ -102,6 +102,9 @@ test('an author edits the title, a slide and the correct choice, adds, moves and
   await page.keyboard.press('ControlOrMeta+a')
   await page.keyboard.type('Feedback that helps')
 
+  // The slides come first, then the quiz: each can have a name and a description.
+  await form.getByLabel(m('draft.fieldPartTitle')).first().fill('The steps')
+  await form.getByLabel(m('draft.fieldPartDescription')).last().fill('Two short cases.')
   await slideField(page, 1, m('draft.fieldTitle')).fill('Slide A, changed')
   await form
     .getByRole('radio', { name: new RegExp(m('draft.isCorrect')) })
@@ -123,6 +126,8 @@ test('an author edits the title, a slide and the correct choice, adds, moves and
 
   await page.reload()
   await expect(draftPanel(page)).toContainText('Feedback that helps')
+  await expect(draftPanel(page)).toContainText('The steps')
+  await expect(draftPanel(page)).toContainText('Two short cases.')
   expect(await stored('lessons', { id: d.id })).toMatchObject({ title: 'Feedback that helps', version: 2 })
   const after = await slidesOf(d.id)
   expect(after.map((s) => s.title)).toEqual(['Slide C', 'Slide A, changed'])

@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Thử cuộc trò chuyện trước khi vào thật",
+      "description": "Màn đóng vai bắt đầu ra sao, diễn ra thế nào, kèm một ví dụ.",
       "url": "https://www.youtube.com/watch?v=sc9MT8878N4",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Một màn đóng vai diễn ra thế nào",
+      "description": "Ba câu hỏi về mở đầu, lượt nói và kết thúc.",
       "questions": [
         {
           "prompt": "Khi nào bạn bắt đầu thử đóng vai với Mây được?",

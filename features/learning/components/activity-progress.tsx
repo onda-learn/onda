@@ -7,11 +7,13 @@ export function ActivityProgress({
   total,
   completed,
   hrefs,
+  titles,
 }: {
   current: number
   total: number
   completed?: boolean[]
   hrefs?: string[]
+  titles?: (string | null)[]
 }) {
   const t = useTranslations('lesson')
   return (
@@ -27,11 +29,12 @@ export function ActivityProgress({
             />
           )
           const href = hrefs?.[i]
+          const title = titles?.[i]
           return href ? (
             <a
               key={i}
               href={href}
-              aria-label={t('openActivity', { n: i + 1 })}
+              aria-label={title ? t('openActivityNamed', { n: i + 1, title }) : t('openActivity', { n: i + 1 })}
               aria-current={i === current - 1 ? 'step' : undefined}
               className="flex min-h-11 flex-1 items-center"
             >

@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Tìm điều bạn có thể dạy",
+      "description": "Vì sao mẹo nhỏ đáng truyền lại, và ba câu hỏi để tìm ra điều của bạn.",
       "url": "https://www.youtube.com/watch?v=j-4OyKekejs",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Điều gì đáng truyền lại",
+      "description": "Ba tình huống ngắn về việc chia sẻ điều bạn biết.",
       "questions": [
         {
           "prompt": "Một đồng nghiệp nói: “Tôi đâu phải chuyên gia. Tôi chẳng có gì để dạy.” Bạn sẽ hỏi họ câu gì?",

@@ -99,6 +99,7 @@
     "captions": "Captions",
     "captionsOff": "Off",
     "openActivity": "Open step {n}",
+    "openActivityNamed": "Open step {n}: {title}",
     "playNext": "Next video",
     "preview": "Preview. Nothing you do here is saved.",
     "startQuiz": "Take the quiz",
@@ -173,7 +174,6 @@
     "good": "Good",
     "easy": "Easy",
     "next": "Next",
-    "watchVideo": "Watch the video",
     "backToReview": "Back to review",
     "doneTitle": "Review done",
     "doneBody": "Nicely done. That’s it for now.",
@@ -185,6 +185,11 @@
     "title": "This lesson is unavailable",
     "body": "Pick another lesson to carry on.",
     "back": "Back to lessons"
+  },
+  "accountLost": {
+    "title": "Your access to Onda has ended",
+    "body": "Ask your Onda manager for help.",
+    "back": "Go to sign-in"
   },
   "privacy": {
     "title": "Who can see your progress",
@@ -284,6 +289,7 @@
     "open": "Review",
     "error": "Couldn’t do that. Try again.",
     "gone": "Someone already answered this lesson.",
+    "revoked": "You can no longer review lessons.",
     "notesPrivate": "Only the author and reviewers see notes."
   },
   "draft": {
@@ -321,6 +327,8 @@
     "fixFields": "Fill the marked fields. Nothing can be blank.",
     "basics": "Title and goal",
     "fieldLessonTitle": "Title",
+    "fieldPartTitle": "Name of this part (optional)",
+    "fieldPartDescription": "Short description (optional)",
     "count": "{n}/{max}",
     "add": "Add",
     "remove": "Remove",

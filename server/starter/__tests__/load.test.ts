@@ -67,6 +67,10 @@ describe.each(['en', 'vi'] as const)('the %s starter course', (language) => {
       expect(l.captions.map((c) => c.language)).toEqual([language === 'en' ? 'vi' : 'en'])
       expect(l.questions).toHaveLength(3)
       expect(l.flashcards.length).toBeGreaterThan(0)
+      for (const a of l.activities) {
+        expect(a.title, `${l.lesson.key} ${a.kind}`).toMatch(/^.{1,80}$/)
+        expect(a.description, `${l.lesson.key} ${a.kind}`).toMatch(/^.{1,200}$/)
+      }
     }
   })
 })

@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Review, streak and My Ocean",
+      "description": "How questions come back, how to rate them, and what grows on your reef.",
       "url": "https://www.youtube.com/watch?v=8wm3ZKh1QGc",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Coming back to learn",
+      "description": "Three questions on review, ratings and days away.",
       "questions": [
         {
           "prompt": "You were away for ten days. What is waiting for you in review?",

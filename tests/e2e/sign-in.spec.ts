@@ -140,7 +140,7 @@ test('a suspended member is refused at sign-in', async ({ page }) => {
   const who = await newMember({ status: 'suspended' })
   await signIn(page, who)
   await expect(page).toHaveURL(/\/access-lost$/)
-  await heading(page, en.accessLost!.title!)
+  await heading(page, en.accountLost!.title!)
   await page.goto('/lessons')
   await expect(page).toHaveURL(/\/sign-in$/)
 })
@@ -152,7 +152,7 @@ test('a member suspended during a session sees the access-lost view on the next 
   await setMember(who.id, { status: 'suspended' })
   await page.reload()
   await expect(page).toHaveURL(/\/access-lost$/)
-  await heading(page, en.accessLost!.title!)
+  await heading(page, en.accountLost!.title!)
 })
 
 test('the header shows the Onda wordmark', async ({ page }) => {

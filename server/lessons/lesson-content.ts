@@ -47,6 +47,9 @@ export const slidesContentSchema = z
     path: ['slides'],
   })
 
+// What an activity is called and what it holds, for a learner who looks for a part. Both are optional.
+export const activityLabelLimits = { title: 80, description: 200 } as const
+
 const text = z.string().refine((s) => s.trim() !== '', 'must not be blank')
 
 export const singleChoiceQuestionSchema = z

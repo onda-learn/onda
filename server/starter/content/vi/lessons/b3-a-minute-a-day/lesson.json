@@ -7,6 +7,8 @@
   "activities": [
     {
       "kind": "video",
+      "title": "Ôn tập, chuỗi ngày học và Đại dương của tôi",
+      "description": "Câu hỏi quay lại thế nào, cách đánh giá, và điều gì lớn lên trên rạn san hô.",
       "url": "https://www.youtube.com/watch?v=k01sck51s4Y",
       "transcript": "transcript.srt",
       "captions": {
@@ -15,6 +17,8 @@
     },
     {
       "kind": "quiz",
+      "title": "Quay lại để học",
+      "description": "Ba câu hỏi về ôn tập, đánh giá và những ngày vắng.",
       "questions": [
         {
           "prompt": "Bạn vắng mười ngày. Phần ôn tập có gì đang chờ bạn?",

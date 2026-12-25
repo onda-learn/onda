@@ -39,6 +39,7 @@ export async function saveMemberDraft(
     p_basics: args.basics ?? null,
     p_slides: args.slides ?? null,
     p_questions: args.questions ?? null,
+    p_labels: args.labels ?? null,
   } as never)
   if (saved.error) {
     if (saved.error.code === sqlstates.draftVersionStale) return { success: false, error: 'conflict' }

@@ -131,8 +131,8 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
       wrongDone = true
       await page.getByRole('button', { name: /Wrong/ }).click()
       await page.getByRole('button', { name: m('quiz.check'), exact: true }).click()
-      // The video before that quiz, then the next item.
-      await expect(page.getByRole('link', { name: new RegExp(m('dailyReview.watchVideo')) })).toHaveAttribute(
+      // The activity before that quiz, then the next item.
+      await expect(page.getByRole('link', { name: new RegExp(m('quiz.replay')) })).toHaveAttribute(
         'href',
         `/lessons/${lesson.lessonId}/1?from=review`,
       )

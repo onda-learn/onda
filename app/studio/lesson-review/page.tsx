@@ -17,6 +17,7 @@ export default async function Page({ searchParams }: StudioProps) {
         waiting={state !== 'published'}
         deciding={state === 'decline' ? 'decline' : state === 'remove' ? 'remove' : null}
         failed={state === 'failed'}
+        lostRight={state === 'revoked'}
       />
     </ScreenShell>
   )

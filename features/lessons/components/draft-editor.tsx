@@ -21,11 +21,13 @@ import {
   toEdit,
   toParts,
   type EditDraft,
+  type EditLabels,
   type Layout,
 } from '@/features/lessons/draft-form'
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
+import { activityLabelLimits } from '@/server/lessons/lesson-content'
 import type { DraftParts, SaveResult } from '@/server/lessons/save-draft'
 import type { ErrorCode, Result } from '@/server/result'
 
@@ -100,6 +102,8 @@ export function DraftEditor({
       <SlidesSection
         id={id}
         slides={edit.slides}
+        label={edit.labels.slides}
+        onLabel={(slides) => setEdit({ ...edit, labels: { ...edit.labels, slides } })}
         previews={previews}
         imageUrls={draft.imageUrls}
         upload={upload}
@@ -111,6 +115,8 @@ export function DraftEditor({
       <QuizSection
         id={id}
         questions={edit.questions}
+        label={edit.labels.quiz}
+        onLabel={(quiz) => setEdit({ ...edit, labels: { ...edit.labels, quiz } })}
         stale={staleExplanations(edit, base)}
         bad={bad}
         off={off}
@@ -273,6 +279,42 @@ function BasicsSection({
   )
 }
 
+// The optional name and short description of one part.
+function LabelFields({
+  label,
+  bad,
+  off,
+  onChange,
+}: {
+  label: EditLabels['slides']
+  bad: (path: string) => boolean
+  off: boolean
+  onChange: (label: EditLabels['slides']) => void
+}) {
+  const t = useTranslations('draft')
+  return (
+    <>
+      <Field
+        label={t('fieldPartTitle')}
+        value={label.title}
+        max={activityLabelLimits.title}
+        invalid={bad('title')}
+        disabled={off}
+        onChange={(title) => onChange({ ...label, title })}
+      />
+      <Field
+        label={t('fieldPartDescription')}
+        value={label.description}
+        max={activityLabelLimits.description}
+        multiline
+        invalid={bad('description')}
+        disabled={off}
+        onChange={(description) => onChange({ ...label, description })}
+      />
+    </>
+  )
+}
+
 // Move up, move down and delete for one slide or question.
 function ItemControls<T>({
   name,
@@ -312,6 +354,8 @@ function ItemControls<T>({
 function SlidesSection({
   id,
   slides,
+  label,
+  onLabel,
   previews,
   imageUrls,
   upload,
@@ -322,6 +366,8 @@ function SlidesSection({
 }: {
   id: string
   slides: EditDraft['slides']
+  label: EditLabels['slides']
+  onLabel: (label: EditLabels['slides']) => void
   previews: Record<string, string>
   imageUrls: DraftView['imageUrls']
   upload: DraftActions['uploadImage']
@@ -336,6 +382,7 @@ function SlidesSection({
       <h3 id={`${id}-slides`} className="text-lg font-bold">
         {t('slides')}
       </h3>
+      {slides.length > 0 && <LabelFields label={label} bad={bad('labels.slides.')} off={off} onChange={onLabel} />}
       {slides.length === 0 && <p className="text-base text-muted">{t('noSlides')}</p>}
       <ol className="flex flex-col gap-3">
         {slides.map((slide, i) => {
@@ -421,6 +468,8 @@ function AddSlide({
 function QuizSection({
   id,
   questions,
+  label,
+  onLabel,
   stale,
   bad,
   off,
@@ -428,6 +477,8 @@ function QuizSection({
 }: {
   id: string
   questions: EditDraft['questions']
+  label: EditLabels['quiz']
+  onLabel: (label: EditLabels['quiz']) => void
   stale: ReturnType<typeof staleExplanations>
   bad: (prefix: string) => (path: string) => boolean
   off: boolean
@@ -439,6 +490,7 @@ function QuizSection({
       <h3 id={`${id}-quiz`} className="text-lg font-bold">
         {t('quiz')}
       </h3>
+      {questions.length > 0 && <LabelFields label={label} bad={bad('labels.quiz.')} off={off} onChange={onLabel} />}
       {questions.length === 0 && <p className="text-base text-muted">{t('noQuiz')}</p>}
       <ol className="flex flex-col gap-3">
         {questions.map((q, i) => (

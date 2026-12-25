@@ -99,6 +99,7 @@
     "captions": "Phụ đề",
     "captionsOff": "Tắt",
     "openActivity": "Mở bước {n}",
+    "openActivityNamed": "Mở bước {n}: {title}",
     "playNext": "Video tiếp theo",
     "preview": "Xem trước. Những gì bạn làm ở đây không được lưu.",
     "startQuiz": "Làm quiz",
@@ -173,7 +174,6 @@
     "good": "Vừa",
     "easy": "Dễ",
     "next": "Tiếp",
-    "watchVideo": "Xem lại video",
     "backToReview": "Về phiên ôn",
     "doneTitle": "Ôn xong rồi",
     "doneBody": "Bạn làm tốt lắm. Tạm thế là đủ.",
@@ -185,6 +185,11 @@
     "title": "Bạn không còn xem được bài này",
     "body": "Bạn chọn bài khác để học tiếp nhé.",
     "back": "Về bài học"
+  },
+  "accountLost": {
+    "title": "Bạn không còn vào được Onda",
+    "body": "Nhờ người quản lý Onda hỗ trợ bạn nhé.",
+    "back": "Về trang đăng nhập"
   },
   "privacy": {
     "title": "Ai xem được tiến độ của bạn",
@@ -223,8 +228,8 @@
     "untitled": "Chưa có tên",
     "draft": "Bản nháp",
     "waiting": "Đang chờ duyệt",
-    "declined": "Chưa được duyệt",
-    "declinedNote": "Chưa được duyệt: {note}",
+    "declined": "Bị từ chối",
+    "declinedNote": "Bị từ chối: {note}",
     "published": "Đã xuất bản",
     "delete": "Xóa",
     "cancel": "Hủy",
@@ -265,7 +270,7 @@
     "sharedOn": "{date}",
     "untitled": "Chưa có tên",
     "waiting": "Đang chờ duyệt",
-    "declined": "Chưa được duyệt",
+    "declined": "Bị từ chối",
     "published": "Đã xuất bản",
     "tryIt": "Mở như người học",
     "video": "Video",
@@ -284,6 +289,7 @@
     "open": "Duyệt bài",
     "error": "Chưa làm được. Bạn thử lại nhé.",
     "gone": "Đã có người trả lời bài học này.",
+    "revoked": "Bạn không còn quyền duyệt bài học.",
     "notesPrivate": "Chỉ tác giả và người duyệt bài xem được ghi chú."
   },
   "draft": {
@@ -321,6 +327,8 @@
     "fixFields": "Điền các ô được đánh dấu. Không để trống.",
     "basics": "Tên và mục tiêu",
     "fieldLessonTitle": "Tên bài",
+    "fieldPartTitle": "Tên phần này (không bắt buộc)",
+    "fieldPartDescription": "Mô tả ngắn (không bắt buộc)",
     "count": "{n}/{max}",
     "add": "Thêm",
     "remove": "Bỏ",

@@ -20,7 +20,9 @@ export type DraftQuestion = {
   prompt: string
   choices: { id: string; text: string; correct: boolean; explanation: string }[]
 }
-// `unmet`: the rules that stop the lesson from being shared, as the saved draft stands (E11-REQ-35). `imageUrls`: a signed link for each slide that has a picture, by slide id.
+// The title and the description of one activity. '' when it has none.
+export type DraftLabel = { title: string; description: string }
+// `labels`: null for a kind the draft has no activity of yet. `unmet`: the rules that stop the lesson from being shared, as the saved draft stands (E11-REQ-35). `imageUrls`: a signed link for each slide that has a picture, by slide id.
 export type DraftView = {
   id: string
   version: number
@@ -28,6 +30,7 @@ export type DraftView = {
   goal: string
   slides: Slide[]
   questions: DraftQuestion[]
+  labels: { slides: DraftLabel | null; quiz: DraftLabel | null }
   flashcards: DraftFlashcard[]
   notes: DraftNote[]
   unmet: PublicationRule[]
@@ -64,7 +67,11 @@ export async function getDraftView(
   if (lesson.error) return unavailable('lesson', lesson.error)
   if (!lesson.data) return fail('not_found')
   const [activities, questions, keys, extras] = await Promise.all([
-    client.from('lesson_activities').select('id, kind, content, file_id').eq('lesson_id', lessonId).order('position'),
+    client
+      .from('lesson_activities')
+      .select('id, kind, title, description, content, file_id')
+      .eq('lesson_id', lessonId)
+      .order('position'),
     client.from('quiz_questions').select('id, activity_id, content').eq('lesson_id', lessonId).order('position'),
     client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId),
     readLessonExtras(client, lessonId),
@@ -73,6 +80,10 @@ export async function getDraftView(
   if (extras.error) return unavailable('parts', extras.error)
   const deck = slidesContentSchema.safeParse(activities.data!.find((a) => a.kind === 'slides')?.content)
   const keyOf = new Map(keys.data!.map((k) => [k.question_id, singleChoiceKeySchema.safeParse(k.key)]))
+  const labelOf = (kind: string) => {
+    const a = activities.data!.find((x) => x.kind === kind)
+    return a ? { title: a.title ?? '', description: a.description ?? '' } : null
+  }
   const slides = deck.success ? deck.data.slides : []
   // The same rules as sharing, over what is saved. A lesson that names an image is checked against the file's facts.
   const imageFiles = await images.facts(activities.data!.filter((a) => a.kind === 'slides').map((a) => a.content))
@@ -96,6 +107,7 @@ export async function getDraftView(
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
     slides,
+    labels: { slides: labelOf('slides'), quiz: labelOf('quiz') },
     ...extras.data,
     unmet: [...new Set(unmet.map((u) => u.rule))],
     imageUrls: await images.urls(client, memberId, lessonId, slides),
