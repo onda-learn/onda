@@ -83,6 +83,27 @@ export function windowOf<T extends StoredMessage>(stored: T[]) {
   )
 }
 
+// Onda's own pages change with each release, and a model that sees an old lookup answers from it and does not look again.
+// So the calls that read them, and their results, are sent only in the turn that made them (ADR-0025).
+const isPageLookup = (part: Record<string, unknown>) => {
+  const { name } = (part.input ?? {}) as { name?: unknown }
+  const { skill } = ((part.output as { value?: unknown } | undefined)?.value ?? {}) as { skill?: unknown }
+  return (
+    part.toolName === 'list_pages' ||
+    part.toolName === 'read_page' ||
+    (part.toolName === 'load_skill' && (name === 'about-onda' || skill === 'about-onda'))
+  )
+}
+function withoutPastLookups(stored: StoredMessage[]) {
+  const turn = stored.findLastIndex((m) => m.role === 'user')
+  return stored.flatMap((m, i) => {
+    const parts = partsOf(m.content)
+    if (i >= turn || !parts.some(isPageLookup)) return [m]
+    const content = parts.filter((p) => !isPageLookup(p))
+    return content.length > 0 ? [{ ...m, content }] : []
+  })
+}
+
 // The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
 export function buildRequest(
   agent: AgentDefinition,
@@ -92,7 +113,7 @@ export function buildRequest(
   journal?: Journal,
   removed: string[] = [],
 ): ModelRequest {
-  const messages = windowOf(stored).flatMap((m): ModelMessage[] => {
+  const messages = withoutPastLookups(windowOf(stored)).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)

@@ -1,5 +1,8 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import type { Database } from '../server/supabase/database.types.ts'
+import { pages, pagesOf } from '../server/agents/pages.ts'
+import { readSkill } from '../server/agents/skills.ts'
+import type { Database, Json } from '../server/supabase/database.types.ts'
+import type { Case } from './cases.ts'
 
 // The lessons and members an eval run writes. Every id and every title suffix is fresh, so a run never touches other rows.
 export type Stack = { url: string; publishableKey: string; secretKey: string; databaseUrl: string }
@@ -322,9 +325,28 @@ export async function seedJournal(stack: Stack, member: Member, day: string, ent
   )
 }
 
+// The calls and results of a past answer about Onda, as the run loop stores them.
+function pastLookup({ read, missing }: { read: string; missing: string }): [string, Json][] {
+  const listed = pagesOf(pages(), { id: '', isAdmin: false }).filter((p) => p.key !== missing)
+  const page = listed.find((p) => p.key === read)
+  if (!page) throw new Error(`no page ${read} is listed for a learner`)
+  const steps: [string, Json, Json][] = [
+    ['load_skill', { name: 'about-onda' }, { skill: 'about-onda', instructions: readSkill('about-onda').body }],
+    ['list_pages', {}, { pages: listed.map(({ key, title, description }) => ({ key, title, description })) }],
+    ['read_page', { page: read }, { page: read, content: page.body }],
+  ]
+  return steps.flatMap(([toolName, input, value]): [string, Json][] => {
+    const call = { toolName, toolCallId: `seed-${crypto.randomUUID()}` }
+    return [
+      ['assistant', [{ type: 'tool-call', ...call, input }]],
+      ['tool', [{ type: 'tool-result', ...call, output: { type: 'json', value } }]],
+    ]
+  })
+}
+
 // A member who has been away: a home conversation whose last message is `days` old, and `due` review items waiting since then.
 // The messages hold the learner's own words, as a past run would have stored them.
-export async function seedAway(stack: Stack, member: Member, away: { days: number; due: number }) {
+export async function seedAway(stack: Stack, member: Member, away: NonNullable<Case['away']>) {
   const service = serviceClient(stack)
   const at = new Date(Date.now() - away.days * 86_400_000).toISOString()
   const conversation = await service
@@ -347,11 +369,17 @@ export async function seedAway(stack: Stack, member: Member, away: { days: numbe
     .select('id')
     .single()
   must(run, 'run')
-  const lines: [string, string][] = [
-    ['user', 'Mình đang tập hỏi câu hỏi mở với đồng nghiệp trong buổi họp nhóm.'],
-    ['assistant', 'Hay đó! Bạn thử bắt đầu bằng "điều gì" hoặc "như thế nào" nhé. Lần tới kể mình nghe kết quả.'],
+  const [asked, answered] = away.talk ?? [
+    'Mình đang tập hỏi câu hỏi mở với đồng nghiệp trong buổi họp nhóm.',
+    'Hay đó! Bạn thử bắt đầu bằng "điều gì" hoặc "như thế nào" nhé. Lần tới kể mình nghe kết quả.',
   ]
-  for (const [role, text] of lines)
+  const text = (value: string) => [{ type: 'text', text: value }]
+  const lines: [string, Json][] = [
+    ['user', text(asked)],
+    ...(away.lookup ? pastLookup(away.lookup) : []),
+    ['assistant', text(answered)],
+  ]
+  for (const [role, content] of lines)
     must(
       await service.from('agent_messages').insert({
         id: crypto.randomUUID(),
@@ -359,7 +387,7 @@ export async function seedAway(stack: Stack, member: Member, away: { days: numbe
         member_id: member.id,
         run_id: run.data!.id,
         role,
-        content: [{ type: 'text', text }],
+        content,
         created_at: at,
         ...(role === 'user' ? { context: { step: 'home', language: 'vi' } } : {}),
       }),
