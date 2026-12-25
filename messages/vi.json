@@ -25,11 +25,26 @@
     "resent": "Onda đã gửi mã mới.",
     "otherEmail": "Dùng email khác"
   },
+  "signUp": {
+    "link": "Chưa có tài khoản? Đăng ký",
+    "title": "Đăng ký",
+    "email": "Email công việc",
+    "submit": "Đăng ký",
+    "submitting": "Đang đăng ký…",
+    "passwordHelp": "Onda sẽ gửi liên kết đặt mật khẩu vào email của bạn.",
+    "refused": "Email này không thuộc tổ chức. Bạn nhờ người quản lý Onda gửi lời mời nhé.",
+    "sentTitle": "Bạn kiểm tra email nhé",
+    "sentBody": "Onda đã gửi email đến {email}. Bạn mở liên kết trong email để đặt mật khẩu.",
+    "codeIntro": "Onda đã gửi mã 8 số đến {email}.",
+    "signIn": "Đã có tài khoản? Đăng nhập"
+  },
   "setPassword": {
     "title": "Đặt mật khẩu",
     "displayName": "Tên hiển thị",
     "password": "Mật khẩu",
     "passwordHint": "Chọn mật khẩu bạn chưa dùng ở nơi khác.",
+    "confirmPassword": "Nhập lại mật khẩu",
+    "errorConfirmPassword": "Hai mật khẩu chưa khớp.",
     "submit": "Lưu và tiếp tục",
     "submitting": "Đang lưu…",
     "error": "Mật khẩu cần ít nhất {min} ký tự.",

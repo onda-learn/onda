@@ -303,7 +303,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** all
 - **Prevents:** A hard-coded string, or a locale segment in a route that ADR-0005 forbids.
 - **Rule:** Every interface string comes from a message file through next-intl, without locale routing.
-- **Rule:** The locale resolves in this order: the member's saved choice, the browser language, the installation default.
+- **Rule:** The locale resolves in this order: the member's saved choice, the visitor's choice kept in a cookie, the browser language, the installation default.
 - **Rule:** The first release ships Vietnamese and English.
 - **Rule:** CI fails when a message file lacks a key.
 

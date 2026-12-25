@@ -693,6 +693,34 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"signup_domains": {
+                  Row: {
+                    "created_at": string,"domain": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"domain": string
+                  }
+                  Update: {
+                    "created_at"?: string,"domain"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"signup_requests": {
+                  Row: {
+                    "email": string,"requested_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"requested_at"?: string
+                  }
+                  Update: {
+                    "email"?: string,"requested_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {

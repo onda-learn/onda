@@ -48,4 +48,4 @@ One person with an account in the installation. **Built.**
 - The row and the learning records of a deleted member stay.
 - `status` and the soft-delete trio are independent. Suspension is reversible and marks no removal.
 - An invited person who has not yet signed in already has a row. Supabase Auth holds the invitation state.
-- The language order is the saved `locale`, the browser language, then the installation default ([ADR-0005](../../adr/0005-language-and-time.md)).
+- The saved `locale` comes first in the language order ([ADR-0005](../../adr/0005-language-and-time.md)).

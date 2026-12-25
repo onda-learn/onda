@@ -25,11 +25,26 @@
     "resent": "We sent a new code.",
     "otherEmail": "Use another email"
   },
+  "signUp": {
+    "link": "No account? Sign up",
+    "title": "Sign up",
+    "email": "Work email",
+    "submit": "Sign up",
+    "submitting": "Signing up…",
+    "passwordHelp": "We email you a link to set your password.",
+    "refused": "This email isn’t from your organization. Ask your Onda manager for an invitation.",
+    "sentTitle": "Check your email",
+    "sentBody": "We sent an email to {email}. Its link opens Onda, where you set a password.",
+    "codeIntro": "We sent an 8-digit code to {email}.",
+    "signIn": "Have an account? Sign in"
+  },
   "setPassword": {
     "title": "Set your password",
     "displayName": "Display name",
     "password": "Password",
     "passwordHint": "Pick one you don’t use anywhere else.",
+    "confirmPassword": "Confirm password",
+    "errorConfirmPassword": "The passwords don’t match.",
     "submit": "Save and continue",
     "submitting": "Saving…",
     "error": "Use at least {min} characters.",

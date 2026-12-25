@@ -84,6 +84,12 @@ it('shows the recovery error for a reused password', async () => {
   expect(await render(Password, 'same-password')).toContain(en.setPassword.errorSamePassword)
 })
 
+it('shows a confirmation that differs, and sign-up on a dead link', async () => {
+  expect(await render(Password, 'confirm-error')).toContain(en.setPassword.errorConfirmPassword)
+  expect(await render(Password, 'expired-link-sign-up')).toContain('href="/studio/sign-up"')
+  expect(await render(Password, 'expired-link')).not.toContain('/studio/sign-up')
+})
+
 it('shows the private notes notice during admin review', async () => {
   expect(await render(Review, 'waiting')).toContain(en.lessonReview.notesPrivate)
 })

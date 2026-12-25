@@ -286,7 +286,7 @@
       // Both links open Onda's callback with a token hash (CONTRIBUTING.md, "Email links").
       "template": {
         "invite": {
-          "subject": "Mây mời bạn vào Onda · You are invited to Onda",
+          "subject": "{{ if .Data.signup }}Xác nhận email Onda · Confirm your Onda email{{ else }}Mây mời bạn vào Onda · You are invited to Onda{{ end }}",
           "content_path": "./supabase/templates/invite.html",
         },
         "recovery": {

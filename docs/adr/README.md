@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-25
+updated: 2026-12-26
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -62,6 +62,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0044](0044-member-courses-and-lesson-readers.md) | Let each member own courses, and open a shared lesson to named readers | Accepted |
 | [0045](0045-learning-counts.md) | Count learners for authors and course owners | Accepted |
 | [0046](0046-quiz-question-draw.md) | Draw quiz questions from a random id in the link | Accepted |
+| [0047](0047-sign-up-as-self-service-invitation.md) | Open sign-up as a self-service invitation | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

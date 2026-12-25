@@ -52,5 +52,5 @@ The same account retains its previous permissions.
 
 ## Failures
 
-- If the link fails, request a new email through the operator.
+- If the link fails, request a new email through the operator. A member on a listed domain can also [sign up again](sign-up-with-company-email.md#failures).
 - If the account is suspended, the operator handles [reactivation](change-member-access.md) separately.

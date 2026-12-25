@@ -1,18 +1,19 @@
 import { redirect } from 'next/navigation'
 import { Unavailable } from '@/features/access/components/unavailable'
-import { SetPasswordForm } from '@/features/access/components/set-password-form'
-import { SetPasswordScreen } from '@/features/access/components/set-password-screen'
+import { ExpiredLinkScreen, SetPasswordScreen } from '@/features/access/components/set-password-screen'
 import { currentMember } from '@/features/access/services/current-member'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
+import { isSignUpOpen } from '@/server/privileged/signup-server'
 import { signInMethod } from '@/server/settings/sign-in-method'
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ link?: string; type?: string }> }) {
   const { link, type } = await searchParams
   // The callback sends a link that failed here, with no session behind it.
   if (link === 'invalid') {
+    const signUpHref = (await isSignUpOpen()) ? '/sign-up' : undefined
     return (
       <ScreenShell>
-        <SetPasswordForm status="expired-link" />
+        <ExpiredLinkScreen signUpHref={signUpHref} />
       </ScreenShell>
     )
   }
@@ -29,7 +30,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
   if (recovery && (nameOnly || type !== 'recovery')) redirect('/')
   return (
     <ScreenShell>
-      <SetPasswordScreen recovery={recovery} nameOnly={nameOnly} />
+      <SetPasswordScreen recovery={recovery} nameOnly={nameOnly} languageChoice={member.data.profile.locale === null} />
     </ScreenShell>
   )
 }

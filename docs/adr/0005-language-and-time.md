@@ -3,11 +3,11 @@ title: "ADR-0005: Keep interface language, content language and time zone separa
 type: adr
 id: ADR-0005
 template: decision-record
-version: 1.4.0
+version: 1.5.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 related: [README.md, 0001-nextjs-and-supabase.md]
 tags: [i18n, language, time-zone]
 ---
@@ -47,7 +47,7 @@ Onda targets organizations in more than one country. A team can mix people who r
 
 We will treat interface language, content language and time zone as three independent settings.
 
-1. **Interface language** belongs to the member. The first visit uses the browser's language. If Onda does not support it, the organization's default applies.
+1. **Interface language** belongs to the member. The first visit uses the browser's language. If Onda does not support it, the organization's default applies. A cookie keeps a choice made [before sign-in](../features/account-access.md#language-before-sign-in). The order is the member's saved choice, the cookie, the browser's language, then the default.
 2. **Content language** belongs to each lesson and document. A coach replies in the language of the member's question.
 3. **Time zone** belongs to the organization. It sets the start of a day and the hours for reminders.
 4. The database stores every moment in UTC. Screens convert it for display.

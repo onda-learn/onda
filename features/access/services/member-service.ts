@@ -130,6 +130,7 @@ export async function completeFirstRun(
   client: Client,
   memberId: string,
   { displayName, nickname, avatar, password }: NameInput & { password?: string },
+  visitorLocale?: Locale,
 ): Promise<Result<null>> {
   const access = await getMember(client, memberId)
   if (!access.success) return access
@@ -137,7 +138,9 @@ export async function completeFirstRun(
     const { error } = await client.auth.updateUser({ password })
     if (error) return fail(authFailure(error))
   }
-  return updateOwnRow(client, memberId, { display_name: displayName, nickname, avatar })
+  // The language chosen before first run follows the member; a saved one is never overwritten.
+  const locale = access.data.locale === null ? visitorLocale : undefined
+  return updateOwnRow(client, memberId, { display_name: displayName, nickname, avatar, ...(locale && { locale }) })
 }
 
 export const updateNames = (client: Client, memberId: string, { displayName, nickname }: NamesInput) =>

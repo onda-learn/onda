@@ -17,6 +17,8 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
+| [`signup_domains`](signup-domains.md) | Built | One email domain that may sign up. | Server | The operator |
+| [`signup_requests`](signup-requests.md) | Built | The last accepted sign-up request of one email address. | Server | Server |
 | [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Every member, once it is published. Its readers and course members, once it is shared. | Its creator, while it is a draft. An admin publishes or declines it. |
 | [`lesson_readers`](lesson-readers.md) | Built | One member who accepted the share of one lesson. | That member | That member, through a function |
 | [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
