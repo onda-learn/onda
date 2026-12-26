@@ -1,9 +1,17 @@
-# Onda for agents: one epic. Its id reuses the first PRD epic number, so `14.1` reads as story 1.
+# Onda for agents: epics in build order. Ids reuse PRD epic numbers.
 
 [[epic]]
 id = 14
 slug = "epic-work-through-agent"
 title = "Work in Onda through an agent"
-description = "A member connects their own agent, and the agent writes and shares lessons and builds and manages courses as that member. An admin's agent invites and suspends members. No one edits the database."
-covers = ["CAP-15", "CAP-16", "CAP-17", "CAP-18", "E14", "E15", "E16", "E17"]
+description = "A member connects their own agent, and the agent writes and shares lessons and builds and manages courses as that member. No one edits the database."
+covers = ["CAP-15", "CAP-16", "CAP-17", "E14", "E15", "E16"]
 okrs = ["OKR-8", "OKR-9"]
+
+[[epic]]
+id = 17
+slug = "epic-manage-members-with-agent"
+title = "Manage members with an agent"
+description = "An admin's agent looks up members, invites a person, and suspends or reactivates a member. The admin no longer needs the operator for these tasks."
+covers = ["CAP-18", "E17"]
+after = [{ epic = 14, needs = "the member sign-in, the tool and the skill" }]

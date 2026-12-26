@@ -44,7 +44,7 @@ Counter-measure for OKR-8: a lesson that breaks the [publication rules](../../do
 | E14 | Connect an agent | epic-work-through-agent | OKR-8 |
 | E15 | Write a lesson with an agent | epic-work-through-agent | OKR-8, OKR-9 |
 | E16 | Build a course with an agent | epic-work-through-agent | OKR-8, OKR-9 |
-| E17 | Manage accounts with an agent | epic-work-through-agent | None |
+| E17 | Manage members with an agent | epic-manage-members-with-agent | None |
 
 ## Invariants
 
@@ -93,7 +93,7 @@ The [V1 invariants](../initiative-onda-v1/initiative-onda-v1.md#invariants) stil
 - Decision (2026-12-26): Adopted the draft PRD and the draft architecture spine at the maintainer's request to slice. Both stay drafts until their assumptions are confirmed.
 - Decision (2026-12-26): The maintainer put E14, E15 and E16 of the PRD Epic map in one epic, `epic-work-through-agent`. A story is a user story: one value that can be delivered. The requirement ids keep their PRD epic number.
 - Decision (2026-12-26): Six thin stories in one lane, because every story adds to the tool and the skill. Each is detailed after the `arch-epic`.
-- Decision (2026-12-26): The maintainer added accounts by agent (CAP-18, E17) to the epic as story 7. An admin invites and suspends members. This answers OQ-17: an agent never acts as the operator.
+- Decision (2026-12-26): The maintainer added accounts by agent (CAP-18, E17) as an epic of its own, `epic-manage-members-with-agent`. An admin invites and suspends members. This answers OQ-17: an agent never acts as the operator.
 - Assumption: The bands of OKR-8 and OKR-9 are the PRD's proposal. The maintainer has not confirmed them.
 - Assumption: The maintainer accepts the cost of a stable contract (INV-16) before 1.0.
 - Open question: OQ-18 — Does V1 now say that an agent does the tasks it left to "the next initiative"? Owner: maintainer, before the PRD is final.
