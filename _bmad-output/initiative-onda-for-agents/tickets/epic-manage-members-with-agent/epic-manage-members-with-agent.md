@@ -42,6 +42,7 @@ An admin brings a person into Onda and ends a member's access without the operat
 - **E15-REQ-04 — Suspend:** WHEN an admin's tool suspends a member, Onda shall end that member's access at their next request.
 - **E15-REQ-05 — Reactivate:** WHEN an admin's tool reactivates a suspended member, Onda shall restore that member's access.
 - **E15-REQ-06 — Own account:** IF an admin's tool suspends its own member, THEN the API shall refuse it.
+- **E15-REQ-09 — Another admin:** IF an admin's tool suspends a member who is an admin, THEN the API shall refuse it.
 - **E15-REQ-07 — Not an admin:** IF a tool asks for an account task and its member is no admin, THEN the API shall refuse it.
 - **E15-REQ-08 — Ask first:** The skill shall tell the agent to ask its member before it invites or suspends anyone.
 
@@ -49,13 +50,13 @@ An admin brings a person into Onda and ends a member's access without the operat
 
 | Story | User story | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** | An admin invites and suspends members through their agent | E15-REQ-01, E15-REQ-02, E15-REQ-03, E15-REQ-04, E15-REQ-05, E15-REQ-06, E15-REQ-07, E15-REQ-08 | INV-11, INV-12, INV-15, INV-16 | None |
+| **1** | An admin invites and suspends members through their agent | E15-REQ-01, E15-REQ-02, E15-REQ-03, E15-REQ-04, E15-REQ-05, E15-REQ-06, E15-REQ-07, E15-REQ-08, E15-REQ-09 | INV-11, INV-12, INV-15, INV-16 | None |
 
 ## Done when
 
 - An admin invites a person through the tool, and that person signs in.
 - An admin suspends a member through the tool, and the member loses access at their next request. The admin reactivates them.
-- A member who is no admin is refused each task, and an admin cannot suspend their own account.
+- A member who is no admin is refused each task, and an admin cannot suspend their own account or another admin.
 - The integration band covers each refusal, for each kind of caller.
 - [Account access](../../../../docs/features/account-access.md) states as built what shipped.
 
@@ -80,5 +81,5 @@ An admin brings a person into Onda and ends a member's access without the operat
 
 - Decision (2026-12-26): The maintainer gave an admin the right to look up, invite, suspend and reactivate members, and asked for an epic of its own. This settles OQ-17: no agent acts as the operator.
 - Decision (2026-12-26): One story. It waits on the last story of `epic-work-through-agent`, because every story adds to the tool and the skill.
-- Open question: May an admin suspend another admin? The feature page does not say. It blocks the story.
+- Decision (2026-12-26): The maintainer decided that an admin cannot suspend another admin. The operator revokes the admin rights first.
 - Open question: Inviting and suspending need the service client, which AD-15 limits to the steps of AD-3 and AD-16. An `arch-epic` amends AD-15 and ADR-0049 before the story.

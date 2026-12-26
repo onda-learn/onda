@@ -3,7 +3,7 @@ title: Manage a course
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How an operator changes a course by hand for its owner or an admin: its audience, its members, its cover, its quiz and its status."
 audience: [operator]
 shipped: true
@@ -31,7 +31,7 @@ Change a [course](../features/courses.md) at the request of its owner or an admi
 
 | Change | Who asks | What the person supplies | Rules |
 | --- | --- | --- | --- |
-| Open the course to everyone | An admin | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
+| Open the course to everyone | The owner asks, and an admin approves | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
 | Add or remove a member | The owner | The member | [Course members](../features/courses.md#course-members) |
 | Feature the course, or remove the mark | An admin | The course | [Featured courses](../features/courses.md#featured-courses) |
 | Set or clear the cover | The owner | An illustration or an image | [How a course is built](../features/courses.md#how-a-course-is-built) |

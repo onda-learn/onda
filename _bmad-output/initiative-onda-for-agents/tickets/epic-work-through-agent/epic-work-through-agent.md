@@ -210,7 +210,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - Assumption: Linux is not asked for. A person on Linux uses the published file.
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E14-REQ-60).
 - Decision (2026-12-26): The maintainer decided that the owner searches members by name or email and chooses one from the list (E14-REQ-96).
-- Open question: Manage a course lets an admin open a course without a request. The courses page needs the owner's request first. These requirements follow the courses page. Which is right?
+- Decision (2026-12-26): The tool never goes past a business rule. An admin opens a course only after its owner asked, as the courses page says. The row of Manage a course is corrected.
 - Dropped: E14-REQ-22, the check of the session end on a hosted sign-in service. The maintainer decided on 2026-12-26 that the organization that runs Onda checks its own sign-in service. The project tests on the local stack.
 - Assumption: How Onda counts five wrong entries (E14-REQ-06), the limit of E14-REQ-10 and the limits of a video file are set by the `arch-epic`.
 - Assumption: Captions in other languages, the course description and deleting a course are in scope. The counts are not.
