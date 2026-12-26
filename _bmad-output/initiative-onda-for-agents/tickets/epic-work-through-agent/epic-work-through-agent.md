@@ -2,7 +2,7 @@
 type: epic
 title: Work in Onda through an agent
 parent: initiative-onda-for-agents
-covers: [CAP-15, CAP-16, CAP-17, E14, E15, E16]
+covers: [CAP-15, CAP-16, CAP-17, CAP-18, E14, E15, E16, E17]
 okrs: [OKR-8, OKR-9]
 invariants: [INV-11, INV-12, INV-13, INV-14, INV-15, INV-16]
 sources:
@@ -13,6 +13,7 @@ sources:
   - docs/features/lesson-media.md
   - docs/features/lesson-activities.md
   - docs/features/courses.md
+  - docs/features/account-access.md
   - docs/workflows/connect-agent.md
   - docs/workflows/build-course-with-agent.md
   - docs/workflows/manage-course.md
@@ -27,7 +28,7 @@ risk: high
 
 ## Description
 
-A member connects an AI agent that they run outside Onda, and the agent then works as that member: it writes and shares lessons, and it builds and manages courses. This one epic holds the three PRD epics E14, E15 and E16. Each story is one thing a person can do through their agent when it ships. The feature pages hold the business rules: [agent access](../../../../docs/features/agent-access.md), [lesson publication](../../../../docs/features/lesson-publication.md), [video and lesson sources](../../../../docs/features/lesson-media.md) and [courses](../../../../docs/features/courses.md). The [spine](../../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#invariants-and-decisions) holds the design.
+A member connects an AI agent that they run outside Onda, and the agent then works as that member: it writes and shares lessons, and it builds and manages courses. An admin's agent also invites and suspends members. This one epic holds the four PRD epics E14 to E17. Each story is one thing a person can do through their agent when it ships. The feature pages hold the business rules: [agent access](../../../../docs/features/agent-access.md), [lesson publication](../../../../docs/features/lesson-publication.md), [video and lesson sources](../../../../docs/features/lesson-media.md) and [courses](../../../../docs/features/courses.md). The [spine](../../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#invariants-and-decisions) holds the design.
 
 ## Outcome
 
@@ -55,7 +56,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 
 ## Requirements
 
-The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a lesson, E16 builds a course.
+The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a lesson, E16 builds a course, E17 manages accounts.
 
 - **E14-REQ-01 — Start a pairing:** WHEN the tool asks an installation for a pairing, the API shall return a code for the member and a secret for the tool.
 - **E14-REQ-02 — Notice:** WHEN a signed-in member enters a waiting code, Onda shall state that an outside tool will act as them.
@@ -152,6 +153,14 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - **E16-REQ-29 — Enable:** WHEN an admin's tool enables a disabled course, the API shall set it to unpublished.
 - **E16-REQ-30 — Not an admin:** IF a tool asks for an admin task and its member is no admin, THEN the API shall refuse it.
 - **E16-REQ-31 (OKR-9) — Operator guide:** The operator guide shall hold no course task that needs a database edit.
+- **E17-REQ-01 — Members:** WHEN an admin's tool asks, the API shall list the members with their status and role, with a search by name or email.
+- **E17-REQ-02 — Invite:** WHEN an admin's tool invites an email address, Onda shall send that person the invitation that the operator's invitation sends today.
+- **E17-REQ-03 — Known address:** IF the address already has an account, THEN the API shall refuse the invitation and say so.
+- **E17-REQ-04 — Suspend:** WHEN an admin's tool suspends a member, Onda shall end that member's access at their next request.
+- **E17-REQ-05 — Reactivate:** WHEN an admin's tool reactivates a suspended member, Onda shall restore that member's access.
+- **E17-REQ-06 — Own account:** IF an admin's tool suspends its own member, THEN the API shall refuse it.
+- **E17-REQ-07 — Not an admin:** IF a tool asks for an account task and its member is no admin, THEN the API shall refuse it.
+- **E17-REQ-08 — Ask first:** The skill shall tell the agent to ask its member before it invites or suspends anyone.
 
 ## Story Coverage Matrix
 
@@ -163,6 +172,7 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 | **4** | An owner builds and publishes a course through their agent | E16-REQ-01, E16-REQ-02, E16-REQ-03, E16-REQ-04, E16-REQ-05, E16-REQ-06, E16-REQ-07, E16-REQ-08, E16-REQ-09, E16-REQ-10, E16-REQ-11, E16-REQ-12, E16-REQ-13, E16-REQ-14, E16-REQ-15, E16-REQ-16, E16-REQ-33, E16-REQ-17, E16-REQ-18, E16-REQ-19, E16-REQ-32 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
 | **5** | An owner decides who reads their course through their agent | E16-REQ-20, E16-REQ-21, E16-REQ-22, E16-REQ-23, E16-REQ-34, E16-REQ-35 | INV-12, INV-15 | OKR-9 |
 | **6** | An admin manages any course through their agent | E16-REQ-24, E16-REQ-25, E16-REQ-26, E16-REQ-27, E16-REQ-28, E16-REQ-29, E16-REQ-30, E16-REQ-31 | INV-12, INV-15 | OKR-9 |
+| **7** | An admin invites and suspends members through their agent | E17-REQ-01, E17-REQ-02, E17-REQ-03, E17-REQ-04, E17-REQ-05, E17-REQ-06, E17-REQ-07, E17-REQ-08 | INV-11, INV-12, INV-15 | None |
 
 ## Done when
 
@@ -171,6 +181,7 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - A lesson written through the tool passes the publication rules and plays on a phone.
 - Every row of [Manage a course](../../../../docs/workflows/manage-course.md) works through the tool, for the right person only.
 - The operator guide holds no lesson task and no course task that needs a database edit (OKR-9).
+- An admin invites a person and suspends a member through the tool, and a member who is no admin cannot.
 - The integration band covers each refusal of the requirements, for each kind of caller.
 
 ## Boundaries
@@ -183,6 +194,7 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - Non-goal: a picture or a transcript that Onda generates, flashcard media and supporting documents.
 - Non-goal: the counts of members who started and finished a course. Reports come later.
 - Non-goal: a group of members, and a screen for any course task.
+- Non-goal: removal of a member, recovery emails, admin rights and the sign-up domain list. They stay with the operator.
 - Non-goal: the recovery steps of the installation guide. They stay with the operator.
 - Touch point: the sign-in service — one session for each tool, and its end; owner: story 1.
 - Touch point: private file storage — pictures and video files through a signed link (AD-19); owner: story 2.
@@ -204,11 +216,14 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - Decision (2026-12-26): The maintainer put E14, E15 and E16 in one epic. A story is a user story: one value that can be delivered.
 - Decision (2026-12-26): Six stories in one lane. Connecting is one story, with renewal, sign-out, the command list and the skill inside it.
 - Decision (2026-12-26): The maintainer put the cover and the course quiz in story 4, with building the course. Story 5 keeps the members and the request to open.
+- Decision (2026-12-26): The maintainer added story 7: an admin invites and suspends members through their agent. The right is new, and [account access](../../../../docs/features/account-access.md#planned-account-tasks-of-an-admin) holds it.
 - Decision (2026-12-26): No epic PRD. The initiative PRD and the feature pages hold every rule.
 - Open question: Where does a member get the tool, and under which package name? It blocks story 1.
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E15-REQ-29).
 - Open question: How does the owner name the member to add: by email address, or from a list of members? A list shows members to each other. It blocks story 5.
 - Open question: Manage a course lets an admin open a course without a request. The courses page needs the owner's request first. These requirements follow the courses page. Which is right?
+- Open question: May an admin suspend another admin? The feature page does not say. It blocks story 7.
+- Open question: Inviting and suspending need the service client, which AD-15 limits to the steps of AD-3 and AD-16. The `arch-epic` amends the decision before story 7.
 - Open question: OQ-21 — Does a hosted sign-in service allow the write that ends a session? Story 1 answers it.
 - Assumption: How Onda counts five wrong entries (E14-REQ-06), the limit of E14-REQ-10 and the limits of a video file are set by the `arch-epic`.
 - Assumption: Captions in other languages, the course description and deleting a course are in scope. The counts are not.

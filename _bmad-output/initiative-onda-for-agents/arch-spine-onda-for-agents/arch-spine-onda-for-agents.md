@@ -291,5 +291,5 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 
 ## Open questions
 
-- **Operator identity.** The operator is not a role in Onda. E17 needs the maintainer to decide how an agent acts as the operator (OQ-17).
+- **Account tasks of an admin.** The maintainer settled OQ-17 on 2026-12-26: an admin invites and suspends members, and no agent acts as the operator. Both tasks need the service client, which AD-15 does not allow yet. The `arch-epic` amends AD-15 and [ADR-0049](../../../docs/adr/0049-public-api-for-member-agents.md) before story 7.
 - **Session end on a hosted sign-in service.** The spike used the local stack. E14 confirms the write on a hosted one before its first release (OQ-21).

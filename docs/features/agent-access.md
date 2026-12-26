@@ -42,6 +42,7 @@ A member can let an AI agent that they run outside Onda build lessons and course
 | Add a video by link or as a file | [Video and lesson sources](lesson-media.md#playback) |
 | Create a course, arrange it, manage its members and publish it | [Courses](courses.md) |
 | For an admin: feature a course, open it to everyone, disable it | [Who manages a course](courses.md#who-manages-a-course) |
+| For an admin: look up members, invite a person, suspend or reactivate a member | [Account tasks of an admin](account-access.md#planned-account-tasks-of-an-admin) |
 
 A lesson or a course made through an agent follows the same rules as any other. A member's lesson still waits for [review](lesson-publication.md#review).
 

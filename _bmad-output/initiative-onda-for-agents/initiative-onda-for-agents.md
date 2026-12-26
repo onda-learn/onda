@@ -16,7 +16,7 @@ risk: high
 
 ## Description
 
-A member lets an AI agent that they run outside Onda build lessons and courses for them. Onda gains a public API, a command-line tool and a skill. It gains no new permission. The [PRD](prd-onda-for-agents/prd-onda-for-agents.md) holds the scope, and the [architecture spine](arch-spine-onda-for-agents/arch-spine-onda-for-agents.md) holds the shared decisions.
+A member lets an AI agent that they run outside Onda build lessons and courses for them. Onda gains a public API, a command-line tool and a skill. It gains one new right: an admin invites and suspends members. The [PRD](prd-onda-for-agents/prd-onda-for-agents.md) holds the scope, and the [architecture spine](arch-spine-onda-for-agents/arch-spine-onda-for-agents.md) holds the shared decisions.
 
 ## Outcome
 
@@ -40,11 +40,11 @@ Counter-measure for OKR-8: a lesson that breaks the [publication rules](../../do
 | CAP-15 | Agent access. A member's agent acts in an installation as that member | E14 | OKR-8 |
 | CAP-16 | Lessons by agent. Delivers lesson creation (CAP-2) of V1 without a form | E15 | OKR-8, OKR-9 |
 | CAP-17 | Courses by agent. Delivers course assembly (CAP-8) and the management tasks of course audience (CAP-14) of V1 | E16 | OKR-8, OKR-9 |
-| CAP-18 | Accounts by agent. Later | Parked | None |
+| CAP-18 | Accounts by agent. An admin looks up, invites, suspends and reactivates members | E17 | None |
 | E14 | Connect an agent | epic-work-through-agent | OKR-8 |
 | E15 | Write a lesson with an agent | epic-work-through-agent | OKR-8, OKR-9 |
 | E16 | Build a course with an agent | epic-work-through-agent | OKR-8, OKR-9 |
-| E17 | Manage accounts with an agent. Later | Parked | None |
+| E17 | Manage accounts with an agent | epic-work-through-agent | None |
 
 ## Invariants
 
@@ -67,9 +67,10 @@ The [V1 invariants](../initiative-onda-v1/initiative-onda-v1.md#invariants) stil
 
 ## Boundaries
 
-- Later: accounts and roles (E17), then reports, then an MCP server.
+- Later: reports, then an MCP server.
+- Non-goal: removal of a member, recovery emails, admin rights and the sign-up domain list. They stay with the operator.
 - Non-goal: an identity for the agent itself. An agent has no account, no role and no key of its own.
-- Non-goal: a second set of permissions for the API.
+- Non-goal: a second set of permissions for the API. The new admin right is a feature rule, the same on every channel.
 - Non-goal: a replacement for the learner screens or for Mây.
 - Non-goal: a way for a member to see or end a tool's access from Onda (OQ-20).
 - Touch point: the sign-in service — creates and ends a tool's session; owner: E14.
@@ -92,9 +93,8 @@ The [V1 invariants](../initiative-onda-v1/initiative-onda-v1.md#invariants) stil
 - Decision (2026-12-26): Adopted the draft PRD and the draft architecture spine at the maintainer's request to slice. Both stay drafts until their assumptions are confirmed.
 - Decision (2026-12-26): The maintainer put E14, E15 and E16 of the PRD Epic map in one epic, `epic-work-through-agent`. A story is a user story: one value that can be delivered. The requirement ids keep their PRD epic number.
 - Decision (2026-12-26): Six thin stories in one lane, because every story adds to the tool and the skill. Each is detailed after the `arch-epic`.
-- Parked: CAP-18 and E17, accounts by agent. They get an epic after lessons and courses, once OQ-17 is answered.
+- Decision (2026-12-26): The maintainer added accounts by agent (CAP-18, E17) to the epic as story 7. An admin invites and suspends members. This answers OQ-17: an agent never acts as the operator.
 - Assumption: The bands of OKR-8 and OKR-9 are the PRD's proposal. The maintainer has not confirmed them.
 - Assumption: The maintainer accepts the cost of a stable contract (INV-16) before 1.0.
-- Open question: OQ-17 — How does an agent act as the operator? Owner: maintainer, before E17.
 - Open question: OQ-18 — Does V1 now say that an agent does the tasks it left to "the next initiative"? Owner: maintainer, before the PRD is final.
 - Open question: OQ-21 — Does a hosted sign-in service allow the write that ends a session? Owner: E14, before its first release.

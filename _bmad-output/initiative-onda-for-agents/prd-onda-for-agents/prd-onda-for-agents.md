@@ -20,7 +20,7 @@ sources:
 
 # Onda for agents
 
-A member lets an AI agent that they run outside Onda build lessons and courses for them. Onda gains a public API, a command-line tool and a skill. It gains no new permission.
+A member lets an AI agent that they run outside Onda build lessons and courses for them. Onda gains a public API, a command-line tool and a skill. It gains one new right: an admin invites and suspends members.
 
 ## Table of Contents
 
@@ -63,10 +63,11 @@ In now:
 - A skill that teaches an agent to use the tool. The skill grows with each epic.
 - Lessons: a draft with its video, transcript, slides, quiz, flashcards and notes, then sharing.
 - Courses: every task of the owner and of an admin.
+- Accounts: an admin looks up members, invites a person, and suspends or reactivates a member. This right is new.
 
 Later:
 
-- **Accounts and roles.** After lessons and courses.
+- **The other account tasks.** Removal, recovery emails and admin rights stay with the operator.
 - **Reports.** After accounts.
 - **An MCP server.** When members use agents that have no terminal.
 
@@ -78,8 +79,8 @@ Never:
 
 | | |
 | --- | --- |
-| Stays | Who may do what. The publication rules. The learner screens. Mây. |
-| Changes | A lesson author and a course owner no longer need the operator. |
+| Stays | Who may do what on lessons and courses. The publication rules. The learner screens. Mây. |
+| Changes | A lesson author and a course owner no longer need the operator. An admin invites and suspends members. |
 | Added | The API, the tool and the skill. |
 | Must not change | The server scores answers. Access rules decide what a member reads. |
 
@@ -148,7 +149,7 @@ flowchart LR
 | CAP-15 | **Agent access.** A member's agent acts in an installation as that member. | E14 | OKR-8 |
 | CAP-16 | **Lessons by agent.** Delivers lesson creation (CAP-2) of V1 without a form. | E15 | OKR-8, OKR-9 |
 | CAP-17 | **Courses by agent.** Delivers course assembly (CAP-8) and the management tasks of course audience (CAP-14) of V1. | E16 | OKR-8, OKR-9 |
-| CAP-18 | **Accounts by agent.** Later. | E17 | — |
+| CAP-18 | **Accounts by agent.** An admin looks up, invites, suspends and reactivates members. | E17 | — |
 
 ## Epic map
 
@@ -178,7 +179,9 @@ Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14, and E15 for 
 
 ### E17: Manage accounts with an agent
 
-Owns accounts by agent (CAP-18). Later. Thin until its inception.
+Owns accounts by agent (CAP-18). An admin's agent looks up members, invites a person, and suspends or reactivates a member.
+Check that only an admin can do these tasks, and that a suspended member loses access at the next check.
+Moves no goal. Needs E14.
 
 **First epic: E14.** The other epics need its sign-in.
 
@@ -188,7 +191,7 @@ Owns accounts by agent (CAP-18). Later. Thin until its inception.
 | --- | --- | --- |
 | OQ-15 | **Sign-in from a terminal** — Settled: the member confirms a pairing code in Onda, and the tool gets a session of its own. See [AD-16](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-16--the-tool-signs-in-with-a-pairing-code). | Settled |
 | OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. E14 decides where a member gets them. See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
-| OQ-17 | **Operator identity** — The operator manages accounts and is not a role in Onda. How does an agent act as the operator? | Maintainer, before E17 |
+| OQ-17 | **Operator identity** — Settled on 2026-12-26: an agent never acts as the operator. An admin gains the right to invite and to suspend. The operator keeps the other account tasks. | Settled |
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
 | OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Settled on 2026-12-26: a member's order to their own agent is that approval. The agent asks before it shares or publishes. | Settled |
 | OQ-20 | **Ending a tool's access from Onda** — A browser sign-out leaves the tool signed in. Settled on 2026-12-26: not in this initiative. The member signs the tool out, or the operator suspends the account. | Settled |

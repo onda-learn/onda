@@ -4,6 +4,6 @@
 id = 14
 slug = "epic-work-through-agent"
 title = "Work in Onda through an agent"
-description = "A member connects their own agent, and the agent writes and shares lessons and builds and manages courses as that member. No one edits the database."
-covers = ["CAP-15", "CAP-16", "CAP-17", "E14", "E15", "E16"]
+description = "A member connects their own agent, and the agent writes and shares lessons and builds and manages courses as that member. An admin's agent invites and suspends members. No one edits the database."
+covers = ["CAP-15", "CAP-16", "CAP-17", "CAP-18", "E14", "E15", "E16", "E17"]
 okrs = ["OKR-8", "OKR-9"]
