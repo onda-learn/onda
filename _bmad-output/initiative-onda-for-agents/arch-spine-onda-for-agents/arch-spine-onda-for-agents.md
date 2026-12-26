@@ -243,7 +243,7 @@ cli/
 - **Deployment.** The API ships in the same image. An installation gains it by upgrading. No new setting.
 - **Sign-in limits.** The sign-in service allows 30 verifications in five minutes per address. Every pairing verifies from the server's address, so the limit caps pairings for the whole installation. Email-code sign-in on the screens shares it. Not tested. [ASSUMPTION: this is enough for a first release]
 - **Starting a pairing needs no sign-in.** The API limits how many pairings one address starts, and removes expired ones.
-- **A browser sign-out leaves the tool signed in.** The screens sign out one session only. A member ends a tool's access from the tool, and has no way to do it from Onda (OQ-20).
+- **A browser sign-out leaves the tool signed in.** The screens sign out one session only. A member ends a tool's access from the tool, and has no way to do it from Onda. The maintainer accepted this (OQ-20). The operator can suspend the account.
 - **Token life.** An access token lasts one hour. It works until it expires, also after sign-out. The tool renews it with the refresh token. [ASSUMPTION: the maintainer accepts that hour]
 - **Suspension.** A suspended member's token passes the claim check. The active-member check of AD-15 refuses it, and access rules return nothing.
 - **Cost.** No metered dependency.
@@ -279,10 +279,10 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 | Whether the tool reads the starter course folder as its input format | E15, E16 | E15 starts |
 | The published name of the tool's package, and where a member gets it | E14 | Before the first release of the tool |
 | The fields of a pairing, the form of its code and how the tool polls | E14 | E14 starts |
+| A way for a member to see and end their tools' sessions from Onda (OQ-20) | Maintainer | A member asks for it |
 | An MCP server over the same service functions | Maintainer | Members use agents that have no terminal |
 
 ## Open questions
 
 - **Operator identity.** The operator is not a role in Onda. E17 needs the maintainer to decide how an agent acts as the operator (OQ-17).
-- **Ending a tool's access from Onda.** A member who loses a machine cannot end its session. The maintainer decides whether E14 adds that (OQ-20).
 - **Approval before publication.** The maintainer decides how human approval (INV-9) applies to a member's own agent (OQ-19). E15 needs it.
