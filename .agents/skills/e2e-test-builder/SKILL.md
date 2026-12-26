@@ -6,6 +6,8 @@ description: >
   a browser test is flaky. Vietnamese triggers: "viết e2e", "thêm test e2e", "sửa test
   e2e", "test trình duyệt", "test bị flaky". Not for unit or integration tests, and not
   for manual sessions.
+metadata:
+  internal: true
 ---
 
 # Browser tests for Onda

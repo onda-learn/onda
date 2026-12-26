@@ -7,6 +7,8 @@ description: >
   for every edit to those docs. Vietnamese triggers: "thiết kế data model", "thiết kế
   bảng", "thêm bảng", "viết data model", "bảng transitions", "lịch sử trạng thái".
 allowed-tools: Read, Write, Edit, Glob, Grep, Skill, Bash(wc *), Bash(ls *), Bash(grep *)
+metadata:
+  internal: true
 ---
 
 # Data-Model Design
