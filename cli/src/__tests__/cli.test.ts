@@ -142,6 +142,15 @@ describe('commands', () => {
       'lesson save',
       'lesson share',
       'lesson delete',
+      'lesson placeable',
+      'course list',
+      'course show',
+      'course create',
+      'course save',
+      'course arrange',
+      'course publish',
+      'course unpublish',
+      'course delete',
       'file send',
     ])
     for (const command of list) {
@@ -491,6 +500,44 @@ describe('lesson', () => {
   })
 })
 
+describe('course', () => {
+  it.each([
+    [['course', 'list', '--search', 'a b', '--cursor', 'c'], 'GET /api/v1/courses?search=a+b&cursor=c', undefined],
+    [['course', 'show', 'c1'], 'GET /api/v1/courses/c1', undefined],
+    [['course', 'publish', 'c1'], 'POST /api/v1/courses/c1/publish', {}],
+    [['course', 'unpublish', 'c1'], 'POST /api/v1/courses/c1/unpublish', {}],
+    [['course', 'delete', 'c1'], 'DELETE /api/v1/courses/c1', undefined],
+    [['lesson', 'placeable', '--search', 'x'], 'GET /api/v1/lessons/placeable?search=x', undefined],
+  ])('calls %j', async (args, route, body) => {
+    const one = await signedIn({ [route]: () => data({ ok: true }) })
+    const { code, out } = await onda(...args)
+    expect(code).toBe(0)
+    expect(out).toEqual({ ok: true })
+    expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
+  })
+
+  it.each([
+    ['save', 'PATCH /api/v1/courses/c1', { cover: null }],
+    ['arrange', 'PUT /api/v1/courses/c1/arrangement', { lectures: [] }],
+  ])('sends the input of course %s', async (verb, route, body) => {
+    const one = await signedIn({ [route]: () => data({ ok: true }) })
+    writeFileSync(join(home, 'in.json'), JSON.stringify(body))
+    expect((await onda('course', verb, 'c1', '--input', join(home, 'in.json'))).code).toBe(0)
+    expect(calls(one)[0]!.body).toEqual(body)
+  })
+
+  it('creates with an id of its own, and names it when the answer is lost', async () => {
+    const one = await signedIn({ 'POST /api/v1/courses': () => ({ status: 502 }) })
+    writeFileSync(join(home, 'new.json'), JSON.stringify({ title: 'Sales' }))
+    const lost = await onda('course', 'create', '--input', join(home, 'new.json'))
+    expect(lost.code).toBe(4)
+    const { id } = calls(one)[0]!.body as { id: string }
+    expect(id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(lost.out.message).toContain('The course may exist.')
+    expect(lost.out.next).toBe(`onda course create --input - with ${JSON.stringify({ id, title: 'Sales' })}`)
+  })
+})
+
 describe('file send', () => {
   const content = Buffer.from('0123456789')
   const picture = (name = 'Photo.PNG') => {
@@ -571,6 +618,17 @@ describe('file send', () => {
     expect((await onda('file', 'send', picture(), '--for', 'slide_image')).code).toBe(0)
     expect(other.seen).toEqual([])
     expect(store.seen).toHaveLength(4)
+  })
+
+  it.each([
+    ['a.png', 'image/png'],
+    ['a.jpg', 'image/jpeg'],
+    ['a.jpeg', 'image/jpeg'],
+    ['a.webp', 'image/webp'],
+  ])('sends %s as a course cover', async (name, mediaType) => {
+    const { one } = await storage()
+    expect((await onda('file', 'send', picture(name), '--for', 'course_cover')).code).toBe(0)
+    expect(calls(one)[0]!.body).toMatchObject({ purpose: 'course_cover', mediaType })
   })
 
   it.each([

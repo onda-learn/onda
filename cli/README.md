@@ -68,6 +68,20 @@ For a private recording, give the agent an MP4 file of at most 500 MB in place o
 
 [Lesson publication](https://github.com/onda-learn/onda/blob/main/docs/features/lesson-publication.md) says what happens after you share.
 
+## 5. Ask for a course
+
+A course puts lessons in order. Share its lessons first, then say what you want. For example:
+
+> Make a course "Good meetings" with two lectures. "Before the meeting" holds the lesson about agendas. "In the meeting" holds the two lessons about questions. Give it the compass cover.
+
+1. The agent shows you the outline. Open the course in Onda and check it on your phone.
+2. Tell your agent to publish it. It asks you before it publishes, unpublishes or deletes a course.
+3. Send the link of the course to the people who should learn it. Each of them signs in to Onda and joins.
+
+A lesson that waits for review can be in your course at once. The course shows it after an admin approves it. Until then, the people in your course can open it through the lesson's own link. An admin reads a course too, in every state.
+
+[Courses](https://github.com/onda-learn/onda/blob/main/docs/features/courses.md) holds the rules.
+
 ## Disconnect
 
 Ask your agent to sign out of Onda. An agent that you do not use for 30 days is signed out by itself.

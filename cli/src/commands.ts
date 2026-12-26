@@ -39,6 +39,7 @@ const input = {
 const search = { name: 'search', value: 'text', summary: 'Only the items that match this text.' }
 const cursor = { name: 'cursor', value: 'cursor', summary: 'The next value of the page before.' }
 const lesson = { name: 'id', required: true, summary: 'The id of the lesson.' }
+const course = { name: 'id', required: true, summary: 'The id of the course.' }
 const startAgain = 'onda connect start <address>'
 const collect: Operation = { method: 'POST', path: '/pairings/collect' }
 
@@ -66,7 +67,7 @@ async function callOperation(context: Context): Promise<Outcome> {
 }
 
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
-async function lessonCreate(context: Context): Promise<Outcome> {
+async function create(context: Context): Promise<Outcome> {
   const { command, options } = context
   const given = options.input ? await readInput(options.input, process.stdin) : {}
   if (typeof given !== 'object' || given === null || Array.isArray(given)) throw invalid('The input is not an object.')
@@ -78,14 +79,16 @@ async function lessonCreate(context: Context): Promise<Outcome> {
     if (!(error instanceof CliError) || error.exit !== exitCodes.unreachable) throw error
     throw new CliError(error.exit, {
       ...error.body,
-      message: `${error.message} The lesson may exist. Repeat with the same id, so that no second one is made.`,
-      next: `onda lesson create --input - with ${JSON.stringify(body)}`,
+      message: `${error.message} The ${command.name.split(' ')[0]} may exist. Repeat with the same id, so that no second one is made.`,
+      next: `onda ${command.name} --input - with ${JSON.stringify(body)}`,
     })
   }
 }
 
+const pictures = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' }
 const purposes: Record<string, Record<string, string>> = {
-  slide_image: { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' },
+  slide_image: pictures,
+  course_cover: pictures,
   video: { '.mp4': 'video/mp4' },
 }
 const maxVideoBytes = 500 * 1024 * 1024
@@ -192,7 +195,7 @@ async function fileSend(context: Context): Promise<Outcome> {
   const path = resolve(values[0]!)
   const purpose = options.for
   if (!purpose) throw usage(`${command.name} needs --for <purpose>.`)
-  if (!Object.hasOwn(purposes, purpose)) throw usage(`--for takes ${Object.keys(purposes).join(' or ')}.`)
+  if (!Object.hasOwn(purposes, purpose)) throw usage(`--for takes ${Object.keys(purposes).join(', ')}.`)
   const mediaTypes = purposes[purpose]!
   const mediaType = mediaTypes[extname(path).toLowerCase()]
   if (!mediaType) throw invalid(`For ${purpose}, send a file that ends in ${Object.keys(mediaTypes).join(', ')}.`)
@@ -402,7 +405,7 @@ export const commands: Command[] = [
     },
     since: '0.13.0',
     operation: { method: 'POST', path: '/lessons' },
-    run: lessonCreate,
+    run: create,
   },
   {
     name: 'lesson list',
@@ -428,8 +431,12 @@ export const commands: Command[] = [
     arguments: [lesson],
     options: [at],
     input: {
-      description:
+      description: [
         'The version you read and any part to change. A list replaces the whole list. Keep the id of each item.',
+        'Slide layouts and their fields: title (title, subtitle?), points (title, points: 1 to 5),',
+        'image (image, title?, caption?), quote (quote, attribution?), steps (title, steps: 2 to 5),',
+        'comparison (title?, left and right: each a label and points: 1 to 4). Any slide takes an image.',
+      ].join(' '),
       example: {
         version: 1,
         title: 'Ask open questions',
@@ -489,12 +496,123 @@ export const commands: Command[] = [
     run: callOperation,
   },
   {
+    name: 'lesson placeable',
+    summary: 'List the lessons you may place in a course.',
+    arguments: [],
+    options: [at, search, cursor],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/lessons/placeable' },
+    run: callOperation,
+  },
+  {
+    name: 'course list',
+    summary: 'List the courses you can read.',
+    arguments: [],
+    options: [at, search, cursor],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/courses' },
+    run: callOperation,
+  },
+  {
+    name: 'course show',
+    summary: 'Read a course, its lectures and their lessons.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/courses/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'course create',
+    summary: 'Start a draft course.',
+    arguments: [],
+    options: [at],
+    input: {
+      description:
+        'A title. Optional: description, theme (islands, mountains or space), and the id of an earlier try when you repeat it.',
+      example: { title: 'Selling in the shop', description: 'For new staff.', theme: 'islands' },
+    },
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses' },
+    run: create,
+  },
+  {
+    name: 'course save',
+    summary: 'Change the title, description, theme, cover or course quiz.',
+    arguments: [course],
+    options: [at],
+    input: {
+      description: [
+        'Any part to change.',
+        'theme: islands, mountains or space.',
+        'cover: {"illustration": key}, {"file": id from file send --for course_cover}, or null for no cover.',
+        'The keys: palm, falls, beacon, sailboat, arch, seaplane, surfboard, pier, camp, cabin, summit, backpack,',
+        'cable-car, bridge, compass, aurora, saturn, earth, mars, rocket, satellite, comet, rover, galaxy.',
+      ].join(' '),
+      example: {
+        title: 'Selling in the shop',
+        description: 'For new staff.',
+        theme: 'mountains',
+        cover: { illustration: 'summit' },
+        quiz: true,
+      },
+    },
+    since: '0.13.0',
+    operation: { method: 'PATCH', path: '/courses/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'course arrange',
+    summary: 'Set the lectures of a course and the lessons in each.',
+    arguments: [course],
+    options: [at],
+    input: {
+      description:
+        'Every lecture, in order. Keep the id of each one you read; a lecture without an id is new. A lecture or lesson that you leave out leaves the course.',
+      example: { lectures: [{ title: 'First steps', lessons: ['lesson id'] }] },
+    },
+    since: '0.13.0',
+    operation: { method: 'PUT', path: '/courses/{id}/arrangement' },
+    run: callOperation,
+  },
+  {
+    name: 'course publish',
+    summary: 'Publish a draft or unpublished course.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/publish' },
+    run: callOperation,
+  },
+  {
+    name: 'course unpublish',
+    summary: 'Unpublish a published course.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/unpublish' },
+    run: callOperation,
+  },
+  {
+    name: 'course delete',
+    summary: 'Delete a course. Its lessons stay.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'DELETE', path: '/courses/{id}' },
+    run: callOperation,
+  },
+  {
     name: 'file send',
     summary: 'Send a file and have Onda check it. Prints the id to use. A video that stopped goes on when run again.',
     arguments: [
-      { name: 'path', required: true, summary: 'A PNG, JPEG or WebP file for a slide image, an MP4 file for a video.' },
+      {
+        name: 'path',
+        required: true,
+        summary: 'A PNG, JPEG or WebP file for a slide image or a course cover, an MP4 file for a video.',
+      },
     ],
-    options: [at, { name: 'for', value: 'purpose', summary: 'Required. slide_image or video.' }],
+    options: [at, { name: 'for', value: 'purpose', summary: 'Required. slide_image, video or course_cover.' }],
     since: '0.13.0',
     operation: { method: 'POST', path: '/files' },
     run: fileSend,

@@ -1,6 +1,6 @@
 ---
 name: onda
-description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson there, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda").
+description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
 ---
 
 # Onda
@@ -67,6 +67,36 @@ Ask the person first, each time, and name the lesson. Their yes covers that less
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
 
 A shared or published lesson does not change. When it needs a correction, tell the person to copy it into a new draft in Onda.
+
+## Build a course
+
+A course arranges lessons that exist already. Write and share the lessons first. A course takes any published lesson, and a shared lesson that the person wrote. It never takes a draft.
+
+1. Agree on the outline with the person: the title, the lectures in order, and the lessons of each.
+2. `onda lesson placeable --search <words>` finds the lessons that a course can take, with their ids.
+3. `onda course create` starts a draft course and returns its `id`.
+4. `onda course arrange <id>` stores the outline: every lecture, in order, with the ids of its lessons. A lesson appears once in a course. The list replaces the former one, so send all of it, and keep the `id` of each lecture that stays.
+5. `onda course save <id>` sets the title, the description, the theme, the cover and the quiz. A field that you leave out stays.
+6. Show the person the outline that came back and the link: the `address` of `onda session show` followed by the course's `path`. Only they and the admins can open it until it is published.
+
+- A lesson with the status `waiting` is in the course, but its map shows only published lessons. The lesson takes its stop when an admin approves it. Until then, a member of the course can open it through its own link. Tell the person, and give them that link. A new course whose lessons all wait has an empty map.
+- Lessons can share a title. Search with more words, and show the person the lesson's link when you cannot tell two apart.
+- The cover is an illustration, a picture or nothing. `onda commands course` lists the illustrations. Send a picture with `onda file send <path> --for course_cover` and use the `id` that it prints.
+- The quiz is on at the start. A learner who finishes the course can then take it. Its questions come from the lessons.
+- When Onda refuses an arrangement, it names the lesson and changes nothing.
+- An arrangement of a published course changes at once for its learners. Say so before you save one.
+
+Only the owner changes a course. `owned` says whether that is the person you help.
+
+## Publish, unpublish or delete a course
+
+Ask the person first, each time, and name the course. Building it is not a yes to publishing it.
+
+- `onda course publish <id>` shows the course to its members. A new course is for invited members. They join through its link.
+- `onda course unpublish <id>` hides it from everyone but its owner and the admins. Learners keep their progress. Shared lessons that they read through it close for them.
+- `onda course delete <id>` hides it for good and keeps its lessons. It cannot be undone through the tool.
+
+An admin can disable a course. Its owner then cannot publish it. Give the person the admin's note, `disabledNote`.
 
 ## Sign out
 

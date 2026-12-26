@@ -7,7 +7,7 @@ import { MAX_IMAGE_BYTES } from '@/server/lessons/image-bytes'
 import { saveLesson, shareOwnLesson } from '@/features/lessons/services/lesson-document'
 import { saveLessonSchema } from '@/server/lessons/lesson-document'
 import { videoUrl } from '@/server/privileged/lesson-videos'
-import { DAILY_VIDEO_LIMIT, MAX_VIDEO_BYTES } from '@/server/privileged/member-files'
+import { DAILY_COVER_LIMIT, DAILY_VIDEO_LIMIT, MAX_VIDEO_BYTES } from '@/server/privileged/member-files'
 import { ownFiles } from '@/server/privileged/member-files-server'
 import { DAILY_IMAGE_LIMIT, lessonImageFacts } from '@/server/privileged/slide-images'
 import { readObject } from '@/server/privileged/storage'
@@ -145,7 +145,7 @@ describe('a file that a member sends', () => {
   })
 
   it.each([
-    ['purpose', { purpose: 'course_cover' }],
+    ['purpose', { purpose: 'source_document' }],
     ['mediaType', { mediaType: 'image/gif' }],
     ['sizeBytes', { sizeBytes: MAX_IMAGE_BYTES + 1 }],
     ['sizeBytes', { sizeBytes: 0 }],
@@ -295,6 +295,48 @@ describe('a video that a member sends', () => {
     expect((await ask(busy, { ...movie, sizeBytes: MAX_VIDEO_BYTES })).success).toBe(true)
     expect(await ask(busy, movie)).toEqual({ success: false, error: 'daily_limit' })
     // Videos and pictures are counted apart.
+    expect((await ask(busy)).success).toBe(true)
+  })
+})
+
+describe('a course cover that a member sends', () => {
+  const cover = { purpose: 'course_cover', filename: 'cover.png' }
+
+  it('is usable as a cover, and only as a cover, once verified', async () => {
+    const { id } = await sent(author, PNG, cover)
+    expect(await verify(author, id)).toEqual({ success: true, data: { id } })
+    expect(await rowOf(id)).toMatchObject({ purpose: 'course_cover', status: 'verified' })
+    expect(await ownFiles(author.id, 'course_cover', [id])).toEqual({ success: true, data: [id] })
+    expect(await owned(author, [id])).toEqual({ success: true, data: [] })
+  })
+
+  it('is checked by its bytes, and removed when they are no picture', async () => {
+    const { id } = await sent(author, TEXT, { ...cover, sizeBytes: TEXT.length })
+    expect(await verify(author, id)).toMatchObject({ success: false, error: 'invalid', issues: [{ field: 'file' }] })
+    expect(await readObject(service, { id, purpose: 'course_cover' })).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it.each([
+    ['mediaType', { mediaType: 'image/gif' }],
+    ['sizeBytes', { sizeBytes: MAX_IMAGE_BYTES + 1 }],
+  ])('is not asked for with a wrong %s', async (field, over) => {
+    expect(await ask(author, { ...cover, ...over })).toMatchObject({ error: 'invalid', issues: [{ field }] })
+  })
+
+  it('stops at its own daily limit', async () => {
+    const busy = await newCaller()
+    await service.from('files').insert(
+      Array.from({ length: DAILY_COVER_LIMIT - 1 }, () => ({
+        purpose: 'course_cover',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 10,
+        created_by: busy.id,
+      })),
+    )
+    expect(DAILY_COVER_LIMIT).toBe(20)
+    expect((await ask(busy, { ...cover, sizeBytes: MAX_IMAGE_BYTES })).success).toBe(true)
+    expect(await ask(busy, cover)).toEqual({ success: false, error: 'daily_limit' })
     expect((await ask(busy)).success).toBe(true)
   })
 })

@@ -21,7 +21,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - A course places a lesson by reference. The lesson itself stays unchanged.
 - A lesson appears at most once in a course.
 - A lesson can belong to several courses or to none.
-- The owner can upload a cover or choose one of 24 illustrations. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
+- The owner can upload a cover or choose one of 24 illustrations. A cover is a PNG, JPEG or WebP picture of at most 5 MB. A member uploads at most 20 a day. Onda checks the picture before the course shows it. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
 - A course has one of three themes: islands, mountains or space. The theme changes the artwork only.
 
 ### Who manages a course
@@ -32,13 +32,14 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the flow.
+An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). Onda has no screen for the tasks on this page yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
 
 ### Lessons in a course
 
 - The owner places any published lesson, whoever wrote it.
 - The owner also places a shared lesson that they wrote themself.
 - The owner cannot place a draft, or another member's shared lesson.
+- Onda refuses a whole arrangement when it holds such a lesson, and names the lesson. The former arrangement stays.
 
 ## Who reads a course
 
@@ -196,7 +197,6 @@ The mark stops affecting the order for a learner as soon as they [start the cour
 ## Planned
 
 - A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).
-- The owner uploads a cover as a PNG, JPEG or WebP picture of at most 5 MB, at most 20 a day.
 - The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
 - A part of a name finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
 - Only the owner searches members for their course and reads the list of its members.

@@ -759,6 +759,9 @@ isOneToOne: false
 "approve_public_course":
 { Args: { "p_course": string }; Returns: undefined
                            },
+"arrange_course":
+{ Args: { "p_course": string,"p_lectures": Json }; Returns: undefined
+                           },
 "claim_agent_pairing":
 { Args: { "p_secret_hash": string }; Returns: {
               "member_id": string,"status": string
@@ -871,6 +874,9 @@ isOneToOne: false
                            },
 "set_agent_session_end":
 { Args: { "p_end": string,"p_first": boolean,"p_session": string }; Returns: boolean
+                           },
+"set_course_cover":
+{ Args: { "p_course": string,"p_file": string,"p_preset": string }; Returns: undefined
                            },
 "share_lesson":
 { Args: { "p_lesson": string,"p_version": number }; Returns: string
