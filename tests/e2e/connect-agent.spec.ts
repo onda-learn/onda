@@ -32,7 +32,11 @@ async function enterCode(page: Page, code: string, how: 'type' | 'paste') {
       input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
     }, code)
   }
-  await expect(field).toHaveValue(code.replace('-', ''))
+  await sendCode(page, code)
+}
+
+async function sendCode(page: Page, code: string) {
+  await expect(page.getByRole('textbox', { name: m('pair.code') })).toHaveValue(code.replace('-', ''))
   await page.getByRole('button', { name: m('pair.submit') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.noticeTitle') })).toBeVisible()
   await expect(page.getByText(seedAccounts.member.displayName)).toBeVisible()
@@ -77,7 +81,8 @@ test('a lost connection says so instead of waiting', async ({ page, request }) =
   await expect(outage).toBeVisible()
 
   await page.unroute('**/pair')
-  await enterCode(page, code, 'type')
+  // The field kept the code, so the member only sends it again.
+  await sendCode(page, code)
   await drop()
   await page.getByRole('button', { name: m('pair.connect') }).click()
   await expect(outage).toBeVisible()
