@@ -3,11 +3,11 @@ title: "ADR-0006: Execute agent runs in the worker and record them in Postgres"
 type: adr
 id: ADR-0006
 template: decision-record
-version: 1.4.0
+version: 1.5.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0004-agent-runtime.md]
 tags: [ai, agents, worker, queue, approvals]
 ---
@@ -78,6 +78,13 @@ This record replaces one clause of [ADR-0001](0001-nextjs-and-supabase.md). The 
 
 Only the runtime writes these records. A conversation is private to its member.
 
+### Step limit
+
+13. The last step of a run is kept for the reply. A run fails for its step limit only when that step gives no reply.
+14. A tool call that leaves no step for the reply does not run and records no step. The model reads that no step is left.
+15. The model call that takes one of the last two steps reads a notice as the last message: reply now, from what you have. The run stores no such message. A tool call from the step before the last could not run, so that step reads the notice too.
+16. That call still lists the tools. A model with no tool list can print a call as text, and a model that the request forbids to call can call anyway.
+
 ## Consequences
 
 ### Easier
@@ -90,6 +97,7 @@ Only the runtime writes these records. A conversation is private to its member.
 - Chat depends on the worker and on Realtime, so both need health checks.
 - Streaming uses the Realtime quota. Supabase Cloud's free plan allows [100 messages per second](https://supabase.com/docs/guides/realtime/limits).
 - pg-boss needs a direct or session connection to pick up a job at once. Through a transaction pooler, it waits for the next poll.
+- The notice is words, so a model can ignore it and call a tool. That run fails for its step limit, as before.
 
 ### Not decided
 
@@ -101,3 +109,5 @@ Only the runtime writes these records. A conversation is private to its member.
 - A test stops the worker during a run. The run finishes after a restart, and no change happens twice.
 - A test approves the same proposal twice. Only one change happens.
 - A measurement on a small server records the time from sending a message to the first word.
+- A test runs a model that calls tools without end. The run ends with a reply at its last step.
+- A test gives two tool calls where one step is left before the last. One runs, and the run ends with a reply.

@@ -1,9 +1,9 @@
-import { ModelError, type ModelReply, type ModelRequest } from './model-types.ts'
+import { LAST_STEP, ModelError, type ModelReply, type ModelRequest } from './model-types.ts'
 
 // A model for tests and local development. The last member message may hold a JSON script:
 //   reply | parts[] + pauseMs   what it says, whole or in parts with a pause between them
 //   failTimes                   fail this many calls with the same message, then reply
-//   tools[], endless            call these tools, one per model call, then reply; with `endless`, call them in turn and never reply
+//   tools[], endless            call these tools, one per model call, then reply; with `endless`, call them in turn until the request says it is the last step
 //   inputTokens, outputTokens, cachedInputTokens   counts to report
 export type Script = {
   reply?: string
@@ -19,8 +19,12 @@ export type Script = {
 
 const calls = new Map<string, number>()
 
+// The member's last message. The last-step notice is not theirs.
+const asked = (request: ModelRequest) =>
+  request.messages.findLastIndex((m) => m.role === 'user' && m.content !== LAST_STEP)
+
 function scriptOf(request: ModelRequest): { key: string; script: Script } {
-  const last = request.messages.findLast((m) => m.role === 'user')?.content ?? ''
+  const last = request.messages[asked(request)]?.content ?? ''
   const key = last.split('<untrusted ')[0]!.trim()
   try {
     const parsed: unknown = JSON.parse(key)
@@ -55,10 +59,10 @@ export async function callScripted(
     script.inputTokens ?? Math.ceil(request.messages.reduce((n, m) => n + m.content.length, request.system.length) / 4)
   // Each scripted call is one tool result after the member's message, so a retry resumes at the right call.
   const answered = request.messages
-    .slice(request.messages.findLastIndex((m) => m.role === 'user') + 1)
+    .slice(asked(request) + 1)
     .filter((m) => m.role === 'tool' && m.toolCallId.startsWith('scripted-')).length
   const next =
-    script.tools && (script.endless || answered < script.tools.length)
+    script.tools && request.messages.at(-1)?.content !== LAST_STEP && (script.endless || answered < script.tools.length)
       ? script.tools[answered % script.tools.length]
       : undefined
   if (next) {

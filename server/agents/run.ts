@@ -3,7 +3,7 @@ import { agents as registry, definitionHash, type AgentDefinition } from './defi
 import { declinedPart, type Topic } from './declined.ts'
 import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
-import { ModelError, type ToolCall } from './model-types.ts'
+import { LAST_STEP, ModelError, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
 import { buildRequest, callsOf, historyOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
@@ -268,12 +268,23 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       }
       if (pending.length > 0) {
         for (const call of pending) {
-          if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
-          await toolStep(call)
+          // The last step is kept for the reply. A call with no step left runs nothing and records no step.
+          if (position < agent.maxSteps) await toolStep(call)
+          else
+            await append(sql, 'tool', [
+              {
+                type: 'tool-result',
+                toolCallId: call.id,
+                toolName: call.name,
+                output: { type: 'error-json', value: { error: 'step_limit', message: LAST_STEP } },
+              },
+            ])
         }
         continue
       }
       if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
+      // A tool call from the step before the last could not run, so that step gets no tools either.
+      const closing = position >= agent.maxSteps - 1
 
       let reply, request
       // The reply is checked as it streams. A match stops the model call, and nothing more is sent.
@@ -289,6 +300,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           await removedOf(sql, member.id, historyOf(messages, writes)[0]?.created_at),
           writes,
         )
+        // The notice goes last, where a model heeds it. The tools stay: without them a model can print a call as
+        // text, and one that is forbidden to call can call anyway, which the SDK reports as an error.
+        if (closing)
+          request = { ...request, messages: [...request.messages, { role: 'user' as const, content: LAST_STEP }] }
         reply = await callModel(request, {
           modelClass: agent.modelClass,
           maxOutputTokens: agent.maxOutputTokens,

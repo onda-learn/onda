@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { z } from 'zod'
 import { may, type AgentDefinition } from '@/server/agents/definitions'
 import { callModel } from '@/server/agents/gateway'
+import { LAST_STEP } from '@/server/agents/model-types'
 import { ModelError } from '@/server/agents/model-types'
 import { runAgent } from '@/server/agents/run'
 import { hashBody, readSkill } from '@/server/agents/skills'
@@ -585,13 +586,17 @@ describe('the loop, called directly', () => {
     ])
   })
 
-  it('stops a run that calls tools without end at the step limit of its agent', async () => {
+  it('keeps the last step of a run that calls tools without end for a reply', async () => {
     const member = await newCaller()
     const agent = { ...wide, key: 'wide-5', maxSteps: 5 }
     const before = pings
-    const { runId, conversationId } = await thread(member, { tools: [{ name: 'ping' }], endless: true }, { agent })
+    const { runId, conversationId } = await thread(
+      member,
+      { tools: [{ name: 'ping' }], endless: true, reply: 'from what I have' },
+      { agent },
+    )
     await attempt(runId, agent)
-    expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed', error_code: null })
     expect((await stepsOf(runId)).map((s) => s.kind)).toEqual([
       'model_call',
       'tool_call',
@@ -600,14 +605,36 @@ describe('the loop, called directly', () => {
       'model_call',
     ])
     expect(pings - before).toBe(2)
-    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual([
-      'user',
-      'assistant',
-      'tool',
-      'assistant',
-      'tool',
-      'assistant',
-    ])
+    const stored = await messagesOf(member, conversationId)
+    expect(stored.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'assistant'])
+    expect(stored.at(-1)!.content).toEqual([{ type: 'text', text: 'from what I have' }])
+    const requests = vi.mocked(callModel).mock.calls.map(([request]) => request)
+    expect(requests.at(-1)!.messages.at(-1)).toEqual({ role: 'user', content: LAST_STEP })
+    expect(requests.at(-1)!.tools).toBeDefined()
+    expect(JSON.stringify(requests.at(-2)!.messages)).not.toContain(LAST_STEP)
+  })
+
+  it('runs no tool call that leaves no step for the reply, and tells the model so', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'wide-3', maxSteps: 3 }
+    const before = pings
+    const { runId, conversationId } = await thread(member, { reply: 'one ping was enough' }, { agent })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      text: '',
+      toolCalls: [
+        { id: 'a', name: 'ping', input: {} },
+        { id: 'b', name: 'ping', input: {} },
+      ],
+    }))
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed', error_code: null })
+    expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call', 'tool_call', 'model_call'])
+    expect(pings - before).toBe(1)
+    const stored = await messagesOf(member, conversationId)
+    expect(JSON.stringify(stored.filter((m) => m.role === 'tool').at(-1)!.content)).toContain('step_limit')
+    expect(stored.at(-1)!.content).toEqual([{ type: 'text', text: 'one ping was enough' }])
   })
 
   it('does not repeat a finished tool call when the job fails after the tool step and is retried', async () => {
