@@ -50,7 +50,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 
 - **E16-REQ-01 — Create a course:** WHEN a member's tool creates a course with an id that the tool made, the API shall store a draft course that the member owns.
 - **E16-REQ-02 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored course and store nothing.
-- **E16-REQ-03 — Read:** WHEN a tool asks for a course that its member can read, the API shall return its status, its audience and the lessons that the member can read, in order.
+- **E16-REQ-03 — Read:** WHEN a tool asks for a course that its member can read, the API shall return its status, its audience and its readable lessons in order.
 - **E16-REQ-04 — My courses:** The API shall list the courses that a member owns or can read, with a search by title.
 - **E16-REQ-05 — Lessons to place:** The API shall list the published lessons and the member's own shared lessons, with a search by title.
 - **E16-REQ-06 — Arrange:** WHEN the owner's tool saves an arrangement, the API shall store the lectures and their lessons in the given order in one write.

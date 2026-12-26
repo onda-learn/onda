@@ -50,7 +50,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **E14-REQ-02 — Notice:** WHEN a signed-in member enters a waiting code, Onda shall state that an outside tool will act as them.
 - **E14-REQ-03 — Confirm:** WHEN the member confirms the code, Onda shall record that member on the pairing.
 - **E14-REQ-04 — Collect:** WHEN the tool presents the secret of a confirmed pairing, the API shall create a separate session for that member and return its tokens once.
-- **E14-REQ-04 — Collect:** WHEN the tool presents the secret of a confirmed pairing, the API shall create a separate session for that member and return its tokens.
+- **E14-REQ-05 — One use, ten minutes:** IF a code was used or is older than 10 minutes, THEN Onda shall refuse it.
 - **E14-REQ-06 — Wrong entries:** IF a member enters a wrong code five times, THEN Onda shall refuse the code.
 - **E14-REQ-07 — Decline:** IF the member declines the code, THEN the API shall give the tool no session.
 - **E14-REQ-08 — Inactive member:** IF a suspended or removed member enters a code, THEN Onda shall refuse to connect the tool.
