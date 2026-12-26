@@ -110,7 +110,7 @@ An admin can disable a course. Its owner then cannot publish it. Give the person
 
 ## Do an admin's tasks on any course
 
-Only for a person whose `role` in `onda session show` is `admin`. Ask first, each time, and name the course and its owner.
+Only for a person whose `role` in `onda session show` is `admin`. Ask first, each time, and name the course. `onda course openings` also names the owner of each course that waits.
 
 - `onda course openings` lists the requests to open a course to everyone, the oldest first.
 - `onda course show <id>` lets the admin check the course before they decide.
@@ -118,7 +118,7 @@ Only for a person whose `role` in `onda session show` is `admin`. Ask first, eac
 - `onda course decline <id> --note <text>` keeps it for invited members. The owner reads the note. Use the admin's own words, or show them yours first.
 - `onda course feature <id>` puts a course first in Explore and among the suggestions on Home, for those who can read it. `onda course unfeature <id>` removes the mark.
 - `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops its owner from publishing it. The owner reads the note.
-- `onda course enable <id>` ends that. The course is then unpublished, and its owner publishes it again.
+- `onda course enable <id>` ends that. The course is then unpublished, and its owner publishes it again. It stays open to everyone and featured when it was.
 
 An admin does not change the content, the cover or the members of someone else's course.
 
