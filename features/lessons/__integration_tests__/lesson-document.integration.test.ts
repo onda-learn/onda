@@ -347,9 +347,12 @@ describe('saving a draft', () => {
     expect(after[0].slides[0].image).toEqual({ fileId, alt: 'A door' })
   })
 
-  it('names a character that cannot be stored as a fault of the input', async () => {
+  it.each([
+    ['U+0000', 'a\u0000b'],
+    ['a lone surrogate', 'a\ud83d'],
+  ])('names %s as a fault of the input', async (_, text) => {
     const id = await draft()
-    expect(await save(c.member, id, { version: 1, notes: [{ text: 'a\u0000b' }] })).toMatchObject({
+    expect(await save(c.member, id, { version: 1, notes: [{ text }] })).toMatchObject({
       success: false,
       error: 'invalid',
     })

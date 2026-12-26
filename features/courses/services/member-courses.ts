@@ -101,8 +101,8 @@ const notFound = () => fail('not_found')
 const isId = (value: string) => z.uuid().safeParse(value).success
 
 function refused(where: string, error: { code?: string }): Result<never> {
-  // JSON text may hold characters that Postgres cannot store, such as U+0000.
-  if (error.code === '22P05')
+  // Text that cannot be stored: Postgres refuses U+0000 (22P05), PostgREST a lone surrogate (PGRST102).
+  if (error.code === '22P05' || error.code === 'PGRST102')
     return fail('invalid', [{ field: 'body', message: 'The text holds a character that cannot be stored' }])
   // Deleted or moved since the check before the write.
   if (error.code === sqlstates.courseMoveNotFound) return notFound()
@@ -240,6 +240,12 @@ export async function changeCourse(
     if (!mine.success) return mine
     if (mine.data.length === 0) return badFile()
   }
+  const patch = { ...fields, ...(quiz === undefined ? {} : { has_final_quiz: quiz }) }
+  if (Object.keys(patch).length > 0) {
+    const { data, error } = await client.from('courses').update(patch).eq('id', courseId).select('id')
+    if (error) return refused('change', error)
+    if (data.length === 0) return notFound()
+  }
   if (cover !== undefined) {
     const { error } = await client.rpc('set_course_cover', {
       p_course: courseId,
@@ -248,12 +254,6 @@ export async function changeCourse(
       p_file: file as string,
     })
     if (error) return error.code === sqlstates.fileNotOwn ? badFile() : refused('cover', error)
-  }
-  const patch = { ...fields, ...(quiz === undefined ? {} : { has_final_quiz: quiz }) }
-  if (Object.keys(patch).length > 0) {
-    const { data, error } = await client.from('courses').update(patch).eq('id', courseId).select('id')
-    if (error) return refused('change', error)
-    if (data.length === 0) return notFound()
   }
   return loadCourse(client, memberId, courseId)
 }
@@ -329,7 +329,11 @@ export async function moveCourse(
     const message = (refusals as Record<string, string>)[own.data.status]
     if (message) return fail('conflict', [{ field: 'status', message }])
     const { error } = await client.rpc(fn, { p_course: courseId })
-    if (error) return refused(to, error)
+    if (error?.code === sqlstates.courseMoveNotFound) {
+      // A request that overlapped this one may have made the move.
+      const now = await readRow(client, courseId)
+      if (!now.success || now.data.status !== to) return refused(to, error)
+    } else if (error) return refused(to, error)
   }
   return loadCourse(client, memberId, courseId)
 }
@@ -346,5 +350,8 @@ export async function deleteCourse(client: Client, memberId: string, courseId: s
     .eq('is_deleted', false)
     .select('id')
   if (error) return refused('delete', error)
-  return data.length > 0 ? ok({}) : fail('forbidden')
+  if (data.length > 0) return ok({})
+  // Gone by now: a request that overlapped this one deleted it.
+  const still = await readRow(client, courseId)
+  return still.success ? fail('forbidden') : still
 }

@@ -42,6 +42,12 @@ beforeAll(async () => {
   await lesson('own-published', owner, 'published')
   await lesson('own-shared', owner, 'shared')
   await lesson('own-draft', owner, 'draft')
+  await lesson('own-declined', owner, 'shared')
+  await update(
+    'lessons',
+    { id: ids['own-declined'] },
+    { declined_at: new Date().toISOString(), declined_by: other.id, decline_note: 'Not yet' },
+  )
   await lesson('own-deleted', owner, 'published')
   await update('lessons', { id: ids['own-deleted'] }, { is_deleted: true })
 })
@@ -52,7 +58,8 @@ describe('the lessons that a member may place in a course', () => {
     expect((await owner.client.from('lessons').select('id').eq('id', ids['theirs-shared'])).data).toHaveLength(1)
     expect((await list(owner, { search: mark })).data).toEqual({
       items: [
-        { id: ids['own-shared'], title: `${mark} own-shared`, status: 'shared' },
+        { id: ids['own-declined'], title: `${mark} own-declined`, status: 'declined' },
+        { id: ids['own-shared'], title: `${mark} own-shared`, status: 'waiting' },
         { id: ids['own-published'], title: `${mark} own-published`, status: 'published' },
         { id: ids['theirs-published'], title: `${mark} Đèn biển`, status: 'published' },
       ],

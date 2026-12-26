@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { stateOf } from '@/features/lessons/services/member-lessons'
 import { titlePage } from '@/features/shared/title-page'
 import type { ListQuery } from '@/server/api/list-query'
 import { fail, ok } from '@/server/result'
@@ -12,7 +13,7 @@ export async function pagePlaceableLessons(client: Client, memberId: string, que
   const page = await titlePage(async (after, limit) => {
     let read = client
       .from('lessons')
-      .select('id, title, status, created_at')
+      .select('id, title, status, declined_at, created_at')
       .eq('is_deleted', false)
       .or(`status.eq.published,and(status.eq.shared,created_by.eq.${memberId})`)
       .order('created_at', { ascending: false })
@@ -27,6 +28,6 @@ export async function pagePlaceableLessons(client: Client, memberId: string, que
     return ok(data.map((l) => ({ ...l, title: l.title ?? '' })))
   }, query)
   if (!page.success) return page
-  const items = page.data.items.map(({ id, title, status }) => ({ id, title, status }))
+  const items = page.data.items.map((l) => ({ id: l.id, title: l.title, status: stateOf(l) }))
   return ok({ items, next: page.data.next })
 }

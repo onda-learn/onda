@@ -32,7 +32,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). Onda has no screen for the tasks on this page yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
+An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). Onda has no screen for managing a course yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
 
 ### Lessons in a course
 
@@ -48,7 +48,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 ### Course members
 
 - The owner adds members to a course one at a time. There is no group.
-- A member who has the course's link can also join by themself, once the course is published.
+- A member who has the course's link can also join by themself, once the course is published. Onda has no screen for this yet, so the owner adds each member.
 - Both ways put the member on the same list. The owner can remove a member from it.
 - A member whom the owner removed cannot join again by themself. Only the owner adds them back.
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
@@ -162,10 +162,10 @@ These rules also apply:
 
 A course is a draft, published, unpublished or disabled.
 
-- A course is a draft until its owner publishes it. A published course never returns to draft. Only the owner sees a draft, and so do admins.
+- A course is a draft until its owner publishes it. A published course never returns to draft. Only the owner and admins read a draft. The [course map](#course-map) opens once the course is published.
 - The owner can change the arrangement of a published course at any time. This changes no lesson and no learning record.
 - The owner can unpublish a published course and publish it again. Publishing it again shows everything as before.
-- The owner or an admin can delete a course. Onda hides a deleted course and keeps its lessons.
+- The owner or an admin can delete a course. Onda hides a deleted course and keeps its lessons. Its members lose the course and its shared lessons, as when it is [unpublished](#losing-a-course).
 
 An unpublished course follows these rules:
 
