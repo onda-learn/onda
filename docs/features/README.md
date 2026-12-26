@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-25
+updated: 2026-12-26
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -32,6 +32,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Companion](companion.md) | E04, E10 · What Mây answers, where a learner meets it, privacy of conversations and sensitive topics | Built, Planned |
 | [Companion memory](companion-memory.md) | E10 · What Mây remembers, its journal, and how a learner reads and removes both | Built |
 | [Lesson preparation](lesson-preparation.md) | E11 · How a member prepares a draft lesson with Mây | Built |
+| [Agent access](agent-access.md) | E14 · How a member's own AI agent works in Onda as that member | Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Put each planned part under a heading that starts with `Planned`.
 

@@ -64,6 +64,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0046](0046-quiz-question-draw.md) | Draw quiz questions from a random id in the link | Accepted |
 | [0047](0047-sign-up-as-self-service-invitation.md) | Open sign-up as a self-service invitation | Accepted |
 | [0048](0048-visitor-language-cookie.md) | Keep a visitor's language in a cookie | Accepted |
+| [0049](0049-public-api-for-member-agents.md) | Serve a public API that acts as the signed-in member | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
