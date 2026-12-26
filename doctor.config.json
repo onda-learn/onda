@@ -1,9 +1,10 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
   "ignore": {
-    // None of these reach a member: the studio runs only under `next dev`, and the rest are test data, evals and builds.
+    // None of these reach a member: the studio runs only under `next dev`, and the rest are test data, evals, builds and the command-line tool, which has no React.
     "files": [
       "app/studio/**",
+      "cli/**",
       "evals/**",
       "supabase/**",
       "tests/**",

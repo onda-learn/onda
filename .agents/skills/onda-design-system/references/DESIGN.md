@@ -109,6 +109,7 @@ Add one with `pnpm dlx shadcn@latest add <name>`. It writes one file there and i
 | `Progress` | The course progress bar and the keep-learning card. Both stay `aria-hidden`; the text count carries the meaning. Plain markup in the shadcn shape, without the Radix primitive |
 | `Card` | `StageCard` and `KeepLearningCard` (`asChild` keeps the `<section>`) |
 | `Input`, `Label` | `TextField` |
+| `InputOTP` | `CodeField`, for every code a member enters. `kind="letters"` for a code read elsewhere |
 
 Not shadcn, on purpose: Avatar (a server-rendered local image that cannot fail, where Radix's loads on the client), the choice rows in the quiz, the language switch and the avatar picker (their button and native-radio roles are the tested contract), the lesson step bar (segments, not one bar), and linked cards (a card that is one link stays an `<a>`). Portalled content such as `Dialog` sits outside its screen: pass it any CSS variables the screen sets.
 

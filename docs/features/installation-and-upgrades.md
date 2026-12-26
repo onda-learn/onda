@@ -33,6 +33,7 @@ Onda links to its website from sign-in and each member’s profile. If you custo
 | --- | --- |
 | Version | `MAJOR.MINOR.PATCH`. Before 1.0 a minor release may hold a breaking change. A patch release never does. |
 | Image | Published with the version as its tag. |
+| Command-line tool | Published with the same version. A member installs it to [connect an agent](agent-access.md#connecting-an-agent). |
 | Release notes | "Upgrade notes" lists every action the operator must take: a new or changed setting, a Supabase setting, a breaking change. |
 | Supabase | The notes name the Supabase versions the release was tested with. |
 

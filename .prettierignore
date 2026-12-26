@@ -6,6 +6,9 @@ _bmad-output/
 skills-lock.json
 
 # Generated
+cli/dist/
+cli/dist-pack/
+cli/skill/
 pnpm-lock.yaml
 server/supabase/database.types.ts
 features/ocean/scenes/scene-svg.generated.ts

@@ -3,6 +3,7 @@ import {
   changelogSection,
   releasedMigrationProblems,
   releaseTagProblems,
+  toolVersionProblems,
   workerImageProblems,
 } from '../release-checks.ts'
 
@@ -44,4 +45,9 @@ describe('workerImageProblems', () => {
     expect(workerImageProblems(dockerfile('0.1.0'), '0.2.0')).toHaveLength(1))
   it('fails a longer version that starts the same', () =>
     expect(workerImageProblems(dockerfile('0.1.01'), '0.1.0')).toHaveLength(1))
+})
+
+describe('toolVersionProblems', () => {
+  it('passes a tool of the same version', () => expect(toolVersionProblems('0.1.0', '0.1.0')).toEqual([]))
+  it('fails a tool of another version', () => expect(toolVersionProblems('0.1.0', '0.2.0')).toHaveLength(1))
 })

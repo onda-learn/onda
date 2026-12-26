@@ -234,6 +234,28 @@
     "operator": "The person who runs this Onda installation has database access and could read them.",
     "back": "Back to profile"
   },
+  "pair": {
+    "title": "Connect an agent",
+    "intro": "Enter the code that your agent shows you.",
+    "code": "Code",
+    "submit": "Continue",
+    "checking": "Checking…",
+    "refused": "This code doesn’t work. It may be wrong, already used, expired or entered too many times. Ask your agent to connect again.",
+    "back": "Back to profile",
+    "noticeTitle": "Let this tool act as you?",
+    "noticeWho": "An outside tool will act as you, {name}.",
+    "noticeLimit": "It can do what you can do, and nothing more.",
+    "noticeAsked": "Only confirm a code that you asked for just now.",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "decline": "Decline",
+    "declining": "Declining…",
+    "connectedTitle": "Connected",
+    "connectedBody": "Go back to your agent.",
+    "declinedTitle": "Declined",
+    "declinedBody": "The tool did not get access.",
+    "home": "Back to home"
+  },
   "language": {
     "title": "Language",
     "en": "English",

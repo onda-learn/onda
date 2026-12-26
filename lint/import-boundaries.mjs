@@ -9,6 +9,15 @@ const STUDIO = {
   regex: '(^|/)app/studio(/|$)',
   message: 'studio-boundary: production code never imports from app/studio/ (the studio is dev-only).',
 }
+// The tool is installed on a member's computer and runs without the application.
+const CLI = {
+  regex: '^(@/|\\./|(\\.\\./)+)cli(/|$)',
+  message: 'tool-boundary: the application never imports from cli/.',
+}
+const APPLICATION = {
+  regex: '^(@/|(\\.\\./)+(app|server|features|scripts|lint|supabase|evals|tests|messages)(/|$))',
+  message: 'tool-boundary: cli/ imports nothing from the application.',
+}
 const PLAYERS = ['react-player', 'hls.js', '@vimeo/player', 'youtube-player'].map((name) => ({
   name,
   message: 'player-boundary: only features/learning/components/video-player.tsx imports a player (AD-9).',
@@ -31,13 +40,14 @@ const STUDIO_HOME = ['app/studio/**', 'tests/**'] // the studio and its browser 
 const PLAYER_HOME = 'features/learning/components/video-player.tsx'
 const GATEWAY_HOME = 'server/agents/gateway.ts'
 const SCHEDULER_HOME = 'server/review/schedule-review.ts'
+const TOOL_HOME = 'cli/**'
 const files = ['**/*.{ts,tsx,mjs}']
 
 // Every group lists the AI packages and the scheduler, except the one home of each.
 const imports = ({ patterns = [], paths = [] }, ai = AI, fsrs = FSRS) => ({
   'no-restricted-imports': [
     'error',
-    { patterns: [...patterns, ...ai.patterns, ...fsrs.patterns], paths: [...paths, ...ai.paths, ...fsrs.paths] },
+    { patterns: [CLI, ...patterns, ...ai.patterns, ...fsrs.patterns], paths: [...paths, ...ai.paths, ...fsrs.paths] },
   ],
 })
 
@@ -45,7 +55,7 @@ const boundaries = [
   {
     name: 'import-boundaries/default',
     files,
-    ignores: [SERVICE_HOME, PLAYER_HOME, GATEWAY_HOME, SCHEDULER_HOME, ...STUDIO_HOME],
+    ignores: [SERVICE_HOME, PLAYER_HOME, GATEWAY_HOME, SCHEDULER_HOME, TOOL_HOME, ...STUDIO_HOME],
     rules: imports({ patterns: [SERVICE, STUDIO], paths: PLAYERS }),
   },
   {
@@ -67,6 +77,11 @@ const boundaries = [
   { name: 'import-boundaries/player', files: [PLAYER_HOME], rules: imports({ patterns: [SERVICE, STUDIO] }) },
   // The studio and its tests may import the studio.
   { name: 'import-boundaries/studio', files: STUDIO_HOME, rules: imports({ patterns: [SERVICE], paths: PLAYERS }) },
+  {
+    name: 'import-boundaries/tool',
+    files: [TOOL_HOME],
+    rules: { 'no-restricted-imports': ['error', { patterns: [APPLICATION, ...AI.patterns], paths: AI.paths }] },
+  },
   {
     name: 'storage-boundary',
     files,

@@ -21,6 +21,7 @@ export function ProfileForm({
   avatarError = false,
   languageHref = '/language?next=profile',
   privacyHref = '/privacy',
+  pairHref = '/pair',
   onSubmit,
   onPickAvatar,
   onSignOut,
@@ -33,6 +34,7 @@ export function ProfileForm({
   avatarError?: boolean
   languageHref?: string
   privacyHref?: string
+  pairHref?: string
   onPickAvatar?: (id: AvatarId) => void
   onSubmit?: (form: FormData) => void
   onSignOut?: () => void
@@ -41,6 +43,7 @@ export function ProfileForm({
 }) {
   const t = useTranslations('profile')
   const tp = useTranslations('privacy')
+  const ta = useTranslations('pair')
   return (
     // react-doctor-disable-next-line react-doctor/no-prevent-default -- the form needs its client handler for the pending and error states
     <form
@@ -86,6 +89,7 @@ export function ProfileForm({
           {status === 'saving' ? t('saving') : t('save')}
         </PrimaryAction>
         <QuietAction href={languageHref}>{t('language')}</QuietAction>
+        <QuietAction href={pairHref}>{ta('title')}</QuietAction>
         <QuietAction href={privacyHref}>{tp('title')}</QuietAction>
         <QuietAction onClick={onSignOut}>{t('signOut')}</QuietAction>
         <OndaAttribution />

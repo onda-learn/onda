@@ -13,7 +13,11 @@ export const errorCodes = [
 ] as const
 export type ErrorCode = (typeof errorCodes)[number]
 
-export type Result<T> = { success: true; data: T } | { success: false; error: ErrorCode }
+// What a refusal says beyond its code, for a caller that has to correct its input.
+export type Issue = { field: string; message: string; rule?: string }
+
+export type Result<T> = { success: true; data: T } | { success: false; error: ErrorCode; issues?: Issue[] }
 
 export const ok = <T>(data: T): Result<T> => ({ success: true, data })
-export const fail = (error: ErrorCode): Result<never> => ({ success: false, error })
+export const fail = (error: ErrorCode, issues?: Issue[]): Result<never> =>
+  issues ? { success: false, error, issues } : { success: false, error }

@@ -66,7 +66,7 @@ We will serve a public API as route handlers that act as the signed-in member, w
 
 5. A request carries the member's access token in the `Authorization` header. A handler under `/api/v1` ignores cookies.
 6. One server module verifies the token, checks that the member is active and builds a member client from the token.
-7. The service client keeps the steps of [ADR-0011](0011-database-clients.md) and gains none. The member id comes from the verified token.
+7. The service client keeps the steps of [ADR-0011](0011-database-clients.md). Only the [sign-in](#sign-in) adds to them. The member id comes from the verified token.
 
 ### Sign-in
 
@@ -74,8 +74,8 @@ We will serve a public API as route handlers that act as the signed-in member, w
 9. The member confirms the code in Onda, in a browser where they are signed in. The server records that member on the pairing.
 10. The tool polls with its secret. After the confirmation, the server checks that the member is active, creates a new session for that member through the sign-in service and returns its tokens once.
 11. The server creates the sign-in link and verifies it in one step. A second link for the same member cancels the first.
-12. The service client gains three steps beyond [ADR-0011](0011-database-clients.md): it keeps the pairing row, it creates that session, and it sets its end. The member id comes from the verified browser session.
-13. A pairing works once and for a short time. The member types the code, and no link carries it. The [feature page](../features/agent-access.md#planned-connecting-an-agent) holds the limits and the period.
+12. The service client gains five steps beyond [ADR-0011](0011-database-clients.md): it keeps the pairing row, it checks that the member is active, it creates that session, it sets its end, and it ends the session when the tool signs out. The member id comes from the verified browser session.
+13. A pairing works once and for a short time. The member types the code, and no link carries it. The [feature page](../features/agent-access.md#connecting-an-agent) holds the limits and the period.
 14. A tool's session ends after a period without renewal. The server writes that end on the session row of the sign-in service, through one Postgres function that only the service role may call. It moves the end at each renewal through the API.
 15. The tool stores the tokens in a file that only its user can read. Signing out revokes the refresh token.
 16. The tool sends its secret or a token over HTTPS only, except to the local machine. It follows no redirect.

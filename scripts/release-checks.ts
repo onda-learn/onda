@@ -39,3 +39,8 @@ export function workerImageProblems(dockerfile: string, version: string): string
     ? []
     : [`deploy/vercel-worker/Dockerfile must start FROM ${image}`]
 }
+
+// The tool is released with the application, and a command names the lowest version it needs.
+export function toolVersionProblems(toolVersion: string, version: string): string[] {
+  return toolVersion === version ? [] : [`cli/package.json has version ${toolVersion} and package.json ${version}`]
+}

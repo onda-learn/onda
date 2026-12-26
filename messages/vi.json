@@ -234,6 +234,28 @@
     "operator": "Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc.",
     "back": "Về hồ sơ"
   },
+  "pair": {
+    "title": "Kết nối AI agent",
+    "intro": "Nhập mã mà agent của bạn đang hiển thị.",
+    "code": "Mã",
+    "submit": "Tiếp tục",
+    "checking": "Đang kiểm tra…",
+    "refused": "Mã này không dùng được. Có thể mã sai, đã dùng, hết hạn hoặc bị nhập sai quá nhiều lần. Bạn hãy bảo agent kết nối lại.",
+    "back": "Về hồ sơ",
+    "noticeTitle": "Cho công cụ này thay mặt bạn?",
+    "noticeWho": "Một công cụ bên ngoài sẽ hành động với tư cách của bạn, {name}.",
+    "noticeLimit": "Công cụ làm được những gì bạn làm được, không hơn.",
+    "noticeAsked": "Chỉ xác nhận mã mà chính bạn vừa yêu cầu.",
+    "connect": "Kết nối",
+    "connecting": "Đang kết nối…",
+    "decline": "Từ chối",
+    "declining": "Đang từ chối…",
+    "connectedTitle": "Đã kết nối",
+    "connectedBody": "Bạn quay lại với agent nhé.",
+    "declinedTitle": "Đã từ chối",
+    "declinedBody": "Công cụ không được cấp quyền truy cập.",
+    "home": "Về trang chủ"
+  },
   "language": {
     "title": "Ngôn ngữ",
     "en": "English",

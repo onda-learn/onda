@@ -1,6 +1,6 @@
 {
   "name": "onda",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.30.1",
@@ -51,6 +51,8 @@
     "index:lessons": "node --env-file-if-exists=.env.local server/worker/index-lessons.ts",
     "worker:check": "node --env-file-if-exists=.env.local server/worker/check.ts",
     "build": "next build",
+    "cli:build": "tsc -p cli",
+    "cli:pack": "node scripts/pack-cli.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "check:format": "prettier --check .",

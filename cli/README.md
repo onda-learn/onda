@@ -1,0 +1,77 @@
+# Onda on the command line
+
+Let your own AI agent work in Onda as you. You install one tool, connect it with a code, and then ask your agent for what you need.
+
+[Agent access](https://github.com/onda-learn/onda/blob/main/docs/features/agent-access.md) says what an agent may do.
+
+## Before you start
+
+- You can sign in to your organization's Onda in a browser.
+- You know its address, such as `https://onda.example.com`.
+- You have an AI agent that can run commands on your computer.
+
+## 1. Install the tool
+
+**On a Mac**, with [Homebrew](https://brew.sh):
+
+```bash
+brew install onda-learn/tap/onda
+```
+
+**On Windows or Linux**, with [Node.js](https://nodejs.org) 24 or later:
+
+```bash
+npm install -g https://github.com/onda-learn/onda/releases/latest/download/onda-cli.tgz
+```
+
+If PowerShell refuses to run scripts, type `npm.cmd` in place of `npm` and `onda.cmd` in place of `onda`.
+
+## 2. Teach your agent
+
+With [Node.js](https://nodejs.org) 22.20 or later:
+
+```bash
+npx skills add onda-learn/onda --skill onda -g
+```
+
+The command asks which agents you use and puts the skill where they look for it. It sends anonymous usage data to its makers. To stop that, set `DISABLE_TELEMETRY=1`.
+
+The tool also carries the skill. This command needs no download:
+
+```bash
+onda skill install
+```
+
+It puts the skill in `.agents/skills` in your home folder, and in `.claude/skills` when you use Claude Code. For an agent that reads another folder, add `--dir <folder>`.
+
+Start your agent again so that it finds the skill.
+
+## 3. Connect
+
+1. Ask your agent: "Connect to Onda at `https://onda.example.com`."
+2. The agent shows you a code of eight letters.
+3. Open Onda in your browser and sign in. Open your profile, then **Connect an agent**.
+4. Enter the code, read the notice and confirm. Confirm only a code that you asked for just now.
+5. Tell your agent that you confirmed. It answers with your name.
+
+## Disconnect
+
+Ask your agent to sign out of Onda. An agent that you do not use for 30 days is signed out by itself.
+
+## Update
+
+| System | Command |
+| --- | --- |
+| Mac | `brew upgrade onda-learn/tap/onda` |
+| Windows, Linux | The install command again |
+
+Then add the skill again, with the command that you used before.
+
+## When something goes wrong
+
+| What you see | What to do |
+| --- | --- |
+| Onda refuses the code | Ask your agent to connect again. A code works once, for 10 minutes. |
+| The tool says that you are not signed in | Ask your agent to connect again. |
+| The tool names a newer version of Onda | Ask the person who runs your Onda to upgrade it. |
+| The tool cannot reach Onda | Check the address and your connection. The tool uses `https` only. |
