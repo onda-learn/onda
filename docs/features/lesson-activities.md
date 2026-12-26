@@ -19,7 +19,7 @@ A member builds a short lesson around one learning goal. Each learning activity 
 
 A lesson holds its activities in order. Each Video has one [media source](lesson-media.md) and can show [captions](lesson-media.md#captions).
 
-A new draft holds no activity. A Slides activity or a Quiz appears with the first save that has slides or questions. The author [prepares both with Mây](lesson-preparation.md) or edits them by hand. Onda has no way yet for an author to add a Video.
+A new draft holds no activity. A Slides activity or a Quiz appears with the first save that has slides or questions. The author [prepares both with Mây](lesson-preparation.md) or edits them by hand. An author adds a Video [through their own agent](lesson-media.md#adding-a-video-link).
 
 For example, a lesson on asking open questions could use four activities.
 
@@ -39,12 +39,12 @@ Video, Slides and Quiz count. A quiz holds at least one single-choice question. 
 An activity can have a title and a short description. Both are optional. They help a learner find a part of the lesson, and they tell [Mây](companion.md) what each part covers.
 
 - A title holds at most 80 characters and a description at most 200.
-- The author names the slides and the quiz of a draft, by hand or with Mây.
+- The author names the slides and the quiz of a draft, by hand or with Mây. Their own agent can name every activity.
 - A learner sees both on a video and on slides. On a quiz, a learner sees only the title.
 - A quiz title should not hint at an answer.
 - An admin who reviews the lesson sees both on every activity.
 
-A lesson records the language of its content. A new draft takes the author's interface language. Onda has no way to choose another yet.
+A lesson records the [language of its content](#the-lessons-language).
 
 Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
@@ -79,11 +79,17 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 
 Any slide can carry one image with a text description. [Lesson media](lesson-media.md#slide-images) holds the rules.
 
-## Planned: choosing the lesson's language
+## The lesson's language
+
+**Built** for an author who works through [their own agent](agent-access.md).
 
 - The author names the language of a lesson when they create the draft.
 - A draft without a named language takes the author's interface language.
 - The author can change the language while the lesson is a draft.
+
+## Planned: choosing the language on a screen
+
+The author names and changes the language in Onda itself.
 
 ## Planned: quizzes for a lecture
 

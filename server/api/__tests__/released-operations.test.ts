@@ -10,6 +10,14 @@ const released = [
   'GET /session',
   'POST /session/renew',
   'POST /session/end',
+  'POST /lessons',
+  'GET /lessons',
+  'GET /lessons/{id}',
+  'PUT /lessons/{id}',
+  'POST /lessons/{id}/share',
+  'DELETE /lessons/{id}',
+  'POST /files',
+  'POST /files/{id}/verify',
 ]
 
 const commands: { name: string; operation?: { method: string; path: string } }[] = JSON.parse(

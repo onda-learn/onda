@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "Who can see and change a draft lesson, how a member shares it, who reads a shared lesson, how an admin reviews it, and what sharing and publishing change."
 audience: [learner, admin]
 shipped: true
@@ -24,7 +24,7 @@ A member prepares a lesson and [shares it by link](../workflows/share-lesson.md)
 
 ### My lessons
 
-- The author finds every lesson they wrote under "My lessons" in their profile.
+- The author finds every lesson they wrote under "My lessons" in their profile. Their agent can list them too.
 - Each lesson is a draft, waiting for review, declined or published. A declined lesson shows the admin's note.
 - The author shares or deletes a draft there. Onda asks for confirmation first.
 
@@ -83,6 +83,19 @@ Onda refuses a save that goes past a limit:
 | Choices of a question | 2 to 4 |
 
 A save fails when the draft changed in the meantime. The author keeps the text they wrote and can save again.
+
+### Changes through an agent
+
+An author can write a whole draft through [their own agent](agent-access.md).
+
+- The agent can change every part: the title, the goal, the language, the activities, the flashcards and the notes.
+- A draft can hold several Videos, one Slides and one Quiz, in the order that the author wants. The author can then still change every slide and question by hand or with Mây.
+- A part that the agent leaves out stays as it is.
+- Onda names each part that goes past a limit and saves nothing of that change.
+- Onda refuses a question that breaks a [publication rule](#publication-rules). Any other unmet rule stays open until the author shares.
+- The agent cannot save while Mây writes the draft.
+- A save fails when the draft changed since the agent read it.
+- A shared or published lesson does not change.
 
 ## Sharing a lesson
 

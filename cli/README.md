@@ -54,6 +54,18 @@ Start your agent again so that it finds the skill.
 4. Enter the code, read the notice and confirm. Confirm only a code that you asked for just now.
 5. Tell your agent that you confirmed. It answers with your name.
 
+## 4. Ask for a lesson
+
+Give your agent the material and say what a learner should remember. For example:
+
+> Write an Onda lesson from this video link and `talk.srt`. The goal: ask one open question in each meeting. Add one quiz question.
+
+1. The agent writes a draft and corrects what Onda says it still lacks.
+2. Open the draft in Onda and try it as a learner.
+3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares or deletes one. A shared lesson can no longer change.
+
+[Lesson publication](https://github.com/onda-learn/onda/blob/main/docs/features/lesson-publication.md) says what happens after you share.
+
 ## Disconnect
 
 Ask your agent to sign out of Onda. An agent that you do not use for 30 days is signed out by itself.

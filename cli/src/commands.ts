@@ -1,9 +1,13 @@
+import { randomUUID } from 'node:crypto'
+import { stat } from 'node:fs/promises'
+import { basename, extname } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { authorised, chooseAddress, normaliseAddress, request, requireVersion, type Operation } from './client.ts'
 import { CliError, exitCodes, invalid, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
 import { drop, read, update, type Pending, type Session } from './store.ts'
+import { sendFile, type Upload } from './upload.ts'
 
 export type Context = {
   command: Command
@@ -25,22 +29,85 @@ export type Command = {
 }
 
 const at = { name: 'at', value: 'address', summary: 'The installation. Not needed when only one is stored.' }
+const input = {
+  name: 'input',
+  value: 'file|-',
+  summary:
+    'A JSON file, or - for standard input. {"$file": "path"} in it stands for the text of a file. The path starts at the folder of the JSON file, or at the current folder with -.',
+}
+const search = { name: 'search', value: 'text', summary: 'Only the items that match this text.' }
+const cursor = { name: 'cursor', value: 'cursor', summary: 'The next value of the page before.' }
+const lesson = { name: 'id', required: true, summary: 'The id of the lesson.' }
 const startAgain = 'onda connect start <address>'
 const collect: Operation = { method: 'POST', path: '/pairings/collect' }
 
-/**
- * The whole run of a command that is one operation of the signed-in member. Arguments fill the {names} of the path in
- * order, and `--input` is the body.
- */
-async function callOperation({ command, arguments: values, options }: Context): Promise<Outcome> {
-  const { method, path } = command.operation!
-  if (command.input && !options.input) throw usage(`${command.name} needs --input <file|->.`)
-  const body = command.input ? await readInput(options.input!, process.stdin) : undefined
+async function signedIn({ command, options }: Context): Promise<string> {
   const address = await chooseAddress(options.at, 'session')
   await requireVersion(address, command.since)
+  return address
+}
+
+/**
+ * The whole run of a command that is one operation of the signed-in member. Arguments fill the {names} of the path in
+ * order, `--input` is the body, and `--search` and `--cursor` are the query.
+ */
+async function callOperation(context: Context): Promise<Outcome> {
+  const { command, arguments: values, options } = context
+  const { method, path } = command.operation!
+  if (command.input && !options.input) throw usage(`${command.name} needs --input <file|->.`)
+  const body = command.input ? await readInput(options.input!, process.stdin) : method === 'POST' ? {} : undefined
+  const address = await signedIn(context)
   let next = 0
   const filled = path.replace(/\{\w+\}/g, () => encodeURIComponent(values[next++]!))
-  return { value: await authorised(address, { method, path: filled }, body) }
+  const query = new URLSearchParams()
+  for (const name of ['search', 'cursor']) if (options[name] !== undefined) query.set(name, options[name])
+  return { value: await authorised(address, { method, path: query.size ? `${filled}?${query}` : filled }, body) }
+}
+
+// The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
+async function lessonCreate(context: Context): Promise<Outcome> {
+  const { command, options } = context
+  const given = options.input ? await readInput(options.input, process.stdin) : {}
+  if (typeof given !== 'object' || given === null || Array.isArray(given)) throw invalid('The input is not an object.')
+  const body = { id: randomUUID(), ...given }
+  const address = await signedIn(context)
+  try {
+    return { value: await authorised(address, command.operation!, body) }
+  } catch (error) {
+    if (!(error instanceof CliError) || error.exit !== exitCodes.unreachable) throw error
+    throw new CliError(error.exit, {
+      ...error.body,
+      message: `${error.message} The lesson may exist. Repeat with the same id, so that no second one is made.`,
+      next: `onda lesson create --input - with ${JSON.stringify(body)}`,
+    })
+  }
+}
+
+const mediaTypes: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+}
+
+async function fileSend(context: Context): Promise<Outcome> {
+  const { command, arguments: values, options } = context
+  const path = values[0]!
+  if (!options.for) throw usage(`${command.name} needs --for <purpose>.`)
+  const mediaType = mediaTypes[extname(path).toLowerCase()]
+  if (!mediaType) throw invalid(`Send a file that ends in ${Object.keys(mediaTypes).join(', ')}.`)
+  const found = await stat(path).catch(() => null)
+  if (!found?.isFile()) throw invalid(`Cannot read ${path}.`)
+  const address = await signedIn(context)
+  const { id, upload } = await authorised<{ id: string; upload: Upload }>(address, command.operation!, {
+    purpose: options.for,
+    filename: basename(path),
+    mediaType,
+    sizeBytes: found.size,
+  })
+  await sendFile(path, found.size, upload)
+  const verify: Operation = { method: 'POST', path: `/files/${encodeURIComponent(id)}/verify` }
+  return { value: await authorised(address, verify, {}) }
 }
 
 // Only while the entry still holds this secret: a later start must not lose its own.
@@ -147,7 +214,13 @@ export const commands: Command[] = [
     run: async ({ arguments: [noun] }) => {
       const found = commands.filter((c) => !noun || c.name === noun || c.name.startsWith(`${noun} `))
       if (!found.length) throw invalid(`No command starts with ${noun}.`)
-      return { value: found.map((command) => ({ ...command, run: undefined })) }
+      return {
+        value: found.map((command) => ({
+          ...command,
+          options: command.input ? [...command.options, input] : command.options,
+          run: undefined,
+        })),
+      }
     },
   },
   {
@@ -170,12 +243,15 @@ export const commands: Command[] = [
   },
   {
     name: 'session show',
-    summary: 'Name the signed-in member.',
+    summary: 'Name the signed-in member and the installation.',
     arguments: [],
     options: [at],
     since: '0.13.0',
     operation: { method: 'GET', path: '/session' },
-    run: callOperation,
+    run: async (context) => {
+      const { value } = await callOperation(context)
+      return { value: { ...(value as object), address: await chooseAddress(context.options.at, 'session') } }
+    },
   },
   {
     name: 'session end',
@@ -193,5 +269,111 @@ export const commands: Command[] = [
     options: [{ name: 'dir', value: 'folder', summary: 'Write only <folder>/onda.' }],
     since: '0.13.0',
     run: async ({ options }) => ({ value: { installed: installSkill({ dir: options.dir }) } }),
+  },
+  {
+    name: 'lesson create',
+    summary: 'Start an empty draft.',
+    arguments: [],
+    options: [at],
+    input: {
+      description: 'Optional. The language, and the id of an earlier try when you repeat it.',
+      example: { language: 'en' },
+    },
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/lessons' },
+    run: lessonCreate,
+  },
+  {
+    name: 'lesson list',
+    summary: 'List the lessons you wrote.',
+    arguments: [],
+    options: [at, search, cursor],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/lessons' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson show',
+    summary: 'Read every part of a lesson you wrote.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/lessons/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson save',
+    summary: 'Save parts of a draft, and name what it still lacks.',
+    arguments: [lesson],
+    options: [at],
+    input: {
+      description:
+        'The version you read and any part to change. A list replaces the whole list. Keep the id of each item.',
+      example: {
+        version: 1,
+        title: 'Ask open questions',
+        goal: 'Ask a question that opens a talk.',
+        language: 'en',
+        activities: [
+          {
+            kind: 'video',
+            source: { link: 'https://youtu.be/dQw4w9WgXcQ' },
+            transcript: { $file: 'intro.srt' },
+            captions: [{ language: 'vi', text: { $file: 'intro.vi.srt' } }],
+          },
+          {
+            kind: 'slides',
+            slides: [
+              { layout: 'points', title: 'Open', points: ['Start with how'], image: { fileId: 'uuid', alt: '…' } },
+            ],
+          },
+          {
+            kind: 'quiz',
+            questionsShown: 1,
+            questions: [
+              {
+                prompt: 'Which is open?',
+                choices: [
+                  { text: 'How did it go?', explanation: 'It invites a story.', correct: true },
+                  { text: 'Did it go well?', explanation: 'Yes or no ends it.', correct: false },
+                ],
+              },
+            ],
+          },
+        ],
+        flashcards: [{ front: 'Open question', back: 'One that needs more than yes or no' }],
+        notes: [{ text: 'Source: the author.' }],
+      },
+    },
+    since: '0.13.0',
+    operation: { method: 'PUT', path: '/lessons/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson share',
+    summary: 'Share a draft that meets every publication rule.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/lessons/{id}/share' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson delete',
+    summary: 'Delete a draft.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'DELETE', path: '/lessons/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'file send',
+    summary: 'Send a file and have Onda check it. Prints the id to use.',
+    arguments: [{ name: 'path', required: true, summary: 'A PNG, JPEG or WebP file.' }],
+    options: [at, { name: 'for', value: 'purpose', summary: 'Required. slide_image.' }],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/files' },
+    run: fileSend,
   },
 ]

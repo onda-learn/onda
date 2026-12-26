@@ -102,7 +102,33 @@ describe('parseTranscript', () => {
     expect(parseTranscript('0:01\n\n0:05\n<i></i>')).toEqual({ ok: false, reason: 'no_text' })
   })
 
+  it('reads a clock time inside a cue as speech', () => {
+    const srt = '1\n00:00:05,000 --> 00:00:08,000\n10:30 is when it starts\n\n2\n00:00:08,000 --> 00:00:10,000\n10:30\n'
+    expect(parseTranscript(srt)).toEqual({
+      ok: true,
+      passages: [
+        { start: 5, text: '10:30 is when it starts' },
+        { start: 8, text: '10:30' },
+      ],
+    })
+  })
+
   it('does not take an impossible time for a mark', () => {
     expect(parseTranscript('0:75\nHello')).toEqual({ ok: false, reason: 'no_time_marks' })
   })
+})
+
+describe('the time that text of a member may cost', () => {
+  it.each([
+    ['many short lines', 'a\n'.repeat(300_000)],
+    ['a long run of <', '<'.repeat(1_000_000)],
+  ])(
+    'reads %s in linear time',
+    (_, text) => {
+      const from = performance.now()
+      expect(parseTranscript(`0:00\n${text}`).ok).toBe(true)
+      expect(performance.now() - from).toBeLessThan(2000)
+    },
+    60_000,
+  )
 })

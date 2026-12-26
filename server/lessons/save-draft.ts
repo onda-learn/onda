@@ -57,7 +57,7 @@ type Args = {
   labels?: { slides?: ActivityLabel; quiz?: QuizLabel }
 }
 
-const basicsSchema = z.strictObject({
+export const basicsSchema = z.strictObject({
   title: z.string().trim().min(1).max(120).optional(),
   goal: z.string().trim().min(1).max(500).optional(),
   contentLanguage: z
@@ -66,7 +66,7 @@ const basicsSchema = z.strictObject({
     .optional(),
 })
 
-const questionSchema = z.strictObject({
+export const questionSchema = z.strictObject({
   id: z.uuid().optional(),
   prompt: z.string().trim().min(1).max(500),
   choices: z
@@ -82,7 +82,7 @@ const questionSchema = z.strictObject({
   correctIndex: z.number().int().min(0),
 })
 
-const flashcardsSchema = z
+export const flashcardsSchema = z
   .array(
     z.strictObject({
       front: z.string().trim().min(1).max(draftLimits.flashcardFront),
@@ -91,12 +91,12 @@ const flashcardsSchema = z
   )
   .max(draftLimits.flashcards)
 
-const notesSchema = z.strictObject({
+export const notesSchema = z.strictObject({
   add: z.string().trim().min(1).max(draftLimits.noteChars).optional(),
   remove: z.uuid().optional(),
 })
 
-const labelSchema = z.strictObject({
+export const labelSchema = z.strictObject({
   title: z.string().trim().min(1).max(activityLabelLimits.title).nullable().optional(),
   description: z.string().trim().min(1).max(activityLabelLimits.description).nullable().optional(),
 })

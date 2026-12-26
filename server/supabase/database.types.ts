@@ -858,6 +858,9 @@ isOneToOne: false
               "back": string,"flashcard_id": string,"front": string,"item_id": string,"lesson_id": string,"question": Json,"question_id": string
             }[]
                            },
+"save_lesson_document":
+{ Args: { "p_document": Json,"p_lesson_id": string,"p_version": number }; Returns: number
+                           },
 "save_lesson_draft":
 { Args: { "p_basics"?: Json,"p_flashcards"?: Json,"p_labels"?: Json,"p_lesson_id": string,"p_notes"?: Json,"p_questions"?: Json,"p_slides"?: Json,"p_version": number }; Returns: number
                            },

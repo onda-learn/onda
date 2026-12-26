@@ -1,0 +1,300 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
+import { z } from 'zod'
+import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
+import { shareLesson } from '@/features/lessons/services/lesson-sharing'
+import { deleteDraft, stateOf, type MyLessonState } from '@/features/lessons/services/member-lessons'
+import { prepareDocument, toFieldPath, type saveLessonSchema } from '@/server/lessons/lesson-document'
+import {
+  questionsShown,
+  singleChoiceKeySchema,
+  singleChoiceQuestionSchema,
+  slidesContentSchema,
+  videoContentSchema,
+} from '@/server/lessons/lesson-content'
+import type { ImageFileFact } from '@/server/lessons/slide-image-refs'
+import {
+  validateLessonForPublication,
+  type PublicationRule,
+  type UnmetRule,
+} from '@/server/lessons/validate-lesson-for-publication'
+import { fail, ok, type Result } from '@/server/result'
+import { defaultLocale } from '@/server/settings/default-locale'
+import { sqlstates } from '@/server/sqlstates'
+import type { Database, Json } from '@/server/supabase/database.types'
+
+// A lesson as its author's own tool reads and writes it: one document, correct answers included. Every read and write goes
+// through the member's client, so RLS decides.
+
+type Client = SupabaseClient<Database>
+export type ImageFacts = (contents: unknown[]) => Promise<Result<ImageFileFact[]>>
+export type OwnFiles = (memberId: string, purpose: 'slide_image', ids: string[]) => Promise<Result<string[]>>
+type Unmet = { rule: PublicationRule; field: string }
+
+export type Lesson = {
+  id: string
+  version: number
+  status: MyLessonState
+  note: string | null
+  path: string
+  title: string | null
+  goal: string | null
+  language: string
+  activities: Record<string, unknown>[]
+  flashcards: { front: string; back: string }[]
+  notes: { id: string; text: string }[]
+  unmet: Unmet[]
+}
+
+const pathOf = (lessonId: string) => `/lessons/${lessonId}`
+const unmetOf = (rules: UnmetRule[]) => rules.map((u) => ({ rule: u.rule, field: toFieldPath(u.at) }))
+const stale = () =>
+  fail('conflict', [
+    {
+      field: 'version',
+      message: 'The draft changed since you read it. Read the lesson again and save with its version.',
+    },
+  ])
+const locked = () => fail('conflict', [{ field: 'id', message: 'A shared or published lesson does not change.' }])
+
+function unavailable(where: string, error: { code?: string }): Result<never> {
+  // A code only: an error message can hold row data.
+  console.error(`lesson-document ${where} failed code=${error.code ?? 'unknown'}`)
+  return fail('unavailable')
+}
+
+// The member's own lesson. Another member's lesson, shared or not, is not found here.
+async function ownLesson(client: Client, memberId: string, lessonId: string) {
+  if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
+  const { data, error } = await client
+    .from('lessons')
+    .select('id, title, goal, content_language, version, status, declined_at, decline_note')
+    .eq('id', lessonId)
+    .eq('created_by', memberId)
+    .eq('is_deleted', false)
+    .maybeSingle()
+  if (error) return unavailable('lesson', error)
+  return data ? ok(data) : fail('not_found')
+}
+
+// The rows of one lesson of the member. The lesson is read first, so a save in between shows as a stale version.
+async function loadLesson(client: Client, memberId: string, lessonId: string) {
+  const lesson = await ownLesson(client, memberId, lessonId)
+  if (!lesson.success) return lesson
+  const [activities, captions, questions, keys, extras] = await Promise.all([
+    client
+      .from('lesson_activities')
+      .select('id, kind, title, description, content, file_id, transcript')
+      .eq('lesson_id', lessonId)
+      .order('position'),
+    client
+      .from('lesson_captions')
+      .select('activity_id, language, passages')
+      .eq('lesson_id', lessonId)
+      .order('language'),
+    client.from('quiz_questions').select('id, activity_id, content').eq('lesson_id', lessonId).order('position'),
+    client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId),
+    readLessonExtras(client, lessonId),
+  ])
+  for (const r of [activities, captions, questions, keys]) if (r.error) return unavailable('parts', r.error)
+  if (extras.error) return unavailable('extras', extras.error)
+  const keyOf = new Map(keys.data!.map((k) => [k.question_id, k.key]))
+  return ok({
+    ...lesson.data,
+    ...extras.data,
+    activities: activities.data!.map((a) => ({
+      ...a,
+      captions: captions.data!.filter((c) => c.activity_id === a.id),
+      questions: questions
+        .data!.filter((q) => q.activity_id === a.id)
+        .map((q) => ({ id: q.id, content: q.content, key: keyOf.get(q.id) })),
+    })),
+  })
+}
+type Loaded = Extract<Awaited<ReturnType<typeof loadLesson>>, { success: true }>['data']
+
+function activityView(a: Loaded['activities'][number]) {
+  const part = { id: a.id, kind: a.kind, title: a.title, description: a.description }
+  if (a.kind === 'video') {
+    const content = videoContentSchema.safeParse(a.content).data
+    return {
+      ...part,
+      source: content?.source === 'link' ? { link: content.url } : a.file_id ? { file: a.file_id } : null,
+      transcript: a.transcript,
+      captions: a.captions.map((c) => ({ language: c.language, text: c.passages })),
+    }
+  }
+  if (a.kind === 'slides') {
+    const slides = slidesContentSchema.safeParse(a.content).data?.slides ?? []
+    return {
+      ...part,
+      slides: slides.map(({ image, ...slide }) =>
+        image ? { ...slide, image: { fileId: image.file_id, alt: image.alt } } : slide,
+      ),
+    }
+  }
+  return {
+    ...part,
+    questionsShown: questionsShown(a.content),
+    questions: a.questions.flatMap((q) => {
+      const content = singleChoiceQuestionSchema.safeParse(q.content).data
+      if (!content) return []
+      const key = singleChoiceKeySchema.safeParse(q.key).data
+      return [
+        {
+          id: q.id,
+          prompt: content.prompt,
+          choices: content.choices.map((c) => ({
+            id: c.id,
+            text: c.text,
+            explanation: key?.explanations[c.id] ?? '',
+            correct: c.id === key?.correct_choice_id,
+          })),
+        },
+      ]
+    }),
+  }
+}
+
+export async function readLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  imageFacts: ImageFacts,
+): Promise<Result<Lesson>> {
+  const loaded = await loadLesson(client, memberId, lessonId)
+  if (!loaded.success) return loaded
+  const l = loaded.data
+  const images = await imageFacts(l.activities.filter((a) => a.kind === 'slides').map((a) => a.content))
+  if (!images.success) return images
+  const unmet = validateLessonForPublication({
+    title: l.title,
+    goal: l.goal,
+    imageFiles: images.data,
+    activities: l.activities.map((a) => ({ ...a, kind: a.kind as 'video' | 'slides' | 'quiz' })),
+  })
+  return ok({
+    id: l.id,
+    version: l.version,
+    status: stateOf(l),
+    note: l.decline_note,
+    path: pathOf(l.id),
+    title: l.title,
+    goal: l.goal,
+    language: l.content_language,
+    activities: l.activities.map(activityView),
+    flashcards: l.flashcards.map(({ front, back }) => ({ front, back })),
+    notes: l.notes,
+    unmet: unmetOf(unmet),
+  })
+}
+
+// The caller makes the id, so a repeat after a lost answer finds the same draft.
+export async function createLesson(
+  client: Client,
+  memberId: string,
+  input: { id: string; language?: string },
+  imageFacts: ImageFacts,
+): Promise<Result<Lesson>> {
+  let language = input.language
+  if (!language) {
+    const member = await client.from('members').select('locale').eq('id', memberId).single()
+    if (member.error) return unavailable('locale', member.error)
+    // A member who never chose a language sees the installation's.
+    language = member.data.locale ?? defaultLocale()
+  }
+  const { error } = await client.from('lessons').insert({ id: input.id, content_language: language })
+  if (error?.code === '23514') return fail('invalid', [{ field: 'language', message: 'Not a language tag' }])
+  if (error && error.code !== '23505') return unavailable('create', error)
+  const stored = await readLesson(client, memberId, input.id, imageFacts)
+  // The id is taken by a lesson that the member cannot see as their own.
+  return error && !stored.success && stored.error === 'not_found' ? fail('conflict') : stored
+}
+
+export async function saveLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  { version, ...parts }: z.output<typeof saveLessonSchema>,
+  reads: { imageFacts: ImageFacts; ownFiles: OwnFiles },
+): Promise<Result<{ version: number; unmet: Unmet[] }>> {
+  const loaded = await loadLesson(client, memberId, lessonId)
+  if (!loaded.success) return loaded
+  if (loaded.data.status !== 'draft') return locked()
+  // Before the ids are checked: an old document may name items that are gone, and the cause is its age.
+  if (loaded.data.version !== version) return stale()
+  const prepared = prepareDocument({ version, ...parts }, loaded.data)
+  if (!prepared.ok) return fail('invalid', prepared.issues)
+
+  if (prepared.images.length > 0) {
+    const own = await reads.ownFiles(memberId, 'slide_image', [...new Set(prepared.images.map((i) => i.id))])
+    if (!own.success) return own
+    const sent = new Set(own.data)
+    const refused = prepared.images.filter((i) => !sent.has(i.id))
+    if (refused.length > 0)
+      return fail(
+        'invalid',
+        refused.map((i) => ({ field: i.field, message: 'Send the picture first, then use the id that Onda returned' })),
+      )
+  }
+
+  const { data, error } = await client.rpc('save_lesson_document', {
+    p_lesson_id: lessonId,
+    p_version: version,
+    p_document: prepared.document as Json,
+  })
+  if (error) {
+    if (error.code === sqlstates.draftVersionStale) return stale()
+    if (error.code === sqlstates.agentWriting)
+      return fail('conflict', [
+        {
+          field: 'id',
+          message: 'Mây is writing this draft. Wait until it finishes, then read the lesson and save again.',
+        },
+      ])
+    // Shared or deleted since the read above.
+    if (error.code === sqlstates.draftNotSavable) return locked()
+    if (error.code === sqlstates.fileNotOwn)
+      return fail('invalid', [
+        { field: 'activities', message: 'Send the file first, then use the id that Onda returned' },
+      ])
+    // JSON text may hold characters that Postgres cannot store, such as U+0000.
+    if (error.code === '22P05')
+      return fail('invalid', [{ field: 'body', message: 'The text holds a character that cannot be stored' }])
+    // A limit that only the database measures.
+    if (error.code === '23514') return fail('invalid', [{ field: 'body', message: 'A part is larger than its limit' }])
+    return unavailable('save', error)
+  }
+  const after = await readLesson(client, memberId, lessonId, reads.imageFacts)
+  return after.success ? ok({ version: data, unmet: after.data.unmet }) : after
+}
+
+export async function shareOwnLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  imageFacts: ImageFacts,
+): Promise<Result<{ status: MyLessonState; path: string }>> {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (!own.success) return own
+  if (own.data.status !== 'draft') return locked()
+  const shared = await shareLesson(client, memberId, lessonId, imageFacts)
+  if (!shared.success) return shared
+  if (shared.data.outcome === 'unmet')
+    return fail(
+      'invalid',
+      unmetOf(shared.data.unmet).map(({ rule, field }) => ({
+        field,
+        rule,
+        message: 'This publication rule is not met',
+      })),
+    )
+  return ok({ status: shared.data.outcome === 'published' ? 'published' : 'waiting', path: pathOf(lessonId) })
+}
+
+export async function deleteLesson(client: Client, memberId: string, lessonId: string): Promise<Result<object>> {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (!own.success) return own
+  if (own.data.status !== 'draft') return locked()
+  const deleted = await deleteDraft(client, memberId, lessonId)
+  return deleted.success ? ok({}) : deleted
+}

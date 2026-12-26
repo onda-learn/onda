@@ -1,6 +1,12 @@
 import { spawn } from 'node:child_process'
 import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import {
+  createServer,
+  type IncomingHttpHeaders,
+  type IncomingMessage,
+  type Server,
+  type ServerResponse,
+} from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,9 +15,24 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const entry = fileURLToPath(new URL('../main.ts', import.meta.url))
 
-type Described = { name: string; arguments: unknown; options: unknown; operation?: unknown; run?: unknown }
+type Described = {
+  name: string
+  arguments: unknown
+  options: { name: string }[]
+  input?: unknown
+  operation?: unknown
+  run?: unknown
+}
 type Out = { error: string; message: string; next: string }
-type Seen = { method: string; path: string; token?: string; body: unknown; agent?: string }
+type Seen = {
+  method: string
+  path: string
+  token?: string
+  body: unknown
+  agent?: string
+  headers: IncomingHttpHeaders
+  raw: Buffer
+}
 type Reply = { status?: number; body?: unknown; headers?: Record<string, string> }
 type Route = (seen: Seen) => Reply
 
@@ -36,14 +57,18 @@ async function stub(routes: Record<string, Route> = {}): Promise<Stub> {
     ...routes,
   }
   const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
-    let text = ''
-    for await (const chunk of request) text += chunk
+    const chunks: Buffer[] = []
+    for await (const chunk of request) chunks.push(chunk)
+    const raw = Buffer.concat(chunks)
+    const text = request.headers['content-type']?.includes('json') ? raw.toString('utf8') : ''
     const one: Seen = {
       method: request.method!,
       path: request.url!,
       token: request.headers.authorization,
       agent: request.headers['user-agent'],
       body: text ? JSON.parse(text) : undefined,
+      headers: request.headers,
+      raw,
     }
     seen.push(one)
     const reply = all[`${one.method} ${one.path}`]?.(one) ?? refusal('not_found', 404)
@@ -100,12 +125,20 @@ describe('commands', () => {
       'session show',
       'session end',
       'skill install',
+      'lesson create',
+      'lesson list',
+      'lesson show',
+      'lesson save',
+      'lesson share',
+      'lesson delete',
+      'file send',
     ])
     for (const command of list) {
       expect(command).toMatchObject({ summary: expect.any(String), since: '0.13.0' })
       expect(command.arguments).toBeInstanceOf(Array)
       expect(command.options).toBeInstanceOf(Array)
       expect(command.run).toBeUndefined()
+      expect(command.options.some((o) => o.name === 'input')).toBe(command.input !== undefined)
     }
     expect(list.find((c) => c.name === 'session show')!.operation).toEqual({ method: 'GET', path: '/session' })
   })
@@ -116,15 +149,21 @@ describe('commands', () => {
     expect(list.map((c) => c.name)).toEqual(['session show', 'session end'])
   })
 
-  it.each([[[]], [['lesson', 'make']], [['session', 'show', '--nope']], [['connect', 'start']]])(
-    'refuses wrong usage %j',
-    async (args) => {
-      const { code, out, stderr } = await onda(...args)
-      expect(code).toBe(1)
-      expect(out).toMatchObject({ error: 'usage', message: expect.any(String) })
-      expect(stderr).not.toBe('')
-    },
-  )
+  it.each([
+    [[]],
+    [['lesson', 'make']],
+    [['lesson', 'show']],
+    [['lesson', 'save', 'a']],
+    [['lesson', 'show', 'a', '--search', 'b']],
+    [['lesson', 'show', 'a', '--cursor', 'b']],
+    [['session', 'show', '--nope']],
+    [['connect', 'start']],
+  ])('refuses wrong usage %j', async (args) => {
+    const { code, out, stderr } = await onda(...args)
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'usage', message: expect.any(String) })
+    expect(stderr).not.toBe('')
+  })
 })
 
 describe('address', () => {
@@ -277,7 +316,7 @@ describe('session', () => {
     seed({ [one.url]: { session: session('a') } })
     const { code, out } = await onda('session', 'show')
     expect(code).toBe(0)
-    expect(out).toEqual({ member, version: '0.13.0' })
+    expect(out).toEqual({ member, version: '0.13.0', address: one.url })
   })
 
   it('needs --at when there are two', async () => {
@@ -380,5 +419,158 @@ describe('session', () => {
     expect(code).toBe(4)
     expect(out.message).toMatch(/removed/i)
     expect(sessions()).toEqual({})
+  })
+})
+
+const signedIn = async (routes: Record<string, Route>) => {
+  const one = await stub(routes)
+  seed({ [one.url]: { session: session('a') } })
+  return one
+}
+const calls = (one: Stub) => one.seen.filter((s) => s.path !== '/api/health')
+
+describe('lesson', () => {
+  it.each([
+    [['show', 'l1'], 'GET /api/v1/lessons/l1', undefined],
+    [['list'], 'GET /api/v1/lessons', undefined],
+    [['list', '--cursor', 'a b&c'], 'GET /api/v1/lessons?cursor=a+b%26c', undefined],
+    [['share', 'l1'], 'POST /api/v1/lessons/l1/share', {}],
+    [['delete', 'l1'], 'DELETE /api/v1/lessons/l1', undefined],
+  ])('%j calls one operation', async (args, route, body) => {
+    const one = await signedIn({ [route]: () => data({ done: true }) })
+    const { code, out } = await onda('lesson', ...args)
+    expect(code).toBe(0)
+    expect(out).toEqual({ done: true })
+    expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
+  })
+
+  it('saves the input, with the text of a named file', async () => {
+    const one = await signedIn({ 'PUT /api/v1/lessons/l1': () => data({ version: 2, unmet: [] }) })
+    writeFileSync(join(home, 'intro.srt'), 'Hello')
+    writeFileSync(join(home, 'save.json'), '{"version":1,"goal":{"$file":"intro.srt"}}')
+    const { code, out } = await onda('lesson', 'save', 'l1', '--input', join(home, 'save.json'))
+    expect(code).toBe(0)
+    expect(out).toEqual({ version: 2, unmet: [] })
+    expect(calls(one)[0]!.body).toEqual({ version: 1, goal: 'Hello' })
+  })
+
+  it('creates with an id of its own', async () => {
+    const one = await signedIn({ 'POST /api/v1/lessons': (s) => data(s.body) })
+    writeFileSync(join(home, 'new.json'), '{"language":"vi"}')
+    const first = await onda('lesson', 'create')
+    const second = await onda('lesson', 'create', '--input', join(home, 'new.json'))
+    expect([first.code, second.code]).toEqual([0, 0])
+    const [a, b] = calls(one).map((s) => s.body as { id: string; language?: string })
+    expect(a!.id).toMatch(/^[0-9a-f-]{36}$/)
+    expect(b).toEqual({ id: expect.any(String), language: 'vi' })
+    expect(b!.id).not.toBe(a!.id)
+  })
+
+  it('names the id to repeat with after a lost answer', async () => {
+    const one = await signedIn({ 'POST /api/v1/lessons': () => ({ status: 502 }) })
+    const lost = await onda('lesson', 'create')
+    expect(lost.code).toBe(4)
+    const sent = JSON.stringify(calls(one)[0]!.body)
+    expect(lost.out.next).toContain(sent)
+
+    one.routes['POST /api/v1/lessons'] = (s) => data(s.body)
+    writeFileSync(join(home, 'again.json'), sent)
+    await onda('lesson', 'create', '--input', join(home, 'again.json'))
+    expect(JSON.stringify(calls(one)[1]!.body)).toBe(sent)
+  })
+})
+
+describe('file send', () => {
+  const content = Buffer.from('0123456789')
+  const picture = (name = 'Photo.PNG') => {
+    writeFileSync(join(home, name), content)
+    return join(home, name)
+  }
+
+  async function storage(routes: Record<string, Route> = {}) {
+    let offset = 0
+    const store = await stub({
+      'POST /storage/sign': () => ({ status: 201, headers: { location: '/storage/sign/u1' } }),
+      'PATCH /storage/sign/u1': (s) => ({
+        status: 204,
+        headers: { 'upload-offset': String((offset += s.raw.length)) },
+      }),
+      ...routes,
+    })
+    const upload = {
+      url: `${store.url}/storage/sign`,
+      headers: { 'x-signature': 'signed-secret' },
+      metadata: { bucketName: 'slides', objectName: 'o1', contentType: 'image/png' },
+      chunkBytes: 4,
+    }
+    const one = await signedIn({
+      'POST /api/v1/files': () => data({ id: 'f1', upload }),
+      'POST /api/v1/files/f1/verify': () => data({ id: 'f1' }),
+    })
+    return { store, one }
+  }
+
+  it('asks, sends in chunks without the sign-in, and verifies', async () => {
+    const { store, one } = await storage()
+    const { code, out, stdout, stderr } = await onda('file', 'send', picture(), '--for', 'slide_image')
+    expect(code).toBe(0)
+    expect(out).toEqual({ id: 'f1' })
+    expect(stdout + stderr).not.toContain('signed-secret')
+    expect(calls(one).map((s) => [s.path, s.body])).toEqual([
+      ['/api/v1/files', { purpose: 'slide_image', filename: 'Photo.PNG', mediaType: 'image/png', sizeBytes: 10 }],
+      ['/api/v1/files/f1/verify', {}],
+    ])
+    const [create, ...chunks] = store.seen
+    expect(create!.headers).toMatchObject({
+      'tus-resumable': '1.0.0',
+      'upload-length': '10',
+      'upload-metadata': `bucketName ${btoa('slides')},objectName ${btoa('o1')},contentType ${btoa('image/png')}`,
+    })
+    expect(chunks.map((s) => s.headers['upload-offset'])).toEqual(['0', '4', '8'])
+    expect(Buffer.concat(chunks.map((s) => s.raw))).toEqual(content)
+    for (const s of store.seen)
+      expect(s).toMatchObject({ token: undefined, headers: { 'x-signature': 'signed-secret' } })
+  })
+
+  it.each([
+    ['POST /storage/sign', 1, { status: 413 }],
+    ['PATCH /storage/sign/u1', 1, { status: 403 }],
+    ['PATCH /storage/sign/u1', 4, { status: 503 }],
+    ['PATCH /storage/sign/u1', 4, { status: 204 }],
+  ])('stops when %s fails with exit %i', async (route, exit, reply) => {
+    const { one } = await storage({ [route]: () => reply })
+    const { code, stdout, stderr } = await onda('file', 'send', picture(), '--for', 'slide_image')
+    expect(code).toBe(exit)
+    expect(stdout + stderr).not.toContain('signed-secret')
+    expect(calls(one)).toHaveLength(1)
+  })
+
+  it('follows no redirect', async () => {
+    const other = await stub()
+    await storage({ 'POST /storage/sign': () => ({ status: 307, headers: { location: `${other.url}/x` } }) })
+    expect((await onda('file', 'send', picture(), '--for', 'slide_image')).code).toBe(4)
+    expect(other.seen).toEqual([])
+  })
+
+  it('keeps the signature on the signed host', async () => {
+    const other = await stub()
+    const { store } = await storage({
+      'POST /storage/sign': () => ({ status: 201, headers: { location: `${other.url}/storage/sign/u1` } }),
+    })
+    expect((await onda('file', 'send', picture(), '--for', 'slide_image')).code).toBe(0)
+    expect(other.seen).toEqual([])
+    expect(store.seen).toHaveLength(4)
+  })
+
+  it.each([
+    ['an unknown extension', () => [picture('a.txt'), '--for', 'slide_image'], 'invalid'],
+    ['a missing file', () => [join(home, 'none.png'), '--for', 'slide_image'], 'invalid'],
+    ['no purpose', () => [picture()], 'usage'],
+  ])('refuses %s before any request', async (_, args, error) => {
+    const { one } = await storage()
+    const { code, out } = await onda('file', 'send', ...args())
+    expect(code).toBe(1)
+    expect(out.error).toBe(error)
+    expect(one.seen).toEqual([])
   })
 })

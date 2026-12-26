@@ -3,7 +3,7 @@ title: "public.lessons"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 related: [README.md, lesson-activities.md, lesson-readers.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
@@ -76,6 +76,7 @@ Each function runs with its owner's right, reads the caller from the session and
 
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - `public.save_lesson_draft(lesson, version, basics, slides, questions, flashcards, notes, labels)` saves a draft as the caller, so RLS decides. It locks the lesson, then replaces each part it is given: the title, goal and language, the content of the Slides activity, the whole Quiz with its answer keys, and every [flashcard](lesson-flashcards.md). Given `notes`, it removes the named [notes](lesson-sources.md), then adds the new ones. Given `labels`, it sets the title and description of the Slides or the Quiz, and the Quiz's `questions_shown`. A missing Slides activity is created first and a missing Quiz last. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or a question id from another lesson (`ON012`), and an old `version` (`ON013`). The server validates every shape before the call.
+- `public.save_lesson_document(lesson, version, document)` saves a whole draft as the caller, so RLS decides. The author's own tool uses it ([ADR-0049](../../adr/0049-public-api-for-member-agents.md)). `document` holds any of the title, goal, language, activities, flashcards and notes. A named list replaces the stored list, in order, and what it leaves out is deleted. Captions, transcripts, questions and answer keys go with their activity. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or an id from another lesson or of another kind (`ON012`), an old `version` (`ON013`), and a draft whose author agent has an unfinished [run](agent-runs.md) (`ON014`). The server validates every shape before the call.
 - A shared or published lesson never changes, except for its status columns and its soft-delete trio ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md)).
 - A declined lesson is never published. Its author copies it into a new draft.
 - A shared or published lesson stores learning records. A draft is a preview and stores none.
