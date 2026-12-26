@@ -102,6 +102,17 @@ describe('parseTranscript', () => {
     expect(parseTranscript('0:01\n\n0:05\n<i></i>')).toEqual({ ok: false, reason: 'no_text' })
   })
 
+  it('reads a clock time inside a cue as speech', () => {
+    const srt = '1\n00:00:05,000 --> 00:00:08,000\n10:30 is when it starts\n\n2\n00:00:08,000 --> 00:00:10,000\n10:30\n'
+    expect(parseTranscript(srt)).toEqual({
+      ok: true,
+      passages: [
+        { start: 5, text: '10:30 is when it starts' },
+        { start: 8, text: '10:30' },
+      ],
+    })
+  })
+
   it('does not take an impossible time for a mark', () => {
     expect(parseTranscript('0:75\nHello')).toEqual({ ok: false, reason: 'no_time_marks' })
   })

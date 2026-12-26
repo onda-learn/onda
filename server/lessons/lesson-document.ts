@@ -29,7 +29,7 @@ const QUESTION_BYTES = 32 * 1024
 const transcriptSchema = z.union([
   z.string().max(1_000_000, 'The text is longer than 1,000,000 characters'),
   z
-    .array(z.strictObject({ start: z.number().min(0), text: z.string() }))
+    .array(z.strictObject({ start: z.number().min(0), text: z.string().trim().min(1) }))
     .refine((list) => list.length <= 20_000, 'The list holds more than 20,000 passages'),
 ])
 const part = { id: z.uuid().optional(), title: labelSchema.shape.title, description: labelSchema.shape.description }
@@ -138,7 +138,14 @@ const ruleMessages: Partial<Record<PublicationRule, string>> = {
   question_choice_explanations: 'Every choice needs an explanation',
 }
 
-const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value))
+// The database measures its own text of the JSON, which has a space after each colon and comma.
+const spaces = (value: unknown): number => {
+  if (typeof value !== 'object' || value === null) return 0
+  const inside = Object.values(value)
+  const own = Array.isArray(value) ? inside.length - 1 : 2 * inside.length - 1
+  return inside.reduce((sum: number, item) => sum + spaces(item), Math.max(own, 0))
+}
+const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value)) + spaces(value)
 
 export function prepareDocument(save: ParsedSave, current: CurrentLesson): PreparedSave {
   const issues: Issue[] = []

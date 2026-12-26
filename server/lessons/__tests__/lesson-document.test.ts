@@ -90,7 +90,7 @@ describe('a transcript past its raw cap', () => {
 
   it('refuses a long string and a long list and says why', () => {
     expect(issueOf(long(1_000_001))?.message).toBe('The text is longer than 1,000,000 characters')
-    const passages = Array.from({ length: 20_001 }, (_, start) => ({ start, text: '' }))
+    const passages = Array.from({ length: 20_001 }, (_, start) => ({ start, text: 'a' }))
     expect(issueOf(passages)?.message).toBe('The list holds more than 20,000 passages')
   })
 })
@@ -168,5 +168,25 @@ describe('ids', () => {
     const id = crypto.randomUUID()
     expect(issuesOf({ activities: [{ id, kind: 'video' }] })[0]?.field).toBe('activities.0.id')
     expect(issuesOf({ notes: [{ id, text: 'n' }] })[0]?.field).toBe('notes.0.id')
+  })
+})
+
+describe('the text of a transcript', () => {
+  const video = (text: { start: number; text: string }[]) => ({
+    activities: [{ kind: 'video' as const, source: null, transcript: text }],
+  })
+
+  it('refuses a blank passage', () => {
+    const parsed = saveLessonSchema.safeParse({ version: 1, ...video([{ start: 0, text: '  ' }]) })
+    expect(parsed.success).toBe(false)
+  })
+
+  // The database measures its own text of the JSON, which has a space after each colon and comma.
+  it('names the transcript that only the database would find too large', () => {
+    const passages = Array.from({ length: 4700 }, (_, start) => ({ start, text: 'a'.repeat(28) }))
+    expect(Buffer.byteLength(JSON.stringify(passages))).toBeLessThan(256 * 1024)
+    expect(issuesOf(video(passages))).toEqual([
+      { field: 'activities.0.transcript', message: 'The text is larger than 256 KiB' },
+    ])
   })
 })
