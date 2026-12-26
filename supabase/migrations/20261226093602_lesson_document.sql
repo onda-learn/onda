@@ -121,3 +121,73 @@ end $$;
 
 revoke all on function public.save_lesson_document(uuid, integer, jsonb) from public, anon, service_role;
 grant execute on function public.save_lesson_document(uuid, integer, jsonb) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
+-- A member names only a file they may use. A member's token reaches the table itself, and a named file gets a signed link.
+-- ---------------------------------------------------------------------------------------------
+
+-- Own, or already held by a lesson of theirs: a copy keeps the operator's files.
+create function private.member_may_use_file(p_file uuid, p_purpose text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.files f
+    where f.id = p_file and f.purpose = p_purpose and f.status = 'verified' and not f.is_deleted
+      and f.created_by = (select auth.uid())
+  ) or exists (
+    select 1 from public.lessons l join public.lesson_activities a on a.lesson_id = l.id
+    where l.created_by = (select auth.uid())
+      and case p_purpose
+        when 'video' then a.file_id = p_file
+        when 'slide_image' then
+          a.content @> jsonb_build_object('slides', jsonb_build_array(jsonb_build_object('image', jsonb_build_object('file_id', p_file))))
+      end
+  )
+$$;
+
+revoke all on function private.member_may_use_file(uuid, text) from public;
+grant execute on function private.member_may_use_file(uuid, text) to authenticated;
+
+-- Not security definer: `current_user` tells a member's own write from a function that runs as its owner.
+create function private.lesson_files_are_own() returns trigger
+language plpgsql set search_path = '' as $$
+declare
+  v_old_content jsonb := '{}';
+  v_old_file uuid;
+  v_image jsonb;
+  v_id text;
+begin
+  if current_user <> 'authenticated' then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' then
+    v_old_content := old.content;
+    v_old_file := old.file_id;
+  end if;
+
+  if new.file_id is distinct from v_old_file and new.file_id is not null
+    and not private.member_may_use_file(new.file_id, 'video') then
+    raise exception using errcode = 'ON031', message = 'the file is not available to the caller';
+  end if;
+
+  for v_image in
+    select s -> 'image' -> 'file_id'
+    from jsonb_array_elements(case when jsonb_typeof(new.content -> 'slides') = 'array' then new.content -> 'slides' else '[]' end) s
+    where s -> 'image' -> 'file_id' is not null
+    except
+    select s -> 'image' -> 'file_id'
+    from jsonb_array_elements(case when jsonb_typeof(v_old_content -> 'slides') = 'array' then v_old_content -> 'slides' else '[]' end) s
+  loop
+    v_id := v_image #>> '{}';
+    -- A CASE, so the cast never sees a value that is no uuid.
+    if not (case when v_id ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      then private.member_may_use_file(v_id::uuid, 'slide_image') else false end) then
+      raise exception using errcode = 'ON031', message = 'the file is not available to the caller';
+    end if;
+  end loop;
+  return new;
+end $$;
+
+revoke all on function private.lesson_files_are_own() from public;
+
+create trigger files_are_own before insert or update of file_id, content on public.lesson_activities
+for each row execute function private.lesson_files_are_own();

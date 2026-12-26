@@ -89,7 +89,7 @@ A save fails when the draft changed in the meantime. The author keeps the text t
 An author can write a whole draft through [their own agent](agent-access.md).
 
 - The agent can change every part: the title, the goal, the language, the activities, the flashcards and the notes.
-- A draft can hold several Videos, Slides and Quizzes, in the order that the author wants.
+- A draft can hold several Videos, one Slides and one Quiz, in the order that the author wants. The author can then still change every slide and question by hand or with Mây.
 - A part that the agent leaves out stays as it is.
 - Onda names each part that goes past a limit and saves nothing of that change.
 - Onda refuses a question that breaks a [publication rule](#publication-rules). Any other unmet rule stays open until the author shares.

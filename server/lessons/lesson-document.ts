@@ -24,7 +24,14 @@ const TRANSCRIPT_BYTES = 256 * 1024
 const SLIDES_BYTES = 16 * 1024
 const QUESTION_BYTES = 32 * 1024
 
-const transcriptSchema = z.union([z.string(), z.array(z.strictObject({ start: z.number().min(0), text: z.string() }))])
+// Bound what is parsed. No list that fits the stored cap holds this many passages.
+// `refine`, not `max`, for the list: the union would answer a failed `max` with "Invalid input".
+const transcriptSchema = z.union([
+  z.string().max(1_000_000, 'The text is longer than 1,000,000 characters'),
+  z
+    .array(z.strictObject({ start: z.number().min(0), text: z.string() }))
+    .refine((list) => list.length <= 20_000, 'The list holds more than 20,000 passages'),
+])
 const part = { id: z.uuid().optional(), title: labelSchema.shape.title, description: labelSchema.shape.description }
 
 const activitySchema = z.discriminatedUnion('kind', [
@@ -79,8 +86,8 @@ const activitySchema = z.discriminatedUnion('kind', [
 
 export const saveLessonSchema = z.strictObject({
   version: z.number().int().min(1),
-  title: basicsSchema.shape.title,
-  goal: basicsSchema.shape.goal,
+  title: basicsSchema.shape.title.nullable(),
+  goal: basicsSchema.shape.goal.nullable(),
   language: basicsSchema.shape.contentLanguage,
   activities: z.array(activitySchema).optional(),
   flashcards: flashcardsSchema.optional(),
@@ -195,6 +202,12 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
       used,
     )
     const held = current.activities.find((a) => a.id === input.id && a.kind === input.kind)
+    // The draft form and Mây edit one of each. One that the draft holds stays, so an older lesson can be saved.
+    if (input.kind !== 'video' && !input.id && save.activities!.filter((a) => a.kind === input.kind).length > 1)
+      refuse(
+        `${field}.kind`,
+        'A lesson takes one Slides and one Quiz. Put the slides or the questions in the one that it has.',
+      )
     const row = {
       id,
       kind: input.kind,

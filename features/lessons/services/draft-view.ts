@@ -81,6 +81,8 @@ export async function getDraftView(
   ])
   for (const r of [activities, questions, keys]) if (r.error) return unavailable('parts', r.error)
   if (extras.error) return unavailable('parts', extras.error)
+  // A save writes to the first quiz only, so no other quiz is read into the draft's questions.
+  const quiz = activities.data!.find((a) => a.kind === 'quiz')
   const deck = slidesContentSchema.safeParse(activities.data!.find((a) => a.kind === 'slides')?.content)
   const keyOf = new Map(keys.data!.map((k) => [k.question_id, singleChoiceKeySchema.safeParse(k.key)]))
   const labelOf = (kind: string) => {
@@ -111,11 +113,12 @@ export async function getDraftView(
     goal: lesson.data.goal ?? '',
     slides,
     labels: { slides: labelOf('slides'), quiz: labelOf('quiz') },
-    questionsShown: questionsShown(activities.data!.find((a) => a.kind === 'quiz')?.content),
+    questionsShown: questionsShown(quiz?.content),
     ...extras.data,
     unmet: [...new Set(unmet.map((u) => u.rule))],
     imageUrls: await images.urls(client, memberId, lessonId, slides),
     questions: questions.data!.flatMap((q) => {
+      if (q.activity_id !== quiz?.id) return []
       const content = singleChoiceQuestionSchema.safeParse(q.content)
       if (!content.success) return []
       const key = keyOf.get(q.id)

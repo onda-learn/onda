@@ -106,3 +106,18 @@ describe('parseTranscript', () => {
     expect(parseTranscript('0:75\nHello')).toEqual({ ok: false, reason: 'no_time_marks' })
   })
 })
+
+describe('the time that text of a member may cost', () => {
+  it.each([
+    ['many short lines', 'a\n'.repeat(300_000)],
+    ['a long run of <', '<'.repeat(1_000_000)],
+  ])(
+    'reads %s in linear time',
+    (_, text) => {
+      const from = performance.now()
+      expect(parseTranscript(`0:00\n${text}`).ok).toBe(true)
+      expect(performance.now() - from).toBeLessThan(2000)
+    },
+    60_000,
+  )
+})

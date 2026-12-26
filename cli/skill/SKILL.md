@@ -34,7 +34,7 @@ Never ask for a password or a sign-in code. Never open, print or copy the file t
 
 ## Write a lesson
 
-A lesson teaches one goal. It holds videos or slides, and at least one quiz. The person's material is the only source of facts. You may word the slides, the choices and the explanations yourself. Add no fact that the material lacks, and ask when something is missing. When a video and its transcript do not seem to belong together, say so.
+A lesson teaches one goal. It holds videos, one Slides or both, and one Quiz. Put every question in that Quiz. The person's material is the only source of facts. You may word the slides, the choices and the explanations yourself. Add no fact that the material lacks, and ask when something is missing. When a video and its transcript do not seem to belong together, say so.
 
 1. `onda lesson create` starts an empty draft and returns its `id` and `version`. Name the lesson's `language` in the input when it differs from the person's own.
 2. Send each slide picture with `onda file send <path> --for slide_image`. Use the `id` that it prints as the slide's `image.fileId`, with an `alt` text that says what the picture shows.

@@ -95,8 +95,8 @@ const readDraft = defineTool({
     return ctx.db(async (tx) => {
       const [lesson, activities, questions, flashcards, notes] = await Promise.all([
         ownDraft(tx, ctx, lessonId),
-        tx`select kind, title, description, content from public.lesson_activities where lesson_id = ${lessonId} order by position`,
-        tx`select q.id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
+        tx`select id, kind, title, description, content from public.lesson_activities where lesson_id = ${lessonId} order by position`,
+        tx`select q.id, q.activity_id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
         tx`select front, back from public.lesson_flashcards where lesson_id = ${lessonId} order by position`,
         tx`select id, left(content->>'text', 80) as opening from public.lesson_sources where lesson_id = ${lessonId} and kind = 'note' order by created_at, id`,
       ])
@@ -113,18 +113,21 @@ const readDraft = defineTool({
         slides: slides.success
           ? slides.data.slides.map(({ image, ...slide }) => (image ? { ...slide, has_image: true } : slide))
           : [],
-        questions: questions.map((q) => {
-          const content = q.content as { prompt: string; choices: { id: string; text: string }[] }
-          const key = q.key as { correct_choice_id: string; explanations: Record<string, string> } | null
-          return {
-            prompt: content.prompt,
-            choices: content.choices.map((c) => ({
-              text: c.text,
-              correct: c.id === key?.correct_choice_id,
-              explanation: key?.explanations[c.id] ?? '',
-            })),
-          }
-        }),
+        // A save writes to the first quiz only.
+        questions: questions
+          .filter((q) => q.activity_id === quiz?.id)
+          .map((q) => {
+            const content = q.content as { prompt: string; choices: { id: string; text: string }[] }
+            const key = q.key as { correct_choice_id: string; explanations: Record<string, string> } | null
+            return {
+              prompt: content.prompt,
+              choices: content.choices.map((c) => ({
+                text: c.text,
+                correct: c.id === key?.correct_choice_id,
+                explanation: key?.explanations[c.id] ?? '',
+              })),
+            }
+          }),
         flashcards: flashcards.map(({ front, back }) => ({ front, back })),
         notes: notes.map(({ id, opening }) => ({ id, opening })),
       }

@@ -3,6 +3,7 @@
 ## 0.13.0
 
 - A member connects an AI agent that they run outside Onda. The agent works through a command-line tool and acts as that member. The [guide](https://github.com/onda-learn/onda/blob/v0.13.0/cli/README.md) holds the steps.
+- An author's agent writes a draft lesson, adds pictures and shares it. The author decides when to share.
 - The screens that take a code show one slot for each character.
 
 ### Upgrade notes
