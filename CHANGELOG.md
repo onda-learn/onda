@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.12.0
 
 - Mây looks up how Onda works for each new question. Before, it could repeat an answer from before an upgrade.
 - Mây reads a lesson, a draft or the learner's progress again for each new message. Before, it could answer from what it read earlier in the conversation.
@@ -13,11 +13,16 @@
 
 ### Upgrade notes
 
-One database migration is new. The [upgrade steps](docs/operator-guide/upgrade-onda.md) apply it.
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
 
-Copy the Invite email template and its subject to Supabase Auth again, as [Email links](CONTRIBUTING.md#email-links) describes. With the old template, a person who signs up reads an invitation from Mây.
+Copy the Invite email template and its subject to Supabase Auth again, as [Email links](https://github.com/onda-learn/onda/blob/v0.12.0/CONTRIBUTING.md#email-links) describes. With the old template, a person who signs up reads an invitation from Mây.
 
-To open sign-up, [add a domain](docs/operator-guide/manage-accounts.md#open-or-close-sign-up). No setting is new.
+To open sign-up, [add a domain](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/manage-accounts.md#open-or-close-sign-up). No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
 
 ## 0.11.0
 
