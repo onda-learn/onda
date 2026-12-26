@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -44,7 +44,7 @@ An activity can have a title and a short description. Both are optional. They he
 - A quiz title should not hint at an answer.
 - An admin who reviews the lesson sees both on every activity.
 
-A lesson records the language of its content. A new draft takes the author's interface language. The author cannot choose another in Onda.
+A lesson records the language of its content. A new draft takes the author's interface language. Onda has no way to choose another yet.
 
 Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
@@ -78,6 +78,12 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 ## Slide images
 
 Any slide can carry one image with a text description. [Lesson media](lesson-media.md#slide-images) holds the rules.
+
+## Planned: choosing the lesson's language
+
+- The author names the language of a lesson when they create the draft.
+- A draft without a named language takes the author's interface language.
+- The author can change the language while the lesson is a draft.
 
 ## Planned: quizzes for a lecture
 

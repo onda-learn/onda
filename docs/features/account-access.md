@@ -104,6 +104,16 @@ With codes:
 - [Issued playback links](lesson-media.md#uploaded-video) can remain valid until they expire.
 - A lesson that a former admin shares waits for review. A lesson already waiting stays in the queue for other admins.
 
+## Planned: account tasks of an admin
+
+An admin does some account tasks without the operator. Onda has no screen for them. An admin does them through [their own agent](agent-access.md).
+
+- An admin looks up members, with their status and whether they are an admin.
+- An admin invites a person by email. The invitation grants no admin rights.
+- An admin suspends a member, and reactivates a suspended one.
+- An admin cannot suspend their own account.
+- The operator keeps every other account task: removal, recovery emails, admin rights and the sign-up domain list.
+
 ## Names
 
 - A member can change their interface language in Onda at any time. **Built.**
