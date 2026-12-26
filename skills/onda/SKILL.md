@@ -117,7 +117,7 @@ Only for a person whose `role` in `onda session show` is `admin`. Ask first, eac
 - `onda course approve <id>` opens the course to every member. The owner can still change it later.
 - `onda course decline <id> --note <text>` keeps it for invited members. The owner reads the note. Use the admin's own words, or show them yours first.
 - `onda course feature <id>` puts a course first in Explore and among the suggestions on Home, for those who can read it. `onda course unfeature <id>` removes the mark.
-- `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops its owner from publishing it. The owner reads the note. When the owner has left Onda, nobody can publish the course again after this. Say so when you ask.
+- `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops its owner from publishing it. The owner reads the note. Warn each time you ask: when the owner has left Onda, nobody can publish the course again after this. Onda does not tell you whether they have left.
 - `onda course enable <id>` ends that. The course is then unpublished, and its owner publishes it again. It stays open to everyone and featured when it was.
 - `onda course delete <id>` works on any course for an admin.
 

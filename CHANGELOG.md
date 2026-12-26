@@ -18,6 +18,8 @@ On your own server, check that the proxy writes the caller's address as the last
 
 Raise the file size limit of Supabase Storage, which starts at 50 MB. Step 7 of the [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#flow) says how. Without it, Onda refuses larger videos. No setting of Onda is new.
 
+The page with database edits for courses is gone, because owners and admins manage courses through their agents. An admin can feature, disable, enable or delete a course without an active owner. Nobody can change its content, cover or members, or publish it.
+
 ### Tested with
 
 - Supabase CLI 3.7.0

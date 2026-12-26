@@ -72,6 +72,6 @@ Sign in as an added member. The course is on Home with its cover.
 | An admin wants to open a course whose owner has not asked. | The owner asks first. |
 | An admin declines the request. | The owner reads the note, changes the course and asks again. |
 | The owner wants to publish a disabled course. | An admin enables it first. |
-| An admin enabled a course whose owner has left Onda. | Nobody can publish it again. An admin checks the owner before they disable a course. |
+| The owner of a course has left Onda. | Before an admin [disables it](../features/courses.md#disabling-a-course), they ask the operator whether the owner is still active. |
 | The owner wants a published course to be a draft again. | The owner unpublishes it instead. |
 | The member is already in the course. | Nothing changes. |
