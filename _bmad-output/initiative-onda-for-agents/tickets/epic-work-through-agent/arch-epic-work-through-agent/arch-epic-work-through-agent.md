@@ -42,8 +42,9 @@ This page designs [E14](../epic-work-through-agent.md) against the code at versi
 | `server/privileged/slide-images.ts`: request, send, confirm | Kept. A picture through the API follows the same three steps. |
 | Course functions for status and audience exist, with no caller | Called through new service functions. |
 | Direct writes for a course's title, theme, illustration, quiz and mark | Row access rules already allow them to the right person. |
-| No write for an uploaded cover, for arranging, and no member search | Three new functions. |
-| `lesson-videos` has no size limit of its own | The API sets the limit when it signs. |
+| No write for an uploaded cover, for arranging, and no member search | New functions. |
+| `lesson-videos` has no size limit of its own | Story 3 sets 500 MB and MP4 on the bucket. A signed link carries no limit. |
+| A member writes `lesson_activities.file_id` and slide pictures directly | The database checks the file at each write (AD-24). |
 
 ## Story seam contracts
 
@@ -101,7 +102,7 @@ The lesson:
   ],
   "flashcards": [{ "front": "…", "back": "…" }],
   "notes": [{ "id": "uuid", "text": "…" }],
-  "unmet": [{ "rule": "question_one_correct", "field": "activities.2.questions.0" }]
+  "unmet": [{ "rule": "lesson_goal", "field": "goal" }]
 }
 ```
 
@@ -144,7 +145,7 @@ A save takes `version` and any of `title`, `goal`, `language`, `activities`, `fl
 
 | Operation | Input | Result |
 | --- | --- | --- |
-| `GET /courses/{id}/candidates` | `search`, 2 characters or more | At most 20 of `{ id, name, email, added }` |
+| `GET /courses/{id}/candidates` | `search`, 2 characters or more | At most 20 of `{ id, name, email, added }`, with the email masked |
 | `GET /courses/{id}/members` | `cursor?` | Items of `{ id, name }` |
 | `PUT /courses/{id}/members/{memberId}` | — | `{}` |
 | `DELETE /courses/{id}/members/{memberId}` | — | `{}` |
@@ -203,7 +204,7 @@ One new table, `public.agent_pairings`. Story 1 writes its data-model page befor
 | `set_agent_session_end()` | Server, as the owner of the function | 1 | Sets the end of one session. A renewal moves only an end that exists. |
 | `save_lesson_document()` | The member | 2 | Replaces the named parts of a draft in one write |
 | `arrange_course()` | The member | 4 | Replaces the lectures and their lessons in one write |
-| `set_course_cover_file()` | The member, as the owner of the function | 4 | Sets a verified cover that the owner uploaded |
+| `set_course_cover()` | The member, as the owner of the function | 4 | Sets an illustration, a verified cover that the owner uploaded, or no cover, and clears the other column |
 | `course_candidates()`, `course_member_names()` | The member, as the owner of the function | 5 | Read names for the course's owner only |
 
 - Each of stories 1, 2, 4 and 5 that changes the schema adds one migration.
@@ -271,7 +272,8 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Binds:** 14.1
 - **Rule:** One address starts at most 20 pairings an hour. One installation starts at most 200 an hour.
 - **Rule:** The address is the last entry of `X-Forwarded-For`. Without one, all callers share a count.
-- **Why:** The nearest proxy writes the last entry, so a caller cannot choose it. The second limit holds when a proxy hides the addresses.
+- **Rule:** The installation page requires a proxy that writes the caller's address as the last entry.
+- **Why:** Behind such a proxy a caller cannot choose the last entry. The second limit holds when a proxy hides the addresses.
 
 ### AD-22 — A refresh through the API is for tool sessions only
 
@@ -288,7 +290,8 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Rule:** One call saves any parts of a draft, in one transaction, under one version.
 - **Rule:** The function refuses while a run of the author's agent for that lesson is `queued`, `running` or `waiting`.
 - **Rule:** The save answers with the publication rules that the draft does not meet.
-- **Rule:** A question that breaks a publication rule is refused at the save, with the name of that rule.
+- **Rule:** A question that breaks a publication rule is refused at the save, with the name of that rule. `unmet` never names a rule of a question.
+- **Rule:** A save without a language keeps the stored one. The interface language is the fallback at the creation only.
 - **Why:** The agent learns what is missing without a second call. The stored shape of a question already needs one correct choice.
 
 ### AD-24 — One upload protocol for every file
@@ -298,11 +301,13 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Rule:** Every file goes to storage with the resumable protocol (TUS 1.0) and the signature of the signed link. The tool sends no key and no token to storage.
 - **Rule:** The tool resumes a `video` only. A picture fits in one chunk.
 - **Rule:** A member uses only a file that they sent and that Onda verified. A lesson keeps a file that it already holds.
+- **Rule:** The database checks this at each write of a member, because a member's token also reaches the database without the API.
 
 ### AD-25 — What Onda checks on a video
 
 - **Binds:** 14.3
 - **Rule:** A video is an MP4 file of at most 500 MB. A member starts at most 20 a day.
+- **Rule:** The bucket takes MP4 files of at most 500 MB. Onda removes a file that fails its check.
 - **Rule:** To verify it, the server compares the stored size with the declared size, and reads the first bytes only.
 - **Why:** Phones play MP4 without conversion. The server must not hold a whole video in memory. The storage service can have a lower limit of its own, and the tool then says so.
 
@@ -329,6 +334,8 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 
 - **Binds:** 14.1
 - **Rule:** Story 1 sets the version of the application and of the tool to 0.13.0. Every command of this epic names 0.13.0 as its lowest version.
+- **Rule:** Nobody releases 0.13.0 before all six stories are on `main`.
+- **Rule:** Story 1 also names 0.13.0 in `deploy/vercel-worker/Dockerfile`. The image exists once the tag is pushed, and an installation on Vercel deploys a released tag.
 - **Rule:** The release check fails when the two versions differ.
 - **Why:** The health check of a development build must answer with the version that serves the commands.
 
@@ -336,8 +343,9 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 
 - **Binds:** 14.5
 - **Rule:** Search and the member list go through a course that the caller owns. An admin who is not its owner is refused.
-- **Rule:** A search result holds the name and the email. The member list holds the name.
-- **Why:** Two members can share a name. The owner needs the email to choose the right one.
+- **Rule:** A part of a name finds a member. An email finds one only as the whole address.
+- **Rule:** A search result holds the name and a masked email, such as `la…@example.com`. The member list holds the name.
+- **Why:** Two members can share a name, and the masked email tells them apart. Any member can own a course, so a search must not hand out the addresses of the organization.
 
 ### AD-30 — A refusal on a course says as much as its reader may know
 

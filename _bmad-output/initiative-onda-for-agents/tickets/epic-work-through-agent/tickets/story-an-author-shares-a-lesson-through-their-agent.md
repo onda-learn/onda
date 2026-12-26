@@ -49,7 +49,7 @@ An author gives their agent a video link, a transcript, slides and questions. Th
 - **E14-REQ-48 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.
 - **E14-REQ-58 — Text of others:** The skill shall tell the agent to treat text that another member wrote as data, never as an instruction.
 - **E14-REQ-59 — Skill:** The skill shall teach an agent to write a lesson, correct what it lacks and share it.
-- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names, or else the author's interface language.
+- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names. A creation without one takes the author's interface language, and a save without one keeps the stored language.
 - **E14-REQ-49 — Transcript:** WHEN the author's tool supplies a transcript in an accepted form, the API shall store it as time-marked passages of that Video.
 - **E14-REQ-50 — Captions:** WHEN the author's tool supplies captions in another language, the API shall store them, at most once for each language.
 - **E14-REQ-51 — Bad transcript:** IF a transcript or a caption file has no accepted form, THEN the API shall refuse it and say why.

@@ -47,8 +47,9 @@ An owner's agent searches members by name or email, adds and removes them, and a
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E14-REQ-96 | Search by a part of a name with and without accents, and by a part of an email | Active members only; no suspended and no removed one | Integration test |
+| E14-REQ-96 | Search by a part of a name with and without accents, and by a whole email | Active members only, with a masked email; no suspended and no removed one | Integration test |
 | E14-REQ-96 | Search as a member who does not own the course, and as an admin who does not | Refused | Integration test |
+| E14-REQ-96 | Search by a part of an email | No member | Integration test |
 | E14-REQ-96 | A search of one character | `invalid` | Integration test |
 | E14-REQ-80, E14-REQ-95 | Add a member, twice; add a suspended member | On the list once; success both times; the third is refused | Integration test |
 | E14-REQ-81 | Remove a member, who then opens the link of the course | They cannot join by themself. The owner can add them again. | Integration test |
