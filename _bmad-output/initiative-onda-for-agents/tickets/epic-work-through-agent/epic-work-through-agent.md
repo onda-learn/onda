@@ -160,8 +160,8 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 | **1** | A member connects their own agent to Onda | E14-REQ-01, E14-REQ-02, E14-REQ-03, E14-REQ-04, E14-REQ-05, E14-REQ-06, E14-REQ-07, E14-REQ-08, E14-REQ-09, E14-REQ-10, E14-REQ-11, E14-REQ-12, E14-REQ-13, E14-REQ-14, E14-REQ-15, E14-REQ-16, E14-REQ-17, E14-REQ-18, E14-REQ-19, E14-REQ-20, E14-REQ-21, E14-REQ-22, E14-REQ-23, E14-REQ-24, E14-REQ-25, E14-REQ-26, E14-REQ-27, E14-REQ-28, E14-REQ-30, E14-REQ-31, E14-REQ-29 | INV-11, INV-12, INV-13, INV-14, INV-15, INV-16 | OKR-8 |
 | **2** | An author shares a lesson through their agent | E15-REQ-01, E15-REQ-02, E15-REQ-03, E15-REQ-04, E15-REQ-05, E15-REQ-26, E15-REQ-06, E15-REQ-07, E15-REQ-08, E15-REQ-09, E15-REQ-10, E15-REQ-11, E15-REQ-12, E15-REQ-13, E15-REQ-14, E15-REQ-15, E15-REQ-16, E15-REQ-17, E15-REQ-27, E15-REQ-28, E15-REQ-29, E15-REQ-18, E15-REQ-19, E15-REQ-20, E15-REQ-21, E15-REQ-24 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
 | **3** | An author adds a private video file through their agent | E15-REQ-22, E15-REQ-23, E15-REQ-25 | INV-12, INV-15 | OKR-9 |
-| **4** | An owner builds and publishes a course through their agent | E16-REQ-01, E16-REQ-02, E16-REQ-03, E16-REQ-04, E16-REQ-05, E16-REQ-06, E16-REQ-07, E16-REQ-08, E16-REQ-09, E16-REQ-10, E16-REQ-11, E16-REQ-12, E16-REQ-13, E16-REQ-14, E16-REQ-15, E16-REQ-16, E16-REQ-33 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
-| **5** | An owner decides who reads their course through their agent | E16-REQ-17, E16-REQ-18, E16-REQ-19, E16-REQ-20, E16-REQ-21, E16-REQ-22, E16-REQ-23, E16-REQ-32, E16-REQ-34, E16-REQ-35 | INV-12, INV-15 | OKR-9 |
+| **4** | An owner builds and publishes a course through their agent | E16-REQ-01, E16-REQ-02, E16-REQ-03, E16-REQ-04, E16-REQ-05, E16-REQ-06, E16-REQ-07, E16-REQ-08, E16-REQ-09, E16-REQ-10, E16-REQ-11, E16-REQ-12, E16-REQ-13, E16-REQ-14, E16-REQ-15, E16-REQ-16, E16-REQ-33, E16-REQ-17, E16-REQ-18, E16-REQ-19, E16-REQ-32 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
+| **5** | An owner decides who reads their course through their agent | E16-REQ-20, E16-REQ-21, E16-REQ-22, E16-REQ-23, E16-REQ-34, E16-REQ-35 | INV-12, INV-15 | OKR-9 |
 | **6** | An admin manages any course through their agent | E16-REQ-24, E16-REQ-25, E16-REQ-26, E16-REQ-27, E16-REQ-28, E16-REQ-29, E16-REQ-30, E16-REQ-31 | INV-12, INV-15 | OKR-9 |
 
 ## Done when
@@ -203,6 +203,7 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 
 - Decision (2026-12-26): The maintainer put E14, E15 and E16 in one epic. A story is a user story: one value that can be delivered.
 - Decision (2026-12-26): Six stories in one lane. Connecting is one story, with renewal, sign-out, the command list and the skill inside it.
+- Decision (2026-12-26): The maintainer put the cover and the course quiz in story 4, with building the course. Story 5 keeps the members and the request to open.
 - Decision (2026-12-26): No epic PRD. The initiative PRD and the feature pages hold every rule.
 - Open question: Where does a member get the tool, and under which package name? It blocks story 1.
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E15-REQ-29).
