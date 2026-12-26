@@ -9,6 +9,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!member.success) return member
     const query = parseListQuery(request)
     if (!query.success) return query
-    return pageMembers(member.data.client, member.data.memberId, (await params).id, query.data)
+    // No search: a name in an address would land in an access log.
+    return pageMembers(member.data.client, member.data.memberId, (await params).id, { after: query.data.after })
   })
 }

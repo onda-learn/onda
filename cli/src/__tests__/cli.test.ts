@@ -521,11 +521,7 @@ describe('course', () => {
     [['course', 'delete', 'c1'], 'DELETE /api/v1/courses/c1', undefined],
     [['lesson', 'placeable', '--search', 'x'], 'GET /api/v1/lessons/placeable?search=x', undefined],
     [['course', 'find-member', 'c1', '--search', 'a@b.co'], 'POST /api/v1/courses/c1/candidates', { search: 'a@b.co' }],
-    [
-      ['course', 'members', 'c1', '--search', 'a b', '--cursor', 'c'],
-      'GET /api/v1/courses/c1/members?search=a+b&cursor=c',
-      undefined,
-    ],
+    [['course', 'members', 'c1', '--cursor', 'c'], 'GET /api/v1/courses/c1/members?cursor=c', undefined],
     [['course', 'add-member', 'c1', 'm/2'], 'PUT /api/v1/courses/c1/members/m%2F2', undefined],
     [['course', 'remove-member', 'c1', 'm2'], 'DELETE /api/v1/courses/c1/members/m2', undefined],
     [['course', 'ask-opening', 'c1'], 'POST /api/v1/courses/c1/opening', {}],
