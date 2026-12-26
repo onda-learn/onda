@@ -270,18 +270,24 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         pending = [entry]
       }
       if (pending.length > 0) {
-        for (const call of pending) {
-          // The last step is kept for the reply. A call with no step left runs nothing and records no step.
+        const skip = (call: ToolCall) =>
+          append(sql, 'tool', [
+            {
+              type: 'tool-result',
+              toolCallId: call.id,
+              toolName: call.name,
+              output: { type: 'error-json', value: { error: 'step_limit', message: NOT_RUN } },
+            },
+          ])
+        for (const [i, call] of pending.entries()) {
+          // The last step is kept for the reply. A read with no step left runs nothing and records no step.
           if (position + stepsOf(call.name) <= agent.maxSteps) await toolStep(call)
-          else
-            await append(sql, 'tool', [
-              {
-                type: 'tool-result',
-                toolCallId: call.id,
-                toolName: call.name,
-                output: { type: 'error-json', value: { error: 'step_limit', message: NOT_RUN } },
-              },
-            ])
+          else if (writes.has(call.name)) {
+            // A write that cannot run ends the run as failed: code, not the model, keeps a reply from claiming it.
+            // Each call left gets its result first, so a later turn sends no call without one.
+            for (const left of pending.slice(i)) await skip(left)
+            return await failRun(sql, runId, 'step_limit')
+          } else await skip(call)
         }
         continue
       }
@@ -303,10 +309,16 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           await removedOf(sql, member.id, historyOf(messages, writes)[0]?.created_at),
           writes,
         )
-        // The notice goes last, where a model heeds it. The tools stay: without them a model can print a call as
+        // The notice ends the last message, where a model heeds it, and adds no message: some chat templates refuse a
+        // member message after a tool result. The tools stay: without them a model can print a call as
         // text, and one that is forbidden to call can call anyway, which the SDK reports as an error.
         if (closing)
-          request = { ...request, messages: [...request.messages, { role: 'user' as const, content: LAST_STEP }] }
+          request = {
+            ...request,
+            messages: request.messages.map((m, i, all) =>
+              i === all.length - 1 ? { ...m, content: `${m.content}\n\n${LAST_STEP}` } : m,
+            ),
+          }
         reply = await callModel(request, {
           modelClass: agent.modelClass,
           maxOutputTokens: agent.maxOutputTokens,
@@ -324,12 +336,21 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
 
       // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
       const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
-      // A last step that replies ends the run: a read beside the reply could not run. A write beside it stays, so
-      // the run fails for its step limit and no reply says a change was made.
-      const answered = reply.text.trim() !== '' && !reply.toolCalls.some((call) => writes.has(call.name))
-      const toolCalls = position >= agent.maxSteps && answered ? [] : reply.toolCalls
-      const more = status === 'completed' && toolCalls.length > 0
+      // A last step that replies ends the run: a read beside the reply could not run. A write that the notice
+      // forbade, any call at the last step with no reply, and a silent last step fail the run. Their text is not
+      // stored, so no reply says a change was made.
+      const said = reply.text.trim() !== ''
+      const writing = reply.toolCalls.some((call) => writes.has(call.name))
+      const last = position >= agent.maxSteps
+      const toolCalls = last && said && !writing ? [] : reply.toolCalls
       const matched = guard.topic()
+      const lost =
+        status === 'completed' &&
+        !matched &&
+        ((closing && writing) || (last && toolCalls.length > 0) || (closing && !said && toolCalls.length === 0))
+      const more = status === 'completed' && !lost && toolCalls.length > 0
+      const ended = lost ? 'failed' : status
+      const code = lost ? 'step_limit' : status === 'failed' ? 'output_limit' : null
       const parts = [
         ...(reply.text ? [{ type: 'text', text: reply.text }] : []),
         ...(status === 'cancelled' ? [] : toolCalls.map(callPart)),
@@ -340,9 +361,8 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
           values (${runId}, ${position}, 'model_call', ${agent.modelClass}, ${reply.model}, ${reply.inputTokens}, ${reply.outputTokens}, ${reply.cachedInputTokens}, ${reply.startedAt}, ${reply.firstTokenAt}, ${reply.endedAt})`
         // The reply that matched is never stored: the fixed reply takes its place.
         if (matched) await flag(tx, matched, position + 1)
-        else if (status !== 'failed' && parts.length > 0) await append(tx, 'assistant', parts)
-        if (!more && !(await endRun(tx, runId, status, status === 'failed' ? 'output_limit' : null)))
-          throw new Error('the run ended elsewhere')
+        else if (status !== 'failed' && !lost && parts.length > 0) await append(tx, 'assistant', parts)
+        if (!more && !(await endRun(tx, runId, ended, code))) throw new Error('the run ended elsewhere')
       })
       // A reply that matched is stored nowhere, so it is not exported either.
       exportRunSteps(sql, runId, position, matched ? position + 1 : position, {
@@ -352,7 +372,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       })
       position += matched ? 2 : 1
       // After the commit, so a reader who gets the end event finds the stored message.
-      if (!more) return await stream.end(status, status === 'failed' ? 'output_limit' : null)
+      if (!more) return await stream.end(ended, code)
     }
   } finally {
     clearInterval(tick)

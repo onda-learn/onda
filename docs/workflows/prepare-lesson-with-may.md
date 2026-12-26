@@ -78,7 +78,7 @@ sequenceDiagram
 | What happens | Result, and how to continue |
 | --- | --- |
 | A reply fails. | The member tries again. |
-| The request is larger than one reply can carry out. | Mây makes the changes that fit and says so. The member asks for the rest. |
+| The request is larger than one reply can carry out. | The reply fails. The member checks the draft and asks for the rest. [Changing the draft](../features/lesson-preparation.md#changing-the-draft) holds the rule. |
 | The draft changed since Mây read it. | The save fails. Mây reads the draft again and repeats the change. |
 | The draft changed since the member opened the form. | "Save" fails and Onda says so. The fields the member changed keep their text. The other fields take the new text. |
 | A field is blank or past its limit. | Onda does not save. The member corrects the field. |

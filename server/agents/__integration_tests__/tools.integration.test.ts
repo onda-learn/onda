@@ -621,7 +621,12 @@ describe('the loop, called directly', () => {
     expect(stored.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant', 'tool', 'assistant'])
     expect(stored.at(-1)!.content).toEqual([{ type: 'text', text: 'from what I have' }])
     const requests = vi.mocked(callModel).mock.calls.map(([request]) => request)
-    expect(requests.at(-1)!.messages.at(-1)).toEqual({ role: 'user', content: LAST_STEP })
+    expect(requests.at(-1)!.messages.at(-1)).toMatchObject({
+      role: 'tool',
+      content: expect.stringMatching(/Not the member|Onda, not the member/),
+    })
+    expect(requests.at(-1)!.messages.at(-1)!.content.endsWith(LAST_STEP)).toBe(true)
+    expect(requests.at(-1)!.messages).toHaveLength(requests.at(-2)!.messages.length + 2)
     expect(requests.at(-1)!.tools).toBeDefined()
     expect(JSON.stringify(requests.at(-2)!.messages)).not.toContain(LAST_STEP)
   })
@@ -671,7 +676,7 @@ describe('the loop, called directly', () => {
   it('fails a run whose last step replies beside a write, so no reply claims a change', async () => {
     const member = await newCaller()
     const agent = { ...wide, key: 'paint-1', tools: [...wide.tools, 'paint'], maxSteps: 1 }
-    const { runId } = await thread(member, { reply: 'I will paint it now.' }, { agent })
+    const { runId, conversationId } = await thread(member, { reply: 'I will paint it now.' }, { agent })
     const real = vi.mocked(callModel).getMockImplementation()!
     vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
       ...(await real(request, opts)),
@@ -680,26 +685,67 @@ describe('the loop, called directly', () => {
     await attempt(runId, agent)
     expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
     expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call'])
+    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual(['user'])
   })
 
-  it('keeps a step for the reply when a tool records a step of its own', async () => {
+  it('fails a run that answers the notice one step early beside a write, and stores no text', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'paint-2', tools: [...wide.tools, 'paint'], maxSteps: 2 }
+    const calls = vi.mocked(callModel).mock.calls.length
+    const { runId, conversationId } = await thread(member, { reply: 'I will paint it now.' }, { agent })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      toolCalls: [{ id: 'a', name: 'paint', input: {} }],
+    }))
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect(vi.mocked(callModel).mock.calls.length - calls).toBe(1)
+    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual(['user'])
+  })
+
+  it('lets the last step reply after a read asked beside text one step early', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'wide-2', maxSteps: 2 }
+    const before = pings
+    const { runId, conversationId } = await thread(member, { reply: 'the answer' }, { agent })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      text: 'Let me look.',
+      toolCalls: [{ id: 'a', name: 'ping', input: {} }],
+    }))
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed', error_code: null })
+    expect(pings - before).toBe(0)
+    const stored = await messagesOf(member, conversationId)
+    expect(stored.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant'])
+    expect(stored.at(-1)!.content).toEqual([{ type: 'text', text: 'the answer' }])
+  })
+
+  it('fails a run whose last step says nothing', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'wide-1b', maxSteps: 1 }
+    const { runId, conversationId } = await thread(member, { reply: '   ' }, { agent })
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect((await messagesOf(member, conversationId)).map((m) => m.role)).toEqual(['user'])
+  })
+
+  it('fails a run whose write has no step left, counting the step the tool records itself', async () => {
     const member = await newCaller()
     const painter = { ...wide, tools: [...wide.tools, 'paint'] }
-    // The two steps of the tool would leave no step, so the call does not run and the next step replies.
+    // The two steps of the tool would leave no step for the reply.
     const tight = { ...painter, key: 'paint-3', maxSteps: 3 }
-    const first = await thread(
-      member,
-      { tools: [{ name: 'paint' }], endless: true, reply: 'no room' },
-      { agent: tight },
-    )
+    const first = await thread(member, { tools: [{ name: 'paint' }], endless: true }, { agent: tight })
     await attempt(first.runId, tight)
-    expect(await runOf(member, first.runId)).toMatchObject({ status: 'completed', error_code: null })
-    expect((await stepsOf(first.runId)).map((s) => s.kind)).toEqual(['model_call', 'model_call'])
+    expect(await runOf(member, first.runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect((await stepsOf(first.runId)).map((s) => s.kind)).toEqual(['model_call'])
 
-    // Two calls at once, and room for one: the second does not run.
+    // Two calls at once, and room for one: the first is made, and the run fails at the second.
     const other = await newCaller()
     const roomy = { ...painter, key: 'paint-5', maxSteps: 5 }
-    const second = await thread(other, { reply: 'one picture' }, { agent: roomy })
+    const second = await thread(other, { reply: 'both are painted' }, { agent: roomy })
     const real = vi.mocked(callModel).getMockImplementation()!
     vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
       ...(await real(request, opts)),
@@ -710,13 +756,11 @@ describe('the loop, called directly', () => {
       ],
     }))
     await attempt(second.runId, roomy)
-    expect(await runOf(other, second.runId)).toMatchObject({ status: 'completed', error_code: null })
-    expect((await stepsOf(second.runId)).map((s) => s.kind)).toEqual([
-      'model_call',
-      'model_call',
-      'tool_call',
-      'model_call',
-    ])
+    expect(await runOf(other, second.runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect((await stepsOf(second.runId)).map((s) => s.kind)).toEqual(['model_call', 'model_call', 'tool_call'])
+    const stored = await messagesOf(other, second.conversationId)
+    expect(stored.filter((m) => m.role === 'assistant' && JSON.stringify(m.content).includes('"text"'))).toEqual([])
+    expect(JSON.stringify(stored.filter((m) => m.role === 'tool').at(-1)!.content)).toContain(NOT_RUN)
   })
 
   it('does not repeat a finished tool call when the job fails after the tool step and is retried', async () => {

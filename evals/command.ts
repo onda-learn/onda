@@ -153,14 +153,14 @@ async function play(
       error = `the run ended as ${run?.status} (${run?.error_code ?? 'no code'})`
       break
     }
-    // A run that needed its last step replied from a notice, not because it was done: a loop shows here.
+    // A run that reached the step before its last read the notice to reply now: a loop shows here.
     const [{ steps }] =
       (await sql`select count(*)::int as steps from public.agent_run_steps where run_id = ${runId}`) as unknown as [
         { steps: number },
       ]
     const limit = (c.agent === 'author' ? author : may).maxSteps
-    if (steps >= limit) {
-      error = `the run used all ${limit} of its steps`
+    if (steps >= limit - 1) {
+      error = `the run used ${steps} of its ${limit} steps, so it was told to reply`
       break
     }
   }
