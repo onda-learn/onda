@@ -1,6 +1,8 @@
 ---
 name: studio-mock-builder
 description: Build, update or audit whole-screen mocks in Onda’s dev-only /studio. Use when prototyping an Onda screen, adding UI states, wiring a screen to live data or checking for differences between app/studio and production. Skip Supabase Studio and test doubles.
+metadata:
+  internal: true
 ---
 
 # Onda Studio

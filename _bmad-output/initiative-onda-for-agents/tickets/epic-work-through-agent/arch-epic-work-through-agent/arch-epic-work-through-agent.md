@@ -331,7 +331,7 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 ### AD-27 — A member installs the skill with the skills installer or with the tool
 
 - **Binds:** 14.1
-- **Rule:** The skill is `skills/onda` in the repository. `npx skills add onda-learn/onda --skill onda -g` installs it. The name is needed, because the repository also holds the skills of its developers.
+- **Rule:** The skill is `skills/onda` in the repository. `npx skills add onda-learn/onda -g` installs it. The skills of its developers carry `metadata.internal: true`, so the command does not offer them.
 - **Rule:** The tool's package holds a copy. `onda skill install` puts it in `~/.agents/skills/onda`, and in `~/.claude/skills/onda` when `~/.claude` exists. `--dir` names another folder.
 - **Rule:** The skill says how to install the tool when it is missing, and names no other command than `onda commands`, connecting and signing out.
 - **Why:** Many agents and the directory skills.sh know the skills installer. The copy serves a computer without `npx` and has the version of the tool.

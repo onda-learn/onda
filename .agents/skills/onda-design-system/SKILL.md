@@ -1,6 +1,8 @@
 ---
 name: onda-design-system
 description: Apply Onda's mobile-first design system when designing, prototyping, implementing or reviewing Onda screens, components, interaction states and microcopy. Use for learner and admin UI, quizzes, Course Journey, My Ocean, AI companion chat, shadcn styling, and Vietnamese requests such as “dựng giao diện”, “lộ trình học” or “xem lại UX”. Skip backend-only work and system architecture.
+metadata:
+  internal: true
 ---
 
 # Onda design system

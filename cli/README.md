@@ -31,7 +31,7 @@ If PowerShell refuses to run scripts, type `npm.cmd` in place of `npm` and `onda
 With [Node.js](https://nodejs.org) 22.20 or later:
 
 ```bash
-npx skills add onda-learn/onda --skill onda -g
+npx skills add onda-learn/onda -g
 ```
 
 The command asks which agents you use and puts the skill where they look for it. It sends anonymous usage data to its makers. To stop that, set `DISABLE_TELEMETRY=1`.
