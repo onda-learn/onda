@@ -6,7 +6,7 @@ created: 2026-12-26
 updated: 2026-12-26
 description: "How a member has their own AI agent write lessons from existing material and build a course from them."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, connect-agent.md, ../features/agent-access.md, ../features/lesson-publication.md, ../features/courses.md, share-lesson.md, review-shared-lesson.md]
 tags: [agents, authoring, courses]
 ---
@@ -17,12 +17,12 @@ tags: [agents, authoring, courses]
 
 Turn existing material into lessons and a course through an [agent that acts as the member](../features/agent-access.md). The rules for [lessons](../features/lesson-publication.md) and [courses](../features/courses.md) apply unchanged.
 
-## Planned: prerequisites
+## Prerequisites
 
 - The member has [connected their agent](connect-agent.md).
 - The member has the material: for each lesson a video link or file, and the questions with their answers and explanations.
 
-## Planned: flow
+## Flow
 
 1. The member gives the agent the material and names the course.
 2. The agent writes each lesson as a draft.
@@ -30,10 +30,9 @@ Turn existing material into lessons and a course through an [agent that acts as 
 4. The member tries the drafts in Onda as a learner.
 5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
 6. The agent creates the course, arranges the lectures and places the lessons.
-7. The member tells the agent to publish the course. A new course is for invited members.
-8. To reach every member, the owner asks to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.
+7. The member tells the agent to publish the course. A new course is for invited members. [Manage a course](manage-course.md) says how the owner has them added.
 
-## Planned: sequence
+## Sequence
 
 ```mermaid
 sequenceDiagram
@@ -48,16 +47,21 @@ sequenceDiagram
     Agent->>Onda: Create and arrange the course
     Member->>Agent: Order publication
     Agent->>Onda: Publish the course
-    Agent->>Onda: Ask to open the course to everyone
 ```
 
-## Planned: result
+## Result
 
-The member opens the course in Onda and finds each lesson in its place. A member of the course finds it too, and so does every member once an admin has opened it.
+The member opens the course in Onda and finds each published lesson in its place. A member of the course finds it too. A lesson that waits for review [takes its place](../features/courses.md#course-map) when an admin approves it.
 
-## Planned: failures
+## Failures
 
 - **A draft breaks a publication rule.** Onda refuses to share it and names each unmet rule. The agent corrects the draft.
 - **The member may not do a task.** Onda refuses it, as it does for the member on a screen.
 - **A lesson waits for review.** The owner places it in the course once it is published, or at once when the owner wrote it.
+- **A lesson cannot be placed.** Onda keeps the former arrangement and names the lesson.
+- **An admin disabled the course.** Its owner cannot publish it. An admin [enables it](../features/courses.md#disabling-a-course) first.
 - **The installation is too old.** The tool names the release that the installation needs.
+
+## Planned: reach every member
+
+The owner asks through the agent to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.

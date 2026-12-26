@@ -1,0 +1,59 @@
+import { describe, expect, it, vi } from 'vitest'
+import { deleteCourse, moveCourse } from '../member-courses'
+
+vi.mock('server-only', () => ({}))
+
+const id = '00000000-0000-4000-8000-000000000001'
+const row = (status: string) => ({ id, status, created_by: 'me', audience: 'invited' })
+type Answer = { data: unknown; error: { code: string } | null }
+const answer = (data: unknown, code?: string): Answer => ({ data, error: code ? { code } : null })
+
+// Each query takes the next answer of its table, so a test scripts what a second request changed in between.
+function stub(tables: Record<string, Answer[]>) {
+  const next = (name: string) => {
+    const chain: object = new Proxy(
+      {},
+      {
+        get: (_, key) => (key === 'then' ? (done: (a: Answer) => void) => done(tables[name]!.shift()!) : () => chain),
+      },
+    )
+    return chain
+  }
+  return { from: next, rpc: next } as unknown as Parameters<typeof deleteCourse>[0]
+}
+
+const loaded = {
+  members: [answer({ is_admin: false })],
+  lectures: [answer([])],
+  lecture_lessons: [answer([])],
+}
+
+describe('a repeat that overlaps the first request', () => {
+  it('answers the course when the move already happened', async () => {
+    const client = stub({
+      ...loaded,
+      courses: [answer(row('draft')), answer(row('published')), answer(row('published'))],
+      publish_course: [answer(null, 'ON030')],
+    })
+    expect(await moveCourse(client, 'me', id, 'published')).toMatchObject({
+      success: true,
+      data: { status: 'published' },
+    })
+  })
+
+  it('keeps not_found when the course did not move', async () => {
+    const client = stub({
+      courses: [answer(row('draft')), answer(null)],
+      publish_course: [answer(null, 'ON030')],
+    })
+    expect(await moveCourse(client, 'me', id, 'published')).toEqual({ success: false, error: 'not_found' })
+  })
+
+  it.each([
+    ['gone', null, 'not_found'],
+    ['still there', row('draft'), 'forbidden'],
+  ])('answers by the course that is %s when the delete changed no row', async (_, after, error) => {
+    const client = stub({ courses: [answer(row('draft')), answer([]), answer(after)] })
+    expect(await deleteCourse(client, 'me', id)).toEqual({ success: false, error })
+  })
+})

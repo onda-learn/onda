@@ -37,5 +37,7 @@ One ordered section of a course. **Built.**
 
 ## Notes
 
+- `public.arrange_course(course, lectures)` replaces every lecture and placement of a course in one write, as the course's owner. A kept lecture keeps its `id`, and a kept lesson keeps its placement row.
+- It refuses a course of someone else with `ON030`. It refuses a lesson that the owner may not place, or one named twice, with `ON032` and the lesson's id in the detail. The former arrangement then stays.
 - A lecture holds no content. It groups lesson placements.
 - No learning record points at a lecture.

@@ -24,7 +24,7 @@ A Video plays from one of two sources.
 | HTTPS link | The video plays from its original host: YouTube, Vimeo, a direct MP4 link or on-demand HLS. | The host controls access and embedding. A restricted lesson cannot make an external URL private. Learners may see the URL. |
 | Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. |
 
-An author adds a video link or file, a transcript and captions [through their own agent](#adding-a-video-link). Onda has no screen for it.
+An author adds a [video link](#adding-a-video-link) or [file](#sending-a-video-file), a transcript and captions through their own agent. Onda has no screen for it.
 
 ## Adding a video link
 
@@ -151,7 +151,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 The lesson's author chooses what learners watch for each Video, without an agent.
 
 - The author can preview the video. A failed preview leaves the draft open for correction.
-- The author can also upload a video file to [private storage](../adr/0003-file-storage.md), and resume an interrupted upload. The file is an MP4 of at most 500 MB, and an author starts at most 20 a day.
+- The author can also upload a video file to [private storage](../adr/0003-file-storage.md), and resume an interrupted upload. The limits are those of [a file from an agent](#sending-a-video-file).
 - The limits of each source are under [Playback](#playback). The rules for signed links are under [Uploaded video](#uploaded-video).
 - Use a private upload for a confidential recording.
 - The author can add a [transcript and captions](#adding-a-transcript-and-captions) there too.

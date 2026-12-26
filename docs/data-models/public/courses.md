@@ -49,15 +49,16 @@ One ordered path through existing lessons. **Built.**
 | :--- | :--- | :--- |
 | **Create** | Member | A draft for invited members whose `created_by` is the caller. |
 | **Read** | Creator, Admin, Member | The creator reads their course in every status. An admin reads every course. A member reads a published course whose `audience` is `everyone`, or that has them as a [course member](course-members.md). No read returns a deleted course. |
-| **Update** | Creator, Admin | The creator changes the title, description, theme, `cover_preset` and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). Only an admin changes `is_featured`. No member writes `cover_file_id`. |
+| **Update** | Creator, Admin | The creator changes the title, description, theme, `cover_preset` and `has_final_quiz` in every status. `status`, `audience` and the request and disable columns change only through a [function](#functions). Only an admin changes `is_featured`. `cover_file_id` changes only through a function. |
 | **Delete** | Creator, Admin | Soft delete only. |
 
 ## Functions
 
-Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters.
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. `public.arrange_course` is the exception: it runs as the caller, and [lectures](lectures.md#notes) describes it. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters, `ON031` the file may not be used, `ON032` the lesson cannot be placed.
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
+| `public.set_course_cover(course, preset, file)` | The owner | Sets `cover_preset` or `cover_file_id` and clears the other column, or clears both. The file is a verified `course_cover` that the caller sent, or the one that the course holds. Refuses any other with `ON031`. |
 | `public.publish_course(course)` | The owner | Moves a draft or unpublished course to `published`. |
 | `public.unpublish_course(course)` | The owner | Moves a published course to `unpublished`. |
 | `public.request_public_course(course)` | The owner | Sets `public_requested_at` of a published course for invited members. Clears an earlier decline. |

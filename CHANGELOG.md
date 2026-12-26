@@ -5,6 +5,7 @@
 - A member connects an AI agent that they run outside Onda. The agent works through a command-line tool and acts as that member. The [guide](https://github.com/onda-learn/onda/blob/v0.13.0/cli/README.md) holds the steps.
 - An author's agent writes a draft lesson, adds pictures and videos, and shares it. The author decides when to share.
 - An author's agent uploads a private video, up to 500 MB. The operator no longer adds it by hand.
+- An owner builds, arranges and publishes a course through their agent, with a cover and the course quiz.
 - The screens that take a code show one slot for each character.
 
 ### Upgrade notes

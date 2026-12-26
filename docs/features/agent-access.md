@@ -45,24 +45,32 @@ A connected agent can name its member, their role and the version of Onda.
 | --- | --- |
 | List them and read every part of one | [Who can see a draft](lesson-publication.md#who-can-see-a-draft) |
 | Write or correct a draft, and learn what it still lacks | [Changes through an agent](lesson-publication.md#changes-through-an-agent) |
-| Add a video as a link or a file, a transcript and captions | [Video and lesson sources](lesson-media.md#adding-a-video-link) |
+| Add a video as a link, a transcript and captions | [Adding a video link](lesson-media.md#adding-a-video-link) |
+| Add a video as a file | [Sending a video file](lesson-media.md#sending-a-video-file) |
 | Add a picture to a slide | [Slide images](lesson-media.md#slide-images) |
 | Share a draft or delete it | [Sharing a lesson](lesson-publication.md#sharing-a-lesson) |
 
+| Work on courses | Rules |
+| --- | --- |
+| Create a course and arrange its lectures and lessons | [How a course is built](courses.md#how-a-course-is-built) |
+| Set its title, theme and cover, and turn its quiz on or off | [How a course is built](courses.md#how-a-course-is-built) |
+| Publish, unpublish or delete it | [Publication and removal](courses.md#publication-and-removal) |
+| List the courses that the member reads | [Who reads a course](courses.md#who-reads-a-course) |
+
 - A member's shared lesson still waits for [review](lesson-publication.md#review).
-- The agent asks its member before it shares or deletes a lesson. The member's answer is the approval.
+- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course. The member's answer is the approval.
 - Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 - An agent cannot try a draft as a learner. The member does that in Onda.
 
-## Planned: courses and accounts
+## Planned: members, admin tasks and accounts
 
 | Work | Rules |
 | --- | --- |
-| Create a course, arrange it, manage its members and publish it | [Courses](courses.md) |
+| Find, add and remove the members of a course, and ask to open it to everyone | [Who reads a course](courses.md#who-reads-a-course) |
 | For an admin: feature a course, open it to everyone, disable it | [Who manages a course](courses.md#who-manages-a-course) |
 | For an admin: look up members, invite a person, suspend or reactivate a member | [Account tasks of an admin](account-access.md#planned-account-tasks-of-an-admin) |
 
-A course made through an agent follows the same rules as any other. The agent asks its member before it publishes, unpublishes, disables or deletes a course.
+The agent of an admin asks before it disables a course.
 
 ## What leaves Onda
 

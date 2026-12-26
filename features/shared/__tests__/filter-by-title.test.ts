@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { courseState } from '@/features/learning/course-state'
-import { filterByTitle } from '@/features/learning/filter-by-title'
+import { filterByTitle } from '@/features/shared/filter-by-title'
 
 // E13-REQ-31, E13-REQ-34
 describe('filterByTitle', () => {
