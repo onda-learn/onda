@@ -270,24 +270,27 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
         pending = [entry]
       }
       if (pending.length > 0) {
-        const skip = (call: ToolCall) =>
-          append(sql, 'tool', [
-            {
+        // One message holds the result of each call that had no step left.
+        const skip = (calls: ToolCall[]) =>
+          append(
+            sql,
+            'tool',
+            calls.map((call) => ({
               type: 'tool-result',
               toolCallId: call.id,
               toolName: call.name,
               output: { type: 'error-json', value: { error: 'step_limit', message: NOT_RUN } },
-            },
-          ])
+            })),
+          )
         for (const [i, call] of pending.entries()) {
           // The last step is kept for the reply. A read with no step left runs nothing and records no step.
           if (position + stepsOf(call.name) <= agent.maxSteps) await toolStep(call)
           else if (writes.has(call.name)) {
             // A write that cannot run ends the run as failed: code, not the model, keeps a reply from claiming it.
             // Each call left gets its result first, so a later turn sends no call without one.
-            for (const left of pending.slice(i)) await skip(left)
+            await skip(pending.slice(i))
             return await failRun(sql, runId, 'step_limit')
-          } else await skip(call)
+          } else await skip([call])
         }
         continue
       }
