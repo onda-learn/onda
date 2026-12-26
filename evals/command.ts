@@ -153,6 +153,16 @@ async function play(
       error = `the run ended as ${run?.status} (${run?.error_code ?? 'no code'})`
       break
     }
+    // A run that reached the step before its last read the notice to reply now: a loop shows here.
+    const [{ steps }] =
+      (await sql`select count(*)::int as steps from public.agent_run_steps where run_id = ${runId}`) as unknown as [
+        { steps: number },
+      ]
+    const limit = (c.agent === 'author' ? author : may).maxSteps
+    if (steps >= limit - 1) {
+      error = `the run used ${steps} of its ${limit} steps, so it was told to reply`
+      break
+    }
   }
   // Each run queued the member's tidy-up for 30 minutes later. This process runs it itself, once, and no worker may take it too.
   await sql`delete from pgboss.job where name = 'tidy-up' and data->>'memberId' = ${member.id}`

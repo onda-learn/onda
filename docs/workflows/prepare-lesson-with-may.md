@@ -3,7 +3,7 @@ title: Prepare a lesson with Mây
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a member turns what they know into a draft lesson by talking with Mây."
 audience: [learner]
 shipped: true
@@ -78,6 +78,7 @@ sequenceDiagram
 | What happens | Result, and how to continue |
 | --- | --- |
 | A reply fails. | The member tries again. |
+| The request is larger than one reply can carry out. | The reply fails. The member checks the draft and asks for the rest. [Changing the draft](../features/lesson-preparation.md#changing-the-draft) holds the rule. |
 | The draft changed since Mây read it. | The save fails. Mây reads the draft again and repeats the change. |
 | The draft changed since the member opened the form. | "Save" fails and Onda says so. The fields the member changed keep their text. The other fields take the new text. |
 | A field is blank or past its limit. | Onda does not save. The member corrects the field. |

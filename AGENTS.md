@@ -89,6 +89,8 @@ These rules hold across all parts:
 - RLS decides who can read data. An agent's tools act as the member, never with the service role.
 - The server scores answers. The browser never does.
 - Write a failing test before you change behavior.
+- Run a code review on a large or complex code change before you verify it. Fix what it finds first.
+- Before each push to a pull request, run the checks that CI runs and read the result of each. After the push, watch the pull request until CI is green and the branch has no conflict with `main`. Fix a red check or a conflict at once.
 - Avoid many small migration files in one upgrade. Keep one file per feature, amend it in place, and fold scattered files into it before the branch merges. A migration on `main` is frozen. `docs/development-guide/implementation-rules.md` holds the rule.
 - Community serves one organization per installation. Do not add a tenant identifier.
 - Code gives each kind of work a model class, and settings map the class to a model. Agents never name a model.

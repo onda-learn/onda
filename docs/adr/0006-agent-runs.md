@@ -3,11 +3,11 @@ title: "ADR-0006: Execute agent runs in the worker and record them in Postgres"
 type: adr
 id: ADR-0006
 template: decision-record
-version: 1.4.0
+version: 1.5.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
+updated: 2026-12-26
 related: [README.md, 0001-nextjs-and-supabase.md, 0002-access-and-realtime.md, 0004-agent-runtime.md]
 tags: [ai, agents, worker, queue, approvals]
 ---
@@ -78,6 +78,18 @@ This record replaces one clause of [ADR-0001](0001-nextjs-and-supabase.md). The 
 
 Only the runtime writes these records. A conversation is private to its member.
 
+### Step limit
+
+13. The last step of a run is kept for the reply. A model call reads a notice at the end of its last message when no tool call from it could run: reply now, from what you have, in the member's language. The run stores no such text.
+14. A reply at the last step ends the run. A read beside it is dropped.
+15. A tool declares the steps it records besides its own, such as a call to the image model. A read that would leave no step for the reply does not run and records no step. Its stored result says that it did not run, and the last step replies.
+16. A write that cannot run fails the run with its step limit, and the text beside it is not stored. Each call left unrun stores a result first, so a later turn sends no call without one. Code decides this, not the notice: no reply can say that a change was made when it was not.
+17. A run also fails for its step limit when the last step gives no reply, or when a call that read the notice gives no text and no call.
+18. The call that reads the notice still lists the tools. A model with no tool list can print a call as text, and a model that the request forbids to call can call anyway. The notice adds no message, because some chat templates refuse a member message after a tool result.
+19. An eval case fails when a run read the notice, so a loop that ends in a reply still shows.
+
+[Mây](../features/companion.md#what-mây-does) states what a member gets.
+
 ## Consequences
 
 ### Easier
@@ -90,6 +102,7 @@ Only the runtime writes these records. A conversation is private to its member.
 - Chat depends on the worker and on Realtime, so both need health checks.
 - Streaming uses the Realtime quota. Supabase Cloud's free plan allows [100 messages per second](https://supabase.com/docs/guides/realtime/limits).
 - pg-boss needs a direct or session connection to pick up a job at once. Through a transaction pooler, it waits for the next poll.
+- The notice is words, so a model can ignore it and call a tool. That run fails for its step limit, as before.
 
 ### Not decided
 
@@ -101,3 +114,8 @@ Only the runtime writes these records. A conversation is private to its member.
 - A test stops the worker during a run. The run finishes after a restart, and no change happens twice.
 - A test approves the same proposal twice. Only one change happens.
 - A measurement on a small server records the time from sending a message to the first word.
+- A test runs a model that calls reads without end. The run ends with a reply at its last step.
+- A test gives two reads where one step is left before the last. One runs, and the run ends with a reply.
+- A test gives a reply and a read at the last step. The run ends with the reply. One step earlier, the read is not run and the last step replies.
+- A test gives a blank reply at the last step. The run fails.
+- A test gives a write that cannot run, with text beside it and without. The run fails, and no text is stored.
