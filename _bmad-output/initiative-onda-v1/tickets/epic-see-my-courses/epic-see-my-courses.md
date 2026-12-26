@@ -3,7 +3,7 @@ type: epic
 title: See my courses
 parent: initiative-onda-v1
 covers: [CAP-14, E13]
-okrs: [OKR-1]
+okrs: [OKR-7, OKR-1]
 invariants: []
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md

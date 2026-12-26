@@ -25,9 +25,11 @@ An admin releases a checked lesson to every active member (OKR-3), and no one ca
 
 ## OKRs
 
-| ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-3 | Time to share | None | Open (OQ-1) | Open | Open | Stopwatch plus `published_at` minus `created_at` | 3 |
+The [PRD](../../prd-onda-v1/prd-onda-v1.md#okrs) holds the targets and the checks.
+
+| ID | Measure | Owning Stories |
+| --- | --- | --- |
+| OKR-3 | Time to share | 3 |
 
 ## Invariants
 

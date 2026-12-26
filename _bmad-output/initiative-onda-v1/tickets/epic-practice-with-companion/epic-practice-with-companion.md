@@ -3,7 +3,7 @@ type: epic
 title: Practice with a companion
 parent: initiative-onda-v1
 covers: [CAP-4, E04]
-okrs: [OKR-1, OKR-4]
+okrs: [OKR-7, OKR-1, OKR-4]
 invariants: [INV-5, INV-7, INV-9]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md

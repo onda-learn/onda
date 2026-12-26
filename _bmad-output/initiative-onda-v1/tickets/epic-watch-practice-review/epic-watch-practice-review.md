@@ -3,7 +3,7 @@ type: epic
 title: Watch, practice and review
 parent: initiative-onda-v1
 covers: [CAP-1, E01]
-okrs: [OKR-1, OKR-4]
+okrs: [OKR-5, OKR-1, OKR-4]
 invariants: [INV-1, INV-2, INV-6, INV-8]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
@@ -27,10 +27,13 @@ A member practices a lesson at their own pace and returns on another day to revi
 
 ## OKRs
 
-| ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-1 | Voluntary return | None | Open (OQ-1) | Open | Open | One SQL function returns counts of members with attempts on one day and on two or more days | 1 |
-| OKR-4 | Independent application | None | Open (OQ-1) | Open | Open | Manual follow-up a week later, without AI; Onda keeps every attempt | 1 |
+The [PRD](../../prd-onda-v1/prd-onda-v1.md#okrs) holds the targets and the checks.
+
+| ID | Measure | Owning Stories |
+| --- | --- | --- |
+| OKR-5 | First lesson | 1 |
+| OKR-1 | Voluntary return (hypothesis) | 1 |
+| OKR-4 | Independent application (hypothesis) | 1 |
 
 ## Invariants
 

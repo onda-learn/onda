@@ -3,7 +3,7 @@ type: epic
 title: Connect invited members
 parent: initiative-onda-v1
 covers: [CAP-9, E08]
-okrs: [OKR-5]
+okrs: [OKR-5, OKR-7]
 invariants: [INV-1, INV-6]
 sources:
   - _bmad-output/initiative-onda-v1/initiative-onda-v1.md
@@ -26,9 +26,12 @@ A member signs in and keeps their rights, while the operator manages every accou
 
 ## OKRs
 
-| ID | Measure | Baseline | Passable | Good | Excellent | How Measured | Owning Stories |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-5 | Account access | None | Open (OQ-1) | Open | Open | Manual invitation, sign-in and recovery test with a learner outside the project team | 5, 6, 10 |
+The [PRD](../../prd-onda-v1/prd-onda-v1.md#okrs) holds the targets and the checks.
+
+| ID | Measure | Owning Stories |
+| --- | --- | --- |
+| OKR-5 | First lesson | 5, 6, 10 |
+| OKR-7 | Trust | 4, 5, 10 |
 
 ## Invariants
 

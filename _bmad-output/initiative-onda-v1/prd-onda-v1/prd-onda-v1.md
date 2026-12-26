@@ -2,10 +2,10 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.15.0
+version: 1.16.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -46,21 +46,28 @@ Designers, engineers and contributors use this document to turn the [Product Bri
 ## OKRs
 <!-- open -->
 
-**Objective 1. Members choose to learn and share what they discover.**
+**Objective. A person who has never seen Onda can learn, share and run it without help.**
 
-**Objective 2. A small team can sustain accurate lessons that help people act independently.**
+Each organization runs its own installation. The goals of V1 therefore cover what the project can test itself. They do not depend on how an organization uses Onda. The targets are starting values. No baseline exists yet.
 
-The first pilot measures voluntary return (OKR-1), voluntary contribution (OKR-2), independent application (OKR-4) and account access (OKR-5). Time to share (OKR-3) has no V1 measure yet (OQ-13). No baseline or target is established yet.
-
-| ID | Measure | How to check | Countercheck | Epics |
+| ID | Measure | Target | How to check | Epics |
 | --- | --- | --- | --- | --- |
-| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10 |
-| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E03, E11 |
-| OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E03, E11. E02 and E07 in the next initiative |
-| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
-| OKR-5 | **Account access** | Test sign-up, invitation, sign-in and recovery with a learner outside the project team. | Confirm the learner cannot publish or open a draft. Test suspended access separately. | E08 |
+| OKR-5 | **First lesson** | At least 4 of 5 people succeed without help. | People outside the project team use their own phones. Each gets an account, signs in, completes a lesson and returns to review it. | E01, E08, E09 |
+| OKR-3 | **Time to share** | At least 4 of 5 people succeed without help, each within 30 minutes. | People outside the project team prepare a lesson with Mây and send its link. Time each from the first message to Mây until the link is sent. Include preview and corrections. | E03, E10, E11 |
+| OKR-6 | **Self-service operation** | One person succeeds with the guides alone. | A person who has never installed Onda installs a release. They then upgrade it to a newer one. Compare the members' data before and after. | E12 |
+| OKR-7 | **Trust** | Every access and privacy test passes. Mây passes at least 90% of its eval runs. | Run the integration tests and the eval on the release. | E04, E08, E10, E11, E13 |
 
-The V1 targets remain open. The release checks below cover v0.1 only. The checks that prove V1 are not set (OQ-14). See pilot criteria (OQ-1).
+The maintainer runs these checks and judges the results. V1 is done when all four targets are met. The [v0.1 release checks](#v01-release-checks) cover v0.1 only.
+
+### Product hypotheses
+
+These outcomes explain why Onda has daily review, My Ocean and Mây. They depend on the organization: its lessons, its culture and how it introduces Onda. They set no target and do not block V1. An organization can measure them and share what it finds. Each keeps its first ID, so earlier references stay valid.
+
+| ID | Hypothesis | How an organization can check | Countercheck | Epics |
+| --- | --- | --- | --- | --- |
+| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10, E13 |
+| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E03, E11 |
+| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
 
 ## Scope and non-goals
 <!-- open -->
@@ -269,22 +276,22 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 [ASSUMPTION: These ownership boundaries and links to outcomes are provisional.]
 
-| ID | Capability | Owning Epics | OKRs Moved |
+| ID | Capability | Owning Epics | Goals and hypotheses |
 | --- | --- | --- | --- |
-| CAP-1 | **Independent learning** | E01 | OKR-1, OKR-4 |
-| CAP-2 | **Lesson creation** | E02 | OKR-2, OKR-3 |
-| CAP-3 | **Controlled publication** | E03 | OKR-2, OKR-3 |
-| CAP-4 | **Personalized practice** | E04 | OKR-1, OKR-4 |
+| CAP-1 | **Independent learning** | E01 | OKR-5, OKR-1, OKR-4 |
+| CAP-2 | **Lesson creation** | E02 | OKR-3, OKR-2 |
+| CAP-3 | **Controlled publication** | E03 | OKR-3, OKR-2 |
+| CAP-4 | **Personalized practice** | E04 | OKR-7, OKR-1, OKR-4 |
 | CAP-5 | **Course navigation** | E05 | OKR-1 |
 | CAP-6 | **Learning rewards** | E06 | OKR-1 |
 | CAP-7 | **My Ocean** | E06 | OKR-1 |
 | CAP-8 | **Course assembly** | E07 | OKR-3 |
-| CAP-9 | **Account access** | E08 | OKR-5 |
-| CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
-| CAP-11 | **Lasting companion** | E10 | OKR-1 |
-| CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
-| CAP-13 | **Installation and upgrades** | E12 | — |
-| CAP-14 | **Course audience** | E13 | OKR-1 |
+| CAP-9 | **Account access** | E08 | OKR-5, OKR-7 |
+| CAP-10 | **Daily review** | E09 | OKR-5, OKR-1, OKR-4 |
+| CAP-11 | **Lasting companion** | E10 | OKR-3, OKR-7, OKR-1 |
+| CAP-12 | **Member lessons** | E11 | OKR-3, OKR-7, OKR-2 |
+| CAP-13 | **Installation and upgrades** | E12 | OKR-6 |
+| CAP-14 | **Course audience** | E13 | OKR-7, OKR-1 |
 
 ## Epic map
 <!-- open -->
@@ -295,7 +302,7 @@ The [V1 scope](#v1-scope) says which epics V1 holds. E02 and E07 belong to the n
 
 **Independent learning (CAP-1).** A learner follows the [learning activities](#learning-activities) in order and receives server-scored quiz feedback. Onda saves activity progress for resumption and review. The learner can follow a video with [captions](#video-sources) in a language the video offers.
 Check that the learner can return to the lesson for review without course enrollment. Check that captions follow the playback and switch language. Uses published lessons (E03).
-Supports voluntary return (OKR-1) and independent application (OKR-4).
+Moves the first lesson (OKR-5). Supports voluntary return (OKR-1) and independent application (OKR-4).
 
 Saved for this epic: The [public sample plan](../../plan-standalone-lesson.md) is an earlier exercise idea. Its anonymous, text-only scope does not define this release.
 
@@ -328,7 +335,7 @@ The companion is Mây. The [companion page](../../../docs/features/companion.md)
 - **Sensitive topics.** Mây declines a fixed list of topics with a short fixed reply.
 - **Privacy and cost.** A conversation is private to its learner. Hints, quick questions and role plays earn and cost the learner nothing. With no AI model configured, Mây does not appear.
 Check that the companion respects lesson access from controlled publication (E03) and uses the member's own practice history from standalone learning (E01).
-Supports voluntary return (OKR-1) and independent application (OKR-4).
+Moves trust (OKR-7). Supports voluntary return (OKR-1) and independent application (OKR-4).
 
 ### E05: Find your place in a course
 
@@ -379,7 +386,7 @@ Document import and the authoring agent can wait until a team needs them.
 
 **Account access (CAP-9).** Use the account boundary above. Test sign-up, an invitation and recovery on the deployed installation.
 Check that an address on a listed domain signs up and that any other address is refused. Check that an unproven address opens no lesson. Check that invitation and recovery links return to Onda and that the recovered account keeps its previous access.
-Supports account access (OKR-5). No prior epic.
+Moves the first lesson (OKR-5) and trust (OKR-7). No prior epic.
 
 ### E09: Review every day
 
@@ -387,7 +394,7 @@ Supports account access (OKR-5). No prior epic.
 The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
 Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day, and finishing the day's review earns 1 star (E06).
 Check that the items of a lesson finished today are offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
-Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
+Moves the first lesson (OKR-5). Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
 
 [ASSUMPTION: Three items a day and the rating after a correct answer are untested. The gain of a personal schedule over a simple rule is unproven for workplace skills ([adaptive review findings](../../../docs/research/04-ai-in-education/aie5/findings.md)). Compare both at equal practice time before tuning the schedule.]
 
@@ -404,7 +411,7 @@ In scope:
 - **Initiative.** Mây writes one opening line when the learner returns on a later day. It sends nothing while they are away, and never mentions a missed day or waiting work (INV-1).
 
 Check that a memory written on the home page changes Mây's reply in a lesson. Check that a removed memory is used in no later reply. Check that no admin can read a memory or a journal entry (INV-5), and that a learner away for ten days gets an opening line with no count of days or items.
-Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
+Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
 
 [ASSUMPTION: That a companion with memory brings learners back is untested. The limits on memories and journal are starting values. Memories and journal go to the configured AI model with each message, which adds to OQ-6.]
 
@@ -421,7 +428,7 @@ In scope:
 - **After sharing.** A shared or published lesson does not change. Its author copies it into a new draft, and can remove their own shared lesson. An admin can remove any lesson.
 
 Mây never shares, publishes or removes a lesson (INV-9). Check that a member cannot read another member's draft, and cannot approve a lesson (INV-4). Check that a shared lesson opens by its link for another member and appears in no list until approved. Check that slide text holding HTML shows as text.
-Supports voluntary contribution (OKR-2) and time to share (OKR-3). Uses the companion (E10), publication (E03) and standalone learning (E01).
+Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary contribution (OKR-2). Uses the companion (E10), publication (E03) and standalone learning (E01).
 
 [ASSUMPTION: That members share without being asked is untested. An unreviewed lesson can spread by link before an admin reads it. The author's words and generated images go to the configured AI models, which adds to OQ-6.]
 
@@ -437,7 +444,7 @@ In scope:
 
 Hosting, backups, the Supabase upgrade, automatic upgrades and a downgrade path are out of scope.
 Check that a fresh Supabase Cloud project and a fresh self-hosted stack each reach a working installation from the guide alone. Check that an installation with members and learning records moves from one release to the next and keeps them.
-Moves no OKR. A pilot outside the project team needs it. Uses the migrations and settings (E08) and the worker (E04).
+Moves self-service operation (OKR-6). Uses the migrations and settings (E08) and the worker (E04).
 
 [ASSUMPTION: Nobody outside the project team has installed Onda. The guides are untested until someone does.]
 
@@ -457,7 +464,7 @@ In scope:
 
 Groups, deadlines, required completion and reminders are out of scope. The screens to manage a course belong to the next initiative.
 Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees their own courses and up to eight other featured courses on Home. Explore lists all two hundred once.
-Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
+Moves trust (OKR-7). Supports voluntary return (OKR-1). Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
 
 [ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]
 
@@ -466,7 +473,6 @@ Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review 
 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
-| OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
 | OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
 | OQ-4 | **Future corrections** — How should a future revision affect earlier attempts and course references? | Before introducing lesson revisions after v0.1 |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |
@@ -474,8 +480,6 @@ Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review 
 | OQ-7 | **Lecture progression** — Each lecture is one landmark. What counts as finishing a lecture, and can members explore ahead? | E05 before testing navigation |
 | OQ-8 | **Reward rules** — What counts as a learning day? Can repeat lessons earn stars? Do totals span courses? Should levels ship in V1? | E06 before piloting rewards |
 | OQ-9 | **Import depth** — Which source formats need direct import without AI? Should the agent preserve source text by default or adapt it for practice? | E07 before import design |
-| OQ-13 | **Time to share in V1** — OKR-3 times an admin from a ready video. The admin form left V1. Who is timed, and from what start? | Product owner before the pilot |
-| OQ-14 | **V1 checks** — Which checks prove V1 is done? The nine release checks cover v0.1 and assume admin authoring. | Product owner before the pilot |
 | OQ-12 | **Future source sharing** — If sharing becomes available, which sources may learners read and cite? How can admins preview access? | Before introducing learner access to sources after v0.1 |
 
 For later authoring, an AI draft can move effort from writing to checking. Measure both costs. A manager's suggestion can feel compulsory. Ask members privately why they returned. A correct assisted answer can hide a gap in understanding. Use a fresh case later.
