@@ -54,6 +54,7 @@ The agent names the member and the installation. It now acts as the member.
 ## Failures
 
 - **No browser opens.** The member opens the address that the tool showed, or "Connect an agent" in their profile.
+- **It is the member's first sign-in.** Onda sets up the account and then opens the home page. The member opens "Connect an agent" in their profile.
 - **The member does not recognize the machine.** They decline.
 - **The code expired or was used.** The member asks the agent to connect again.
 - **The member entered a wrong code five times.** Onda refuses that member the code. The member asks the agent to connect again.

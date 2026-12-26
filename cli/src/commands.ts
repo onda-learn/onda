@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { Stats } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { hostname } from 'node:os'
@@ -323,6 +323,8 @@ async function connectFinish({ command, options }: Context): Promise<Outcome> {
   return collectSession(address, pending, wait)
 }
 
+const digest = (secret: string) => createHash('sha256').update(secret).digest('hex')
+
 async function connected(address: string): Promise<Outcome> {
   const who = await authorised<{ member: unknown; version: string }>(address, { method: 'GET', path: '/session' })
   await focusApp()
@@ -332,7 +334,7 @@ async function connected(address: string): Promise<Outcome> {
 /** The code is spent. Another command of this machine may have collected the session. */
 async function spent(address: string, secret: string) {
   const entry = (await read())[address]
-  if (entry?.session && entry.pending?.secret !== secret) return connected(address)
+  if (entry?.session && entry.collectedWith === digest(secret)) return connected(address)
   await forget(address, secret)
   throw expired()
 }
@@ -357,7 +359,7 @@ async function collectSession(address: string, pending: Pending, wait: number): 
     if (answer?.status === 'connected') {
       // Stored before anything else can fail: the installation returns a session once.
       await update((entries) => {
-        entries[address] = { session: answer.session }
+        entries[address] = { session: answer.session, collectedWith: digest(secret) }
       })
       await forgetUploads(address)
       return connected(address)

@@ -21,7 +21,7 @@ A member can connect an AI agent that they run outside Onda. The agent then work
 
 - The agent works through a command-line tool on the member's machine. The member installs it on a Mac, on Windows or on Linux, together with a skill that teaches their agent to use it.
 - The tool shows a pairing code and the address of the page that asks for it. It also opens that page in the browser of the machine it runs on.
-- A member who is signed out signs in as usual and returns to that page. They enter the code. A code has eight letters.
+- A member who is signed out signs in as usual and returns to that page. After a [first sign-in](account-access.md), they open "Connect an agent" in their profile instead. They enter the code. A code has eight letters.
 - The address never holds the code. A link from someone else therefore cannot arrive with their code filled in.
 - Onda says that an outside tool will act as the member, and names the machine that the tool runs on. The member confirms or declines.
 - The tool gives that name itself, and Onda cannot check it. The member confirms only a code that they asked for. A tool of version 0.13.0 gives no name.

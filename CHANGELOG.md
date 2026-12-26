@@ -7,7 +7,7 @@
 - On a Mac, the app that started the tool comes back to the front after the member confirms.
 - Before the member confirms, Onda names the computer that the tool runs on. Afterwards it says that the member can close the page.
 - The field for the pairing code shows two groups of four letters with a dash between them, as the tool shows the code.
-- A signed-out member who opens the pairing page returns to it after the sign-in.
+- A signed-out member who opens the pairing page returns to it after the sign-in. After a first sign-in, the member opens it from the profile.
 - When the tool is not signed in, it says whether a code still waits and for which address.
 - `npx skills add onda-learn/onda` offers only the skill for members.
 

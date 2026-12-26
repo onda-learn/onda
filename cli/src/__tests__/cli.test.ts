@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   chmodSync,
   existsSync,
@@ -24,6 +25,8 @@ import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { deviceName } from '../device.ts'
 import { version } from '../version.ts'
+
+const digest = (secret: string) => createHash('sha256').update(secret).digest('hex')
 
 const entry = fileURLToPath(new URL('../main.ts', import.meta.url))
 
@@ -459,7 +462,7 @@ describe('connect start --wait', () => {
   // Another command of this machine stored the session: the code is spent, the member is signed in.
   const collectedElsewhere = (reply: Reply, lifetime: number) =>
     start(() => {
-      seed({ [Object.keys(sessions())[0]!]: { session: session('b') } })
+      seed({ [Object.keys(sessions())[0]!]: { session: session('b'), collectedWith: digest('top-secret') } })
       return reply
     }).then((one) => {
       one.routes['POST /api/v1/pairings'] = () =>
@@ -482,6 +485,30 @@ describe('connect start --wait', () => {
     expect(code).toBe(0)
     expect(out).toEqual({ status: 'connected', member, version: '0.13.0', address: one.url })
     expect(sessions()[one.url].session.accessToken).toBe('access-b')
+  })
+
+  it('does not take an older sign-in for this one when another code replaced it', async () => {
+    const one = await start(() => {
+      seed({
+        [Object.keys(sessions())[0]!]: {
+          session: session('b'),
+          collectedWith: digest('older-secret'),
+          pending: {
+            secret: 'newer-secret',
+            expiresAt: new Date(Date.now() + 600_000).toISOString(),
+            pollSeconds: 0.05,
+          },
+        },
+      })
+      return refusal('not_found', 404)
+    })
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(1)
+    expect(out.error).toBe('not_found')
+    expect(sessions()[one.url]).toMatchObject({
+      session: { accessToken: 'access-b' },
+      pending: { secret: 'newer-secret' },
+    })
   })
 
   it('exits 1 when declined', async () => {
