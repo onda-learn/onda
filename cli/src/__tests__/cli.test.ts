@@ -177,6 +177,16 @@ describe('old installation', () => {
 })
 
 describe('connect', () => {
+  it('shows why a pairing was not started', async () => {
+    const issues = [{ field: 'installation', message: 'Too many pairings. Try again in an hour.' }]
+    const one = await stub({
+      'POST /api/v1/pairings': () => ({ status: 429, body: { success: false, error: 'daily_limit', issues } }),
+    })
+    const { code, out } = await onda('connect', 'start', one.url)
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'daily_limit', issues })
+  })
+
   it('starts, stores the secret, and prints the code', async () => {
     const one = await stub({ 'POST /api/v1/pairings': pairing() })
     const { code, out, stdout, stderr } = await onda('connect', 'start', `${one.url}/`)

@@ -37,7 +37,7 @@ One request of an outside tool to act as a member. **Built.**
 | **Create** | Server | Within both [limits](#functions). |
 | **Read** | Server | No member and no visitor. |
 | **Update** | Server | The member id comes from the verified browser session. |
-| **Delete** | Server | Hard delete, one hour after creation. |
+| **Delete** | Server | Hard delete, when a pairing starts and the row is older than one hour. |
 
 ## Functions
 
@@ -52,6 +52,7 @@ Only the server may execute them.
 
 ## Notes
 
-- The table has no history table, because no row outlives an hour.
+- The table has no history table, because a row means nothing after an hour.
+- A `used` row returns to `confirmed` when the server could not create the session. The tool then collects again, until the row expires.
 - The [feature page](../../features/agent-access.md#connecting-an-agent) holds the rules for a code.
 - The end of a session is a column that the sign-in service owns ([ADR-0049](../../adr/0049-public-api-for-member-agents.md)).

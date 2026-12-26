@@ -255,6 +255,10 @@ describe('the tool session', () => {
     expect((await member.client.auth.refreshSession()).error).toBeNull()
   })
 
+  it('ends the sign-in of a tool that holds a junk token', async () => {
+    expect(await renew('junk')).toEqual({ success: false, error: 'unauthenticated' })
+  })
+
   it('never renews a browser session', async () => {
     const member = await newCaller()
     const browser = (await member.client.auth.getSession()).data.session!
@@ -286,6 +290,15 @@ describe('the tool session', () => {
     const tokens = await connect(member)
     expect((await member.client.auth.signOut({ scope: 'local' })).error).toBeNull()
     expect((await renew(tokens.refreshToken)).success).toBe(true)
+  })
+})
+
+describe('the pairing table', () => {
+  it('holds no answered pairing without its member', async () => {
+    const pairing = await newPairing()
+    await expect(
+      sql`update public.agent_pairings set status = 'confirmed' where secret_hash = ${sha256(pairing.secret)}`,
+    ).rejects.toThrow('agent_pairings_member_answered')
   })
 })
 
