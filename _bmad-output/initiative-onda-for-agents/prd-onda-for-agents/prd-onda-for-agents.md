@@ -190,11 +190,12 @@ Owns accounts by agent (CAP-18). Later. Thin until its inception.
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
 | OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Is a person's order to their own agent that approval? An admin's share publishes at once. | Maintainer, before E15 |
 | OQ-20 | **Ending a tool's access from Onda** — A browser sign-out leaves the tool signed in. Settled on 2026-12-26: not in this initiative. The member signs the tool out, or the operator suspends the account. | Settled |
+| OQ-21 | **Session end on a hosted sign-in service** — The spike ended a session on the local stack only. Does a hosted sign-in service allow the same write? | E14, before its first release |
 
 | Risk | What is being done |
 | --- | --- |
 | An agent makes a large wrong change. | No other member reads a draft lesson. Sharing is one explicit step. An owner can unpublish a course. |
-| A sign-in leaks from the member's machine. | Signing the tool out stops renewal. An access token lasts one hour. The member cannot end it from Onda (OQ-20). The operator can suspend the account. |
+| A sign-in leaks from the member's machine. | Signing the tool out stops renewal. An access token lasts one hour. A tool's session ends after 30 days without use. The member cannot end it from Onda (OQ-20). The operator can suspend the account. |
 | A stranger tricks a member into confirming a code. | The member types the code. The confirmation says that a tool will act as them. A code lasts 10 minutes. |
 | The API freezes shapes that Onda later needs to change. | Versions (INV-16). Each epic releases only the operations it needs. |
 | What the agent reads leaves the installation. | The agent reads only what its member may read. The feature page tells the member. |

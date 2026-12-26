@@ -31,7 +31,7 @@ Let an AI agent that the member runs outside Onda [act as that member](../featur
 5. The member confirms.
 6. The tool receives its access and names the member.
 
-To disconnect, the member asks the agent to sign the tool out.
+To disconnect, the member asks the agent to sign the tool out. Onda also [disconnects an unused tool](../features/agent-access.md#planned-acting-as-a-member).
 
 ## Planned: sequence
 

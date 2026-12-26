@@ -31,6 +31,7 @@ A member can let an AI agent that they run outside Onda build lessons and course
 - Onda treats each action as the member's own. An agent has no account and no role of its own.
 - Signing the tool out stops the agent from renewing its access. Access ends within one hour.
 - Signing out in the browser does not disconnect the tool.
+- Onda disconnects a tool that the agent has not used for 30 days. The member connects it again.
 - An agent of a suspended or removed member can do nothing.
 
 ## Planned: what an agent can do

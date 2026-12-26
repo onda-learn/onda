@@ -144,7 +144,9 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 - **Rule:** The member opens Onda in a browser, signs in as usual, types the code and confirms. The server records that member on the pairing.
 - **Rule:** The tool polls the API with its secret. After the confirmation, the server creates a new session for that member through the sign-in service and returns its tokens once.
 - **Rule:** The server checks that the member is active, then creates the sign-in link and verifies it in one step.
-- **Rule:** The service client gains two steps beyond AD-3: it keeps the pairing row, and it creates that session. The member id comes from the verified browser session.
+- **Rule:** The service client gains three steps beyond AD-3: it keeps the pairing row, it creates that session, and it sets the end of that session. The member id comes from the verified browser session.
+- **Rule:** A tool's session ends after 30 days without renewal. The server sets the end when it creates the session, and moves it at each renewal through the API.
+- **Rule:** One Postgres function sets the end on the session row of the sign-in service. Only the service role may call it.
 - **Rule:** A pairing works once and for a short time. The [feature page](../../../docs/features/agent-access.md) holds the limits.
 - **Rule:** The member types the code. No link carries it.
 - **Rule:** The tool stores the tokens in one file that only its user can read, one entry per installation address. It renews the access token through the API.
@@ -157,6 +159,9 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 - **Why:** The sign-in service creates a session for a suspended member too. The active check must come first.
 - **Why:** A code inside a link would let a stranger send a member a ready approval.
 - **Why:** A personal token would live for months. A session ends when the member signs out of the tool.
+- **Why:** Without an end, a stolen refresh token renews for ever. A thief who renews at the sign-in service cannot move the end, because only the server can.
+- **Why:** The sign-in service has its own inactivity setting. It covers every session, web sessions too, and its hosted form needs a paid plan.
+- **Why:** The spike ended one session this way and left the member's browser session alone. [ASSUMPTION: a hosted sign-in service allows the same write (OQ-21)]
 - **Why:** A refresh token works once, so two commands that renew together would end the session.
 - **Why:** The agent runs as the same user and can read the file. The design keeps the password from the agent, not the session.
 
@@ -245,6 +250,8 @@ cli/
 - **Starting a pairing needs no sign-in.** The API limits how many pairings one address starts, and removes expired ones.
 - **A browser sign-out leaves the tool signed in.** The screens sign out one session only. A member ends a tool's access from the tool, and has no way to do it from Onda. The maintainer accepted this (OQ-20). The operator can suspend the account.
 - **Token life.** An access token lasts one hour. It works until it expires, also after sign-out. The tool renews it with the refresh token. [ASSUMPTION: the maintainer accepts that hour]
+- **Session life.** A tool's session ends after 30 days without renewal. A web session keeps its present life.
+- **A dependency to watch.** The end of a session is a column of the sign-in service, not a public contract. An integration test fails when an upgrade of that service changes it.
 - **Suspension.** A suspended member's token passes the claim check. The active-member check of AD-15 refuses it, and access rules return nothing.
 - **Cost.** No metered dependency.
 - **Verification.** Each operation has an integration test per kind of caller. The tool has a test that runs against the local installation.
@@ -285,4 +292,5 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 ## Open questions
 
 - **Operator identity.** The operator is not a role in Onda. E17 needs the maintainer to decide how an agent acts as the operator (OQ-17).
+- **Session end on a hosted sign-in service.** The spike used the local stack. E14 confirms the write on a hosted one before its first release (OQ-21).
 - **Approval before publication.** The maintainer decides how human approval (INV-9) applies to a member's own agent (OQ-19). E15 needs it.

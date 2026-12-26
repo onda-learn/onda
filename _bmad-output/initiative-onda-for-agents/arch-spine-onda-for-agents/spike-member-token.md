@@ -66,10 +66,33 @@ What it means for the design:
 - **Create and verify together.** Two pairings of one member that overlap would otherwise cancel each other.
 - **The tool's session is its own.** A sign-out in the browser leaves it alone, because the screens sign out one session.
 
+## Third run: an end for the tool's session
+
+**Question.** Can one session end after a period without use, while the member's web sessions keep their life?
+
+**Answer.** Yes, on the local stack. The row of a session in the sign-in service has an end time. A session past its end cannot renew.
+
+| Check | Observed |
+| --- | --- |
+| The sign-in service's own time-box and inactivity settings | They cover every session. The hosted service offers them on paid plans only. Not tested. |
+| Setting the end of one session in the past | Renewal is refused with `session_expired`. |
+| The access token of that session | Still accepted until it expires |
+| Setting the end 30 days ahead | Renewal works. A renewal does not move the end. |
+| The member's browser session | Untouched. It still renews. |
+| A function that only the service role may call | It sets the end. A member who calls it is refused. |
+| Who may write the session row | The database owner role. The service role and members cannot. |
+| What a renewal changes on the row | Its last-renewed time |
+
+What it means for the design:
+
+- **The server can end one session.** It sets the end when it creates the session.
+- **The end does not slide by itself.** The server moves it at each renewal through the API.
+- **The end time is internal to the sign-in service.** A test must guard it.
+
 ## Not tested
 
 - The sign-in link with email sign-in turned off on the sign-in service. A password installation needs email sign-in on today.
-- A hosted sign-in service. Both runs used the local stack.
+- A hosted sign-in service. Every run used the local stack. No page of its documentation confirms or forbids the write to a session row.
 
 - A video upload through a signed link.
 - A tool on Windows.
