@@ -629,7 +629,7 @@ export const commands: Command[] = [
     name: 'course members',
     summary: 'List the members added to a course.',
     arguments: [course],
-    options: [at, search, cursor],
+    options: [at, cursor],
     since: '0.13.0',
     operation: { method: 'GET', path: '/courses/{id}/members' },
     run: callOperation,

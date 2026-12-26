@@ -63,8 +63,8 @@ The member opens the course in Onda and finds each published lesson in its place
 - **A draft breaks a publication rule.** Onda refuses to share it and names each unmet rule. The agent corrects the draft.
 - **The member may not do a task.** Onda refuses it, as it does for the member on a screen.
 - **A lesson waits for review.** The owner places it in the course once it is published, or at once when the owner wrote it.
-- **A lesson cannot be placed.** Onda keeps the former arrangement and names the lesson.
-- **Two members share a name.** Onda shows a part of each email. The agent asks the member which one they mean.
+- **A lesson [cannot be placed](../features/courses.md#lessons-in-a-course).** The agent leaves it out, or waits until it is published, and arranges the course again.
+- **Two members share a name.** The agent shows [what Onda tells about each](../features/courses.md#finding-members) and asks which one is meant.
 - **An admin declined to open the course.** The agent reads the admin's note. The member changes the course and asks again.
 - **An admin disabled the course.** Its owner cannot publish it. An admin [enables it](../features/courses.md#disabling-a-course) first.
 - **The installation is too old.** The tool names the release that the installation needs.

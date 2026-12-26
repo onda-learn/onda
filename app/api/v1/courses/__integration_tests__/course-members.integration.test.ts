@@ -118,7 +118,6 @@ describe('members', () => {
       ],
       next: null,
     })
-    expect(names(await members(owner, id, `?search=dang%20${tag}`))).toEqual([`Đặng ${tag}`])
     expect(await members(owner, id, '?cursor=nope')).toMatchObject({ error: 'invalid' })
   })
 
