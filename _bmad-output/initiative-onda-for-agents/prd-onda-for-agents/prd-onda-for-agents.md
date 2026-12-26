@@ -187,7 +187,7 @@ The first draft of this map had four epics, E14 to E17. On 2026-12-26 the mainta
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
 | OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Settled on 2026-12-26: a member's order to their own agent is that approval. The agent asks before it shares or publishes. | Settled |
 | OQ-20 | **Ending a tool's access from Onda** — A browser sign-out leaves the tool signed in. Settled on 2026-12-26: not in this initiative. The member signs the tool out, or the operator suspends the account. | Settled |
-| OQ-21 | **Session end on a hosted sign-in service** — The spike ended a session on the local stack only. Does a hosted sign-in service allow the same write? | E14, before its first release |
+| OQ-21 | **Session end on a hosted sign-in service** — Settled on 2026-12-26: the project tests on the local stack. An organization that uses a hosted sign-in service checks the session end there. | Settled |
 
 | Risk | What is being done |
 | --- | --- |

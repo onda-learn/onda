@@ -161,7 +161,7 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 - **Why:** A personal token would live for months. A session ends when the member signs out of the tool.
 - **Why:** Without an end, a stolen refresh token renews for ever. A thief who renews at the sign-in service cannot move the end, because only the server can.
 - **Why:** The sign-in service has its own inactivity setting. It covers every session, web sessions too, and its hosted form needs a paid plan.
-- **Why:** The spike ended one session this way and left the member's browser session alone. [ASSUMPTION: a hosted sign-in service allows the same write (OQ-21)]
+- **Why:** The spike ended one session this way and left the member's browser session alone. The project does not test a hosted sign-in service. The organization that uses one checks it (OQ-21, settled).
 - **Why:** A refresh token works once, so two commands that renew together would end the session.
 - **Why:** The agent runs as the same user and can read the file. The design keeps the password from the agent, not the session.
 
@@ -291,5 +291,4 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 
 ## Open questions
 
-- **Account tasks of an admin.** The maintainer settled OQ-17 on 2026-12-26: an admin invites and suspends members, and no agent acts as the operator. Both tasks need the service client, which AD-15 does not allow yet. The `arch-epic` amends AD-15 and [ADR-0049](../../../docs/adr/0049-public-api-for-member-agents.md) before story 17.1.
-- **Session end on a hosted sign-in service.** The spike used the local stack. E14 confirms the write on a hosted one before its first release (OQ-21).
+- **Account tasks of an admin.** The maintainer settled OQ-17 on 2026-12-26: an admin invites and suspends members, and no agent acts as the operator. Both tasks need the service client, which AD-15 does not allow yet. The `arch-epic` amends AD-15 and [ADR-0049](../../../docs/adr/0049-public-api-for-member-agents.md) before story 15.1.
