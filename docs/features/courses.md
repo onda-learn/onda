@@ -48,7 +48,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 ### Course members
 
 - The owner adds members to a course one at a time. There is no group.
-- A member who has the course's link can also join by themself, once the course is published. Onda has no screen for this yet, so the owner adds each member.
+- A member who has the course's link can also join by themself, once the course is published. Onda has no screen for this yet. [Manage a course](../workflows/manage-course.md) says how an owner has members added.
 - Both ways put the member on the same list. The owner can remove a member from it.
 - A member whom the owner removed cannot join again by themself. Only the owner adds them back.
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.

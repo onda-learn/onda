@@ -30,7 +30,7 @@ Turn existing material into lessons and a course through an [agent that acts as 
 4. The member tries the drafts in Onda as a learner.
 5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
 6. The agent creates the course, arranges the lectures and places the lessons.
-7. The member tells the agent to publish the course. A new course is for invited members. [Course members](../features/courses.md#course-members) says how they get in.
+7. The member tells the agent to publish the course. A new course is for invited members. [Manage a course](manage-course.md) says how the owner has them added.
 
 ## Sequence
 
