@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { deleteCourse, moveCourse } from '../member-courses'
+import { askToOpen, deleteCourse, moveCourse } from '../member-courses'
 
 vi.mock('server-only', () => ({}))
 
@@ -22,16 +22,16 @@ function stub(tables: Record<string, Answer[]>) {
   return { from: next, rpc: next } as unknown as Parameters<typeof deleteCourse>[0]
 }
 
-const loaded = {
+const loaded = () => ({
   members: [answer({ is_admin: false })],
   lectures: [answer([])],
   lecture_lessons: [answer([])],
-}
+})
 
 describe('a repeat that overlaps the first request', () => {
   it('answers the course when the move already happened', async () => {
     const client = stub({
-      ...loaded,
+      ...loaded(),
       courses: [answer(row('draft')), answer(row('published')), answer(row('published'))],
       publish_course: [answer(null, 'ON030')],
     })
@@ -47,6 +47,35 @@ describe('a repeat that overlaps the first request', () => {
       publish_course: [answer(null, 'ON030')],
     })
     expect(await moveCourse(client, 'me', id, 'published')).toEqual({ success: false, error: 'not_found' })
+  })
+
+  const open = (extra: object = {}) => ({ ...row('published'), ...extra })
+
+  it('answers the course when a request to open waits by now', async () => {
+    const waiting = open({ public_requested_at: '2026-01-01' })
+    const client = stub({
+      ...loaded(),
+      courses: [answer(open()), answer(waiting), answer(waiting)],
+      request_public_course: [answer(null, 'ON030')],
+    })
+    expect(await askToOpen(client, 'me', id)).toMatchObject({ success: true, data: { opening: { state: 'waiting' } } })
+  })
+
+  it.each([
+    ['unpublished', row('unpublished'), 'Publish it first'],
+    ['disabled', row('disabled'), 'An admin enables it first'],
+    ['open', open({ audience: 'everyone' }), 'open to everyone already'],
+  ])('names the conflict of a course that is %s by the time it is asked', async (_, after, say) => {
+    const client = stub({ courses: [answer(open()), answer(after)], request_public_course: [answer(null, 'ON030')] })
+    expect(await askToOpen(client, 'me', id)).toMatchObject({
+      error: 'conflict',
+      issues: [{ field: 'status', message: expect.stringContaining(say) }],
+    })
+  })
+
+  it('keeps not_found when the course is gone', async () => {
+    const client = stub({ courses: [answer(open()), answer(null)], request_public_course: [answer(null, 'ON030')] })
+    expect(await askToOpen(client, 'me', id)).toEqual({ success: false, error: 'not_found' })
   })
 
   it.each([

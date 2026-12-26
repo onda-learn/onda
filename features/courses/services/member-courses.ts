@@ -356,11 +356,11 @@ export async function deleteCourse(client: Client, memberId: string, courseId: s
   return still.success ? fail('forbidden') : still
 }
 
-// Asking again would move a waiting request to the back of the admins' list, so it is left as it is.
-export async function askToOpen(client: Client, memberId: string, courseId: string): Promise<Result<Course>> {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
-  const { status, audience, public_requested_at, public_declined_at } = own.data
+type CourseRow = Extract<Awaited<ReturnType<typeof readRow>>, { success: true }>['data']
+
+const waits = (course: CourseRow) => !!course.public_requested_at && !course.public_declined_at
+
+function openRefusal({ status, audience }: CourseRow) {
   const message =
     status === 'disabled'
       ? 'The course is disabled. An admin enables it first.'
@@ -369,10 +369,25 @@ export async function askToOpen(client: Client, memberId: string, courseId: stri
         : audience === 'everyone'
           ? 'The course is open to everyone already.'
           : null
-  if (message) return fail('conflict', [{ field: 'status', message }])
-  if (!public_requested_at || public_declined_at) {
+  return message ? fail('conflict', [{ field: 'status', message }]) : null
+}
+
+// Asking again would move a waiting request to the back of the admins' list, so it is left as it is.
+export async function askToOpen(client: Client, memberId: string, courseId: string): Promise<Result<Course>> {
+  const own = await ownCourse(client, memberId, courseId)
+  if (!own.success) return own
+  const early = openRefusal(own.data)
+  if (early) return early
+  if (!waits(own.data)) {
     const { error } = await client.rpc('request_public_course', { p_course: courseId })
-    if (error) return refused('ask to open', error)
+    if (error?.code === sqlstates.courseMoveNotFound) {
+      // The course changed since the check.
+      const now = await readRow(client, courseId)
+      if (!now.success) return now
+      const late = openRefusal(now.data)
+      if (late) return late
+      if (!waits(now.data)) return refused('ask to open', error)
+    } else if (error) return refused('ask to open', error)
   }
   return loadCourse(client, memberId, courseId)
 }

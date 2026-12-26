@@ -75,8 +75,8 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.courses_to_review()` | An admin | Returns the published courses for invited members whose request nobody declined, the oldest request first, with title and the owner's name. |
 | `public.disable_course(course, note)` | An admin | Moves a published or unpublished course to `disabled` and sets the disable columns. |
 | `public.enable_course(course)` | An admin | Moves a disabled course to `unpublished` and clears the disable columns. |
-| `public.course_candidates(course, search)` | The owner | Finds at most 20 active members by a part of a name or by a whole email. Returns `id`, `name`, a masked `email` and `added`. |
-| `public.course_member_names(course, after_at, after_id, limit)` | The owner | Returns the `id` and `name` of the course's members, the newest addition first. |
+| `public.course_candidates(course, search)` | The owner | Finds active members by a part of the name that Onda shows or by a whole email. Returns at most 21 rows. The server gives 20 and says whether there are more. Returns `id`, `name`, a masked `email` and `added`. |
+| `public.course_member_names(course, after_at, after_id, limit)` | The owner | Returns the `id` and `name` of the course's members and when each was added (`created_at`), the newest first. |
 | `public.join_course(course)` | A member | Adds the caller as a [course member](course-members.md) of a published course. Does nothing when they already are one. Refuses a member whom the owner removed. |
 | `public.course_preview(course)` | A member | Returns the title, the description and the owner's name of a published course. Returns nothing for any other course. |
 | `public.course_learning_counts(course)` | The owner, an admin | Returns how many members started and finished the course, and the number of [course members](course-members.md) when `audience` is `invited`. It counts the course members when `audience` is `invited`, and every member when it is `everyone`. Returns neither of the first two counts, and says so, while fewer than five members started. |

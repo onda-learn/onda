@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import postgres from 'postgres'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import {
   callers,
   insert,
@@ -9,6 +10,11 @@ import {
   type Callers,
   type Row,
 } from '@/tests/support/onda-db'
+import { localStack } from '@/tests/support/stack'
+
+// Two connections: one holds the removal, one watches who waits for it.
+const sql = postgres(localStack().dbUrl, { max: 2 })
+afterAll(() => sql.end())
 
 let c: Callers
 beforeAll(async () => {
@@ -45,22 +51,25 @@ const names = async (who: Caller, p_course: string, after: Listed | null = null,
 }
 
 describe('course_candidates', () => {
-  it('matches a part of either name, with and without accents and đ, and lists by name', async () => {
+  it('matches a part of the name it shows, with and without accents and đ, and lists by name', async () => {
     const id = await newCourse()
     const t = token()
     const [dang, nick] = await Promise.all([
       person({ display_name: `Đặng Thị Hồng ${t}` }),
-      person({ display_name: `An ${t}`, nickname: `Bé Đậu ${t}` }),
+      person({ display_name: ' ', nickname: `Bé Đậu ${t}` }),
+      person({ display_name: `Zed ${t}`, nickname: `Khuất ${t}` }),
     ])
     for (const search of [`Đặng Thị Hồng ${t}`, `dang thi hong ${t}`, `  HỒNG ${t}  `, `Hồng ${t}`.normalize('NFD')]) {
       expect(await found(id, search)).toEqual([dang])
     }
     expect(await found(id, `be dau ${t}`)).toEqual([nick])
-    const { rows } = await candidates(c.member, id, t)
-    expect(rows.map((r) => [r.id, r.name])).toEqual([
-      [nick, `An ${t}`],
-      [dang, `Đặng Thị Hồng ${t}`],
-    ])
+    // A nickname behind a display name is not shown, so it is not matched.
+    expect(await found(id, `khuat ${t}`)).toEqual([])
+    const { rows } = await candidates(c.member, id, `dang thi hong ${t}`)
+    expect(rows.map((r) => r.name)).toEqual([`Đặng Thị Hồng ${t}`])
+    const all = (await candidates(c.member, id, t)).rows
+    expect(all.map((r) => r.name)).toEqual([`Bé Đậu ${t}`, `Đặng Thị Hồng ${t}`, `Zed ${t}`])
+    expect(all.slice(0, 2).map((r) => r.id)).toEqual([nick, dang])
     expect(Object.keys(rows[0]!).sort()).toEqual(['added', 'email', 'id', 'name'])
   })
 
@@ -116,12 +125,12 @@ describe('course_candidates', () => {
     expect(await found(id, email)).toEqual([])
   })
 
-  it('gives at most 20', async () => {
+  it('gives at most 21, one past the 20 the service shows', async () => {
     const id = await newCourse()
     const t = token()
-    await Promise.all(Array.from({ length: 21 }, (_, i) => person({ display_name: `${t} ${100 + i}` })))
+    await Promise.all(Array.from({ length: 22 }, (_, i) => person({ display_name: `${t} ${100 + i}` })))
     const { rows } = await candidates(c.member, id, t)
-    expect(rows.map((r) => r.name)).toEqual(Array.from({ length: 20 }, (_, i) => `${t} ${100 + i}`))
+    expect(rows.map((r) => r.name)).toEqual(Array.from({ length: 21 }, (_, i) => `${t} ${100 + i}`))
   })
 })
 
@@ -161,6 +170,28 @@ describe('course_member_names', () => {
     expect(paged).toEqual(all)
     expect((await names(c.member, id, paged.at(-1), 1)).rows).toEqual([])
     expect((await names(c.member, id, null, 100_000)).rows).toEqual(all)
+  })
+})
+
+describe('join_course beside a removal', () => {
+  it('waits for the removal and refuses, so the caller does not come back', async () => {
+    const id = await newCourse({ status: 'published' })
+    await insert('course_members', { course_id: id, member_id: c.other.id })
+    let joined: Promise<string | null> | undefined
+    await sql.begin(async (tx) => {
+      await tx`update public.course_members set is_deleted = true where course_id = ${id} and member_id = ${c.other.id}`
+      const [self] = await tx`select pg_backend_pid() as pid`
+      joined = Promise.resolve(c.other.client.rpc('join_course', { p_course: id })).then((r) => r.error?.code ?? null)
+      // Commit only once the join waits on this transaction.
+      await expect
+        .poll(
+          async () =>
+            (await sql`select 1 from pg_stat_activity where ${self!.pid} = any(pg_blocking_pids(pid))`).length,
+        )
+        .toBe(1)
+    })
+    expect(await joined).toBe('ON030')
+    expect((await names(c.member, id)).rows).toEqual([])
   })
 })
 
