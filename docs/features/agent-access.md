@@ -53,7 +53,7 @@ A connected agent can name its member, their role and the version of Onda.
 
 A lesson or a course made through an agent follows the same rules as any other. A member's lesson still waits for [review](lesson-publication.md#review).
 
-The agent asks its member before it shares a lesson or publishes a course. The member's answer is the approval. Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
+The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes, disables or deletes a course. The member's answer is the approval. Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 
 ## What leaves Onda
 
