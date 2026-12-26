@@ -54,7 +54,7 @@ One ordered path through existing lessons. **Built.**
 
 ## Functions
 
-Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. `public.arrange_course` is the exception: it runs as the caller, and [lectures](lectures.md#notes) describes it. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters.
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. `public.arrange_course` is the exception: it runs as the caller, and [lectures](lectures.md#notes) describes it. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters, `ON031` the file may not be used, `ON032` the lesson cannot be placed.
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
