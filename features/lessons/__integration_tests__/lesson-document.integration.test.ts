@@ -39,7 +39,8 @@ beforeAll(async () => {
 const facts = (contents: unknown[]) => lessonImageFacts(service, contents)
 const reads = {
   imageFacts: facts,
-  ownFiles: (memberId: string, purpose: 'slide_image', ids: string[]) => ownFiles(service, memberId, purpose, ids),
+  ownFiles: (memberId: string, purpose: 'slide_image' | 'video', ids: string[]) =>
+    ownFiles(service, memberId, purpose, ids),
 }
 const create = (who: Caller, id: string, language?: string) => createLesson(who.client, who.id, { id, language }, facts)
 const read = (who: Caller, id: string) => readLesson(who.client, who.id, id, facts)
@@ -247,6 +248,34 @@ describe('saving a draft', () => {
     const cleared = { ...rest, layout: 'points', title: 'T', points: ['a'], image: null }
     data(await save(c.member, id, { version: 3, activities: [{ id: deck.id, kind: 'slides', slides: [cleared] }] }))
     expect((await parts(id))[0].slides[0]).not.toHaveProperty('image')
+  })
+
+  it('keeps a video file that the lesson holds, whoever added it', async () => {
+    const id = await draft()
+    // A file that an operator added has no member.
+    const fileId = (
+      await insert('files', {
+        purpose: 'video',
+        filename: 'a.mp4',
+        media_type: 'video/mp4',
+        size_bytes: 1,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+      })
+    ).id as string
+    const activity = await insert('lesson_activities', {
+      lesson_id: id,
+      kind: 'video',
+      position: 1,
+      file_id: fileId,
+      content: { source: 'upload' },
+    })
+    const kept = [{ id: activity.id as string, kind: 'video' as const, source: { file: fileId } }]
+    expect(data(await save(c.member, id, { version: 1, activities: kept })).version).toBe(2)
+    expect((await parts(id))[0].source).toEqual({ file: fileId })
+    expect(await save(c.member, await draft(), { version: 1, activities: [kept[0]!] })).toMatchObject({
+      error: 'invalid',
+    })
   })
 
   it('refuses an older version, and a save while the author agent writes', async () => {

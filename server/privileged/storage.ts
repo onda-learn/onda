@@ -32,13 +32,54 @@ export async function signUpload(
   return error ? failure('signUpload', error) : ok({ bucket, path, token: data.token, url: data.signedUrl })
 }
 
+const absent = (where: string, error: { message: string } | null) =>
+  error && !/not found|not_found|404/i.test(error.message) ? failure(where, error) : fail('not_found')
+
 // The object's bytes, or `not_found` while nothing was uploaded.
 export async function readObject(service: Client, file: StoredFile): Promise<Result<Uint8Array>> {
   const { bucket, path } = placeOf(file)
   const { data, error } = await service.storage.from(bucket).download(path)
-  if (error || !data)
-    return error && !/not found|not_found|404/i.test(error.message) ? failure('readObject', error) : fail('not_found')
+  if (error || !data) return absent('readObject', error)
   return ok(new Uint8Array(await data.arrayBuffer()))
+}
+
+// The size that Storage holds, or `not_found` until the whole object has arrived.
+export async function storedSize(service: Client, file: StoredFile): Promise<Result<number>> {
+  const { bucket, path } = placeOf(file)
+  const { data, error } = await service.storage.from(bucket).info(path)
+  return error || data.size === undefined ? absent('storedSize', error) : ok(data.size)
+}
+
+// The first `length` bytes, for an object too large to hold in memory. A server may ignore the range and send
+// everything, so the reader stops at `length` and cancels the rest.
+export async function readStart(service: Client, file: StoredFile, length: number): Promise<Result<Uint8Array>> {
+  const signed = await signReads(service, [file], 60)
+  if (!signed.success) return signed
+  const url = signed.data.get(file.id)
+  if (!url) return fail('not_found')
+  // The signal also keeps Next.js from copying the body, which it would then read to the end.
+  const stop = new AbortController()
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  try {
+    const response = await fetch(url, { headers: { Range: `bytes=0-${length - 1}` }, signal: stop.signal })
+    reader = response.body?.getReader()
+    if (!response.ok || !reader) return failure('readStart', { message: `status ${response.status}` })
+    const start = new Uint8Array(length)
+    let held = 0
+    while (held < length) {
+      const { done, value } = await reader.read()
+      if (done) break
+      start.set(value.subarray(0, length - held), held)
+      held += Math.min(value.length, length - held)
+    }
+    return ok(start.subarray(0, held))
+  } catch (error) {
+    return failure('readStart', { message: error instanceof Error ? error.name : 'error' })
+  } finally {
+    // Not awaited: a cancel can wait for another reader of the same body.
+    reader?.cancel().catch(() => {})
+    stop.abort()
+  }
 }
 
 // Bytes the server already holds. It refuses to replace an object unless the caller says so.

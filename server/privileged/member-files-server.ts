@@ -10,6 +10,8 @@ const deps = (member: Member) => ({ member, service: createServiceClient() })
 
 export const requestUpload = (member: Member, memberId: string, input: files.FileInput) =>
   files.requestUpload(deps(member), memberId, input)
+export const requestLink = (member: Member, memberId: string, fileId: string) =>
+  files.requestLink(deps(member), memberId, fileId)
 export const verifyUpload = (member: Member, memberId: string, fileId: string) =>
   files.verifyUpload(deps(member), memberId, fileId)
 export const ownFiles = (memberId: string, purpose: files.UploadPurpose, ids: string[]) =>

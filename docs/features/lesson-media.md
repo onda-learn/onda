@@ -24,7 +24,7 @@ A Video plays from one of two sources.
 | HTTPS link | The video plays from its original host: YouTube, Vimeo, a direct MP4 link or on-demand HLS. | The host controls access and embedding. A restricted lesson cannot make an external URL private. Learners may see the URL. |
 | Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. |
 
-An author adds a video link, a transcript and captions [through their own agent](#adding-a-video-link). Onda has no screen for it. An operator adds a video file by hand: [Add a private video](../operator-guide/add-private-video.md) holds the steps.
+An author adds a video link or file, a transcript and captions [through their own agent](#adding-a-video-link). Onda has no screen for it.
 
 ## Adding a video link
 
@@ -34,6 +34,21 @@ An author adds a video link, a transcript and captions [through their own agent]
 - Onda accepts the HTTPS links under [Playback](#playback). It refuses embed code and any other source.
 - A Video can wait without a source while the lesson is a draft.
 - Live broadcasts are not supported.
+
+## Sending a video file
+
+**Built** for an author who works through [their own agent](agent-access.md).
+
+| Subject | Rule |
+| --- | --- |
+| File | MP4, at most 500 MB. An installation can have a lower limit. Onda then says so. |
+| Files a day | A member sends at most 20. |
+| Check | Onda checks the size and the start of the file. It refuses a file that is no MP4 and says why. |
+| Use | A Video takes only a file that its author sent and Onda checked. |
+
+- An upload that stops goes on from where it stopped when the agent sends the same file again. Onda keeps an unfinished upload for a day.
+- Onda does not convert a video. A phone that cannot play the file shows that the video failed.
+- Use a file, and not a link, for a confidential recording. The rules under [Uploaded video](#uploaded-video) then apply.
 
 ## Uploaded video
 

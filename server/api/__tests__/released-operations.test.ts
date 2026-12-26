@@ -18,6 +18,7 @@ const released = [
   'DELETE /lessons/{id}',
   'POST /files',
   'POST /files/{id}/verify',
+  'POST /files/{id}/link',
 ]
 
 const commands: { name: string; operation?: { method: string; path: string } }[] = JSON.parse(

@@ -63,21 +63,24 @@ The operator does every step.
    - Add `<address>/auth/confirm` to the redirect list.
    - Set SMTP and the three email templates.
    - If `.env` sets `ONDA_SIGN_IN=otp`, set the email code length to 8.
-7. Start the web app and the worker:
+7. Raise the file size limit of Supabase Storage. It starts at 50 MB, and Onda takes [videos up to 500 MB](../features/lesson-media.md#sending-a-video-file).
+   - On Supabase Cloud, open the project's Storage settings and set the global file size limit to 500 MB. The Free plan stays at 50 MB.
+   - On a self-hosted stack, set `FILE_SIZE_LIMIT` of the `storage` service to `524288000` in its Compose file. Then start the service again.
+8. Start the web app and the worker:
 
    ```bash
    docker compose up -d
    ```
 
-8. Check the version report:
+9. Check the version report:
 
    ```bash
    curl -fsS https://<address>/api/health
    ```
 
    It answers `{"version":"0.4.0","database":"match"}`.
-9. [Invite](manage-accounts.md#invite-a-member) the first member and [grant them admin rights](manage-accounts.md#grant-or-revoke-admin-rights).
-10. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
+10. [Invite](manage-accounts.md#invite-a-member) the first member and [grant them admin rights](manage-accounts.md#grant-or-revoke-admin-rights).
+11. Optional. Load the [starter course](../features/installation-and-upgrades.md#the-starter-course):
 
     ```bash
     docker compose run --rm web node server/starter/main.ts
@@ -104,6 +107,7 @@ The first admin signs in on a phone and sees the home page. The version report s
 | The version report says `behind`. | Run the database command of the same release. |
 | The version report says `ahead`. | The database belongs to a newer release. Set `ONDA_VERSION` to that release. |
 | No email arrives. | Check SMTP and the redirect list in Supabase. |
-| The starter command says there is no admin. | It wrote nothing. Finish step 9, then run it again. |
+| An author's agent says that the storage does not accept a file this large. | Raise the limit of step 7. |
+| The starter command says there is no admin. | It wrote nothing. Finish step 10, then run it again. |
 | The starter command stops with an error. | It removed what it wrote. Fix the cause it prints and run it again. |
 | The starter command says a course is a draft. | An earlier run was interrupted. In Supabase Studio, mark that course and its lessons as deleted. Then run the command again. |

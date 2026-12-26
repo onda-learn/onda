@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import { stat } from 'node:fs/promises'
-import { basename, extname } from 'node:path'
+import { basename, extname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { authorised, chooseAddress, normaliseAddress, request, requireVersion, type Operation } from './client.ts'
 import { CliError, exitCodes, invalid, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
-import { read, update, type Pending, type Session } from './store.ts'
+import { read, store, update, type Pending, type Session } from './store.ts'
 import { sendFile, type Upload } from './upload.ts'
 
 export type Context = {
@@ -83,31 +83,130 @@ async function lessonCreate(context: Context): Promise<Outcome> {
   }
 }
 
-const mediaTypes: Record<string, string> = {
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp',
+const purposes: Record<string, Record<string, string>> = {
+  slide_image: { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' },
+  video: { '.mp4': 'video/mp4' },
+}
+const maxVideoBytes = 500 * 1024 * 1024
+// Storage has forgotten an upload by then.
+const keptMs = 2 * 86_400_000
+
+type NewFile = { purpose: string; filename: string; mediaType: string; sizeBytes: number }
+type Signed = { id: string; upload: Upload }
+/** An upload that stopped. The signature in `upload` is a secret. */
+type Unfinished = Signed & { target?: string; savedAt: number }
+
+const uploads = store<Record<string, Unfinished>>('uploads')
+
+const changeUploads = <T>(change: (entries: Record<string, Unfinished>) => T) =>
+  uploads.update((entries) => {
+    for (const [key, { savedAt }] of Object.entries(entries)) if (Date.now() - savedAt > keptMs) delete entries[key]
+    return change(entries)
+  })
+
+const verify = (address: string, id: string) =>
+  authorised(address, { method: 'POST', path: `/files/${encodeURIComponent(id)}/verify` }, {})
+
+/** The file of a stored upload is no longer there to sign. */
+class Stale {
+  refusal: CliError
+
+  constructor(refusal: CliError) {
+    this.refusal = refusal
+  }
+}
+
+/** Sends a video so that the same command can finish it after a stop. */
+async function sendVideo(address: string, path: string, key: string, file: NewFile, operation: Operation) {
+  const forgetUpload = () => changeUploads((entries) => void delete entries[key])
+  let entry = await changeUploads((entries) => entries[key])
+  const save = (change: Partial<Unfinished>) => {
+    const next = Object.assign(entry!, change)
+    return changeUploads((entries) => void (entries[key] = next))
+  }
+  if (!entry) {
+    const made = await authorised<Signed>(address, operation, file)
+    entry = { ...made, savedAt: Date.now() }
+    await save({})
+  }
+  const { id } = entry
+
+  let printed = 0
+  await sendFile(path, file.sizeBytes, entry.upload, {
+    target: entry.target,
+    created: (target) => save({ target, savedAt: Date.now() }),
+    renew: async () => {
+      try {
+        const link: Operation = { method: 'POST', path: `/files/${encodeURIComponent(id)}/link` }
+        const { upload } = await authorised<Signed>(address, link, {})
+        await save({ upload })
+        return upload
+      } catch (error) {
+        if (!(error instanceof CliError)) throw error
+        if (error.body.error === 'conflict') return null
+        if (error.body.error !== 'not_found') throw error
+        await forgetUpload()
+        throw new Stale(error)
+      }
+    },
+    held: (offset) => {
+      const tenths = Math.floor((offset * 10) / file.sizeBytes)
+      if (tenths <= printed) return
+      printed = tenths
+      process.stderr.write(`Sent ${tenths * 10}%.\n`)
+    },
+  })
+
+  try {
+    const value = await verify(address, id)
+    await forgetUpload()
+    return value
+  } catch (error) {
+    if (error instanceof CliError && ['not_found', 'invalid'].includes(error.body.error)) await forgetUpload()
+    throw error
+  }
 }
 
 async function fileSend(context: Context): Promise<Outcome> {
   const { command, arguments: values, options } = context
-  const path = values[0]!
-  if (!options.for) throw usage(`${command.name} needs --for <purpose>.`)
+  const path = resolve(values[0]!)
+  const purpose = options.for
+  if (!purpose) throw usage(`${command.name} needs --for <purpose>.`)
+  if (!Object.hasOwn(purposes, purpose)) throw usage(`--for takes ${Object.keys(purposes).join(' or ')}.`)
+  const mediaTypes = purposes[purpose]!
   const mediaType = mediaTypes[extname(path).toLowerCase()]
-  if (!mediaType) throw invalid(`Send a file that ends in ${Object.keys(mediaTypes).join(', ')}.`)
+  if (!mediaType) throw invalid(`For ${purpose}, send a file that ends in ${Object.keys(mediaTypes).join(', ')}.`)
   const found = await stat(path).catch(() => null)
   if (!found?.isFile()) throw invalid(`Cannot read ${path}.`)
+  const video = purpose === 'video'
+  if (video && found.size > maxVideoBytes) throw invalid('A video may have at most 500 MB.')
   const address = await signedIn(context)
-  const { id, upload } = await authorised<{ id: string; upload: Upload }>(address, command.operation!, {
-    purpose: options.for,
-    filename: basename(path),
-    mediaType,
-    sizeBytes: found.size,
-  })
-  await sendFile(path, found.size, upload)
-  const verify: Operation = { method: 'POST', path: `/files/${encodeURIComponent(id)}/verify` }
-  return { value: await authorised(address, verify, {}) }
+  const file = { purpose, filename: basename(path), mediaType, sizeBytes: found.size }
+
+  if (!video) {
+    const { id, upload } = await authorised<Signed>(address, command.operation!, file)
+    await sendFile(path, found.size, upload)
+    return { value: await verify(address, id) }
+  }
+
+  const key = JSON.stringify([address, path, found.size, Math.floor(found.mtimeMs)])
+  try {
+    try {
+      return { value: await sendVideo(address, path, key, file, command.operation!) }
+    } catch (error) {
+      if (!(error instanceof Stale)) throw error
+      // Once only: the second try starts with a new file.
+      return { value: await sendVideo(address, path, key, file, command.operation!) }
+    }
+  } catch (error) {
+    if (error instanceof Stale) throw error.refusal
+    if (!(error instanceof CliError) || error.exit !== exitCodes.unreachable) throw error
+    throw new CliError(error.exit, {
+      ...error.body,
+      message: `${error.message} Run the same command again to send the rest.`,
+      next: `onda file send "${path}" --for video${options.at ? ` --at ${address}` : ''}`,
+    })
+  }
 }
 
 // Only while the entry still holds this secret: a later start must not lose its own.
@@ -370,9 +469,11 @@ export const commands: Command[] = [
   },
   {
     name: 'file send',
-    summary: 'Send a file and have Onda check it. Prints the id to use.',
-    arguments: [{ name: 'path', required: true, summary: 'A PNG, JPEG or WebP file.' }],
-    options: [at, { name: 'for', value: 'purpose', summary: 'Required. slide_image.' }],
+    summary: 'Send a file and have Onda check it. Prints the id to use. A video that stopped goes on when run again.',
+    arguments: [
+      { name: 'path', required: true, summary: 'A PNG, JPEG or WebP file for a slide image, an MP4 file for a video.' },
+    ],
+    options: [at, { name: 'for', value: 'purpose', summary: 'Required. slide_image or video.' }],
     since: '0.13.0',
     operation: { method: 'POST', path: '/files' },
     run: fileSend,

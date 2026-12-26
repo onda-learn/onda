@@ -44,6 +44,7 @@ One object in private storage. **Built.**
 
 - The cleanup job removes the object of a deleted row. The row stays.
 - A file is linked when a row of `lesson_activities` or `lesson_sources` references it, or when a slide names it. The table stores no link flag.
+- A `video` that a member's tool sends is an MP4 file of at most 500 MiB. The server reads its stored size and first bytes, not the whole object. A lesson takes it only from its `created_by`, or when it holds it already.
 - A `slide_image` is a PNG, JPEG or WebP file of at most 5 MiB. The server signs its URL for a caller who may read a lesson whose slide names it.
 - The bucket and the object path derive from `purpose` and `id`: `lesson-videos`, `lesson-sources`, `slide-images` and `course-covers`. The `slide-images` bucket also refuses an object over 5 MiB or of another type. No column stores a path or a URL.
 - A `course_cover` is a PNG, JPEG or WebP file of at most 5 MiB in the `course-covers` bucket, which refuses any other object. An operator adds it in Studio. The server signs its URL for a caller who may read a course that names it.

@@ -11,34 +11,23 @@ export type Entries = Record<string, Entry>
 const staleLockMs = 30_000
 
 const folder = () => process.env.ONDA_HOME || join(homedir(), '.onda')
-const file = () => join(folder(), 'sessions.json')
-
-export async function read(): Promise<Entries> {
-  try {
-    return JSON.parse(await readFile(file(), 'utf8'))
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}
-    throw error
-  }
-}
 
 // Windows refuses a rename or a create for a moment while another process still holds the file.
 const busy = (error: unknown) => ['EPERM', 'EACCES'].includes((error as NodeJS.ErrnoException).code ?? '')
 
-async function write(entries: Entries) {
-  const temporary = `${file()}.${process.pid}`
+async function write(file: string, entries: object) {
+  const temporary = `${file}.${process.pid}`
   await writeFile(temporary, JSON.stringify(entries, null, 2), { mode: 0o600 })
   await chmod(temporary, 0o600)
   for (let attempt = 0; ; attempt++) {
     try {
-      return await rename(temporary, file())
+      return await rename(temporary, file)
     } catch (error) {
       if (!busy(error) || attempt === 20) throw error
       await sleep(50)
     }
   }
 }
-
 async function lock(path: string) {
   for (;;) {
     try {
@@ -56,21 +45,39 @@ async function lock(path: string) {
   }
 }
 
-/** Reads the entries under the lock and writes what `change` leaves in them, also when it then fails. */
-export async function update<T>(change: (entries: Entries) => T | Promise<T>): Promise<T> {
-  await mkdir(folder(), { recursive: true, mode: 0o700 })
-  await chmod(folder(), 0o700)
-  const path = join(folder(), 'sessions.lock')
-  await lock(path)
-  try {
-    const entries = await read()
-    const before = JSON.stringify(entries)
+/** One JSON file of this machine that only its user can read, with the lock that guards it. */
+export function store<E extends object>(name: string) {
+  const file = () => join(folder(), `${name}.json`)
+
+  async function read(): Promise<E> {
     try {
-      return await change(entries)
-    } finally {
-      if (JSON.stringify(entries) !== before) await write(entries)
+      return JSON.parse(await readFile(file(), 'utf8'))
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {} as E
+      throw error
     }
-  } finally {
-    await rm(path, { force: true })
   }
+
+  /** Reads the entries under the lock and writes what `change` leaves in them, also when it then fails. */
+  async function update<T>(change: (entries: E) => T | Promise<T>): Promise<T> {
+    await mkdir(folder(), { recursive: true, mode: 0o700 })
+    await chmod(folder(), 0o700)
+    const path = join(folder(), `${name}.lock`)
+    await lock(path)
+    try {
+      const entries = await read()
+      const before = JSON.stringify(entries)
+      try {
+        return await change(entries)
+      } finally {
+        if (JSON.stringify(entries) !== before) await write(file(), entries)
+      }
+    } finally {
+      await rm(path, { force: true })
+    }
+  }
+
+  return { read, update }
 }
+
+export const { read, update } = store<Entries>('sessions')
