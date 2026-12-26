@@ -89,6 +89,7 @@ These rules apply to a new tool and to a tool you change.
 
 - Check the `scripts` of `package.json` before you type a raw CLI command.
 - Run only the narrow command for what you changed. CI runs the full set.
+- CI skips the integration, browser and image jobs for a pull request that changes only planning files and pages the app does not ship. `docs/features/` and `docs/workflows/` ship in the image, so they count as code. `scripts/docs-only.sh` holds the rule.
 
 ## React Doctor
 

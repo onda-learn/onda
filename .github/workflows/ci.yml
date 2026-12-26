@@ -18,6 +18,27 @@ env:
   NODE_VERSION: 24
 
 jobs:
+  # A pull request that changes only planning files and pages the app does not ship skips the heavy jobs.
+  # A skipped job satisfies the ruleset on main.
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - id: diff
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only "origin/$BASE...HEAD" | tee files.txt
+            sh scripts/docs-only.sh < files.txt && code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   static:
     name: Format, lint, types, docs
     runs-on: ubuntu-latest
@@ -36,6 +57,7 @@ jobs:
       - run: pnpm check:docs
       - run: pnpm check:agents
       - run: pnpm check:migrations
+      - run: sh scripts/docs-only.sh --test
 
   unit:
     name: Unit
@@ -50,6 +72,9 @@ jobs:
 
   integration:
     name: Integration ${{ matrix.shard }}/3
+    needs: changes
+    # Runs unless the change is docs only. A failed check of the changes runs it too.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -71,17 +96,23 @@ jobs:
       - if: always()
         run: pnpm db:stop
 
-  # The ruleset on main requires this name. It passes only when every shard passed.
+  # The ruleset on main requires this name. It passes only when every shard passed, or when a docs-only change skipped them.
   integration-all:
     name: Integration (local Supabase)
-    needs: integration
+    needs: [changes, integration]
     if: always()
     runs-on: ubuntu-latest
+    env:
+      RESULT: ${{ needs.integration.result }}
+      CODE: ${{ needs.changes.outputs.code }}
     steps:
-      - run: test "${{ needs.integration.result }}" = success
+      - run: test "$RESULT" = success || { test "$CODE" = false && test "$RESULT" = skipped; }
 
   e2e:
     name: Browser (production build)
+    needs: changes
+    # Runs unless the change is docs only. A failed check of the changes runs it too.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       # Linux may hand a Supabase port to an outgoing connection. Reserve them before anything connects.
@@ -106,6 +137,9 @@ jobs:
 
   image:
     name: Docker image
+    needs: changes
+    # Runs unless the change is docs only. A failed check of the changes runs it too.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
