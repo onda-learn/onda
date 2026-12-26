@@ -7,7 +7,7 @@ slug = "epic-connect-invited-members"
 title = "Connect invited members"
 description = "A member signs in on a phone, sets a password and display name, and loses access at the next check when suspended or removed. The project, mock studio, schema and CI that every later epic builds on exist."
 covers = ["CAP-9", "E08"]
-okrs = ["OKR-5"]
+okrs = ["OKR-5", "OKR-7"]
 
 [[epic]]
 id = 2
@@ -33,7 +33,7 @@ slug = "epic-watch-practice-review"
 title = "Watch, practice and review"
 description = "A member follows a published lesson's videos and quizzes in order on a phone, gets server-scored feedback, resumes where they stopped and reviews earlier questions; then Onda runs at a URL."
 covers = ["CAP-1", "E01"]
-okrs = ["OKR-1", "OKR-4"]
+okrs = ["OKR-5", "OKR-1", "OKR-4"]
 after = [{ epic = 8, needs = "member sign-in and the screen mocks" }, { epic = 3, needs = "published sample lessons" }]
 
 [[epic]]
@@ -69,7 +69,7 @@ slug = "epic-review-every-day"
 title = "Review every day"
 description = "Each day a learner recalls at most three due items: the quiz questions and optional flashcards of lessons they finished, scheduled per learner by FSRS."
 covers = ["CAP-10", "E09"]
-okrs = ["OKR-1", "OKR-4"]
+okrs = ["OKR-5", "OKR-1", "OKR-4"]
 after = [{ epic = 1, needs = "question attempts and the review list" }, { epic = 6, needs = "the learning day rule" }]
 
 [[epic]]
@@ -78,7 +78,7 @@ slug = "epic-practice-with-companion"
 title = "Practice with a companion"
 description = "A member gets a different example based on a previous difficulty, within their own permissions. Stub until v0.4."
 covers = ["CAP-4", "E04"]
-okrs = ["OKR-1", "OKR-4"]
+okrs = ["OKR-7", "OKR-1", "OKR-4"]
 after = [{ epic = 1, needs = "the member's practice history" }, { epic = 3, needs = "lesson access" }]
 
 [[epic]]
@@ -87,7 +87,7 @@ slug = "epic-keep-one-companion"
 title = "Keep one companion"
 description = "Mây becomes one lasting companion: it reads the learner's path, keeps memories and a dated journal, tidies them after each conversation, shares one conversation outside lessons and meets a new learner."
 covers = ["CAP-11", "E10"]
-okrs = ["OKR-1"]
+okrs = ["OKR-3", "OKR-7", "OKR-1"]
 after = [{ epic = 4, needs = "Mây, the agent runtime and the worker" }, { epic = 9, needs = "the daily review that the learner's path reports" }]
 
 [[epic]]
@@ -96,7 +96,7 @@ slug = "epic-share-what-you-know"
 title = "Share what you know"
 description = "Any member prepares a lesson by talking with Mây, which drafts slides and a quiz. The member shares it by link and an admin reviews it for everyone. Slides are the second learning format beside Video."
 covers = ["CAP-12", "E11"]
-okrs = ["OKR-2", "OKR-3"]
+okrs = ["OKR-3", "OKR-7", "OKR-2"]
 after = [{ epic = 10, needs = "Mây, its memory of the learner and the worker" }, { epic = 3, needs = "the publication rules and the lesson lock" }]
 
 [[epic]]
@@ -105,7 +105,7 @@ slug = "epic-install-and-upgrade"
 title = "Install and upgrade"
 description = "An operator installs Onda from a published release and moves to a newer one without losing data: versioned releases, one image for every installation, one database command, and the install and upgrade guides."
 covers = ["CAP-13", "E12"]
-okrs = []
+okrs = ["OKR-6"]
 after = [{ epic = 8, needs = "the migrations, the settings and the CI" }, { epic = 4, needs = "the worker that shares the image" }]
 
 [[epic]]
@@ -114,5 +114,5 @@ slug = "epic-see-my-courses"
 title = "See my courses"
 description = "An admin limits a course to chosen members, a lesson follows the audience of its courses, the home page shows only the learner's courses, a new Explore tab lists every readable course with a cover, and Me opens from the home greeting."
 covers = ["CAP-14", "E13"]
-okrs = ["OKR-1"]
+okrs = ["OKR-7", "OKR-1"]
 after = [{ epic = 5, needs = "the course map, the home course row and the Lessons tab" }, { epic = 9, needs = "the daily review that reads lessons" }, { epic = 10, needs = "Mây's lesson search" }]

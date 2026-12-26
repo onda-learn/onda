@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
 audience: [learner, admin]
 shipped: true
@@ -80,8 +80,6 @@ Only the learner can see their position, answers, results and My Ocean. Other me
 - A count can still tell of a member. When every member on a course's list finished, the owner knows it of each one. An owner who removes a member and counts again can work out that member's finished lessons.
 - A member who left the organization still counts.
 
-### Pilot measurement
+### Return counts
 
-The pilot measures how many learners return from counts only, never from one learner's records. The operator gets two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
-
-The pilot assumes a personal review list and needs no scheduled reminders.
+An organization can measure how many learners return. It uses counts only, never one learner's records. The operator gets two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).

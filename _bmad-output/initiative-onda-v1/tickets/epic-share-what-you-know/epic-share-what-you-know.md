@@ -3,7 +3,7 @@ type: epic
 title: Share what you know
 parent: initiative-onda-v1
 covers: [CAP-12, E11]
-okrs: [OKR-2, OKR-3]
+okrs: [OKR-3, OKR-7, OKR-2]
 invariants: [INV-3, INV-4, INV-7, INV-8, INV-9]
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md

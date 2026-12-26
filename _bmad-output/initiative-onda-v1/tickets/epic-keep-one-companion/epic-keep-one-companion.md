@@ -3,7 +3,7 @@ type: epic
 title: Keep one companion
 parent: initiative-onda-v1
 covers: [CAP-11, E10]
-okrs: [OKR-1]
+okrs: [OKR-3, OKR-7, OKR-1]
 invariants: [INV-1, INV-5, INV-7]
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md

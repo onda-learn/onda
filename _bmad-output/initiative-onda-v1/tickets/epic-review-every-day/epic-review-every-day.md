@@ -3,7 +3,7 @@ type: epic
 title: Review every day
 parent: initiative-onda-v1
 covers: [CAP-10, E09]
-okrs: [OKR-1, OKR-4]
+okrs: [OKR-5, OKR-1, OKR-4]
 invariants: [INV-1, INV-6, INV-8]
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md

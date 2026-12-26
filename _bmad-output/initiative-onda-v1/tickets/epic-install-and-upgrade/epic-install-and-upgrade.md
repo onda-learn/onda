@@ -3,7 +3,7 @@ type: epic
 title: Install and upgrade
 parent: initiative-onda-v1
 covers: [CAP-13, E12]
-okrs: []
+okrs: [OKR-6]
 invariants: []
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md
