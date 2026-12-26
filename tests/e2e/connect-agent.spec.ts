@@ -44,12 +44,16 @@ async function sendCode(page: Page, code: string) {
 
 test('a member connects an agent from the profile, and declines a second one', async ({ page, request }) => {
   await signInAs(page, seedAccounts.member)
-  const first = await post(request, 'pairings', {})
+  const device = 'Lan-MacBook (macOS)'
+  const deviceLine = m('pair.noticeDevice').split('<b>')[0]!
+  const first = await post(request, 'pairings', { device })
   await page.goto('/profile')
   await page.getByRole('link', { name: m('pair.title') }).click()
   await enterCode(page, first.code.toLowerCase(), 'type')
+  await expect(page.getByText(device)).toBeVisible()
   await page.getByRole('button', { name: m('pair.connect') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.connectedTitle') })).toBeVisible()
+  await expect(page.getByText(m('pair.connectedDevice').replace('{device}', device))).toBeVisible()
 
   const collected = await post(request, 'pairings/collect', { secret: first.secret })
   expect(collected.status).toBe('connected')
@@ -61,6 +65,7 @@ test('a member connects an agent from the profile, and declines a second one', a
   const second = await post(request, 'pairings', {})
   await page.goto(second.path)
   await enterCode(page, second.code, 'paste')
+  await expect(page.getByText(deviceLine)).toHaveCount(0)
   await page.getByRole('button', { name: m('pair.decline') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.declinedTitle') })).toBeVisible()
   expect((await post(request, 'pairings/collect', { secret: second.secret })).status).toBe('declined')

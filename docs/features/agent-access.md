@@ -20,9 +20,13 @@ A member can connect an AI agent that they run outside Onda. The agent then work
 **Built.** The [guide of the tool](../../cli/README.md) holds the steps on the member's machine.
 
 - The agent works through a command-line tool on the member's machine. The member installs it on a Mac, on Windows or on Linux, together with a skill that teaches their agent to use it.
-- The tool shows a pairing code and the address of the installation.
-- The member opens Onda in a browser, signs in as usual and enters the code. A code has eight letters.
-- Onda says that an outside tool will act as the member. The member confirms or declines.
+- The tool shows a pairing code and the address of the page that asks for it. It also opens that page in the browser of the machine it runs on.
+- A member who is signed out signs in as usual and returns to that page. After a [first sign-in](account-access.md), they open "Connect an agent" in their profile instead. They enter the code. A code has eight letters.
+- The address never holds the code. A link from someone else therefore cannot arrive with their code filled in.
+- Onda says that an outside tool will act as the member, and names the machine that the tool runs on. The member confirms or declines.
+- The tool gives that name itself, and Onda cannot check it. The member confirms only a code that they asked for. A tool of version 0.13.0 gives no name.
+- Onda deletes the name with the pairing, when the next pairing starts after an hour.
+- After the confirmation, Onda says that the member can close the page.
 - A code works once, and for 10 minutes. After a member's fifth wrong entry, Onda refuses that member every code that waited at that time. A code that the tool gets later works. An incomplete code does not count.
 - One network address starts at most 20 connections an hour, and the whole installation at most 200.
 - A suspended or removed member cannot connect an agent.

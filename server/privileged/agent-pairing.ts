@@ -43,7 +43,7 @@ function failure(where: string, error: { code?: string; message: string }): Resu
   return fail('unavailable')
 }
 
-export async function startPairing(service: Service, address: string) {
+export async function startPairing(service: Service, address: string, device?: string) {
   const secret = randomBytes(32).toString('base64url')
   // A code collides about never, so a second miss means something else is wrong.
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -52,6 +52,7 @@ export async function startPairing(service: Service, address: string) {
       p_code: code,
       p_secret_hash: sha256(secret),
       p_address_hash: sha256(address),
+      p_device: device,
     })
     if (error) return failure('start', error)
     if (data === 'address_full') {
@@ -80,7 +81,7 @@ export async function answerPairing(
   memberId: string,
   code: string,
   answer: PairingAnswer,
-): Promise<Result<{ status: 'waiting' | 'confirmed' | 'declined' }>> {
+): Promise<Result<{ status: 'waiting' | 'confirmed' | 'declined'; device: string | null }>> {
   const letters = code.toUpperCase().replace(/[^A-Z]/g, '')
   // An incomplete entry is no guess, so it counts as no wrong entry.
   if (letters.length !== 8) return fail('not_found')
@@ -92,7 +93,11 @@ export async function answerPairing(
   if (error) return failure('answer', error)
   if (data === 'refused') return fail('not_found')
   if (data === 'inactive') return fail('forbidden')
-  return ok({ status: data as 'waiting' | 'confirmed' | 'declined' })
+  if (data !== 'waiting') return ok({ status: data as 'confirmed' | 'declined', device: null })
+  // The member sees which machine asks before they answer. The name is never logged.
+  const row = await service.from('agent_pairings').select('device').eq('code', letters).maybeSingle()
+  if (row.error) return failure('device', row.error)
+  return ok({ status: data, device: row.data?.device ?? null })
 }
 
 async function isActive(service: Service, memberId: string): Promise<Result<null>> {

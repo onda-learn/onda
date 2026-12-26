@@ -162,6 +162,28 @@ describe('public schema', () => {
     expect(rows.map((r) => r.tablename).sort()).toEqual(tables.filter((t) => !noPolicy.includes(t)).sort())
   })
 
+  it('keeps a bounded machine name on a pairing and has one signature that starts it', async () => {
+    const [column] = await sql`
+      select data_type, is_nullable from information_schema.columns
+      where table_schema = 'public' and table_name = 'agent_pairings' and column_name = 'device'`
+    expect({ ...column }).toEqual({ data_type: 'text', is_nullable: 'YES' })
+    const [check] = await sql`
+      select pg_get_constraintdef(oid) as definition from pg_constraint where conname = 'agent_pairings_device_check'`
+    expect(check?.definition).toContain('char_length(device)')
+    const functions = await sql`
+      select pg_get_function_identity_arguments(oid) as args,
+        has_function_privilege('authenticated', oid, 'execute') as authenticated,
+        has_function_privilege('service_role', oid, 'execute') as service
+      from pg_proc where proname = 'start_agent_pairing'`
+    expect(functions.map((r) => ({ ...r }))).toEqual([
+      {
+        args: 'p_code text, p_secret_hash text, p_address_hash text, p_device text',
+        authenticated: false,
+        service: true,
+      },
+    ])
+  })
+
   it('runs the start and the stop of an agent run with owner rights, an empty search_path and no anon access', async () => {
     const rows = await sql`
       select p.proname, p.prosecdef, p.proconfig,

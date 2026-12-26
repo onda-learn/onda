@@ -22,8 +22,8 @@ async function newMember(state: Parameters<typeof setMember>[1] & { display_name
   return { id: created.data.user.id, email, password }
 }
 
-async function signIn(page: Page, who: { email: string; password: string }) {
-  await page.goto('/sign-in')
+async function signIn(page: Page, who: { email: string; password: string }, from = '/sign-in') {
+  await page.goto(from)
   await page.getByLabel(en.signIn!.email!).fill(who.email)
   await page.getByLabel(en.signIn!.password!).fill(who.password)
   await page.getByRole('button', { name: en.signIn!.submit! }).click()
@@ -48,6 +48,12 @@ test('the seeded member signs in, reaches the home page and signs out', async ({
   await heading(page, en.signIn!.title!)
   await page.goto('/lessons')
   await expect(page).toHaveURL(/\/sign-in$/)
+})
+
+test('a signed-out member who opens the pairing page returns to it', async ({ page }) => {
+  await signIn(page, seedAccounts.member, '/pair')
+  await expect(page).toHaveURL(/\/pair$/)
+  await heading(page, en.pair!.title!)
 })
 
 test('a wrong password shows one message', async ({ page }) => {

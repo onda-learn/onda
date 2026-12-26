@@ -244,6 +244,7 @@
     "back": "Về hồ sơ",
     "noticeTitle": "Cho công cụ này thay mặt bạn?",
     "noticeWho": "Một công cụ bên ngoài sẽ hành động với tư cách của bạn, {name}.",
+    "noticeDevice": "Công cụ cho biết nó chạy trên <b>{device}</b>.",
     "noticeLimit": "Công cụ làm được những gì bạn làm được, không hơn.",
     "noticeAsked": "Chỉ xác nhận mã mà chính bạn vừa yêu cầu.",
     "connect": "Kết nối",
@@ -251,7 +252,8 @@
     "decline": "Từ chối",
     "declining": "Đang từ chối…",
     "connectedTitle": "Đã kết nối",
-    "connectedBody": "Bạn quay lại với agent nhé.",
+    "connectedBody": "Bạn có thể đóng trang này và quay lại với agent nhé.",
+    "connectedDevice": "Công cụ trên {device} đã được kết nối. Bạn có thể đóng trang này và quay lại với agent nhé.",
     "declinedTitle": "Đã từ chối",
     "declinedBody": "Công cụ không được cấp quyền truy cập.",
     "home": "Về trang chủ"

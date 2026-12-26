@@ -49,10 +49,12 @@ Start your agent again so that it finds the skill.
 ## 3. Connect
 
 1. Ask your agent: "Connect to Onda at `https://onda.example.com`."
-2. The agent shows you a code of eight letters.
-3. Open Onda in your browser and sign in. Open your profile, then **Connect an agent**.
-4. Enter the code, read the notice and confirm. Confirm only a code that you asked for just now.
-5. Tell your agent that you confirmed. It answers with your name.
+2. The agent shows you a code of eight letters, and your browser opens the page that asks for it. If no page opens, copy the address that the agent shows.
+3. Sign in if Onda asks you to. On the first sign-in to a new account, open your profile afterwards and choose **Connect an agent**.
+4. Enter the code and read the notice. It names the computer that the tool runs on. Confirm only a code that you asked for just now, on a computer that you know. You can then close the page.
+5. Your agent answers with your name. If it does not, tell it that you confirmed.
+
+You can also connect in a terminal: `onda connect start https://onda.example.com`. The command waits until you confirm. Your agent then works with the same sign-in. On a Mac, the app that started the tool comes back to the front.
 
 ## 4. Ask for a lesson
 
@@ -103,6 +105,7 @@ Then add the skill again, with the command that you used before.
 
 | What you see | What to do |
 | --- | --- |
+| You do not want the tool to open your browser | Set `ONDA_NO_BROWSER=1`. |
 | Onda refuses the code | Ask your agent to connect again. A code works once, for 10 minutes. |
 | The tool says that you are not signed in | Ask your agent to connect again. |
 | The tool names a newer version of Onda | Ask the person who runs your Onda to upgrade it. |

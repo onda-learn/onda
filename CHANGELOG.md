@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.14.0
+
+- The command-line tool opens the page that asks for the pairing code. It still shows the address and the code.
+- In a terminal, `onda connect start` waits until the member confirms. The member no longer runs a second command.
+- On a Mac, the app that started the tool comes back to the front after the member confirms.
+- Before the member confirms, Onda names the computer that the tool runs on. Afterwards it says that the member can close the page.
+- The field for the pairing code shows two groups of four letters with a dash between them, as the tool shows the code.
+- A signed-out member who opens the pairing page returns to it after the sign-in. After a first sign-in, the member opens it from the profile.
+- When the tool is not signed in, it says whether a code still waits and for which address.
+- `npx skills add onda-learn/onda` offers only the skill for members.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.14.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.14.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+Members update the tool and the skill on their own computers. The [guide of the tool](https://github.com/onda-learn/onda/blob/v0.14.0/cli/README.md#update) holds the commands. The tool of 0.13.0 still works with this release, and names no computer. The new tool also works with an installation of 0.13.0.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.13.0
 
 - A member connects an AI agent that they run outside Onda. The agent works through a command-line tool and acts as that member. The [guide](https://github.com/onda-learn/onda/blob/v0.13.0/cli/README.md) holds the steps.

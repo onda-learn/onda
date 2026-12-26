@@ -53,6 +53,20 @@ describe('a collection that fails', () => {
   })
 })
 
+// The app of the previous release runs against the new database during an upgrade.
+it('starts for a caller that sends no name of the machine', async () => {
+  const mark = createHash('sha256').update(address).digest('hex')
+  const { data } = await createServiceClient().rpc('start_agent_pairing', {
+    p_code: mark,
+    p_secret_hash: mark,
+    p_address_hash: mark,
+  })
+  expect(data).toBe('ok')
+  const [row] = await sql`select device from public.agent_pairings where code = ${mark}`
+  expect(row!.device).toBeNull()
+  await sql`delete from public.agent_pairings where code = ${mark}`
+})
+
 it('ends a session that is already gone', async () => {
   const service = createServiceClient()
   const member = await newCaller()

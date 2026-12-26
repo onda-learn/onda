@@ -97,14 +97,14 @@ isOneToOne: false
                   ]
                 },"agent_pairings": {
                   Row: {
-                    "address_hash": string,"code": string,"created_at": string,"expires_at": string,"id": string,"member_id": string | null,"secret_hash": string,"status": string,"updated_at": string,"wrong_entries": NonNullable<Json>
+                    "address_hash": string,"code": string,"created_at": string,"device": string | null,"expires_at": string,"id": string,"member_id": string | null,"secret_hash": string,"status": string,"updated_at": string,"wrong_entries": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "address_hash": string,"code": string,"created_at"?: string,"expires_at": string,"id"?: string,"member_id"?: string | null,"secret_hash": string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
+                    "address_hash": string,"code": string,"created_at"?: string,"device"?: string | null,"expires_at": string,"id"?: string,"member_id"?: string | null,"secret_hash": string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
                   }
                   Update: {
-                    "address_hash"?: string,"code"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"member_id"?: string | null,"secret_hash"?: string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
+                    "address_hash"?: string,"code"?: string,"created_at"?: string,"device"?: string | null,"expires_at"?: string,"id"?: string,"member_id"?: string | null,"secret_hash"?: string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
                   }
                   Relationships: [
                     {
@@ -900,7 +900,7 @@ isOneToOne: false
 { Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string,"p_time_zone": string }; Returns: string
                            },
 "start_agent_pairing":
-{ Args: { "p_address_hash": string,"p_code": string,"p_secret_hash": string }; Returns: string
+{ Args: { "p_address_hash": string,"p_code": string,"p_device"?: string,"p_secret_hash": string }; Returns: string
                            },
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string

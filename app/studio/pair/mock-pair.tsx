@@ -10,6 +10,7 @@ export function MockPair({ initial }: { initial: PairStatus }) {
     <PairView
       status={status}
       name="Lan"
+      device="Lan-MacBook (macOS)"
       backHref="/studio/profile"
       homeHref="/studio/home"
       onCheck={() => setStatus('notice')}

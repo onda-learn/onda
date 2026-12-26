@@ -1,6 +1,6 @@
 {
   "name": "@onda-learn/cli",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Work in an Onda installation from the command line, as yourself.",
   "license": "SEE LICENSE IN LICENSE.md",
   "repository": {

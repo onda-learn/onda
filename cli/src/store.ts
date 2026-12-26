@@ -5,7 +5,8 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 export type Session = { accessToken: string; refreshToken: string; expiresAt: string; endsAt: string }
 export type Pending = { secret: string; expiresAt: string; pollSeconds: number }
-export type Entry = { session?: Session; pending?: Pending }
+// `collectedWith` is the hash of the pairing secret that brought the session, so a waiting command knows its own.
+export type Entry = { session?: Session; pending?: Pending; collectedWith?: string }
 export type Entries = Record<string, Entry>
 
 const staleLockMs = 30_000
