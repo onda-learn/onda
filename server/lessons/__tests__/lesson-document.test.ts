@@ -84,6 +84,55 @@ describe('the limits of a save', () => {
   })
 })
 
+describe('a transcript past its raw cap', () => {
+  const issueOf = (transcript: unknown) =>
+    saveLessonSchema.safeParse({ version: 1, activities: [{ kind: 'video', transcript }] }).error?.issues[0]
+
+  it('refuses a long string and a long list and says why', () => {
+    expect(issueOf(long(1_000_001))?.message).toBe('The text is longer than 1,000,000 characters')
+    const passages = Array.from({ length: 20_001 }, (_, start) => ({ start, text: 'a' }))
+    expect(issueOf(passages)?.message).toBe('The list holds more than 20,000 passages')
+  })
+})
+
+describe('the title and the goal', () => {
+  it('are cleared by null and refused when empty', () => {
+    const result = prepare({ title: null, goal: null })
+    expect(result.ok && result.document).toEqual({ title: null, goal: null })
+    expect(saveLessonSchema.safeParse({ version: 1, title: '', goal: '' }).error?.issues).toHaveLength(2)
+  })
+})
+
+describe('the one Slides and the one Quiz of a lesson', () => {
+  const message = 'A lesson takes one Slides and one Quiz. Put the slides or the questions in the one that it has.'
+  const held = (kind: string) => ({
+    id: crypto.randomUUID(),
+    kind,
+    title: null,
+    description: null,
+    content: {},
+    file_id: null,
+    transcript: null,
+    captions: [],
+    questions: [],
+  })
+
+  it.each(['slides', 'quiz'] as const)('refuses a new %s beside another', (kind) => {
+    const one = held(kind)
+    const current = { ...empty, activities: [one] }
+    const added = { kind, ...(kind === 'slides' ? { slides: [{ layout: 'title', title: 'T' }] } : {}) }
+    expect(issuesOf({ activities: [{ id: one.id, kind }, added] }, current)).toEqual([
+      { field: 'activities.1.kind', message },
+    ])
+  })
+
+  it('keeps the ones that an older draft holds, and takes several videos', () => {
+    const activities = [held('quiz'), held('quiz')]
+    const save = [...activities.map(({ id }) => ({ id, kind: 'quiz' as const })), { kind: 'video' as const }]
+    expect(issuesOf({ activities: [...save, { kind: 'video' }] }, { ...empty, activities })).toEqual([])
+  })
+})
+
 describe('the source of a Video', () => {
   const source = (link: string) => ({ activities: [{ kind: 'video' as const, source: { link } }] })
 
@@ -119,5 +168,25 @@ describe('ids', () => {
     const id = crypto.randomUUID()
     expect(issuesOf({ activities: [{ id, kind: 'video' }] })[0]?.field).toBe('activities.0.id')
     expect(issuesOf({ notes: [{ id, text: 'n' }] })[0]?.field).toBe('notes.0.id')
+  })
+})
+
+describe('the text of a transcript', () => {
+  const video = (text: { start: number; text: string }[]) => ({
+    activities: [{ kind: 'video' as const, source: null, transcript: text }],
+  })
+
+  it('refuses a blank passage', () => {
+    const parsed = saveLessonSchema.safeParse({ version: 1, ...video([{ start: 0, text: '  ' }]) })
+    expect(parsed.success).toBe(false)
+  })
+
+  // The database measures its own text of the JSON, which has a space after each colon and comma.
+  it('names the transcript that only the database would find too large', () => {
+    const passages = Array.from({ length: 4700 }, (_, start) => ({ start, text: 'a'.repeat(28) }))
+    expect(Buffer.byteLength(JSON.stringify(passages))).toBeLessThan(256 * 1024)
+    expect(issuesOf(video(passages))).toEqual([
+      { field: 'activities.0.transcript', message: 'The text is larger than 256 KiB' },
+    ])
   })
 })

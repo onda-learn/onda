@@ -255,7 +255,8 @@ describe('a video that a member sends', () => {
     expect((await patch(body.subarray(chunk), chunk, again.data!.upload.headers)).status).toBe(204)
     expect(await link(author, id)).toMatchObject({ success: false, error: 'conflict' })
     expect((await verify(author, id)).success).toBe(true)
-    expect(await link(author, id)).toEqual({ success: false, error: 'not_found' })
+    // The answer to the check can be lost, so the tool must learn that the file has arrived.
+    expect(await link(author, id)).toMatchObject({ success: false, error: 'conflict' })
   })
 
   it('gives a new link to nobody else, and none for a deleted or unknown file', async () => {

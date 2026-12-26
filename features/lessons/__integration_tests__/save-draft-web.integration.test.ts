@@ -124,6 +124,7 @@ describe('saveMemberDraft (E11-REQ-30 to 33)', () => {
         size_bytes: 10,
         status: 'verified',
         verified_at: new Date().toISOString(),
+        created_by: who.id,
       })
     ).id as string
     expect(await save(who, id, 1, named(good))).toEqual({ success: true, data: { version: 2 } })

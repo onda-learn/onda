@@ -152,11 +152,12 @@ export async function requestLink(
 ): Promise<Result<{ id: string; upload: FileUpload }>> {
   const row = await ownRow(deps, memberId, fileId)
   if (!row.success) return row
-  if (row.data.status !== 'pending') return fail('not_found')
+  const arrived = fail('conflict', [{ field: 'id', message: 'The whole file has arrived. Verify it.' }])
+  if (row.data.status !== 'pending') return arrived
   const file: StoredFile = { id: fileId, purpose: row.data.purpose }
   // Storage signs no upload over an object, so a file that has arrived needs its check instead.
   const size = await storedSize(deps.service, file)
-  if (size.success) return fail('conflict', [{ field: 'id', message: 'The whole file has arrived. Verify it.' }])
+  if (size.success) return arrived
   if (size.error !== 'not_found') return size
   const target = await signUpload(deps.service, file)
   return target.success ? ok({ id: fileId, upload: uploadOf(target.data, row.data.media_type) }) : target

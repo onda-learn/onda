@@ -17,14 +17,14 @@ afterEach(() => vi.resetAllMocks())
 describe('pairing actions', () => {
   it.each(['unauthenticated', 'unavailable'])('stops at a %s session', async (error) => {
     requireSession.mockResolvedValue({ success: false, error })
-    expect(await checkCodeAction('BCDF-GHJK')).toEqual({ success: false, error })
+    expect(await checkCodeAction('BCFG-HJKL')).toEqual({ success: false, error })
     expect(answerPairing).not.toHaveBeenCalled()
   })
 
   it('stops a member who is no longer active', async () => {
     requireSession.mockResolvedValue(signedIn)
     requireActiveMember.mockResolvedValue({ success: false, error: 'forbidden' })
-    expect(await answerCodeAction('BCDF-GHJK', 'confirm')).toEqual({ success: false, error: 'forbidden' })
+    expect(await answerCodeAction('BCFG-HJKL', 'confirm')).toEqual({ success: false, error: 'forbidden' })
     expect(answerPairing).not.toHaveBeenCalled()
   })
 
@@ -43,7 +43,7 @@ describe('pairing actions', () => {
     requireSession.mockResolvedValue(signedIn)
     requireActiveMember.mockResolvedValue(active)
     expect(await checkCodeAction('B'.repeat(65))).toEqual({ success: false, error: 'invalid' })
-    expect(await answerCodeAction('BCDFGHJK', 'check' as 'confirm')).toEqual({ success: false, error: 'invalid' })
+    expect(await answerCodeAction('BCFGHJKL', 'check' as 'confirm')).toEqual({ success: false, error: 'invalid' })
     expect(answerPairing).not.toHaveBeenCalled()
   })
 })

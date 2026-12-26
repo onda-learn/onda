@@ -20,7 +20,7 @@ Give an organization its own [installation](../features/installation-and-upgrade
 
 - A Supabase project in a version the [release notes](../../CHANGELOG.md) name. Use a Supabase Cloud project or a [self-hosted stack](https://supabase.com/docs/guides/self-hosting/docker).
 - A server with Docker and Docker Compose.
-- A domain with HTTPS that forwards to port 3000.
+- A domain with HTTPS that forwards to port 3000. The proxy must write the caller's address as the last entry of `X-Forwarded-For`. Onda uses it to limit how often one address [connects an agent](../features/agent-access.md#connecting-an-agent). Keep port 3000 closed to the internet, because a direct caller can invent an address.
 - An SMTP account for sign-in emails.
 - Optional: a key for an OpenAI-compatible AI endpoint, or a local model. Without one, Onda runs without Mây.
 

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import type { Stats } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename, extname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -6,7 +7,7 @@ import { authorised, chooseAddress, normaliseAddress, request, requireVersion, t
 import { CliError, exitCodes, invalid, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
-import { read, store, update, type Pending, type Session } from './store.ts'
+import { drop, read, store, update, type Pending, type Session } from './store.ts'
 import { sendFile, type Upload } from './upload.ts'
 
 export type Context = {
@@ -104,10 +105,23 @@ const changeUploads = <T>(change: (entries: Record<string, Unfinished>) => T) =>
     return change(entries)
   })
 
+// An upload belongs to the member who started it.
+const forgetUploads = (address: string) =>
+  changeUploads((entries) => {
+    for (const key of Object.keys(entries)) if (JSON.parse(key)[0] === address) delete entries[key]
+  })
+
 const verify = (address: string, id: string) =>
   authorised(address, { method: 'POST', path: `/files/${encodeURIComponent(id)}/verify` }, {})
 
-/** The file of a stored upload is no longer there to sign. */
+// A recorder that still writes passes the server's check with a cut file.
+async function unchanged(path: string, start: Stats) {
+  const now = await stat(path).catch(() => null)
+  if (now?.size !== start.size || now.mtimeMs !== start.mtimeMs)
+    throw invalid(`${path} changed while it was sent. Send it again when it no longer changes.`)
+}
+
+/** The installation no longer has the file of a stored upload. */
 class Stale {
   refusal: CliError
 
@@ -117,8 +131,8 @@ class Stale {
 }
 
 /** Sends a video so that the same command can finish it after a stop. */
-async function sendVideo(address: string, path: string, key: string, file: NewFile, operation: Operation) {
-  const forgetUpload = () => changeUploads((entries) => void delete entries[key])
+async function sendVideo(address: string, path: string, start: Stats, file: NewFile, operation: Operation) {
+  const key = JSON.stringify([address, path, start.size, Math.floor(start.mtimeMs)])
   let entry = await changeUploads((entries) => entries[key])
   const save = (change: Partial<Unfinished>) => {
     const next = Object.assign(entry!, change)
@@ -126,10 +140,14 @@ async function sendVideo(address: string, path: string, key: string, file: NewFi
   }
   if (!entry) {
     const made = await authorised<Signed>(address, operation, file)
-    entry = { ...made, savedAt: Date.now() }
-    await save({})
+    // Another first run may have stored its upload meanwhile: both then send the same file.
+    entry = await changeUploads((entries) => (entries[key] ??= { ...made, savedAt: Date.now() }))
   }
   const { id } = entry
+  const forgetUpload = () =>
+    changeUploads((entries) => {
+      if (entries[key]?.id === id) delete entries[key]
+    })
 
   let printed = 0
   await sendFile(path, file.sizeBytes, entry.upload, {
@@ -158,12 +176,14 @@ async function sendVideo(address: string, path: string, key: string, file: NewFi
   })
 
   try {
+    await unchanged(path, start)
     const value = await verify(address, id)
     await forgetUpload()
     return value
   } catch (error) {
-    if (error instanceof CliError && ['not_found', 'invalid'].includes(error.body.error)) await forgetUpload()
-    throw error
+    if (!(error instanceof CliError) || !['not_found', 'invalid'].includes(error.body.error)) throw error
+    await forgetUpload()
+    throw error.body.error === 'not_found' ? new Stale(error) : error
   }
 }
 
@@ -186,17 +206,17 @@ async function fileSend(context: Context): Promise<Outcome> {
   if (!video) {
     const { id, upload } = await authorised<Signed>(address, command.operation!, file)
     await sendFile(path, found.size, upload)
+    await unchanged(path, found)
     return { value: await verify(address, id) }
   }
 
-  const key = JSON.stringify([address, path, found.size, Math.floor(found.mtimeMs)])
   try {
     try {
-      return { value: await sendVideo(address, path, key, file, command.operation!) }
+      return { value: await sendVideo(address, path, found, file, command.operation!) }
     } catch (error) {
       if (!(error instanceof Stale)) throw error
       // Once only: the second try starts with a new file.
-      return { value: await sendVideo(address, path, key, file, command.operation!) }
+      return { value: await sendVideo(address, path, found, file, command.operation!) }
     }
   } catch (error) {
     if (error instanceof Stale) throw error.refusal
@@ -212,9 +232,7 @@ async function fileSend(context: Context): Promise<Outcome> {
 // Only while the entry still holds this secret: a later start must not lose its own.
 const forget = (address: string, secret: string) =>
   update((entries) => {
-    if (entries[address]?.pending?.secret !== secret) return
-    delete entries[address].pending
-    if (!entries[address].session) delete entries[address]
+    if (entries[address]?.pending?.secret === secret) drop(entries, address, 'pending')
   })
 
 const expired = () =>
@@ -223,6 +241,9 @@ const expired = () =>
     message: 'The code expired or was already used. Start again.',
     next: startAgain,
   })
+
+// A pairing abandoned for another address would make a bare finish ambiguous.
+const finishAt = (address: string) => `onda connect finish --at ${address}`
 
 async function connectStart({ command, arguments: [given] }: Context): Promise<Outcome> {
   const address = normaliseAddress(given!)
@@ -234,7 +255,7 @@ async function connectStart({ command, arguments: [given] }: Context): Promise<O
   })
   const page = new URL(pairing.path, address).href
   return {
-    value: { code: pairing.code, page, expiresAt, next: 'onda connect finish' },
+    value: { code: pairing.code, page, expiresAt, next: finishAt(address) },
     note: `Open ${page}, sign in and enter ${pairing.code}.`,
   }
 }
@@ -265,6 +286,7 @@ async function connectFinish({ command, options }: Context): Promise<Outcome> {
       await update((entries) => {
         entries[address] = { session: answer.session }
       })
+      await forgetUploads(address)
       const who = await authorised<{ member: unknown; version: string }>(address, { method: 'GET', path: '/session' })
       return { value: { status: 'connected', member: who.member, version: who.version, address } }
     }
@@ -278,7 +300,7 @@ async function connectFinish({ command, options }: Context): Promise<Outcome> {
     }
     if (Date.now() + pollSeconds * 1000 > until)
       return {
-        value: { status: 'waiting', address, next: 'onda connect finish' },
+        value: { status: 'waiting', address, next: finishAt(address) },
         note: 'Still waiting for the code to be confirmed.',
       }
     await sleep(pollSeconds * 1000)
@@ -297,9 +319,8 @@ async function sessionEnd({ command, options }: Context): Promise<Outcome> {
       message: `The sign-in is removed from this machine, but ${address} could not be told. ${error.message}`,
     })
   } finally {
-    await update((entries) => {
-      delete entries[address]
-    })
+    await update((entries) => drop(entries, address, 'session'))
+    await forgetUploads(address)
   }
   return { value: { status: 'signed_out', address } }
 }

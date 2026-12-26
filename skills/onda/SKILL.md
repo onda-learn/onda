@@ -25,7 +25,7 @@ Run `onda session show` first. When it names the person, they are connected alre
 1. Ask the person for the address of their Onda if you do not know it. Never guess one.
 2. Run `onda connect start <address>`. It returns at once with a code and a page.
 3. Show the person the code and the page. Ask them to sign in to Onda in their browser, enter the code there and confirm.
-4. Run `onda connect finish`. It waits up to 90 seconds. While the status is `waiting`, run it again.
+4. Run the command that `next` holds: `onda connect finish --at <address>`. It waits up to 90 seconds. While the status is `waiting`, run it again.
 5. Tell the person whose name came back, and on which installation.
 
 A code works once, for 10 minutes. When Onda refuses it, start again from step 2. When the person declined, stop.
@@ -34,7 +34,7 @@ Never ask for a password or a sign-in code. Never open, print or copy the file t
 
 ## Write a lesson
 
-A lesson teaches one goal. It holds videos or slides, and at least one quiz. The person's material is the only source of facts. You may word the slides, the choices and the explanations yourself. Add no fact that the material lacks, and ask when something is missing. When a video and its transcript do not seem to belong together, say so.
+A lesson teaches one goal. It holds videos, one Slides or both, and one Quiz. Put every question in that Quiz. The person's material is the only source of facts. You may word the slides, the choices and the explanations yourself. Add no fact that the material lacks, and ask when something is missing. When a video and its transcript do not seem to belong together, say so.
 
 1. `onda lesson create` starts an empty draft and returns its `id` and `version`. Name the lesson's `language` in the input when it differs from the person's own.
 2. Send each slide picture with `onda file send <path> --for slide_image`. Use the `id` that it prints as the slide's `image.fileId`, with an `alt` text that says what the picture shows.

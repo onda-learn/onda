@@ -81,3 +81,9 @@ export function store<E extends object>(name: string) {
 }
 
 export const { read, update } = store<Entries>('sessions')
+
+/** Signing out or ending a pairing must not lose the other half of an entry. */
+export function drop(entries: Entries, address: string, key: keyof Entry) {
+  delete entries[address]?.[key]
+  if (!entries[address]?.session && !entries[address]?.pending) delete entries[address]
+}

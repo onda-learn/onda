@@ -14,7 +14,8 @@ function seconds(h?: string, m?: string, s?: string, ms?: string): number | null
 
 const clean = (line: string) =>
   line
-    .replace(/<[^>]*>/g, '')
+    // `[^<>]`, not `[^>]`: a long run of `<` must not be rescanned from each one.
+    .replace(/<[^<>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -31,6 +32,9 @@ export function parseTranscript(input: string): TranscriptResult {
   const found: { start: number; lines: string[] }[] = []
   let open: (typeof found)[number] | null = null
   let inCue = false
+  // Built once: a search from each line would be quadratic.
+  const nextFull: string[] = []
+  for (let i = lines.length - 2; i >= 0; i--) nextFull[i] = lines[i + 1] || nextFull[i + 1]!
 
   lines.forEach((line, i) => {
     if (line === '') {
@@ -38,8 +42,9 @@ export function parseTranscript(input: string): TranscriptResult {
       return
     }
     const c = cue.exec(line)
-    const a = alone.exec(line)
-    const t = inline.exec(line)
+    // A cue file marks each time with an arrow, so any other time in it is speech.
+    const a = inCue ? null : alone.exec(line)
+    const t = inCue ? null : inline.exec(line)
     const start = c
       ? seconds(c[1], c[2], c[3], c[4])
       : a
@@ -54,7 +59,7 @@ export function parseTranscript(input: string): TranscriptResult {
       return
     }
     // A bare number before a cue's time line is the cue number, not speech.
-    const next = lines.slice(i + 1).find((l) => l !== '')
+    const next = nextFull[i]
     if (/^\d+$/.test(line) && next !== undefined && cue.test(next)) {
       open = null
       return

@@ -2,6 +2,7 @@ node_modules
 .next
 .git
 cli
+skills
 .env*
 !.env.example
 _bmad

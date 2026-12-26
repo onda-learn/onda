@@ -61,7 +61,8 @@ async function call(
     throw failed(0, `Cannot reach the file storage at ${url.origin}.`)
   }
   const { status } = response
-  if (status >= 500 || (status >= 300 && status < 400))
+  // 423: storage locks an upload while it finishes it.
+  if (status >= 500 || status === 423 || (status >= 300 && status < 400))
     throw failed(status, `The file storage at ${url.origin} answered with status ${status}.`)
   if (status >= 400)
     throw new StorageError(
@@ -177,7 +178,7 @@ export async function sendFile(path: string, size: number, upload: Upload, resum
           target = undefined
           continue
         }
-        if (!(gone || status === 0 || status === 409 || status >= 500)) throw error
+        if (!(gone || status === 0 || status === 409 || status === 423 || status >= 500)) throw error
         if (failures === retries) throw unreachable(error.message)
         await sleep(firstWaitMs * 2 ** failures++)
         offset = undefined

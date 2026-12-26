@@ -1,5 +1,11 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
-import { createClient, isAuthRetryableFetchError, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import {
+  createClient,
+  isAuthApiError,
+  isAuthSessionMissingError,
+  type Session,
+  type SupabaseClient,
+} from '@supabase/supabase-js'
 import { fail, ok, type Result } from '@/server/result'
 import { supabaseSettings } from '@/server/settings/supabase'
 import type { Database } from '@/server/supabase/database.types'
@@ -10,9 +16,19 @@ export type PairingAnswer = 'check' | 'confirm' | 'decline'
 export type ToolSession = { accessToken: string; refreshToken: string; expiresAt: string; endsAt: string }
 type Service = SupabaseClient<Database>
 
-// Without vowels a code never spells a word.
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'
+// Without vowels a code never spells a word. A Vietnamese Telex keyboard rewrites w and dd.
+const LETTERS = 'BCFGHJKLMNPQRSTVXZ'
 const SESSION_DAYS = 30
+// Only these mean the sign-in is gone. The tool deletes it on `unauthenticated`, so an outage must not answer that.
+const SIGN_IN_GONE = new Set([
+  'refresh_token_not_found',
+  'refresh_token_already_used',
+  'session_not_found',
+  'session_expired',
+  'user_not_found',
+  'user_banned',
+  'validation_failed',
+])
 
 const sha256 = (text: string) => createHash('sha256').update(text).digest('hex')
 
@@ -42,7 +58,10 @@ export async function startPairing(service: Service, address: string) {
       const message = 'This address started too many pairings. Try again in an hour.'
       return fail('daily_limit', [{ field: 'address', message }])
     }
-    if (data === 'full') return fail('unavailable')
+    if (data === 'full') {
+      const message = 'This Onda started too many pairings in the last hour. Try again in an hour.'
+      return fail('daily_limit', [{ field: 'installation', message }])
+    }
     if (data === 'ok') {
       return ok({
         code: `${code.slice(0, 4)}-${code.slice(4)}`,
@@ -62,9 +81,12 @@ export async function answerPairing(
   code: string,
   answer: PairingAnswer,
 ): Promise<Result<{ status: 'waiting' | 'confirmed' | 'declined' }>> {
+  const letters = code.toUpperCase().replace(/[^A-Z]/g, '')
+  // An incomplete entry is no guess, so it counts as no wrong entry.
+  if (letters.length !== 8) return fail('not_found')
   const { data, error } = await service.rpc('answer_agent_pairing', {
     p_member: memberId,
-    p_code: code.toUpperCase().replace(/[^A-Z]/g, ''),
+    p_code: letters,
     p_answer: answer,
   })
   if (error) return failure('answer', error)
@@ -105,19 +127,12 @@ async function withEnd(service: Service, session: Session, first: boolean): Prom
   })
 }
 
-export async function collectPairing(
-  service: Service,
-  secret: string,
-): Promise<Result<{ status: 'waiting' | 'declined' } | { status: 'connected'; session: ToolSession }>> {
-  const claim = await service.rpc('claim_agent_pairing', { p_secret_hash: sha256(secret) })
-  if (claim.error) return failure('claim', claim.error)
-  const row = claim.data[0]
-  if (!row) return fail('not_found')
-  if (row.status !== 'confirmed') return ok({ status: row.status as 'waiting' | 'declined' })
+// The steps after the claim.
+async function signIn(service: Service, memberId: string): Promise<Result<ToolSession>> {
   // The sign-in service knows nothing of suspension, so this check comes first.
-  const active = await isActive(service, row.member_id)
+  const active = await isActive(service, memberId)
   if (!active.success) return active
-  const user = await service.auth.admin.getUserById(row.member_id)
+  const user = await service.auth.admin.getUserById(memberId)
   if (user.error) return failure('user', user.error)
   // Creating a link sends no email. A second link cancels the first, so it is verified at once.
   const link = await service.auth.admin.generateLink({ type: 'magiclink', email: user.data.user.email! })
@@ -128,13 +143,39 @@ export async function collectPairing(
   })
   if (verified.error || !verified.data.session) return failure('verify', verified.error ?? { message: 'no session' })
   const session = await withEnd(service, verified.data.session, true)
-  return session.success ? ok({ status: 'connected', session: session.data }) : session
+  // No session stays without an end.
+  if (!session.success) await endSession(service, verified.data.session.access_token)
+  return session
+}
+
+export async function collectPairing(
+  service: Service,
+  secret: string,
+): Promise<Result<{ status: 'waiting' | 'declined' } | { status: 'connected'; session: ToolSession }>> {
+  const secretHash = sha256(secret)
+  const claim = await service.rpc('claim_agent_pairing', { p_secret_hash: secretHash })
+  if (claim.error) return failure('claim', claim.error)
+  const row = claim.data[0]
+  if (!row) return fail('not_found')
+  if (row.status !== 'confirmed') return ok({ status: row.status as 'waiting' | 'declined' })
+  const session = await signIn(service, row.member_id)
+  if (session.success) return ok({ status: 'connected', session: session.data })
+  // An outage must not spend the pairing: the next poll tries again.
+  if (session.error === 'unavailable') {
+    const { error } = await service
+      .from('agent_pairings')
+      .update({ status: 'confirmed', updated_at: new Date().toISOString() })
+      .eq('secret_hash', secretHash)
+      .eq('status', 'used')
+    if (error) failure('release', error)
+  }
+  return session
 }
 
 export async function renewSession(service: Service, refreshToken: string): Promise<Result<{ session: ToolSession }>> {
   const { data, error } = await freshClient().auth.refreshSession({ refresh_token: refreshToken })
-  if (error) return isAuthRetryableFetchError(error) ? failure('refresh', error) : fail('unauthenticated')
-  if (!data.session) return fail('unauthenticated')
+  if (isAuthApiError(error) && SIGN_IN_GONE.has(error.code ?? '')) return fail('unauthenticated')
+  if (error || !data.session) return failure('refresh', error ?? { message: 'no session' })
   const active = await isActive(service, data.session.user.id)
   if (!active.success) return fail(active.error === 'forbidden' ? 'unauthenticated' : 'unavailable')
   const session = await withEnd(service, data.session, false)
@@ -144,5 +185,5 @@ export async function renewSession(service: Service, refreshToken: string): Prom
 // Ends the session of this token and no other one of the member.
 export async function endSession(service: Service, accessToken: string): Promise<Result<Record<string, never>>> {
   const { error } = await service.auth.admin.signOut(accessToken, 'local')
-  return error ? failure('end session', error) : ok({})
+  return error && !isAuthSessionMissingError(error) ? failure('end session', error) : ok({})
 }

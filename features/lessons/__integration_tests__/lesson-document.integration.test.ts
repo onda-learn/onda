@@ -78,7 +78,15 @@ describe('creating a draft', () => {
   it('stores one empty draft, and returns it again for the same id', async () => {
     const id = crypto.randomUUID()
     const first = data(await create(c.member, id, 'vi'))
-    expect(first).toMatchObject({ id, version: 1, status: 'draft', language: 'vi', activities: [], title: '' })
+    expect(first).toMatchObject({
+      id,
+      version: 1,
+      status: 'draft',
+      language: 'vi',
+      activities: [],
+      title: null,
+      goal: null,
+    })
     expect(first.path).toBe(`/lessons/${id}`)
     expect(data(await create(c.member, id, 'en'))).toEqual(first)
     expect(await create(c.other, id)).toEqual({ success: false, error: 'conflict' })
@@ -122,7 +130,6 @@ describe('saving a draft', () => {
           { ...quiz, questionsShown: 2, questions: [question('A?'), question('B?')] },
           { ...video, source: { link: 'https://vimeo.com/76979871' } },
           slides,
-          quiz,
         ],
         flashcards: [{ front: 'F', back: 'B' }],
         notes: [{ text: 'Source' }],
@@ -131,7 +138,7 @@ describe('saving a draft', () => {
     expect(saved).toEqual({ version: 2, unmet: [] })
     const lesson = data(await read(c.member, id))
     const activities = lesson.activities as Any[]
-    expect(activities.map((a) => a.kind)).toEqual(['video', 'quiz', 'video', 'slides', 'quiz'])
+    expect(activities.map((a) => a.kind)).toEqual(['video', 'quiz', 'video', 'slides'])
     expect(activities[0]).toMatchObject({ title: 'One', description: 'First', source: video.source })
     expect(activities[1]).toMatchObject({ questionsShown: 2, questions: [{ prompt: 'A?' }, { prompt: 'B?' }] })
     expect(activities[1].questions[0].choices[0]).toMatchObject({ correct: true, explanation: 'It invites a story.' })
@@ -310,6 +317,44 @@ describe('saving a draft', () => {
     expect(data(await save(c.member, id, { version: 2, title: 'Two' })).version).toBe(3)
   })
 
+  it('keeps a picture that nobody sent when its Slides is made anew, and frees the language of a removed Video', async () => {
+    const id = await draft()
+    const fileId = (
+      await insert('files', {
+        purpose: 'slide_image',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 1,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+      })
+    ).id as string
+    const image = { file_id: fileId, alt: 'A door' }
+    await insert('lesson_activities', {
+      lesson_id: id,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ ...slides.slides[0]!, id: crypto.randomUUID(), image }] },
+    })
+    const [held] = await parts(id)
+    const captioned = { ...video, captions: [{ language: 'vi', text: [{ start: 0, text: 'Chao' }] }] }
+    data(await save(c.member, id, { version: 1, activities: [{ id: held.id, kind: 'slides' }, captioned] }))
+    const again = { ...slides, slides: [{ ...slides.slides[0]!, image: { fileId, alt: 'A door' } }] }
+    data(await save(c.member, id, { version: 2, language: 'vi', activities: [again] }))
+    const after = await parts(id)
+    expect(after).toHaveLength(1)
+    expect(after[0].id).not.toBe(held.id)
+    expect(after[0].slides[0].image).toEqual({ fileId, alt: 'A door' })
+  })
+
+  it('names a character that cannot be stored as a fault of the input', async () => {
+    const id = await draft()
+    expect(await save(c.member, id, { version: 1, notes: [{ text: 'a\u0000b' }] })).toMatchObject({
+      success: false,
+      error: 'invalid',
+    })
+  })
+
   it('keeps the picture of a slide that moves to another activity', async () => {
     const id = await draft()
     const fileId = (
@@ -324,11 +369,19 @@ describe('saving a draft', () => {
       })
     ).id
     const [slide] = slides.slides
-    const pictured = { ...slides, slides: [{ ...slide!, image: { fileId, alt: 'A door' } }] }
-    data(await save(c.member, id, { version: 1, activities: [pictured, slides] }))
+    // A save takes one Slides; an older draft may hold two.
+    const deck = (position: number, image?: object) =>
+      insert('lesson_activities', {
+        lesson_id: id,
+        kind: 'slides',
+        position,
+        content: { slides: [{ ...slide!, id: crypto.randomUUID(), image }] },
+      })
+    await deck(1, { file_id: fileId, alt: 'A door' })
+    await deck(2)
     const [from, to] = await parts(id)
     const moved = { ...slide!, id: from.slides[0].id }
-    data(await save(c.member, id, { version: 2, activities: [{ id: to.id, kind: 'slides', slides: [moved] }] }))
+    data(await save(c.member, id, { version: 1, activities: [{ id: to.id, kind: 'slides', slides: [moved] }] }))
     expect((await parts(id))[0].slides[0].image).toEqual({ fileId, alt: 'A door' })
   })
 
