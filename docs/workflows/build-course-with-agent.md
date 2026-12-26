@@ -7,7 +7,7 @@ updated: 2026-12-26
 description: "How a member has their own AI agent write lessons from existing material and build a course from them."
 audience: [learner, admin]
 shipped: false
-related: [README.md, ../features/agent-access.md, ../features/lesson-publication.md, ../features/courses.md, share-lesson.md, review-shared-lesson.md]
+related: [README.md, connect-agent.md, ../features/agent-access.md, ../features/lesson-publication.md, ../features/courses.md, share-lesson.md, review-shared-lesson.md]
 tags: [agents, authoring, courses]
 ---
 
@@ -19,20 +19,19 @@ Turn existing material into lessons and a course through an [agent that acts as 
 
 ## Planned: prerequisites
 
-- The member is active and runs an AI agent with the command-line tool.
+- The member has [connected their agent](connect-agent.md).
 - The member has the material: for each lesson a video link or file, and the questions with their answers and explanations.
 
 ## Planned: flow
 
-1. The member signs in from the tool to their installation.
-2. The member gives the agent the material and names the course.
-3. The agent writes each lesson as a draft.
-4. Onda tells the agent what each draft still lacks. The agent corrects the draft.
-5. The member tries the drafts in Onda as a learner.
-6. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
-7. The agent creates the course, arranges the lectures and places the lessons.
-8. The member tells the agent to publish the course. A new course is for invited members.
-9. To reach every member, the owner asks to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.
+1. The member gives the agent the material and names the course.
+2. The agent writes each lesson as a draft.
+3. Onda tells the agent what each draft still lacks. The agent corrects the draft.
+4. The member tries the drafts in Onda as a learner.
+5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
+6. The agent creates the course, arranges the lectures and places the lessons.
+7. The member tells the agent to publish the course. A new course is for invited members.
+8. To reach every member, the owner asks to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.
 
 ## Planned: sequence
 

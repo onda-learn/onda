@@ -20,7 +20,7 @@ companions:
 
 # Onda for agents architecture spine
 
-This spine binds the epics of [Onda for agents](../prd-onda-for-agents/prd-onda-for-agents.md): connect an agent (E14), lessons (E15), courses (E16) and accounts (E17). It adds to the [V1 spine](../../initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) and continues its decision numbers. The code was read on 2026-12-26. A [spike](spike-member-token.md) tested the sign-in path on a local installation.
+This spine binds the epics of [Onda for agents](../prd-onda-for-agents/prd-onda-for-agents.md): connect an agent (E14), lessons (E15), courses (E16) and accounts (E17). It adds to the [V1 spine](../../initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) and continues its decision numbers. The code was read on 2026-12-26. A [spike](spike-member-token.md) tested the token path and the pairing path on a local installation.
 
 ## Table of Contents
 
@@ -54,6 +54,7 @@ What the code holds today:
 
 - Onda has two route handlers: the health check and the email-link callback. Nothing accepts a Bearer token.
 - Every sign-in runs through a Server Action that sets cookies. The installation chooses a password or an email code.
+- The screens sign out one session, not every session of the member.
 - The lesson services take a database client as an argument, so a route handler can call them. They still lack three things: an id made by the caller, a way to save flashcards and notes, and any video field.
 - No member-facing code writes a video source, a transcript or a caption. Only the starter loader does. The access rules already let the author write them.
 - No application code creates or arranges a course. The tables and the access rules exist. Postgres functions exist for status, audience and joining, and none arranges lectures or lessons.
@@ -65,7 +66,7 @@ What the code holds today:
 
 | Signal | Epics | Settled by |
 | --- | --- | --- |
-| Every request must resolve the same member the same way. | E14, E15, E16, E17 | AD-15 |
+| Every request must resolve the same member the same way. | E14, E15, E16, E17 | AD-15, AD-16 |
 | A handler and a screen must apply the same rule. | E15, E16 | AD-14 |
 | An installation can be older than the tool. | E14, E15, E16 | AD-17 |
 | An agent repeats a request after a timeout. | E15, E16 | Conventions |
@@ -90,12 +91,12 @@ flowchart LR
 
 | Layer | Holds | Never holds |
 | --- | --- | --- |
-| Tool | Arguments, the stored sign-in, output | A rule, a schema of the API, a database call |
+| Tool | Arguments, the stored session, output | A rule, a schema of the API, a database call |
 | Route handler | Member resolution, input validation, the result shape | A rule, a query |
 | Service function | The rule checks that live in TypeScript | A cookie, a header |
 | Postgres | Access rules and atomic writes | — |
 
-- **Ownership.** No new core entity. Lessons, courses and files keep their owners.
+- **Ownership.** One new entity, the pairing. Only the server reads and writes it. Lessons, courses and files keep their owners.
 - **Identity.** One member per request, proven by an access token of the installation's own sign-in service.
 - **Audit.** Onda records an action as the member's. It does not record that an agent made it.
 - **Telemetry.** No goal needs a counter. Sessions and the operator guide measure both goals.
@@ -135,21 +136,29 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 - **Why:** Meets member identity (INV-11) and no other credential (INV-13). The spike read the same rows through a token client and through a session.
 - **Why:** A handler that ignores cookies cannot be driven by a page in the member's browser.
 
-### AD-16 — Sign-in passes through the installation
+### AD-16 — The tool signs in with a pairing code
 
 - **Binds:** E14
-- **Prevents:** A personal-token table, a minted token, or a tool that needs the address and key of the sign-in service.
-- **Rule:** The tool signs in through `/api/v1` with the installation's own method: a password or an email code.
-- **Rule:** The API returns the access token and the refresh token of the sign-in service. The tool renews the access token through the API.
-- **Rule:** The person types the password or the code into the tool's own prompt. The tool takes no secret as an argument and prints none.
-- **Rule:** The tool stores the tokens in one file that only its user can read, one entry per installation address.
+- **Prevents:** A password typed outside the browser, a personal-token table, or a tool that needs the address and key of the sign-in service.
+- **Rule:** The tool asks the API for a pairing. It gets a short code for the person and a long secret for itself.
+- **Rule:** The member opens Onda in a browser, signs in as usual, types the code and confirms. The server records that member on the pairing.
+- **Rule:** The tool polls the API with its secret. After the confirmation, the server creates a new session for that member through the sign-in service and returns its tokens once.
+- **Rule:** The server checks that the member is active, then creates the sign-in link and verifies it in one step.
+- **Rule:** The service client gains two steps beyond AD-3: it keeps the pairing row, and it creates that session. The member id comes from the verified browser session.
+- **Rule:** A pairing works once and for a short time. The [feature page](../../../docs/features/agent-access.md) holds the limits.
+- **Rule:** The member types the code. No link carries it.
+- **Rule:** The tool stores the tokens in one file that only its user can read, one entry per installation address. It renews the access token through the API.
 - **Rule:** Signing out revokes the refresh token and deletes the entry.
-- **Rule:** The tool sends a sign-in or a token over HTTPS only, except to the local machine. It follows no redirect.
+- **Rule:** The tool sends its secret or a token over HTTPS only, except to the local machine. It follows no redirect.
 - **Rule:** The tool locks the file while it renews a token, and replaces the file in one step.
-- **Why:** Meets one installation (INV-14): the tool knows one address. The installation's rules on who may sign in apply unchanged.
-- **Why:** A personal token would need a table, a screen and a way to act as the member without that member's session. That last step breaks AD-3.
-- **Why:** A redirect could carry a password to another host. A refresh token works once, so two commands that renew together would end the session.
-- **Why:** The agent runs as the same user and can read the file. The design keeps the password and the code from the agent, not the session.
+- **Why:** An agent can start the sign-in and wait. The password and the sign-in code never leave the browser. It works when the tool runs on a remote machine.
+- **Why:** Meets one installation (INV-14): the tool knows one address.
+- **Why:** The spike created a separate session this way, with no password and no email. A second link for the same member cancels the first, so the two calls run together.
+- **Why:** The sign-in service creates a session for a suspended member too. The active check must come first.
+- **Why:** A code inside a link would let a stranger send a member a ready approval.
+- **Why:** A personal token would live for months. A session ends when the member signs out of the tool.
+- **Why:** A refresh token works once, so two commands that renew together would end the session.
+- **Why:** The agent runs as the same user and can read the file. The design keeps the password from the agent, not the session.
 
 ### AD-17 — One version of the API, and additive change only
 
@@ -216,9 +225,11 @@ Nothing new enters the application. Versions come from `package.json` on 2026-12
 
 ```text
 app/api/v1/
-  session/            sign in, renew, sign out, who am I   (E14)
+  pairings/           start a pairing, collect its session   (E14)
+  session/            renew, sign out, who am I   (E14)
   lessons/            (E15)
   courses/            (E16)
+app/…/pair/           the page where a member confirms a code   (E14)
 server/api/
   member-from-request.ts   verify the token, build the member client
   respond.ts               result shape and HTTP status
@@ -230,19 +241,21 @@ cli/
 ```
 
 - **Deployment.** The API ships in the same image. An installation gains it by upgrading. No new setting.
-- **Sign-in limits.** The sign-in service limits attempts per address. Sign-in through Onda may reach it from one address, so one caller could use up the limit of all. The screens share this today. Not tested. [ASSUMPTION: this is enough for a first release]
+- **Sign-in limits.** The sign-in service allows 30 verifications in five minutes per address. Every pairing verifies from the server's address, so the limit caps pairings for the whole installation. Email-code sign-in on the screens shares it. Not tested. [ASSUMPTION: this is enough for a first release]
+- **Starting a pairing needs no sign-in.** The API limits how many pairings one address starts, and removes expired ones.
+- **A browser sign-out leaves the tool signed in.** The screens sign out one session only. A member ends a tool's access from the tool, and has no way to do it from Onda (OQ-20).
 - **Token life.** An access token lasts one hour. It works until it expires, also after sign-out. The tool renews it with the refresh token. [ASSUMPTION: the maintainer accepts that hour]
 - **Suspension.** A suspended member's token passes the claim check. The active-member check of AD-15 refuses it, and access rules return nothing.
 - **Cost.** No metered dependency.
 - **Verification.** Each operation has an integration test per kind of caller. The tool has a test that runs against the local installation.
 
-No new entity, so no diagram of entities.
+One new entity, the pairing. It relates to one member, so it needs no diagram. The `arch-epic` of E14 designs its table and its data-model page.
 
 ## Contract index
 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
-| Session operations | Planned | E14 | The `arch-epic` of E14 |
+| Pairing and session operations | Planned | E14 | The `arch-epic` of E14 |
 | Lesson operations | Planned | E15 | The `arch-epic` of E15 |
 | Course operations | Planned | E16 | The `arch-epic` of E16 |
 | The tool's command list | Planned | E14 | The tool's own JSON description |
@@ -251,7 +264,7 @@ No new entity, so no diagram of entities.
 
 | Epic | Where it lives | Governed by |
 | --- | --- | --- |
-| E14 Connect an agent | `app/api/v1/session/`, `server/api/`, `cli/` | AD-14 to AD-18 |
+| E14 Connect an agent | `app/api/v1/pairings/`, `app/api/v1/session/`, the confirmation page, `server/api/`, `cli/` | AD-14 to AD-18 |
 | E15 Write a lesson | `app/api/v1/lessons/`, `features/lessons/services/` | AD-14, AD-15, AD-17, AD-19 |
 | E16 Build a course | `app/api/v1/courses/`, new `features/courses/services/` | AD-14, AD-15, AD-17, AD-19 |
 | E17 Manage accounts | Stub | Open question below |
@@ -265,10 +278,11 @@ No new entity, so no diagram of entities.
 | Size limits and checks for a video file, and whether an upload resumes | E15 | E15 starts |
 | Whether the tool reads the starter course folder as its input format | E15, E16 | E15 starts |
 | The published name of the tool's package, and where a member gets it | E14 | Before the first release of the tool |
-| Sign-in through a browser, so that an agent can start it | Maintainer | People find the terminal prompt a burden |
+| The fields of a pairing, the form of its code and how the tool polls | E14 | E14 starts |
 | An MCP server over the same service functions | Maintainer | Members use agents that have no terminal |
 
 ## Open questions
 
 - **Operator identity.** The operator is not a role in Onda. E17 needs the maintainer to decide how an agent acts as the operator (OQ-17).
+- **Ending a tool's access from Onda.** A member who loses a machine cannot end its session. The maintainer decides whether E14 adds that (OQ-20).
 - **Approval before publication.** The maintainer decides how human approval (INV-9) applies to a member's own agent (OQ-19). E15 needs it.

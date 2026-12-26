@@ -9,7 +9,7 @@ updated: 2026-12-26
 
 **Question.** Can a program outside the browser act as a signed-in member through a Bearer token, with the same access as that member's session?
 
-**Answer.** Yes. Both sign-in methods work from a terminal, and a token client reads exactly what the session reads.
+**Answer.** Yes. A token client reads exactly what the session reads. A [second run](#second-run-a-session-for-a-pairing) tested the pairing code that the design now uses.
 
 The spike ran on 2026-12-26 against a local installation at version 0.12.0. It used a throwaway script and one throwaway route handler. Neither is in the repository.
 
@@ -36,12 +36,40 @@ The spike ran on 2026-12-26 against a local installation at version 0.12.0. It u
 - **The token client works.** Build it with the publishable key and the token as the `Authorization` header, with no stored session and no automatic renewal. This supports AD-15.
 - **The claim check is not enough.** It passes for a suspended member and for a signed-out one. The handler must also check that the member is active, as AD-15 says. Access rules already return nothing to a suspended member.
 - **Sign-out is not instant.** An access token works for up to one hour after sign-out. A check against the sign-in service on each request would close that hour at the cost of one more call. The spine accepts the hour.
-- **The tool needs no browser** for either sign-in method. This supports AD-16.
-- **The tool must not assume a code length.** The installation sets it.
+- **Typing a password or a code into the tool works**, for both sign-in methods. The design does not use it: see the second run.
 - **The existing session check takes no token.** It reads the cookie session. The module of AD-15 passes the token to the claim check itself.
+
+## Second run: a session for a pairing
+
+**Question.** After a member confirms a pairing in the browser, can the server create a separate session for that member, with no password and no email?
+
+**Answer.** Yes. The server asks the sign-in service for a sign-in link with the service key, then verifies the link's token itself.
+
+| Check | Observed |
+| --- | --- |
+| Creating the link | No email is sent. |
+| Verifying the link's token from the server | A new session with its own id. It lasts 3,600 seconds and has a refresh token. |
+| Rows the new session reads, against the browser session | Equal: 2,071 lessons each |
+| Renewing one session | The other still renews. |
+| Signing out of one session | The other still renews and reads. |
+| Signing out of every session of the member | The tool's session can no longer renew. |
+| Verifying the same token twice | Refused |
+| A second link for the same member | Cancels the first |
+| A suspended member | The sign-in service still creates a session. It reads 0 rows. |
+| How long an unused token lasts | 3,600 seconds by setting. Not tested. |
+| Verifications allowed | 30 in five minutes per address, by setting |
+
+What it means for the design:
+
+- **Pairing works without a new credential.** This supports AD-16.
+- **Check the member first.** The sign-in service knows nothing about suspension.
+- **Create and verify together.** Two pairings of one member that overlap would otherwise cancel each other.
+- **The tool's session is its own.** A sign-out in the browser leaves it alone, because the screens sign out one session.
 
 ## Not tested
 
+- The sign-in link with email sign-in turned off on the sign-in service. A password installation needs email sign-in on today.
+- A hosted sign-in service. Both runs used the local stack.
+
 - A video upload through a signed link.
-- A self-hosted sign-in service. The spike used the local stack only.
 - A tool on Windows.

@@ -103,6 +103,7 @@ The [V1 invariants](../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#invarian
 | Installation | One organization's Onda, at its own address and version | — | The organization |
 | API | The public HTTP contract of an installation | Versions | The installation |
 | Tool | The command-line program a member's agent runs | Signed in, signed out | The member's machine |
+| Pairing | A short-lived request to connect a tool, which a member confirms with a code | Waiting, confirmed, used, expired | The installation |
 | Sign-in | The proof that the tool acts as one member on one installation | Active, ended | The installation and the member's machine |
 | Skill | The instructions that teach an agent to use the tool | — | Ships with the tool |
 | Lesson | As in V1 | Draft, waiting for review, declined, published | The installation |
@@ -120,13 +121,13 @@ flowchart LR
 | Seam | What crosses | Owner of the other side |
 | --- | --- | --- |
 | The member's agent | Commands in, results out. What the agent reads leaves Onda. | The member |
-| Sign-in service | The installation's sign-in method: a password or an email code | The installation |
+| Sign-in service | A new session for a member who confirmed a pairing | The installation |
 | Video host | A link to a video | The host |
 
 ## Journeys
 
-- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. The maintainer signs in from the tool to an installation, and their agent then acts as the maintainer (E14). The agent writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). The maintainer asks to open the course to everyone, and an admin approves. Every member can then learn the course.
-- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. The member signs in from the tool (E14). Their agent writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
+- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. The agent starts a pairing with an installation. The maintainer confirms its code in Onda, and the agent then acts as the maintainer (E14). The agent writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). The maintainer asks to open the course to everyone, and an admin approves. Every member can then learn the course.
+- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. The member confirms their agent's pairing code (E14). The agent writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
 
 ```mermaid
 flowchart LR
@@ -153,7 +154,7 @@ Each epic ships its part of the API, the tool and the skill together.
 
 ### E14: Connect an agent
 
-Owns agent access (CAP-15). A member signs in from the tool to an installation they name, and signs out.
+Owns agent access (CAP-15). A member connects the tool to an installation they name by confirming a pairing code in Onda, and signs the tool out.
 Check that the tool names the member and the installation's version, and that a signed-out tool can do nothing.
 Moves course by agent (OKR-8). Needs nothing from another epic.
 
@@ -183,15 +184,17 @@ Owns accounts by agent (CAP-18). Later. Thin until its inception.
 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
-| OQ-15 | **Sign-in from a terminal** — Settled: the tool reuses the installation's sign-in method. See [AD-16](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-16--sign-in-passes-through-the-installation). | Settled |
+| OQ-15 | **Sign-in from a terminal** — Settled: the member confirms a pairing code in Onda, and the tool gets a session of its own. See [AD-16](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-16--the-tool-signs-in-with-a-pairing-code). | Settled |
 | OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. E14 decides where a member gets them. See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
 | OQ-17 | **Operator identity** — The operator manages accounts and is not a role in Onda. How does an agent act as the operator? | Maintainer, before E17 |
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
 | OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Is a person's order to their own agent that approval? An admin's share publishes at once. | Maintainer, before E15 |
+| OQ-20 | **Ending a tool's access from Onda** — A browser sign-out leaves the tool signed in. Does E14 let a member see and end their tools' sessions? | Maintainer, before E14 |
 
 | Risk | What is being done |
 | --- | --- |
 | An agent makes a large wrong change. | No other member reads a draft lesson. Sharing is one explicit step. An owner can unpublish a course. |
-| A sign-in leaks from the member's machine. | Signing out stops renewal. An access token lasts one hour. |
+| A sign-in leaks from the member's machine. | Signing the tool out stops renewal. An access token lasts one hour. The member cannot yet end it from Onda (OQ-20). |
+| A stranger tricks a member into confirming a code. | The member types the code. The confirmation says that a tool will act as them. A code lasts 10 minutes. |
 | The API freezes shapes that Onda later needs to change. | Versions (INV-16). Each epic releases only the operations it needs. |
 | What the agent reads leaves the installation. | The agent reads only what its member may read. The feature page tells the member. |

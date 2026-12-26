@@ -7,7 +7,7 @@ updated: 2026-12-26
 description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
 audience: [learner, admin]
 shipped: false
-related: [README.md, account-access.md, lesson-publication.md, courses.md, companion.md, ../workflows/build-course-with-agent.md]
+related: [README.md, account-access.md, lesson-publication.md, courses.md, companion.md, ../workflows/connect-agent.md, ../workflows/build-course-with-agent.md]
 tags: [agents, access, authoring]
 ---
 
@@ -15,13 +15,22 @@ tags: [agents, access, authoring]
 
 A member can let an AI agent that they run outside Onda build lessons and courses for them. [Mây](companion.md) is Onda's own companion and follows its own rules.
 
-## Planned: acting as a member
+## Planned: connecting an agent
 
 - The agent works through a command-line tool on the member's machine.
-- The member signs in from the tool to one installation, with that installation's [sign-in method](account-access.md#sign-in-method).
+- The tool shows a pairing code and the address of the installation.
+- The member opens Onda in a browser, signs in as usual and enters the code.
+- Onda says that an outside tool will act as the member. The member confirms or declines.
+- A code works once, and for 10 minutes. Onda refuses a code after five wrong entries.
+- A suspended or removed member cannot connect an agent.
+- The member's password and sign-in code never reach the agent.
+
+## Planned: acting as a member
+
 - The agent acts as that member. It may do what the member [may do](account-access.md#who-can-do-what), and nothing more.
 - Onda treats each action as the member's own. An agent has no account and no role of its own.
-- Signing out stops the agent from renewing its access. Access ends within one hour.
+- Signing the tool out stops the agent from renewing its access. Access ends within one hour.
+- Signing out in the browser does not disconnect the tool.
 - An agent of a suspended or removed member can do nothing.
 
 ## Planned: what an agent can do

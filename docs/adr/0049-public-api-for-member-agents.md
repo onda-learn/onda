@@ -18,7 +18,7 @@ tags: [api, agents, access, cli]
 
 **Proposed** on 2026-12-26.
 
-It adds a second way in beside the Server Actions of [ADR-0011](0011-database-clients.md). It changes no client and no access rule.
+It adds a second way in beside the Server Actions of [ADR-0011](0011-database-clients.md), and two steps to its service client. It changes no access rule.
 
 ## Context
 
@@ -34,16 +34,18 @@ A member can let their own AI agent [work in Onda for them](../features/agent-ac
 ## Decision drivers
 
 1. The agent must get exactly the rights of its member.
-2. No credential may act as a member without that member's session.
+2. No long-lived credential may act as a member.
 3. One rule must have one implementation, for screens and for the API.
 4. The tool must work against many installations on different versions.
-5. The password or the code that signs a member in must never pass through the agent.
+5. The password or the code that signs a member in must never leave the browser.
+6. An agent must be able to start the sign-in and wait for its person.
 
 ## Options considered
 
 | Option | Advantages | Disadvantages |
 | --- | --- | --- |
-| **Route handlers that build a member client from the member's access token** | RLS applies unchanged. No new table. Suspension works at once. | The tool must renew a short-lived token. |
+| **Route handlers that build a member client from the member's access token, obtained by a pairing code** | RLS applies unchanged. Suspension works at once. The agent starts the sign-in. | One table and one page. The service client creates a session. The tool must renew a short-lived token. |
+| The same handlers, with the password or the email code typed into the tool | No table and no service-client step | The agent cannot start it. A password is typed outside the browser. |
 | Personal tokens that a member creates | A token outlives a session and suits unattended runs. | Needs a table, a screen and a way to act as the member without a session, which means the service client or a minted token. |
 | Let the tool call Supabase directly | No handler to write | The rules that live in TypeScript are skipped. The tool needs a second address and a key. The tables become the contract. |
 | An MCP server | Reaches agents that have no terminal | Needs an authorization flow per installation. It can be added later over the same service functions. |
@@ -67,28 +69,33 @@ We will serve a public API as route handlers that act as the signed-in member, w
 
 ### Sign-in
 
-8. The tool signs in through the API with the installation's own method. The API returns the access token and the refresh token of the sign-in service.
-9. The person types the password or the code into the tool's own prompt. The tool accepts no secret as an argument.
-10. The tool stores the tokens in a file that only its user can read. Signing out revokes the refresh token.
-11. The tool sends a sign-in or a token over HTTPS only, except to the local machine. It follows no redirect.
-12. Onda creates no personal token and mints no token.
+8. The tool asks the API for a pairing: a short code for the person and a secret for the tool.
+9. The member confirms the code in Onda, in a browser where they are signed in. The server records that member on the pairing.
+10. The tool polls with its secret. After the confirmation, the server checks that the member is active, creates a new session for that member through the sign-in service and returns its tokens once.
+11. The server creates the sign-in link and verifies it in one step. A second link for the same member cancels the first.
+12. The service client gains two steps beyond [ADR-0011](0011-database-clients.md): it keeps the pairing row, and it creates that session. The member id comes from the verified browser session.
+13. A pairing works once and for a short time. The member types the code, and no link carries it. The [feature page](../features/agent-access.md#planned-connecting-an-agent) holds the limits.
+14. The tool stores the tokens in a file that only its user can read. Signing out revokes the refresh token.
+15. The tool sends its secret or a token over HTTPS only, except to the local machine. It follows no redirect.
+16. Onda creates no personal token and signs no token itself.
 
 ### Versions
 
-13. Within one version of the API, a release adds operations and optional fields. It removes and renames nothing.
-14. A handler refuses a field that it does not know. An older installation therefore never drops a newer field in silence.
-15. The tool ships from this repository with the same version number as the application.
-16. Each command names the lowest installation version that serves it. The tool reads the version from the health check and refuses a command below it.
+17. Within one version of the API, a release adds operations and optional fields. It removes and renames nothing.
+18. A handler refuses a field that it does not know. An older installation therefore never drops a newer field in silence.
+19. The tool ships from this repository with the same version number as the application.
+20. Each command names the lowest installation version that serves it. The tool reads the version from the health check and refuses a command below it.
 
 ### Files
 
-17. A file goes to [private storage](0003-file-storage.md) through a signed link, then the API verifies it. The link carries no sign-in. A large file uses a resumable upload, as ADR-0003 decides.
+21. A file goes to [private storage](0003-file-storage.md) through a signed link, then the API verifies it. The link carries no sign-in. A large file uses a resumable upload, as ADR-0003 decides.
 
 ## Consequences
 
 ### Easier
 
 - An agent can do what its member may do, with no new permission to design or test.
+- The tool needs no password prompt, and works on a machine without a browser.
 - A later client, such as an MCP server, reuses the same service functions.
 - A suspended member's agent stops at its next request.
 
@@ -100,12 +107,17 @@ We will serve a public API as route handlers that act as the signed-in member, w
 - An access token stays valid until it expires, also after sign-out. The default lifetime is one hour.
 - An unattended run, with no person to sign in, has no path yet.
 - The agent runs as the same user as the tool, so it can read the stored tokens. Only the password and the code stay out of its reach.
-- The sign-in service limits attempts per address. Sign-in through the API may share one address among all callers.
+- The sign-in service limits verifications per address. Every pairing verifies from the server's address, so the limit caps pairings for the whole installation.
+- A person can be tricked into confirming a stranger's code. The confirmation must say what it grants.
+- The screens sign out one session. A member has no way yet to end a tool's session from Onda.
+- Creating the session may cancel a sign-in email that the same member has not used yet.
 
 ## Confirmation
 
 - An integration test calls each operation as an admin, a member, another member, a suspended member, a removed member and with no token. It compares each result with the access rule, as [ADR-0018](0018-integration-tests.md) asks.
 - An integration test sends a valid session cookie and no token to an operation, and gets `unauthenticated`.
+- An integration test collects a pairing before its confirmation, after its expiry and a second time, and gets no session each time.
+- An integration test confirms a pairing as a suspended member, and the tool gets no session.
 - A lint rule keeps `cli/` and the application from importing each other.
 - A test runs an older command list against the current API and finds every operation.
 
