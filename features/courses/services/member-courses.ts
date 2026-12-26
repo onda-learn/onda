@@ -100,7 +100,7 @@ export type Course = {
 const notFound = () => fail('not_found')
 const isId = (value: string) => z.uuid().safeParse(value).success
 
-function refused(where: string, error: { code?: string }): Result<never> {
+export function refused(where: string, error: { code?: string }): Result<never> {
   // Text that cannot be stored: Postgres refuses U+0000 (22P05), PostgREST a lone surrogate (PGRST102).
   if (error.code === '22P05' || error.code === 'PGRST102')
     return fail('invalid', [{ field: 'body', message: 'The text holds a character that cannot be stored' }])
@@ -112,7 +112,7 @@ function refused(where: string, error: { code?: string }): Result<never> {
 }
 
 // The row of a course that the member can read.
-async function readRow(client: Client, courseId: string) {
+export async function readRow(client: Client, courseId: string) {
   if (!isId(courseId)) return notFound()
   const { data, error } = await client
     .from('courses')
