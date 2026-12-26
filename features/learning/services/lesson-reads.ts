@@ -7,6 +7,7 @@ import { buildSearchLessons } from '@/features/learning/services/build-search-le
 import type { SearchLesson } from '@/features/learning/components/lesson-search-list'
 import { requireActiveMember } from '@/server/auth/active-member'
 import {
+  questionsShown,
   singleChoiceQuestionSchema,
   slidesContentSchema,
   videoContentSchema,
@@ -34,7 +35,9 @@ export type LessonActivity = {
   description: string | null
   video: VideoContent | null
   slides: Slide[]
+  // Every question of a Quiz, in the author's order. One visit asks `questionsShown` of them, drawn at random.
   questions: LessonQuestion[]
+  questionsShown: number
 }
 export type LessonView = {
   id: string
@@ -206,6 +209,7 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
           video: video?.success ? video.data : null,
           slides: slides?.success ? slides.data.slides : [],
           questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],
+          questionsShown: questionsShown(a.content),
         },
       ]
     }),

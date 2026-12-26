@@ -2,6 +2,7 @@ import postgres from 'postgres'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { callModel } from '@/server/agents/gateway'
 import { may } from '@/server/agents/definitions'
+import { BUDGET } from '@/server/agents/request'
 import { runTool } from '@/server/agents/tool'
 import { tools } from '@/server/agents/tools'
 import { agentRun } from '@/server/jobs/registry'
@@ -61,7 +62,7 @@ const inputOf = (marker: string) =>
     .findLast((r) => r.messages.some((m) => m.content.includes(marker)))
 
 describe('what a run receives of the journal and the conversation (E10-REQ-25)', () => {
-  it('sends 20 messages at most, the last 7 days in full and the older titles only, and no deleted or foreign entry', async () => {
+  it('sends the recent messages within the budget, the last 7 days in full and the older titles only, and no deleted or foreign entry', async () => {
     const [who, other] = [await newCaller(), await newCaller()]
     // Ten entries: three in the last 7 days, seven older.
     for (const back of [1, 3, 6, 7, 9, 12, 20, 30, 45, 60]) await entry(who, back)
@@ -72,7 +73,7 @@ describe('what a run receives of the journal and the conversation (E10-REQ-25)',
       body: 'Deleted body',
     })
     await entry(other, 1, { title: 'Foreign title', body: 'Foreign body' })
-    // 60 stored messages in the member's conversation, then the new one.
+    // 60 stored messages of about 1,000 characters, which is more than the budget, then the new one.
     const conversation = await newConversation(who.id, { agent_key: 'may' })
     const run = await newRun(who.id, conversation, { status: 'completed', finished_at: new Date().toISOString() })
     for (let i = 0; i < 60; i++)
@@ -82,16 +83,16 @@ describe('what a run receives of the journal and the conversation (E10-REQ-25)',
         member_id: who.id,
         run_id: run,
         role: i % 2 === 0 ? 'user' : 'assistant',
-        content: textParts(`old-${i}`),
+        content: textParts(`old-${i} ${'x'.repeat(1000)}`),
       })
     const marker = crypto.randomUUID()
     await finalRun(who, await startRunOk(who, scriptText({ reply: marker })))
 
     const messages = inputOf(marker)!.messages
-    expect(messages.length).toBeLessThanOrEqual(20)
     const text = messages.map((m) => m.content).join('\n')
-    expect(text).toContain('old-59')
-    expect(text).not.toContain('old-0')
+    expect(text).toContain('old-59 ')
+    expect(text).not.toContain('old-0 ')
+    expect(text.split('old-').length - 1).toBeLessThanOrEqual(BUDGET / 1000)
     const block = JSON.parse(text.match(/<untrusted source="journal">(.*?)<\/untrusted>/s)![1]!) as {
       recent: { day: string; title: string; body: string }[]
       older: { day: string; title: string; body?: string }[]

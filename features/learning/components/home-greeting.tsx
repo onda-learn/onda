@@ -4,7 +4,7 @@ import { Avatar } from '@/features/shared/components/avatar'
 import type { GreetingKey } from '@/features/ocean/services/greeting-key'
 
 // The member's avatar and name on the left, Mây and her one short line on the right (E06-REQ-08.2).
-// Mây is decorative: the line is the text. With a model configured the caller passes `may`, a control on her picture. No line mentions a missed day, a lost streak or a deadline (INV-1).
+// Mây is decorative: the line is the text. With a model configured the caller passes `may`, a control on her picture, and its tap area covers the line too. No line mentions a missed day, a lost streak or a deadline (INV-1).
 export function HomeGreeting({
   avatar,
   displayName,
@@ -28,7 +28,10 @@ export function HomeGreeting({
         <span className="sr-only">{t('profileLink')}</span>
       </a>
       {/* Mây, on the right. */}
-      <p data-may className="flex w-[44%] shrink-0 items-start gap-1.5 text-sm text-muted">
+      <p
+        data-may
+        className="relative flex w-[44%] shrink-0 items-start gap-1.5 text-sm text-muted [&>button]:after:absolute [&>button]:after:-inset-y-3 [&>button]:after:inset-x-0"
+      >
         {may ?? <Image src="/brand/may.svg" alt="" width={22} height={22} unoptimized className="mt-px shrink-0" />}
         <span data-greeting-line>{t(line)}</span>
       </p>

@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-24
+updated: 2026-12-26
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -58,9 +58,13 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0040](0040-course-gate.md) | Let RLS gate a lesson by its courses | Accepted |
 | [0041](0041-vercel-deployment.md) | Run Onda on Vercel, with the worker as a daemon from the published image | Proposed |
 | [0042](0042-pnpm.md) | Install packages with pnpm | Accepted |
-| [0043](0043-course-quiz-draw.md) | Keep the draw of a course quiz in its link | Proposed |
+| [0043](0043-course-quiz-draw.md) | Keep the draw of a course quiz in its link | Superseded |
 | [0044](0044-member-courses-and-lesson-readers.md) | Let each member own courses, and open a shared lesson to named readers | Accepted |
 | [0045](0045-learning-counts.md) | Count learners for authors and course owners | Accepted |
+| [0046](0046-quiz-question-draw.md) | Draw quiz questions from a random id in the link | Accepted |
+| [0047](0047-sign-up-as-self-service-invitation.md) | Open sign-up as a self-service invitation | Accepted |
+| [0048](0048-visitor-language-cookie.md) | Keep a visitor's language in a cookie | Accepted |
+| [0049](0049-public-api-for-member-agents.md) | Serve a public API that acts as the signed-in member | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 
@@ -70,6 +74,7 @@ The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v
 - Use the sections of the BMad Decision Record: Status, Context, Decision drivers, Options considered, Decision, Consequences, Confirmation, Links.
 - Set `status` in the frontmatter to `proposed`, `accepted`, `rejected`, `deprecated` or `superseded`. Keep the Status section and this index in step with it.
 - Record a changed decision in a new ADR. In the old one, change only the status and link to its replacement.
+- Replace a business rule in an accepted ADR with a link to its feature page. This changes no decision, so it needs no new ADR. Keep the decision numbers.
 - Put table contracts in [`data-models/`](../data-models/README.md) and link to them.
 - Record technical decisions only. A business rule belongs in [`features/`](../features/README.md). Release scope and build order belong in `_bmad-output/`. [Where a fact lives](../README.md#where-a-fact-lives) holds the full rule.
 - Write a decision so that it stays true whatever ships first. Name no release.

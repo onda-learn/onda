@@ -360,7 +360,7 @@ describe('homeItems', () => {
   })
 })
 
-describe('the hint count and the window of a run (E10-REQ-25)', () => {
+describe('the hint count (E10-REQ-25)', () => {
   it('counts every hint of the stored conversation, however far back, and labels the third message "Hint 2/2"', () => {
     const asked = (id: string) => user(id, 'Give me a hint', { step: 'quiz', question_id: 'q1', choice: 'hint' })
     const filler = Array.from({ length: 30 }, (_, i) => [
@@ -368,8 +368,6 @@ describe('the hint count and the window of a run (E10-REQ-25)', () => {
       may(`m${i}`, 'ok'),
     ]).flat()
     const messages = [asked('h1'), may('r1', 'x'), asked('h2'), may('r2', 'y'), ...filler]
-    // A run sends only the last 20 messages, and none of the hints is among them.
-    expect(messages.slice(-20).some((m) => m.context?.choice === 'hint')).toBe(false)
     expect(hintsUsed(messages, 'q1')).toBe(2)
     expect(
       build(messages, q1)

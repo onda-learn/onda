@@ -3,13 +3,13 @@ type: epic
 title: Install and upgrade
 parent: initiative-onda-v1
 covers: [CAP-13, E12]
-okrs: []
+okrs: [OKR-6]
 invariants: []
 sources:
   - _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md
   - docs/features/installation-and-upgrades.md
-  - docs/workflows/install-onda.md
-  - docs/workflows/upgrade-onda.md
+  - docs/operator-guide/install-onda.md
+  - docs/operator-guide/upgrade-onda.md
   - docs/adr/0015-cloud-and-self-hosted.md
   - docs/adr/0030-settings-in-environment.md
   - docs/adr/0028-job-queue.md
@@ -76,5 +76,5 @@ Story 1 removes the build arguments: today the image bakes in the Supabase URL a
 
 - prd — _bmad-output/initiative-onda-v1/prd-onda-v1/prd-onda-v1.md, section Epic map
 - features — docs/features/installation-and-upgrades.md
-- workflows — docs/workflows/install-onda.md, docs/workflows/upgrade-onda.md
+- workflows — docs/operator-guide/install-onda.md, docs/operator-guide/upgrade-onda.md
 - decisions — docs/adr/0015-cloud-and-self-hosted.md, docs/adr/0030-settings-in-environment.md, docs/adr/0028-job-queue.md

@@ -20,10 +20,13 @@ const tables = [
   'course_members',
   'question_attempts',
   'activity_progress',
+  'course_treasures',
   'agent_conversations',
   'agent_messages',
   'agent_runs',
   'agent_run_steps',
+  'signup_domains',
+  'signup_requests',
   'lesson_passages',
   'lesson_flashcards',
   'lesson_captions',
@@ -35,10 +38,10 @@ const tables = [
 ]
 
 // Enabled and forced with no policy: no API role reads a step.
-const noPolicy = ['agent_run_steps']
+const noPolicy = ['agent_run_steps', 'signup_domains', 'signup_requests']
 
 describe('public schema', () => {
-  it('holds exactly the twenty-five tables, each with RLS enabled and forced', async () => {
+  it('holds exactly the twenty-eight tables, each with RLS enabled and forced', async () => {
     const rows = await sql`
       select c.relname, c.relrowsecurity, c.relforcerowsecurity
       from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -59,7 +62,7 @@ describe('public schema', () => {
 
   it('gives members no write on server-only tables and no hard delete on soft-delete tables', async () => {
     const rows = await sql`
-      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'files', 'members', 'lessons', 'courses', 'agent_conversations', 'agent_messages', 'agent_runs', 'agent_run_steps', 'lesson_passages', 'review_items', 'review_ratings']}::text[]) t(name)
+      select t.name, p.priv from unnest(${['question_attempts', 'activity_progress', 'course_treasures', 'files', 'members', 'lessons', 'courses', 'agent_conversations', 'agent_messages', 'agent_runs', 'agent_run_steps', 'lesson_passages', 'review_items', 'review_ratings']}::text[]) t(name)
       cross join unnest(array['INSERT', 'UPDATE', 'DELETE']) p(priv)
       where case when p.priv = 'DELETE' then has_table_privilege('authenticated', 'public.' || t.name, p.priv)
         else has_any_column_privilege('authenticated', 'public.' || t.name, p.priv) end`

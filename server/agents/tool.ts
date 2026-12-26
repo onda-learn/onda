@@ -36,6 +36,8 @@ export type Tool<S extends z.ZodType = z.ZodType> = {
   allow: (member: Member) => boolean
   // At most this many calls in one run.
   maxCalls?: number
+  // Steps a call records besides its own, such as a call to the image model.
+  extraSteps?: number
   // A result may hold more than MAX_RESULT_CHARS when the tool says why.
   maxResultChars?: number
   run: (args: z.output<S>, ctx: BodyContext) => Promise<unknown>

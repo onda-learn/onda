@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.12.0
+
+- Mây looks up how Onda works for each new question. Before, it could repeat an answer from before an upgrade.
+- Mây reads a lesson, a draft or the learner's progress again for each new message. Before, it could answer from what it read earlier in the conversation.
+- Mây follows up to about 32,000 characters of a conversation. Before, it followed the last 20 messages.
+- Mây searches the learner's lessons once for a question. Before, it could search again and again and then send no reply.
+- Mây replies from what it has read when it runs out of steps. Before, the learner got no reply.
+- A person with a company email signs up without an invitation. The operator lists the accepted email domains. Sign-up stays closed until the list holds a domain.
+- A visitor switches between Vietnamese and English on the sign-in, sign-up and first-run pages.
+- A member types a new password twice.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
+
+Copy the Invite email template and its subject to Supabase Auth again, as [Email links](https://github.com/onda-learn/onda/blob/v0.12.0/CONTRIBUTING.md#email-links) describes. With the old template, a person who signs up reads an invitation from Mây.
+
+To open sign-up, [add a domain](https://github.com/onda-learn/onda/blob/v0.12.0/docs/operator-guide/manage-accounts.md#open-or-close-sign-up). No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
+## 0.11.0
+
+- A learner earns a treasure for every course they finish. There are 36 to collect. Courses finished before the upgrade count too.
+- The learner opens the chest from the lesson summary, the course map or My Ocean. It opens with confetti and a cheer.
+- The 20 treasures opened last lie on the reef floor. My Ocean lists every treasure and unopened chest.
+- On Vercel, the upgrade script shows who wrote its commit before it changes the database. Vercel can refuse to deploy a commit from an author outside the team.
+- Commands and manual database steps moved to a new [operator guide](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/README.md).
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.11.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
+## 0.10.0
+
+- Mây can say why the author built Onda, what the author believes about learning and why Onda is designed the way it is.
+- A quiz asks a set number of its questions, drawn at random in random order. The author sets the number in the draft or asks Mây to. The default is 1, also for lessons published before.
+- The course quiz takes the same number of questions from every quiz of the course.
+- A quiz is complete when the learner has answered as many different questions as it asks. Daily review adds only questions the learner has answered.
+- A right answer brings a short burst of confetti and three soft notes. Confetti stays off for a learner who asks for reduced motion.
+- On phones, the Onda mark leads home, Mây is easier to tap in the greeting, and less space is empty at the top.
+- "Continue" in a quiz always opens the next question. Before, a slow connection could bring the same question back.
+- A quiz the learner finished no longer opens again after a video they had skipped.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.10.0/docs/workflows/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.10.0/docs/workflows/run-onda-on-vercel.md#upgrade).
+
+- Every quiz now asks one question, also in lessons published before and in the starter course. A published lesson cannot change. To ask more, its author copies the lesson, sets the number in the draft and shares the copy.
+- Questions already in a learner's daily review stay there.
+
+No setting is new.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.9.0
 
 - An operator who runs Onda on Vercel can upgrade with one script. It backs up the database, brings it to the release, merges the release and waits until the new version answers. It stops at the first failure.

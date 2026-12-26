@@ -3,11 +3,11 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/manage-course.md, ../adr/0044-member-courses-and-lesson-readers.md, ../workflows/take-course-quiz.md, ../adr/0043-course-quiz-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
+related: [README.md, ../workflows/manage-course.md, ../adr/0044-member-courses-and-lesson-readers.md, ../workflows/take-course-quiz.md, ../adr/0046-quiz-question-draw.md, ../data-models/public/course-members.md, lesson-activities.md, lesson-publication.md, learning-progress.md, ../workflows/take-lesson.md, ../data-models/public/courses.md]
 tags: [courses, lectures, lessons]
 ---
 
@@ -32,7 +32,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the steps.
+Onda has no screen for these tasks yet. [Manage a course](../workflows/manage-course.md) holds the flow.
 
 ### Lessons in a course
 
@@ -115,12 +115,12 @@ The Lessons tab lists every published lesson the member can read, in a course or
 - The current stop is the first stop in course order that is not done.
 - A member can finish a later stop first. It stays done.
 - The member can continue the current lesson from the map, at their [resume point](learning-progress.md#resuming-and-reviewing).
-- A course is finished when every stop is done. The map then offers the [course quiz](#course-quiz) when the course has one. It names no other work.
+- A course is finished when it has at least one stop and every stop is done. The learner earns a [treasure](my-ocean.md#course-treasures). The map also offers the optional [course quiz](#course-quiz) when enabled.
 - The map adds no progress record. It reads the member's [learning progress](learning-progress.md).
 
 ## Course quiz
 
-**Built.** A learner who finished a course can go back over it in one quiz. The quiz has no questions of its own. It draws whole Quizzes from the course's lessons. [Take the course quiz](../workflows/take-course-quiz.md) holds the steps.
+**Built.** A learner who finished a course can go back over it in one quiz. The quiz has no questions of its own. It draws questions from the Quizzes of the course's lessons. [Take the course quiz](../workflows/take-course-quiz.md) holds the steps.
 
 ### When the quiz opens
 
@@ -131,12 +131,12 @@ The Lessons tab lists every published lesson the member can read, in a course or
 
 ### The draw
 
-- Each published lesson gives one of its Quizzes, drawn at random. A lesson with a single Quiz always gives that one.
+- Every Quiz of every published lesson gives as many questions as it [asks in its lesson](lesson-activities.md#questions-of-a-quiz), drawn at random.
 - Each learner gets their own draw.
-- The drawn Quizzes follow the order of the lessons. Each shows all its questions, in the author's order.
+- The Quizzes follow the order of the course. The questions of one Quiz come in random order.
 - A reload keeps the draw and the question the learner is on.
 - Opening the quiz again from the map, or taking it again, makes a new draw.
-- The draw changes nothing inside a lesson. There, a learner meets every Quiz in the order the author set.
+- The draw changes nothing inside a lesson.
 
 ### Answers and rewards
 
@@ -180,7 +180,7 @@ An unpublished course follows these rules:
 
 ## Featured courses
 
-Only an admin can feature a course or remove the mark. An admin can feature any number of courses. Onda has no screen for this yet. See [Manage a course](../workflows/manage-course.md#feature-a-course).
+Only an admin can feature a course or remove the mark. An admin can feature any number of courses. Onda has no screen for this yet. See [Manage a course](../workflows/manage-course.md).
 
 Featuring a course grants no access. Only published courses the learner can read appear on [Home](home-page.md#featured-courses) or in Explore.
 
@@ -196,3 +196,4 @@ The mark stops affecting the order for a learner as soon as they [start the cour
 ## Planned
 
 - A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).
+- The owner of a course searches the active members by name or email, and chooses the member to add from the results.

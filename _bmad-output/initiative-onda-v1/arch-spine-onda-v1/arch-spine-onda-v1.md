@@ -43,7 +43,7 @@ Several rules come from the maintainer's production experience with the same sta
 
 The [PRD](../prd-onda-v1/prd-onda-v1.md) approves the [v0.1 scope](../prd-onda-v1/prd-onda-v1.md#scope-and-non-goals). The [lesson experience](../ux-quick-onda/EXPERIENCE.md) sets learner behavior.
 
-The PRD sets no numeric OKR bounds. Each decision below is checked against the PRD invariants and the nine [v0.1 release checks](../prd-onda-v1/prd-onda-v1.md#v01-release-checks) instead.
+The PRD sets no OKR bound on the architecture. Each decision below is checked against the PRD invariants and the nine [v0.1 release checks](../prd-onda-v1/prd-onda-v1.md#v01-release-checks) instead.
 
 | PRD invariant | Applies in v0.1 | Enforced by |
 | --- | --- | --- |
@@ -143,8 +143,9 @@ flowchart TD
 | OKR | Hook |
 | --- | --- |
 | Voluntary return (OKR-1) | One SQL function returns counts only: members with attempts on one day, and on two or more days. The maintainer approved this use. |
-| Time to share (OKR-3) | Lesson `created_at` and `published_at`, plus the stopwatch the PRD prescribes |
-| Independent application (OKR-4), account access (OKR-5) | Manual, as the PRD prescribes |
+| Time to share (OKR-3) | The stopwatch the PRD prescribes |
+| First lesson (OKR-5), self-service operation (OKR-6), independent application (OKR-4) | Manual, as the PRD prescribes |
+| Trust (OKR-7) | The integration band and `pnpm eval` |
 
 ## AI and probabilistic boundaries
 
@@ -303,7 +304,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Binds:** all
 - **Prevents:** A hard-coded string, or a locale segment in a route that ADR-0005 forbids.
 - **Rule:** Every interface string comes from a message file through next-intl, without locale routing.
-- **Rule:** The locale resolves in this order: the member's saved choice, the browser language, the installation default.
+- **Rule:** The locale resolves in this order: the member's saved choice, the visitor's choice kept in a cookie (ADR-0048), the browser language, the installation default.
 - **Rule:** The first release ships Vietnamese and English.
 - **Rule:** CI fails when a message file lacks a key.
 

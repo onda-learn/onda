@@ -448,10 +448,14 @@ describe('reading a slide image (E11-REQ-60)', () => {
 
   it('stops serving the image after the link expires', async () => {
     const id = await file(author)
-    const urls = await signReads(service, [{ id, purpose: 'slide_image' }], 1)
-    const url = urls.success ? urls.data.get(id)! : ''
-    expect((await fetch(url)).status).toBe(200)
+    const sign = async (seconds: number) => {
+      const urls = await signReads(service, [{ id, purpose: 'slide_image' }], seconds)
+      return urls.success ? urls.data.get(id)! : ''
+    }
+    const expired = await sign(1)
     await new Promise((resolve) => setTimeout(resolve, 2500))
-    expect((await fetch(url)).ok).toBe(false)
+    // The second link shows that the image is still there, so only the expiry can stop the first.
+    expect((await fetch(await sign(60))).status).toBe(200)
+    expect((await fetch(expired)).status).toBe(400)
   })
 })

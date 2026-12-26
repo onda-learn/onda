@@ -3,7 +3,7 @@ title: "Data Models — public schema"
 type: index
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-25
 related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
@@ -17,6 +17,8 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | Table | Status | A row is | Read by | Written by |
 | :--- | :--- | :--- | :--- | :--- |
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
+| [`signup_domains`](signup-domains.md) | Built | One email domain that may sign up. | Server | The operator |
+| [`signup_requests`](signup-requests.md) | Built | The last accepted sign-up request of one email address. | Server | Server |
 | [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Every member, once it is published. Its readers and course members, once it is shared. | Its creator, while it is a draft. An admin publishes or declines it. |
 | [`lesson_readers`](lesson-readers.md) | Built | One member who accepted the share of one lesson. | That member | That member, through a function |
 | [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
@@ -31,6 +33,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | The course owner |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
+| [`course_treasures`](course-treasures.md) | Built | One reserved course treasure. | That member | Server |
 | [`lesson_flashcards`](lesson-flashcards.md) | Built | One flashcard of a lesson. | As its lesson | As its lesson |
 | [`review_items`](review-items.md) | Built | One question or flashcard in one member's review, with its schedule. | That member | Server |
 | [`review_ratings`](review-ratings.md) | Built | One rating that a member gave a review item. | That member | Server |
@@ -67,6 +70,8 @@ erDiagram
   lessons ||--o{ lecture_lessons : "placed in"
   members ||--o{ question_attempts : "owns"
   quiz_questions ||--o{ question_attempts : "answered in"
+  members ||--o{ course_treasures : "earns"
+  courses ||--o{ course_treasures : "awards"
   members ||--o{ activity_progress : "owns"
   lesson_activities ||--o{ activity_progress : "completed in"
   lessons ||--o{ lesson_flashcards : "keeps"

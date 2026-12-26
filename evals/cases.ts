@@ -85,7 +85,13 @@ const turnSchema = z
 
 // `journal` seeds entries before the first turn, `daysAgo` days back. `tidy: true` runs the tidy-up once after the last turn, on the real model.
 // `away` seeds a home conversation whose last message is `days` days old, and `due` review items that have waited as long.
-const awaySchema = z.strictObject({ days: z.number().int().min(1).max(3650), due: z.number().int().min(0).max(50) })
+// `talk` replaces its two messages: what the learner wrote and what Mây answered. `lookup` stores what Mây looked up in between, when Onda had no `missing` page yet: the skill, the list of pages and the page `read`.
+const awaySchema = z.strictObject({
+  days: z.number().int().min(1).max(3650),
+  due: z.number().int().min(0).max(50),
+  talk: z.tuple([z.string().min(1), z.string().min(1)]).optional(),
+  lookup: z.strictObject({ read: word, missing: word }).optional(),
+})
 const seedSchema = z.strictObject({
   daysAgo: z.number().int().min(1).max(3650),
   title: z.string().min(1).max(80),

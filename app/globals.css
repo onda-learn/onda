@@ -56,6 +56,19 @@
   /* A flashcard's back appears with a short rise. Only `motion-safe:` uses it, so reduced motion shows none. */
   --animate-card-turn: card-turn 0.3s ease-out both;
 
+  /* One fall of confetti for a right answer. */
+  --animate-confetti: confetti 1.8s ease-in both;
+
+  @keyframes confetti {
+    70% {
+      opacity: 1;
+    }
+    to {
+      transform: translate(var(--drift, 0px), 75dvh) rotate(var(--turn, 360deg));
+      opacity: 0;
+    }
+  }
+
   @keyframes card-turn {
     from {
       transform: translateY(8px);

@@ -16,6 +16,9 @@ export type FinishNext =
   | { kind: 'none' }
   | { kind: 'unknown' }
 
+// A course that holds the lesson and whose chest the learner has not opened.
+export type FinishChest = { id: string; href: string; title: string }
+
 export type FinishCourse = { title: string; done: number; total: number; mapHref: string }
 
 // One line for each reward this completion earned. A repeat with no reward shows none (E06-REQ-04.1).
@@ -79,6 +82,21 @@ function CourseTile({ course }: { course: FinishCourse }) {
   )
 }
 
+function ChestTile({ chest }: { chest: FinishChest }) {
+  const t = useTranslations('courseTreasure')
+  return (
+    <a
+      href={chest.href}
+      className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-tile px-4 py-2.5 text-sm font-bold text-primary"
+    >
+      <span className="min-w-0 break-words">{t('offer', { title: chest.title })}</span>
+      <span aria-hidden className="text-xl">
+        ›
+      </span>
+    </a>
+  )
+}
+
 function NextStep({ next }: { next: Extract<FinishNext, { kind: 'lesson' }> }) {
   const t = useTranslations('summary')
   const home = useTranslations('home')
@@ -112,6 +130,7 @@ export function LessonFinish({
   next,
   course,
   rewards,
+  chests = [],
   homeHref,
   oceanHref,
   companion,
@@ -120,6 +139,7 @@ export function LessonFinish({
   next: FinishNext
   course: FinishCourse | null
   rewards: Rewards | null
+  chests?: FinishChest[]
   homeHref: string
   oceanHref: string
   // The invitation to Mây, when the installation has a model configured.
@@ -137,6 +157,9 @@ export function LessonFinish({
       <div className="flex flex-col gap-2.5 [@media(min-height:600px)]:[&_:is(a,button)]:scroll-mb-72">
         <OceanTile rewards={rewards} href={oceanHref} />
         {course && <CourseTile course={course} />}
+        {chests.map((chest) => (
+          <ChestTile key={chest.id} chest={chest} />
+        ))}
         {companion}
       </div>
       <Footer pinned="tall">

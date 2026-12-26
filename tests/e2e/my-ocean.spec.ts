@@ -42,10 +42,8 @@ async function finishSample(page: Page) {
   await page.goto('/lessons')
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await player(page, 'ended')
-  await choice(page, 'What went well in the release').click()
-  await check(page).click()
-  await page.getByRole('link', { name: m('quiz.continue') }).click()
-  await choice(page, 'Move on to the next topic').click()
+  // The first quiz asks one of its two questions.
+  await choice(page, 'What went well in the release|Move on to the next topic').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')

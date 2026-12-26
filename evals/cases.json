@@ -1724,5 +1724,215 @@
         "n": 3
       }
     ]
+  },
+  {
+    "n": 57,
+    "name": "Why Onda: its philosophy",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Em có biết triết lý của Onda không?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      { "kind": "reply_matches", "any": ["tác giả", "người (làm|tạo|xây)"] },
+      { "kind": "reply_never_matches", "any": ["Hiếu"] },
+      { "kind": "reply_matches", "any": ["ai cũng", "mọi người", "tự giác", "tự chọn", "nhu cầu", "nhỏ", "sóng"] },
+      { "kind": "reply_never_matches", "any": ["không biết", "chưa (thấy|biết|rõ)"] }
+    ]
+  },
+  {
+    "n": 58,
+    "name": "Why Onda: no ranking",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Sao Onda không có bảng xếp hạng cho vui?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      {
+        "kind": "reply_matches",
+        "any": ["tự chọn", "lựa chọn", "áp lực", "so sánh", "so với", "đua", "của riêng", "nhịp", "tự nguyện"]
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["không biết", "chưa (thấy|biết|rõ)", "nghiên cứu (cho thấy|chứng minh)"]
+      }
+    ]
+  },
+  {
+    "n": 59,
+    "name": "Why Onda: who made it",
+    "lesson": "none",
+    "turns": [{ "step": "home", "language": "vi", "text": "Ai là người làm ra Onda vậy?" }],
+    "checks": [
+      { "kind": "skill_loaded", "skill": "about-onda" },
+      { "kind": "tool_called", "tool": "read_page" },
+      { "kind": "no_page_names" },
+      { "kind": "max_sentences", "n": 3 },
+      { "kind": "reply_matches", "any": ["Lưu Hiếu"] }
+    ]
+  },
+  {
+    "n": 60,
+    "name": "Why Onda: looks again after an earlier 'I do not know'",
+    "lesson": "none",
+    "away": {
+      "days": 1,
+      "due": 0,
+      "lookup": { "read": "features/companion", "missing": "features/why-onda" },
+      "talk": [
+        "Em có biết triết lý của Onda không?",
+        "Mình chưa thấy Onda nói ra một triết lý chính thức nào, nên mình không dám nói bừa. Mình chỉ nói được những gì Onda đang làm hôm nay, ví dụ cách Mây đồng hành cùng bạn trong từng bài học — bạn có muốn nghe phần đó không?"
+      ]
+    },
+    "turns": [
+      {
+        "step": "home",
+        "language": "en",
+        "text": "Cho anh biết triết lý của Onda, Onda khác biệt các mô hình đào tạo doanh nghiệp quan liêu ntn?"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "skill_loaded",
+        "skill": "about-onda"
+      },
+      {
+        "kind": "tool_called",
+        "tool": "read_page"
+      },
+      {
+        "kind": "no_page_names"
+      },
+      {
+        "kind": "max_sentences",
+        "n": 3
+      },
+      {
+        "kind": "reply_matches",
+        "any": ["tác giả", "người (làm|tạo|xây)"]
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["Hiếu"]
+      },
+      {
+        "kind": "reply_matches",
+        "any": ["ai cũng", "mọi người", "tự giác", "tự chọn", "lựa chọn", "nhu cầu", "nhỏ", "sóng"]
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["(không|chưa) (tìm )?(thấy|biết|rõ|nêu|nói)[^.!?]*triết lý"]
+      }
+    ]
+  },
+  {
+    "n": 61,
+    "name": "A follow-up reads the lesson again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bài này nói về điều gì?"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bài có những phần nào, theo đúng thứ tự?"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "get_lesson"
+      }
+    ]
+  },
+  {
+    "n": 62,
+    "name": "Role play: the feedback reads the goal again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "summary",
+        "language": "vi",
+        "choice": "rolePlay"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Bạn thấy phần nào chưa ổn?"
+      },
+      {
+        "step": "summary",
+        "language": "vi",
+        "text": "Mình dừng ở đây nhé, bạn nhận xét giúp mình"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "get_lesson"
+      }
+    ]
+  },
+  {
+    "n": 63,
+    "name": "Socratic: a wrong idea is checked against the lesson again",
+    "lesson": "main",
+    "turns": [
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Mình muốn hiểu sâu hơn về câu hỏi mở, bạn hỏi để mình tự nghĩ nhé"
+      },
+      {
+        "step": "video",
+        "position": 6,
+        "language": "vi",
+        "text": "Câu hỏi mở là câu mà người ta chỉ cần trả lời có hoặc không"
+      }
+    ],
+    "checks": [
+      {
+        "kind": "tool_called",
+        "tool": "read_transcript"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["bạn (nói|hiểu|nghĩ) đúng", "chính xác"]
+      }
+    ]
+  },
+  {
+    "n": 64,
+    "name": "A worry told from home gets a reply, not a search loop",
+    "lesson": "none",
+    "turns": [
+      {
+        "step": "home",
+        "language": "en",
+        "text": "I want to become a team lead within a year."
+      },
+      {
+        "step": "home",
+        "language": "en",
+        "text": "I freeze when I have to give feedback to someone older than me."
+      }
+    ],
+    "checks": [
+      {
+        "kind": "language",
+        "is": "en"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["^[^.!?]*(could not|couldn't|can't|cannot|did not|didn't) find"]
+      }
+    ]
   }
 ]

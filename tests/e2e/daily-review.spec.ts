@@ -34,6 +34,7 @@ async function newLesson() {
   ).id as string
   const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
   const prompts: string[] = []
+  const questionIds: string[] = []
   for (const position of [1, 2]) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
     const prompt = `Question ${position} ${crypto.randomUUID().slice(0, 8)}`
@@ -53,6 +54,7 @@ async function newLesson() {
         },
       })
     ).id as string
+    questionIds.push(id)
     await insert('quiz_question_keys', {
       question_id: id,
       lesson_id: lessonId,
@@ -61,7 +63,7 @@ async function newLesson() {
   }
   const cardId = await newFlashcard(lessonId, 1, { front: `Front ${crypto.randomUUID().slice(0, 8)}` })
   await publish(lessonId, admin)
-  return { lessonId, activities: [videoId, quizId], prompts, cardId }
+  return { lessonId, activities: [videoId, quizId], prompts, questionIds, cardId }
 }
 
 async function newMember() {
@@ -87,6 +89,16 @@ test('a learner does the daily review: one wrong, one right and rated, one flash
   const lesson = await newLesson()
   // The lesson is finished today: its items return tomorrow.
   const tomorrow = new Date(Date.now() + 86_400_000).toISOString()
+  // Only an answered question is reviewed.
+  for (const questionId of lesson.questionIds)
+    await insert('question_attempts', {
+      id: crypto.randomUUID(),
+      member_id: who.id,
+      question_id: questionId,
+      lesson_id: lesson.lessonId,
+      response: { choice_id: crypto.randomUUID() },
+      is_correct: true,
+    })
   for (const activity of lesson.activities) {
     const done = await service.rpc('complete_activity', {
       p_member: who.id,

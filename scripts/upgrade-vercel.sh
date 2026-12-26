@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Moves an operator's Vercel clone to a release: docs/workflows/run-onda-on-vercel.md.
+# Moves an operator's Vercel clone to a release: docs/operator-guide/run-onda-on-vercel.md.
 # Also runs as `bash <(git show vX.Y.Z:scripts/upgrade-vercel.sh)`, so it never reads its own path.
 set -euo pipefail
 
@@ -67,11 +67,16 @@ main() {
   [[ -n $image ]] || die "$tag names no image in deploy/vercel-worker/Dockerfile"
   docker pull --platform linux/amd64 "$image" || die "could not pull $image"
 
+  local author
+  author=$(git var GIT_AUTHOR_IDENT) || die 'git has no name and email to commit with'
+
   git diff --no-color --no-ext-diff "HEAD...$tag" -- CHANGELOG.md | sed -n '/^+++/d; s/^+//p'
   local answer=
   echo
   echo "About to upgrade branch $branch ($url) to $version."
-  echo 'Type yes if you read the upgrade notes, set new settings in .env and in Vercel, and backed up the Storage files:'
+  # Vercel refuses the push only after the database has changed, so the operator checks the author first.
+  echo "Git will commit as ${author%>*}>. For a private repository, Vercel deploys only commits of its team members."
+  echo 'Type yes if that author can deploy, and you read the upgrade notes, set new settings in .env and in Vercel, and backed up the Storage files:'
   read -r answer || true
   [[ $answer == yes ]] || die 'stopped; nothing was changed'
 

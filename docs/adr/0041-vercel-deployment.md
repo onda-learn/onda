@@ -8,7 +8,7 @@ status: proposed
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
 updated: 2026-12-23
-related: [README.md, 0001-nextjs-and-supabase.md, 0028-job-queue.md, 0029-worker-database-access.md, 0037-one-image-and-database-command.md, ../features/installation-and-upgrades.md, ../workflows/run-onda-on-vercel.md]
+related: [README.md, 0001-nextjs-and-supabase.md, 0028-job-queue.md, 0029-worker-database-access.md, 0037-one-image-and-database-command.md, ../features/installation-and-upgrades.md, ../operator-guide/run-onda-on-vercel.md]
 tags: [deployment, vercel, worker]
 ---
 
@@ -77,5 +77,5 @@ We will support Vercel with the web app built from a release tag and the worker 
 
 ## Links
 
-- [Run Onda on Vercel](../workflows/run-onda-on-vercel.md)
+- [Run Onda on Vercel](../operator-guide/run-onda-on-vercel.md)
 - [Vercel Daemons configuration](https://vercel.com/docs/daemons/config-reference)

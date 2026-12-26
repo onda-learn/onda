@@ -49,7 +49,7 @@ export default async function Page({ searchParams }: StudioProps) {
           preview
             ? {
                 questionIndex: 1,
-                questionCount: drafted.questions.length,
+                questionCount: Math.min(drafted.questionsShown, drafted.questions.length),
                 prompt: question.prompt,
                 choices: question.choices.map((c) => c.text),
               }

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { draftLesson, insert, publish, service, update, videoContent } from '@/tests/support/onda-db'
+import { quizUrl } from '@/tests/support/quiz-url'
 import { signInAs } from '@/tests/support/sign-in'
 
 type Messages = Record<string, Record<string, string>>
@@ -37,6 +38,27 @@ async function signOut(page: Page) {
 const lessonId = async (title: string) =>
   (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
 const SAMPLE = 'Open and closed questions'
+const OPEN = 'Which one is an open question?'
+
+// The sample's first Quiz holds two questions and asks one of them.
+const FIRST_QUIZ = [
+  {
+    prompt: OPEN,
+    wrong: 'Did the release go well',
+    other: 'Was the release on time',
+    wrongWhy: 'It can be answered with one word, so it is closed.',
+    right: 'What went well in the release',
+    rightWhy: 'It asks for a description, so it invites a full answer.',
+  },
+  {
+    prompt: 'A teammate gives one-word answers in a meeting. What is the best next step?',
+    wrong: 'Move on to the next topic',
+    other: 'Ask another yes or no question',
+    wrongWhy: 'You lose the chance to learn what they think.',
+    right: 'Ask "How do you see it',
+    rightWhy: 'An open question gives room to explain.',
+  },
+]
 
 // The test player (NEXT_PUBLIC_ONDA_E2E) exposes the events a real player reports. `time` takes the playback second.
 const player = async (page: Page, event: 'ready' | 'ended' | 'error' | 'time', seconds?: number) => {
@@ -98,30 +120,27 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page.getByText('Dùng câu hỏi đóng để xác nhận')).toBeVisible()
 
   await player(page, 'ended')
-  const first = heading(page, 'Which one is an open question?')
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  const first = page.getByRole('heading', { level: 1 })
   await expect(first).toBeFocused()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  const prompt = await first.innerText()
+  const asked = FIRST_QUIZ.find((q) => q.prompt === prompt)!
+  await expect(page.getByText('Question 1 of 1')).toBeVisible()
 
-  // A wrong choice, its own explanation, Try again, then the right choice.
-  await choice(page, 'Did the release go well').click()
-  await choice(page, 'Was the release on time').click()
-  await choice(page, 'Did the release go well').click()
+  // A wrong choice, its own explanation, Continue still offered (E01-REQ-11.2), Try again, then the right choice.
+  await choice(page, asked.wrong).click()
+  await choice(page, asked.other).click()
+  await choice(page, asked.wrong).click()
   await check(page).click()
-  await expect(page.getByText('It can be answered with one word, so it is closed.')).toBeVisible()
+  await expect(page.getByText(asked.wrongWhy)).toBeVisible()
   await expect(page.getByText('Not quite')).toBeVisible()
-  await expect(page.getByText('It asks for a description')).toHaveCount(0)
+  await expect(page.getByText(asked.rightWhy)).toHaveCount(0)
+  await expect(page.getByRole('link', { name: m('quiz.continue') })).toBeVisible()
   await page.getByRole('button', { name: m('quiz.tryAgain') }).click()
-  await choice(page, 'What went well in the release').click()
+  await choice(page, asked.right).click()
   await check(page).click()
   await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
-  await expect(page.getByText('It asks for a description, so it invites a full answer.')).toBeVisible()
-
-  // Question 2 answered wrong: Continue stays offered, with no replay (E01-REQ-11.2).
-  await page.getByRole('link', { name: m('quiz.continue') }).click()
-  await expect(page.getByText('Question 2 of 2')).toBeVisible()
-  await choice(page, 'Move on to the next topic').click()
-  await check(page).click()
-  await expect(page.getByRole('button', { name: m('quiz.tryAgain') })).toBeVisible()
+  await expect(page.getByText(asked.rightWhy)).toBeVisible()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
 
   // The first quiz led to the second video. Sign out, sign in, and resume there.
@@ -136,18 +155,18 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
 
   // Free order from the bar, and no summary while an activity is incomplete.
   await page.getByRole('link', { name: m('lesson.openActivity').replace('{n}', '4') }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
   await expect(page.getByText('Question 1 of 1')).toBeVisible()
   await page.goto(`/lessons/${id}/summary`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?left=1$`))
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.getByRole('link', { name: m('lesson.startQuiz'), exact: false }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
 
   // Video 3 was left unwatched: finish it, then the last quiz, then the summary.
   await page.goto(`/lessons/${id}/3`)
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
   await choice(page, 'What got in the way of the deadline').click()
   await check(page).click()
   await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
@@ -162,8 +181,8 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
     .getByRole('link', { name: m('nav.review') })
     .click()
   await expect(page).toHaveURL(/\/review$/)
-  await page.getByRole('link', { name: /Which one is an open question/ }).click()
-  await expect(heading(page, 'Which one is an open question?')).toBeVisible()
+  await page.getByRole('link', { name: prompt }).click()
+  await expect(heading(page, prompt)).toBeVisible()
   await expect(page.getByText(m('quiz.rowEarlier'), { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: m('quiz.replay'), exact: false })).toBeVisible()
   await page.getByRole('button', { name: m('review.reveal') }).click()
@@ -229,7 +248,7 @@ test('the video states: loading, error with Retry, save failed with Retry saving
   expect(await progressOf(who.id)).toEqual([])
   await page.unroute('**/*')
   await page.getByRole('button', { name: m('quiz.retrySave') }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
   expect(await progressOf(who.id)).toHaveLength(1)
 })
 
@@ -237,11 +256,11 @@ test('the quiz states: checking blocks a second submit; offline keeps the choice
   page,
 }) => {
   const who = await newMember()
-  const id = await lessonId(SAMPLE)
+  const { id } = await twoQuestionLesson()
   await signInAs(page, who)
   await page.goto(`/lessons/${id}/2`)
 
-  await choice(page, 'What went well in the release').click()
+  await choice(page, 'Right').click()
   await page.route('**/*', async (route) => {
     if (!isAction(route.request())) return route.continue()
     await new Promise((r) => setTimeout(r, 1500))
@@ -254,16 +273,55 @@ test('the quiz states: checking blocks a second submit; offline keeps the choice
   await page.unroute('**/*')
   expect(await attemptsOf(who.id)).toHaveLength(1)
 
-  await page.goto(`/lessons/${id}/2?q=2`)
-  await choice(page, 'Ask "How do you see it').click()
+  const next = new URL(page.url())
+  next.searchParams.set('q', '2')
+  await page.goto(next.href)
+  await choice(page, 'Right').click()
   await page.route('**/*', (route) => (isAction(route.request()) ? route.abort() : route.continue()))
   await check(page).click()
   await expect(page.getByText(m('quiz.offline'))).toBeVisible()
-  await expect(choice(page, 'Ask "How do you see it')).toHaveAttribute('aria-pressed', 'true')
+  await expect(choice(page, 'Right')).toHaveAttribute('aria-pressed', 'true')
   await page.unroute('**/*')
   await page.getByRole('button', { name: m('quiz.retry'), exact: true }).click()
   await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
   expect(await attemptsOf(who.id)).toHaveLength(2)
+})
+
+// A phone network drops the page's own background read just as the learner taps Continue. The next question must still open.
+test('Continue opens the next question when a background read fails under it (BUG quiz-continue-returns-to-question)', async ({
+  page,
+}) => {
+  const { id } = await twoQuestionLesson()
+  await signInAs(page, await newMember())
+  await page.goto(`/lessons/${id}/2`)
+
+  // The draw is in the URL: a reload keeps the question.
+  const title = page.getByRole('heading', { level: 1 })
+  const prompt = await title.innerText()
+  await page.reload()
+  await expect(title).toHaveText(prompt)
+
+  let dropRead = () => {}
+  const dropped = new Promise<void>((resolve) => (dropRead = resolve))
+  await page.route(`**/lessons/${id}/2**`, async (route) => {
+    const request = route.request()
+    if ('rsc' in request.headers() && !isAction(request)) {
+      await dropped
+      return route.abort()
+    }
+    // The next page answers only after the read failed, as on a slow server.
+    if (request.isNavigationRequest() && request.url().includes('q=2')) {
+      dropRead()
+      await new Promise((r) => setTimeout(r, 1500))
+    }
+    return route.continue().catch(() => {})
+  })
+  await choice(page, 'Right').click()
+  await check(page).click()
+  await page.getByRole('link', { name: m('quiz.continue') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&q=2$`))
+  await expect(page.getByText('Question 2 of 2')).toBeVisible()
+  await expect(title).not.toHaveText(prompt)
 })
 
 test('an empty review list says so and links to the lessons (E01-REQ-16.1)', async ({ page }) => {
@@ -314,7 +372,7 @@ test('keyboard focus lands on the feedback after Check, then Tab reaches Try aga
 }) => {
   const who = await newMember()
   await signInAs(page, who)
-  await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
+  await page.goto(await quizUrl(await lessonId(SAMPLE), 2, OPEN))
   await choice(page, 'Did the release go well').focus()
   await page.keyboard.press('Space')
   await check(page).focus()
@@ -325,14 +383,14 @@ test('keyboard focus lands on the feedback after Check, then Tab reaches Try aga
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: m('quiz.continue') })).toBeFocused()
   await page.getByRole('button', { name: m('quiz.tryAgain') }).press('Enter')
-  await expect(heading(page, 'Which one is an open question?')).toBeFocused()
+  await expect(heading(page, OPEN)).toBeFocused()
 })
 
 // Item 3: the reveal stays after Check, and focus follows it.
 test('review keeps "show my earlier answer" after Check (BUG review-reveal-missing-after-check)', async ({ page }) => {
   const who = await newMember()
   await signInAs(page, who)
-  await page.goto(`/lessons/${await lessonId(SAMPLE)}/2`)
+  await page.goto(await quizUrl(await lessonId(SAMPLE), 2, OPEN))
   await choice(page, 'Did the release go well').click()
   await check(page).click()
   await expect(page.getByText('Not quite')).toBeVisible()
@@ -346,6 +404,10 @@ test('review keeps "show my earlier answer" after Check (BUG review-reveal-missi
   await expect(earlier).toBeVisible()
   await expect(earlier).toBeFocused()
   await expect(page.getByRole('button', { name: m('review.reveal') })).toHaveCount(0)
+
+  // The Onda mark leads home from a screen inside a lesson or a review.
+  await page.getByRole('link', { name: m('shell.brand') }).click()
+  await expect(page).toHaveURL(/\/$/)
 })
 
 // Item 4: a Continue that leads back to an unfinished activity says so.
@@ -357,7 +419,7 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?draw=[0-9a-f-]{36}$`))
   await choice(page, '^A').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
@@ -365,6 +427,15 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.goto(`/lessons/${id}/1`)
   await expect(page.getByText(m('lesson.leftVideo'))).toHaveCount(0)
+  await expect(page.getByRole('link', { name: m('lesson.redoQuiz') })).toHaveAttribute('href', `/lessons/${id}/3`)
+
+  // The quiz is done, so finishing the videos leads past it, to the summary (BUG finished-quiz-opens-again-after-video).
+  await player(page, 'ended')
+  await page.getByRole('link', { name: m('lesson.playNext') }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await player(page, 'ended')
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/summary$`))
+  expect(await attemptsOf(who.id)).toHaveLength(1)
 })
 
 // Item 6: current, completed and upcoming segments each have their own colour.
@@ -374,7 +445,7 @@ test('the progress bar tells the current segment from completed and upcoming one
   await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
   const colour = (n: number) =>
     page
       .getByRole('link', { name: m('lesson.openActivity').replace('{n}', String(n)) })
@@ -383,6 +454,38 @@ test('the progress bar tells the current segment from completed and upcoming one
   const [done, current, upcoming] = [await colour(1), await colour(2), await colour(3)]
   expect(new Set([done, current, upcoming]).size).toBe(3)
 })
+
+// A Video, then a Quiz that asks both its questions, published.
+async function twoQuestionLesson() {
+  const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
+  const id = await draftLesson({ title: `Two questions ${crypto.randomUUID().slice(0, 6)}` })
+  await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 1, content: videoContent })
+  const content = { questions_shown: 2 }
+  const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2, content })).id as string
+  for (const position of [1, 2]) {
+    const [a, b] = [crypto.randomUUID(), crypto.randomUUID()]
+    const choices = [
+      { id: a, text: 'Right' },
+      { id: b, text: 'Wrong' },
+    ]
+    const q = (
+      await insert('quiz_questions', {
+        activity_id: quiz,
+        lesson_id: id,
+        kind: 'single_choice',
+        position,
+        content: { prompt: `Question ${position}`, choices },
+      })
+    ).id as string
+    await insert('quiz_question_keys', {
+      question_id: q,
+      lesson_id: id,
+      key: { correct_choice_id: a, explanations: { [a]: 'yes', [b]: 'no' } },
+    })
+  }
+  await publish(id, admin.data!.id as string)
+  return { id }
+}
 
 // Two videos then a quiz, published, for the video-to-video offer.
 async function twoVideoLesson() {

@@ -10,6 +10,7 @@ sources:
 companions:
   - _bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md
 refined: true
+status: dropped
 risk: high
 ---
 
@@ -73,4 +74,5 @@ None in v0.1. Time to share is measured once the lesson form ships.
 ## Notes
 
 - MVP shortcut: content comes from the seed script or from hand edits in Supabase Studio. This is a build-order choice, not a product decision.
+- Dropped: E02-REQ-11 to E02-REQ-17 with story 2.2, and this epic (2026-12-25). V1 serves the learner. The admin lesson form and uploads move to the next initiative.
 - Dropped: E02-REQ-01 to E02-REQ-10 with story 2.1 (2026-12-21). ADR-0019 is rejected; the seed story 3.3 supplies MVP content.

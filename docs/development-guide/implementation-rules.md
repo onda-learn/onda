@@ -48,7 +48,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - A Server Component reads through a service function directly. It makes no HTTP call to its own server.
 - A Route Handler exists only for a caller that cannot use a Server Action, such as the email-link callback.
 - Only `server/privileged/` imports the service client ([ADR-0011](../adr/0011-database-clients.md)).
-- After a write, call `router.refresh()`. Keep interface state in the component. Add no store library.
+- After a write, call `router.refresh()`. Skip it where the member may tap a link right after the write, as in a quiz: a refresh that fails reloads the current page and cancels the tap. The next page reads its own data. Keep interface state in the component. Add no store library.
 
 ## Results and errors
 
@@ -89,6 +89,7 @@ These rules apply to a new tool and to a tool you change.
 
 - Check the `scripts` of `package.json` before you type a raw CLI command.
 - Run only the narrow command for what you changed. CI runs the full set.
+- CI skips the integration, browser and image jobs for a pull request that changes only planning files and pages the app does not ship. `docs/features/` and `docs/workflows/` ship in the image, so they count as code. `scripts/docs-only.sh` holds the rule.
 
 ## React Doctor
 
@@ -131,5 +132,5 @@ The mock studio is a dev-only area at `/studio`. It shows whole screens with fix
 
 ## Documents
 
-- A rule has one home: meaning in `docs/features/`, steps in `docs/workflows/`, decisions in `docs/adr/`, table contracts in `docs/data-models/`. Other pages link to it.
+- A rule has one home: meaning in `docs/features/`, business flows in `docs/workflows/`, operator commands in `docs/operator-guide/`, decisions in `docs/adr/`, table contracts in `docs/data-models/`. Other pages link to it.
 - Feature, workflow, ADR and data-model pages name no other product. Research pages can.

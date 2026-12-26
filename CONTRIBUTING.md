@@ -183,7 +183,7 @@ The seed ([supabase/seed.ts](supabase/seed.ts)) creates three accounts through t
 Invitation and recovery emails open `/auth/confirm` on Onda, which starts the session and shows the set-password screen. The links need three settings.
 
 - **Redirect URL.** Set the Auth Site URL to the address members use, for example `https://learn.example.org`. Add `https://learn.example.org/auth/confirm` to the redirect allow-list. Locally, `supabase/config.jsonc` holds both.
-- **Email templates.** The links carry a token hash, not Supabase's default link. Set the Invite, Reset Password and Magic Link templates to the ones in [supabase/templates/](supabase/templates/). Locally, `supabase/config.jsonc` points at them. On Supabase Cloud, paste them in Authentication, Email Templates. Self-hosted, set the same templates through Auth's `GOTRUE_MAILER_TEMPLATES_INVITE`, `GOTRUE_MAILER_TEMPLATES_RECOVERY` and `GOTRUE_MAILER_TEMPLATES_MAGIC_LINK`. The emails load the logo from `<Site URL>/brand/onda-reverse-310.png`, so it shows only when the Site URL is public.
+- **Email templates.** The links carry a token hash, not Supabase's default link. Set the Invite, Reset Password and Magic Link templates to the ones in [supabase/templates/](supabase/templates/). Locally, `supabase/config.jsonc` points at them. On Supabase Cloud, paste them in Authentication, Email Templates. Self-hosted, set the same templates through Auth's `GOTRUE_MAILER_TEMPLATES_INVITE`, `GOTRUE_MAILER_TEMPLATES_RECOVERY` and `GOTRUE_MAILER_TEMPLATES_MAGIC_LINK`. The emails load the logo from `<Site URL>/brand/onda-reverse-310.png`, so it shows only when the Site URL is public. The Invite template and its subject word a self sign-up differently from an invitation. Copy the Invite subject from `supabase/config.jsonc` too.
 - **Sign-in codes.** Set `ONDA_SIGN_IN=otp` to sign members in with an 8-digit code by email in place of a password. Auth sends the Magic Link template, which shows the code. The code length must be 8 (release 0.1.0 needs 6). On Supabase Cloud, set Email OTP Length under Authentication, Sign In / Providers, Email. Self-hosted, set Auth's `GOTRUE_MAILER_OTP_LENGTH=8`. Locally, `supabase/config.jsonc` sets it. The same settings set how long a code lasts.
 - **SMTP.** The built-in mailer of Supabase Cloud sends to team members only and is rate-limited. Set your own SMTP host, port, user, password and sender address (Authentication, SMTP Settings; `[auth.email.smtp]` in `supabase/config.jsonc`; `GOTRUE_SMTP_*` self-hosted).
 
@@ -205,7 +205,7 @@ In your pull request, list the license of every package you add. Review rejects 
 
 ## Deploy
 
-An organization installs a published release: see [Install Onda](docs/workflows/install-onda.md) and [Upgrade Onda](docs/workflows/upgrade-onda.md).
+An organization installs a published release: see [Install Onda](docs/operator-guide/install-onda.md) and [Upgrade Onda](docs/operator-guide/upgrade-onda.md).
 
 To try your own build, run `docker build -t onda .` and use that image name in a copy of [compose.example.yaml](compose.example.yaml). Check a deployed address with `BASE_URL=https://<address> pnpm test:smoke`. It signs in as `member@example.test` unless you set `ONDA_SMOKE_EMAIL` and `ONDA_SMOKE_PASSWORD`.
 

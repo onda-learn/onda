@@ -49,6 +49,7 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
         goal: null,
         slides_label: { title: null, description: null },
         quiz_label: { title: null, description: null },
+        questions_shown: 1,
         slides: [],
         questions: [],
         flashcards: [],
@@ -109,6 +110,24 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
     ])
     expect(await slidesOf(id)).toHaveLength(1)
     expect(await call('set_quiz', who, { version: 5 }, id)).toMatchObject({ ok: false, code: 'invalid_content' })
+  })
+
+  it('sets how many questions one learner gets, keeps it through other saves, and reads it back', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const shown = async () =>
+      ((await call('read_draft', who, {}, id)) as { value: { questions_shown: number } }).value.questions_shown
+    expect(await call('set_quiz', who, { version: 1, questions_shown: 2 }, id)).toMatchObject({ ok: false })
+    await call('set_quiz', who, { version: 1, questions: [question('Q1'), question('Q2')] }, id)
+    expect(await shown()).toBe(1)
+    expect(await call('set_quiz', who, { version: 2, questions_shown: 2 }, id)).toMatchObject({
+      ok: true,
+      value: { version: 3, saved: '2 questions per visit' },
+    })
+    await call('set_quiz', who, { version: 3, questions: [question('Q3')] }, id)
+    await call('set_quiz', who, { version: 4, title: 'Try it' }, id)
+    expect(await shown()).toBe(2)
+    expect(await call('set_quiz', who, { version: 5, questions_shown: 21 }, id)).toMatchObject({ ok: false })
   })
 
   it('keeps a slide and its image when the model passes its id and omits the image', async () => {

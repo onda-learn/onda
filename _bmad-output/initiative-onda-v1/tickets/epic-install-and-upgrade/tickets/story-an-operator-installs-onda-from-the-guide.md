@@ -26,7 +26,7 @@ The install guide takes an operator from an empty Supabase project to the first 
 
 ## Requirements
 
-- **E12-REQ-30 — Guide:** `docs/workflows/install-onda.md` shall hold every step with its exact command.
+- **E12-REQ-30 — Guide:** `docs/operator-guide/install-onda.md` shall hold every step with its exact command.
 - **E12-REQ-31 — Settings:** `.env.example` shall list every setting the code reads, with what it does and its default.
 - **E12-REQ-32 — Compose file:** The repository shall hold an example Compose file that starts the web app and the worker from the published image.
 - **E12-REQ-33 — README:** The README shall say that Onda can be installed and link to the guide.
@@ -46,7 +46,7 @@ The install guide takes an operator from an empty Supabase project to the first 
 
 ## Notes
 
-- Docs sync: `docs/workflows/install-onda.md`, `docs/features/installation-and-upgrades.md`, both indexes, `README.md`.
+- Docs sync: `docs/operator-guide/install-onda.md`, `docs/features/installation-and-upgrades.md`, both indexes, `README.md`.
 
 ## References
 

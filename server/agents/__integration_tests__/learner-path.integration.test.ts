@@ -39,6 +39,8 @@ async function finished(who: Caller, admin: Caller, title: string) {
   const tree = await lessonTree()
   await update('lessons', { id: tree.lessonId }, { title })
   await publish(tree.lessonId, admin.id)
+  // Only an answered question becomes a review item.
+  await answer(who, tree, true)
   for (const activity of [tree.videoId, tree.quizId]) {
     const { error } = await service.rpc('complete_activity', {
       p_member: who.id,

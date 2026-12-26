@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 related: [README.md, 0010-member-rights.md, 0044-member-courses-and-lesson-readers.md, ../data-models/public/activity-progress.md, ../data-models/public/lessons.md, ../data-models/public/courses.md, ../features/learning-progress.md, ../features/courses.md, ../features/lesson-publication.md]
 tags: [access, privacy, progress, courses, lessons]
 ---
@@ -52,12 +52,12 @@ Functions count the progress rows on each call. The policies of the progress tab
 
 ### Counts
 
-1. One function returns how many members started a lesson and how many finished it. The author and an admin may call it.
-2. One function returns the same for a course, with the size of its member list. The owner and an admin may call it.
-3. One function returns, for each lesson of a course, how many members finished it. The owner and an admin may call it.
+1. One function returns how many members started a lesson and how many finished it.
+2. One function returns the same for a course, with the size of its member list.
+3. One function returns, for each lesson of a course, how many members finished it.
 4. A function returns counts only. It returns no member and no date.
-5. A function hides its started and finished counts while fewer than five members started. It says that it hid them. An admin gets the same answer.
-6. For a course for invited members, a function counts the members on its list. For a course for everyone, it counts every member.
+5. Each function checks the caller and applies the threshold for small groups itself, so no caller can read a hidden count. It says that it hid the counts. The [rules for counts](../features/learning-progress.md#counts) hold who may ask and the threshold.
+6. A function picks the members to count from the audience of the course, by the same rules.
 
 ## Consequences
 

@@ -41,6 +41,7 @@ Run the narrow command for what you changed. CI runs them all.
 | Onda screens, components, interaction states or UI copy | Use the `onda-design-system` skill and its visual and interaction references. |
 | Building, wiring or auditing an Onda screen | Use `studio-mock-builder` to keep the Studio mock and production screen in sync. |
 | Product behavior, business rules or user flows | Read both `docs/features/README.md` and `docs/workflows/README.md`, then the relevant pages in each folder. |
+| Installation, upgrade or a manual step of the operator | `docs/operator-guide/README.md` |
 | Architecture, platform or cross-cutting rules | `docs/adr/`. Add or supersede an ADR. Never override one from code. For v0.1, start with `_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md`. |
 | Code or tests | `docs/development-guide/implementation-rules.md` |
 | A test, a test report or a manual session | `docs/testing/README.md` |
@@ -53,7 +54,7 @@ Run the narrow command for what you changed. CI runs them all.
 
 These rules apply to every agent and workflow, including BMad. Onda maintains its business documentation separately from `_bmad-output/`.
 
-- Each fact has one defining page: business rules in `docs/features/`, steps in `docs/workflows/`, technical decisions in `docs/adr/`, table contracts in `docs/data-models/`, release scope and build plans in `_bmad-output/`. `docs/README.md` holds the full rule. An ADR holds no business rule and no release plan.
+- Each fact has one defining page: business rules in `docs/features/`, business flows in `docs/workflows/`, commands and manual database edits in `docs/operator-guide/`, technical decisions in `docs/adr/`, table contracts in `docs/data-models/`, release scope and build plans in `_bmad-output/`. `docs/README.md` holds the full rule. An ADR holds no business rule and no release plan.
 - Check both folders whenever you define, change, implement or review product behavior. This includes PRDs, UX designs, stories, acceptance criteria and bug fixes.
 - In the same change, update affected pages or create missing ones. Put behavior, permissions and business rules in `docs/features/`. Put end-to-end steps, handoffs and failure paths in `docs/workflows/`. Link each workflow to the features that own its rules.
 - Before finishing, check both indexes, links and diagrams. Keep `Planned` and `Built` accurate. Distinguish proposals from approved behavior. Leave unaffected pages unchanged.
@@ -63,7 +64,9 @@ These rules apply to every agent and workflow, including BMad. Onda maintains it
 
 - A page in `docs/features/` or `docs/workflows/` states behavior and business rules: who may do what, what a member gets, limits and failure paths.
 - Leave out layout, breakpoints, motion, focus and other screen detail. The code and the `onda-design-system` skill hold them. Name a control only when a member needs the name to find the feature.
-- A stopgap is not a rule. When a task has no screen yet, say who may do it and that Onda has no screen for it. Put the manual steps, such as an edit in Supabase Studio, only in the operator's workflow page.
+- A stopgap is not a rule. When a task has no screen yet, say who may do it and that Onda has no screen for it. Put the manual steps, such as an edit in Supabase Studio, only in `docs/operator-guide/`.
+- Both folders are business documentation. A workflow is a business flow, not a technical guide. Name no table, column, setting, command or service such as Supabase. `docs/README.md` names the one exception.
+- A technical page does not repeat a business rule. An ADR names the mechanism and links to the feature page. A data-model page states access only as the conditions of its policies.
 
 ### No contradictions
 
@@ -86,6 +89,9 @@ These rules hold across all parts:
 - RLS decides who can read data. An agent's tools act as the member, never with the service role.
 - The server scores answers. The browser never does.
 - Write a failing test before you change behavior.
+- Run a code review on a large or complex code change before you verify it. Fix what it finds first.
+- Before each push to a pull request, run the checks that CI runs and read the result of each. After the push, watch the pull request until CI is green and the branch has no conflict with `main`. Fix a red check or a conflict at once.
+- Avoid many small migration files in one upgrade. Keep one file per feature, amend it in place, and fold scattered files into it before the branch merges. A migration on `main` is frozen. `docs/development-guide/implementation-rules.md` holds the rule.
 - Community serves one organization per installation. Do not add a tenant identifier.
 - Code gives each kind of work a model class, and settings map the class to a model. Agents never name a model.
 - AI calls must work with the organization's own key and with OpenAI-compatible local models.
@@ -107,7 +113,8 @@ These rules hold across all parts:
 
 - Activate the `diataxis-writer` skill before you write in a doc under `docs/`: a new page, an added line, a restructure or a cut. Keep one reader job per page.
 - Add a fact once, on the page that owns it, and link to it from the others. Split a page that holds more than one subject. Do not let it grow.
-- Write repository docs in English: short sentences, plain words, one idea per sentence.
+- Write repository docs, commit messages, pull requests and review comments in English: short sentences, plain words, one idea per sentence.
+- Answer every review finding on a pull request. Say what you changed and in which commit, or why you left it.
 - Keep personal values, research findings and untested ideas distinguishable.
 - Use the `no-ai-slop` skill to tighten prose that people will read. Use the `system-prompt-creator` skill before you write an agent's system prompt or skill.
 - A page in `docs/features/` or `docs/workflows/` carries `description`, `audience` and `shipped` in its front matter, and keeps behavior that is not built under a heading that starts with `Planned`. Agents read these pages to answer members. `docs/README.md` defines the fields.

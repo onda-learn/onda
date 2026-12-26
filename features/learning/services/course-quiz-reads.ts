@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getCourseMap } from '@/features/learning/services/course-reads'
-import { drawQuizzes } from '@/features/learning/services/draw-quizzes'
+import { drawQuestions } from '@/features/learning/services/draw-questions'
 import { toQuestion, type LessonQuestion } from '@/features/learning/services/lesson-reads'
 import { replayPositionOf } from '@/features/learning/services/replay-position'
+import { questionsShown } from '@/server/lessons/lesson-content'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 import { readAll } from '@/server/supabase/read-all'
@@ -10,7 +11,8 @@ import { readAll } from '@/server/supabase/read-all'
 export type CourseQuizQuestion = LessonQuestion & { activityId: string; lessonId: string; replayPosition: number }
 export type CourseQuizView = { title: string; questions: CourseQuizQuestion[] }
 
-// One Quiz of each lesson of a finished course. `draw` alone decides which, so nothing is stored and a reload repeats it.
+// Every Quiz of every lesson of a finished course, each asking its own number of questions. `draw` alone decides which,
+// so nothing is stored and a reload repeats them.
 export async function getCourseQuiz(
   client: SupabaseClient<Database>,
   memberId: string,
@@ -27,7 +29,7 @@ export async function getCourseQuiz(
     readAll((from, to) =>
       client
         .from('lesson_activities')
-        .select('id, lesson_id, kind, position')
+        .select('id, lesson_id, kind, position, content')
         .in('lesson_id', lessonIds)
         .order('position')
         .order('id')
@@ -49,21 +51,21 @@ export async function getCourseQuiz(
     return fail('unavailable')
   }
 
-  const lessons = lessonIds.map((id) => {
-    const steps = activities.rows!.filter((a) => a.lesson_id === id)
-    const quizzes = steps
+  const picked = lessonIds.flatMap((lessonId) => {
+    const steps = activities.rows!.filter((a) => a.lesson_id === lessonId)
+    return steps
       .filter((a) => a.kind === 'quiz')
-      .map((a) => {
+      .flatMap((a) => {
         const replayPosition = replayPositionOf(steps, a.position)
-        return questions
-          .rows!.filter((q) => q.activity_id === a.id)
-          .flatMap(toQuestion)
-          .map((q) => ({ ...q, activityId: a.id, lessonId: id, replayPosition }))
+        const pool = questions.rows!.filter((q) => q.activity_id === a.id).flatMap(toQuestion)
+        return drawQuestions(pool, questionsShown(a.content), draw).map((q) => ({
+          ...q,
+          activityId: a.id,
+          lessonId,
+          replayPosition,
+        }))
       })
-      .filter((quiz) => quiz.length > 0)
-    return { id, quizzes }
   })
-  const picked = drawQuizzes(lessons, draw).flat()
   if (picked.length === 0) return fail('not_found')
   return ok({ title: course.title, questions: picked })
 }

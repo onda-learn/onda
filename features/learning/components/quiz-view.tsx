@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { Confetti } from '@/features/learning/components/confetti'
 import type { Outcome, QuizPhase } from '@/features/learning/quiz-state'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -270,6 +271,7 @@ export function QuizView({
         />
       </div>
       {companion && <div className="mt-4">{companion}</div>}
+      {phase === 'correct' && <Confetti />}
       <Footer pinned>
         <QuizPrimaryAction phase={phase} answered={selected !== null} nextHref={nextHref} onPrimary={onPrimary} />
         {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}

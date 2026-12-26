@@ -11,6 +11,7 @@ import { finishStep } from '@/features/learning/services/finish-step'
 import { listLessons } from '@/features/learning/services/lesson-reads'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { getCompletion } from '@/features/ocean/services/ocean-reads'
+import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 // The summary exists only when every activity is complete in the database (E01-REQ-15.1, 15.2).
@@ -31,13 +32,18 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     )
     if (!preview && target.kind === 'activity') redirect(`/lessons/${id}/${target.position}?left=1`)
     // A failed read only leaves its own part out: the summary still stands.
-    const [completion, list, may] = await Promise.all([
+    const [completion, list, treasures, may] = await Promise.all([
       preview ? null : getCompletion(client, memberId, id),
       preview ? null : listLessons(client, memberId),
+      preview ? null : getTreasures(client, id),
       mayForLesson(client, memberId, found.data),
     ])
     const earned = completion?.success ? completion.data : null
     const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned)
+    // A course the learner can no longer read has no title. My Ocean still holds its chest.
+    const chests = (treasures?.success ? treasures.data : []).flatMap((row) =>
+      !row.item && row.title ? [{ id: row.id, title: row.title, href: `/ocean/treasures/${row.id}` }] : [],
+    )
     const screen = (
       <ScreenShell
         {...(preview ? { exitHref: `/lessons/${id}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' })}
@@ -46,6 +52,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
           {...step}
           headline={finishedCourse ? t('courseHeadline', { title: finishedCourse }) : t('headline', { title })}
           rewards={earned?.rewards ?? null}
+          chests={chests}
           homeHref="/"
           // `new` makes My Ocean grow the piece once (E06-REQ-07.2).
           oceanHref={earned?.rewards.lesson ? `/ocean?new=${id}` : '/ocean'}

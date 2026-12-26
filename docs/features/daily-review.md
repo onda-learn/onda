@@ -3,7 +3,7 @@ title: Daily review
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How Onda brings back a few questions and flashcards each day so a learner keeps what they learned."
 audience: [learner, admin]
 shipped: true
@@ -17,7 +17,7 @@ Each day Onda offers a learner a short review of what they practiced before. It 
 
 ## What comes back
 
-A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
+A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. Only questions the learner has answered enter. A question they first answer later enters then. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
 
 Flashcards are optional. A lesson with flashcards is reviewed by its flashcards and its questions. A lesson without them is reviewed by its questions alone.
 
@@ -43,6 +43,8 @@ A flashcard has a front and a back, both short text. The lesson's author [asks M
 | Question, wrong | Answers. The server scores it. Onda shows the feedback. The learner can go back to the last Video or Slides before that quiz. | Again |
 | Question, correct | Answers, then says how it felt: Hard, Good or Easy. | Hard, Good or Easy |
 | Flashcard | Reads the front, recalls, checks the back, then rates Again, Hard, Good or Easy. | The rating |
+
+A right answer gets the same [short celebration](learning-progress.md#what-the-learner-sees-next) as in a lesson.
 
 Onda does not ask a learner to rate a wrong answer. A learner who guessed right can say Hard.
 

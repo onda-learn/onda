@@ -3,8 +3,8 @@ title: "Onda Documentation"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-24
-related: [testing/README.md, features/README.md, workflows/README.md, adr/README.md, data-models/README.md, research/README.md]
+updated: 2026-12-25
+related: [testing/README.md, features/README.md, workflows/README.md, operator-guide/README.md, adr/README.md, data-models/README.md, research/README.md]
 tags: [index, documentation]
 ---
 
@@ -17,7 +17,8 @@ Start here when you need project context. The [project README](../README.md) exp
 | [`brand/`](brand/onda-brand-guide.pdf) | Visual identity, official mascot and voice samples | Reference | Brand artwork or copy |
 | [`testing/`](testing/README.md) | Test bands, rules for browser tests and test data, manual sessions and bug reports | Reference | Any test |
 | [`features/`](features/README.md) | What each product area does, and its rules | Explanation | Product behavior |
-| [`workflows/`](workflows/README.md) | End-to-end flows across people, screens and services | How-to guide | A step in a flow |
+| [`workflows/`](workflows/README.md) | Business flows from start to finish, across people and Onda | How-to guide | A step in a flow |
+| [`operator-guide/`](operator-guide/README.md) | Commands, settings and database edits for the installation operator | How-to guide | Installation, upgrade or a manual step |
 | [`adr/`](adr/README.md) | Technical decisions, their reasons and their costs | Explanation | Architecture, platform choices or cross-cutting rules |
 | [`data-models/`](data-models/README.md) | Fields, constraints and access rules of each table | Reference | A migration, a column or an RLS policy |
 | [`development-guide/`](development-guide/implementation-rules.md) | Rules for writing Onda code and tests | Reference | Any code or test |
@@ -29,6 +30,7 @@ BMad drafts and planning files stay in `_bmad-output/` at the repository root.
 
 - Give each page one reader job, as set by its page type. [Diataxis](https://diataxis.fr/) defines the types.
 - State each fact on one page. Link to that page from the others.
+- Write every page in English. Quote interface text, learner messages and Mây's replies in their original language.
 - Name files in kebab-case, in English.
 - Create a folder only when its first document exists.
 - Relative links and heading anchors must resolve. `pnpm check:docs` checks them in every Markdown file outside the installed tooling, and checks that each ADR number is used once and each table has a page.
@@ -40,7 +42,8 @@ Each fact has one defining page. Choose it by the kind of fact.
 | Fact | Defining page | Never in |
 | --- | --- | --- |
 | Who may act, under which product conditions, with what result, and why | [`features/`](features/README.md) | An ADR, a data-model page |
-| Ordered steps across people, screens and services | [`workflows/`](workflows/README.md) | A feature page, an ADR |
+| Ordered steps of a business flow, across people and Onda | [`workflows/`](workflows/README.md) | A feature page, an ADR |
+| Commands, settings and database edits that an operator makes | [`operator-guide/`](operator-guide/README.md) | A feature page, a workflow page |
 | A technical choice, its mechanism, its trade-offs and the rejected technical options | [`adr/`](adr/README.md) | A feature page |
 | Fields, constraints, policies and function contracts | [`data-models/`](data-models/README.md) | An ADR, a feature page |
 | Release scope, build order, shortcuts and what ships when | `_bmad-output/`: the PRD and the tickets | Any page under `docs/` |
@@ -50,10 +53,12 @@ Each fact has one defining page. Choose it by the kind of fact.
 - A link under `related` is no reason to define the fact a second time.
 - A business rule says who may act, under which product conditions, and with what result. A technical guarantee says how the system keeps a contract, such as one save for each version.
 - A database rule that enforces a business rule does not make the business rule technical. The feature page defines the rule. The data-model page states the constraint and links to it.
-- A feature or workflow page names roles and permissions. It defines no table, column, function, policy or code path. It links to the data-model page.
+- A feature or workflow page names roles and permissions. It names no table, column, function, policy, code path, setting, command or service such as Supabase. It links to the technical page.
+- One exception: [Installation and upgrades](features/installation-and-upgrades.md) names the parts of an installation, because they are its subject.
 - A workflow links to the feature page for a prerequisite or a permission. It keeps no second list of who may do what.
 - An index names each page in one line. It keeps no second list of limits or exceptions.
 - State a default once, on its defining page. Another page mentions it only where it departs from the default.
+- An ADR never restates who may do what. It names the mechanism and links to the feature page. A data-model page states access only as the conditions of its policies.
 - An ADR holds no business rule and no release plan. It stays true whatever ships first.
 - Code, comments and test titles cite pages under `docs/`. They never cite a ticket or a plan.
 - Move a fact before you remove its old copy. Keep the heading anchors that other pages link to. Do not change product behavior during a cleanup.
@@ -64,7 +69,7 @@ Each fact has one defining page. Choose it by the kind of fact.
 - It leaves out layout, breakpoints, motion, focus and other screen detail. The code and the design system hold them.
 - It names a control only when a member needs the name to find the feature.
 - A stopgap is not a rule. When a task has no screen yet, the feature page says who may do it and that Onda has no screen for it.
-- The manual steps, such as an edit in the database, stay in the operator's workflow page. That page says once that this is the current way.
+- The workflow page keeps the business steps: who asks, who acts and what the member then gets. The manual steps, such as an edit in the database, stay in the [operator guide](operator-guide/README.md).
 
 ## When pages disagree
 
@@ -87,12 +92,12 @@ Each fact has one defining page. Choose it by the kind of fact.
 
 ## Frontmatter
 
-Pages in `features/`, `workflows/`, `adr/` and `data-models/` start with these YAML fields:
+Pages in `features/`, `workflows/`, `operator-guide/`, `adr/` and `data-models/` start with these YAML fields:
 
 | Field | Value |
 | --- | --- |
 | `title` | The page title |
-| `type` | `index`, `feature`, `workflow`, `adr` or `data-model` |
+| `type` | `index`, `feature`, `workflow`, `how-to`, `adr` or `data-model` |
 | `status` | `draft` or `accepted`. ADRs have [more values](adr/README.md#authoring-rules). |
 | `created`, `updated` | Dates as `YYYY-MM-DD` |
 | `related` | Relative paths to related pages |

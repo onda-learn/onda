@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a learner moves through a lesson, gets feedback, what the summary leads to, and how they resume and review."
 audience: [learner, admin]
 shipped: true
@@ -25,8 +25,10 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | A video ends just before a quiz | Open the first question immediately. |
 | A video ends before another video | Offer to play the next video. |
+| The learner finishes an activity they had skipped | Lead to the next incomplete activity. A quiz they already completed does not open again. |
 | Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
 | The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |
+| The answer is right | Celebrate briefly, with a sound. |
 | The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. After a right one, they continue. |
 | The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
 | A progress save fails | Say so. Retry saving, with no new attempt. |
@@ -38,7 +40,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | Video | Playback reaches the end. |
 | Slides | The learner reaches the last slide. |
-| Quiz | The learner has answered every question at least once, correctly or not. |
+| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. |
 | Lesson | Every activity is complete. |
 
 A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.
@@ -64,6 +66,7 @@ The summary appears only when every activity is complete. It lists the [rewards]
 - When the next lesson is outside the course, the summary calls it a suggestion.
 - When the learner skipped ahead, the lesson to learn can come before the one just finished. The summary then says that it is still to learn in the course.
 - The summary shows the lesson's course, its done stops and a link to its [map](courses.md#course-map). When several courses hold the lesson, the first one in the lesson list counts. The next lesson follows the same course.
+- While a course that holds the lesson has an unopened [chest](my-ocean.md#course-treasures), the summary links to it. The chest never replaces the next step.
 - The summary announces a finished course only after the completion that finished it. Like the rewards, the announcement stays until the learner repeats that lesson. An answer in the [course quiz](courses.md#course-quiz) on a later day is such a [repeat](my-ocean.md#the-lesson-summary). The course's other lessons do not announce it.
 - After a shared lesson that is in no listed course, the summary shows no course and suggests a lesson.
 
@@ -95,8 +98,6 @@ Only the learner can see their position, answers, results and My Ocean. Other me
 - A count can still tell of a member. When every member on a course's list finished, the owner knows it of each one. An owner who removes a member and counts again can work out that member's finished lessons.
 - A member who left the organization still counts.
 
-### Pilot measurement
+### Return counts
 
-The pilot measures how many learners return from counts only, never from one learner's records. The operator gets two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).
-
-The pilot assumes a personal review list and needs no scheduled reminders.
+An organization can measure how many learners return. It uses counts only, never one learner's records. The operator gets two counts: members who learned on one day, and members who learned on two or more days. A day of [daily review](daily-review.md) counts like a day with a quiz answer. See the [member rights decision](../adr/0010-member-rights.md).

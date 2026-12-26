@@ -12,7 +12,14 @@ export type EditQuestion = {
 }
 // What the Slides part and the Quiz part are called.
 export type EditLabels = { slides: DraftLabel; quiz: DraftLabel }
-export type EditDraft = { title: string; goal: string; slides: Slide[]; questions: EditQuestion[]; labels: EditLabels }
+export type EditDraft = {
+  title: string
+  goal: string
+  slides: Slide[]
+  questions: EditQuestion[]
+  questionsShown: number
+  labels: EditLabels
+}
 export type Layout = Slide['layout']
 
 export const LAYOUTS: Layout[] = ['title', 'points', 'steps', 'comparison', 'quote', 'image']
@@ -26,6 +33,7 @@ export const toEdit = (view: DraftView): EditDraft => ({
   title: view.title,
   goal: view.goal,
   slides: view.slides,
+  questionsShown: view.questionsShown,
   labels: { slides: toLabel(view.labels.slides), quiz: toLabel(view.labels.quiz) },
   questions: view.questions.map((q) => ({
     id: q.id,
@@ -97,8 +105,14 @@ export function toParts(edit: EditDraft, base: DraftView): DraftParts {
   }
   // A kind with nothing in it has nothing to name.
   const slidesLabel = edit.slides.length > 0 ? labelChange(edit.labels.slides, was.labels.slides) : null
-  const quizLabel = edit.questions.length > 0 ? labelChange(edit.labels.quiz, was.labels.quiz) : null
-  const labels = { ...(slidesLabel ? { slides: slidesLabel } : {}), ...(quizLabel ? { quiz: quizLabel } : {}) }
+  const quiz =
+    edit.questions.length > 0
+      ? {
+          ...labelChange(edit.labels.quiz, was.labels.quiz),
+          ...(edit.questionsShown !== was.questionsShown ? { questions_shown: edit.questionsShown } : {}),
+        }
+      : {}
+  const labels = { ...(slidesLabel ? { slides: slidesLabel } : {}), ...(Object.keys(quiz).length > 0 ? { quiz } : {}) }
   return {
     ...(Object.keys(basics).length > 0 ? { basics } : {}),
     ...(Object.keys(labels).length > 0 ? { labels } : {}),
@@ -134,6 +148,7 @@ export function rebase(edit: EditDraft, was: DraftView, now: DraftView): EditDra
     labels: { slides: label('slides'), quiz: label('quiz') },
     title: edit.title === before.title ? after.title : edit.title,
     goal: edit.goal === before.goal ? after.goal : edit.goal,
+    questionsShown: edit.questionsShown === before.questionsShown ? after.questionsShown : edit.questionsShown,
     slides: sameSlides(edit.slides, before.slides) ? after.slides : edit.slides,
     questions: same(edit.questions, before.questions) ? after.questions : edit.questions,
   }

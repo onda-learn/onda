@@ -36,6 +36,7 @@ const base = (): DraftView => {
       },
     ],
     labels: { slides: { title: 'Basics', description: 'The idea' }, quiz: { title: '', description: '' } },
+    questionsShown: 1,
     flashcards: [],
     notes: [],
     unmet: [],
@@ -164,6 +165,28 @@ describe('labels', () => {
     const edit = toEdit(view)
     edit.labels.slides.title = 'x'.repeat(81)
     expect(problems(edit, view)).toEqual(['labels.slides.title'])
+  })
+})
+
+describe('questions shown', () => {
+  it('is sent under labels.quiz only when it changed and the draft has questions', () => {
+    const view = base()
+    const edit = toEdit(view)
+    expect(edit.questionsShown).toBe(1)
+    edit.questionsShown = 3
+    expect(toParts(edit, view)).toEqual({ labels: { quiz: { questions_shown: 3 } } })
+    expect(isDirty(edit, view)).toBe(true)
+    edit.labels.quiz.title = 'Check'
+    expect(toParts(edit, view)).toEqual({ labels: { quiz: { title: 'Check', questions_shown: 3 } } })
+    edit.questions = []
+    expect(toParts(edit, view).labels).toBeUndefined()
+  })
+
+  it('keeps a changed number on rebase and takes the new one otherwise', () => {
+    const was = base()
+    const now: DraftView = { ...was, version: 4, questionsShown: 5 }
+    expect(rebase(toEdit(was), was, now).questionsShown).toBe(5)
+    expect(rebase({ ...toEdit(was), questionsShown: 2 }, was, now).questionsShown).toBe(2)
   })
 })
 

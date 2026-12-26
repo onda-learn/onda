@@ -7,7 +7,7 @@ updated: 2026-12-25
 description: "What an organization runs to have its own Onda, what a release holds, what an upgrade keeps and the course a new installation can start with."
 audience: [operator]
 shipped: true
-related: [README.md, account-access.md, ../workflows/install-onda.md, ../workflows/upgrade-onda.md, ../workflows/run-onda-on-vercel.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0021-agent-telemetry.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
+related: [README.md, account-access.md, ../operator-guide/install-onda.md, ../operator-guide/upgrade-onda.md, ../operator-guide/run-onda-on-vercel.md, ../adr/0015-cloud-and-self-hosted.md, ../adr/0021-agent-telemetry.md, ../adr/0030-settings-in-environment.md, ../adr/0037-one-image-and-database-command.md, ../adr/0039-starter-course.md]
 tags: [installation, release, upgrade, operator]
 ---
 
@@ -43,10 +43,10 @@ Onda links to its website from sign-in and each member’s profile. If you custo
 - An upgrade may skip versions. The database changes apply in order.
 - An upgrade keeps members, lessons, learning records, conversations and files.
 - There is no downgrade. To go back, the operator restores the backup taken before the upgrade.
-- The web app and the worker run the same version. A running Onda reports its version and whether its database matches, at `/api/health`.
+- The web app and the worker run the same version. A running Onda reports its version and whether its database matches.
 - Onda is unavailable for the minutes an upgrade takes.
 
-[Install Onda](../workflows/install-onda.md) and [Upgrade Onda](../workflows/upgrade-onda.md) hold the steps.
+[Install Onda](../operator-guide/install-onda.md) and [Upgrade Onda](../operator-guide/upgrade-onda.md) hold the steps.
 
 ## Traces of agent work
 
@@ -65,7 +65,7 @@ The database records every step an agent takes: the model, tokens, times, errors
 
 A new installation holds no lesson. The image carries one course to start with: "Getting to know Onda", and "Làm quen với Onda" in Vietnamese.
 
-- The operator loads it with [one command](../workflows/install-onda.md), in English, in Vietnamese or in both. With no choice, it loads the installation's default language.
+- The operator loads it with [one command](../operator-guide/install-onda.md), in English, in Vietnamese or in both. With no choice, it loads the installation's default language.
 - Each course has three lectures and eleven published lessons. A lesson has a video, its transcript, captions in the other language, a quiz and flashcards. Each video and quiz has a title and a short description.
 - The videos are links to YouTube. A learner whose network blocks YouTube cannot play them.
 - The lessons are published by the admin who has been a member longest. With no admin, the command loads nothing.
@@ -85,4 +85,4 @@ The [licence](../../LICENSE.md) lets an organization change Onda for its own use
 
 ## Planned: Onda on Vercel
 
-An organization without a server can [run Onda on Vercel](../workflows/run-onda-on-vercel.md) with Supabase Cloud. The web app and the worker still run the same release.
+An organization without a server can [run Onda on Vercel](../operator-guide/run-onda-on-vercel.md) with Supabase Cloud. The web app and the worker still run the same release.

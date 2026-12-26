@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireActiveMember } from '@/server/auth/active-member'
-import { singleChoiceKeySchema, singleChoiceQuestionSchema } from '@/server/lessons/lesson-content'
+import { questionsShown, singleChoiceKeySchema, singleChoiceQuestionSchema } from '@/server/lessons/lesson-content'
 import { scoreSingleChoice } from '@/server/lessons/score-single-choice'
 import { systemClock, type Clock } from '@/server/review/clock'
 import { localMidnight } from '@/server/review/local-day'
@@ -78,14 +78,16 @@ async function insertProgress(
   return error ? dbFailure('insertProgress', error) : ok(null)
 }
 
-// Stores the Quiz's progress once every question has an attempt by the member (E01-REQ-12.2).
-// Returns true when the Quiz is complete and stored, false while a question is unanswered.
+// Stores the Quiz's progress once the member has answered as many of its questions as a visit asks, or all of them
+// when it holds fewer (E01-REQ-12.2). Returns true when the Quiz is complete and stored, false while it is not.
 async function completeQuizIfAnswered(
   deps: Deps,
   memberId: string,
   activityId: string,
   lessonId: string,
 ): Promise<Result<boolean>> {
+  const activity = await deps.member.from('lesson_activities').select('content').eq('id', activityId).single()
+  if (activity.error) return dbFailure('completeQuiz activity', activity.error)
   const questions = await deps.member.from('quiz_questions').select('id').eq('activity_id', activityId)
   if (questions.error) return dbFailure('completeQuiz questions', questions.error)
   const ids = questions.data.map((q) => q.id)
@@ -96,7 +98,7 @@ async function completeQuizIfAnswered(
     .in('question_id', ids)
   if (attempts.error) return dbFailure('completeQuiz attempts', attempts.error)
   const answered = new Set(attempts.data.map((a) => a.question_id))
-  if (ids.length === 0 || !ids.every((id) => answered.has(id))) return ok(false)
+  if (ids.length === 0 || answered.size < Math.min(questionsShown(activity.data.content), ids.length)) return ok(false)
   const stored = await insertProgress(deps, memberId, activityId, lessonId)
   return stored.success ? ok(true) : stored
 }

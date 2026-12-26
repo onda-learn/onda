@@ -27,7 +27,7 @@ import {
 import type { DraftView } from '@/features/lessons/services/draft-view'
 import { PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
-import { activityLabelLimits } from '@/server/lessons/lesson-content'
+import { activityLabelLimits, MAX_QUESTIONS_SHOWN } from '@/server/lessons/lesson-content'
 import type { DraftParts, SaveResult } from '@/server/lessons/save-draft'
 import type { ErrorCode, Result } from '@/server/result'
 
@@ -117,6 +117,8 @@ export function DraftEditor({
         questions={edit.questions}
         label={edit.labels.quiz}
         onLabel={(quiz) => setEdit({ ...edit, labels: { ...edit.labels, quiz } })}
+        shown={edit.questionsShown}
+        onShown={(questionsShown) => setEdit({ ...edit, questionsShown })}
         stale={staleExplanations(edit, base)}
         bad={bad}
         off={off}
@@ -315,6 +317,48 @@ function LabelFields({
   )
 }
 
+// How many questions one visit asks. A stored number above the questions stays offered.
+function QuestionsShown({
+  id,
+  total,
+  value,
+  off,
+  onChange,
+}: {
+  id: string
+  total: number
+  value: number
+  off: boolean
+  onChange: (value: number) => void
+}) {
+  const t = useTranslations('draft')
+  const length = Math.min(Math.max(total, value), MAX_QUESTIONS_SHOWN)
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <label htmlFor={`${id}-questions-shown`} className="text-sm font-bold">
+        {t('fieldQuestionsShown')}
+      </label>
+      <select
+        id={`${id}-questions-shown`}
+        aria-describedby={`${id}-questions-shown-hint`}
+        value={value}
+        disabled={off}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="min-h-11 rounded-lg border-2 border-line bg-surface px-2 text-base"
+      >
+        {Array.from({ length }, (_, i) => (
+          <option key={i + 1} value={i + 1}>
+            {i + 1}
+          </option>
+        ))}
+      </select>
+      <p id={`${id}-questions-shown-hint`} className="w-full text-sm text-muted">
+        {t('questionsShownHint')}
+      </p>
+    </div>
+  )
+}
+
 // Move up, move down and delete for one slide or question.
 function ItemControls<T>({
   name,
@@ -470,6 +514,8 @@ function QuizSection({
   questions,
   label,
   onLabel,
+  shown,
+  onShown,
   stale,
   bad,
   off,
@@ -479,6 +525,8 @@ function QuizSection({
   questions: EditDraft['questions']
   label: EditLabels['quiz']
   onLabel: (label: EditLabels['quiz']) => void
+  shown: number
+  onShown: (shown: number) => void
   stale: ReturnType<typeof staleExplanations>
   bad: (prefix: string) => (path: string) => boolean
   off: boolean
@@ -491,6 +539,9 @@ function QuizSection({
         {t('quiz')}
       </h3>
       {questions.length > 0 && <LabelFields label={label} bad={bad('labels.quiz.')} off={off} onChange={onLabel} />}
+      {questions.length > 0 && (
+        <QuestionsShown id={id} total={questions.length} value={shown} off={off} onChange={onShown} />
+      )}
       {questions.length === 0 && <p className="text-base text-muted">{t('noQuiz')}</p>}
       <ol className="flex flex-col gap-3">
         {questions.map((q, i) => (

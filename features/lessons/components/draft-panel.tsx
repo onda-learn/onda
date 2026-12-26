@@ -150,6 +150,14 @@ export function DraftPanel({
           {t('quiz')}
         </h3>
         <PartLabel label={draft.labels.quiz} />
+        {draft.questions.length > 1 && (
+          <p className="text-base text-muted">
+            {t('questionsAsked', {
+              shown: Math.min(draft.questionsShown, draft.questions.length),
+              total: draft.questions.length,
+            })}
+          </p>
+        )}
         {draft.questions.length === 0 ? (
           <p className="text-base text-muted">{t('noQuiz')}</p>
         ) : (

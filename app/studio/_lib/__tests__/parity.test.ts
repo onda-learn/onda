@@ -1,3 +1,4 @@
+import { treasureIds, treasureImage } from '@/features/ocean/services/treasures'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
@@ -24,8 +25,13 @@ import type { StudioProps } from '../pick-state'
 vitest.mock('next/navigation', () => ({ useRouter: () => ({}) }))
 vitest.mock('@/features/companion/components/may-home-dialog', () => ({ MayHomeDialog: () => null }))
 
-async function render(page: (props: StudioProps) => Promise<React.ReactElement>, state: string, locale = 'en') {
-  const screen = await page({ searchParams: Promise.resolve({ state }) })
+async function render(
+  page: (props: StudioProps) => Promise<React.ReactElement>,
+  state: string,
+  locale = 'en',
+  item?: string,
+) {
+  const screen = await page({ searchParams: Promise.resolve({ state, item }) })
   return renderToStaticMarkup(
     // eslint-disable-next-line react/no-children-prop -- the provider requires children in its props
     createElement(NextIntlClientProvider, {
@@ -71,6 +77,12 @@ it('returns to the profile after changing language', async () => {
 
 it('shows the recovery error for a reused password', async () => {
   expect(await render(Password, 'same-password')).toContain(en.setPassword.errorSamePassword)
+})
+
+it('shows a confirmation that differs, and sign-up on a dead link', async () => {
+  expect(await render(Password, 'confirm-error')).toContain(en.setPassword.errorConfirmPassword)
+  expect(await render(Password, 'expired-link-sign-up')).toContain('href="/studio/sign-up"')
+  expect(await render(Password, 'expired-link')).not.toContain('/studio/sign-up')
 })
 
 it('shows the private notes notice during admin review', async () => {
@@ -139,7 +151,9 @@ it.each([
     expect(primary(html)).toContain(`href="${href}"`)
     expect(html).toContain(`>${label}</a>`)
     expect(html).toContain(`>${m.summary.later}</a>`)
-    expect(html).not.toMatch(/<a[^>]* href="\/(?!studio)|<a href="\/(?!studio)/)
+    // The mark in the shared header leads to the real home page on every Studio screen.
+    const body = html.replace(/<header[\s\S]*?<\/header>/, '')
+    expect(body).not.toMatch(/<a[^>]* href="\/(?!studio)|<a href="\/(?!studio)/)
   },
 )
 
@@ -194,3 +208,79 @@ it('names the rewards region, and has none when the summary lists no reward', as
   expect(html).toContain(`<h2 id="${id}" class="sr-only">${en.summary.rewardsTitle}</h2>`)
   expect(await render(Summary, 'repeat')).not.toContain('<section class="rounded-lg bg-tile')
 })
+
+it.each(['en', 'vi'])('keeps the quiz optional and the course complete after a chest error (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  const messages = locale === 'en' ? en : vi
+  const failed = await render(Treasure, 'error', locale)
+  expect(failed).toContain(messages.courseMap.completeTitle)
+  expect(failed).toContain(messages.courseTreasure.retry)
+  expect(failed).toContain('href="/studio/course-quiz"')
+  expect(failed).not.toContain(messages.treasureNames.compass)
+  expect(await render(Treasure, 'revealed', locale)).toContain(messages.treasureNames.compass)
+})
+
+it.each(['en', 'vi'])('links a completed course to its chest and private finds (%s)', async (locale) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  expect(await render(MapPage, 'complete', locale)).toContain('href="/studio/course-treasure"')
+  expect(await render(Ocean, 'collection', locale)).toContain('/rewards/treasures/small/compass.webp')
+  expect(await render(Ocean, 'collection-error', locale)).toContain('href="/studio/ocean?state=collection"')
+})
+
+it.each(['en', 'vi'])('reveals the corresponding illustration and name for every collectible (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  const messages = locale === 'en' ? en : vi
+  for (const id of treasureIds) {
+    const html = await render(Treasure, 'saved', locale, id)
+    expect(html).toContain(treasureImage(id))
+    expect(html).toContain(messages.treasureNames[id])
+  }
+})
+
+it.each(['full', 'full-2', 'full-3', 'full-4'])('lays twenty treasures on the live reef only (%s)', async (state) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const html = await render(Ocean, state)
+  expect(html.match(/data-treasure=/g)).toHaveLength(20)
+  expect(await render(Ocean, 'small')).not.toContain('data-treasure=')
+})
+
+it('shows the same treasures on the home reef', async () => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const ids = (html: string) => html.match(/data-treasure="[^"]+"/g)
+  expect(ids(await render(Home, 'treasures'))).toEqual(ids(await render(Ocean, 'collection')))
+  expect(await render(Home, 'courses')).not.toContain('data-treasure=')
+})
+
+it.each(['en', 'vi'])('puts an unopened chest first and folds the older finds (%s)', async (locale) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  const messages = locale === 'en' ? en : vi
+  const html = await render(Ocean, 'collection', locale)
+  const grid = html.slice(html.indexOf('id="treasures"'))
+  const [shown, folded] = grid.split('<details')
+  expect(shown!.match(/<li/g)).toHaveLength(6)
+  expect(folded!.split('</details>')[0]!.match(/<li/g)).toHaveLength(31)
+  expect(shown!.indexOf(messages.courseTreasure.open)).toBeLessThan(shown!.indexOf(messages.treasureNames.pearl))
+  expect(shown).not.toContain('<time')
+})
+
+it.each(['en', 'vi'])('shows the date of a saved treasure on its own screen (%s)', async (locale) => {
+  const { default: Treasure } = await import('../../course-treasure/page')
+  expect(await render(Treasure, 'saved', locale)).toContain('2026')
+})
+
+it.each(['en', 'vi'])(
+  'links the summary to the chest without taking the lead from the next step (%s)',
+  async (locale) => {
+    const m = locale === 'en' ? en : vi
+    const offer = m.courseTreasure.offer.replace('{title}', courses[0]!.title)
+    for (const [state, href] of [
+      ['course-done', '/studio/course-quiz'],
+      ['course-done-no-quiz', '/studio/video'],
+    ] as const) {
+      const html = await render(Summary, state, locale)
+      expect(html).toMatch(new RegExp(`<a href="/studio/course-treasure"[^>]*><span[^>]*>${offer}<`))
+      expect(primary(html)).toContain(`href="${href}"`)
+    }
+    expect(await render(Summary, 'next', locale)).not.toContain('/studio/course-treasure')
+  },
+)

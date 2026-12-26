@@ -2,10 +2,10 @@
 title: Onda V1
 template: prd
 label: Initiative PRD
-version: 1.14.0
+version: 1.16.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -24,9 +24,7 @@ sources:
 
 # Onda V1
 
-**v0.1 scope approved.** The wider V1 roadmap remains a draft.
-
-**First pilot.** An admin already has a video. A learner can watch it on a phone, answer a question, get feedback and return later for review. Release this experience before building a course editor.
+**V1 scope approved on 2026-12-25.** V1 serves the learner. A member signs up or is invited, learns on a phone, returns to review and shares a lesson of their own. Screens for admins and course owners that are not built belong to the next initiative.
 
 ## Table of Contents
 
@@ -48,28 +46,59 @@ Designers, engineers and contributors use this document to turn the [Product Bri
 ## OKRs
 <!-- open -->
 
-**Objective 1. Members choose to learn and share what they discover.**
+**Objective. A person who has never seen Onda can learn, share and run it without help.**
 
-**Objective 2. A small team can sustain accurate lessons that help people act independently.**
+Each organization runs its own installation. The goals of V1 therefore cover what the project can test itself. They do not depend on how an organization uses Onda. The targets are starting values. No baseline exists yet.
 
-The first pilot measures voluntary return (OKR-1), preparation time for one video lesson (OKR-3), independent application (OKR-4) and account access (OKR-5). Measure voluntary contribution (OKR-2) once members can prepare lessons (E11). No baseline or target is established yet.
-
-| ID | Measure | How to check | Countercheck | Epics |
+| ID | Measure | Target | How to check | Epics |
 | --- | --- | --- | --- | --- |
-| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10 |
-| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E02, E03, E11 |
-| OKR-3 | **Time to share** | Time an admin from a ready video and quiz notes to a published lesson. | Include preview and corrections. Time course assembly separately later. | E02, E03, E07 |
-| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
-| OKR-5 | **Account access** | Test invitation, sign-in and recovery with a learner outside the project team. | Confirm the learner cannot publish or open a draft. Test suspended access separately. | E08 |
+| OKR-5 | **First lesson** | At least 4 of 5 people succeed without help. | People outside the project team use their own phones. Each gets an account, signs in, completes a lesson and returns to review it. | E01, E08, E09 |
+| OKR-3 | **Time to share** | At least 4 of 5 people succeed without help, each within 30 minutes. | People outside the project team prepare a lesson with Mây and send its link. Time each from the first message to Mây until the link is sent. Include preview and corrections. | E03, E10, E11 |
+| OKR-6 | **Self-service operation** | One person succeeds with the guides alone. | A person who has never installed Onda installs a release. They then upgrade it to a newer one. Compare the members' data before and after. | E12 |
+| OKR-7 | **Trust** | Every access and privacy test passes. Mây passes at least 90% of its eval runs. | Run the integration tests and the eval on the release. | E04, E08, E10, E11, E13 |
 
-The broader V1 targets remain open. Use the release checks below for v0.1. See pilot criteria (OQ-1).
+The maintainer runs these checks and judges the results. V1 is done when all four targets are met. The [v0.1 release checks](#v01-release-checks) cover v0.1 only.
+
+### Product hypotheses
+
+These outcomes explain why Onda has daily review, My Ocean and Mây. They depend on the organization: its lessons, its culture and how it introduces Onda. They set no target and do not block V1. An organization can measure them and share what it finds. Each keeps its first ID, so earlier references stay valid.
+
+| ID | Hypothesis | How an organization can check | Countercheck | Epics |
+| --- | --- | --- | --- | --- |
+| OKR-1 | **Voluntary return** | Of members who try a lesson, how many choose to practice again on another day? | Separate visits from practice. Ask about reminders and pressure to keep a streak. | E01, E04, E05, E06, E09, E10, E13 |
+| OKR-2 | **Voluntary contribution** | Of returning learners, how many propose a lesson from their own experience? | Check for requests from managers. Count people once. | E03, E11 |
+| OKR-4 | **Independent application** | A week later, ask volunteers to apply the idea in a new case without AI. Check the response against a predefined example. | Record who declined or missed the follow-up. Separate assisted attempts. | E01, E04, E09 |
 
 ## Scope and non-goals
 <!-- open -->
 
+### V1 scope
+
+V1 keeps every rule, table and screen that is built. It adds no admin or owner screen.
+
+| In V1 | Epics |
+| --- | --- |
+| Sign up with a company email, join by invitation, sign in and recover access | E08 |
+| Learn a lesson, review each day, follow a course map, grow My Ocean | E01, E09, E05, E06 |
+| Practice with Mây, and keep one companion | E04, E10 |
+| Prepare a lesson with Mây, share it by link, and have an admin review it | E11 |
+| Find my courses and explore featured ones | E13 |
+| Install and upgrade | E12 |
+| The publication rules and the starter courses that the operator loads | E03 |
+
+| Next initiative | Epics |
+| --- | --- |
+| The admin lesson form, video upload and lesson sources | E02 |
+| The preview, publish and delete screens | E03 |
+| The course editor | E07 |
+| Screens to create a course, change its members or audience, feature it, disable it and choose its cover | E13 |
+| A screen for the list of sign-up domains, and a screen to close an account | E08 |
+
+These tasks stay possible in V1. Until the screens exist, the operator does them in Supabase Studio: [courses](../../../docs/operator-guide/manage-courses.md) and [accounts](../../../docs/operator-guide/manage-accounts.md). The rules for courses and publication already apply.
+
 ### v0.1 — Learn
 
-The approved release covers account access (E08), a lesson form (E02), direct publication (E03) and standalone learning (E01). Each lesson has one learning goal and an ordered sequence of learning activities. Text supports instructions, questions, explanations and review.
+The first release covered account access (E08) and standalone learning (E01). The lesson form (E02) and the publication screens (E03) described in this section belong to the next initiative. Each lesson has one learning goal and an ordered sequence of learning activities. Text supports instructions, questions, explanations and review.
 
 | Who | Minimum experience |
 | --- | --- |
@@ -91,7 +120,7 @@ The approved release covers account access (E08), a lesson form (E02), direct pu
 
 ### Learning activities
 
-Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart.
+Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart. A quiz holds a pool of questions and asks a number that the author sets, one by default. Each visit draws them at random.
 
 For example, a lesson on asking open questions can show a short demonstration, ask learners to identify an open question, show a workplace conversation and ask how they would respond.
 
@@ -158,17 +187,7 @@ Run these checks on the pilot installation with an admin and an invited member. 
 
 **Pilot question.** After one lesson, does the learner choose another? Observe this with at least two published lessons. Use the result to guide the next release. No adoption threshold blocks v0.1.
 
-### After v0.1
-
-The following sequence is provisional. Revisit it after observing learners. None of these features is required for v0.1.
-
-| Proposed release | Focus | Scope |
-| --- | --- | --- |
-| v0.2 | Return | Streaks, stars and the first version of My Ocean |
-| v0.3 | Journey | Assemble existing lessons into lectures and courses. Show each lecture as a landmark on a themed map. |
-| v0.4 | Personalize | AI companion, personalized practice and retrieval from permitted lesson sources |
-| v0.5 | Create | Draft quizzes and explanations from selected lesson sources. Explore course assembly from documents. |
-| v0.6 | Share | Expanded permissions |
+### Non-goals
 
 V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
 
@@ -178,11 +197,15 @@ Organization charts, workforce skill inventories and general knowledge managemen
 
 ### Account boundary
 
-The installation operator uses [Studio Users](https://github.com/supabase/supabase/tree/master/apps/studio/components/interfaces/Auth/Users) for invitations, account lookup, suspension, reactivation and recovery email requests. The self-hosted routes include [invite](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/invite.ts) and [recovery](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/recover.ts). Verify the deployed Studio version before inviting learners.
+For people outside the listed domains, the installation operator uses [Studio Users](https://github.com/supabase/supabase/tree/master/apps/studio/components/interfaces/Auth/Users) for invitations, account lookup, suspension, reactivation and recovery email requests. The self-hosted routes include [invite](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/invite.ts) and [recovery](https://github.com/supabase/supabase/blob/master/apps/studio/routes/api/platform/auth/$ref/recover.ts). Verify the deployed Studio version before inviting learners.
 
-Public signup is disabled. Each installation signs in with email and password, or with a 6-digit code sent by email when the operator sets `ONDA_SIGN_IN=otp`. The two are never offered together. Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
+A person signs up with an email whose domain is on the organization's list. An organization can list several domains. The operator enters the list in Supabase Studio. Onda refuses sign-up from any other domain, and the operator invites those people instead.
 
-Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Every member learns and can prepare a lesson (E11). Onda admins review and publish. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, delegated Publisher role and group management.
+A new account works only after the person proves the address. With codes, the emailed code is the proof. With passwords, the person follows a confirmation link from an email. Removing a domain from the list leaves existing accounts unchanged.
+
+Each installation signs in with email and password, or with an 8-digit code sent by email when the operator sets `ONDA_SIGN_IN=otp`. The two are never offered together. Configure [SMTP on Cloud](https://supabase.com/docs/guides/auth/auth-smtp) or [self-hosted SMTP](https://supabase.com/docs/guides/self-hosting/docker) and [redirects](https://supabase.com/docs/guides/auth/redirect-urls). Onda handles sign-in, sign-out, email links and [setting a password](https://supabase.com/docs/guides/auth/passwords). An invalid link offers a way to request a fresh email from the operator.
+
+Onda enforces [content access](../../../docs/adr/0002-access-and-realtime.md). Every member learns and can prepare a lesson (E11). Onda admins review and publish. Neither needs Studio permissions for those tasks. Defer the member directory, custom administration screens, closing an account from Onda, delegated Publisher role and group management.
 
 ## Invariants
 <!-- open -->
@@ -234,9 +257,9 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-5 — Return to My Ocean.** A learner finishes a standalone lesson (E01) and sees the first coral in their reef (E06). Later, they complete a lesson in a mountain course (E05). Their course marker shows the current camp. Back in My Ocean, the same reef has grown (E06).
 
-### First release setup
+### Setup journeys
 
-**UJ-6 — Publish a ready lesson.** An admin links or uploads a video. They can add notes and documents before entering a quiz and checking the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
+**UJ-6 — Publish a ready lesson (next initiative).** An admin links or uploads a video. They can add notes and documents before entering a quiz and checking the learner preview (E02). They publish it to members (E03). Later they can reuse that lesson in a course (E07).
 
 **UJ-8 — Review a little each day.** A learner finished two lessons last week (E01). Today the home page offers a review of three items. They answer a question wrong and watch that part of the video again. They get the next one right and rate it Hard, then turn a flashcard and rate it Good (E09). The day counts for their streak (E06).
 
@@ -246,46 +269,46 @@ Supabase Auth handles identity. Onda controls membership, roles and content acce
 
 **UJ-11 — Find my courses.** An organization has two hundred courses. An admin limits the course for new managers to invited members and adds three of them in Studio (E13). Each of the three finds the course on the home page. Nobody else can find it or open its link. A learner opens Explore, picks an open course by its cover and tries its first lesson. The next day that course is on their home page, beside the one they were added to.
 
-**UJ-7 — Join and recover.** The operator invites a learner from Studio (E08). The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
+**UJ-7 — Join and recover.** A new colleague opens Onda and signs up with their company email. They confirm the address and start their first lesson (E08). A contractor has an address on another domain, so the operator invites them from Studio. The learner follows the email link into Onda and sets a password. If they forget it, the operator sends a recovery email. The learner sets a new password in Onda. On an installation that signs in with email codes, the learner sets no password on joining, and signs in with a code from their mailbox.
 
 ## Capabilities Matrix
 <!-- open -->
 
 [ASSUMPTION: These ownership boundaries and links to outcomes are provisional.]
 
-| ID | Capability | Owning Epics | OKRs Moved |
+| ID | Capability | Owning Epics | Goals and hypotheses |
 | --- | --- | --- | --- |
-| CAP-1 | **Independent learning** | E01 | OKR-1, OKR-4 |
-| CAP-2 | **Lesson creation** | E02 | OKR-2, OKR-3 |
-| CAP-3 | **Controlled publication** | E03 | OKR-2, OKR-3 |
-| CAP-4 | **Personalized practice** | E04 | OKR-1, OKR-4 |
+| CAP-1 | **Independent learning** | E01 | OKR-5, OKR-1, OKR-4 |
+| CAP-2 | **Lesson creation** | E02 | OKR-3, OKR-2 |
+| CAP-3 | **Controlled publication** | E03 | OKR-3, OKR-2 |
+| CAP-4 | **Personalized practice** | E04 | OKR-7, OKR-1, OKR-4 |
 | CAP-5 | **Course navigation** | E05 | OKR-1 |
 | CAP-6 | **Learning rewards** | E06 | OKR-1 |
 | CAP-7 | **My Ocean** | E06 | OKR-1 |
 | CAP-8 | **Course assembly** | E07 | OKR-3 |
-| CAP-9 | **Account access** | E08 | OKR-5 |
-| CAP-10 | **Daily review** | E09 | OKR-1, OKR-4 |
-| CAP-11 | **Lasting companion** | E10 | OKR-1 |
-| CAP-12 | **Member lessons** | E11 | OKR-2, OKR-3 |
-| CAP-13 | **Installation and upgrades** | E12 | — |
-| CAP-14 | **Course audience** | E13 | OKR-1 |
+| CAP-9 | **Account access** | E08 | OKR-5, OKR-7 |
+| CAP-10 | **Daily review** | E09 | OKR-5, OKR-1, OKR-4 |
+| CAP-11 | **Lasting companion** | E10 | OKR-3, OKR-7, OKR-1 |
+| CAP-12 | **Member lessons** | E11 | OKR-3, OKR-7, OKR-2 |
+| CAP-13 | **Installation and upgrades** | E12 | OKR-6 |
+| CAP-14 | **Course audience** | E13 | OKR-7, OKR-1 |
 
 ## Epic map
 <!-- open -->
 
-Deliver one lesson end to end using account access (E08), lesson creation (E02), publication (E03) and learning (E01). Only the minimum behavior below ships first. The remaining epics describe later work.
+The [V1 scope](#v1-scope) says which epics V1 holds. E02 and E07 belong to the next initiative, with the screens of E03.
 
 ### E01: Watch, practice and review
 
 **Independent learning (CAP-1).** A learner follows the [learning activities](#learning-activities) in order and receives server-scored quiz feedback. Onda saves activity progress for resumption and review. The learner can follow a video with [captions](#video-sources) in a language the video offers.
 Check that the learner can return to the lesson for review without course enrollment. Check that captions follow the playback and switch language. Uses published lessons (E03).
-Supports voluntary return (OKR-1) and independent application (OKR-4).
+Moves the first lesson (OKR-5). Supports voluntary return (OKR-1) and independent application (OKR-4).
 
 Saved for this epic: The [public sample plan](../../plan-standalone-lesson.md) is an earlier exercise idea. Its anonymous, text-only scope does not define this release.
 
 ### E02: Submit a video lesson
 
-**Lesson creation (CAP-2).** An admin arranges videos and manual quizzes in one form and can add [lesson sources](#lesson-sources).
+**Lesson creation (CAP-2). Next initiative.** An admin arranges videos and manual quizzes in one form and can add [lesson sources](#lesson-sources).
 Check that the admin can preview and correct the lesson before publication. Uses account access (E08).
 Supports time to share (OKR-3). Later member authoring supports voluntary contribution (OKR-2).
 
@@ -293,8 +316,8 @@ Saved for this epic: Use the [video source rules](#video-sources). Play uploads 
 
 ### E03: Publish a lesson
 
-**Controlled publication (CAP-3).** An admin publishes a reviewed lesson from lesson creation (E02).
-Verify that learners can open the published lesson and cannot publish drafts. No separate approval queue in the pilot.
+**Controlled publication (CAP-3).** In V1, Onda checks the publication rules, locks a published lesson and loads the starter lessons and courses. An admin publishes their own lesson by sharing it (E11). The preview, publish and delete screens belong to the next initiative.
+Verify that learners can open the published lesson and cannot publish drafts.
 Supports time to share (OKR-3). Later proposals support voluntary contribution (OKR-2).
 
 ### E04: Practice with a companion
@@ -312,7 +335,7 @@ The companion is Mây. The [companion page](../../../docs/features/companion.md)
 - **Sensitive topics.** Mây declines a fixed list of topics with a short fixed reply.
 - **Privacy and cost.** A conversation is private to its learner. Hints, quick questions and role plays earn and cost the learner nothing. With no AI model configured, Mây does not appear.
 Check that the companion respects lesson access from controlled publication (E03) and uses the member's own practice history from standalone learning (E01).
-Supports voluntary return (OKR-1) and independent application (OKR-4).
+Moves trust (OKR-7). Supports voluntary return (OKR-1) and independent application (OKR-4).
 
 ### E05: Find your place in a course
 
@@ -355,23 +378,23 @@ With these rules, one new lesson per day for seven days earns 41 stars. Daily le
 
 ### E07: Assemble existing lessons later
 
-**Course assembly (CAP-8).** An admin selects saved lessons from lesson creation (E02) and orders them within lectures.
+**Course assembly (CAP-8). Next initiative.** An admin selects saved lessons from lesson creation (E02) and orders them within lectures.
 Check that rearranging the course preserves standalone lessons. Measure assembly time separately when extending time to share (OKR-3).
 Document import and the authoring agent can wait until a team needs them.
 
 ### E08: Connect invited members
 
-**Account access (CAP-9).** Use the account boundary above. Test an invitation and recovery on the deployed installation.
-Check that both links return to Onda and that the recovered account keeps its previous access.
-Supports account access (OKR-5). No prior epic.
+**Account access (CAP-9).** Use the account boundary above. Test sign-up, an invitation and recovery on the deployed installation.
+Check that an address on a listed domain signs up and that any other address is refused. Check that an unproven address opens no lesson. Check that invitation and recovery links return to Onda and that the recovered account keeps its previous access.
+Moves the first lesson (OKR-5) and trust (OKR-7). No prior epic.
 
 ### E09: Review every day
 
-**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions and flashcards of lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
+**Daily review (CAP-10).** Each day Onda offers a learner at most three items to recall: the quiz questions they answered and the flashcards, from lessons they finished. Flashcards are optional for a lesson. A lesson without them is reviewed by its questions alone. Onda schedules each item for each learner with FSRS, from the learner's own ratings.
 The server scores a question. A wrong answer counts as Again and Onda offers the part of the video. After a correct answer the learner rates it Hard, Good or Easy. A flashcard is rated by the learner on all four.
 Leaving creates no overdue work (INV-1): no count of waiting items, no mention of missed days, no reminder. A rated item counts as learning that day, and finishing the day's review earns 1 star (E06).
 Check that the items of a lesson finished today are offered on a later day, and that it returns sooner after Again than after Easy. Check that after a week away the session still holds at most three items and says nothing of the break.
-Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
+Moves the first lesson (OKR-5). Supports voluntary return (OKR-1) and independent application (OKR-4). Uses standalone learning (E01). [Daily review](../../../docs/features/daily-review.md) holds the rules.
 
 [ASSUMPTION: Three items a day and the rating after a correct answer are untested. The gain of a personal schedule over a simple rule is unproven for workplace skills ([adaptive review findings](../../../docs/research/04-ai-in-education/aie5/findings.md)). Compare both at equal practice time before tuning the schedule.]
 
@@ -388,7 +411,7 @@ In scope:
 - **Initiative.** Mây writes one opening line when the learner returns on a later day. It sends nothing while they are away, and never mentions a missed day or waiting work (INV-1).
 
 Check that a memory written on the home page changes Mây's reply in a lesson. Check that a removed memory is used in no later reply. Check that no admin can read a memory or a journal entry (INV-5), and that a learner away for ten days gets an opening line with no count of days or items.
-Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
+Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary return (OKR-1). Uses the companion (E04), daily review (E09) and My Ocean (E06). The [companion page](../../../docs/features/companion.md) holds the rules.
 
 [ASSUMPTION: That a companion with memory brings learners back is untested. The limits on memories and journal are starting values. Memories and journal go to the configured AI model with each message, which adds to OQ-6.]
 
@@ -405,7 +428,7 @@ In scope:
 - **After sharing.** A shared or published lesson does not change. Its author copies it into a new draft, and can remove their own shared lesson. An admin can remove any lesson.
 
 Mây never shares, publishes or removes a lesson (INV-9). Check that a member cannot read another member's draft, and cannot approve a lesson (INV-4). Check that a shared lesson opens by its link for another member and appears in no list until approved. Check that slide text holding HTML shows as text.
-Supports voluntary contribution (OKR-2) and time to share (OKR-3). Uses the companion (E10), publication (E03) and standalone learning (E01).
+Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary contribution (OKR-2). Uses the companion (E10), publication (E03) and standalone learning (E01).
 
 [ASSUMPTION: That members share without being asked is untested. An unreviewed lesson can spread by link before an admin reads it. The author's words and generated images go to the configured AI models, which adds to OQ-6.]
 
@@ -417,11 +440,11 @@ In scope:
 - **Release.** A version number, a git tag, a published image and release notes. "Upgrade notes" lists every action the operator must take.
 - **One image.** The same image runs every installation, as web and as worker. It holds no value of an installation.
 - **Database.** One command in the image brings a database to the image's version, on Supabase Cloud and on a self-hosted stack. A released migration never changes.
-- **Guides.** [Install Onda](../../../docs/workflows/install-onda.md) and [Upgrade Onda](../../../docs/workflows/upgrade-onda.md), with every setting listed.
+- **Guides.** [Install Onda](../../../docs/operator-guide/install-onda.md) and [Upgrade Onda](../../../docs/operator-guide/upgrade-onda.md), with every setting listed.
 
 Hosting, backups, the Supabase upgrade, automatic upgrades and a downgrade path are out of scope.
 Check that a fresh Supabase Cloud project and a fresh self-hosted stack each reach a working installation from the guide alone. Check that an installation with members and learning records moves from one release to the next and keeps them.
-Moves no OKR. A pilot outside the project team needs it. Uses the migrations and settings (E08) and the worker (E04).
+Moves self-service operation (OKR-6). Uses the migrations and settings (E08) and the worker (E04).
 
 [ASSUMPTION: Nobody outside the project team has installed Onda. The guides are untested until someone does.]
 
@@ -439,9 +462,9 @@ In scope:
 - **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
 - **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
-Groups, an administration screen, deadlines, required completion and reminders are out of scope.
+Groups, deadlines, required completion and reminders are out of scope. The screens to manage a course belong to the next initiative.
 Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees their own courses and up to eight other featured courses on Home. Explore lists all two hundred once.
-Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
+Moves trust (OKR-7). Supports voluntary return (OKR-1). Uses the course map and the home page (E05, E06), the daily review (E09) and Mây's search (E10).
 
 [ASSUMPTION: Adding members one at a time is enough for the small organizations Onda serves first.]
 
@@ -450,7 +473,6 @@ Moves OKR-1. Uses the course map and the home page (E05, E06), the daily review 
 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
-| OQ-1 | **Pilot criteria** — Who judges the outcomes? Which baselines, windows and performance bands should guide releases after v0.1? | Product owner after the first pilot |
 | OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
 | OQ-4 | **Future corrections** — How should a future revision affect earlier attempts and course references? | Before introducing lesson revisions after v0.1 |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |

@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-24
+updated: 2026-12-26
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -18,6 +18,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 
 | Page | Covers | Status |
 | --- | --- | --- |
+| [Why Onda works this way](why-onda.md) | What Onda believes about learning, and the reasons behind its design | Built |
 | [Account access](account-access.md) | E08 · Operator, admin and member permissions | Built |
 | [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Built, Planned |
 | [Video and lesson sources](lesson-media.md) | E01, E02, E11 · Playback, captions, uploads, slide images and notes | Built, Planned |
@@ -25,12 +26,13 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Courses](courses.md) | E05, E07, E13 · Course ownership, access, lectures and discovery | Built, Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position, review and who sees learning | Built |
 | [Daily review](daily-review.md) | E09 · A few questions and flashcards each day, scheduled for each learner | Built |
-| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef and summary rewards | Built |
+| [My Ocean and learning rewards](my-ocean.md) | E06 · Stars, streak, private reef, course treasures and summary rewards | Built |
 | [Home page](home-page.md) | E06, E13 · The next lesson, My courses and featured courses | Built |
 | [Installation and upgrades](installation-and-upgrades.md) | E12 · Releases, upgrades and the starter course | Built |
 | [Companion](companion.md) | E04, E10 · What Mây answers, where a learner meets it, privacy of conversations and sensitive topics | Built, Planned |
 | [Companion memory](companion-memory.md) | E10 · What Mây remembers, its journal, and how a learner reads and removes both | Built |
 | [Lesson preparation](lesson-preparation.md) | E11 · How a member prepares a draft lesson with Mây | Built |
+| [Agent access](agent-access.md) | E14 · How a member's own AI agent works in Onda as that member | Planned |
 
 Status is `Planned` or `Built`. A page may cover both. Put each planned part under a heading that starts with `Planned`.
 

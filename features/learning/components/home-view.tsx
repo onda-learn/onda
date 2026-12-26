@@ -7,6 +7,7 @@ import type { Course } from '@/features/learning/components/lesson-list'
 import type { KeepLearningTarget } from '@/features/learning/services/choose-keep-learning'
 import { HomeReef } from '@/features/ocean/components/home-reef'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
+import type { TreasureId } from '@/features/ocean/services/treasures'
 import { greetingKey } from '@/features/ocean/services/greeting-key'
 import { QuietAction } from '@/features/shared/components/actions'
 
@@ -29,6 +30,7 @@ export function HomeView({
   links,
   may,
   share,
+  treasures,
 }: {
   ocean: OceanView | null
   avatar: string | null
@@ -42,6 +44,7 @@ export function HomeView({
   may?: React.ReactNode
   // "Share what you know". Absent when no model is configured.
   share?: React.ReactNode
+  treasures?: TreasureId[]
 }) {
   const oceanText = useTranslations('ocean')
   return (
@@ -54,7 +57,7 @@ export function HomeView({
         profileHref={links.profile}
       />
       {ocean ? (
-        <HomeReef view={ocean} oceanHref={links.ocean} />
+        <HomeReef view={ocean} oceanHref={links.ocean} treasures={treasures} />
       ) : (
         <div className="mb-2 wide:col-start-2">
           <QuietAction href={links.ocean}>{oceanText('link')}</QuietAction>

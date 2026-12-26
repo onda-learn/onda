@@ -3,7 +3,7 @@ title: Lesson preparation
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a member prepares a draft lesson with Mây: what Mây asks, what it writes and what it never does."
 audience: [learner, admin]
 shipped: true
@@ -31,7 +31,7 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 - Mây asks one or two questions at a time. It drafts only when it knows all three.
 - Mây then writes the title, the goal, the [slides](lesson-activities.md#slides) and a quiz.
 - Mây also gives the slides and the quiz a [title and a short description](lesson-activities.md#what-counts-as-an-activity).
-- A first draft has 5 to 8 slides and 2 to 3 questions.
+- A first draft has 5 to 8 slides and 2 to 3 questions. The quiz [asks one of them](lesson-activities.md#questions-of-a-quiz) unless the author sets another number.
 - Each question has 2 to 4 choices and one correct choice. Every choice has an explanation.
 - The lesson says what the author told Mây. Mây adds no fact the author did not give. It asks when something is missing.
 
@@ -53,6 +53,6 @@ Mây follows written guidance for slides, questions and flashcards. The guidance
 - Mây reads the current draft before each change. It reports the change in one line.
 - Mây acts with the member's own rights. Onda checks each save like any other save.
 - When the draft changed since Mây read it, the save fails. Mây then reads the draft again.
-- The author can also edit the draft by hand and try it as a learner. [Drafts](lesson-publication.md#drafts) holds the rules.
-- The author cannot edit by hand while Mây writes.
+- A large request can take more steps than [one message allows](companion.md#what-mây-does). The reply then fails, and the changes made before it stay. The author checks the draft and asks again for the rest.
+- The author can also edit the draft by hand and try it as a learner. [Changes by hand](lesson-publication.md#changes-by-hand) holds the rules.
 - Mây never shares, publishes, deletes or copies a lesson.

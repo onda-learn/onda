@@ -1,0 +1,100 @@
+# Work in Onda through an agent: user stories in build order. One lane: every story adds to the tool and the skill.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A member connects their own agent to Onda"
+description = "A member installs the tool and the skill on a Mac or on Windows, confirms a pairing code in Onda in a browser, and their agent then acts as them until they sign the tool out or leave it unused for 30 days."
+verify = "Give a new agent the skill only. It starts a pairing on a local installation, the member confirms the code in a signed-in browser, and the agent names the member and the installation's version. After a sign-out the agent can do nothing. A used code, a wrong code and a suspended member are each refused."
+covers = ["E14-REQ-97", "E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06", "E14-REQ-07", "E14-REQ-08", "E14-REQ-09", "E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13", "E14-REQ-14", "E14-REQ-15", "E14-REQ-16", "E14-REQ-17", "E14-REQ-18", "E14-REQ-19", "E14-REQ-20", "E14-REQ-21", "E14-REQ-23", "E14-REQ-24", "E14-REQ-25", "E14-REQ-26", "E14-REQ-27", "E14-REQ-28", "E14-REQ-30", "E14-REQ-31", "E14-REQ-29"]
+okrs = ["OKR-8"]
+invariants = ["INV-11", "INV-12", "INV-13", "INV-14", "INV-15", "INV-16"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "docs/adr/0049-public-api-for-member-agents.md", "docs/features/agent-access.md", "docs/workflows/connect-agent.md", ".agents/skills/onda-design-system/SKILL.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14 to AD-18)", "adr — docs/adr/0049-public-api-for-member-agents.md", "feature — docs/features/agent-access.md", "workflow — docs/workflows/connect-agent.md", "design — .agents/skills/onda-design-system/SKILL.md", "convention — docs/development-guide/implementation-rules.md"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "An author shares a lesson through their agent"
+description = "An author gives their agent a video link, a transcript, slides and questions. The agent writes the draft, corrects what Onda says it lacks and shares it, and a colleague learns the lesson on a phone."
+verify = "Through the tool, write a lesson with one video link, its transcript, a second caption language, a slide with a picture and one quiz. Read that it lacks nothing and share it. It plays on a phone with captions in both languages. A question with no correct choice is refused by rule name, and a text file sent as a picture is refused."
+covers = ["E14-REQ-32", "E14-REQ-33", "E14-REQ-34", "E14-REQ-35", "E14-REQ-36", "E14-REQ-57", "E14-REQ-37", "E14-REQ-38", "E14-REQ-39", "E14-REQ-40", "E14-REQ-41", "E14-REQ-42", "E14-REQ-43", "E14-REQ-44", "E14-REQ-45", "E14-REQ-46", "E14-REQ-47", "E14-REQ-48", "E14-REQ-58", "E14-REQ-59", "E14-REQ-60", "E14-REQ-49", "E14-REQ-50", "E14-REQ-51", "E14-REQ-52", "E14-REQ-55"]
+okrs = ["OKR-8", "OKR-9"]
+invariants = ["INV-11", "INV-12", "INV-15", "INV-16"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/lesson-publication.md", "docs/features/lesson-media.md", "docs/features/lesson-activities.md", "docs/workflows/build-course-with-agent.md", "docs/adr/0003-file-storage.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14, AD-15, AD-17, AD-19)", "feature — docs/features/lesson-publication.md", "feature — docs/features/lesson-media.md", "feature — docs/features/lesson-activities.md", "workflow — docs/workflows/build-course-with-agent.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "An author adds a private video file through their agent"
+description = "An author's agent sends a video file to private storage, resumes an upload that stopped, and learners play the video once Onda has verified the file. No lesson task needs the operator any more."
+verify = "Through the tool, send a video file to a draft, stop the upload halfway and run the command again. The upload resumes, the lesson is shared and the video plays on a phone. The operator guide names no lesson task that needs a database edit."
+covers = ["E14-REQ-53", "E14-REQ-54", "E14-REQ-56"]
+okrs = ["OKR-9"]
+invariants = ["INV-12", "INV-15"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/lesson-media.md", "docs/adr/0003-file-storage.md", "docs/operator-guide/add-private-video.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-19)", "feature — docs/features/lesson-media.md", "adr — docs/adr/0003-file-storage.md", "operator guide — docs/operator-guide/add-private-video.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "An owner builds and publishes a course through their agent"
+description = "A member's agent creates a course, places the lessons in lectures, sets the cover and the course quiz, and publishes it. The owner finds every lesson in its place. With stories 1 and 2, the maintainer's agent builds the starter-content course."
+verify = "Through the tool, create a course with three lectures, place published lessons, set a cover and publish it. The owner finds each lesson in its place on a phone, with the cover. A learner who finishes the course is offered the course quiz and earns a treasure. With the quiz turned off, the map offers none. A text file sent as a cover is refused. Another member's tool cannot change the course, and a draft lesson is refused by name."
+covers = ["E14-REQ-61", "E14-REQ-62", "E14-REQ-63", "E14-REQ-64", "E14-REQ-65", "E14-REQ-66", "E14-REQ-67", "E14-REQ-68", "E14-REQ-69", "E14-REQ-70", "E14-REQ-71", "E14-REQ-72", "E14-REQ-73", "E14-REQ-74", "E14-REQ-75", "E14-REQ-76", "E14-REQ-93", "E14-REQ-77", "E14-REQ-78", "E14-REQ-79", "E14-REQ-92"]
+okrs = ["OKR-8", "OKR-9"]
+invariants = ["INV-11", "INV-12", "INV-15", "INV-16"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/courses.md", "docs/workflows/manage-course.md", "docs/workflows/build-course-with-agent.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14, AD-15, AD-17, AD-19)", "feature — docs/features/courses.md", "feature — docs/features/my-ocean.md", "workflow — docs/workflows/build-course-with-agent.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [3]
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "An owner decides who reads their course through their agent"
+description = "An owner's agent searches members by name or email, adds and removes them, and asks to open the course to everyone. No task of a course owner needs the operator any more."
+verify = "Through the tool, add one member and remove another. The added member sees the course on Home. An integration test shows that the removed one cannot join again. The request to open the course waits for an admin."
+covers = ["E14-REQ-80", "E14-REQ-81", "E14-REQ-82", "E14-REQ-83", "E14-REQ-94", "E14-REQ-95", "E14-REQ-96"]
+okrs = ["OKR-9"]
+invariants = ["INV-12", "INV-15"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/courses.md", "docs/workflows/manage-course.md", "docs/operator-guide/manage-courses.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-19)", "feature — docs/features/courses.md", "workflow — docs/workflows/manage-course.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "An admin manages any course through their agent"
+description = "An admin's agent approves or declines a request to open a course, features a course, and disables or enables one. No admin task on a course needs the operator any more."
+verify = "As an admin through the tool, approve the request of story 5: every member then finds the course. Feature it, then disable it with a note: its owner cannot publish it until the admin enables it. Decline a second request: its owner reads the note. A member who is no admin is refused each task. The operator guide names no course task that needs a database edit."
+covers = ["E14-REQ-84", "E14-REQ-85", "E14-REQ-86", "E14-REQ-87", "E14-REQ-88", "E14-REQ-89", "E14-REQ-90", "E14-REQ-91"]
+okrs = ["OKR-9"]
+invariants = ["INV-12", "INV-15"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/courses.md", "docs/workflows/manage-course.md", "docs/operator-guide/manage-courses.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14, AD-15)", "feature — docs/features/courses.md", "workflow — docs/workflows/manage-course.md", "operator guide — docs/operator-guide/manage-courses.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [5]
+hitl = false
+risk = "medium"
+refine = true

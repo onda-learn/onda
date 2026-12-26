@@ -3,7 +3,7 @@ title: Take the course quiz
 type: workflow
 status: draft
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 description: "How a learner who finished a course takes its quiz, leaves it and takes it again."
 audience: [learner]
 shipped: true
@@ -24,7 +24,7 @@ Finish every lesson of a course whose quiz is on.
 ## Flow
 
 1. The learner opens the course map of the finished course, or stays on the [summary](../features/learning-progress.md#the-lesson-summary) of the lesson that finished it.
-2. The learner opens the quiz. Onda draws one Quiz from each lesson.
+2. The learner opens the quiz. Onda draws questions from each Quiz of the course.
 3. The learner submits an answer. The server scores it and Onda explains the result.
 4. After a wrong answer, the learner chooses what to do next:
    - "Try again" answers the same question again.

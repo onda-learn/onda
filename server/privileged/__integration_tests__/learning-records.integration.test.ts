@@ -23,13 +23,15 @@ type Fixture = {
   questions: { id: string; right: string; wrong: string; explanations: Record<string, string> }[]
 }
 
-// A lesson with a Video and a Quiz of two questions, each with a key.
-async function fixture(publishedBy?: string, authorId = c.admin.id): Promise<Fixture> {
+// A lesson with a Video and a Quiz of two questions, each with a key. `shown`: how many questions the Quiz asks.
+async function fixture(publishedBy?: string, authorId = c.admin.id, shown?: number): Promise<Fixture> {
   const lessonId = await draftLesson({ created_by: authorId })
   const videoId = (
     await insert('lesson_activities', { lesson_id: lessonId, kind: 'video', position: 1, content: videoContent })
   ).id as string
-  const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2 })).id as string
+  const content = shown ? { questions_shown: shown } : {}
+  const quizId = (await insert('lesson_activities', { lesson_id: lessonId, kind: 'quiz', position: 2, content }))
+    .id as string
   const questions: Fixture['questions'] = []
   for (const position of [1, 2]) {
     const [right, wrong] = [crypto.randomUUID(), crypto.randomUUID()]
@@ -138,16 +140,51 @@ describe('scoreAnswer', () => {
     expect(rows.every((r) => Date.parse(r.created_at as string) > 0)).toBe(true)
   })
 
-  it('stores Quiz progress once, only after every question has an attempt (E01-REQ-12.2)', async () => {
+  it('stores Quiz progress once, after one answer by default (E01-REQ-12.2)', async () => {
     const f = await fixture(c.admin.id)
     const [q1, q2] = f.questions
     const first = await answer(c.member, q1!, q1!.wrong)
     expect(first).toMatchObject({ success: true, data: { progressSaved: true } })
-    expect(await progress(c.member.id, f.lessonId)).toEqual([])
-    await answer(c.member, q2!, q2!.wrong)
     expect(await progress(c.member.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
     await answer(c.member, q2!, q2!.right)
     expect(await progress(c.member.id, f.lessonId)).toHaveLength(1)
+  })
+
+  it('counts distinct questions up to the number the Quiz shows', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 2)
+    const [q1, q2] = f.questions
+    await answer(c.member, q1!, q1!.wrong)
+    await answer(c.member, q1!, q1!.right)
+    expect(await progress(c.member.id, f.lessonId)).toEqual([])
+    await answer(c.member, q2!, q2!.wrong)
+    expect(await progress(c.member.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('needs every question of a Quiz that shows more than it holds', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 20)
+    const [q1, q2] = f.questions
+    await answer(c.member, q1!, q1!.right)
+    expect(await progress(c.member.id, f.lessonId)).toEqual([])
+    await answer(c.member, q2!, q2!.right)
+    expect(await progress(c.member.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('holds for review only the questions the member answered', async () => {
+    const f = await fixture(c.admin.id)
+    const [q1, q2] = f.questions
+    const who = await newCaller()
+    const reviewed = async () =>
+      (
+        (await service.from('review_items').select('question_id').eq('member_id', who.id).eq('lesson_id', f.lessonId))
+          .data ?? []
+      )
+        .map((i) => i.question_id as string)
+        .sort()
+    await finish(who, f.videoId)
+    await answer(who, q1!, q1!.right)
+    expect(await reviewed()).toEqual([q1!.id])
+    await answer(who, q2!, q2!.right)
+    expect(await reviewed()).toEqual([q1!.id, q2!.id].sort())
   })
 
   it('refuses a suspended member and a deleted lesson, and returns no content (E01-REQ-19.1)', async () => {
@@ -194,8 +231,8 @@ describe('completeActivity', () => {
     expect(await progress(c.member.id, f.lessonId)).toEqual([])
   })
 
-  it('refuses to complete a Quiz that still has an unanswered question', async () => {
-    const f = await fixture(c.admin.id)
+  it('refuses to complete a Quiz with too few questions answered', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 2)
     await answer(c.member, f.questions[0]!, f.questions[0]!.right)
     expect(await finish(c.member, f.quizId)).toEqual({ success: false, error: 'conflict' })
     await answer(c.member, f.questions[1]!, f.questions[1]!.right)

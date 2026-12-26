@@ -4,13 +4,15 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { requestCodeAction, signInAction, verifyCodeAction } from '@/features/access/actions/session-mutation-actions'
 import { SignInCodeForm, SignInForm, type CodeStep, type SignInStatus } from '@/features/access/components/sign-in-form'
+import { useVisitorLocale } from '@/features/access/components/use-visitor-locale'
 import type { SignInMethod } from '@/server/settings/sign-in-method'
 
-export const SignInScreen = ({ method }: { method: SignInMethod }) =>
-  method === 'otp' ? <CodeSignIn /> : <PasswordSignIn />
+export const SignInScreen = ({ method, signUpHref }: { method: SignInMethod; signUpHref?: string }) =>
+  method === 'otp' ? <CodeSignIn signUpHref={signUpHref} /> : <PasswordSignIn signUpHref={signUpHref} />
 
-function PasswordSignIn() {
+function PasswordSignIn({ signUpHref }: { signUpHref?: string }) {
   const router = useRouter()
+  const onLocaleChange = useVisitorLocale()
   const [status, setStatus] = useState<SignInStatus>('idle')
 
   async function submit(form: FormData) {
@@ -21,11 +23,12 @@ function PasswordSignIn() {
     setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
   }
 
-  return <SignInForm status={status} onSubmit={submit} />
+  return <SignInForm status={status} signUpHref={signUpHref} onSubmit={submit} onLocaleChange={onLocaleChange} />
 }
 
-function CodeSignIn() {
+function CodeSignIn({ signUpHref }: { signUpHref?: string }) {
   const router = useRouter()
+  const onLocaleChange = useVisitorLocale()
   const [step, setStep] = useState<CodeStep>('email')
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<SignInStatus | 'resent'>('idle')
@@ -57,6 +60,8 @@ function CodeSignIn() {
       step={step}
       email={email}
       status={status}
+      signUpHref={signUpHref}
+      onLocaleChange={onLocaleChange}
       onSubmit={submit}
       onResend={() => ask(email, true)}
       onChangeEmail={() => {

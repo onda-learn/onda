@@ -213,7 +213,7 @@ test('the chips show stars and days in a row as text, and the card shows the nex
   await expect(page).toHaveURL(/\/ocean$/)
   await page.goBack()
   await keepLearning(page).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${who.lessonId}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${who.lessonId}/2\\?draw=[0-9a-f-]{36}$`))
 })
 
 // E06-REQ-06.3, unchanged by story 6.3
@@ -223,12 +223,12 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
 
   await page.goto('/')
   await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)
   await keepLearning(page).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
 })
 
 // E06-REQ-08.4
@@ -431,10 +431,8 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
   const id = await lessonId(SAMPLE)
   await page.goto(`/lessons/${id}`)
   await player(page, 'ended')
-  await choice(page, 'What went well in the release').click()
-  await check(page).click()
-  await page.getByRole('link', { name: m('quiz.continue') }).click()
-  await choice(page, 'Move on to the next topic').click()
+  // The first quiz asks one of its two questions.
+  await choice(page, 'What went well in the release|Move on to the next topic').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')
@@ -590,7 +588,7 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
   expect(await reefMotion()).toEqual({ reefs: 0, running: [] })
 
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
   await expect(page.getByRole('button', { name: m('quiz.check'), exact: true })).toBeVisible()
   expect(await reefMotion()).toEqual({ reefs: 0, running: [] })
 })

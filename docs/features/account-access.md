@@ -3,11 +3,11 @@ title: Account access
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
-description: "Who can sign in, join by invitation and recover an account, and what an operator, an admin and a member may each do."
+updated: 2026-12-26
+description: "Who can sign in, sign up with a company email, join by invitation or recover an account, and what an operator, an admin and a member may do."
 audience: [learner, admin, operator]
 shipped: true
-related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/sign-in-with-code.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
+related: [README.md, ../workflows/change-admin-access.md, lesson-publication.md, ../adr/0002-access-and-realtime.md, ../workflows/invite-member.md, ../workflows/sign-in-with-code.md, ../workflows/sign-up-with-company-email.md, ../workflows/recover-account.md, ../workflows/change-member-access.md, ../workflows/remove-member.md, ../adr/0017-soft-delete.md]
 tags: [access, invitations, recovery]
 ---
 
@@ -20,10 +20,11 @@ An installation operator manages accounts for one organization. Members use Onda
 | Person | May do |
 | --- | --- |
 | Installation operator | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage admin rights |
+| Person with a company email | [Sign up](#sign-up-by-company-email) |
 | Member | Sign in and out, set a password or enter a sign-in code, open the lessons they have access to, [prepare a draft](lesson-preparation.md), [share it](lesson-publication.md#sharing-a-lesson), and [build a course](courses.md#who-manages-a-course) |
 | Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
 
-- Only its author edits a draft. An admin has no extra right on another member's draft.
+- [Who can see a draft](lesson-publication.md#who-can-see-a-draft) does not depend on admin rights. Neither does [who can change it](lesson-publication.md#drafts).
 - Only the owner edits course content. An admin can [feature a course](courses.md#featured-courses) by any owner.
 - An admin publishes without operator access.
 - An invitation alone grants no admin rights.
@@ -31,37 +32,67 @@ An installation operator manages accounts for one organization. Members use Onda
 
 ## Account changes
 
-**Built.** The pilot assumes email and password sign-in with public signup disabled.
+**Built.** An account starts with an invitation from the operator or with [sign-up by company email](#sign-up-by-company-email). Onda has no sign-up open to every email.
 
 - [Invitation](../workflows/invite-member.md) and [recovery](../workflows/recover-account.md) links return to Onda.
-- An invalid, used or expired link starts no session. It directs the member to the operator for a fresh email.
+- An invalid, used or expired link starts no session. It directs the member to the operator for a fresh email. While sign-up is open, it also offers sign-up.
 - On first sign-in a member enters a display name of 1 to 80 characters. A nickname and an avatar are optional.
 - An installation that signs in with passwords also asks for the first password.
+- A member types a new password twice. Onda refuses two different entries.
 - With an AI model configured, the first home page opens [Mây's first meeting](companion.md#the-first-meeting).
 - A new password must differ from the current one.
 - Recovery asks for a new password only. The account keeps its existing permissions.
 
 ## Sign-in method
 
-**Built.** Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it with the `ONDA_SIGN_IN` setting. Password is the default. Onda never offers the two together.
+**Built.** Each installation uses one sign-in method: a password, or a [code sent by email](../workflows/sign-in-with-code.md). The operator chooses it. Password is the default. Onda never offers the two together.
 
 With codes:
 
 - A member enters their email, then the 8-digit code from the email.
-- Public signup stays disabled. Only an existing account receives a code.
+- Only an existing account receives a sign-in code.
 - Onda responds to an unknown email as it does to a known one.
 - A wrong, used or expired code starts no session. The member can ask for a new code.
 - No member has a password.
 - A member who cannot sign in needs no recovery email, only access to their mailbox.
 
+## Sign-up by company email
+
+**Built.** A person with a company email creates their own account. The operator does not invite them.
+
+- The organization keeps a list of email domains. The list can hold more than one domain.
+- A person [signs up](../workflows/sign-up-with-company-email.md) with an email on a listed domain. A subdomain counts only when the list holds it.
+- Onda refuses any other email and creates no account. The person reads that the email is not from the organization and that the Onda manager can invite them.
+- Onda gives one answer for an email on a listed domain, whether or not the email has an account.
+- An email that already has an account gets the usual way in: a sign-in code, or an email that sets a new password.
+- Onda sends one address at most one email a minute.
+- At most 120 addresses can sign up in one hour. After that, Onda says sign-up is unavailable.
+- A new account works only after the person proves the email address.
+- On an installation that uses codes, the emailed code is the proof.
+- On an installation that uses passwords, the person follows a link from an email and sets a password.
+- An empty list closes sign-up. The sign-in page offers sign-up only while the list holds a domain.
+- Only the operator changes the list. Onda has no screen for this task.
+- Removing a domain from the list changes no existing account.
+- The list limits sign-up only. The operator still [invites](../workflows/invite-member.md) a person whose email is on another domain.
+
+## Language before sign-in
+
+**Built.** A person can switch between Vietnamese and English on the sign-in and sign-up pages.
+
+- The first-run page offers the same choice.
+- The browser keeps the choice.
+- A new member with no saved language keeps the choice as their language.
+- A member's saved language replaces it after sign-in.
+- A member who changes language in Onda reads the sign-in page in that language after sign-out.
+
 ## Changing and removing access
 
-**Built.** Only the operator changes a member's access or admin rights. Onda has no screen for these tasks yet. The linked pages hold the steps.
+**Built.** Only the operator changes a member's access or admin rights. Onda has no screen for these tasks yet. The linked pages hold the flows.
 
 | Change | What the member gets | What stays |
 | --- | --- | --- |
 | [Suspend](../workflows/change-member-access.md) | No access to Onda | Their account and learning records. The operator can reactivate the member. |
-| [Remove](../workflows/remove-member.md), for a member who has left | No access to Onda | Their account row and learning records |
+| [Remove](../workflows/remove-member.md), for a member who has left | No access to Onda | Their account and learning records |
 | [Grant admin rights](../workflows/change-admin-access.md) | The rights of an admin | Their access to learning |
 | [Revoke admin rights](../workflows/change-admin-access.md) | The rights of a member | Their access to learning |
 
@@ -72,6 +103,16 @@ With codes:
 - Suspension is the choice for a temporary block.
 - [Issued playback links](lesson-media.md#uploaded-video) can remain valid until they expire.
 - A lesson that a former admin shares waits for review. A lesson already waiting stays in the queue for other admins.
+
+## Planned: account tasks of an admin
+
+An admin does some account tasks without the operator. Onda has no screen for them. An admin does them through [their own agent](agent-access.md).
+
+- An admin looks up members, with their status and whether they are an admin.
+- An admin invites a person by email. The invitation grants no admin rights.
+- An admin suspends a member, and reactivates a suspended one.
+- An admin cannot suspend their own account, or another admin.
+- The operator keeps every other account task: removal, recovery emails, admin rights and the sign-up domain list.
 
 ## Names
 

@@ -2,7 +2,7 @@ import { declinedTopic } from './declined.ts'
 import { systemText, type AgentDefinition } from './definitions.ts'
 import type { ModelMessage, ModelRequest, ModelTool, ToolCall } from './model-types.ts'
 
-export type StoredMessage = { role: string; content: unknown; context: unknown }
+export type StoredMessage = { role: string; content: unknown; context: unknown; run_id?: string }
 
 export const UNTRUSTED_OPEN = '<untrusted source="member-context">'
 export const UNTRUSTED_CLOSE = '</untrusted>'
@@ -67,20 +67,60 @@ export type Journal = {
   older: { day: string; title: string }[]
 }
 
-// A run sends the last 20 messages. The window starts at a learner message, so it never opens inside a tool exchange;
-// a turn longer than the window starts at its own learner message. Older messages reach the model only as memories and journal (ADR-0027).
-export const WINDOW = 20
-export function windowOf<T extends StoredMessage>(stored: T[]) {
-  if (stored.length <= WINDOW) return stored
-  const from = stored.findIndex((m, i) => i >= stored.length - WINDOW && m.role === 'user')
-  return stored.slice(
-    from >= 0
-      ? from
-      : Math.max(
-          stored.findLastIndex((m) => m.role === 'user'),
-          0,
-        ),
+// What a run sends of its conversation (ADR-0027). A turn is one run: an opening line adds no message of the learner.
+// The current run goes whole. Of an earlier run, the text goes, a loaded skill goes and a write goes: a reply that
+// says "noted" with no call would show the model that it can claim a save without making one. No other tool call or
+// result goes: a tool reads the current state again, and a model that sees an old reading answers from it.
+// `about-onda` goes with its pages, so a later turn loads it again before it reads one (ADR-0025).
+// Earlier runs are sent up to BUDGET characters of stored content and context. The start moves in steps of half a
+// budget and lands on a learner message, so a provider's prompt cache holds between moves and no history
+// opens on a reply.
+export const BUDGET = 32_000
+const sizeOf = (m: StoredMessage) =>
+  JSON.stringify(m.content).length + (m.context ? JSON.stringify(m.context).length : 0)
+export function historyOf<T extends StoredMessage>(stored: T[], writes: ReadonlySet<string> = new Set()): T[] {
+  const run = stored.at(-1)?.run_id
+  const now = stored.findIndex((m) => m.run_id === run)
+  const current = stored.slice(now)
+  const isTool = (p: Record<string, unknown>) => p.type === 'tool-call' || p.type === 'tool-result'
+  const only = (m: T, keep: (p: Record<string, unknown>) => boolean): T[] => {
+    const parts = partsOf(m.content)
+    const content = parts.filter(keep)
+    return content.length === parts.length ? [m] : content.length > 0 ? [{ ...m, content }] : []
+  }
+  // A result goes the way of the nearest earlier call with its id, because some servers restart their ids.
+  const kept = new Map<string, boolean>()
+  const past = stored.slice(0, now).flatMap((m) =>
+    only(m, (p) => {
+      if (!isTool(p)) return true
+      const key = String(p.toolCallId)
+      if (p.type === 'tool-call')
+        kept.set(
+          key,
+          p.toolName === 'load_skill'
+            ? (p.input as { name?: unknown } | undefined)?.name !== 'about-onda'
+            : writes.has(String(p.toolName)),
+        )
+      return kept.get(key) ?? false
+    }),
   )
+  const sizes = past.map(sizeOf)
+  const total = (from: number) => sizes.slice(from).reduce((a, b) => a + b, 0)
+  if (total(0) <= BUDGET) return [...past, ...current]
+  const cut = Math.ceil((total(0) - BUDGET) / (BUDGET / 2)) * (BUDGET / 2)
+  const starts = (i: number) => i === 0 || past[i]!.run_id !== past[i - 1]!.run_id
+  let offset = 0
+  const from = past.findIndex((_, i) => {
+    const here = offset
+    offset += sizes[i]!
+    return here >= cut && past[i]!.role === 'user'
+  })
+  if (from >= 0) return [...past.slice(from), ...current]
+  // No learner message follows the cut: the last earlier run is a long one, or an opening line. The reply to it
+  // needs it, so it goes whole when it fits in a budget, and as its text when it does not.
+  const last = past.findLastIndex((_, i) => starts(i))
+  const tail = past.slice(last)
+  return [...(total(last) <= BUDGET ? tail : tail.flatMap((m) => only(m, (p) => !isTool(p)))), ...current]
 }
 
 // The learner's memories, journal and removed memories go at the end of their latest message, so the older messages stay as they were. A learner with none adds nothing.
@@ -91,8 +131,9 @@ export function buildRequest(
   memories: Memory[] = [],
   journal?: Journal,
   removed: string[] = [],
+  writes?: ReadonlySet<string>,
 ): ModelRequest {
-  const messages = windowOf(stored).flatMap((m): ModelMessage[] => {
+  const messages = historyOf(stored, writes).flatMap((m): ModelMessage[] => {
     if (m.role === 'tool') return resultsOf(m.content)
     if (m.role !== 'user' && m.role !== 'assistant') return []
     const text = textOf(m.content)

@@ -10,6 +10,7 @@ export const empty: DraftView = {
   goal: '',
   slides: [],
   questions: [],
+  questionsShown: 1,
   labels: { slides: null, quiz: null },
   flashcards: [],
   notes: [],
@@ -22,6 +23,7 @@ export const drafted: DraftView = {
   version: 4,
   unmet: [],
   imageUrls: {},
+  questionsShown: 1,
   flashcards: [
     { id: id(30), front: 'What do you say first?', back: 'What you saw.' },
     { id: id(31), front: 'What do you end with?', back: 'A question.' },

@@ -3,7 +3,7 @@ title: Prepare a lesson with Mây
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a member turns what they know into a draft lesson by talking with Mây."
 audience: [learner]
 shipped: true
@@ -36,7 +36,7 @@ Let a member turn what they know into a draft lesson, under the [lesson preparat
 ### Improve the draft
 
 5. The member asks for a change, such as "make slide 2 shorter". Mây reads the draft again and changes only what was asked. It says what changed in one line.
-6. The member selects "Edit" to change the draft by hand. They can change the title, the goal, the slides, the questions, and the title and description of the slides and of the quiz. "Save" keeps the changes. The member cannot edit by hand while Mây writes.
+6. The member selects "Edit" to change the draft by hand. They can change the title, the goal, the slides, the questions, how many of them the quiz asks, and the title and description of the slides and of the quiz. "Save" keeps the changes. The member cannot edit by hand while Mây writes.
 7. The member selects "Try it as a learner" to follow the draft as a learner does. Onda saves nothing of it.
 8. The member adds a picture to a slide. They choose a file, or ask Mây for one. Either way they write or change its description.
 9. The member asks Mây for flashcards. Mây writes them from the slides.
@@ -78,6 +78,7 @@ sequenceDiagram
 | What happens | Result, and how to continue |
 | --- | --- |
 | A reply fails. | The member tries again. |
+| The request is larger than one reply can carry out. | The reply fails. The member checks the draft and asks for the rest. [Changing the draft](../features/lesson-preparation.md#changing-the-draft) holds the rule. |
 | The draft changed since Mây read it. | The save fails. Mây reads the draft again and repeats the change. |
 | The draft changed since the member opened the form. | "Save" fails and Onda says so. The fields the member changed keep their text. The other fields take the new text. |
 | A field is blank or past its limit. | Onda does not save. The member corrects the field. |

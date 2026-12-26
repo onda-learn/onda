@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -34,7 +34,7 @@ The learner can leave after the first exchange and [resume](learning-progress.md
 
 ## What counts as an activity
 
-Video, Slides and Quiz count. A quiz can contain several questions. The pilot assumes at least one single-choice question per quiz. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
+Video, Slides and Quiz count. A quiz holds at least one single-choice question. A [note](lesson-media.md#notes) kept with the lesson adds no learner step.
 
 An activity can have a title and a short description. Both are optional. They help a learner find a part of the lesson, and they tell [Mây](companion.md) what each part covers.
 
@@ -44,11 +44,22 @@ An activity can have a title and a short description. Both are optional. They he
 - A quiz title should not hint at an answer.
 - An admin who reviews the lesson sees both on every activity.
 
-A lesson records the language of its content. A new draft takes the author's interface language. The author cannot choose another in Onda.
+A lesson records the language of its content. A new draft takes the author's interface language. Onda has no way to choose another yet.
 
 Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
 A lesson stands on its own. It can also be part of one or more [courses](courses.md). The entire lesson is one stop in each course. The done state follows the lesson, so it stays when the stop moves.
+
+## Questions of a quiz
+
+**Built.** A quiz holds a pool of questions. Each time a learner opens it, Onda asks some of them.
+
+- The author sets how many questions the quiz asks, from 1 to 20. The default is 1.
+- A number above the size of the pool asks every question.
+- Onda draws the questions at random and asks them in random order.
+- A reload keeps the drawn questions. Opening the quiz again makes a new draw.
+- The author changes the number while the lesson is a draft, by hand or with Mây.
+- An admin who reviews the lesson sees every question and the number.
 
 ## Slides
 
@@ -59,7 +70,7 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 - A slide holds plain text. Onda draws every slide itself and stores no HTML. A value that looks like HTML or Markdown shows as written.
 - The learner can move forward and back.
 - The activity is complete when the learner reaches the last slide. A learner who returns resumes after it.
-- A lesson needs at least one Video or one Slides activity, and at least one Quiz.
+- Slides can take the place of a Video in the [publication rules](lesson-publication.md#publication-rules).
 - [Mây](companion.md) reads the slides of a lesson as it reads a video's transcript. On a slide, the learner can ask Mây to explain it or give another example.
 - The search over lessons covers the text of each slide of a published lesson.
 - After a wrong answer, the learner can go back over the last Video or Slides before the quiz.
@@ -67,6 +78,12 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 ## Slide images
 
 Any slide can carry one image with a text description. [Lesson media](lesson-media.md#slide-images) holds the rules.
+
+## Planned: choosing the lesson's language
+
+- The author names the language of a lesson when they create the draft.
+- A draft without a named language takes the author's interface language.
+- The author can change the language while the lesson is a draft.
 
 ## Planned: quizzes for a lecture
 

@@ -23,7 +23,7 @@ The home page answers one question: what do I learn today? **Built.** It opens a
 | [Daily review](daily-review.md) | An offer while an item is due and the learner rated fewer than three today |
 | [My courses](courses.md#my-courses) | The learner's own courses, each with its count of done stops |
 | [Featured courses](#featured-courses) | Courses to try next |
-| [My Ocean](my-ocean.md) | The reef, the star total and the streak |
+| [My Ocean](my-ocean.md) | The reef with its [treasures](my-ocean.md#course-treasures), the star total and the streak |
 | Mây | [Her conversation](companion.md#the-conversation-outside-lessons), when a model is configured |
 | Me | The learner's profile. Their avatar opens it. |
 

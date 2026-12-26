@@ -7,8 +7,8 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-20
-updated: 2026-12-20
-related: [README.md, 0001-nextjs-and-supabase.md]
+updated: 2026-12-26
+related: [README.md, 0001-nextjs-and-supabase.md, 0048-visitor-language-cookie.md]
 tags: [i18n, language, time-zone]
 ---
 
@@ -17,6 +17,8 @@ tags: [i18n, language, time-zone]
 ## Status
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-20.
+
+[ADR-0048](0048-visitor-language-cookie.md) refines decision 1: a cookie keeps a language chosen before sign-in.
 
 The first release ships Vietnamese and English, through next-intl without locale routing. The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md#invariants-and-decisions) records this as AD-12.
 

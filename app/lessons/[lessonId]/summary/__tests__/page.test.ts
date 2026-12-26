@@ -6,10 +6,16 @@ import type { Course, LessonListItem } from '@/features/learning/components/less
 import en from '@/messages/en.json'
 import Page from '../page'
 
-const reads = vi.hoisted(() => ({ openLesson: vi.fn(), listLessons: vi.fn(), getCompletion: vi.fn() }))
+const reads = vi.hoisted(() => ({
+  openLesson: vi.fn(),
+  listLessons: vi.fn(),
+  getCompletion: vi.fn(),
+  getTreasures: vi.fn(),
+}))
 vi.mock('@/features/learning/services/open-lesson', () => ({ openLesson: reads.openLesson }))
 vi.mock('@/features/learning/services/lesson-reads', () => ({ listLessons: reads.listLessons }))
 vi.mock('@/features/ocean/services/ocean-reads', () => ({ getCompletion: reads.getCompletion }))
+vi.mock('@/features/ocean/services/treasure-reads', () => ({ getTreasures: reads.getTreasures }))
 vi.mock('@/features/companion/services/may-for-lesson', () => ({ mayForLesson: async () => null }))
 vi.mock('@/features/companion/components/lesson-may', () => ({ LessonMay: () => null }))
 vi.mock('@/features/companion/components/may-provider', () => ({ MayProvider: () => null }))
@@ -55,6 +61,7 @@ const failed = { success: false, error: 'unavailable' }
 
 beforeEach(() => {
   vi.clearAllMocks()
+  reads.getTreasures.mockResolvedValue({ success: true, data: [] })
   reads.openLesson.mockResolvedValue(opened())
   reads.listLessons.mockResolvedValue({ success: true, data: { courses: [course], otherLessons: [] } })
   reads.getCompletion.mockResolvedValue({
@@ -118,9 +125,37 @@ it('leads a preview Home, earns nothing and exits to the draft', async () => {
   expect(html).not.toContain(en.summary.rewardsTitle)
   expect(reads.listLessons).not.toHaveBeenCalled()
   expect(reads.getCompletion).not.toHaveBeenCalled()
+  expect(reads.getTreasures).not.toHaveBeenCalled()
 })
 
 it('sends an unfinished lesson back to its open step', async () => {
   reads.openLesson.mockResolvedValue(opened({ activities: [{ id: '1' }, { id: '2' }] }))
   await expect(show()).rejects.toThrow('redirect /lessons/a/2?left=1')
+})
+
+it('links to each unopened chest of the lesson and keeps the next step in the lead', async () => {
+  reads.getTreasures.mockResolvedValue({
+    success: true,
+    data: [
+      { id: 't1', title: 'Course one', item: null },
+      { id: 't2', title: 'Course two', item: null },
+      // Opened already, and a course the learner can no longer read.
+      { id: 't3', title: 'Course three', item: 'compass' },
+      { id: 't4', title: null, item: null },
+    ],
+  })
+  const html = await show()
+  expect(html.match(/\/ocean\/treasures\/t\d/g)).toEqual(['/ocean/treasures/t1', '/ocean/treasures/t2'])
+  expect(html).toContain(en.courseTreasure.offer.replace('{title}', 'Course two'))
+  expect(primary(html)).toContain('href="/lessons/b"')
+  // The stored id, not the one in the address.
+  expect(reads.getTreasures).toHaveBeenCalledWith({}, 'a')
+})
+
+it('leaves only the chest out when the treasures cannot be read', async () => {
+  reads.getTreasures.mockResolvedValue(failed)
+  const html = await show()
+  expect(html).not.toContain('/ocean/treasures/')
+  expect(primary(html)).toContain('href="/lessons/b"')
+  expect(html).toContain(en.summary.rewardLesson)
 })

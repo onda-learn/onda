@@ -26,7 +26,7 @@ The upgrade guide moves a running installation to a newer release and keeps its 
 
 ## Requirements
 
-- **E12-REQ-40 — Guide:** `docs/workflows/upgrade-onda.md` shall hold every step with its exact command.
+- **E12-REQ-40 — Guide:** `docs/operator-guide/upgrade-onda.md` shall hold every step with its exact command.
 - **E12-REQ-41 — Data kept:** An installation with members, progress and conversations shall hold the same records after an upgrade.
 
 ## Invariants & Boundaries
@@ -42,7 +42,7 @@ The upgrade guide moves a running installation to a newer release and keeps its 
 ## Notes
 
 - E12-REQ-41 has no check before a second release exists: there is nothing to upgrade from. The manual session at the second release covers it.
-- Docs sync: `docs/workflows/upgrade-onda.md`, both indexes.
+- Docs sync: `docs/operator-guide/upgrade-onda.md`, both indexes.
 
 ## References
 

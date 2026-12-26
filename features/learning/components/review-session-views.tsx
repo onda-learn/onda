@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { Confetti } from '@/features/learning/components/confetti'
 import { ChoiceRows } from '@/features/learning/components/quiz-view'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
@@ -74,6 +75,7 @@ function ReviewNotices({
           {feedback}
         </StateNotice>
       )}
+      {isRated(phase) && <Confetti />}
       {phase === 'offline' && (
         <StateNotice ref={ref} tone="warning" alert title={t('offline')}>
           {t('offlineHint')}

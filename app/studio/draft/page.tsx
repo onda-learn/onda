@@ -9,7 +9,7 @@ import { afterDraft, drafted, empty, interviewing, noQuiz, withImage } from './_
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('draft'), (await searchParams).state)
   return (
-    <ScreenShell width="wide">
+    <ScreenShell width="wide" homeLink={false}>
       {state === 'empty' && <DraftMock key={state} draft={empty} items={[]} status="idle" />}
       {state === 'interviewing' && <DraftMock key={state} draft={empty} items={interviewing} status="idle" />}
       {state === 'drafted' && <DraftMock key={state} draft={drafted} items={afterDraft} status="idle" />}

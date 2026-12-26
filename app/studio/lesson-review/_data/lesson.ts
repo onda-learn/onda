@@ -23,6 +23,7 @@ export const lesson: LessonView = {
       video: { source: 'link', url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', provider: 'youtube' },
       slides: [],
       questions: [],
+      questionsShown: 1,
     },
     {
       id: id(3),
@@ -41,6 +42,7 @@ export const lesson: LessonView = {
         },
       ],
       questions: [],
+      questionsShown: 1,
     },
     {
       id: id(6),
@@ -60,7 +62,17 @@ export const lesson: LessonView = {
             { id: id(9), text: 'What happened on the way?' },
           ],
         },
+        {
+          id: id(12),
+          position: 2,
+          prompt: 'What does a leading question hand over?',
+          choices: [
+            { id: id(13), text: 'The answer' },
+            { id: id(14), text: 'A story' },
+          ],
+        },
       ],
+      questionsShown: 1,
     },
   ],
 }
@@ -72,5 +84,9 @@ export const keys: Record<string, ReviewKey> = {
   [id(7)]: {
     correctChoiceId: id(9),
     explanations: { [id(8)]: 'It gets a yes or a no.', [id(9)]: 'It asks for what happened, so it gets a story.' },
+  },
+  [id(12)]: {
+    correctChoiceId: id(13),
+    explanations: { [id(13)]: 'Your friend only has to agree.', [id(14)]: 'A story comes from an open question.' },
   },
 }

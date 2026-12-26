@@ -4,11 +4,11 @@ type: adr
 id: ADR-0043
 template: decision-record
 version: 1.0.0
-status: proposed
+status: superseded
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-24
-updated: 2026-12-24
-related: [README.md, 0011-database-clients.md, 0016-json-for-kind-content.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/question-attempts.md]
+updated: 2026-12-25
+related: [README.md, 0046-quiz-question-draw.md, 0011-database-clients.md, 0016-json-for-kind-content.md, ../features/courses.md, ../data-models/public/courses.md, ../data-models/public/question-attempts.md]
 tags: [courses, quiz]
 ---
 
@@ -16,7 +16,7 @@ tags: [courses, quiz]
 
 ## Status
 
-**Proposed** on 2026-12-24.
+**Superseded** by [ADR-0046](0046-quiz-question-draw.md) on 2026-12-25.
 
 ## Context
 

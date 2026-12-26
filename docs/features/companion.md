@@ -3,7 +3,7 @@ title: Companion
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-25
+updated: 2026-12-26
 description: "What Mây, the learner's AI companion, answers, where a learner meets it, what it knows and which topics it declines."
 audience: [learner]
 shipped: true
@@ -29,6 +29,7 @@ Mây needs an AI model that the organization configured. Without one, the learne
 - Mây answers one message at a time.
 - The learner can stop a reply. The text written so far stays.
 - When a reply fails, the learner's message stays. The learner can try again.
+- Mây takes a limited number of steps to answer one message. At the last one it replies from what it has read. When a change did not fit in those steps, the reply fails instead, and changes made before it stay.
 - Mây answers a typed message in the language of the message.
 - A reply shows no image and no table. A link in a reply opens only for a web or an email address.
 - Opening the conversation pauses the video. Returning resumes a video that was playing.
@@ -96,6 +97,7 @@ This method is a product judgment, not a research finding.
 ## What Mây knows about how Onda works
 
 - Mây answers questions about how Onda works. Examples: how a star is earned, and who can see a learner's progress.
+- Mây also answers what Onda believes about learning and [why it is designed this way](why-onda.md). It presents a belief as a belief, not as a research finding.
 - It answers only from Onda's own feature and workflow pages.
 - It answers only about what Onda does today and what concerns the learner. A learner never receives a part that is not built.
 - Mây restates a rule in plain words, in the learner's language. It uses the names the screens show.

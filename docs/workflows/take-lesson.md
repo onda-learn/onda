@@ -3,7 +3,7 @@ title: Take or resume a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a learner takes a lesson from video or slides to quiz to summary, goes on to the next one, and resumes after leaving."
 audience: [learner]
 shipped: true
@@ -37,10 +37,12 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 5. Onda leads to the next activity.
    - A quiz follows a video: Onda shows the first question when playback ends.
    - Another video follows a video: the learner can start it.
+   - The learner finishes an activity they had skipped: Onda passes the ones already complete.
    - The learner reaches the last slide: Onda saves the activity and offers the next one.
-6. In a quiz, the learner submits an answer. The server scores it. Onda explains the result.
+6. In a quiz, Onda [draws the questions](../features/lesson-activities.md#questions-of-a-quiz). The learner submits an answer. The server scores it. Onda explains the result.
 7. The learner retries or continues. Onda saves progress by activity.
 8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
+   If this finishes a course, the learner can [open its chest](collect-treasure.md) now or later.
 9. The learner takes the [next step](../features/learning-progress.md#the-lesson-summary) that the summary leads to.
    - **A lesson.** One tap opens it. Continue at step 3.
    - **The course quiz.** Onda offers it when this lesson finished the course. See [Take the course quiz](take-course-quiz.md).
