@@ -10,7 +10,8 @@ create table public.agent_pairings (
   address_hash text not null,
   expires_at timestamptz not null,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  constraint agent_pairings_member_answered check ((status = 'waiting') = (member_id is null))
 );
 
 alter table public.agent_pairings enable row level security;
