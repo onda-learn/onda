@@ -1,5 +1,5 @@
 import { REGEXP_ONLY_CHARS, REGEXP_ONLY_DIGITS } from 'input-otp'
-import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/features/shared/components/ui/input-otp'
+import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from '@/features/shared/components/ui/input-otp'
 import { Label } from '@/features/shared/components/ui/label'
 
 // Drops the dash and spaces a copied code can carry, which would otherwise make the field refuse the paste.
@@ -21,6 +21,13 @@ export function CodeField({
   invalid?: boolean
 }) {
   const letters = kind === 'letters'
+  const group = (slots: number[]) => (
+    <InputOTPGroup className="w-full gap-1.5 uppercase">
+      {slots.map((i) => (
+        <InputOTPSlot key={i} index={i} aria-invalid={invalid ? true : undefined} />
+      ))}
+    </InputOTPGroup>
+  )
   return (
     <div className="flex flex-col gap-1.5">
       <Label htmlFor={name}>{label}</Label>
@@ -36,13 +43,18 @@ export function CodeField({
         autoFocus
         disabled={disabled}
         aria-invalid={invalid ? true : undefined}
-        containerClassName="w-full"
+        containerClassName="w-full gap-1.5"
       >
-        <InputOTPGroup className="w-full gap-1.5 uppercase">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-            <InputOTPSlot key={i} index={i} aria-invalid={invalid ? true : undefined} />
-          ))}
-        </InputOTPGroup>
+        {letters ? (
+          // The tool prints the code as `BCFG-HJKL`. The dash is drawn, so nobody thinks to type it.
+          <>
+            {group([0, 1, 2, 3])}
+            <InputOTPSeparator />
+            {group([4, 5, 6, 7])}
+          </>
+        ) : (
+          group([0, 1, 2, 3, 4, 5, 6, 7])
+        )}
       </InputOTP>
     </div>
   )

@@ -49,8 +49,8 @@ Start your agent again so that it finds the skill.
 ## 3. Connect
 
 1. Ask your agent: "Connect to Onda at `https://onda.example.com`."
-2. The agent shows you a code of eight letters.
-3. Open Onda in your browser and sign in. Open your profile, then **Connect an agent**.
+2. The agent shows you a code of eight letters, and your browser opens the page that asks for it. If no page opens, copy the address that the agent shows.
+3. Sign in if Onda asks you to. If you then see another page, open your profile and choose **Connect an agent**.
 4. Enter the code, read the notice and confirm. Confirm only a code that you asked for just now.
 5. Tell your agent that you confirmed. It answers with your name.
 
@@ -103,6 +103,7 @@ Then add the skill again, with the command that you used before.
 
 | What you see | What to do |
 | --- | --- |
+| You do not want the tool to open your browser | Set `ONDA_NO_BROWSER=1`. |
 | Onda refuses the code | Ask your agent to connect again. A code works once, for 10 minutes. |
 | The tool says that you are not signed in | Ask your agent to connect again. |
 | The tool names a newer version of Onda | Ask the person who runs your Onda to upgrade it. |

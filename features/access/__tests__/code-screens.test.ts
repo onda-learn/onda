@@ -53,6 +53,9 @@ describe('code sign-in screens', () => {
     expect(input).not.toContain('aria-invalid')
     expect(html).toContain('for="code"')
     expect(html.match(/data-slot="input-otp-slot"/g)).toHaveLength(8)
+    // The email shows the code unbroken, so the field does too.
+    expect(html.match(/data-slot="input-otp-group"/g)).toHaveLength(1)
+    expect(html).not.toContain('data-slot="input-otp-separator"')
     expect(html).toContain(email)
     expect(html).toContain(en.signIn.resend)
     expect(html).toContain(en.signIn.otherEmail)

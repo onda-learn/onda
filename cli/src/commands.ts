@@ -3,8 +3,9 @@ import type { Stats } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { basename, extname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { openBrowser } from './browser.ts'
 import { authorised, chooseAddress, normaliseAddress, request, requireVersion, type Operation } from './client.ts'
-import { CliError, exitCodes, invalid, usage } from './errors.ts'
+import { CliError, exitCodes, invalid, unreachable, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
 import { drop, read, store, update, type Pending, type Session } from './store.ts'
@@ -271,13 +272,19 @@ async function connectStart({ command, arguments: [given] }: Context): Promise<O
   await requireVersion(address, command.since)
   const pairing = await request<Pending & { code: string; path: string }>(address, command.operation!, { body: {} })
   const { secret, expiresAt, pollSeconds } = pairing
+  // A server answer must not send the member to another site or to a file.
+  const url = URL.parse(pairing.path, address)
+  if (url?.origin !== address) throw unreachable(`${address} did not answer as a working Onda installation.`)
+  const page = url.href
   await update((entries) => {
     entries[address] = { ...entries[address], pending: { secret, expiresAt, pollSeconds } }
   })
-  const page = new URL(pairing.path, address).href
+  const opening = openBrowser(page)
   return {
     value: { code: pairing.code, page, expiresAt, next: finishAt(address) },
-    note: `Open ${page}, sign in and enter ${pairing.code}.`,
+    note: opening
+      ? `Opening ${page} in your browser. If nothing opens, copy that address. Sign in and enter ${pairing.code}.`
+      : `Open ${page}, sign in and enter ${pairing.code}.`,
   }
 }
 

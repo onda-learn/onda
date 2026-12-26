@@ -56,4 +56,15 @@ function InputOTPSlot({
   )
 }
 
-export { InputOTP, InputOTPGroup, InputOTPSlot }
+function InputOTPSeparator({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="input-otp-separator"
+      aria-hidden
+      className={cn('h-0.5 w-3 shrink-0 rounded-full bg-muted-foreground', className)}
+      {...props}
+    />
+  )
+}
+
+export { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot }

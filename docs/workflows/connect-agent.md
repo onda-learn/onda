@@ -26,9 +26,9 @@ Let an AI agent that the member runs outside Onda [act as that member](../featur
 ## Flow
 
 1. The member asks the agent to connect to their installation.
-2. The tool shows a pairing code.
-3. The member opens Onda in a browser and signs in as usual.
-4. The member opens "Connect an agent" in their profile and enters the code. Onda says that an outside tool will act as them.
+2. The tool shows a pairing code and opens the page "Connect an agent" in the browser.
+3. The member signs in as usual if Onda asks for it.
+4. The member enters the code. Onda says that an outside tool will act as them.
 5. The member confirms.
 6. The tool receives its access and names the member.
 
@@ -53,6 +53,7 @@ The agent names the member and the installation. It now acts as the member.
 
 ## Failures
 
+- **No browser opens, or another page shows after the sign-in.** The member opens the address that the tool showed, or "Connect an agent" in their profile.
 - **The code expired or was used.** The member asks the agent to connect again.
 - **The member entered a wrong code five times.** Onda refuses that member the code. The member asks the agent to connect again.
 - **The member declines.** The tool receives no access.

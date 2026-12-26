@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import {
   chmodSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -104,9 +105,13 @@ afterEach(() => {
 const sessions = () => JSON.parse(readFileSync(join(home, 'sessions.json'), 'utf8'))
 const seed = (entries: Record<string, unknown>) => writeFileSync(join(home, 'sessions.json'), JSON.stringify(entries))
 
-function onda(...args: string[]) {
+const onda = (...args: string[]) => ondaWith({}, ...args)
+
+function ondaWith(env: Record<string, string>, ...args: string[]) {
   return new Promise<{ code: number; out: Out; stdout: string; stderr: string }>((done) => {
-    const child = (running = spawn(process.execPath, [entry, ...args], { env: { ...process.env, ONDA_HOME: home } }))
+    const child = (running = spawn(process.execPath, [entry, ...args], {
+      env: { ...process.env, ONDA_HOME: home, ONDA_NO_BROWSER: '1', ...env },
+    }))
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (chunk) => (stdout += chunk))
@@ -267,6 +272,36 @@ describe('connect', () => {
     expect(stdout + stderr).not.toContain('top-secret')
     expect(sessions()[one.url].pending.secret).toBe('top-secret')
     expect(one.seen[1]).toMatchObject({ body: {}, agent: 'onda-cli/0.13.0', token: undefined })
+  })
+
+  // A stand-in opener on PATH keeps these tests away from a real browser.
+  it.skipIf(process.platform === 'win32')('opens the page without the code', async () => {
+    const opened = join(home, 'opened')
+    const opener = join(home, process.platform === 'darwin' ? 'open' : 'xdg-open')
+    writeFileSync(opener, `#!/bin/sh\necho "$@" > '${opened}'\n`, { mode: 0o755 })
+    const one = await stub({ 'POST /api/v1/pairings': pairing() })
+    const { code, stderr } = await ondaWith({ ONDA_NO_BROWSER: '', PATH: home }, 'connect', 'start', one.url)
+    expect(code).toBe(0)
+    expect(stderr).toContain(`Opening ${one.url}/pair in your browser. If nothing opens, copy that address.`)
+    expect(stderr).toContain('BCFG-HJKL')
+    await expect.poll(() => existsSync(opened) && readFileSync(opened, 'utf8')).toBe(`${one.url}/pair\n`)
+  })
+
+  it.skipIf(process.platform === 'win32')('starts when there is no opener', async () => {
+    const one = await stub({ 'POST /api/v1/pairings': pairing() })
+    const { code, out } = await ondaWith({ ONDA_NO_BROWSER: '', PATH: home }, 'connect', 'start', one.url)
+    expect(code).toBe(0)
+    expect(out).toMatchObject({ code: 'BCFG-HJKL', page: `${one.url}/pair` })
+  })
+
+  it.each(['//evil.example.com/pair', 'file:///etc/hosts'])('refuses the foreign page %s', async (path) => {
+    const one = await stub({
+      'POST /api/v1/pairings': () => data({ code: 'BCFG-HJKL', secret: 'top-secret', path, pollSeconds: 1 }),
+    })
+    const { code, out } = await onda('connect', 'start', one.url)
+    expect(code).toBe(4)
+    expect(out.message).toBe(`${one.url} did not answer as a working Onda installation.`)
+    expect(existsSync(join(home, 'sessions.json'))).toBe(false)
   })
 
   it('keeps one owner-only file', async () => {

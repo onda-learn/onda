@@ -20,6 +20,10 @@ describe('pairing screen', () => {
     expect(input).not.toMatch(/value="[^"]/)
     expect(input).toContain('inputMode="text"')
     expect(html.match(/data-slot="input-otp-slot"/g)).toHaveLength(8)
+    // Two groups of four around a drawn dash, as the tool prints the code.
+    const parts = [...html.matchAll(/data-slot="input-otp-(\w+)"/g)].map(([, part]) => part)
+    const four = ['group', 'slot', 'slot', 'slot', 'slot']
+    expect(parts).toEqual([...four, 'separator', ...four])
     expect(html).not.toContain(text(en.pair.noticeTitle))
   })
 

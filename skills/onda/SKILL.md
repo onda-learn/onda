@@ -23,8 +23,8 @@ Run `onda commands`. When the shell does not know `onda`, tell the person that t
 Run `onda session show` first. When it names the person, they are connected already. Connect only when it exits with 2.
 
 1. Ask the person for the address of their Onda if you do not know it. Never guess one.
-2. Run `onda connect start <address>`. It returns at once with a code and a page.
-3. Show the person the code and the page. Ask them to sign in to Onda in their browser, enter the code there and confirm.
+2. Run `onda connect start <address>`. It returns at once with a code and a page, and opens the page in the browser of this machine.
+3. Show the person the code and the address of the page, in case no browser opened. Ask them to sign in to Onda, enter the code there and confirm.
 4. Run the command that `next` holds: `onda connect finish --at <address>`. It waits up to 90 seconds. While the status is `waiting`, run it again.
 5. Tell the person whose name came back, and on which installation.
 
