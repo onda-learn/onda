@@ -12,7 +12,7 @@ export type ModelRequest = { system: string; messages: ModelMessage[]; tools?: M
 
 // What the model reads when its run has one step left.
 export const LAST_STEP =
-  '[Onda, not the member] This is the last step of this turn. A tool call now ends the turn with no reply. Reply to the member now from what you have. If that is not enough, say what is missing.'
+  '[Onda, not the member] This is the last step of this turn. A tool call now ends the turn with no reply. Reply to the member now, in the language of their last message, from what you have. If that is not enough, say what is missing.'
 
 // A code and nothing else: an error message never holds text a member wrote.
 export class ModelError extends Error {

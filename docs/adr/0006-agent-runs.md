@@ -80,10 +80,11 @@ Only the runtime writes these records. A conversation is private to its member.
 
 ### Step limit
 
-13. The last step of a run is kept for the reply. A run fails for its step limit only when that step gives no reply. A tool call beside that reply is dropped, and the run ends.
+13. The last step of a run is kept for the reply. A run fails for its step limit only when that step gives no reply or asks for a write. A read beside the reply is dropped, and the run ends. A write is never dropped in silence, so no reply says a change was made.
 14. A tool declares the steps it records besides its own, such as a call to the image model. A tool call that would leave no step for the reply does not run and records no step. Its stored result says that it did not run and that nothing changed.
-15. A model call reads a notice as the last message when no tool call from it could run: reply now, from what you have. The run stores no such message.
+15. A model call reads a notice as the last message when no tool call from it could run: reply now, from what you have, in the member's language. The run stores no such message.
 16. That call still lists the tools. A model with no tool list can print a call as text, and a model that the request forbids to call can call anyway.
+17. An eval case fails when a run used every step, so a loop that ends in a reply still shows.
 
 [Mây](../features/companion.md#what-mây-does) states what a member gets.
 
@@ -113,5 +114,5 @@ Only the runtime writes these records. A conversation is private to its member.
 - A measurement on a small server records the time from sending a message to the first word.
 - A test runs a model that calls tools without end. The run ends with a reply at its last step.
 - A test gives two tool calls where one step is left before the last. One runs, and the run ends with a reply.
-- A test gives a reply and a tool call at the last step. The run ends with the reply.
+- A test gives a reply and a read at the last step. The run ends with the reply. With a write, the run fails.
 - A test runs a tool that records a step of its own. A step stays for the reply.

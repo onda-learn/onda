@@ -668,10 +668,24 @@ describe('the loop, called directly', () => {
     expect((await messagesOf(member, conversationId)).at(-1)!.content).toEqual([{ type: 'text', text: 'my answer' }])
   })
 
+  it('fails a run whose last step replies beside a write, so no reply claims a change', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'paint-1', tools: [...wide.tools, 'paint'], maxSteps: 1 }
+    const { runId } = await thread(member, { reply: 'I will paint it now.' }, { agent })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      toolCalls: [{ id: 'a', name: 'paint', input: {} }],
+    }))
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'failed', error_code: 'step_limit' })
+    expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call'])
+  })
+
   it('keeps a step for the reply when a tool records a step of its own', async () => {
     const member = await newCaller()
     const painter = { ...wide, tools: [...wide.tools, 'paint'] }
-    // One model call, then the two steps of the tool, would leave no step: the first call is the last.
+    // The two steps of the tool would leave no step, so the call does not run and the next step replies.
     const tight = { ...painter, key: 'paint-3', maxSteps: 3 }
     const first = await thread(
       member,
@@ -680,7 +694,7 @@ describe('the loop, called directly', () => {
     )
     await attempt(first.runId, tight)
     expect(await runOf(member, first.runId)).toMatchObject({ status: 'completed', error_code: null })
-    expect((await stepsOf(first.runId)).map((s) => s.kind)).toEqual(['model_call'])
+    expect((await stepsOf(first.runId)).map((s) => s.kind)).toEqual(['model_call', 'model_call'])
 
     // Two calls at once, and room for one: the second does not run.
     const other = await newCaller()

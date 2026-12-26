@@ -194,7 +194,6 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
 
   // The steps a call of this tool records: its own, and one for each model call it makes.
   const stepsOf = (name: string) => 1 + (listed.find((t) => t.key === name)?.extraSteps ?? 0)
-  const widest = Math.max(1, ...listed.map((t) => stepsOf(t.key)))
 
   // One tool call is one step: the step and the result message commit together.
   const toolStep = async (call: ToolCall) => {
@@ -288,7 +287,7 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       }
       if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
       // No tool call from this step could run and still leave the last step, so the model is told to reply.
-      const closing = position + widest >= agent.maxSteps
+      const closing = position + 1 >= agent.maxSteps
 
       let reply, request
       // The reply is checked as it streams. A match stops the model call, and nothing more is sent.
@@ -325,8 +324,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
 
       // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
       const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
-      // A last step that replies ends the run: a tool call beside the reply could not run.
-      const toolCalls = position >= agent.maxSteps && reply.text ? [] : reply.toolCalls
+      // A last step that replies ends the run: a read beside the reply could not run. A write beside it stays, so
+      // the run fails for its step limit and no reply says a change was made.
+      const answered = reply.text.trim() !== '' && !reply.toolCalls.some((call) => writes.has(call.name))
+      const toolCalls = position >= agent.maxSteps && answered ? [] : reply.toolCalls
       const more = status === 'completed' && toolCalls.length > 0
       const matched = guard.topic()
       const parts = [
