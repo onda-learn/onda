@@ -217,6 +217,7 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - Decision (2026-12-26): Six stories in one lane. Connecting is one story, with renewal, sign-out, the command list and the skill inside it.
 - Decision (2026-12-26): The maintainer put the cover and the course quiz in story 4, with building the course. Story 5 keeps the members and the request to open.
 - Decision (2026-12-26): The maintainer added story 7: an admin invites and suspends members through their agent. The right is new, and [account access](../../../../docs/features/account-access.md#planned-account-tasks-of-an-admin) holds it.
+- Decision (2026-12-26): The course treasure stays automatic. The owner chooses nothing about it, and story 4 only checks that a learner who finishes the course earns one.
 - Decision (2026-12-26): No epic PRD. The initiative PRD and the feature pages hold every rule.
 - Open question: Where does a member get the tool, and under which package name? It blocks story 1.
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E15-REQ-29).
