@@ -54,7 +54,7 @@ An owner's agent searches members by name or email, adds and removes them, and a
 | E14-REQ-80, E14-REQ-95 | Add a member, twice; add a suspended member | On the list once; success both times; the third is refused | Integration test |
 | E14-REQ-81 | Remove a member, who then opens the link of the course | They cannot join by themself. The owner can add them again. | Integration test |
 | E14-REQ-82 | List as the owner and as a course member | The names; refused | Integration test |
-| E14-REQ-83, E14-REQ-94 | Ask to open a published course, a draft, and a course that is open already | The request waits; the others are refused with the reason | Integration test |
+| E14-REQ-83, E14-REQ-94 | Ask to open a published course, twice; a draft; a course that is open already | The request waits and keeps its place; the others are refused with the reason | Integration test |
 | E14-REQ-94 | Read the course after an admin declined | The state and the note | Integration test |
 
 Verify: Through the tool, add one member and remove another. The added member sees the course on Home. An integration test shows that the removed one cannot join again. The request to open the course waits for an admin.

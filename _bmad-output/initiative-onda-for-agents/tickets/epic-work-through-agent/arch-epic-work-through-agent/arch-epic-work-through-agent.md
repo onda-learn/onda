@@ -53,7 +53,7 @@ This page designs [E14](../epic-work-through-agent.md) against the code at versi
 - Success is `200` with `{ "success": true, "data": … }`.
 - A refusal is `{ "success": false, "error": "<code>", "issues": [{ "field", "message", "rule" }] }`. `issues` is optional. `rule` is there only for a publication rule.
 - A body is JSON of at most 4 MB.
-- A list takes `search` and `cursor`. It returns `{ "items": […], "next": "<cursor>" | null }` with at most 100 items.
+- A list takes `cursor`, and `search` where its row names it. It returns `{ "items": […], "next": "<cursor>" | null }` with at most 100 items.
 - Every path below starts with `/api/v1`.
 
 ### Connect (story 1)
@@ -110,6 +110,8 @@ A save takes `version` and any of `title`, `goal`, `language`, `activities`, `fl
 
 - An absent field keeps its value. A present list replaces the whole list, in order.
 - An item with the `id` that Onda returned keeps that id. An item without one is new.
+- In an item with an `id`, an absent field also keeps its value. `null` or `[]` clears it.
+- A draft takes several Videos, one Slides and one Quiz (AD-23).
 - `source` is `{ "link" }` or `{ "file" }`, or `null` while the Video has none.
 - `transcript` and the `text` of a caption take the text of a caption file, or the passages that a read returns.
 
@@ -145,11 +147,11 @@ A save takes `version` and any of `title`, `goal`, `language`, `activities`, `fl
 
 | Operation | Input | Result |
 | --- | --- | --- |
-| `GET /courses/{id}/candidates` | `search`, 2 characters or more | At most 20 of `{ id, name, email, added }`, with the email masked |
+| `POST /courses/{id}/candidates` | `{ search }`, 2 characters or more. In the body, because a log keeps an address and the search can be an email. | At most 20 of `{ id, name, email, added }`, with the email masked |
 | `GET /courses/{id}/members` | `cursor?` | Items of `{ id, name }` |
 | `PUT /courses/{id}/members/{memberId}` | — | `{}` |
 | `DELETE /courses/{id}/members/{memberId}` | — | `{}` |
-| `POST /courses/{id}/opening` | `{}` | The course |
+| `POST /courses/{id}/opening` | `{}` | The course. A request that already waits keeps its place. |
 
 ### Admin tasks (story 6)
 
@@ -288,6 +290,7 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Binds:** 14.2, 14.3
 - **Prevents:** Ten small calls for one lesson. A lesson half written after a failure.
 - **Rule:** One call saves any parts of a draft, in one transaction, under one version.
+- **Rule:** A save refuses a second Slides or a second Quiz. The draft form and Mây edit one of each, and the author must be able to change every part there. One that an older draft already holds stays.
 - **Rule:** The function refuses while a run of the author's agent for that lesson is `queued`, `running` or `waiting`.
 - **Rule:** The save answers with the publication rules that the draft does not meet.
 - **Rule:** A question that breaks a publication rule is refused at the save, with the name of that rule. `unmet` never names a rule of a question.
@@ -300,6 +303,7 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Prevents:** A second uploader when video arrives.
 - **Rule:** Every file goes to storage with the resumable protocol (TUS 1.0) and the signature of the signed link. The tool sends no key and no token to storage.
 - **Rule:** The tool resumes a `video` only. A picture fits in one chunk.
+- **Rule:** A cover is a PNG, JPEG or WebP picture of at most 5 MiB. A member starts at most 20 cover uploads a day.
 - **Rule:** A member uses only a file that they sent and that Onda verified. A lesson keeps a file that it already holds.
 - **Rule:** The database checks this at each write of a member, because a member's token also reaches the database without the API.
 
@@ -317,7 +321,7 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Prevents:** A build for each system, and a signature from Apple.
 - **Rule:** The source is TypeScript. `tsc` compiles it, and `npm pack` makes one file with the skill inside. It has no dependency.
 - **Rule:** The release workflow adds the file to the GitHub release of `onda-learn/onda`, once with the version in its name and once as `onda-cli.tgz`.
-- **Rule:** On a Mac: `brew install onda-learn/tap/onda`. The formula runs the file with Homebrew's Node.js. The release workflow writes the formula to `onda-learn/homebrew-tap` with the secret `HOMEBREW_TAP_TOKEN`.
+- **Rule:** On a Mac: `brew install onda-learn/tap/onda`. The formula runs the file with Homebrew's Node.js. The release workflow writes the formula to `onda-learn/homebrew-tap` with the secret `HOMEBREW_TAP_TOKEN`. The maintainer sets that secret before the first release.
 - **Rule:** On Windows, with Node.js 24 or later: `npm install -g https://github.com/onda-learn/onda/releases/latest/download/onda-cli.tgz`. The same command serves Linux.
 - **Rule:** CI installs the packed file on Windows, and through the formula on macOS, and runs a command.
 - **Why:** A formula and not a cask. Homebrew marks the files of a cask for Apple's check and does not mark those of a formula. On a Mac on 2026-12-26, none of 400 programs from formulae carried the mark, and files from casks did.
