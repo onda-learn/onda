@@ -198,3 +198,15 @@ jobs:
           brew install onda/ci/onda
           brew test onda/ci/onda
           onda commands
+
+  # The ruleset on main requires this name. It passes only when every system passed, or when a docs-only change skipped them.
+  tool-all:
+    name: Command-line tool
+    needs: [changes, tool]
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      RESULT: ${{ needs.tool.result }}
+      CODE: ${{ needs.changes.outputs.code }}
+    steps:
+      - run: test "$RESULT" = success || { test "$CODE" = false && test "$RESULT" = skipped; }
