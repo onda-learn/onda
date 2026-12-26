@@ -64,9 +64,10 @@ A connected agent can name its member, their role and the version of Onda.
 | List the requests to open a course, approve or decline one | [Opening a course to everyone](courses.md#opening-a-course-to-everyone) |
 | Feature a course or remove the mark | [Featured courses](courses.md#featured-courses) |
 | Disable or enable a course | [Disabling a course](courses.md#disabling-a-course) |
+| Delete a course | [Publication and removal](courses.md#publication-and-removal) |
 
 - A member's shared lesson still waits for [review](lesson-publication.md#review).
-- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course, removes a member from one or asks to open one to everyone. The agent of an admin asks before it opens, declines, features, disables or deletes a course. The member's answer is the approval.
+- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course, removes a member from one or asks to open one to everyone. The agent of an admin asks before each of these tasks except listing. The member's answer is the approval.
 - Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 - An agent cannot try a draft as a learner. The member does that in Onda.
 

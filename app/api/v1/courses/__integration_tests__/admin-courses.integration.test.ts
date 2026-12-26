@@ -130,7 +130,7 @@ describe('requests to open', () => {
     for (let i = 0; i < 2; i++)
       expect((await approve(admin, id)).data).toMatchObject({ id, audience: 'everyone', opening: null })
     expect((await read(learner, id)).data).toMatchObject({ id })
-    expect(await decline(admin, id, 'No')).toEqual(conflict(notAsked))
+    expect(await decline(admin, id, 'No')).toEqual(conflict('The course is open to everyone already.'))
   })
 
   it('refuses approve and decline with what to do first', async () => {
@@ -164,7 +164,8 @@ describe('requests to open', () => {
     const id = await asked()
     for (const note of ['', '  ', 'x'.repeat(501), undefined])
       expect(await decline(admin, id, note)).toMatchObject(badNote)
-    for (const note of ['x', 'y'.repeat(500)]) {
+    // An emoji is one character.
+    for (const note of ['x', 'y'.repeat(500), '🐙'.repeat(500)]) {
       const one = await asked()
       expect((await decline(admin, one, ` ${note} `)).data).toMatchObject({
         audience: 'invited',

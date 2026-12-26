@@ -184,7 +184,7 @@ An unpublished course follows these rules:
 - An admin can disable a published or an unpublished course, whoever owns it. The admin writes a note of 1 to 500 characters.
 - A disabled course follows the rules of an unpublished one.
 - The owner still changes its content. The owner cannot publish it.
-- Only an admin enables it again. It is then unpublished, and its owner publishes it.
+- Only an admin enables it again. It is then unpublished, and its owner publishes it. When the owner has left Onda, nobody can.
 
 ## Featured courses
 

@@ -11,7 +11,14 @@ import type { Database } from '@/server/supabase/database.types'
 type Client = SupabaseClient<Database>
 type Row = Extract<Awaited<ReturnType<typeof readRow>>, { success: true }>['data']
 
-export const noteSchema = z.strictObject({ note: z.string().trim().min(1).max(500) })
+export const noteSchema = z.strictObject({
+  // Characters, as the database counts them: an emoji is one.
+  note: z
+    .string()
+    .trim()
+    .min(1)
+    .refine((note) => [...note].length <= 500, 'A note holds at most 500 characters'),
+})
 
 async function adminOnly(client: Client, memberId: string): Promise<Result<null>> {
   const { data, error } = await client.from('members').select('is_admin').eq('id', memberId).maybeSingle()
@@ -74,7 +81,8 @@ const declined = 'The request was declined. The owner can ask again.'
 
 // Why no waiting request can be answered.
 function unanswerable(c: Row) {
-  if (c.audience === 'everyone' || !c.public_requested_at) return 'The owner has not asked to open this course.'
+  if (c.audience === 'everyone') return 'The course is open to everyone already.'
+  if (!c.public_requested_at) return 'The owner has not asked to open this course.'
   if (c.public_declined_at) return declined
   if (c.status === 'disabled') return 'The course is disabled. Enable it first.'
   return c.status === 'published' ? null : 'The course is not published. Its owner publishes it first.'
@@ -135,8 +143,11 @@ export async function featureCourse(client: Client, memberId: string, courseId: 
     .eq('id', courseId)
     .eq('is_deleted', false)
     .select('id')
-  if (error) return refused('feature', error)
-  // Deleted since the read, or the right went away.
-  if (data.length === 0) return fail('not_found')
+  if (error || data.length === 0) {
+    // The right went away after the check, or the course did.
+    const still = await adminOnly(client, memberId)
+    if (!still.success) return still
+    return error ? refused('feature', error) : fail('not_found')
+  }
   return loadCourse(client, memberId, courseId)
 }

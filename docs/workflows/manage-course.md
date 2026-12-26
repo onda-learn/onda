@@ -25,7 +25,7 @@ Change a [course](../features/courses.md) that exists already. The owner or an a
 ## Flow
 
 1. The owner or the admin tells their agent which change they want.
-2. The agent names the course and what the change does. For a change that takes access away or reaches every member, it asks first.
+2. The agent names the course and what the change does. It asks first when [the change needs a yes](../features/agent-access.md#what-an-agent-can-do).
 3. Onda checks that this person may make the change, and makes it.
 4. The agent shows the course as it is now.
 
@@ -38,6 +38,7 @@ Change a [course](../features/courses.md) that exists already. The owner or an a
 | Set or clear the cover | The owner | An illustration or an image | [How a course is built](../features/courses.md#how-a-course-is-built) |
 | Turn the course quiz on or off | The owner | The choice | [Course quiz](../features/courses.md#course-quiz) |
 | Unpublish or publish again | The owner | The choice | [Publication and removal](../features/courses.md#publication-and-removal) |
+| Delete the course | The owner or an admin | The course | [Publication and removal](../features/courses.md#publication-and-removal) |
 | Disable or enable | An admin | A note, to disable | [Disabling a course](../features/courses.md#disabling-a-course) |
 
 ## Sequence
@@ -71,5 +72,6 @@ Sign in as an added member. The course is on Home with its cover.
 | An admin wants to open a course whose owner has not asked. | The owner asks first. |
 | An admin declines the request. | The owner reads the note, changes the course and asks again. |
 | The owner wants to publish a disabled course. | An admin enables it first. |
+| An admin enabled a course whose owner has left Onda. | Nobody can publish it again. An admin checks the owner before they disable a course. |
 | The owner wants a published course to be a draft again. | The owner unpublishes it instead. |
 | The member is already in the course. | Nothing changes. |
