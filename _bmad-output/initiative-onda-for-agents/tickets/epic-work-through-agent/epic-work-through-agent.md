@@ -85,6 +85,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **E14-REQ-30 — Inactive at collection:** IF the member is no longer active when the tool collects, THEN the API shall create no session.
 - **E14-REQ-31 — Inactive at renewal:** IF the tool of a suspended or removed member renews, THEN the API shall refuse the renewal.
 - **E14-REQ-29 (OKR-8) — Guide:** The guide shall take a member from no tool to a connected agent without other help.
+- **E14-REQ-97 — Install:** The project shall publish the tool with its skill for macOS through Homebrew and for Windows through one documented command.
 - **E14-REQ-32 — Create a draft:** WHEN a member's tool creates a lesson with an id that the tool made, the API shall store an empty draft of that member.
 - **E14-REQ-33 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored draft and store nothing.
 - **E14-REQ-34 — Read:** WHEN the author's tool asks for a lesson that the member wrote, the API shall return every part, its status and its version.
@@ -155,7 +156,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 
 | Story | User story | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** | A member connects their own agent to Onda | E14-REQ-01, E14-REQ-02, E14-REQ-03, E14-REQ-04, E14-REQ-05, E14-REQ-06, E14-REQ-07, E14-REQ-08, E14-REQ-09, E14-REQ-10, E14-REQ-11, E14-REQ-12, E14-REQ-13, E14-REQ-14, E14-REQ-15, E14-REQ-16, E14-REQ-17, E14-REQ-18, E14-REQ-19, E14-REQ-20, E14-REQ-21, E14-REQ-23, E14-REQ-24, E14-REQ-25, E14-REQ-26, E14-REQ-27, E14-REQ-28, E14-REQ-30, E14-REQ-31, E14-REQ-29 | INV-11, INV-12, INV-13, INV-14, INV-15, INV-16 | OKR-8 |
+| **1** | A member connects their own agent to Onda | E14-REQ-97, E14-REQ-01, E14-REQ-02, E14-REQ-03, E14-REQ-04, E14-REQ-05, E14-REQ-06, E14-REQ-07, E14-REQ-08, E14-REQ-09, E14-REQ-10, E14-REQ-11, E14-REQ-12, E14-REQ-13, E14-REQ-14, E14-REQ-15, E14-REQ-16, E14-REQ-17, E14-REQ-18, E14-REQ-19, E14-REQ-20, E14-REQ-21, E14-REQ-23, E14-REQ-24, E14-REQ-25, E14-REQ-26, E14-REQ-27, E14-REQ-28, E14-REQ-30, E14-REQ-31, E14-REQ-29 | INV-11, INV-12, INV-13, INV-14, INV-15, INV-16 | OKR-8 |
 | **2** | An author shares a lesson through their agent | E14-REQ-32, E14-REQ-33, E14-REQ-34, E14-REQ-35, E14-REQ-36, E14-REQ-57, E14-REQ-37, E14-REQ-38, E14-REQ-39, E14-REQ-40, E14-REQ-41, E14-REQ-42, E14-REQ-43, E14-REQ-44, E14-REQ-45, E14-REQ-46, E14-REQ-47, E14-REQ-48, E14-REQ-58, E14-REQ-59, E14-REQ-60, E14-REQ-49, E14-REQ-50, E14-REQ-51, E14-REQ-52, E14-REQ-55 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
 | **3** | An author adds a private video file through their agent | E14-REQ-53, E14-REQ-54, E14-REQ-56 | INV-12, INV-15 | OKR-9 |
 | **4** | An owner builds and publishes a course through their agent | E14-REQ-61, E14-REQ-62, E14-REQ-63, E14-REQ-64, E14-REQ-65, E14-REQ-66, E14-REQ-67, E14-REQ-68, E14-REQ-69, E14-REQ-70, E14-REQ-71, E14-REQ-72, E14-REQ-73, E14-REQ-74, E14-REQ-75, E14-REQ-76, E14-REQ-93, E14-REQ-77, E14-REQ-78, E14-REQ-79, E14-REQ-92 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
@@ -205,7 +206,8 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - Decision (2026-12-26): The maintainer put the cover and the course quiz in story 4, with building the course. Story 5 keeps the members and the request to open.
 - Decision (2026-12-26): The course treasure stays automatic. The owner chooses nothing about it, and story 4 only checks that a learner who finishes the course earns one.
 - Decision (2026-12-26): No epic PRD. The initiative PRD and the feature pages hold every rule.
-- Open question: Where does a member get the tool, and under which package name? It blocks story 1.
+- Decision (2026-12-26): The maintainer decided that the project builds and publishes the tool with its skill. A member installs it on a Mac through Homebrew, and on Windows. The `arch-epic` designs the build, the Windows channel and how the skill reaches the agent.
+- Assumption: Linux is not asked for. A person on Linux uses the published file.
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E14-REQ-60).
 - Decision (2026-12-26): The maintainer decided that the owner searches members by name or email and chooses one from the list (E14-REQ-96).
 - Open question: Manage a course lets an admin open a course without a request. The courses page needs the owner's request first. These requirements follow the courses page. Which is right?

@@ -182,7 +182,7 @@ The first draft of this map had four epics, E14 to E17. On 2026-12-26 the mainta
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
 | OQ-15 | **Sign-in from a terminal** — Settled: the member confirms a pairing code in Onda, and the tool gets a session of its own. See [AD-16](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-16--the-tool-signs-in-with-a-pairing-code). | Settled |
-| OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. E14 decides where a member gets them. See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
+| OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. A member installs them on a Mac through Homebrew, and on Windows (settled on 2026-12-26). See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
 | OQ-17 | **Operator identity** — Settled on 2026-12-26: an agent never acts as the operator. An admin gains the right to invite and to suspend. The operator keeps the other account tasks. | Settled |
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
 | OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Settled on 2026-12-26: a member's order to their own agent is that approval. The agent asks before it shares or publishes. | Settled |

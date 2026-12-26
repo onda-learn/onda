@@ -284,7 +284,7 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 | How the author writes a video source, a transcript and captions. No service exists yet. | E14 | E14 starts |
 | Size limits and checks for a video file, and whether an upload resumes | E14 | E14 starts |
 | Whether the tool reads the starter course folder as its input format | E14 | E14 starts |
-| The published name of the tool's package, and where a member gets it | E14 | Before the first release of the tool |
+| How the tool is built for Homebrew and for Windows, and how the skill reaches the agent. The maintainer chose these two channels on 2026-12-26. | E14 | Before the first release of the tool |
 | The fields of a pairing, the form of its code and how the tool polls | E14 | E14 starts |
 | A way for a member to see and end their tools' sessions from Onda (OQ-20) | Maintainer | A member asks for it |
 | An MCP server over the same service functions | Maintainer | Members use agents that have no terminal |
