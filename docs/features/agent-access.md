@@ -17,7 +17,7 @@ A member can let an AI agent that they run outside Onda build lessons and course
 
 ## Planned: connecting an agent
 
-- The agent works through a command-line tool on the member's machine.
+- The agent works through a command-line tool on the member's machine. The member installs it on a Mac or on Windows.
 - The tool shows a pairing code and the address of the installation.
 - The member opens Onda in a browser, signs in as usual and enters the code.
 - Onda says that an outside tool will act as the member. The member confirms or declines.

@@ -4,17 +4,16 @@
 id = 1
 type = "story"
 title = "A member connects their own agent to Onda"
-description = "A member installs the tool and the skill, confirms a pairing code in Onda in a browser, and their agent then acts as them until they sign the tool out or leave it unused for 30 days. A person supplies a hosted sign-in project to prove the session end there."
-verify = "Give a new agent the skill only. It starts a pairing on a local installation, the member confirms the code in a signed-in browser, and the agent names the member and the installation's version. After a sign-out the agent can do nothing. A used code, a wrong code and a suspended member are each refused. The session-end test also passes against a hosted project."
-covers = ["E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06", "E14-REQ-07", "E14-REQ-08", "E14-REQ-09", "E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13", "E14-REQ-14", "E14-REQ-15", "E14-REQ-16", "E14-REQ-17", "E14-REQ-18", "E14-REQ-19", "E14-REQ-20", "E14-REQ-21", "E14-REQ-22", "E14-REQ-23", "E14-REQ-24", "E14-REQ-25", "E14-REQ-26", "E14-REQ-27", "E14-REQ-28", "E14-REQ-30", "E14-REQ-31", "E14-REQ-29"]
+description = "A member installs the tool and the skill on a Mac or on Windows, confirms a pairing code in Onda in a browser, and their agent then acts as them until they sign the tool out or leave it unused for 30 days."
+verify = "Give a new agent the skill only. It starts a pairing on a local installation, the member confirms the code in a signed-in browser, and the agent names the member and the installation's version. After a sign-out the agent can do nothing. A used code, a wrong code and a suspended member are each refused."
+covers = ["E14-REQ-97", "E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06", "E14-REQ-07", "E14-REQ-08", "E14-REQ-09", "E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13", "E14-REQ-14", "E14-REQ-15", "E14-REQ-16", "E14-REQ-17", "E14-REQ-18", "E14-REQ-19", "E14-REQ-20", "E14-REQ-21", "E14-REQ-23", "E14-REQ-24", "E14-REQ-25", "E14-REQ-26", "E14-REQ-27", "E14-REQ-28", "E14-REQ-30", "E14-REQ-31", "E14-REQ-29"]
 okrs = ["OKR-8"]
 invariants = ["INV-11", "INV-12", "INV-13", "INV-14", "INV-15", "INV-16"]
 context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "docs/adr/0049-public-api-for-member-agents.md", "docs/features/agent-access.md", "docs/workflows/connect-agent.md", ".agents/skills/onda-design-system/SKILL.md", "docs/development-guide/implementation-rules.md"]
 references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14 to AD-18)", "adr — docs/adr/0049-public-api-for-member-agents.md", "feature — docs/features/agent-access.md", "workflow — docs/workflows/connect-agent.md", "design — .agents/skills/onda-design-system/SKILL.md", "convention — docs/development-guide/implementation-rules.md"]
 after = []
-hitl = true
+hitl = false
 risk = "high"
-unknown = "Where does a member get the tool and the skill, and under which package name?"
 refine = true
 plan_checkpoint = true
 
@@ -72,9 +71,9 @@ plan_checkpoint = true
 id = 5
 type = "story"
 title = "An owner decides who reads their course through their agent"
-description = "An owner's agent adds and removes members, and asks to open the course to everyone. No task of a course owner needs the operator any more."
+description = "An owner's agent searches members by name or email, adds and removes them, and asks to open the course to everyone. No task of a course owner needs the operator any more."
 verify = "Through the tool, add one member and remove another. The added member sees the course on Home. An integration test shows that the removed one cannot join again. The request to open the course waits for an admin."
-covers = ["E14-REQ-80", "E14-REQ-81", "E14-REQ-82", "E14-REQ-83", "E14-REQ-94", "E14-REQ-95"]
+covers = ["E14-REQ-80", "E14-REQ-81", "E14-REQ-82", "E14-REQ-83", "E14-REQ-94", "E14-REQ-95", "E14-REQ-96"]
 okrs = ["OKR-9"]
 invariants = ["INV-12", "INV-15"]
 context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/courses.md", "docs/workflows/manage-course.md", "docs/operator-guide/manage-courses.md", "docs/development-guide/implementation-rules.md"]
@@ -82,7 +81,6 @@ references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spi
 after = [4]
 hitl = false
 risk = "medium"
-unknown = "How does the owner name the member to add: by email address, or from a list of members?"
 refine = true
 
 [[entry]]

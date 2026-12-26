@@ -111,7 +111,7 @@ An admin does some account tasks without the operator. Onda has no screen for th
 - An admin looks up members, with their status and whether they are an admin.
 - An admin invites a person by email. The invitation grants no admin rights.
 - An admin suspends a member, and reactivates a suspended one.
-- An admin cannot suspend their own account.
+- An admin cannot suspend their own account, or another admin.
 - The operator keeps every other account task: removal, recovery emails, admin rights and the sign-up domain list.
 
 ## Names

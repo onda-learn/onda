@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
@@ -196,3 +196,4 @@ The mark stops affecting the order for a learner as soon as they [start the cour
 ## Planned
 
 - A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).
+- The owner of a course searches the active members by name or email, and chooses the member to add from the results.

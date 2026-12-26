@@ -95,4 +95,4 @@ The [V1 invariants](../initiative-onda-v1/initiative-onda-v1.md#invariants) stil
 - Assumption: The bands of OKR-8 and OKR-9 are the PRD's proposal. The maintainer has not confirmed them.
 - Assumption: The maintainer accepts the cost of a stable contract (INV-16) before 1.0.
 - Open question: OQ-18 — Does V1 now say that an agent does the tasks it left to "the next initiative"? Owner: maintainer, before the PRD is final.
-- Open question: OQ-21 — Does a hosted sign-in service allow the write that ends a session? Owner: E14, before its first release.
+- Decision (2026-12-26): OQ-21 is closed. The project tests the session end on the local stack. An organization that uses a hosted sign-in service checks it there.
