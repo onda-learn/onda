@@ -52,7 +52,16 @@ it('tells a full installation apart from a broken one', async () => {
   })
 })
 
-it.each(['', 'BCDF-GHJ', 'BCDF-GHJKL', '1234-5678'])('refuses %j without a lookup', async (code) => {
+// A Vietnamese Telex keyboard rewrites w and dd.
+it('draws no W and no D', async () => {
+  rpc.mockResolvedValue({ data: 'ok', error: null })
+  for (let i = 0; i < 100; i++) {
+    const started = await startPairing(service, 'address')
+    expect(started.success && started.data.code).toMatch(/^[BCFGHJKLMNPQRSTVXZ]{4}-[BCFGHJKLMNPQRSTVXZ]{4}$/)
+  }
+})
+
+it.each(['', 'BCFG-HJK', 'BCFG-HJKLM', '1234-5678'])('refuses %j without a lookup', async (code) => {
   expect(await answerPairing(service, 'member', code, 'check')).toEqual({ success: false, error: 'not_found' })
   expect(rpc).not.toHaveBeenCalled()
 })

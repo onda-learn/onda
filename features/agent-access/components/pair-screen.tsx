@@ -16,7 +16,9 @@ export function PairScreen({ name }: { name: string }) {
 
   async function check(typed: string) {
     setStatus('checking')
-    const result = await checkCodeAction(typed)
+    // A lost connection rejects the call instead of returning a failure.
+    const result = await checkCodeAction(typed).catch(() => null)
+    if (!result) return setStatus('unavailable')
     if (result.success) {
       code.current = typed
       return setStatus('notice')
@@ -26,7 +28,8 @@ export function PairScreen({ name }: { name: string }) {
 
   async function answer(how: 'confirm' | 'decline') {
     setStatus(how === 'confirm' ? 'confirming' : 'declining')
-    const result = await answerCodeAction(code.current, how)
+    const result = await answerCodeAction(code.current, how).catch(() => null)
+    if (!result) return setStatus('answer-unavailable')
     if (result.success) return setStatus(how === 'confirm' ? 'connected' : 'declined')
     if (!redirectOnLoss(result.error)) setStatus(REFUSED.includes(result.error) ? 'refused' : 'answer-unavailable')
   }

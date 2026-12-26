@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import postgres from 'postgres'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
-import { answerPairing, collectPairing, startPairing } from '@/server/privileged/agent-pairing'
+import { answerPairing, collectPairing, endSession, startPairing } from '@/server/privileged/agent-pairing'
 import { createServiceClient } from '@/server/privileged/service-client'
 import { newCaller } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
@@ -51,4 +51,12 @@ describe('a collection that fails', () => {
     })
     expect(await collectPairing(service, pairing.data.secret)).toEqual({ success: false, error: 'not_found' })
   })
+})
+
+it('ends a session that is already gone', async () => {
+  const service = createServiceClient()
+  const member = await newCaller()
+  const token = (await member.client.auth.getSession()).data.session!.access_token
+  expect(await endSession(service, token)).toEqual({ success: true, data: {} })
+  expect(await endSession(service, token)).toEqual({ success: true, data: {} })
 })

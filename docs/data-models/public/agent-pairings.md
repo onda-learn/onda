@@ -46,7 +46,7 @@ Only the server may execute them.
 | Function | Contract |
 | :--- | :--- |
 | `public.start_agent_pairing()` | Stores one pairing. Refuses the 21st of one address and the 201st of the installation within an hour. Removes rows older than one hour. |
-| `public.answer_agent_pairing()` | Checks, confirms or declines a code for one member. An unknown code adds one wrong entry for that member to every waiting row. Refuses a member with five wrong entries on the row. |
+| `public.answer_agent_pairing()` | Checks, confirms or declines a code for one member. An unknown code adds one wrong entry for that member to every waiting row. Refuses a member with five wrong entries on the row. The member who confirmed can confirm again, or decline until the row is `used`. |
 | `public.claim_agent_pairing()` | Marks a confirmed row `used` and returns its member once. |
 | `public.set_agent_session_end()` | Sets the end of one session of the sign-in service. A renewal moves only an end that exists. |
 

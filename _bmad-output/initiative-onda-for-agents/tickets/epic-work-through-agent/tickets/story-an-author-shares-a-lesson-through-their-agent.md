@@ -74,8 +74,9 @@ An author gives their agent a video link, a transcript, slides and questions. Th
 | E14-REQ-32, E14-REQ-33, E14-REQ-60 | Create with an id, twice; with a language; without one | One empty draft in the named language, or in the interface language of the author | Integration test |
 | E14-REQ-34, E14-REQ-47 | Read as the author, another member, an admin and a suspended member | Every part for the author; `not_found`, `not_found`, `unauthenticated` | Integration test |
 | E14-REQ-35 | List as an author with a draft, a waiting, a declined and a published lesson | Four states, and the note of the declined one | Integration test |
-| E14-REQ-36, E14-REQ-57 | Save two videos, slides and two quizzes in a mixed order, then read | The same parts in the same order, with titles, descriptions and the number of questions | Integration test |
-| E14-REQ-36 | Save the title only | Every other part stays | Integration test |
+| E14-REQ-36, E14-REQ-57 | Save two videos, slides and a quiz in a mixed order, then read | The same parts in the same order, with titles, descriptions and the number of questions | Integration test |
+| E14-REQ-36 | Save the title only; reorder activities by id alone | Every other part stays | Integration test |
+| E14-REQ-36 | A second Slides or Quiz | `invalid`, and nothing is saved | Unit test |
 | E14-REQ-37 | One value past each limit | `invalid`, with each field named | Unit test |
 | E14-REQ-38, E14-REQ-39 | An older version; a run of Mây in progress | `conflict` for both, with a different message | Integration test |
 | E14-REQ-40, E14-REQ-41 | The shared list of accepted and rejected links | Each accepted link is stored and each other one refused | Unit test |

@@ -136,7 +136,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 The lesson's author chooses what learners watch for each Video, without an agent.
 
 - The author can preview the video. A failed preview leaves the draft open for correction.
-- The author can also upload a video file to [private storage](../adr/0003-file-storage.md), and resume an interrupted upload.
+- The author can also upload a video file to [private storage](../adr/0003-file-storage.md), and resume an interrupted upload. The file is an MP4 of at most 500 MB, and an author starts at most 20 a day.
 - The limits of each source are under [Playback](#playback). The rules for signed links are under [Uploaded video](#uploaded-video).
 - Use a private upload for a confidential recording.
 - The author can add a [transcript and captions](#adding-a-transcript-and-captions) there too.
