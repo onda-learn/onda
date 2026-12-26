@@ -244,6 +244,7 @@
     "back": "Back to profile",
     "noticeTitle": "Let this tool act as you?",
     "noticeWho": "An outside tool will act as you, {name}.",
+    "noticeDevice": "The tool says that it runs on <b>{device}</b>.",
     "noticeLimit": "It can do what you can do, and nothing more.",
     "noticeAsked": "Only confirm a code that you asked for just now.",
     "connect": "Connect",
@@ -251,7 +252,8 @@
     "decline": "Decline",
     "declining": "Declining…",
     "connectedTitle": "Connected",
-    "connectedBody": "Go back to your agent.",
+    "connectedBody": "You can close this page and go back to your agent.",
+    "connectedDevice": "The tool on {device} is connected. You can close this page and go back to your agent.",
     "declinedTitle": "Declined",
     "declinedBody": "The tool did not get access.",
     "home": "Back to home"

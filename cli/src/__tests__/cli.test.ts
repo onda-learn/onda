@@ -18,10 +18,12 @@ import {
   type ServerResponse,
 } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { tmpdir } from 'node:os'
+import { hostname, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { deviceName } from '../device.ts'
+import { version } from '../version.ts'
 
 const entry = fileURLToPath(new URL('../main.ts', import.meta.url))
 
@@ -261,6 +263,28 @@ describe('connect', () => {
     const { code, out } = await onda('connect', 'start', one.url)
     expect(code).toBe(1)
     expect(out).toMatchObject({ error: 'daily_limit', issues })
+    expect(one.seen.filter((s) => s.method === 'POST')).toHaveLength(1)
+  })
+
+  const bodies = (one: Stub) => one.seen.filter((s) => s.method === 'POST').map((s) => s.body)
+
+  it('starts again without the device when the installation refuses it', async () => {
+    const one = await stub({
+      'POST /api/v1/pairings': (seen) =>
+        Object.keys(seen.body as object).length ? refusal('invalid') : pairing()(seen),
+    })
+    const { code, out } = await onda('connect', 'start', one.url)
+    expect(code).toBe(0)
+    expect(out).toMatchObject({ code: 'BCFG-HJKL' })
+    expect(bodies(one)).toEqual([{ device: expect.any(String) }, {}])
+  })
+
+  it('repeats a refused start only once', async () => {
+    const one = await stub({ 'POST /api/v1/pairings': () => refusal('invalid') })
+    const { code, out } = await onda('connect', 'start', one.url)
+    expect(code).toBe(1)
+    expect(out.error).toBe('invalid')
+    expect(bodies(one)).toHaveLength(2)
   })
 
   it('starts, stores the secret, and prints the code', async () => {
@@ -271,7 +295,9 @@ describe('connect', () => {
     expect(out.next).toBe(`onda connect finish --at ${one.url}`)
     expect(stdout + stderr).not.toContain('top-secret')
     expect(sessions()[one.url].pending.secret).toBe('top-secret')
-    expect(one.seen[1]).toMatchObject({ body: {}, agent: 'onda-cli/0.13.0', token: undefined })
+    const device = deviceName(hostname(), process.platform)
+    expect(stdout + stderr).not.toContain(device)
+    expect(one.seen[1]).toMatchObject({ body: { device }, agent: `onda-cli/${version}`, token: undefined })
   })
 
   // A stand-in opener on PATH keeps these tests away from a real browser.
@@ -289,9 +315,10 @@ describe('connect', () => {
 
   it.skipIf(process.platform === 'win32')('starts when there is no opener', async () => {
     const one = await stub({ 'POST /api/v1/pairings': pairing() })
-    const { code, out } = await ondaWith({ ONDA_NO_BROWSER: '', PATH: home }, 'connect', 'start', one.url)
+    const { code, out, stderr } = await ondaWith({ ONDA_NO_BROWSER: '', PATH: home }, 'connect', 'start', one.url)
     expect(code).toBe(0)
     expect(out).toMatchObject({ code: 'BCFG-HJKL', page: `${one.url}/pair` })
+    expect(stderr).toContain(`Open ${one.url}/pair, sign in and enter BCFG-HJKL.`)
   })
 
   it.each(['//evil.example.com/pair', 'file:///etc/hosts'])('refuses the foreign page %s', async (path) => {
@@ -368,6 +395,215 @@ describe('connect', () => {
 
   it('refuses finish without a start', async () => {
     expect((await onda('connect', 'finish')).code).toBe(1)
+  })
+})
+
+describe('connect start --wait', () => {
+  const connected = () => data({ status: 'connected', session: session('a') })
+  const start = (collect: Route) =>
+    stub({
+      'POST /api/v1/pairings': pairing(),
+      'POST /api/v1/pairings/collect': collect,
+      'GET /api/v1/session': () => data({ member, version: '0.13.0' }),
+    })
+  const note = (one: Stub) =>
+    `Waiting for you to confirm. If you stop this with Ctrl+C, run onda connect finish --at ${one.url} afterwards.`
+
+  it('waits, then connects', async () => {
+    let asked = 0
+    const one = await start(() => (++asked < 3 ? data({ status: 'waiting' }) : connected()))
+    const { code, out, stdout, stderr } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(0)
+    expect(out).toEqual({ status: 'connected', member, version: '0.13.0', address: one.url })
+    expect(stderr).toContain('BCFG-HJKL')
+    expect(stderr).toContain(`${one.url}/pair`)
+    expect(stderr).toContain(note(one))
+    expect(stdout + stderr).not.toMatch(/access-a|refresh-a|top-secret/)
+    expect(sessions()[one.url].session.accessToken).toBe('access-a')
+    expect(sessions()[one.url].pending).toBeUndefined()
+  })
+
+  it('waits by default in a terminal', async () => {
+    const one = await start(connected)
+    const terminal = { NODE_OPTIONS: '--import=data:text/javascript,process.stdout.isTTY=true' }
+    const { out, stderr } = await ondaWith(terminal, 'connect', 'start', one.url)
+    expect(out).toMatchObject({ status: 'connected' })
+    expect(stderr).toContain(note(one))
+  })
+
+  it('does not wait by default elsewhere', async () => {
+    const one = await start(connected)
+    const { out, stderr } = await onda('connect', 'start', one.url)
+    expect(out).toMatchObject({ code: 'BCFG-HJKL' })
+    expect(stderr).not.toContain('Waiting for you')
+    expect(one.seen.some((s) => s.path.endsWith('collect'))).toBe(false)
+  })
+
+  it('keeps polling after a dropped poll', async () => {
+    let asked = 0
+    const one = await start(() => (++asked < 2 ? { drop: true } : connected()))
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(0)
+    expect(out).toMatchObject({ status: 'connected' })
+  })
+
+  it.each(['0', '0.2'])('exits 4 when the last poll was unreachable after --wait %s', async (wait) => {
+    const one = await start(() => ({ drop: true }))
+    await onda('connect', 'start', one.url)
+    const { code, out } = await onda('connect', 'finish', '--wait', wait)
+    expect(code).toBe(4)
+    expect(out).toMatchObject({ error: 'unreachable', next: `onda connect finish --at ${one.url}` })
+    expect(sessions()[one.url].pending.secret).toBe('top-secret')
+  })
+
+  // Another command of this machine stored the session: the code is spent, the member is signed in.
+  const collectedElsewhere = (reply: Reply, lifetime: number) =>
+    start(() => {
+      seed({ [Object.keys(sessions())[0]!]: { session: session('b') } })
+      return reply
+    }).then((one) => {
+      one.routes['POST /api/v1/pairings'] = () =>
+        data({
+          code: 'BCFG-HJKL',
+          secret: 'top-secret',
+          expiresAt: new Date(Date.now() + lifetime).toISOString(),
+          path: '/pair',
+          pollSeconds: 0.05,
+        })
+      return one
+    })
+
+  it.each([
+    ['the installation no longer knows the code', refusal('not_found', 404), 600_000],
+    ['the code expires here', data({ status: 'waiting' }), 300],
+  ])('says connected when another process collected and %s', async (_, reply, lifetime) => {
+    const one = await collectedElsewhere(reply, lifetime)
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(0)
+    expect(out).toEqual({ status: 'connected', member, version: '0.13.0', address: one.url })
+    expect(sessions()[one.url].session.accessToken).toBe('access-b')
+  })
+
+  it('exits 1 when declined', async () => {
+    const one = await start(() => data({ status: 'declined' }))
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ status: 'declined', address: one.url })
+    expect(sessions()[one.url]).toBeUndefined()
+  })
+
+  it('says waiting when the wait ends', async () => {
+    const one = await start(() => data({ status: 'waiting' }))
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '0.2')
+    expect(code).toBe(0)
+    expect(out).toMatchObject({ status: 'waiting', next: `onda connect finish --at ${one.url}` })
+  })
+
+  it('says when the code expired while waiting', async () => {
+    const one = await start(() => data({ status: 'waiting' }))
+    one.routes['POST /api/v1/pairings'] = () =>
+      data({
+        code: 'BCFG-HJKL',
+        secret: 'top-secret',
+        expiresAt: new Date(Date.now() + 300).toISOString(),
+        path: '/pair',
+        pollSeconds: 0.05,
+      })
+    const { code, out } = await onda('connect', 'start', one.url, '--wait', '30')
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'not_found', next: 'onda connect start <address>' })
+    expect(sessions()[one.url]).toBeUndefined()
+  })
+
+  it.skipIf(process.platform === 'win32')('keeps the pairing on Ctrl+C', async () => {
+    const one = await start(() => data({ status: 'waiting' }))
+    const done = onda('connect', 'start', one.url, '--wait', '30')
+    await expect.poll(() => one.seen.some((s) => s.path.endsWith('collect'))).toBe(true)
+    running.kill('SIGINT')
+    await done
+    expect(sessions()[one.url].pending.secret).toBe('top-secret')
+  })
+
+  it.each(['601', '-1', 'soon'])('refuses --wait %s', async (wait) => {
+    const one = await stub()
+    const { code, out } = await onda('connect', 'start', one.url, `--wait=${wait}`)
+    expect(code).toBe(1)
+    expect(out.error).toBe('usage')
+    expect(one.seen).toEqual([])
+  })
+
+  // The stand-in opener is all there is on PATH, so no real app can start.
+  const appCalls = async (bundle: string, ...finish: string[]) => {
+    const opened = join(home, 'opened')
+    writeFileSync(join(home, 'open'), `#!/bin/sh\necho "$@" >> '${opened}'\n`, { mode: 0o755 })
+    const one = await start(connected)
+    const env = { ONDA_NO_BROWSER: '', PATH: home, __CFBundleIdentifier: bundle }
+    if (finish.length) await onda('connect', 'start', one.url)
+    const result = await ondaWith(env, 'connect', ...(finish.length ? finish : ['start', one.url, '--wait', '30']))
+    expect(result.out).toMatchObject({ status: 'connected' })
+    return { one, calls: () => (existsSync(opened) ? readFileSync(opened, 'utf8') : '') }
+  }
+
+  it.skipIf(process.platform !== 'darwin')('brings the app to the front after start', async () => {
+    const { one, calls } = await appCalls('com.example.Terminal-1')
+    await expect.poll(calls).toContain('-b com.example.Terminal-1\n')
+    expect(calls()).toContain(`${one.url}/pair\n`)
+  })
+
+  it.skipIf(process.platform !== 'darwin')('brings the app to the front after finish', async () => {
+    const { calls } = await appCalls('com.example.Terminal', 'finish')
+    await expect.poll(calls).toBe('-b com.example.Terminal\n')
+  })
+
+  it.skipIf(process.platform !== 'darwin').each(['-a', 'a b', 'a;b', ''])(
+    'starts no app for the bundle id %j',
+    async (bundle) => {
+      const { calls } = await appCalls(bundle, 'finish')
+      expect(calls()).toBe('')
+    },
+  )
+})
+
+describe('signed out with a pairing', () => {
+  const pendingFor = (ms: number) => ({
+    pending: { secret: 'top-secret', expiresAt: new Date(Date.now() + ms).toISOString(), pollSeconds: 3 },
+  })
+  const seedMix = () =>
+    seed({
+      'https://old.example.com': pendingFor(-60_000),
+      'https://soon.example.com': pendingFor(60_000),
+      'https://late.example.com': pendingFor(600_000),
+    })
+  const waits = (address: string) => ({
+    error: 'unauthenticated',
+    message: `You are not signed in. A code for ${address} waits to be collected.`,
+    next: `onda connect finish --at ${address}`,
+  })
+  const gone = (address: string) => ({
+    error: 'unauthenticated',
+    message: `You are not signed in. The last code for ${address} expired.`,
+    next: `onda connect start ${address}`,
+  })
+
+  it.each([
+    [[], waits('https://late.example.com')],
+    [['--at', 'https://soon.example.com'], waits('https://soon.example.com')],
+    [['--at', 'https://old.example.com'], gone('https://old.example.com')],
+    [
+      ['--at', 'https://none.example.com'],
+      { error: 'unauthenticated', message: 'You are not signed in.', next: 'onda connect start <address>' },
+    ],
+  ])('session show %j says what to do', async (args, expected) => {
+    seedMix()
+    const { code, out, stdout, stderr } = await onda('session', 'show', ...args)
+    expect(code).toBe(2)
+    expect(out).toEqual(expected)
+    expect(stdout + stderr).not.toContain('top-secret')
+  })
+
+  it('names the latest expired code when none waits', async () => {
+    seed({ 'https://old.example.com': pendingFor(-60_000), 'https://older.example.com': pendingFor(-600_000) })
+    expect((await onda('session', 'show')).out).toEqual(gone('https://old.example.com'))
   })
 })
 

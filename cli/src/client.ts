@@ -18,6 +18,24 @@ export function normaliseAddress(address: string): string {
   return url.origin
 }
 
+// A code already given out is a shorter way back than a new one.
+function notSignedIn(entries: Entries, addresses: string[]) {
+  const [latest] = addresses
+    .flatMap((address) => {
+      const pending = entries[address]?.pending
+      return pending ? [{ address, end: Date.parse(pending.expiresAt) }] : []
+    })
+    .sort((a, b) => b.end - a.end)
+  if (!latest) return signedOut('You are not signed in.')
+  const { address, end } = latest
+  return end > Date.now()
+    ? signedOut(
+        `You are not signed in. A code for ${address} waits to be collected.`,
+        `onda connect finish --at ${address}`,
+      )
+    : signedOut(`You are not signed in. The last code for ${address} expired.`, `onda connect start ${address}`)
+}
+
 /** The stored installation a command means: the named one, or the only one that fits. */
 export async function chooseAddress(at: string | undefined, kind: 'session' | 'pending'): Promise<string> {
   const entries = await read()
@@ -25,7 +43,7 @@ export async function chooseAddress(at: string | undefined, kind: 'session' | 'p
   const found = stored.filter((address) => entries[address]?.[kind])
   if (found.length > 1) throw usage(`Name one with --at: ${found.join(', ')}`)
   if (found[0]) return found[0]
-  if (kind === 'session') throw signedOut('You are not signed in.')
+  if (kind === 'session') throw notSignedIn(entries, stored)
   throw usage('No pairing is waiting.', 'onda connect start <address>')
 }
 
@@ -107,7 +125,7 @@ export async function requireVersion(address: string, since: string) {
 function renew(address: string, rejected?: string): Promise<Session> {
   return update(async (entries: Entries) => {
     const session = entries[address]?.session
-    if (!session) throw signedOut('You are not signed in.')
+    if (!session) throw notSignedIn(entries, [address])
     const fresh = Date.parse(session.expiresAt) - Date.now() > renewBeforeMs
     if (fresh && session.accessToken !== rejected) return session
     try {

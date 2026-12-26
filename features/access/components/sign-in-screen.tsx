@@ -7,10 +7,12 @@ import { SignInCodeForm, SignInForm, type CodeStep, type SignInStatus } from '@/
 import { useVisitorLocale } from '@/features/access/components/use-visitor-locale'
 import type { SignInMethod } from '@/server/settings/sign-in-method'
 
-export const SignInScreen = ({ method, signUpHref }: { method: SignInMethod; signUpHref?: string }) =>
-  method === 'otp' ? <CodeSignIn signUpHref={signUpHref} /> : <PasswordSignIn signUpHref={signUpHref} />
+type Props = { signUpHref?: string; destination?: '/' | '/pair' }
 
-function PasswordSignIn({ signUpHref }: { signUpHref?: string }) {
+export const SignInScreen = ({ method, ...props }: Props & { method: SignInMethod }) =>
+  method === 'otp' ? <CodeSignIn {...props} /> : <PasswordSignIn {...props} />
+
+function PasswordSignIn({ signUpHref, destination = '/' }: Props) {
   const router = useRouter()
   const onLocaleChange = useVisitorLocale()
   const [status, setStatus] = useState<SignInStatus>('idle')
@@ -18,7 +20,7 @@ function PasswordSignIn({ signUpHref }: { signUpHref?: string }) {
   async function submit(form: FormData) {
     setStatus('submitting')
     const result = await signInAction(form)
-    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : '/')
+    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : destination)
     if (result.error === 'forbidden') return router.replace('/access-lost')
     setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
   }
@@ -26,7 +28,7 @@ function PasswordSignIn({ signUpHref }: { signUpHref?: string }) {
   return <SignInForm status={status} signUpHref={signUpHref} onSubmit={submit} onLocaleChange={onLocaleChange} />
 }
 
-function CodeSignIn({ signUpHref }: { signUpHref?: string }) {
+function CodeSignIn({ signUpHref, destination = '/' }: Props) {
   const router = useRouter()
   const onLocaleChange = useVisitorLocale()
   const [step, setStep] = useState<CodeStep>('email')
@@ -50,7 +52,7 @@ function CodeSignIn({ signUpHref }: { signUpHref?: string }) {
     setStatus('submitting')
     form.set('email', email)
     const result = await verifyCodeAction(form)
-    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : '/')
+    if (result.success) return router.replace(result.data.needsSetup ? '/set-password' : destination)
     if (result.error === 'forbidden') return router.replace('/access-lost')
     setStatus(result.error === 'unavailable' ? 'unavailable' : 'error')
   }

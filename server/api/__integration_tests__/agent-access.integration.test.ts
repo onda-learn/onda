@@ -64,7 +64,7 @@ async function connect(member: Caller) {
   const pairing = await newPairing()
   expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual({
     success: true,
-    data: { status: 'confirmed' },
+    data: { status: 'confirmed', device: null },
   })
   const answer = await collect(pairing.secret)
   expect(answer.data.status).toBe('connected')
@@ -97,6 +97,26 @@ describe('starting a pairing', () => {
     const answer = await read(await startRoute(request('pairings', { name: 'x' })))
     expect(answer).toMatchObject({ success: false, error: 'invalid', issues: [{ field: 'name' }] })
   })
+
+  it('keeps the trimmed name of the machine and returns it to the check of the code', async () => {
+    const member = await newCaller()
+    const answer = await read(await startRoute(request('pairings', { device: `  ${'é'.repeat(100)}  ` })))
+    expect(await answerPairing(member.id, answer.data.code, 'check')).toEqual({
+      success: true,
+      data: { status: 'waiting', device: 'é'.repeat(100) },
+    })
+    await sql`delete from public.agent_pairings where code = ${answer.data.code.replace('-', '')}`
+  })
+
+  it.each(['', '   ', 'a\nb', 'a\u202Eb', '\u3164', 'a\u115Fb', '\u2800', 'x'.repeat(101), 7, null])(
+    'refuses the machine name %j',
+    async (device) => {
+      const address = newAddress()
+      const response = await startRoute(request('pairings', { device }, { 'X-Forwarded-For': address }))
+      expect(await read(response)).toMatchObject({ success: false, error: 'invalid', issues: [{ field: 'device' }] })
+      expect(await sql`select id from public.agent_pairings where address_hash = ${sha256(address)}`).toHaveLength(0)
+    },
+  )
 
   it('refuses the 21st pairing of one address', async () => {
     const address = newAddress()
@@ -131,8 +151,14 @@ describe('confirming and collecting', () => {
     expect(await collect(pairing.secret)).toEqual({ success: true, data: { status: 'waiting' } })
     // Case, spaces and the hyphen do not matter.
     const typed = ` ${pairing.code.toLowerCase().replace('-', ' ')} `
-    expect(await answerPairing(member.id, typed, 'check')).toEqual({ success: true, data: { status: 'waiting' } })
-    expect(await answerPairing(member.id, typed, 'confirm')).toEqual({ success: true, data: { status: 'confirmed' } })
+    expect(await answerPairing(member.id, typed, 'check')).toEqual({
+      success: true,
+      data: { status: 'waiting', device: null },
+    })
+    expect(await answerPairing(member.id, typed, 'confirm')).toEqual({
+      success: true,
+      data: { status: 'confirmed', device: null },
+    })
     const answer = await collect(pairing.secret)
     expect(Object.keys(answer.data.session).sort()).toEqual(['accessToken', 'endsAt', 'expiresAt', 'refreshToken'])
     const tokens = answer.data.session
@@ -152,7 +178,7 @@ describe('confirming and collecting', () => {
     const pairing = await newPairing()
     expect(await answerPairing(member.id, pairing.code, 'decline')).toEqual({
       success: true,
-      data: { status: 'declined' },
+      data: { status: 'declined', device: null },
     })
     expect(await collect(pairing.secret)).toEqual({ success: true, data: { status: 'declined' } })
     expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(refused)
@@ -161,12 +187,12 @@ describe('confirming and collecting', () => {
   it('repeats the answer to its own member when the first reply was lost', async () => {
     const [member, other] = [await newCaller(), await newCaller()]
     const pairing = await newPairing()
-    const confirmed = { success: true, data: { status: 'confirmed' } }
+    const confirmed = { success: true, data: { status: 'confirmed', device: null } }
     expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(confirmed)
     expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(confirmed)
     expect(await answerPairing(member.id, pairing.code, 'check')).toEqual(refused)
     expect(await answerPairing(other.id, pairing.code, 'confirm')).toEqual(refused)
-    const declined = { success: true, data: { status: 'declined' } }
+    const declined = { success: true, data: { status: 'declined', device: null } }
     expect(await answerPairing(member.id, pairing.code, 'decline')).toEqual(declined)
     expect(await collect(pairing.secret)).toEqual({ success: true, data: { status: 'declined' } })
   })

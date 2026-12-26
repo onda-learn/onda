@@ -1,10 +1,12 @@
 import { randomUUID } from 'node:crypto'
 import type { Stats } from 'node:fs'
 import { stat } from 'node:fs/promises'
+import { hostname } from 'node:os'
 import { basename, extname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { openBrowser } from './browser.ts'
+import { focusApp, openBrowser } from './browser.ts'
 import { authorised, chooseAddress, normaliseAddress, request, requireVersion, type Operation } from './client.ts'
+import { deviceName } from './device.ts'
 import { CliError, exitCodes, invalid, unreachable, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
@@ -267,10 +269,30 @@ const expired = () =>
 // A pairing abandoned for another address would make a bare finish ambiguous.
 const finishAt = (address: string) => `onda connect finish --at ${address}`
 
-async function connectStart({ command, arguments: [given] }: Context): Promise<Outcome> {
+async function startPairing(address: string, operation: Operation) {
+  const start = (body: object) => request<Pending & { code: string; path: string }>(address, operation, { body })
+  try {
+    return await start({ device: deviceName(hostname(), process.platform) })
+  } catch (error) {
+    // An older installation accepts only an empty body.
+    if (!(error instanceof CliError) || error.body.error !== 'invalid') throw error
+    return start({})
+  }
+}
+
+function waitSeconds(value: string, max: number) {
+  const wait = Number(value)
+  if (!(wait >= 0 && wait <= max)) throw usage(`--wait takes 0 to ${max} seconds.`)
+  return wait
+}
+
+async function connectStart({ command, arguments: [given], options }: Context): Promise<Outcome> {
+  // Only a person at a terminal waits unasked: an agent must read the code before it can pass it on.
+  const unasked = process.stdout.isTTY ? Infinity : 0
+  const wait = options.wait === undefined ? unasked : waitSeconds(options.wait, 600)
   const address = normaliseAddress(given!)
   await requireVersion(address, command.since)
-  const pairing = await request<Pending & { code: string; path: string }>(address, command.operation!, { body: {} })
+  const pairing = await startPairing(address, command.operation!)
   const { secret, expiresAt, pollSeconds } = pairing
   // A server answer must not send the member to another site or to a file.
   const url = URL.parse(pairing.path, address)
@@ -279,46 +301,68 @@ async function connectStart({ command, arguments: [given] }: Context): Promise<O
   await update((entries) => {
     entries[address] = { ...entries[address], pending: { secret, expiresAt, pollSeconds } }
   })
-  const opening = openBrowser(page)
-  return {
-    value: { code: pairing.code, page, expiresAt, next: finishAt(address) },
-    note: opening
-      ? `Opening ${page} in your browser. If nothing opens, copy that address. Sign in and enter ${pairing.code}.`
-      : `Open ${page}, sign in and enter ${pairing.code}.`,
-  }
+  const note = (await openBrowser(page))
+    ? `Opening ${page} in your browser. If nothing opens, copy that address. Sign in and enter ${pairing.code}.`
+    : `Open ${page}, sign in and enter ${pairing.code}.`
+  if (!wait) return { value: { code: pairing.code, page, expiresAt, next: finishAt(address) }, note }
+  process.stderr.write(
+    `${note}\nWaiting for you to confirm. If you stop this with Ctrl+C, run ${finishAt(address)} afterwards.\n`,
+  )
+  return collectSession(address, { secret, expiresAt, pollSeconds }, wait)
 }
 
 async function connectFinish({ command, options }: Context): Promise<Outcome> {
-  const wait = options.wait === undefined ? 90 : Number(options.wait)
-  if (!(wait >= 0 && wait <= 90)) throw usage('--wait takes 0 to 90 seconds.')
+  const wait = options.wait === undefined ? 90 : waitSeconds(options.wait, 90)
   const address = await chooseAddress(options.at, 'pending')
-  const { secret, expiresAt, pollSeconds } = (await read())[address]!.pending!
-  if (Date.parse(expiresAt) <= Date.now()) {
-    await forget(address, secret)
+  const pending = (await read())[address]!.pending!
+  if (Date.parse(pending.expiresAt) <= Date.now()) {
+    await forget(address, pending.secret)
     throw expired()
   }
   await requireVersion(address, command.since)
+  return collectSession(address, pending, wait)
+}
 
+async function connected(address: string): Promise<Outcome> {
+  const who = await authorised<{ member: unknown; version: string }>(address, { method: 'GET', path: '/session' })
+  await focusApp()
+  return { value: { status: 'connected', member: who.member, version: who.version, address } }
+}
+
+/** The code is spent. Another command of this machine may have collected the session. */
+async function spent(address: string, secret: string) {
+  const entry = (await read())[address]
+  if (entry?.session && entry.pending?.secret !== secret) return connected(address)
+  await forget(address, secret)
+  throw expired()
+}
+
+/** Asks until the member answers, the code expires or `wait` seconds pass. */
+async function collectSession(address: string, pending: Pending, wait: number): Promise<Outcome> {
+  const { secret, expiresAt, pollSeconds } = pending
   const until = Date.now() + wait * 1000
   for (;;) {
-    let answer: { status: 'waiting' | 'declined' | 'connected'; session?: Session }
+    if (Date.parse(expiresAt) <= Date.now()) return spent(address, secret)
+    let answer: { status: 'waiting' | 'declined' | 'connected'; session?: Session } | undefined
+    let lost: CliError | undefined
     try {
       answer = await request(address, collect, { body: { secret } })
     } catch (error) {
-      if (!(error instanceof CliError) || error.body.error !== 'not_found') throw error
-      await forget(address, secret)
-      throw expired()
+      if (!(error instanceof CliError)) throw error
+      if (error.body.error === 'not_found') return spent(address, secret)
+      // A dropped connection says nothing about the code, so the wait goes on.
+      if (error.exit !== exitCodes.unreachable) throw error
+      lost = error
     }
-    if (answer.status === 'connected') {
+    if (answer?.status === 'connected') {
       // Stored before anything else can fail: the installation returns a session once.
       await update((entries) => {
         entries[address] = { session: answer.session }
       })
       await forgetUploads(address)
-      const who = await authorised<{ member: unknown; version: string }>(address, { method: 'GET', path: '/session' })
-      return { value: { status: 'connected', member: who.member, version: who.version, address } }
+      return connected(address)
     }
-    if (answer.status === 'declined') {
+    if (answer?.status === 'declined') {
       await forget(address, secret)
       return {
         value: { status: 'declined', address, next: startAgain },
@@ -326,11 +370,13 @@ async function connectFinish({ command, options }: Context): Promise<Outcome> {
         note: 'The member declined the code.',
       }
     }
-    if (Date.now() + pollSeconds * 1000 > until)
+    if (Date.now() + pollSeconds * 1000 > until) {
+      if (lost) throw new CliError(lost.exit, { ...lost.body, next: finishAt(address) })
       return {
         value: { status: 'waiting', address, next: finishAt(address) },
         note: 'Still waiting for the code to be confirmed.',
       }
+    }
     await sleep(pollSeconds * 1000)
   }
 }
@@ -376,7 +422,13 @@ export const commands: Command[] = [
     name: 'connect start',
     summary: 'Get a code that the member enters in Onda.',
     arguments: [{ name: 'address', required: true, summary: 'The address of the installation.' }],
-    options: [],
+    options: [
+      {
+        name: 'wait',
+        value: 'seconds',
+        summary: 'How long to wait, 0 to 600. By default until the code expires in a terminal, else 0.',
+      },
+    ],
     since: '0.13.0',
     operation: { method: 'POST', path: '/pairings' },
     run: connectStart,

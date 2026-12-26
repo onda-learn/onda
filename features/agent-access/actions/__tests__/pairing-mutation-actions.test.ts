@@ -39,6 +39,14 @@ describe('pairing actions', () => {
     ])
   })
 
+  it('passes the machine of a checked code on', async () => {
+    requireSession.mockResolvedValue(signedIn)
+    requireActiveMember.mockResolvedValue(active)
+    const checked = { success: true, data: { status: 'waiting', device: 'Laptop' } }
+    answerPairing.mockResolvedValue(checked)
+    expect(await checkCodeAction('BCFGHJKL')).toEqual(checked)
+  })
+
   it('refuses a malformed call before the lookup', async () => {
     requireSession.mockResolvedValue(signedIn)
     requireActiveMember.mockResolvedValue(active)

@@ -20,5 +20,5 @@ export const invalid = (message: string) => new CliError(exitCodes.refused, { er
 
 export const unreachable = (message: string) => new CliError(exitCodes.unreachable, { error: 'unreachable', message })
 
-export const signedOut = (message: string) =>
-  new CliError(exitCodes.signedOut, { error: 'unauthenticated', message, next: 'onda connect start <address>' })
+export const signedOut = (message: string, next = 'onda connect start <address>') =>
+  new CliError(exitCodes.signedOut, { error: 'unauthenticated', message, next })

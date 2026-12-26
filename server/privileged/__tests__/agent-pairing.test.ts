@@ -11,7 +11,9 @@ vi.mock('@/server/settings/supabase', () => ({ supabaseSettings: () => ({ url: '
 const { answerPairing, renewSession, startPairing } = await import('@/server/privileged/agent-pairing')
 
 const rpc = vi.fn()
-const service = { rpc } as unknown as Parameters<typeof startPairing>[0]
+const maybeSingle = vi.fn()
+const from = () => ({ select: () => ({ eq: () => ({ maybeSingle }) }) })
+const service = { rpc, from } as unknown as Parameters<typeof startPairing>[0]
 
 afterEach(() => vi.resetAllMocks())
 
@@ -50,6 +52,33 @@ it('tells a full installation apart from a broken one', async () => {
       { field: 'installation', message: 'This Onda started too many pairings in the last hour. Try again in an hour.' },
     ],
   })
+})
+
+it('starts with the name of the machine', async () => {
+  rpc.mockResolvedValue({ data: 'ok', error: null })
+  await startPairing(service, 'address', 'Laptop')
+  expect(rpc).toHaveBeenCalledWith('start_agent_pairing', expect.objectContaining({ p_device: 'Laptop' }))
+})
+
+it('returns the machine with a check, and reads it for no other answer', async () => {
+  rpc.mockResolvedValueOnce({ data: 'waiting', error: null }).mockResolvedValueOnce({ data: 'confirmed', error: null })
+  maybeSingle.mockResolvedValue({ data: { device: 'Laptop' }, error: null })
+  expect(await answerPairing(service, 'member', 'BCFG-HJKL', 'check')).toEqual({
+    success: true,
+    data: { status: 'waiting', device: 'Laptop' },
+  })
+  expect(await answerPairing(service, 'member', 'BCFG-HJKL', 'confirm')).toEqual({
+    success: true,
+    data: { status: 'confirmed', device: null },
+  })
+  expect(maybeSingle).toHaveBeenCalledTimes(1)
+})
+
+it('fails a check that cannot read the machine', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  rpc.mockResolvedValue({ data: 'waiting', error: null })
+  maybeSingle.mockResolvedValue({ data: null, error: { message: 'broken' } })
+  expect(await answerPairing(service, 'member', 'BCFG-HJKL', 'check')).toEqual({ success: false, error: 'unavailable' })
 })
 
 // A Vietnamese Telex keyboard rewrites w and dd.

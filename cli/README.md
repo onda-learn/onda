@@ -50,9 +50,11 @@ Start your agent again so that it finds the skill.
 
 1. Ask your agent: "Connect to Onda at `https://onda.example.com`."
 2. The agent shows you a code of eight letters, and your browser opens the page that asks for it. If no page opens, copy the address that the agent shows.
-3. Sign in if Onda asks you to. If you then see another page, open your profile and choose **Connect an agent**.
-4. Enter the code, read the notice and confirm. Confirm only a code that you asked for just now.
-5. Tell your agent that you confirmed. It answers with your name.
+3. Sign in if Onda asks you to. On the first sign-in to a new account, open your profile afterwards and choose **Connect an agent**.
+4. Enter the code and read the notice. It names the computer that the tool runs on. Confirm only a code that you asked for just now, on a computer that you know. You can then close the page.
+5. Your agent answers with your name. If it does not, tell it that you confirmed.
+
+You can also connect in a terminal: `onda connect start https://onda.example.com`. The command waits until you confirm. Your agent then works with the same sign-in. On a Mac, the app that started the tool comes back to the front.
 
 ## 4. Ask for a lesson
 
