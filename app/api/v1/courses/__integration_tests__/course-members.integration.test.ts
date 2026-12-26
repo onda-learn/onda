@@ -3,7 +3,7 @@ import { POST as candidatesRoute } from '@/app/api/v1/courses/[id]/candidates/ro
 import { DELETE as removeRoute, PUT as addRoute } from '@/app/api/v1/courses/[id]/members/[memberId]/route'
 import { GET as membersRoute } from '@/app/api/v1/courses/[id]/members/route'
 import { POST as openingRoute } from '@/app/api/v1/courses/[id]/opening/route'
-import { insert, newCaller, stored, update, type Caller, type Row } from '@/tests/support/onda-db'
+import { insert, newCaller, setMember, stored, update, type Caller, type Row } from '@/tests/support/onda-db'
 import { localStack } from '@/tests/support/stack'
 
 // The route modules read the settings at call time, so setting them here is early enough.
@@ -78,9 +78,23 @@ describe('find a member', () => {
     expect((await find(owner, id, tag)).data.items).toMatchObject([{ added: true }])
   })
 
-  it('refuses a short or too long search', async () => {
+  it('shows 20 and says when there are more', async () => {
     const id = await newCourse()
-    for (const search of ['a', ' a ', 'x'.repeat(201)])
+    const t = crypto.randomUUID().slice(0, 8)
+    const twenty = await Promise.all(
+      Array.from({ length: 20 }, (_, i) => newCaller({ display_name: `${t} ${100 + i}` })),
+    )
+    const all = (await find(owner, id, t)).data
+    expect([all.items.length, all.more]).toEqual([twenty.length, false])
+    await newCaller({ display_name: `${t} 200` })
+    const cut = (await find(owner, id, t)).data
+    expect([cut.items.length, cut.more]).toEqual([20, true])
+    expect(cut.items.at(-1).name).toBe(`${t} 119`)
+  })
+
+  it('refuses a short, too long or unstorable search', async () => {
+    const id = await newCourse()
+    for (const search of ['a', ' a ', 'x'.repeat(201), 'ab\u0000', 'ab\ud800'])
       expect(await find(owner, id, search)).toMatchObject({ error: 'invalid', issues: [{ field: 'search' }] })
   })
 })
@@ -106,6 +120,14 @@ describe('members', () => {
     })
     expect(names(await members(owner, id, `?search=dang%20${tag}`))).toEqual([`Đặng ${tag}`])
     expect(await members(owner, id, '?cursor=nope')).toMatchObject({ error: 'invalid' })
+  })
+
+  it('answers success for a member on the list who is suspended now', async () => {
+    const id = await newCourse()
+    const gone = await newCaller()
+    await add(owner, id, gone.id)
+    await setMember(gone.id, { status: 'suspended' })
+    expect(await add(owner, id, gone.id)).toEqual({ success: true, data: {} })
   })
 
   it('removes, blocks joining again, and lets the owner add back', async () => {

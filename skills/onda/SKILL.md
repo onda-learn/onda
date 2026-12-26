@@ -98,7 +98,7 @@ Ask the person first, each time, and name the course. Building it is not a yes t
 
 ## Decide who reads a course
 
-- `onda course find-member <id> --search <text>` finds active members by a part of their name, or by their whole email. It shows a part of each email. When two people fit, show the person both and ask. Never guess.
+- `onda course find-member <id> --search <text>` finds active members by a part of their name, or by their whole email. It shows a part of each email. It lists at most 20. With `"more": true`, search with more of the name. When two people fit, show the person both and ask. Never guess.
 - `onda course add-member <id> <member>` adds one. Ask first when the person did not name them. Adding a member sends them no message, so tell the person to pass on the link.
 - `onda course members <id>` lists the members of the course.
 - `onda course remove-member <id> <member>` takes one off the list. Ask first. The member then loses a course for invited members and cannot come back by themself.

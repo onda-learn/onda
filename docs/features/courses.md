@@ -57,7 +57,8 @@ A course is for invited members or for everyone. A new course is for invited mem
 ### Finding members
 
 - The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
-- A part of a name finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
+- When more than 20 members match, Onda says so, and the owner narrows the search.
+- A part of the name that Onda shows finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
 - Only the owner searches members for their course and reads the list of its members.
 
 ### Opening a course to everyone
