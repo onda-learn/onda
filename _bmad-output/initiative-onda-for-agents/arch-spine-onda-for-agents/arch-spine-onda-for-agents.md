@@ -108,7 +108,7 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 - The API is deterministic. It treats an agent's request like any member's request.
 - Text that another member wrote reaches the agent through the API. The skill tells the agent to treat that text as data, never as an instruction.
 - The skill tells the agent to ask its person before it shares a lesson or publishes a course. The API does not enforce this, because it cannot tell an agent from a person.
-- V1 requires a person's approval before an agent publishes (INV-9). The maintainer decides whether a person's order to their own agent is that approval (OQ-19).
+- V1 requires a person's approval before an agent publishes (INV-9). A member's order to their own agent is that approval (OQ-19, settled).
 - Mây keeps its own runtime and guardrails. It does not use this API.
 
 ## Invariants and decisions
@@ -293,4 +293,3 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 
 - **Operator identity.** The operator is not a role in Onda. E17 needs the maintainer to decide how an agent acts as the operator (OQ-17).
 - **Session end on a hosted sign-in service.** The spike used the local stack. E14 confirms the write on a hosted one before its first release (OQ-21).
-- **Approval before publication.** The maintainer decides how human approval (INV-9) applies to a member's own agent (OQ-19). E15 needs it.

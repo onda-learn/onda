@@ -87,6 +87,8 @@ Never:
 
 The [V1 invariants](../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#invariants) still hold. This initiative adds six.
 
+Human approval (INV-9) holds this way: a member's order to their own agent is the approval. The skill tells the agent to ask its member before it shares a lesson or publishes a course.
+
 - **INV-11 — Member identity:** The API shall act as one signed-in member on each request.
 - **INV-12 — Same rules:** IF the feature rules deny an action to a member, THEN the API shall refuse that action.
 - **INV-13 — No other credential:** The tool shall hold no credential other than the sign-in of its member.
@@ -166,7 +168,7 @@ Owns lessons by agent (CAP-16). An author's agent writes a draft lesson, learns 
 Check that a lesson written through the tool passes the publication rules and plays on a phone.
 Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14.
 
-Saved for this epic: A video is a link or a file. People make the video with outside AI tools. [ASSUMPTION: the skill asks the person before it shares a lesson]
+Saved for this epic: A video is a link or a file. People make the video with outside AI tools. The skill asks the member before it shares a lesson.
 
 ### E16: Build a course with an agent
 
@@ -188,7 +190,7 @@ Owns accounts by agent (CAP-18). Later. Thin until its inception.
 | OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. E14 decides where a member gets them. See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
 | OQ-17 | **Operator identity** — The operator manages accounts and is not a role in Onda. How does an agent act as the operator? | Maintainer, before E17 |
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
-| OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Is a person's order to their own agent that approval? An admin's share publishes at once. | Maintainer, before E15 |
+| OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Settled on 2026-12-26: a member's order to their own agent is that approval. The agent asks before it shares or publishes. | Settled |
 | OQ-20 | **Ending a tool's access from Onda** — A browser sign-out leaves the tool signed in. Settled on 2026-12-26: not in this initiative. The member signs the tool out, or the operator suspends the account. | Settled |
 | OQ-21 | **Session end on a hosted sign-in service** — The spike ended a session on the local stack only. Does a hosted sign-in service allow the same write? | E14, before its first release |
 
