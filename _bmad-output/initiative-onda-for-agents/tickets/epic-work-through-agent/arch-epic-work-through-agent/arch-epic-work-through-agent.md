@@ -75,7 +75,7 @@ This page designs [E14](../epic-work-through-agent.md) against the code at versi
 | Operation | Input | Result |
 | --- | --- | --- |
 | `POST /lessons` | `{ id, language? }` | The lesson |
-| `GET /lessons` | `cursor?` | Items of `{ id, title, status, note }` |
+| `GET /lessons` | `search?`, `cursor?` | Items of `{ id, title, status, note }` |
 | `GET /lessons/{id}` | — | The lesson |
 | `PUT /lessons/{id}` | `{ version, … }` | `{ version, unmet }` |
 | `POST /lessons/{id}/share` | `{}` | `{ status, path }` |

@@ -3,11 +3,11 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
 audience: [learner, admin]
 shipped: true
-related: [README.md, companion.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
+related: [README.md, companion.md, agent-access.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
 tags: [video, captions, documents, notes]
 ---
 
@@ -24,7 +24,16 @@ A Video plays from one of two sources.
 | HTTPS link | The video plays from its original host: YouTube, Vimeo, a direct MP4 link or on-demand HLS. | The host controls access and embedding. A restricted lesson cannot make an external URL private. Learners may see the URL. |
 | Uploaded video | The file sits in [private storage](../adr/0003-file-storage.md). Onda plays it from a signed link. | Onda plays the original file without transcoding. |
 
-Onda has no screen to add a video file or a transcript. An operator adds them by hand. [Add a private video](../operator-guide/add-private-video.md) holds the steps for a video file.
+An author adds a video link, a transcript and captions [through their own agent](#adding-a-video-link). Onda has no screen for it. An operator adds a video file by hand: [Add a private video](../operator-guide/add-private-video.md) holds the steps.
+
+## Adding a video link
+
+**Built** for an author who works through [their own agent](agent-access.md).
+
+- The author names a link for each Video of their draft.
+- Onda accepts the HTTPS links under [Playback](#playback). It refuses embed code and any other source.
+- A Video can wait without a source while the lesson is a draft.
+- Live broadcasts are not supported.
 
 ## Uploaded video
 
@@ -47,6 +56,18 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 - Onda creates no transcript itself. It does not transcribe audio. It does not fetch captions from a video host.
 - A Video without a transcript plays as usual.
 
+## Adding a transcript and captions
+
+**Built** for an author who works through [their own agent](agent-access.md).
+
+- Onda accepts three forms: WebVTT, SRT, and the transcript as copied from the video's page on YouTube or Vimeo.
+- Onda turns each form into the same list of passages. Each passage has its start time.
+- Onda refuses a text without times and says why.
+- Onda does not keep the file.
+- Captions in another language take the same forms. Each language is there at most once.
+- The transcript is the text in the lesson's own language. Onda refuses captions in that language.
+- The author can correct any passage or its time while the lesson is a draft.
+
 ## Captions
 
 **Built** for the learner. Captions show what the video says, in time with the playback.
@@ -66,7 +87,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 
 - Captions in every language are locked with the lesson, because a lesson that learners can open never changes.
 - A shared or [published](lesson-publication.md) lesson takes no new or corrected language.
-- Onda has no screen to add a caption language.
+- Onda has no screen to add a caption language. An author adds one [through their agent](#adding-a-transcript-and-captions).
 - Onda translates no captions. The sample lessons bring theirs.
 
 ## Slide images
@@ -80,7 +101,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 
 ### Adding an image
 
-- An author adds an image to a slide of their draft. They upload a file, or ask Mây to generate one.
+- An author adds an image to a slide of their draft. They upload a file, send one through [their own agent](agent-access.md), or ask Mây to generate one.
 - The author can remove the image of a slide. The slide stays.
 - Mây generates an image only when the author asks, for one slide at a time.
 - When the organization has configured no image model, Onda offers upload only. Mây says so.
@@ -93,7 +114,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 | File | PNG, JPEG or WebP, at most 5 MB. Onda checks the type by the [file](../data-models/public/files.md)'s content. It refuses any other file and says so. |
 | Slide | A slide takes only an image that Onda has checked. |
 | Description | Every image has one, of 1 to 200 characters. Mây writes one for an image it generates. The author can change it. |
-| Images a day | An author adds at most 20, uploaded and generated together. Past that, Onda says so. |
+| Images a day | An author adds at most 20, uploaded, sent and generated together. Past that, Onda says so. |
 
 ## Notes
 
@@ -110,30 +131,15 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 - No other member reads a note. Publishing keeps notes private.
 - Mây reads the notes when it prepares the same draft in a later conversation.
 
-## Planned: choosing a video
+## Planned: choosing a video on a screen
 
-The lesson's author chooses what learners watch for each Video.
+The lesson's author chooses what learners watch for each Video, without an agent.
 
-| Input | What happens |
-| --- | --- |
-| HTTPS link | Onda identifies the source. The author can preview the video. |
-| Uploaded video | The file goes to [private storage](../adr/0003-file-storage.md). The author can resume an interrupted upload. |
-
+- The author can preview the video. A failed preview leaves the draft open for correction.
+- The author can also upload a video file to [private storage](../adr/0003-file-storage.md), and resume an interrupted upload.
 - The limits of each source are under [Playback](#playback). The rules for signed links are under [Uploaded video](#uploaded-video).
 - Use a private upload for a confidential recording.
-- Onda rejects embed code and unsupported sources.
-- A failed preview leaves the draft open for correction.
-- The pilot shortlist includes YouTube, Vimeo, direct MP4 links and on-demand HLS. Each still needs a playback and quiz transition check on pilot phones.
-- Live broadcasts are outside the pilot.
-
-## Planned: adding a transcript
-
-The lesson's author can add a transcript to each Video. The author pastes it or uploads a caption file.
-
-- Onda accepts three forms: WebVTT, SRT, and the transcript as copied from the video's page on YouTube or Vimeo.
-- Onda turns a pasted text or an uploaded file into the same list of passages. Each passage has its start time.
-- Onda does not keep the file.
-- The author can correct any passage or its time while the lesson is a draft.
+- The author can add a [transcript and captions](#adding-a-transcript-and-captions) there too.
 
 ## Planned: flashcard media
 

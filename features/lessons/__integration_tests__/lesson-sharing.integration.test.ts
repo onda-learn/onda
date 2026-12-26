@@ -34,7 +34,11 @@ describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
     const r = await share(c.member, id)
     expect(r).toEqual({
       success: true,
-      data: { outcome: 'unmet', rules: ['lesson_title', 'lesson_goal', 'lesson_has_quiz', 'video_source'] },
+      data: {
+        outcome: 'unmet',
+        rules: ['lesson_title', 'lesson_goal', 'lesson_has_quiz', 'video_source'],
+        unmet: expect.any(Array),
+      },
     })
     expect(await stored('lessons', { id })).toMatchObject({ status: 'draft', shared_at: null })
   })
@@ -42,11 +46,14 @@ describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
   it('names a missing quiz, and a quiz with no question', async () => {
     const id = await draftLesson({ created_by: c.member.id })
     await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 1, content: videoContent })
-    expect(await share(c.member, id)).toEqual({ success: true, data: { outcome: 'unmet', rules: ['lesson_has_quiz'] } })
+    expect(await share(c.member, id)).toEqual({
+      success: true,
+      data: { outcome: 'unmet', rules: ['lesson_has_quiz'], unmet: expect.any(Array) },
+    })
     await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2 })
     expect(await share(c.member, id)).toEqual({
       success: true,
-      data: { outcome: 'unmet', rules: ['quiz_has_question'] },
+      data: { outcome: 'unmet', rules: ['quiz_has_question'], unmet: expect.any(Array) },
     })
   })
 
@@ -108,7 +115,10 @@ describe('shareLesson with slide images (E11-REQ-66)', () => {
 
   it('refuses a slide that names a pending file, and names the rule', async () => {
     const id = await withSlide(await file({ status: 'pending', verified_at: null }))
-    expect(await share(c.member, id)).toEqual({ success: true, data: { outcome: 'unmet', rules: ['slide_image'] } })
+    expect(await share(c.member, id)).toEqual({
+      success: true,
+      data: { outcome: 'unmet', rules: ['slide_image'], unmet: expect.any(Array) },
+    })
     expect(await stored('lessons', { id })).toMatchObject({ status: 'draft' })
   })
 })

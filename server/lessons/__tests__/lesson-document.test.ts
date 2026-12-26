@@ -1,0 +1,122 @@
+import { describe, expect, it } from 'vitest'
+import {
+  prepareDocument,
+  saveLessonSchema,
+  type CurrentLesson,
+  type LessonSave,
+} from '@/server/lessons/lesson-document'
+import { acceptedVideoUrls, rejectedVideoUrls } from './video-url-cases'
+
+const empty: CurrentLesson = { content_language: 'en', activities: [], notes: [] }
+const prepare = (save: Omit<LessonSave, 'version'>, current = empty) =>
+  prepareDocument(saveLessonSchema.parse({ version: 1, ...save }), current)
+const issuesOf = (save: Omit<LessonSave, 'version'>, current = empty) => {
+  const result = prepare(save, current)
+  return result.ok ? [] : result.issues
+}
+const choice = (correct: boolean, explanation = 'Why') => ({ text: 'A', explanation, correct })
+const quiz = (choices: ReturnType<typeof choice>[]) => ({
+  activities: [{ kind: 'quiz' as const, questions: [{ prompt: 'Which?', choices }] }],
+})
+const long = (n: number) => 'a'.repeat(n)
+
+describe('the limits of a save', () => {
+  const fieldsOf = (save: object) => {
+    const parsed = saveLessonSchema.safeParse({ version: 1, ...save })
+    return parsed.success ? [] : parsed.error.issues.map((i) => i.path.join('.'))
+  }
+
+  it('names each field that is past its limit', () => {
+    const choices = [{ text: long(301), explanation: long(601) }]
+    expect(
+      fieldsOf({
+        title: long(121),
+        goal: long(501),
+        activities: [
+          { kind: 'video', title: long(81), description: long(201) },
+          { kind: 'quiz', questionsShown: 21 },
+          { kind: 'quiz', questions: [{ prompt: long(501), choices }] },
+        ],
+        flashcards: [{ front: long(201), back: long(501) }],
+        notes: [{ text: long(6001) }],
+      }),
+    ).toEqual([
+      'title',
+      'goal',
+      'activities.0.title',
+      'activities.0.description',
+      'activities.1.questionsShown',
+      'activities.2.questions.0.prompt',
+      'activities.2.questions.0.choices.0.text',
+      'activities.2.questions.0.choices.0.explanation',
+      'flashcards.0.front',
+      'flashcards.0.back',
+      'notes.0.text',
+    ])
+  })
+
+  it('names a list that holds too much', () => {
+    const five = Array.from({ length: 5 }, () => ({ text: 'a' }))
+    expect(
+      fieldsOf({
+        activities: [{ kind: 'quiz', questions: [{ prompt: 'p', choices: five }] }],
+        flashcards: Array.from({ length: 11 }, () => ({ front: 'f', back: 'b' })),
+        notes: Array.from({ length: 4 }, () => ({ text: 'n' })),
+      }),
+    ).toEqual(['activities.0.questions.0.choices', 'flashcards', 'notes'])
+  })
+
+  it('refuses a slide past its limits and names the field', () => {
+    const slides = (slide: Record<string, unknown>) => ({ activities: [{ kind: 'slides' as const, slides: [slide] }] })
+    expect(issuesOf(slides({ layout: 'points', title: long(81), points: ['a'] }))[0]?.field).toBe(
+      'activities.0.slides.0.title',
+    )
+    expect(issuesOf(slides({ layout: 'points', title: 'T', points: ['a'], extra: 1 }))[0]?.field).toBe(
+      'activities.0.slides.0.extra',
+    )
+    const eleven = Array.from({ length: 11 }, () => ({ layout: 'points', title: 'T', points: ['a'] }))
+    expect(issuesOf({ activities: [{ kind: 'slides', slides: eleven }] })[0]?.field).toBe('activities.0.slides')
+  })
+
+  it('refuses a transcript larger than the stored cap', () => {
+    const transcript = [{ start: 0, text: long(256 * 1024) }]
+    expect(issuesOf({ activities: [{ kind: 'video', transcript }] })[0]?.field).toBe('activities.0.transcript')
+  })
+})
+
+describe('the source of a Video', () => {
+  const source = (link: string) => ({ activities: [{ kind: 'video' as const, source: { link } }] })
+
+  it.each(acceptedVideoUrls)('stores $url', ({ url, provider }) => {
+    const result = prepare(source(url))
+    expect(result.ok && result.document.activities).toMatchObject([{ content: { source: 'link', url, provider } }])
+  })
+
+  it.each(rejectedVideoUrls)('refuses $url', ({ url }) => {
+    expect(issuesOf(source(url))[0]?.field).toBe('activities.0.source.link')
+  })
+
+  it('refuses a file that the lesson does not hold', () => {
+    const file = crypto.randomUUID()
+    expect(issuesOf({ activities: [{ kind: 'video', source: { file } }] })[0]?.field).toBe('activities.0.source.file')
+  })
+})
+
+describe('a question that breaks a publication rule', () => {
+  it.each([
+    ['question_one_correct', [choice(false), choice(false)]],
+    ['question_one_correct', [choice(true), choice(true)]],
+    ['question_two_choices', [choice(true)]],
+    ['question_choice_explanations', [choice(true), choice(false, '  ')]],
+  ])('is refused as %s', (rule, choices) => {
+    expect(issuesOf(quiz(choices))).toEqual([expect.objectContaining({ field: 'activities.0.questions.0', rule })])
+  })
+})
+
+describe('ids', () => {
+  it('refuses an id that the lesson does not hold', () => {
+    const id = crypto.randomUUID()
+    expect(issuesOf({ activities: [{ id, kind: 'video' }] })[0]?.field).toBe('activities.0.id')
+    expect(issuesOf({ notes: [{ id, text: 'n' }] })[0]?.field).toBe('notes.0.id')
+  })
+})

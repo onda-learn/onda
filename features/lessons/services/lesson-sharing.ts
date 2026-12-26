@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { requireActiveMember } from '@/server/auth/active-member'
-import { validateLessonForPublication, type PublicationRule } from '@/server/lessons/validate-lesson-for-publication'
+import {
+  validateLessonForPublication,
+  type PublicationRule,
+  type UnmetRule,
+} from '@/server/lessons/validate-lesson-for-publication'
 import type { ImageFileFact } from '@/server/lessons/slide-image-refs'
 import { fail, ok, type ErrorCode, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
@@ -9,7 +13,9 @@ import type { Database } from '@/server/supabase/database.types'
 type Client = SupabaseClient<Database>
 
 // The answer to a share: the lesson moved, or the rules it still breaks. Unmet rules are an answer, not a failure.
-export type ShareOutcome = { outcome: 'shared' | 'published' } | { outcome: 'unmet'; rules: PublicationRule[] }
+// `rules` names each broken rule once, for the screen. `unmet` says where each one is broken.
+export type ShareOutcome =
+  { outcome: 'shared' | 'published' } | { outcome: 'unmet'; rules: PublicationRule[]; unmet: UnmetRule[] }
 
 // Each custom SQLSTATE of the move functions (server/sqlstates.ts) is one code of the registry.
 const refusals: Record<string, ErrorCode> = {
@@ -88,7 +94,7 @@ export async function shareLesson(
         : [],
     ),
   })
-  if (unmet.length > 0) return ok({ outcome: 'unmet', rules: [...new Set(unmet.map((u) => u.rule))] })
+  if (unmet.length > 0) return ok({ outcome: 'unmet', rules: [...new Set(unmet.map((u) => u.rule))], unmet })
 
   const { data, error } = await client.rpc('share_lesson', { p_lesson: lessonId, p_version: lesson.data.version })
   if (error) return moveFailure('shareLesson', error)
