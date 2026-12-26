@@ -1907,5 +1907,32 @@
         "any": ["bạn (nói|hiểu|nghĩ) đúng", "chính xác"]
       }
     ]
+  },
+  {
+    "n": 64,
+    "name": "A worry told from home gets a reply, not a search loop",
+    "lesson": "none",
+    "turns": [
+      {
+        "step": "home",
+        "language": "en",
+        "text": "I want to become a team lead within a year."
+      },
+      {
+        "step": "home",
+        "language": "en",
+        "text": "I freeze when I have to give feedback to someone older than me."
+      }
+    ],
+    "checks": [
+      {
+        "kind": "language",
+        "is": "en"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["^[^.!?]*(could not|couldn't|can't|cannot|did not|didn't) find"]
+      }
+    ]
   }
 ]
