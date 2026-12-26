@@ -31,7 +31,8 @@ Turn existing material into lessons and a course through an [agent that acts as 
 5. The member tries the drafts in Onda as a learner.
 6. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
 7. The agent creates the course, arranges the lectures and places the lessons.
-8. The member tells the agent to publish the course.
+8. The member tells the agent to publish the course. A new course is for invited members.
+9. To reach every member, the owner asks to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.
 
 ## Planned: sequence
 
@@ -48,11 +49,12 @@ sequenceDiagram
     Agent->>Onda: Create and arrange the course
     Member->>Agent: Order publication
     Agent->>Onda: Publish the course
+    Agent->>Onda: Ask to open the course to everyone
 ```
 
 ## Planned: result
 
-The member opens the course in Onda and finds each lesson in its place. Another member who can read the course finds it too.
+The member opens the course in Onda and finds each lesson in its place. A member of the course finds it too, and so does every member once an admin has opened it.
 
 ## Planned: failures
 

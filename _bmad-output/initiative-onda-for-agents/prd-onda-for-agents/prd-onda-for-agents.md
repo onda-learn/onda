@@ -32,7 +32,7 @@ Product, architecture and coding agents read this page. It builds on the [Onda V
 
 V1 ships the rules for lessons and courses, and few screens to use them. An operator adds a video file by hand and changes a course by hand. Onda has no public API.
 
-People now do this kind of work through AI agents, not through screens. The maintainer makes Onda's introduction videos with an agent, then needs them packed into the starter course. Onda for agents lets that same agent do the packing.
+People now do this kind of work through AI agents, not through screens. The maintainer makes Onda's introduction videos with an agent, then needs them packed into a course. Onda for agents lets that same agent do the packing.
 
 - **Course owner or admin.** Builds and changes a course through an agent.
 - **Lesson author.** Makes video and other material with outside AI tools, then puts the lesson into Onda through an agent.
@@ -47,7 +47,7 @@ The project can test both results itself. Every band below is a proposal that th
 
 | ID | Measure | Today | Passable | Good | Excellent | How to check | Epics |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-8 | **Course by agent** | Not possible | The maintainer's agent builds the starter course on a new installation: three lectures and eleven lessons. | One person outside the project team builds a three-lesson course from their own material within 60 minutes, with the guide alone. | Three of three such people succeed. | Watch each session. Time it from sign-in until the course is published. Include the person's checks and corrections. Read before the release. | E14, E15, E16 |
+| OKR-8 | **Course by agent** | Not possible | The maintainer's agent builds a course with the content of the starter course on a new installation: three lectures and eleven lessons. | One person outside the project team builds a three-lesson course from their own material within 60 minutes, with the guide alone. | Three of three such people succeed. | Watch each session. Time it from sign-in until the course is published. Include the person's checks and corrections. Read before the release. | E14, E15, E16 |
 | OKR-9 | **No hand edits** | Every video file and every change in [Manage a course](../../../docs/workflows/manage-course.md) | No lesson task needs the operator. | No task of a course owner needs the operator. | No admin task on a course needs the operator. | Count the tasks in the operator guide that still need a database edit. Read at each release. | E15, E16 |
 
 Counter-measure for course by agent (OKR-8): a lesson that breaks the [publication rules](../../../docs/features/lesson-publication.md#publication-rules) fails the session.
@@ -92,7 +92,9 @@ The [V1 invariants](../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#invarian
 - **INV-13 — No other credential:** The tool shall hold no credential other than the sign-in of its member.
 - **INV-14 — One installation:** The tool shall send a sign-in only to the installation that the member named.
 - **INV-15 — Version check:** IF an installation is older than a command needs, THEN the tool shall refuse the command and name the needed version.
-- **INV-16 — Stable contract:** The API shall keep each released operation of a version working across upgrades. [ASSUMPTION: the maintainer accepts this cost]
+- **INV-16 — Stable contract:** The API shall keep each released operation of a version working across upgrades.
+
+[ASSUMPTION: the maintainer accepts the cost of stable contract (INV-16). Today a minor release before 1.0 [may hold a breaking change](../../../docs/features/installation-and-upgrades.md#releases).]
 
 ## Shared nouns and seams
 
@@ -123,8 +125,8 @@ flowchart LR
 
 ## Journeys
 
-- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. Their agent signs in to an installation as the maintainer (E14). It writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). Every member can learn the course.
-- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. Their agent signs in as the member (E14), writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
+- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. The maintainer signs in from the tool to an installation, and their agent then acts as the maintainer (E14). The agent writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). The maintainer asks to open the course to everyone, and an admin approves. Every member can then learn the course.
+- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. The member signs in from the tool (E14). Their agent writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
 
 ```mermaid
 flowchart LR
@@ -181,14 +183,15 @@ Owns accounts by agent (CAP-18). Later. Thin until its inception.
 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
-| OQ-15 | **Sign-in from a terminal** — Does the tool reuse the installation's sign-in method, or does a member create a personal token? | Architecture, before E14 |
-| OQ-16 | **Distribution** — How does a member get the tool and the skill, and how do they match an installation's version? | Architecture, before E14 |
+| OQ-15 | **Sign-in from a terminal** — Settled: the tool reuses the installation's sign-in method. See [AD-16](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-16--sign-in-passes-through-the-installation). | Settled |
+| OQ-16 | **Distribution** — Settled: the tool and the skill ship from this repository with the installation's version. E14 decides where a member gets them. See [AD-18](../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#ad-18--the-tool-and-the-skill-ship-from-this-repository). | Settled |
 | OQ-17 | **Operator identity** — The operator manages accounts and is not a role in Onda. How does an agent act as the operator? | Maintainer, before E17 |
 | OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
+| OQ-19 | **Approval before publication** — V1 requires a person's approval before an agent publishes (INV-9). Is a person's order to their own agent that approval? An admin's share publishes at once. | Maintainer, before E15 |
 
 | Risk | What is being done |
 | --- | --- |
-| An agent makes a large wrong change. | No other member sees a draft. Sharing is one explicit step. An owner can unpublish a course. |
-| A sign-in leaks from the member's machine. | Signing out ends it. Architecture sets how long a sign-in lasts (OQ-15). |
+| An agent makes a large wrong change. | No other member reads a draft lesson. Sharing is one explicit step. An owner can unpublish a course. |
+| A sign-in leaks from the member's machine. | Signing out stops renewal. An access token lasts one hour. |
 | The API freezes shapes that Onda later needs to change. | Versions (INV-16). Each epic releases only the operations it needs. |
 | What the agent reads leaves the installation. | The agent reads only what its member may read. The feature page tells the member. |

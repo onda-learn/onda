@@ -21,7 +21,7 @@ A member can let an AI agent that they run outside Onda build lessons and course
 - The member signs in from the tool to one installation, with that installation's [sign-in method](account-access.md#sign-in-method).
 - The agent acts as that member. It may do what the member [may do](account-access.md#who-can-do-what), and nothing more.
 - Onda treats each action as the member's own. An agent has no account and no role of its own.
-- Signing out ends the agent's access.
+- Signing out stops the agent from renewing its access. Access ends within one hour.
 - An agent of a suspended or removed member can do nothing.
 
 ## Planned: what an agent can do
@@ -31,6 +31,7 @@ A member can let an AI agent that they run outside Onda build lessons and course
 | Write a draft lesson, learn what it still lacks and share it | [Lesson publication](lesson-publication.md) |
 | Add a video by link or as a file | [Video and lesson sources](lesson-media.md#playback) |
 | Create a course, arrange it, manage its members and publish it | [Courses](courses.md) |
+| For an admin: feature a course, open it to everyone, disable it | [Who manages a course](courses.md#who-manages-a-course) |
 
 A lesson or a course made through an agent follows the same rules as any other. A member's lesson still waits for [review](lesson-publication.md#review).
 
