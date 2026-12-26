@@ -53,11 +53,16 @@ export const QuietAction = (p: ActionProps) => <Action {...p} variant="quiet" si
 const PIN =
   'sticky bottom-0 z-10 -mb-[max(1.25rem,env(safe-area-inset-bottom))] bg-surface pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_8px_-4px_var(--color-surface)]'
 
+// The same from 600 px of height. On a shorter screen the actions follow the content.
+const PIN_TALL =
+  'pt-5 [@media(min-height:600px)]:sticky [@media(min-height:600px)]:bottom-0 [@media(min-height:600px)]:z-10 [@media(min-height:600px)]:-mb-[max(1.25rem,env(safe-area-inset-bottom))] [@media(min-height:600px)]:bg-surface [@media(min-height:600px)]:pb-[max(1.25rem,env(safe-area-inset-bottom))] [@media(min-height:600px)]:pt-3 [@media(min-height:600px)]:shadow-[0_-8px_8px_-4px_var(--color-surface)]'
+
 // Settles the actions at the bottom of the column. `pinned` also keeps them on screen while long content scrolls beneath.
-export function Footer({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean }) {
+// `tall` pins them only where the screen has the height for a tall footer.
+export function Footer({ children, pinned = false }: { children: React.ReactNode; pinned?: boolean | 'tall' }) {
   return (
     <div
-      className={`mt-auto flex flex-col items-stretch gap-1 wide:*:mx-auto wide:*:w-full wide:*:max-w-md ${pinned ? PIN : 'pt-5'}`}
+      className={`mt-auto flex flex-col items-stretch gap-1 wide:*:mx-auto wide:*:w-full wide:*:max-w-md ${pinned === 'tall' ? PIN_TALL : pinned ? PIN : 'pt-5'}`}
     >
       {children}
     </div>

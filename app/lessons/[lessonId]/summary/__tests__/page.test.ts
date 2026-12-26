@@ -1,0 +1,161 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { NextIntlClientProvider } from 'next-intl'
+import { beforeEach, expect, it, vi } from 'vitest'
+import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+import en from '@/messages/en.json'
+import Page from '../page'
+
+const reads = vi.hoisted(() => ({
+  openLesson: vi.fn(),
+  listLessons: vi.fn(),
+  getCompletion: vi.fn(),
+  getTreasures: vi.fn(),
+}))
+vi.mock('@/features/learning/services/open-lesson', () => ({ openLesson: reads.openLesson }))
+vi.mock('@/features/learning/services/lesson-reads', () => ({ listLessons: reads.listLessons }))
+vi.mock('@/features/ocean/services/ocean-reads', () => ({ getCompletion: reads.getCompletion }))
+vi.mock('@/features/ocean/services/treasure-reads', () => ({ getTreasures: reads.getTreasures }))
+vi.mock('@/features/companion/services/may-for-lesson', () => ({ mayForLesson: async () => null }))
+vi.mock('@/features/companion/components/lesson-may', () => ({ LessonMay: () => null }))
+vi.mock('@/features/companion/components/may-provider', () => ({ MayProvider: () => null }))
+vi.mock('@/features/learning/components/lesson-failure', () => ({ lessonFailure: () => null }))
+vi.mock('@/features/access/components/member-page', () => ({
+  memberPage: (render: (member: object) => unknown) => render({ client: {}, memberId: 'me' }),
+}))
+vi.mock('next/navigation', () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect ${to}`)
+  },
+}))
+vi.mock('next-intl/server', async () => {
+  const { createTranslator } = await import('next-intl')
+  return {
+    getTranslations: async (namespace: 'summary' | 'draft') =>
+      createTranslator({ locale: 'en', messages: en, namespace }),
+  }
+})
+
+const item = (id: string, done: boolean): LessonListItem => ({
+  id,
+  title: `Title ${id}`,
+  activityCount: 2,
+  completed: done ? 2 : 0,
+  href: `/lessons/${id}`,
+  done,
+})
+const course: Course = {
+  id: 'c1',
+  title: 'Course one',
+  theme: 'space',
+  lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', false)] }],
+  done: 1,
+  total: 2,
+  href: '/courses/c1',
+}
+const opened = (over: object = {}) => ({
+  success: true,
+  data: { id: 'a', title: 'Title a', preview: false, activities: [{ id: '1' }], completed: ['1'], ...over },
+})
+const failed = { success: false, error: 'unavailable' }
+
+beforeEach(() => {
+  vi.clearAllMocks()
+  reads.getTreasures.mockResolvedValue({ success: true, data: [] })
+  reads.openLesson.mockResolvedValue(opened())
+  reads.listLessons.mockResolvedValue({ success: true, data: { courses: [course], otherLessons: [] } })
+  reads.getCompletion.mockResolvedValue({
+    success: true,
+    data: { rewards: { daily: 1, lesson: 3, bonus: null }, finished: ['a'] },
+  })
+})
+
+async function show() {
+  const children = await Page({ params: Promise.resolve({ lessonId: 'A' }) })
+  return renderToStaticMarkup(
+    // eslint-disable-next-line react/no-children-prop -- the provider requires children in its props
+    createElement(NextIntlClientProvider, { locale: 'en', timeZone: 'UTC', messages: en, children }),
+  )
+}
+const primary = (html: string) => html.match(/<a[^>]*bg-primary[^>]*>/)?.[0] ?? ''
+
+it('leads to the next lesson and names the finished one to the map and to My Ocean', async () => {
+  const html = await show()
+  expect(primary(html)).toContain('href="/lessons/b"')
+  expect(html).toContain('href="/courses/c1?from=a"')
+  expect(html).toContain('href="/ocean?new=a"')
+  expect(html).toContain(`>${en.summary.later}</a>`)
+})
+
+it('announces the course that this lesson finished and leads with its quiz', async () => {
+  const finished = {
+    ...course,
+    hasFinalQuiz: true,
+    done: 2,
+    lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
+  }
+  reads.listLessons.mockResolvedValue({ success: true, data: { courses: [finished], otherLessons: [] } })
+  const html = await show()
+  expect(html).toContain(en.summary.courseHeadline.replace('{title}', 'Course one'))
+  expect(primary(html)).toContain('href="/courses/c1/quiz"')
+})
+
+it('leads Home and claims nothing when the lessons cannot be read', async () => {
+  reads.listLessons.mockResolvedValue(failed)
+  const html = await show()
+  expect(primary(html)).toContain('href="/"')
+  expect(html).not.toContain('/courses/')
+  expect(html).not.toContain(en.home.allDone)
+  expect(html).toContain(en.summary.rewardLesson)
+})
+
+it('still leads to the next lesson when the rewards cannot be read', async () => {
+  reads.getCompletion.mockResolvedValue(failed)
+  const html = await show()
+  expect(primary(html)).toContain('href="/lessons/b"')
+  expect(html).not.toContain(en.summary.rewardsTitle)
+  expect(html).not.toMatch(/\?(from|new)=/)
+})
+
+it('leads a preview Home, earns nothing and exits to the draft', async () => {
+  reads.openLesson.mockResolvedValue(opened({ preview: true, completed: [] }))
+  const html = await show()
+  expect(primary(html)).toContain('href="/"')
+  expect(html).toContain('href="/lessons/a/draft"')
+  expect(html).not.toContain(en.summary.rewardsTitle)
+  expect(reads.listLessons).not.toHaveBeenCalled()
+  expect(reads.getCompletion).not.toHaveBeenCalled()
+  expect(reads.getTreasures).not.toHaveBeenCalled()
+})
+
+it('sends an unfinished lesson back to its open step', async () => {
+  reads.openLesson.mockResolvedValue(opened({ activities: [{ id: '1' }, { id: '2' }] }))
+  await expect(show()).rejects.toThrow('redirect /lessons/a/2?left=1')
+})
+
+it('links to each unopened chest of the lesson and keeps the next step in the lead', async () => {
+  reads.getTreasures.mockResolvedValue({
+    success: true,
+    data: [
+      { id: 't1', title: 'Course one', item: null },
+      { id: 't2', title: 'Course two', item: null },
+      // Opened already, and a course the learner can no longer read.
+      { id: 't3', title: 'Course three', item: 'compass' },
+      { id: 't4', title: null, item: null },
+    ],
+  })
+  const html = await show()
+  expect(html.match(/\/ocean\/treasures\/t\d/g)).toEqual(['/ocean/treasures/t1', '/ocean/treasures/t2'])
+  expect(html).toContain(en.courseTreasure.offer.replace('{title}', 'Course two'))
+  expect(primary(html)).toContain('href="/lessons/b"')
+  // The stored id, not the one in the address.
+  expect(reads.getTreasures).toHaveBeenCalledWith({}, 'a')
+})
+
+it('leaves only the chest out when the treasures cannot be read', async () => {
+  reads.getTreasures.mockResolvedValue(failed)
+  const html = await show()
+  expect(html).not.toContain('/ocean/treasures/')
+  expect(primary(html)).toContain('href="/lessons/b"')
+  expect(html).toContain(en.summary.rewardLesson)
+})

@@ -125,7 +125,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 ### When the quiz opens
 
 - Each course has the quiz on or off. The default is on. The owner can change it at any time.
-- The map offers the quiz when every stop is done.
+- The map offers the quiz when every stop is done. The [summary](learning-progress.md#the-lesson-summary) of the lesson that finished the course offers it too.
 - Before that, or when the quiz is off, a link to the quiz leads to the map.
 - A lesson added to a finished course closes the quiz until the learner finishes that lesson.
 

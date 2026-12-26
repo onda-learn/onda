@@ -17,8 +17,9 @@ import Profile from '../../profile/page'
 import Daily from '../../daily-review/page'
 import MapPage from '../../course-map/page'
 import Draft from '../../draft/page'
+import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
+import { courses, otherLessons } from '../../lessons/_data/courses'
 import { drafted } from '../../draft/_data/draft'
-import { lesson } from '../../video/_data/lesson'
 import type { StudioProps } from '../pick-state'
 
 vitest.mock('next/navigation', () => ({ useRouter: () => ({}) }))
@@ -68,12 +69,6 @@ it.each([
   const html = await render(page, state)
   expect(html).toContain(`>${title}</`)
   expect(html).toMatch(new RegExp(`aria-label="Open step \\d: ${title}"`))
-})
-
-it('uses the localized summary and omits the map for a standalone lesson', async () => {
-  const html = await render(Summary, 'standalone', 'vi')
-  expect(html).toContain(vi.summary.headline.replace('{title}', lesson.lessonTitle))
-  expect(html).not.toContain('/studio/course-map')
 })
 
 it('returns to the profile after changing language', async () => {
@@ -129,10 +124,89 @@ it('previews the authored slides and questions and returns to the draft', async 
   expect(await render(Summary, 'preview')).toContain(drafted.title)
 })
 
-it('opens new coral without a map after a rewarded standalone lesson', async () => {
-  const html = await render(Summary, 'standalone')
+it('opens the new reef piece without a map after a rewarded lesson outside every course', async () => {
+  const html = await render(Summary, 'suggested', 'vi')
+  expect(html).toContain(vi.summary.headline.replace('{title}', otherLessons[0]!.title))
   expect(html).toContain('href="/studio/ocean?state=new-coral"')
   expect(html).not.toContain('/studio/course-map')
+})
+
+// The next lesson leads and Home stays one quiet step away.
+const primary = (html: string) => html.match(/<a[^>]*bg-primary[^>]*>/)?.[0] ?? ''
+
+it.each([
+  ['next', 'vi', vi.summary.nextLesson, '/studio/video'],
+  ['next', 'en', en.summary.nextLesson, '/studio/video'],
+  ['started', 'en', en.home.keepLearning, '/studio/video'],
+  ['suggested', 'en', en.summary.startLesson, '/studio/video'],
+  ['skipped', 'en', en.summary.startLesson, '/studio/video'],
+  ['repeat', 'en', en.summary.nextLesson, '/studio/video'],
+  ['course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
+  ['course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
+] as const)(
+  'leads from the %s summary (%s) to the next step and keeps Home quiet',
+  async (state, locale, label, href) => {
+    const html = await render(Summary, state, locale)
+    const m = locale === 'en' ? en : vi
+    expect(primary(html)).toContain(`href="${href}"`)
+    expect(html).toContain(`>${label}</a>`)
+    expect(html).toContain(`>${m.summary.later}</a>`)
+    // The mark in the shared header leads to the real home page on every Studio screen.
+    const body = html.replace(/<header[\s\S]*?<\/header>/, '')
+    expect(body).not.toMatch(/<a[^>]* href="\/(?!studio)|<a href="\/(?!studio)/)
+  },
+)
+
+it.each(['none', 'failed', 'preview'])('leads Home from the %s summary', async (state) => {
+  const html = await render(Summary, state)
+  expect(primary(html)).toContain('href="/studio/home"')
+  expect(html).not.toContain(en.summary.later)
+  expect(html.includes(en.home.allDone)).toBe(state === 'none')
+})
+
+it('names the same next lesson as the home rule', async () => {
+  const target = chooseKeepLearning({ courses, otherLessons }, 'open-questions')
+  expect(await render(Summary, 'next')).toContain(target!.title)
+})
+
+it('lists each reward on the summary, and none after a repeat', async () => {
+  const html = await render(Summary, 'streak')
+  for (const line of [en.summary.rewardDaily, en.summary.rewardLesson, 'Streak bonus: 7 days in a row'])
+    expect(html).toContain(line)
+  const repeat = await render(Summary, 'repeat')
+  expect(repeat).not.toContain(en.summary.rewardsTitle)
+  expect(repeat).toContain('href="/studio/ocean?state=small"')
+})
+
+it('shows no course and no claim when the lessons cannot be read', async () => {
+  const html = await render(Summary, 'failed')
+  expect(html).not.toContain('/studio/course-map')
+  expect(html).toContain(en.summary.rewardsTitle)
+})
+
+it('announces a finished course in the headline', async () => {
+  const headline = en.summary.courseHeadline.replace('{title}', courses[0]!.title)
+  expect(await render(Summary, 'course-done')).toContain(headline)
+  expect(await render(Summary, 'next')).not.toContain(headline)
+})
+
+it('does not call an earlier lesson of the course the next one', async () => {
+  for (const [locale, m] of [
+    ['en', en],
+    ['vi', vi],
+  ] as const) {
+    const html = await render(Summary, 'skipped', locale)
+    expect(html).toContain(m.summary.remainingLabel)
+    expect(html).not.toContain(`>${m.summary.nextLabel}<`)
+    expect(html).not.toContain(m.summary.nextLesson)
+  }
+})
+
+it('names the rewards region, and has none when the summary lists no reward', async () => {
+  const html = await render(Summary, 'next')
+  const id = html.match(/<section aria-labelledby="([^"]+)"/)?.[1]
+  expect(html).toContain(`<h2 id="${id}" class="sr-only">${en.summary.rewardsTitle}</h2>`)
+  expect(await render(Summary, 'repeat')).not.toContain('<section class="rounded-lg bg-tile')
 })
 
 it.each(['en', 'vi'])('keeps the quiz optional and the course complete after a chest error (%s)', async (locale) => {
@@ -149,7 +223,6 @@ it.each(['en', 'vi'])('keeps the quiz optional and the course complete after a c
 it.each(['en', 'vi'])('links a completed course to its chest and private finds (%s)', async (locale) => {
   const { default: Ocean } = await import('../../ocean/page')
   expect(await render(MapPage, 'complete', locale)).toContain('href="/studio/course-treasure"')
-  expect(await render(Summary, 'complete', locale)).toContain('href="/studio/course-treasure"')
   expect(await render(Ocean, 'collection', locale)).toContain('/rewards/treasures/small/compass.webp')
   expect(await render(Ocean, 'collection-error', locale)).toContain('href="/studio/ocean?state=collection"')
 })
@@ -194,3 +267,20 @@ it.each(['en', 'vi'])('shows the date of a saved treasure on its own screen (%s)
   const { default: Treasure } = await import('../../course-treasure/page')
   expect(await render(Treasure, 'saved', locale)).toContain('2026')
 })
+
+it.each(['en', 'vi'])(
+  'links the summary to the chest without taking the lead from the next step (%s)',
+  async (locale) => {
+    const m = locale === 'en' ? en : vi
+    const offer = m.courseTreasure.offer.replace('{title}', courses[0]!.title)
+    for (const [state, href] of [
+      ['course-done', '/studio/course-quiz'],
+      ['course-done-no-quiz', '/studio/video'],
+    ] as const) {
+      const html = await render(Summary, state, locale)
+      expect(html).toMatch(new RegExp(`<a href="/studio/course-treasure"[^>]*><span[^>]*>${offer}<`))
+      expect(primary(html)).toContain(`href="${href}"`)
+    }
+    expect(await render(Summary, 'next', locale)).not.toContain('/studio/course-treasure')
+  },
+)

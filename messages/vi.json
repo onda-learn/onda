@@ -174,14 +174,22 @@
   "summary": {
     "headline": "Bạn đã hoàn thành “{title}”.",
     "back": "Về trang chủ",
-    "review": "Ôn lại câu hỏi",
     "rewardsTitle": "Bạn nhận được lần này",
     "rewardDaily": "Sao mỗi ngày",
     "rewardLesson": "Thưởng hoàn thành bài",
     "rewardBonus": "Thưởng {days} ngày liên tiếp",
     "rewardStars": "+{count} sao",
-    "map": "Bản đồ khóa học",
-    "ocean": "Xem Đại dương của tôi"
+    "ocean": "Xem Đại dương của tôi",
+    "courseHeadline": "Bạn đã hoàn thành khóa học “{title}”.",
+    "newPiece": "Xem mảnh mới trong Đại dương của tôi",
+    "nextLabel": "Bài tiếp theo",
+    "remainingLabel": "Bài còn lại trong khóa",
+    "suggestedLabel": "Gợi ý cho bạn",
+    "steps": "{count} bước",
+    "nextLesson": "Học bài tiếp theo",
+    "startLesson": "Học bài này",
+    "quizInvite": "Ôn lại cả khóa học trong một quiz.",
+    "later": "Để sau, về trang chủ"
   },
   "review": {
     "tag": "Ôn tập",

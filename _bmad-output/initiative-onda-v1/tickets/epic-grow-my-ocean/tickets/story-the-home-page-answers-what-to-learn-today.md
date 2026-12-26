@@ -42,6 +42,7 @@ The home page shrinks to three blocks that fit one phone screen: a greeting from
 ## Invariants & Boundaries
 
 - Supersedes E06-REQ-06.1 and 06.4 of story 6.2: the lesson list leaves the home page. The lesson being learned and every course stay one tap away; other lessons are two taps away through the Lessons tab.
+- E06-REQ-10.2 is superseded for the summary since 2026-12-25: the maintainer chose the next lesson as its main action, and Home stays one quiet tap away. [Practice and progress](../../../../../docs/features/learning-progress.md#the-lesson-summary) holds the rule. My Ocean still leads Home.
 - Must not change: reward rules, the full My Ocean screen, the course map, lesson and review flows.
 - Must not add: notifications, badges with counts on the bar, streak warnings.
 - Icons are simple original SVGs in the Onda palette, or text-only if none fits; no icon library.
@@ -57,7 +58,7 @@ The home page shrinks to three blocks that fit one phone screen: a greeting from
 | E06-REQ-08.4 | Press the reef; then with reduced motion | Bubbles appear; none under reduced motion; no focusable element added | Browser |
 | E06-REQ-09.1, 09.2 | Home, then the Lessons tab | Course card opens the map; the tab shows the full grouped list | Browser |
 | E06-REQ-10.1 | Each of the five screens; a lesson activity; sign-in | Bar present with the current item marked on the five; absent on the others | Browser |
-| E06-REQ-10.2 | Sign-in, first-run end, summary back, My Ocean back | All land on Home | Browser |
+| E06-REQ-10.2 | Sign-in, first-run end, the quiet Home action of the summary, My Ocean back | All land on Home | Browser |
 | E06-REQ-10.3, 08.5 | Studio mocks: reef read failed; nothing left to learn; no courses; long names in Vietnamese at 320 px | Each renders with no overlap and no horizontal page scroll | Browser (studio) |
 
 Verify: Sign in on a phone-sized screen. Without scrolling, read Mây's greeting, see the reef and tap Keep learning. Come back, tap the reef for bubbles, open a course from its card and the full list from the Lessons tab.

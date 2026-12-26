@@ -3,7 +3,7 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a learner earns stars, keeps a streak, grows a private reef and collects course treasures, and who can see them."
 audience: [learner]
 shipped: true
@@ -59,9 +59,14 @@ A lesson completes when its last activity does, under the [progress rules](learn
 
 - The summary lists the rewards that this completion earned: daily star, lesson reward, streak bonus.
 - It lists a reward only when the learner earned it. A repeat with no reward lists none.
-- "This completion" is the learner's activity on this lesson, on the day of its last activity.
-- A repeat is activity after the lesson was complete. It counts as its own completion.
+- "This completion" is all the learner's activity on this lesson, on the [learning day](#rules) they completed it. A retry later that day belongs to it, so the rewards stay listed.
+- A repeat is activity on this lesson on a later learning day. A retry just after midnight, in the organization's time zone, is a repeat.
+- An answer counts for the lesson that its question comes from, wherever the learner gives it. An answer in the [course quiz](courses.md#course-quiz) or in [Review](learning-progress.md#resuming-and-reviewing) on a later day is therefore a repeat of that lesson.
+- The summary lists a repeat's own rewards: the daily star when the day is new, and a streak bonus when that day reaches one. It never lists the lesson reward.
+- The summary lists no reward that another lesson earned.
 - The listed rewards stay the same until the learner repeats the lesson.
+
+[Practice and progress](learning-progress.md#the-lesson-summary) says what the summary leads to.
 
 ## Who can see it
 
