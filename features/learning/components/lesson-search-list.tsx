@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { LessonListItem } from '@/features/learning/components/lesson-list'
-import { filterByTitle } from '@/features/learning/filter-by-title'
+import { filterByTitle } from '@/features/shared/filter-by-title'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { Input } from '@/features/shared/components/ui/input'
