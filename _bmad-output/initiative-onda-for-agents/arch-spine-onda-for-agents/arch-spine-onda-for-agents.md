@@ -20,7 +20,7 @@ companions:
 
 # Onda for agents architecture spine
 
-This spine binds the epics of [Onda for agents](../prd-onda-for-agents/prd-onda-for-agents.md): connect an agent (E14), lessons (E15), courses (E16) and accounts (E17). It adds to the [V1 spine](../../initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) and continues its decision numbers. The code was read on 2026-12-26. A [spike](spike-member-token.md) tested the token path and the pairing path on a local installation.
+This spine binds the epics of [Onda for agents](../prd-onda-for-agents/prd-onda-for-agents.md): work in Onda through an agent (E14: connect, lessons, courses) and manage members (E15). It adds to the [V1 spine](../../initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) and continues its decision numbers. The code was read on 2026-12-26. A [spike](spike-member-token.md) tested the token path and the pairing path on a local installation.
 
 ## Table of Contents
 
@@ -66,13 +66,13 @@ What the code holds today:
 
 | Signal | Epics | Settled by |
 | --- | --- | --- |
-| Every request must resolve the same member the same way. | E14, E15, E16, E17 | AD-15, AD-16 |
-| A handler and a screen must apply the same rule. | E15, E16 | AD-14 |
-| An installation can be older than the tool. | E14, E15, E16 | AD-17 |
-| An agent repeats a request after a timeout. | E15, E16 | Conventions |
-| A file is too large for a JSON request. | E15, E16 | AD-19 |
-| The skill must not go stale when commands are added. | E14, E15, E16 | AD-18 |
-| The starter course folder is a ready input format. | E15, E16 | Deferred |
+| Every request must resolve the same member the same way. | E14, E15 | AD-15, AD-16 |
+| A handler and a screen must apply the same rule. | E14 | AD-14 |
+| An installation can be older than the tool. | E14 | AD-17 |
+| An agent repeats a request after a timeout. | E14 | Conventions |
+| A file is too large for a JSON request. | E14 | AD-19 |
+| The skill must not go stale when commands are added. | E14 | AD-18 |
+| The starter course folder is a ready input format. | E14 | Deferred |
 
 ## Design paradigm and boundaries
 
@@ -189,11 +189,11 @@ Onda runs no model for this work. The agent belongs to the member and runs outsi
 
 ### AD-19 — A file goes to storage through a signed link
 
-- **Binds:** E15, E16
+- **Binds:** E14
 - **Prevents:** A file sent through the API as JSON. A file that plays before Onda has checked it.
 - **Rule:** The tool asks the API for a signed link, sends the file to storage, then asks the API to verify it. The link carries no sign-in.
 - **Rule:** A picture uses the three steps that slide pictures use today.
-- **Rule:** A video uses a resumable upload, as [ADR-0003](../../../docs/adr/0003-file-storage.md) requires for a large file. E15 designs it.
+- **Rule:** A video uses a resumable upload, as [ADR-0003](../../../docs/adr/0003-file-storage.md) requires for a large file. E14 designs it.
 - **Why:** Files stay private and verified, as in files follow the lesson (AD-8). Today's picture check reads the whole file into memory, which a video cannot afford.
 
 ## Consistency conventions
@@ -232,13 +232,13 @@ Nothing new enters the application. Versions come from `package.json` on 2026-12
 app/api/v1/
   pairings/           start a pairing, collect its session   (E14)
   session/            renew, sign out, who am I   (E14)
-  lessons/            (E15)
-  courses/            (E16)
+  lessons/            (E14)
+  courses/            (E14)
 app/…/pair/           the page where a member confirms a code   (E14)
 server/api/
   member-from-request.ts   verify the token, build the member client
   respond.ts               result shape and HTTP status
-features/courses/services/ new: functions over the Postgres functions, plus a new one to arrange a course (E16)
+features/courses/services/ new: functions over the Postgres functions, plus a new one to arrange a course (E14)
 cli/
   package.json
   src/
@@ -263,27 +263,27 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
 | Pairing and session operations | Planned | E14 | The `arch-epic` of E14 |
-| Lesson operations | Planned | E15 | The `arch-epic` of E15 |
-| Course operations | Planned | E16 | The `arch-epic` of E16 |
+| Lesson operations | Planned | E14 | The `arch-epic` of E14 |
+| Course operations | Planned | E14 | The `arch-epic` of E14 |
 | The tool's command list | Planned | E14 | The tool's own JSON description |
 
 ## Capability map
 
 | Epic | Where it lives | Governed by |
 | --- | --- | --- |
-| E14 Connect an agent | `app/api/v1/pairings/`, `app/api/v1/session/`, the confirmation page, `server/api/`, `cli/` | AD-14 to AD-18 |
-| E15 Write a lesson | `app/api/v1/lessons/`, `features/lessons/services/` | AD-14, AD-15, AD-17, AD-19 |
-| E16 Build a course | `app/api/v1/courses/`, new `features/courses/services/` | AD-14, AD-15, AD-17, AD-19 |
-| E17 Manage accounts | Stub | Open question below |
+| E14, connect | `app/api/v1/pairings/`, `app/api/v1/session/`, the confirmation page, `server/api/`, `cli/` | AD-14 to AD-18 |
+| E14, lessons | `app/api/v1/lessons/`, `features/lessons/services/` | AD-14, AD-15, AD-17, AD-19 |
+| E14, courses | `app/api/v1/courses/`, new `features/courses/services/` | AD-14, AD-15, AD-17, AD-19 |
+| E15 Manage accounts | Stub | Open question below |
 
 ## Explicitly deferred decisions
 
 | Decision | Owner | Revisit when |
 | --- | --- | --- |
 | Paths, fields and payloads of each operation | The `arch-epic` of each epic | That epic starts |
-| How the author writes a video source, a transcript and captions. No service exists yet. | E15 | E15 starts |
-| Size limits and checks for a video file, and whether an upload resumes | E15 | E15 starts |
-| Whether the tool reads the starter course folder as its input format | E15, E16 | E15 starts |
+| How the author writes a video source, a transcript and captions. No service exists yet. | E14 | E14 starts |
+| Size limits and checks for a video file, and whether an upload resumes | E14 | E14 starts |
+| Whether the tool reads the starter course folder as its input format | E14 | E14 starts |
 | The published name of the tool's package, and where a member gets it | E14 | Before the first release of the tool |
 | The fields of a pairing, the form of its code and how the tool polls | E14 | E14 starts |
 | A way for a member to see and end their tools' sessions from Onda (OQ-20) | Maintainer | A member asks for it |

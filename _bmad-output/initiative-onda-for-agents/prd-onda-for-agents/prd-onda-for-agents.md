@@ -47,8 +47,8 @@ The project can test both results itself. Every band below is a proposal that th
 
 | ID | Measure | Today | Passable | Good | Excellent | How to check | Epics |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| OKR-8 | **Course by agent** | Not possible | The maintainer's agent builds a course with the content of the starter course on a new installation: three lectures and eleven lessons. | One person outside the project team builds a three-lesson course from their own material within 60 minutes, with the guide alone. | Three of three such people succeed. | Watch each session. Time it from sign-in until the course is published. Include the person's checks and corrections. Read before the release. | E14, E15, E16 |
-| OKR-9 | **No hand edits** | Every video file and every change in [Manage a course](../../../docs/workflows/manage-course.md) | No lesson task needs the operator. | No task of a course owner needs the operator. | No admin task on a course needs the operator. | Count the tasks in the operator guide that still need a database edit. Read at each release. | E15, E16 |
+| OKR-8 | **Course by agent** | Not possible | The maintainer's agent builds a course with the content of the starter course on a new installation: three lectures and eleven lessons. | One person outside the project team builds a three-lesson course from their own material within 60 minutes, with the guide alone. | Three of three such people succeed. | Watch each session. Time it from sign-in until the course is published. Include the person's checks and corrections. Read before the release. | E14 |
+| OKR-9 | **No hand edits** | Every video file and every change in [Manage a course](../../../docs/workflows/manage-course.md) | No lesson task needs the operator. | No task of a course owner needs the operator. | No admin task on a course needs the operator. | Count the tasks in the operator guide that still need a database edit. Read at each release. | E14 |
 
 Counter-measure for course by agent (OKR-8): a lesson that breaks the [publication rules](../../../docs/features/lesson-publication.md#publication-rules) fails the session.
 
@@ -129,8 +129,8 @@ flowchart LR
 
 ## Journeys
 
-- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. The agent starts a pairing with an installation. The maintainer confirms its code in Onda, and the agent then acts as the maintainer (E14). The agent writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). The maintainer asks to open the course to everyone, and an admin approves. Every member can then learn the course.
-- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. The member confirms their agent's pairing code (E14). The agent writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
+- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. The agent starts a pairing with an installation. The maintainer confirms its code in Onda, and the agent then acts as the maintainer (E14). The agent writes each lesson as a draft and reads what the draft still lacks (E14). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E14). The maintainer asks to open the course to everyone, and an admin approves. Every member can then learn the course.
+- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. The member confirms their agent's pairing code (E14). The agent writes the draft with the video file and shares it (E14). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
 
 ```mermaid
 flowchart LR
@@ -147,43 +147,35 @@ flowchart LR
 | ID | Capability | Owning Epics | OKRs Moved |
 | --- | --- | --- | --- |
 | CAP-15 | **Agent access.** A member's agent acts in an installation as that member. | E14 | OKR-8 |
-| CAP-16 | **Lessons by agent.** Delivers lesson creation (CAP-2) of V1 without a form. | E15 | OKR-8, OKR-9 |
-| CAP-17 | **Courses by agent.** Delivers course assembly (CAP-8) and the management tasks of course audience (CAP-14) of V1. | E16 | OKR-8, OKR-9 |
-| CAP-18 | **Accounts by agent.** An admin looks up, invites, suspends and reactivates members. | E17 | — |
+| CAP-16 | **Lessons by agent.** Delivers lesson creation (CAP-2) of V1 without a form. | E14 | OKR-8, OKR-9 |
+| CAP-17 | **Courses by agent.** Delivers course assembly (CAP-8) and the management tasks of course audience (CAP-14) of V1. | E14 | OKR-8, OKR-9 |
+| CAP-18 | **Accounts by agent.** An admin looks up, invites, suspends and reactivates members. | E15 | — |
 
 ## Epic map
 
-Each epic ships its part of the API, the tool and the skill together.
+Each story ships its part of the API, the tool and the skill together.
 
-### E14: Connect an agent
+### E14: Work in Onda through an agent
 
-Owns agent access (CAP-15). A member connects the tool to an installation they name by confirming a pairing code in Onda, and signs the tool out.
-Check that the tool names the member and the installation's version, and that a signed-out tool can do nothing.
-Moves course by agent (OKR-8). Needs nothing from another epic.
+Owns agent access (CAP-15), lessons by agent (CAP-16) and courses by agent (CAP-17). It has three parts, built in this order.
 
-Saved for this epic: The tool takes the installation address at sign-in. An installation can be older than the tool.
+- **Connect.** A member connects the tool to an installation they name by confirming a pairing code in Onda, and signs the tool out. Check that the tool names the member and the installation's version, and that a signed-out tool can do nothing.
+- **Lessons.** An author's agent writes a draft lesson, learns what it lacks and shares it. Check that a lesson written through the tool passes the publication rules and plays on a phone.
+- **Courses.** An owner's agent creates a course, arranges lectures and lessons, and publishes it. An admin's agent does the admin tasks on a course. Check that every row of [Manage a course](../../../docs/workflows/manage-course.md) works through the tool, for the right person only.
 
-### E15: Write a lesson with an agent
+Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs nothing from another epic.
 
-Owns lessons by agent (CAP-16). An author's agent writes a draft lesson, learns what it lacks and shares it.
-Check that a lesson written through the tool passes the publication rules and plays on a phone.
-Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14.
+Saved for this epic: The tool takes the installation address at sign-in. An installation can be older than the tool. A video is a link or a file. People make the video with outside AI tools. The skill asks the member before it shares a lesson.
 
-Saved for this epic: A video is a link or a file. People make the video with outside AI tools. The skill asks the member before it shares a lesson.
-
-### E16: Build a course with an agent
-
-Owns courses by agent (CAP-17). An owner's agent creates a course, arranges lectures and lessons, and publishes it. An admin's agent does the admin tasks.
-Check that every row of [Manage a course](../../../docs/workflows/manage-course.md) works through the tool, for the right person only.
-Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14, and E15 for lessons to place.
-
-### E17: Manage accounts with an agent
+### E15: Manage members with an agent
 
 Owns accounts by agent (CAP-18). An admin's agent looks up members, invites a person, and suspends or reactivates a member.
 Check that only an admin can do these tasks, and that a suspended member loses access at the next check.
 Moves no goal. Needs E14.
 
-**First epic: E14.** The other epics need its sign-in.
+**First epic: E14.** E15 needs its sign-in.
+
+The first draft of this map had four epics, E14 to E17. On 2026-12-26 the maintainer joined the first three into E14, and accounts became E15. The numbers E16 and E17 are not used.
 
 ## Deferred decisions and risks
 

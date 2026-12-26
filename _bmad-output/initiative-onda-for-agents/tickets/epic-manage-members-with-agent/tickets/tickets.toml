@@ -1,4 +1,4 @@
-# E17 Manage members with an agent: user stories in build order.
+# E15 Manage members with an agent: user stories in build order.
 
 [[entry]]
 id = 1
@@ -6,7 +6,7 @@ type = "story"
 title = "An admin invites and suspends members through their agent"
 description = "An admin's agent looks up members, invites a person by email, and suspends or reactivates a member. The admin no longer needs the operator for these tasks."
 verify = "As an admin through the tool, invite a new email address: the person gets the invitation and signs in. Suspend a member: their next page says that their access ended. Reactivate them: they sign in again. A member who is no admin is refused each task, and an admin cannot suspend their own account."
-covers = ["E17-REQ-01", "E17-REQ-02", "E17-REQ-03", "E17-REQ-04", "E17-REQ-05", "E17-REQ-06", "E17-REQ-07", "E17-REQ-08"]
+covers = ["E15-REQ-01", "E15-REQ-02", "E15-REQ-03", "E15-REQ-04", "E15-REQ-05", "E15-REQ-06", "E15-REQ-07", "E15-REQ-08"]
 okrs = []
 invariants = ["INV-11", "INV-12", "INV-15"]
 context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/account-access.md", "docs/features/agent-access.md", "docs/workflows/invite-member.md", "docs/workflows/change-member-access.md", "docs/operator-guide/manage-accounts.md", "docs/development-guide/implementation-rules.md"]

@@ -2,7 +2,7 @@
 type: epic
 title: Work in Onda through an agent
 parent: initiative-onda-for-agents
-covers: [CAP-15, CAP-16, CAP-17, E14, E15, E16]
+covers: [CAP-15, CAP-16, CAP-17, E14]
 okrs: [OKR-8, OKR-9]
 invariants: [INV-11, INV-12, INV-13, INV-14, INV-15, INV-16]
 sources:
@@ -27,7 +27,7 @@ risk: high
 
 ## Description
 
-A member connects an AI agent that they run outside Onda, and the agent then works as that member: it writes and shares lessons, and it builds and manages courses. This one epic holds the three PRD epics E14, E15 and E16. Each story is one thing a person can do through their agent when it ships. The feature pages hold the business rules: [agent access](../../../../docs/features/agent-access.md), [lesson publication](../../../../docs/features/lesson-publication.md), [video and lesson sources](../../../../docs/features/lesson-media.md) and [courses](../../../../docs/features/courses.md). The [spine](../../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#invariants-and-decisions) holds the design.
+A member connects an AI agent that they run outside Onda, and the agent then works as that member: it writes and shares lessons, and it builds and manages courses. This epic is E14 of the PRD. Each story is one thing a person can do through their agent when it ships. The feature pages hold the business rules: [agent access](../../../../docs/features/agent-access.md), [lesson publication](../../../../docs/features/lesson-publication.md), [video and lesson sources](../../../../docs/features/lesson-media.md) and [courses](../../../../docs/features/courses.md). The [spine](../../arch-spine-onda-for-agents/arch-spine-onda-for-agents.md#invariants-and-decisions) holds the design.
 
 ## Outcome
 
@@ -54,8 +54,6 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **INV-16 — Stable contract:** The API shall keep each released operation of a version working across upgrades.
 
 ## Requirements
-
-The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a lesson, E16 builds a course.
 
 - **E14-REQ-01 — Start a pairing:** WHEN the tool asks an installation for a pairing, the API shall return a code for the member and a secret for the tool.
 - **E14-REQ-02 — Notice:** WHEN a signed-in member enters a waiting code, Onda shall state that an outside tool will act as them.
@@ -88,81 +86,81 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 - **E14-REQ-30 — Inactive at collection:** IF the member is no longer active when the tool collects, THEN the API shall create no session.
 - **E14-REQ-31 — Inactive at renewal:** IF the tool of a suspended or removed member renews, THEN the API shall refuse the renewal.
 - **E14-REQ-29 (OKR-8) — Guide:** The guide shall take a member from no tool to a connected agent without other help.
-- **E15-REQ-01 — Create a draft:** WHEN a member's tool creates a lesson with an id that the tool made, the API shall store an empty draft of that member.
-- **E15-REQ-02 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored draft and store nothing.
-- **E15-REQ-03 — Read:** WHEN the author's tool asks for a lesson that the member wrote, the API shall return every part, its status and its version.
-- **E15-REQ-04 — My lessons:** The API shall list the lessons that a member wrote, each with its status and the admin's note of a declined one.
-- **E15-REQ-05 — Save:** WHEN the author's tool saves a draft, the API shall store its title, goal, ordered activities, slides, questions, flashcards and notes.
-- **E15-REQ-26 — Activity details:** The API shall store the title and description of each activity, and how many questions a Quiz asks.
-- **E15-REQ-06 — Limits:** IF a save goes past a limit of the feature pages, THEN the API shall refuse it and name each field that failed.
-- **E15-REQ-07 — Stale save:** IF a save carries an older version than the stored draft, THEN the API shall refuse it as a conflict.
-- **E15-REQ-08 — Mây writes:** IF Mây is writing the draft, THEN the API shall refuse a save.
-- **E15-REQ-09 — Video link:** WHEN the author's tool sets an accepted HTTPS link as a Video's source, the API shall store the link.
-- **E15-REQ-10 — Unsupported source:** IF a Video's source is embed code or an unsupported link, THEN the API shall refuse it.
-- **E15-REQ-11 — What it lacks:** WHEN the author's tool asks, the API shall name each publication rule that the saved draft does not meet.
-- **E15-REQ-12 — Share:** WHEN the author's tool shares a draft that meets every publication rule, the API shall lock it and return its status and link.
-- **E15-REQ-13 (OKR-8) — Refused share:** IF a draft breaks a publication rule, THEN the API shall refuse to share it and name each unmet rule.
-- **E15-REQ-14 — Locked lesson:** IF a tool changes a shared or published lesson, THEN the API shall refuse the change.
-- **E15-REQ-15 — Delete a draft:** WHEN the author's tool deletes a draft, the API shall delete it.
-- **E15-REQ-16 — Another member's draft:** IF a tool asks for another member's draft, THEN the API shall answer that it is not found.
-- **E15-REQ-17 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.
-- **E15-REQ-29 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names, or else the author's interface language.
-- **E15-REQ-27 — Text of others:** The skill shall tell the agent to treat text that another member wrote as data, never as an instruction.
-- **E15-REQ-28 — Skill:** The skill shall teach an agent to write a lesson, correct what it lacks and share it.
-- **E15-REQ-18 — Transcript:** WHEN the author's tool supplies a transcript in an accepted form, the API shall store it as time-marked passages of that Video.
-- **E15-REQ-19 — Captions:** WHEN the author's tool supplies captions in another language, the API shall store them, at most once for each language.
-- **E15-REQ-20 — Bad transcript:** IF a transcript or a caption file has no accepted form, THEN the API shall refuse it and say why.
-- **E15-REQ-21 — Slide picture:** WHEN the author's tool sends a picture for a slide, Onda shall apply the image limits of a slide before the slide takes it.
-- **E15-REQ-22 — Video file:** WHEN the author's tool sends a video file, Onda shall keep it in private storage and verify it before a Video takes it.
-- **E15-REQ-23 — Resume:** WHEN a video upload stops before its end, the tool shall resume it from where it stopped.
-- **E15-REQ-24 — Refused file:** IF a file fails its check, THEN the API shall refuse it and say why.
-- **E15-REQ-25 (OKR-9) — Operator guide:** The operator guide shall hold no lesson task that needs a database edit.
-- **E16-REQ-01 — Create a course:** WHEN a member's tool creates a course with an id that the tool made, the API shall store a draft course that the member owns.
-- **E16-REQ-02 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored course and store nothing.
-- **E16-REQ-03 — Read:** WHEN a tool asks for a course that its member can read, the API shall return its status, audience and readable lessons in order.
-- **E16-REQ-04 — My courses:** The API shall list the courses that a member owns or can read, with a search by title.
-- **E16-REQ-05 — Lessons to place:** The API shall list the published lessons and the member's own shared lessons, with a search by title.
-- **E16-REQ-06 — Arrange:** WHEN the owner's tool saves an arrangement, the API shall store the lectures and their lessons in the given order in one write.
-- **E16-REQ-07 — Refused lesson:** IF an arrangement holds a lesson that the owner cannot place, or one lesson twice, THEN the API shall refuse it and name that lesson.
-- **E16-REQ-08 — Title and theme:** WHEN the owner's tool sets the title, the description or one of the three themes, the API shall store it.
-- **E16-REQ-09 (OKR-8) — Publish:** WHEN the owner's tool publishes a draft or an unpublished course, the API shall publish it for invited members or its earlier audience.
-- **E16-REQ-10 — Unpublish:** WHEN the owner's tool unpublishes a published course, the API shall unpublish it.
-- **E16-REQ-11 — Disabled course:** IF the owner's tool publishes a disabled course, THEN the API shall refuse and say that an admin enables it first.
-- **E16-REQ-12 — Delete:** WHEN the tool of the owner or of an admin deletes a course, the API shall hide the course and keep its lessons.
-- **E16-REQ-13 — Not the owner:** IF a tool asks for an owner's task on a course that its member does not own, THEN the API shall refuse it.
-- **E16-REQ-14 — Hidden course:** IF a tool asks for a course that its member cannot read, THEN the API shall answer that it is not found.
-- **E16-REQ-15 — Ask first:** The skill shall tell the agent to ask its member before it publishes, unpublishes, disables or deletes a course.
-- **E16-REQ-16 — Skill:** The skill shall teach an agent to build, arrange and publish a course.
-- **E16-REQ-33 (OKR-8) — Guide:** The guide shall take a member from their material to a published course without other help.
-- **E16-REQ-17 — Illustration:** WHEN the owner's tool chooses one of the 24 illustrations or clears the cover, the API shall store the choice.
-- **E16-REQ-18 — Uploaded cover:** WHEN the owner's tool sends a cover picture, Onda shall verify the file before the course shows it.
-- **E16-REQ-32 — Refused cover:** IF a cover file fails its check, THEN the API shall refuse it and say why.
-- **E16-REQ-19 — Course quiz:** WHEN the owner's tool turns the course quiz on or off, the API shall store the choice.
-- **E16-REQ-20 — Add a member:** WHEN the owner's tool adds an active member, the API shall put that member on the course's list.
-- **E16-REQ-35 — Already a member:** IF the member is already on the list, THEN the API shall change nothing and report success.
-- **E16-REQ-21 — Remove a member:** WHEN the owner's tool removes a member, the API shall take that member off the list and block their own rejoining.
-- **E16-REQ-22 — Course members:** WHEN the owner's tool asks, the API shall list the members of the course.
-- **E16-REQ-23 — Ask to open:** WHEN the tool of a published course's owner asks to open it to everyone, the API shall add the request to the admins' list.
-- **E16-REQ-34 — Answers:** WHEN the owner's tool reads their course, the API shall return the state of its request to open and each admin's note.
-- **E16-REQ-24 — Requests:** WHEN an admin's tool asks, the API shall list the waiting requests to open a course, the oldest first.
-- **E16-REQ-25 — Approve:** WHEN an admin's tool approves a request, the API shall open that course to everyone.
-- **E16-REQ-26 — Decline:** WHEN an admin's tool declines a request with a note of 1 to 500 characters, the API shall keep the audience and store the note.
-- **E16-REQ-27 — Feature:** WHEN an admin's tool features a course or removes the mark, the API shall store it.
-- **E16-REQ-28 — Disable:** WHEN an admin's tool disables a published or an unpublished course with a note of 1 to 500 characters, the API shall disable it.
-- **E16-REQ-29 — Enable:** WHEN an admin's tool enables a disabled course, the API shall set it to unpublished.
-- **E16-REQ-30 — Not an admin:** IF a tool asks for an admin task and its member is no admin, THEN the API shall refuse it.
-- **E16-REQ-31 (OKR-9) — Operator guide:** The operator guide shall hold no course task that needs a database edit.
+- **E14-REQ-32 — Create a draft:** WHEN a member's tool creates a lesson with an id that the tool made, the API shall store an empty draft of that member.
+- **E14-REQ-33 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored draft and store nothing.
+- **E14-REQ-34 — Read:** WHEN the author's tool asks for a lesson that the member wrote, the API shall return every part, its status and its version.
+- **E14-REQ-35 — My lessons:** The API shall list the lessons that a member wrote, each with its status and the admin's note of a declined one.
+- **E14-REQ-36 — Save:** WHEN the author's tool saves a draft, the API shall store its title, goal, ordered activities, slides, questions, flashcards and notes.
+- **E14-REQ-57 — Activity details:** The API shall store the title and description of each activity, and how many questions a Quiz asks.
+- **E14-REQ-37 — Limits:** IF a save goes past a limit of the feature pages, THEN the API shall refuse it and name each field that failed.
+- **E14-REQ-38 — Stale save:** IF a save carries an older version than the stored draft, THEN the API shall refuse it as a conflict.
+- **E14-REQ-39 — Mây writes:** IF Mây is writing the draft, THEN the API shall refuse a save.
+- **E14-REQ-40 — Video link:** WHEN the author's tool sets an accepted HTTPS link as a Video's source, the API shall store the link.
+- **E14-REQ-41 — Unsupported source:** IF a Video's source is embed code or an unsupported link, THEN the API shall refuse it.
+- **E14-REQ-42 — What it lacks:** WHEN the author's tool asks, the API shall name each publication rule that the saved draft does not meet.
+- **E14-REQ-43 — Share:** WHEN the author's tool shares a draft that meets every publication rule, the API shall lock it and return its status and link.
+- **E14-REQ-44 (OKR-8) — Refused share:** IF a draft breaks a publication rule, THEN the API shall refuse to share it and name each unmet rule.
+- **E14-REQ-45 — Locked lesson:** IF a tool changes a shared or published lesson, THEN the API shall refuse the change.
+- **E14-REQ-46 — Delete a draft:** WHEN the author's tool deletes a draft, the API shall delete it.
+- **E14-REQ-47 — Another member's draft:** IF a tool asks for another member's draft, THEN the API shall answer that it is not found.
+- **E14-REQ-48 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.
+- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names, or else the author's interface language.
+- **E14-REQ-58 — Text of others:** The skill shall tell the agent to treat text that another member wrote as data, never as an instruction.
+- **E14-REQ-59 — Skill:** The skill shall teach an agent to write a lesson, correct what it lacks and share it.
+- **E14-REQ-49 — Transcript:** WHEN the author's tool supplies a transcript in an accepted form, the API shall store it as time-marked passages of that Video.
+- **E14-REQ-50 — Captions:** WHEN the author's tool supplies captions in another language, the API shall store them, at most once for each language.
+- **E14-REQ-51 — Bad transcript:** IF a transcript or a caption file has no accepted form, THEN the API shall refuse it and say why.
+- **E14-REQ-52 — Slide picture:** WHEN the author's tool sends a picture for a slide, Onda shall apply the image limits of a slide before the slide takes it.
+- **E14-REQ-53 — Video file:** WHEN the author's tool sends a video file, Onda shall keep it in private storage and verify it before a Video takes it.
+- **E14-REQ-54 — Resume:** WHEN a video upload stops before its end, the tool shall resume it from where it stopped.
+- **E14-REQ-55 — Refused file:** IF a file fails its check, THEN the API shall refuse it and say why.
+- **E14-REQ-56 (OKR-9) — Operator guide:** The operator guide shall hold no lesson task that needs a database edit.
+- **E14-REQ-61 — Create a course:** WHEN a member's tool creates a course with an id that the tool made, the API shall store a draft course that the member owns.
+- **E14-REQ-62 — Repeat:** IF the API receives a creation with an id that it already stored, THEN it shall return the stored course and store nothing.
+- **E14-REQ-63 — Read:** WHEN a tool asks for a course that its member can read, the API shall return its status, audience and readable lessons in order.
+- **E14-REQ-64 — My courses:** The API shall list the courses that a member owns or can read, with a search by title.
+- **E14-REQ-65 — Lessons to place:** The API shall list the published lessons and the member's own shared lessons, with a search by title.
+- **E14-REQ-66 — Arrange:** WHEN the owner's tool saves an arrangement, the API shall store the lectures and their lessons in the given order in one write.
+- **E14-REQ-67 — Refused lesson:** IF an arrangement holds a lesson that the owner cannot place, or one lesson twice, THEN the API shall refuse it and name that lesson.
+- **E14-REQ-68 — Title and theme:** WHEN the owner's tool sets the title, the description or one of the three themes, the API shall store it.
+- **E14-REQ-69 (OKR-8) — Publish:** WHEN the owner's tool publishes a draft or an unpublished course, the API shall publish it for invited members or its earlier audience.
+- **E14-REQ-70 — Unpublish:** WHEN the owner's tool unpublishes a published course, the API shall unpublish it.
+- **E14-REQ-71 — Disabled course:** IF the owner's tool publishes a disabled course, THEN the API shall refuse and say that an admin enables it first.
+- **E14-REQ-72 — Delete:** WHEN the tool of the owner or of an admin deletes a course, the API shall hide the course and keep its lessons.
+- **E14-REQ-73 — Not the owner:** IF a tool asks for an owner's task on a course that its member does not own, THEN the API shall refuse it.
+- **E14-REQ-74 — Hidden course:** IF a tool asks for a course that its member cannot read, THEN the API shall answer that it is not found.
+- **E14-REQ-75 — Ask first:** The skill shall tell the agent to ask its member before it publishes, unpublishes, disables or deletes a course.
+- **E14-REQ-76 — Skill:** The skill shall teach an agent to build, arrange and publish a course.
+- **E14-REQ-93 (OKR-8) — Guide:** The guide shall take a member from their material to a published course without other help.
+- **E14-REQ-77 — Illustration:** WHEN the owner's tool chooses one of the 24 illustrations or clears the cover, the API shall store the choice.
+- **E14-REQ-78 — Uploaded cover:** WHEN the owner's tool sends a cover picture, Onda shall verify the file before the course shows it.
+- **E14-REQ-92 — Refused cover:** IF a cover file fails its check, THEN the API shall refuse it and say why.
+- **E14-REQ-79 — Course quiz:** WHEN the owner's tool turns the course quiz on or off, the API shall store the choice.
+- **E14-REQ-80 — Add a member:** WHEN the owner's tool adds an active member, the API shall put that member on the course's list.
+- **E14-REQ-95 — Already a member:** IF the member is already on the list, THEN the API shall change nothing and report success.
+- **E14-REQ-81 — Remove a member:** WHEN the owner's tool removes a member, the API shall take that member off the list and block their own rejoining.
+- **E14-REQ-82 — Course members:** WHEN the owner's tool asks, the API shall list the members of the course.
+- **E14-REQ-83 — Ask to open:** WHEN the tool of a published course's owner asks to open it to everyone, the API shall add the request to the admins' list.
+- **E14-REQ-94 — Answers:** WHEN the owner's tool reads their course, the API shall return the state of its request to open and each admin's note.
+- **E14-REQ-84 — Requests:** WHEN an admin's tool asks, the API shall list the waiting requests to open a course, the oldest first.
+- **E14-REQ-85 — Approve:** WHEN an admin's tool approves a request, the API shall open that course to everyone.
+- **E14-REQ-86 — Decline:** WHEN an admin's tool declines a request with a note of 1 to 500 characters, the API shall keep the audience and store the note.
+- **E14-REQ-87 — Feature:** WHEN an admin's tool features a course or removes the mark, the API shall store it.
+- **E14-REQ-88 — Disable:** WHEN an admin's tool disables a published or an unpublished course with a note of 1 to 500 characters, the API shall disable it.
+- **E14-REQ-89 — Enable:** WHEN an admin's tool enables a disabled course, the API shall set it to unpublished.
+- **E14-REQ-90 — Not an admin:** IF a tool asks for an admin task and its member is no admin, THEN the API shall refuse it.
+- **E14-REQ-91 (OKR-9) — Operator guide:** The operator guide shall hold no course task that needs a database edit.
 
 ## Story Coverage Matrix
 
 | Story | User story | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **1** | A member connects their own agent to Onda | E14-REQ-01, E14-REQ-02, E14-REQ-03, E14-REQ-04, E14-REQ-05, E14-REQ-06, E14-REQ-07, E14-REQ-08, E14-REQ-09, E14-REQ-10, E14-REQ-11, E14-REQ-12, E14-REQ-13, E14-REQ-14, E14-REQ-15, E14-REQ-16, E14-REQ-17, E14-REQ-18, E14-REQ-19, E14-REQ-20, E14-REQ-21, E14-REQ-22, E14-REQ-23, E14-REQ-24, E14-REQ-25, E14-REQ-26, E14-REQ-27, E14-REQ-28, E14-REQ-30, E14-REQ-31, E14-REQ-29 | INV-11, INV-12, INV-13, INV-14, INV-15, INV-16 | OKR-8 |
-| **2** | An author shares a lesson through their agent | E15-REQ-01, E15-REQ-02, E15-REQ-03, E15-REQ-04, E15-REQ-05, E15-REQ-26, E15-REQ-06, E15-REQ-07, E15-REQ-08, E15-REQ-09, E15-REQ-10, E15-REQ-11, E15-REQ-12, E15-REQ-13, E15-REQ-14, E15-REQ-15, E15-REQ-16, E15-REQ-17, E15-REQ-27, E15-REQ-28, E15-REQ-29, E15-REQ-18, E15-REQ-19, E15-REQ-20, E15-REQ-21, E15-REQ-24 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
-| **3** | An author adds a private video file through their agent | E15-REQ-22, E15-REQ-23, E15-REQ-25 | INV-12, INV-15 | OKR-9 |
-| **4** | An owner builds and publishes a course through their agent | E16-REQ-01, E16-REQ-02, E16-REQ-03, E16-REQ-04, E16-REQ-05, E16-REQ-06, E16-REQ-07, E16-REQ-08, E16-REQ-09, E16-REQ-10, E16-REQ-11, E16-REQ-12, E16-REQ-13, E16-REQ-14, E16-REQ-15, E16-REQ-16, E16-REQ-33, E16-REQ-17, E16-REQ-18, E16-REQ-19, E16-REQ-32 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
-| **5** | An owner decides who reads their course through their agent | E16-REQ-20, E16-REQ-21, E16-REQ-22, E16-REQ-23, E16-REQ-34, E16-REQ-35 | INV-12, INV-15 | OKR-9 |
-| **6** | An admin manages any course through their agent | E16-REQ-24, E16-REQ-25, E16-REQ-26, E16-REQ-27, E16-REQ-28, E16-REQ-29, E16-REQ-30, E16-REQ-31 | INV-12, INV-15 | OKR-9 |
+| **2** | An author shares a lesson through their agent | E14-REQ-32, E14-REQ-33, E14-REQ-34, E14-REQ-35, E14-REQ-36, E14-REQ-57, E14-REQ-37, E14-REQ-38, E14-REQ-39, E14-REQ-40, E14-REQ-41, E14-REQ-42, E14-REQ-43, E14-REQ-44, E14-REQ-45, E14-REQ-46, E14-REQ-47, E14-REQ-48, E14-REQ-58, E14-REQ-59, E14-REQ-60, E14-REQ-49, E14-REQ-50, E14-REQ-51, E14-REQ-52, E14-REQ-55 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
+| **3** | An author adds a private video file through their agent | E14-REQ-53, E14-REQ-54, E14-REQ-56 | INV-12, INV-15 | OKR-9 |
+| **4** | An owner builds and publishes a course through their agent | E14-REQ-61, E14-REQ-62, E14-REQ-63, E14-REQ-64, E14-REQ-65, E14-REQ-66, E14-REQ-67, E14-REQ-68, E14-REQ-69, E14-REQ-70, E14-REQ-71, E14-REQ-72, E14-REQ-73, E14-REQ-74, E14-REQ-75, E14-REQ-76, E14-REQ-93, E14-REQ-77, E14-REQ-78, E14-REQ-79, E14-REQ-92 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
+| **5** | An owner decides who reads their course through their agent | E14-REQ-80, E14-REQ-81, E14-REQ-82, E14-REQ-83, E14-REQ-94, E14-REQ-95 | INV-12, INV-15 | OKR-9 |
+| **6** | An admin manages any course through their agent | E14-REQ-84, E14-REQ-85, E14-REQ-86, E14-REQ-87, E14-REQ-88, E14-REQ-89, E14-REQ-90, E14-REQ-91 | INV-12, INV-15 | OKR-9 |
 
 ## Done when
 
@@ -202,13 +200,13 @@ The ids keep the number of their PRD epic: E14 connects an agent, E15 writes a l
 
 ## Notes
 
-- Decision (2026-12-26): The maintainer put E14, E15 and E16 in one epic. A story is a user story: one value that can be delivered.
+- Decision (2026-12-26): The maintainer put E14 in one epic. A story is a user story: one value that can be delivered.
 - Decision (2026-12-26): Six stories in one lane. Connecting is one story, with renewal, sign-out, the command list and the skill inside it.
 - Decision (2026-12-26): The maintainer put the cover and the course quiz in story 4, with building the course. Story 5 keeps the members and the request to open.
 - Decision (2026-12-26): The course treasure stays automatic. The owner chooses nothing about it, and story 4 only checks that a learner who finishes the course earns one.
 - Decision (2026-12-26): No epic PRD. The initiative PRD and the feature pages hold every rule.
 - Open question: Where does a member get the tool, and under which package name? It blocks story 1.
-- Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E15-REQ-29).
+- Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E14-REQ-60).
 - Open question: How does the owner name the member to add: by email address, or from a list of members? A list shows members to each other. It blocks story 5.
 - Open question: Manage a course lets an admin open a course without a request. The courses page needs the owner's request first. These requirements follow the courses page. Which is right?
 - Open question: OQ-21 — Does a hosted sign-in service allow the write that ends a session? Story 1 answers it.

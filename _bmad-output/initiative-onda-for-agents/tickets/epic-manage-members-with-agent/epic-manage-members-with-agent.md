@@ -2,7 +2,7 @@
 type: epic
 title: Manage members with an agent
 parent: initiative-onda-for-agents
-covers: [CAP-18, E17]
+covers: [CAP-18, E15]
 okrs: []
 invariants: [INV-11, INV-12, INV-15, INV-16]
 sources:
@@ -36,20 +36,20 @@ An admin brings a person into Onda and ends a member's access without the operat
 
 ## Requirements
 
-- **E17-REQ-01 — Members:** WHEN an admin's tool asks, the API shall list the members with their status and role, with a search by name or email.
-- **E17-REQ-02 — Invite:** WHEN an admin's tool invites an email address, Onda shall send that person the invitation that the operator's invitation sends today.
-- **E17-REQ-03 — Known address:** IF the address already has an account, THEN the API shall refuse the invitation and say so.
-- **E17-REQ-04 — Suspend:** WHEN an admin's tool suspends a member, Onda shall end that member's access at their next request.
-- **E17-REQ-05 — Reactivate:** WHEN an admin's tool reactivates a suspended member, Onda shall restore that member's access.
-- **E17-REQ-06 — Own account:** IF an admin's tool suspends its own member, THEN the API shall refuse it.
-- **E17-REQ-07 — Not an admin:** IF a tool asks for an account task and its member is no admin, THEN the API shall refuse it.
-- **E17-REQ-08 — Ask first:** The skill shall tell the agent to ask its member before it invites or suspends anyone.
+- **E15-REQ-01 — Members:** WHEN an admin's tool asks, the API shall list the members with their status and role, with a search by name or email.
+- **E15-REQ-02 — Invite:** WHEN an admin's tool invites an email address, Onda shall send that person the invitation that the operator's invitation sends today.
+- **E15-REQ-03 — Known address:** IF the address already has an account, THEN the API shall refuse the invitation and say so.
+- **E15-REQ-04 — Suspend:** WHEN an admin's tool suspends a member, Onda shall end that member's access at their next request.
+- **E15-REQ-05 — Reactivate:** WHEN an admin's tool reactivates a suspended member, Onda shall restore that member's access.
+- **E15-REQ-06 — Own account:** IF an admin's tool suspends its own member, THEN the API shall refuse it.
+- **E15-REQ-07 — Not an admin:** IF a tool asks for an account task and its member is no admin, THEN the API shall refuse it.
+- **E15-REQ-08 — Ask first:** The skill shall tell the agent to ask its member before it invites or suspends anyone.
 
 ## Story Coverage Matrix
 
 | Story | User story | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** | An admin invites and suspends members through their agent | E17-REQ-01, E17-REQ-02, E17-REQ-03, E17-REQ-04, E17-REQ-05, E17-REQ-06, E17-REQ-07, E17-REQ-08 | INV-11, INV-12, INV-15, INV-16 | None |
+| **1** | An admin invites and suspends members through their agent | E15-REQ-01, E15-REQ-02, E15-REQ-03, E15-REQ-04, E15-REQ-05, E15-REQ-06, E15-REQ-07, E15-REQ-08 | INV-11, INV-12, INV-15, INV-16 | None |
 
 ## Done when
 
