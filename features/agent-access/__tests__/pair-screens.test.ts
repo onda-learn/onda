@@ -17,7 +17,9 @@ describe('pairing screen', () => {
     const html = render('enter')
     const input = html.match(/<input[^>]*name="code"[^>]*>/)?.[0] ?? ''
     expect(input).toContain('autoComplete="off"')
-    expect(input).not.toContain('value=')
+    expect(input).not.toMatch(/value="[^"]/)
+    expect(input).toContain('inputMode="text"')
+    expect(html.match(/data-slot="input-otp-slot"/g)).toHaveLength(8)
     expect(html).not.toContain(text(en.pair.noticeTitle))
   })
 

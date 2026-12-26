@@ -3,9 +3,9 @@
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
+import { CodeField } from '@/features/shared/components/code-field'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
-import { TextField } from '@/features/shared/components/text-field'
 
 export type PairStatus =
   | 'enter'
@@ -78,14 +78,7 @@ function CodeForm({
             {t('refused')}
           </StateNotice>
         )}
-        <TextField
-          label={t('code')}
-          name="code"
-          autoComplete="off"
-          autoFocus
-          disabled={busy}
-          invalid={status === 'refused'}
-        />
+        <CodeField kind="letters" label={t('code')} name="code" disabled={busy} invalid={status === 'refused'} />
       </div>
       <Footer>
         <PrimaryAction submit disabled={busy}>

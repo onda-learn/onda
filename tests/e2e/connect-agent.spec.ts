@@ -22,8 +22,17 @@ async function post(request: APIRequestContext, path: string, data: object) {
   return (await response.json()).data
 }
 
-async function enterCode(page: Page, code: string) {
-  await page.getByRole('textbox', { name: m('pair.code') }).fill(code)
+async function enterCode(page: Page, code: string, how: 'type' | 'paste') {
+  const field = page.getByRole('textbox', { name: m('pair.code') })
+  if (how === 'type') await field.pressSequentially(code)
+  else {
+    await field.evaluate((input, text) => {
+      const clipboardData = new DataTransfer()
+      clipboardData.setData('text/plain', text)
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+    }, code)
+  }
+  await expect(field).toHaveValue(code.replace('-', ''))
   await page.getByRole('button', { name: m('pair.submit') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.noticeTitle') })).toBeVisible()
   await expect(page.getByText(seedAccounts.member.displayName)).toBeVisible()
@@ -34,7 +43,7 @@ test('a member connects an agent from the profile, and declines a second one', a
   const first = await post(request, 'pairings', {})
   await page.goto('/profile')
   await page.getByRole('link', { name: m('pair.title') }).click()
-  await enterCode(page, first.code.toLowerCase())
+  await enterCode(page, first.code.toLowerCase(), 'type')
   await page.getByRole('button', { name: m('pair.connect') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.connectedTitle') })).toBeVisible()
 
@@ -47,7 +56,7 @@ test('a member connects an agent from the profile, and declines a second one', a
 
   const second = await post(request, 'pairings', {})
   await page.goto(second.path)
-  await enterCode(page, second.code)
+  await enterCode(page, second.code, 'paste')
   await page.getByRole('button', { name: m('pair.decline') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('pair.declinedTitle') })).toBeVisible()
   expect((await post(request, 'pairings/collect', { secret: second.secret })).status).toBe('declined')
