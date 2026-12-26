@@ -1,5 +1,11 @@
 import { createHash, randomBytes, randomInt } from 'node:crypto'
-import { createClient, isAuthApiError, type Session, type SupabaseClient } from '@supabase/supabase-js'
+import {
+  createClient,
+  isAuthApiError,
+  isAuthSessionMissingError,
+  type Session,
+  type SupabaseClient,
+} from '@supabase/supabase-js'
 import { fail, ok, type Result } from '@/server/result'
 import { supabaseSettings } from '@/server/settings/supabase'
 import type { Database } from '@/server/supabase/database.types'
@@ -10,8 +16,8 @@ export type PairingAnswer = 'check' | 'confirm' | 'decline'
 export type ToolSession = { accessToken: string; refreshToken: string; expiresAt: string; endsAt: string }
 type Service = SupabaseClient<Database>
 
-// Without vowels a code never spells a word.
-const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ'
+// Without vowels a code never spells a word. A Vietnamese Telex keyboard rewrites w and dd.
+const LETTERS = 'BCFGHJKLMNPQRSTVXZ'
 const SESSION_DAYS = 30
 // Only these mean the sign-in is gone. The tool deletes it on `unauthenticated`, so an outage must not answer that.
 const SIGN_IN_GONE = new Set([
@@ -179,5 +185,5 @@ export async function renewSession(service: Service, refreshToken: string): Prom
 // Ends the session of this token and no other one of the member.
 export async function endSession(service: Service, accessToken: string): Promise<Result<Record<string, never>>> {
   const { error } = await service.auth.admin.signOut(accessToken, 'local')
-  return error ? failure('end session', error) : ok({})
+  return error && !isAuthSessionMissingError(error) ? failure('end session', error) : ok({})
 }

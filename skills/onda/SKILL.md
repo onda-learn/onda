@@ -25,7 +25,7 @@ Run `onda session show` first. When it names the person, they are connected alre
 1. Ask the person for the address of their Onda if you do not know it. Never guess one.
 2. Run `onda connect start <address>`. It returns at once with a code and a page.
 3. Show the person the code and the page. Ask them to sign in to Onda in their browser, enter the code there and confirm.
-4. Run `onda connect finish`. It waits up to 90 seconds. While the status is `waiting`, run it again.
+4. Run the command that `next` holds: `onda connect finish --at <address>`. It waits up to 90 seconds. While the status is `waiting`, run it again.
 5. Tell the person whose name came back, and on which installation.
 
 A code works once, for 10 minutes. When Onda refuses it, start again from step 2. When the person declined, stop.

@@ -263,11 +263,12 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 
 - **Binds:** 14.1
 - **Prevents:** One member blocking another. A new code that is refused because of an old mistake.
-- **Rule:** A code has eight letters from `BCDFGHJKLMNPQRSTVWXZ`, shown as `XXXX-XXXX`. Onda ignores case, spaces and the hyphen.
+- **Rule:** A code has eight letters from `BCFGHJKLMNPQRSTVXZ`, shown as `XXXX-XXXX`. Onda ignores case, spaces and the hyphen.
 - **Rule:** A wrong entry adds one for that member on every waiting pairing.
 - **Rule:** Onda refuses a code to a member who has five wrong entries on its pairing.
 - **Rule:** Every refusal of a code reads the same.
-- **Why:** A wrong code names no pairing. A pairing that starts later starts at zero, so connecting again works, as the workflow says.
+- **Rule:** A repeated confirmation by the same member succeeds, and that member can still decline until the tool collects.
+- **Why:** A wrong code names no pairing. A pairing that starts later starts at zero, so connecting again works, as the workflow says. A Vietnamese keyboard changes `W` and a double `D`, so no code holds them.
 
 ### AD-21 — Two limits on starting a pairing
 
@@ -327,12 +328,14 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Why:** A formula and not a cask. Homebrew marks the files of a cask for Apple's check and does not mark those of a formula. On a Mac on 2026-12-26, none of 400 programs from formulae carried the mark, and files from casks did.
 - **Why:** Node.js does not run TypeScript from a `node_modules` folder, so the package holds JavaScript.
 
-### AD-27 — The tool installs its own skill
+### AD-27 — A member installs the skill with the skills installer or with the tool
 
 - **Binds:** 14.1
-- **Rule:** `onda skill install` copies the skill to `~/.agents/skills/onda`, and to `~/.claude/skills/onda` when `~/.claude` exists. `--dir` names another folder.
+- **Rule:** The skill is `skills/onda` in the repository. `npx skills add onda-learn/onda --skill onda -g` installs it. The name is needed, because the repository also holds the skills of its developers.
+- **Rule:** The tool's package holds a copy. `onda skill install` puts it in `~/.agents/skills/onda`, and in `~/.claude/skills/onda` when `~/.claude` exists. `--dir` names another folder.
 - **Rule:** The skill says how to install the tool when it is missing, and names no other command than `onda commands`, connecting and signing out.
-- **Why:** The skill has the version of the tool, on both systems, with no second installer.
+- **Why:** Many agents and the directory skills.sh know the skills installer. The copy serves a computer without `npx` and has the version of the tool.
+- **Why:** The installer takes the skill of `main`, which can be newer than the tool. The skill reads each command from the installed tool, so it still fits.
 
 ### AD-28 — The version of the next release is on `main`
 

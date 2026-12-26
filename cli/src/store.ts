@@ -74,3 +74,9 @@ export async function update<T>(change: (entries: Entries) => T | Promise<T>): P
     await rm(path, { force: true })
   }
 }
+
+/** Signing out or ending a pairing must not lose the other half of an entry. */
+export function drop(entries: Entries, address: string, key: keyof Entry) {
+  delete entries[address]?.[key]
+  if (!entries[address]?.session && !entries[address]?.pending) delete entries[address]
+}

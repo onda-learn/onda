@@ -3,7 +3,7 @@ import { authorised, chooseAddress, normaliseAddress, request, requireVersion, t
 import { CliError, exitCodes, invalid, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
-import { read, update, type Pending, type Session } from './store.ts'
+import { drop, read, update, type Pending, type Session } from './store.ts'
 
 export type Context = {
   command: Command
@@ -46,9 +46,7 @@ async function callOperation({ command, arguments: values, options }: Context): 
 // Only while the entry still holds this secret: a later start must not lose its own.
 const forget = (address: string, secret: string) =>
   update((entries) => {
-    if (entries[address]?.pending?.secret !== secret) return
-    delete entries[address].pending
-    if (!entries[address].session) delete entries[address]
+    if (entries[address]?.pending?.secret === secret) drop(entries, address, 'pending')
   })
 
 const expired = () =>
@@ -57,6 +55,9 @@ const expired = () =>
     message: 'The code expired or was already used. Start again.',
     next: startAgain,
   })
+
+// A pairing abandoned for another address would make a bare finish ambiguous.
+const finishAt = (address: string) => `onda connect finish --at ${address}`
 
 async function connectStart({ command, arguments: [given] }: Context): Promise<Outcome> {
   const address = normaliseAddress(given!)
@@ -68,7 +69,7 @@ async function connectStart({ command, arguments: [given] }: Context): Promise<O
   })
   const page = new URL(pairing.path, address).href
   return {
-    value: { code: pairing.code, page, expiresAt, next: 'onda connect finish' },
+    value: { code: pairing.code, page, expiresAt, next: finishAt(address) },
     note: `Open ${page}, sign in and enter ${pairing.code}.`,
   }
 }
@@ -112,7 +113,7 @@ async function connectFinish({ command, options }: Context): Promise<Outcome> {
     }
     if (Date.now() + pollSeconds * 1000 > until)
       return {
-        value: { status: 'waiting', address, next: 'onda connect finish' },
+        value: { status: 'waiting', address, next: finishAt(address) },
         note: 'Still waiting for the code to be confirmed.',
       }
     await sleep(pollSeconds * 1000)
@@ -131,9 +132,7 @@ async function sessionEnd({ command, options }: Context): Promise<Outcome> {
       message: `The sign-in is removed from this machine, but ${address} could not be told. ${error.message}`,
     })
   } finally {
-    await update((entries) => {
-      delete entries[address]
-    })
+    await update((entries) => drop(entries, address, 'session'))
   }
   return { value: { status: 'signed_out', address } }
 }

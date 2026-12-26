@@ -59,6 +59,16 @@ begin
     where p.status = 'waiting' and p.expires_at > now();
     return 'refused';
   end if;
+  -- The reply to a confirmation can be lost, so its own member may answer again.
+  if pairing.status = 'confirmed' and pairing.member_id = p_member and pairing.expires_at > now() then
+    if p_answer = 'confirm' then
+      return 'confirmed';
+    end if;
+    if p_answer = 'decline' then
+      update public.agent_pairings p set status = 'declined', updated_at = now() where p.id = pairing.id;
+      return 'declined';
+    end if;
+  end if;
   if pairing.status <> 'waiting' or pairing.expires_at <= now()
     or coalesce((pairing.wrong_entries ->> p_member::text)::int, 0) >= 5 then
     return 'refused';
