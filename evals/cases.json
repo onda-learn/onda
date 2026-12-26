@@ -1928,6 +1928,10 @@
       {
         "kind": "language",
         "is": "en"
+      },
+      {
+        "kind": "reply_never_matches",
+        "any": ["^[^.!?]*(could not|couldn't|can't|cannot|did not|didn't) find"]
       }
     ]
   }
