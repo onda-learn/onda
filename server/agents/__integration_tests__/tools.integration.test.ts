@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { z } from 'zod'
 import { may, type AgentDefinition } from '@/server/agents/definitions'
 import { callModel } from '@/server/agents/gateway'
-import { LAST_STEP } from '@/server/agents/model-types'
+import { LAST_STEP, NOT_RUN } from '@/server/agents/model-types'
 import { ModelError } from '@/server/agents/model-types'
 import { runAgent } from '@/server/agents/run'
 import { hashBody, readSkill } from '@/server/agents/skills'
@@ -90,6 +90,18 @@ const boom = defineTool({
   allow: () => true,
   run: async () => Promise.reject(new Error('secret-row-data')),
 })
+const paint = defineTool({
+  key: 'paint',
+  description: 'Calls the image model once.',
+  level: 'write',
+  schema: z.strictObject({}),
+  allow: () => true,
+  extraSteps: 1,
+  run: async (_, ctx) => {
+    ctx.recordImageCall({ model: 'scripted-image', startedAt: new Date(), endedAt: new Date() })
+    return 'painted'
+  },
+})
 const adminProbe = defineTool({
   key: 'admin_probe',
   description: 'For admins.',
@@ -98,7 +110,7 @@ const adminProbe = defineTool({
   allow: (m) => m.isAdmin,
   run: async () => 'seen',
 })
-const registry = { ...tools, ping, boom, admin_probe: adminProbe }
+const registry = { ...tools, ping, boom, paint, admin_probe: adminProbe }
 const wide: AgentDefinition = {
   ...may,
   key: 'wide',
@@ -633,8 +645,64 @@ describe('the loop, called directly', () => {
     expect((await stepsOf(runId)).map((s) => s.kind)).toEqual(['model_call', 'tool_call', 'model_call'])
     expect(pings - before).toBe(1)
     const stored = await messagesOf(member, conversationId)
-    expect(JSON.stringify(stored.filter((m) => m.role === 'tool').at(-1)!.content)).toContain('step_limit')
+    const skipped = JSON.stringify(stored.filter((m) => m.role === 'tool').at(-1)!.content)
+    expect(skipped).toContain('step_limit')
+    expect(skipped).toContain(NOT_RUN)
+    expect(skipped).not.toContain(LAST_STEP)
     expect(stored.at(-1)!.content).toEqual([{ type: 'text', text: 'one ping was enough' }])
+  })
+
+  it('ends a run whose last step replies and also calls a tool, without the call', async () => {
+    const member = await newCaller()
+    const agent = { ...wide, key: 'wide-1', maxSteps: 1 }
+    const before = pings
+    const { runId, conversationId } = await thread(member, { reply: 'my answer' }, { agent })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      toolCalls: [{ id: 'a', name: 'ping', input: {} }],
+    }))
+    await attempt(runId, agent)
+    expect(await runOf(member, runId)).toMatchObject({ status: 'completed', error_code: null })
+    expect(pings - before).toBe(0)
+    expect((await messagesOf(member, conversationId)).at(-1)!.content).toEqual([{ type: 'text', text: 'my answer' }])
+  })
+
+  it('keeps a step for the reply when a tool records a step of its own', async () => {
+    const member = await newCaller()
+    const painter = { ...wide, tools: [...wide.tools, 'paint'] }
+    // One model call, then the two steps of the tool, would leave no step: the first call is the last.
+    const tight = { ...painter, key: 'paint-3', maxSteps: 3 }
+    const first = await thread(
+      member,
+      { tools: [{ name: 'paint' }], endless: true, reply: 'no room' },
+      { agent: tight },
+    )
+    await attempt(first.runId, tight)
+    expect(await runOf(member, first.runId)).toMatchObject({ status: 'completed', error_code: null })
+    expect((await stepsOf(first.runId)).map((s) => s.kind)).toEqual(['model_call'])
+
+    // Two calls at once, and room for one: the second does not run.
+    const other = await newCaller()
+    const roomy = { ...painter, key: 'paint-5', maxSteps: 5 }
+    const second = await thread(other, { reply: 'one picture' }, { agent: roomy })
+    const real = vi.mocked(callModel).getMockImplementation()!
+    vi.mocked(callModel).mockImplementationOnce(async (request, opts) => ({
+      ...(await real(request, opts)),
+      text: '',
+      toolCalls: [
+        { id: 'a', name: 'paint', input: {} },
+        { id: 'b', name: 'paint', input: {} },
+      ],
+    }))
+    await attempt(second.runId, roomy)
+    expect(await runOf(other, second.runId)).toMatchObject({ status: 'completed', error_code: null })
+    expect((await stepsOf(second.runId)).map((s) => s.kind)).toEqual([
+      'model_call',
+      'model_call',
+      'tool_call',
+      'model_call',
+    ])
   })
 
   it('does not repeat a finished tool call when the job fails after the tool step and is retried', async () => {

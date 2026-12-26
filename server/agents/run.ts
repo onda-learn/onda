@@ -3,7 +3,7 @@ import { agents as registry, definitionHash, type AgentDefinition } from './defi
 import { declinedPart, type Topic } from './declined.ts'
 import { callModel } from './gateway.ts'
 import { journalOf } from './journal.ts'
-import { LAST_STEP, ModelError, type ToolCall } from './model-types.ts'
+import { LAST_STEP, ModelError, NOT_RUN, type ToolCall } from './model-types.ts'
 import { asMember } from './member-sql.ts'
 import { buildRequest, callsOf, historyOf, textOf } from './request.ts'
 import { openRunStream } from './run-stream.ts'
@@ -192,6 +192,10 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
     await tx`update public.agent_runs set is_flagged = true where id = ${runId}`
   }
 
+  // The steps a call of this tool records: its own, and one for each model call it makes.
+  const stepsOf = (name: string) => 1 + (listed.find((t) => t.key === name)?.extraSteps ?? 0)
+  const widest = Math.max(1, ...listed.map((t) => stepsOf(t.key)))
+
   // One tool call is one step: the step and the result message commit together.
   const toolStep = async (call: ToolCall) => {
     const first = position
@@ -269,22 +273,22 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
       if (pending.length > 0) {
         for (const call of pending) {
           // The last step is kept for the reply. A call with no step left runs nothing and records no step.
-          if (position < agent.maxSteps) await toolStep(call)
+          if (position + stepsOf(call.name) <= agent.maxSteps) await toolStep(call)
           else
             await append(sql, 'tool', [
               {
                 type: 'tool-result',
                 toolCallId: call.id,
                 toolName: call.name,
-                output: { type: 'error-json', value: { error: 'step_limit', message: LAST_STEP } },
+                output: { type: 'error-json', value: { error: 'step_limit', message: NOT_RUN } },
               },
             ])
         }
         continue
       }
       if (position > agent.maxSteps) return await failRun(sql, runId, 'step_limit')
-      // A tool call from the step before the last could not run, so that step gets no tools either.
-      const closing = position >= agent.maxSteps - 1
+      // No tool call from this step could run and still leave the last step, so the model is told to reply.
+      const closing = position + widest >= agent.maxSteps
 
       let reply, request
       // The reply is checked as it streams. A match stops the model call, and nothing more is sent.
@@ -321,11 +325,13 @@ async function executeRun(sql: Sql, runId: string, opts: RunOptions) {
 
       // The step, the reply and the end of the run commit together, so a retry never sees one without the others.
       const status = stop.signal.aborted ? 'cancelled' : reply.finish === 'length' ? 'failed' : 'completed'
-      const more = status === 'completed' && reply.toolCalls.length > 0
+      // A last step that replies ends the run: a tool call beside the reply could not run.
+      const toolCalls = position >= agent.maxSteps && reply.text ? [] : reply.toolCalls
+      const more = status === 'completed' && toolCalls.length > 0
       const matched = guard.topic()
       const parts = [
         ...(reply.text ? [{ type: 'text', text: reply.text }] : []),
-        ...(status === 'cancelled' ? [] : reply.toolCalls.map(callPart)),
+        ...(status === 'cancelled' ? [] : toolCalls.map(callPart)),
       ]
       await sql.begin(async (tx) => {
         await tx`

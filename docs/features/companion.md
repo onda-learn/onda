@@ -3,7 +3,7 @@ title: Companion
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-25
+updated: 2026-12-26
 description: "What Mây, the learner's AI companion, answers, where a learner meets it, what it knows and which topics it declines."
 audience: [learner]
 shipped: true
@@ -29,6 +29,7 @@ Mây needs an AI model that the organization configured. Without one, the learne
 - Mây answers one message at a time.
 - The learner can stop a reply. The text written so far stays.
 - When a reply fails, the learner's message stays. The learner can try again.
+- Mây takes a limited number of steps to answer one message. When they run out, it replies from what it has read. A change that did not fit is not made, and Mây does not say that it was.
 - Mây answers a typed message in the language of the message.
 - A reply shows no image and no table. A link in a reply opens only for a web or an email address.
 - Opening the conversation pauses the video. Returning resumes a video that was playing.

@@ -39,3 +39,6 @@ export type ModelReply = {
   firstTokenAt: Date | null
   endedAt: Date
 }
+
+// The result of a tool call that had no step left. It is stored, so it says only what stays true in a later turn.
+export const NOT_RUN = 'Not run: this turn had no step left. Nothing was changed.'

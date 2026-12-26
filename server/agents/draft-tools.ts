@@ -350,6 +350,7 @@ const generateSlideImageTool = defineTool({
   }),
   allow: () => isImageModelConfigured(),
   maxCalls: 3,
+  extraSteps: 1,
   run: async ({ version: read, slide_id, image_prompt, alt }, ctx) => {
     const lessonId = draftOf(ctx)
     // Before the model is called: the draft is the author's, is at the version the model read, and has the slide.
