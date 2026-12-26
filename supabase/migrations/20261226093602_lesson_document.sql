@@ -39,9 +39,7 @@ begin
     -- Before the language changes: a track may not have the lesson's language, even for a moment.
     delete from public.lesson_captions c
     where c.lesson_id = p_lesson_id
-      and c.activity_id in (select (e ->> 'id')::uuid from jsonb_array_elements(v_activities) e where e ? 'captions');
-    delete from public.lesson_activities a
-    where a.lesson_id = p_lesson_id and a.id not in (select (e ->> 'id')::uuid from jsonb_array_elements(v_activities) e);
+      and c.activity_id not in (select (e ->> 'id')::uuid from jsonb_array_elements(v_activities) e where not e ? 'captions');
   end if;
 
   update public.lessons set
@@ -97,6 +95,12 @@ begin
       end loop;
     end if;
   end loop;
+
+  if v_activities is not null then
+    -- After the loop: a new activity may take over a file that only a removed one holds.
+    delete from public.lesson_activities a
+    where a.lesson_id = p_lesson_id and a.id not in (select (e ->> 'id')::uuid from jsonb_array_elements(v_activities) e);
+  end if;
 
   if p_document ? 'flashcards' then
     delete from public.lesson_flashcards f where f.lesson_id = p_lesson_id;

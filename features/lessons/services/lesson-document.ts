@@ -257,6 +257,9 @@ export async function saveLesson(
       return fail('invalid', [
         { field: 'activities', message: 'Send the file first, then use the id that Onda returned' },
       ])
+    // JSON text may hold characters that Postgres cannot store, such as U+0000.
+    if (error.code === '22P05')
+      return fail('invalid', [{ field: 'body', message: 'The text holds a character that cannot be stored' }])
     // A limit that only the database measures.
     if (error.code === '23514') return fail('invalid', [{ field: 'body', message: 'A part is larger than its limit' }])
     return unavailable('save', error)

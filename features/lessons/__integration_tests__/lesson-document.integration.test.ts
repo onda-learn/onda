@@ -288,6 +288,44 @@ describe('saving a draft', () => {
     expect(data(await save(c.member, id, { version: 2, title: 'Two' })).version).toBe(3)
   })
 
+  it('keeps a picture that nobody sent when its Slides is made anew, and frees the language of a removed Video', async () => {
+    const id = await draft()
+    const fileId = (
+      await insert('files', {
+        purpose: 'slide_image',
+        filename: 'a.png',
+        media_type: 'image/png',
+        size_bytes: 1,
+        status: 'verified',
+        verified_at: new Date().toISOString(),
+      })
+    ).id as string
+    const image = { file_id: fileId, alt: 'A door' }
+    await insert('lesson_activities', {
+      lesson_id: id,
+      kind: 'slides',
+      position: 1,
+      content: { slides: [{ ...slides.slides[0]!, id: crypto.randomUUID(), image }] },
+    })
+    const [held] = await parts(id)
+    const captioned = { ...video, captions: [{ language: 'vi', text: [{ start: 0, text: 'Chao' }] }] }
+    data(await save(c.member, id, { version: 1, activities: [{ id: held.id, kind: 'slides' }, captioned] }))
+    const again = { ...slides, slides: [{ ...slides.slides[0]!, image: { fileId, alt: 'A door' } }] }
+    data(await save(c.member, id, { version: 2, language: 'vi', activities: [again] }))
+    const after = await parts(id)
+    expect(after).toHaveLength(1)
+    expect(after[0].id).not.toBe(held.id)
+    expect(after[0].slides[0].image).toEqual({ fileId, alt: 'A door' })
+  })
+
+  it('names a character that cannot be stored as a fault of the input', async () => {
+    const id = await draft()
+    expect(await save(c.member, id, { version: 1, notes: [{ text: 'a\u0000b' }] })).toMatchObject({
+      success: false,
+      error: 'invalid',
+    })
+  })
+
   it('keeps the picture of a slide that moves to another activity', async () => {
     const id = await draft()
     const fileId = (

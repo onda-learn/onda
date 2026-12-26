@@ -42,8 +42,9 @@ export function parseTranscript(input: string): TranscriptResult {
       return
     }
     const c = cue.exec(line)
-    const a = alone.exec(line)
-    const t = inline.exec(line)
+    // A cue file marks each time with an arrow, so any other time in it is speech.
+    const a = inCue ? null : alone.exec(line)
+    const t = inCue ? null : inline.exec(line)
     const start = c
       ? seconds(c[1], c[2], c[3], c[4])
       : a
