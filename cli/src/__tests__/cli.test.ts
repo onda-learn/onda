@@ -763,13 +763,88 @@ describe('file send of a video', () => {
     expect(saved()).toEqual([])
   })
 
-  it.each(['not_found', 'invalid'])('forgets the upload when verify answers %s', async (error) => {
+  it('forgets the upload when verify answers invalid', async () => {
     const { one } = await storage()
-    one.routes['POST /api/v1/files/f1/verify'] = () => refusal(error)
+    one.routes['POST /api/v1/files/f1/verify'] = () => refusal('invalid')
     const { code, out } = await send()
     expect(code).toBe(1)
-    expect(out.error).toBe(error)
+    expect(out.error).toBe('invalid')
     expect(saved()).toEqual([])
+  })
+
+  it('starts once from the beginning when verify answers not_found', async () => {
+    const { one, offsets } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => refusal('not_found', 404)
+    expect((await send()).out).toEqual({ id: 'f2' })
+    expect(offsets()).toEqual(['0', '4', '8', '0', '4', '8'])
+    expect(saved()).toEqual([])
+  })
+
+  it('gives up when verify answers not_found a second time', async () => {
+    const { one } = await storage()
+    for (const id of ['f1', 'f2']) one.routes[`POST /api/v1/files/${id}/verify`] = () => refusal('not_found', 404)
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.error).toBe('not_found')
+    expect(paths(one)).toEqual(['/files', '/files/f1/verify', '/files', '/files/f2/verify'])
+    expect(saved()).toEqual([])
+  })
+
+  it('refuses a file that changes while it is sent', async () => {
+    const { one, state } = await storage()
+    state.fault = (s) => {
+      if (s.method === 'PATCH' && s.headers['upload-offset'] === '8') writeFileSync(video(), `${content}more`)
+    }
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.error).toBe('invalid')
+    expect(out.message).toBe(`${video()} changed while it was sent. Send it again when it no longer changes.`)
+    expect(paths(one)).toEqual(['/files'])
+    expect(saved()).toEqual([])
+  })
+
+  const keyOf = (address: string) => JSON.stringify([address, video(), 10, Math.floor(statSync(video()).mtimeMs)])
+  const otherRun = () => ({ id: 'f2', upload: {}, savedAt: Date.now() })
+  const keep = (entries: Record<string, unknown>) => writeFileSync(join(home, 'uploads.json'), JSON.stringify(entries))
+  const kept = () => JSON.parse(readFileSync(join(home, 'uploads.json'), 'utf8'))
+
+  it.each(['session end', 'connect finish'])('forgets the uploads of the address on %s', async (command) => {
+    const { one } = await storage()
+    one.routes['POST /api/v1/session/end'] = () => data({})
+    one.routes['POST /api/v1/pairings/collect'] = () => data({ status: 'connected', session: session('b') })
+    one.routes['GET /api/v1/session'] = () => data({ member, version: '0.13.0' })
+    if (command === 'connect finish') {
+      const pending = { secret: 'x', expiresAt: new Date(Date.now() + 600_000).toISOString(), pollSeconds: 0.05 }
+      seed({ [one.url]: { pending } })
+    }
+    const elsewhere = keyOf('http://elsewhere')
+    keep({ [keyOf(one.url)]: otherRun(), [elsewhere]: otherRun() })
+    expect((await onda(...command.split(' '))).code).toBe(0)
+    expect(Object.keys(kept())).toEqual([elsewhere])
+  })
+
+  it('uses the upload that another first run stored meanwhile', async () => {
+    const { one, state } = await storage()
+    const make = one.routes['POST /api/v1/files']!
+    one.routes['POST /api/v1/files'] = (s) => {
+      const reply = make(s)
+      const { upload } = (reply.body as { data: { upload: object } }).data
+      keep({ [keyOf(one.url)]: { ...otherRun(), upload } })
+      return reply
+    }
+    expect((await send()).out).toEqual({ id: 'f2' })
+    expect(state.received).toBe(content.length)
+    expect(saved()).toEqual([])
+  })
+
+  it('does not forget the upload of another run', async () => {
+    const { one } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => {
+      keep({ [keyOf(one.url)]: otherRun() })
+      return data({ id: 'f1' })
+    }
+    expect((await send()).code).toBe(0)
+    expect(saved()).toMatchObject([{ id: 'f2' }])
   })
 
   it('goes straight to verify when storage holds everything', async () => {
@@ -804,6 +879,7 @@ describe('file send of a video', () => {
     ['a dropped connection', { drop: true }],
     ['a 503', { status: 503 }],
     ['a 409', { status: 409 }],
+    ['a 423', { status: 423 }],
   ])('retries a chunk after %s from the stored offset', async (_, reply) => {
     const { state, offsets, store } = await storage()
     let failed = 0
