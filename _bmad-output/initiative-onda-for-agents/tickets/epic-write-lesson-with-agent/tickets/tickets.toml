@@ -1,0 +1,51 @@
+# E15 Write a lesson with an agent: stories in build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "An agent writes a lesson with a video link and shares it"
+description = "An author's agent creates a draft, saves its title, goal, video links, slides, quiz, flashcards and notes, reads what the draft lacks and shares it. Onda refuses what the publication rules refuse."
+verify = "Through the tool, write a lesson with one video link and one quiz, read that it lacks nothing and share it. It opens on a phone. A draft with a question that has no correct choice is refused, and the refusal names the rule."
+covers = ["E15-REQ-01", "E15-REQ-02", "E15-REQ-03", "E15-REQ-04", "E15-REQ-05", "E15-REQ-06", "E15-REQ-07", "E15-REQ-08", "E15-REQ-09", "E15-REQ-10", "E15-REQ-11", "E15-REQ-12", "E15-REQ-13", "E15-REQ-14", "E15-REQ-15", "E15-REQ-16", "E15-REQ-17", "E15-REQ-26", "E15-REQ-27", "E15-REQ-28"]
+okrs = ["OKR-8"]
+invariants = ["INV-11", "INV-12", "INV-15", "INV-16"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/lesson-publication.md", "docs/features/lesson-media.md", "docs/features/lesson-activities.md", "docs/features/agent-access.md", "docs/workflows/build-course-with-agent.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14, AD-15, AD-17)", "feature — docs/features/lesson-publication.md", "feature — docs/features/lesson-media.md", "workflow — docs/workflows/build-course-with-agent.md", "convention — docs/development-guide/implementation-rules.md"]
+after = ["14.3"]
+hitl = false
+risk = "high"
+unknown = "May an author's agent set the lesson's language?"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "An agent adds transcripts, captions and slide pictures"
+description = "An author's agent adds a transcript and captions to a Video, and a picture to a slide. Onda checks each file as it does on the screens."
+verify = "Through the tool, add a transcript file and a second caption language to a draft's Video, and a picture to a slide. On a phone the captions show in both languages and the picture shows. A text file sent as a picture is refused."
+covers = ["E15-REQ-18", "E15-REQ-19", "E15-REQ-20", "E15-REQ-21", "E15-REQ-24"]
+okrs = ["OKR-8", "OKR-9"]
+invariants = ["INV-12", "INV-15"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/lesson-media.md", "docs/adr/0003-file-storage.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-19)", "feature — docs/features/lesson-media.md", "adr — docs/adr/0003-file-storage.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "An agent adds a video file"
+description = "An author's agent sends a video file to private storage, resumes an upload that stopped, and the Video plays once Onda has verified the file. The operator guide loses its last lesson task."
+verify = "Through the tool, send a video file to a draft, stop the upload halfway and run the command again. The upload resumes, the lesson is shared and the video plays on a phone. The operator guide names no lesson task that needs a database edit."
+covers = ["E15-REQ-22", "E15-REQ-23", "E15-REQ-25"]
+okrs = ["OKR-9"]
+invariants = ["INV-12", "INV-15"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/lesson-media.md", "docs/adr/0003-file-storage.md", "docs/operator-guide/add-private-video.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-19)", "feature — docs/features/lesson-media.md", "adr — docs/adr/0003-file-storage.md", "operator guide — docs/operator-guide/add-private-video.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true

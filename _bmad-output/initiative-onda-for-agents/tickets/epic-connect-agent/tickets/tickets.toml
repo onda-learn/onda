@@ -1,0 +1,50 @@
+# E14 Connect an agent: stories in build order. One lane: every story adds to cli/ and the skill.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A member connects the tool with a pairing code"
+description = "The tool starts a pairing with an installation, the member confirms its code in Onda in a browser, and the tool then acts as that member. The API accepts a member's token, and the tool keeps it in a file that only its user reads."
+verify = "On a local installation, run the tool's sign-in, enter the code in a signed-in browser and confirm. The tool then names the member and the installation's version. A used code, a wrong code and a suspended member are each refused."
+covers = ["E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06", "E14-REQ-07", "E14-REQ-08", "E14-REQ-09", "E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13", "E14-REQ-14", "E14-REQ-15", "E14-REQ-23", "E14-REQ-24", "E14-REQ-27", "E14-REQ-30"]
+okrs = ["OKR-8"]
+invariants = ["INV-11", "INV-12", "INV-13", "INV-14"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "docs/adr/0049-public-api-for-member-agents.md", "docs/features/agent-access.md", "docs/workflows/connect-agent.md", "docs/development-guide/implementation-rules.md", ".agents/skills/onda-design-system/SKILL.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-14, AD-15, AD-16)", "spike — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "adr — docs/adr/0049-public-api-for-member-agents.md", "feature — docs/features/agent-access.md", "workflow — docs/workflows/connect-agent.md", "design — .agents/skills/onda-design-system/SKILL.md", "convention — docs/development-guide/implementation-rules.md"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The tool keeps its access and gives it up"
+description = "The tool renews its access, loses it after 30 days without use, and ends it when the member signs the tool out. A person supplies a hosted sign-in project to prove the session end there."
+verify = "Sign the tool out: the next command says that no one is signed in. Run the integration test that ends a session: renewal is refused, the browser session still works, and two renewals together keep the session. Run the same test against a hosted project."
+covers = ["E14-REQ-16", "E14-REQ-17", "E14-REQ-18", "E14-REQ-19", "E14-REQ-20", "E14-REQ-21", "E14-REQ-22", "E14-REQ-31"]
+invariants = ["INV-11", "INV-13"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "docs/features/agent-access.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-16)", "spike — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/spike-member-token.md", "feature — docs/features/agent-access.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "An agent finds its way with the skill alone"
+description = "The tool lists its commands, refuses a command that the installation is too old for, and ships a skill that teaches an agent to discover the rest. A member finds how to install both."
+verify = "Give a new agent the skill only: it connects to a local installation and reports the member's name. Run the tool's test against a health check that reports an older version: a newer command is refused and names the needed release."
+covers = ["E14-REQ-25", "E14-REQ-26", "E14-REQ-28", "E14-REQ-29"]
+okrs = ["OKR-8"]
+invariants = ["INV-15", "INV-16"]
+context = ["_bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md", "docs/features/agent-access.md", "docs/development-guide/implementation-rules.md"]
+references = ["architecture — _bmad-output/initiative-onda-for-agents/arch-spine-onda-for-agents/arch-spine-onda-for-agents.md (AD-17, AD-18)", "feature — docs/features/agent-access.md", "convention — docs/development-guide/implementation-rules.md"]
+after = [2]
+hitl = false
+risk = "medium"
+unknown = "Where does a member get the tool and the skill, and under which package name?"
+refine = true

@@ -1,0 +1,35 @@
+# Onda for agents: epics in build order. Epic ids reuse the PRD epic number.
+
+[[epic]]
+id = 14
+slug = "epic-connect-agent"
+title = "Connect an agent"
+description = "A member connects the tool to an installation they name by confirming a pairing code in Onda, and signs the tool out. The API, the tool and the skill that every later epic builds on exist."
+covers = ["CAP-15", "E14"]
+okrs = ["OKR-8"]
+
+[[epic]]
+id = 15
+slug = "epic-write-lesson-with-agent"
+title = "Write a lesson with an agent"
+description = "An author's agent writes a draft lesson, learns what it lacks and shares it."
+covers = ["CAP-16", "E15"]
+okrs = ["OKR-8", "OKR-9"]
+after = [{ epic = 14, needs = "the member sign-in, the tool and its command list" }]
+
+[[epic]]
+id = 16
+slug = "epic-build-course-with-agent"
+title = "Build a course with an agent"
+description = "An owner's agent creates a course, arranges lectures and lessons, and publishes it. An admin's agent does the admin tasks."
+covers = ["CAP-17", "E16"]
+okrs = ["OKR-8", "OKR-9"]
+after = [{ epic = 14, needs = "the member sign-in, the tool and its command list" }, { epic = 15, needs = "lessons to place, with their transcripts, and the lesson services" }]
+
+[[epic]]
+id = 17
+slug = "epic-manage-accounts-with-agent"
+title = "Manage accounts with an agent"
+description = "An agent manages accounts and roles. Later: a stub until its inception, and until the operator's identity is decided (OQ-17)."
+covers = ["CAP-18", "E17"]
+after = [{ epic = 14, needs = "the member sign-in and the tool" }]
