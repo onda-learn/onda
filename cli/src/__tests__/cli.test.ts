@@ -932,7 +932,7 @@ describe('file send of a video', () => {
     one.routes['POST /api/v1/files/f1/verify'] = () => ({ status: 502 })
     const lost = await send()
     expect(lost.code).toBe(4)
-    expect(lost.out.next).toBe(`onda file send "${video()}" --for video`)
+    expect(lost.out.next).toBe('Run the same command again.')
     one.routes['POST /api/v1/files/f1/verify'] = () => data({ id: 'f1' })
     const before = store.seen.length
     expect((await send()).code).toBe(0)
@@ -977,7 +977,7 @@ describe('file send of a video', () => {
     const lost = await send()
     expect(lost.code).toBe(4)
     expect(lost.out.message).toContain('Run the same command again')
-    expect(lost.out.next).toBe(`onda file send "${video()}" --for video`)
+    expect(lost.out.next).toBe('Run the same command again.')
     expect(offsets()).toEqual(['0', '4', '4', '4', '4'])
 
     state.fault = () => {}

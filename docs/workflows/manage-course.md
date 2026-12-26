@@ -15,7 +15,7 @@ tags: [courses, access]
 
 ## Purpose
 
-Change a [course](../features/courses.md) at the request of its owner or an admin. Onda has no screen for these tasks yet. The operator [makes each change by hand](../operator-guide/manage-courses.md). An owner does each of their own tasks [through their own agent](build-course-with-agent.md) too: the cover, the quiz, the members, the request to open the course, and its publication.
+Change a [course](../features/courses.md) at the request of its owner or an admin. Onda has no screen for these tasks yet. The operator [makes each change by hand](../operator-guide/manage-courses.md). [Agent access](../features/agent-access.md#what-an-agent-can-do) says which of them an owner does through their own agent.
 
 ## Prerequisites
 

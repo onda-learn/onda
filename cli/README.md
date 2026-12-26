@@ -74,10 +74,11 @@ A course puts lessons in order. Share its lessons first, then say what you want.
 
 > Make a course "Good meetings" with two lectures. "Before the meeting" holds the lesson about agendas. "In the meeting" holds the two lessons about questions. Give it the compass cover.
 
-1. The agent shows you the outline. Open the course in Onda and check it on your phone.
+1. The agent shows you the outline. Check it.
 2. Tell your agent to publish it. It asks you before it publishes, unpublishes or deletes a course.
-3. Name the people who should learn it. Your agent finds them in Onda and adds them. Onda sends them no message, so send them the link.
-4. To reach everyone in your organization, tell your agent to ask for it. An admin decides.
+3. Open the course in Onda and try it as a learner. Your agent gives you the link.
+4. Name the people who should learn it. Your agent finds them in Onda and adds them. Onda sends them no message, so send them the link.
+5. To reach everyone in your organization, tell your agent to ask for it. An admin decides.
 
 A lesson that waits for review can be in your course at once. The course shows it after an admin approves it. Until then, the people in your course can open it through the lesson's own link. An admin reads a course too, in every state.
 

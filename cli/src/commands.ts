@@ -241,7 +241,7 @@ async function fileSend(context: Context): Promise<Outcome> {
     throw new CliError(error.exit, {
       ...error.body,
       message: `${error.message} Run the same command again to send the rest.`,
-      next: `onda file send "${path}" --for video${options.at ? ` --at ${address}` : ''}`,
+      next: 'Run the same command again.',
     })
   }
 }

@@ -148,6 +148,24 @@ describe('change', () => {
     expect((await read(owner, id)).data.quiz).toBe(true)
   })
 
+  it('keeps the old cover when a field cannot be stored', async () => {
+    const id = await newCourse()
+    const answer = await patch(owner, id, { cover: { illustration: 'summit' }, title: 'a\u0000b' })
+    expect(answer).toMatchObject({ error: 'invalid' })
+    expect((await read(owner, id)).data.cover).toBeNull()
+  })
+
+  it.each([
+    ['U+0000', 'a\u0000b'],
+    ['a lone surrogate', 'a\ud83d'],
+  ])('refuses %s in create, change and arrangement', async (_, text) => {
+    const id = await newCourse()
+    const invalid = { error: 'invalid', issues: [{ field: 'body' }] }
+    expect(await create(owner, { id: crypto.randomUUID(), title: text })).toMatchObject(invalid)
+    expect(await patch(owner, id, { title: text })).toMatchObject(invalid)
+    expect(await arrange(owner, id, [{ title: text, lessons: [] }])).toMatchObject(invalid)
+  })
+
   it('takes only a verified cover of the owner', async () => {
     const id = await newCourse()
     const own = await coverFile(owner.id)
