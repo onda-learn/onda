@@ -6,7 +6,7 @@ created: 2026-12-26
 updated: 2026-12-26
 description: "How a member connects their own AI agent to Onda with a pairing code, and how they disconnect it."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, ../features/agent-access.md, ../features/account-access.md, build-course-with-agent.md]
 tags: [agents, access, sign-in]
 ---
@@ -15,25 +15,26 @@ tags: [agents, access, sign-in]
 
 ## Purpose
 
-Let an AI agent that the member runs outside Onda [act as that member](../features/agent-access.md#planned-connecting-an-agent).
+Let an AI agent that the member runs outside Onda [act as that member](../features/agent-access.md#connecting-an-agent).
 
-## Planned: prerequisites
+## Prerequisites
 
 - The member is active and can sign in to Onda in a browser.
-- The member runs an AI agent with the command-line tool, and knows the address of their installation.
+- The member runs an AI agent and has [installed the command-line tool](../../cli/README.md).
+- The member knows the address of their installation.
 
-## Planned: flow
+## Flow
 
 1. The member asks the agent to connect to their installation.
 2. The tool shows a pairing code.
 3. The member opens Onda in a browser and signs in as usual.
-4. The member enters the code. Onda says that an outside tool will act as them.
+4. The member opens "Connect an agent" in their profile and enters the code. Onda says that an outside tool will act as them.
 5. The member confirms.
 6. The tool receives its access and names the member.
 
-To disconnect, the member asks the agent to sign the tool out. Onda also [disconnects an unused tool](../features/agent-access.md#planned-acting-as-a-member).
+To disconnect, the member asks the agent to sign the tool out. Onda also [disconnects an unused tool](../features/agent-access.md#acting-as-a-member).
 
-## Planned: sequence
+## Sequence
 
 ```mermaid
 sequenceDiagram
@@ -46,13 +47,14 @@ sequenceDiagram
     Onda-->>Agent: Access as the member
 ```
 
-## Planned: result
+## Result
 
-The agent names the member and the installation. It can now read what the member can read.
+The agent names the member and the installation. It now acts as the member.
 
-## Planned: failures
+## Failures
 
 - **The code expired or was used.** The member asks the agent to connect again.
 - **The member entered a wrong code five times.** Onda refuses the code. The member asks the agent to connect again.
 - **The member declines.** The tool receives no access.
+- **Too many connections started from the same network.** The tool says so. The member tries again an hour later.
 - **The member is suspended or removed.** Onda refuses to connect the agent.

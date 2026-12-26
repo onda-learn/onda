@@ -67,6 +67,7 @@ export default async function Page({ searchParams }: StudioProps) {
         avatarError={state === 'avatar-error'}
         languageHref="/studio/language"
         privacyHref="/studio/privacy"
+        pairHref="/studio/pair"
       >
         {(full || state.startsWith('review')) && (
           <LessonsToReview

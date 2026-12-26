@@ -159,3 +159,42 @@ jobs:
           out=$(docker run --rm -e DATABASE_URL=postgres://u:p@127.0.0.1:1/x onda:ci node server/migrations/main.ts 2>&1 || true)
           echo "$out"
           echo "$out" | grep -q '^db:migrate: ' && ! echo "$out" | grep -q 'Cannot find'
+
+  # Installs the packed tool the way a member does on each system.
+  tool:
+    name: Command-line tool on ${{ matrix.os }}
+    needs: changes
+    # Runs unless the change is docs only. A failed check of the changes runs it too.
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-latest, macos-latest] }
+    steps:
+      - uses: actions/checkout@v7
+      - run: corepack enable
+      - uses: actions/setup-node@v7
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: pnpm }
+      - run: pnpm install
+      - name: Pack
+        shell: bash
+        run: pnpm cli:pack "$RUNNER_TEMP/tool"
+      - name: Install with npm and run
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npm install -g (Get-Item "$env:RUNNER_TEMP\tool\onda-cli-*.tgz").FullName
+          onda commands
+      # Installing by the full name trusts the formula, as it does for a member.
+      - name: Install with Homebrew and run
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          tgz="$RUNNER_TEMP/tool/onda-cli-$version.tgz"
+          brew tap-new --no-git onda/ci
+          node scripts/homebrew-formula.ts "$version" "$tgz" "file://$tgz" > "$(brew --repository onda/ci)/Formula/onda.rb"
+          brew install onda/ci/onda
+          brew test onda/ci/onda
+          onda commands

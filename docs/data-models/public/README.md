@@ -3,7 +3,7 @@ title: "Data Models — public schema"
 type: index
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
@@ -19,6 +19,7 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`members`](members.md) | Built | One person with an account. | That member | That member, for their own names, language and avatar. The operator, for status and admin right. |
 | [`signup_domains`](signup-domains.md) | Built | One email domain that may sign up. | Server | The operator |
 | [`signup_requests`](signup-requests.md) | Built | The last accepted sign-up request of one email address. | Server | Server |
+| [`agent_pairings`](agent-pairings.md) | Built | One request of an outside tool to act as a member. | Server | Server |
 | [`lessons`](lessons.md) | Built | One lesson with one learning goal. | Its creator. Every member, once it is published. Its readers and course members, once it is shared. | Its creator, while it is a draft. An admin publishes or declines it. |
 | [`lesson_readers`](lesson-readers.md) | Built | One member who accepted the share of one lesson. | That member | That member, through a function |
 | [`lesson_activities`](lesson-activities.md) | Built | One step of a lesson: a Video, Slides or a Quiz. | As its lesson | As its lesson |
@@ -51,6 +52,7 @@ Status is `Draft`, `Designed` or `Built`, as the [global index](../README.md#sch
 
 ```mermaid
 erDiagram
+  members ||--o{ agent_pairings : "answers"
   members ||--o{ lessons : "created by"
   members ||--o{ courses : "owns"
   lessons ||--o{ lesson_readers : "opens to"

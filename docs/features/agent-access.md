@@ -6,26 +6,29 @@ created: 2026-12-26
 updated: 2026-12-26
 description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
 audience: [learner, admin]
-shipped: false
+shipped: true
 related: [README.md, account-access.md, lesson-publication.md, courses.md, companion.md, ../workflows/connect-agent.md, ../workflows/build-course-with-agent.md]
 tags: [agents, access, authoring]
 ---
 
 # Agent access
 
-A member can let an AI agent that they run outside Onda build lessons and courses for them. [Mây](companion.md) is Onda's own companion and follows its own rules.
+A member can connect an AI agent that they run outside Onda. The agent then works in Onda as that member. [Mây](companion.md) is Onda's own companion and follows its own rules.
 
-## Planned: connecting an agent
+## Connecting an agent
+
+**Built.** The [guide of the tool](../../cli/README.md) holds the steps on the member's machine.
 
 - The agent works through a command-line tool on the member's machine. The member installs it on a Mac or on Windows.
 - The tool shows a pairing code and the address of the installation.
 - The member opens Onda in a browser, signs in as usual and enters the code.
 - Onda says that an outside tool will act as the member. The member confirms or declines.
-- A code works once, and for 10 minutes. Onda refuses a code after five wrong entries.
+- A code works once, and for 10 minutes. After five wrong entries, Onda refuses every code that waited at that time. A code that the tool gets later works.
+- One network address starts at most 20 connections an hour, and the whole installation at most 200.
 - A suspended or removed member cannot connect an agent.
 - The member's password and sign-in code never reach the agent.
 
-## Planned: acting as a member
+## Acting as a member
 
 - The agent acts as that member. It may do what the member [may do](account-access.md#who-can-do-what), and nothing more.
 - Onda treats each action as the member's own. An agent has no account and no role of its own.
@@ -34,7 +37,11 @@ A member can let an AI agent that they run outside Onda build lessons and course
 - Onda disconnects a tool that the agent has not used for 30 days. The member connects it again.
 - An agent of a suspended or removed member can do nothing.
 
-## Planned: what an agent can do
+## What an agent can do
+
+A connected agent can name its member, their role and the version of Onda.
+
+## Planned: lessons, courses and accounts
 
 | Work | Rules |
 | --- | --- |
@@ -48,11 +55,11 @@ A lesson or a course made through an agent follows the same rules as any other. 
 
 The agent asks its member before it shares a lesson or publishes a course. The member's answer is the approval. Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 
-## Planned: what leaves Onda
+## What leaves Onda
 
 - The agent reads only what its member can read.
 - What the agent reads leaves Onda with that agent. Onda does not control where the agent sends it.
 
-## Planned: an older installation
+## An older installation
 
 When an installation is too old for a task, the tool refuses the task and names the release that the installation needs.

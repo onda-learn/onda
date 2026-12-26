@@ -1,0 +1,22 @@
+{
+  "name": "@onda-learn/cli",
+  "version": "0.13.0",
+  "description": "Work in an Onda installation from the command line, as yourself.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/onda-learn/onda.git",
+    "directory": "cli"
+  },
+  "type": "module",
+  "bin": {
+    "onda": "dist/main.js"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "dist",
+    "skill"
+  ]
+}

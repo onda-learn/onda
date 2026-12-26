@@ -116,3 +116,25 @@ describe('import boundaries (AD-3, AD-9)', () => {
     expect((await messages('server/review/schedule-review.ts', aiImports[0]!)).join('\n')).toContain('ai-boundary')
   })
 })
+
+describe('the tool boundary', () => {
+  const lint = async (path: string, from: string) =>
+    (await messages(path, `import { x } from '${from}'\nexport const y = x\n`)).join('\n')
+
+  it('rejects an import of the application from the tool', async () => {
+    expect(await lint('cli/src/bad.ts', '@/server/result')).toContain('tool-boundary')
+    expect(await lint('cli/src/bad.ts', '../../server/result')).toContain('tool-boundary')
+    expect(await lint('cli/src/__tests__/bad.test.ts', '../../../features/access')).toContain('tool-boundary')
+  })
+
+  it('allows the tool its own files', async () => {
+    expect(await lint('cli/src/__tests__/a.test.ts', '../cli.ts')).toBe('')
+  })
+
+  it('rejects an import of the tool from the application', async () => {
+    for (const path of ['features/a/bad.ts', 'server/privileged/bad.ts', 'tests/e2e/bad.ts']) {
+      expect(await lint(path, '../../cli/src/api'), path).toContain('tool-boundary')
+    }
+    expect(await lint('app/page.tsx', '@/cli/src/api')).toContain('tool-boundary')
+  })
+})

@@ -5,6 +5,8 @@
 /.next/
 /out/
 *.tsbuildinfo
+/cli/dist/
+/cli/dist-pack/
 next-env.d.ts
 
 # Environment (keep .env.example)

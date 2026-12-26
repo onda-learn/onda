@@ -1,0 +1,54 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { seed, seedAccounts } from '@/supabase/seed'
+import { signInAs } from '@/tests/support/sign-in'
+
+type Messages = Record<string, Record<string, string>>
+const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
+const m = (key: string) => {
+  const [group, name] = key.split('.')
+  return en[group!]![name!]!
+}
+
+test.use({ locale: 'en', extraHTTPHeaders: { 'Accept-Language': 'en' } })
+test.beforeAll(async () => {
+  await seed()
+})
+
+// The tool's side of the pairing, over the public API.
+async function post(request: APIRequestContext, path: string, data: object) {
+  const response = await request.post(`/api/v1/${path}`, { data })
+  expect(response.ok()).toBe(true)
+  return (await response.json()).data
+}
+
+async function enterCode(page: Page, code: string) {
+  await page.getByRole('textbox', { name: m('pair.code') }).fill(code)
+  await page.getByRole('button', { name: m('pair.submit') }).click()
+  await expect(page.getByRole('heading', { level: 1, name: m('pair.noticeTitle') })).toBeVisible()
+  await expect(page.getByText(seedAccounts.member.displayName)).toBeVisible()
+}
+
+test('a member connects an agent from the profile, and declines a second one', async ({ page, request }) => {
+  await signInAs(page, seedAccounts.member)
+  const first = await post(request, 'pairings', {})
+  await page.goto('/profile')
+  await page.getByRole('link', { name: m('pair.title') }).click()
+  await enterCode(page, first.code.toLowerCase())
+  await page.getByRole('button', { name: m('pair.connect') }).click()
+  await expect(page.getByRole('heading', { level: 1, name: m('pair.connectedTitle') })).toBeVisible()
+
+  const collected = await post(request, 'pairings/collect', { secret: first.secret })
+  expect(collected.status).toBe('connected')
+  const session = await request.get('/api/v1/session', {
+    headers: { Authorization: `Bearer ${collected.session.accessToken}` },
+  })
+  expect((await session.json()).data.member.name).toBe(seedAccounts.member.displayName)
+
+  const second = await post(request, 'pairings', {})
+  await page.goto(second.path)
+  await enterCode(page, second.code)
+  await page.getByRole('button', { name: m('pair.decline') }).click()
+  await expect(page.getByRole('heading', { level: 1, name: m('pair.declinedTitle') })).toBeVisible()
+  expect((await post(request, 'pairings/collect', { secret: second.secret })).status).toBe('declined')
+})

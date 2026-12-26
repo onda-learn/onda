@@ -1,0 +1,31 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+
+// The operations of /api/v1 that members' tools call. An older tool stays in use after an upgrade, so a line is added
+// here and never changed or removed (ADR-0049).
+const released = [
+  'POST /pairings',
+  'POST /pairings/collect',
+  'GET /session',
+  'POST /session/renew',
+  'POST /session/end',
+]
+
+const commands: { name: string; operation?: { method: string; path: string } }[] = JSON.parse(
+  execFileSync(process.execPath, ['cli/src/main.ts', 'commands'], { encoding: 'utf8' }),
+)
+
+describe('the operations of the public API', () => {
+  it.each(released)('serves %s', (operation) => {
+    const [method, path] = operation.split(' ') as [string, string]
+    const file = `app/api/v1${path.replace(/\{(\w+)\}/g, '[$1]')}/route.ts`
+    expect(existsSync(file), file).toBe(true)
+    expect(readFileSync(file, 'utf8')).toMatch(new RegExp(`export (async function|const) ${method}\\b`))
+  })
+
+  it('serves every command of the tool', () => {
+    const called = commands.flatMap((c) => (c.operation ? [`${c.operation.method} ${c.operation.path}`] : []))
+    expect(called.filter((operation) => !released.includes(operation))).toEqual([])
+  })
+})

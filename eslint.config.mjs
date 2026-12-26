@@ -14,6 +14,8 @@ const config = [
       'docs/**',
       '.next/**',
       'node_modules/**',
+      'cli/dist/**',
+      'cli/dist-pack/**',
       'next-env.d.ts',
       'playwright-report/**',
       'test-results/**',

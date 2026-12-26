@@ -95,6 +95,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"agent_pairings": {
+                  Row: {
+                    "address_hash": string,"code": string,"created_at": string,"expires_at": string,"id": string,"member_id": string | null,"secret_hash": string,"status": string,"updated_at": string,"wrong_entries": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address_hash": string,"code": string,"created_at"?: string,"expires_at": string,"id"?: string,"member_id"?: string | null,"secret_hash": string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "address_hash"?: string,"code"?: string,"created_at"?: string,"expires_at"?: string,"id"?: string,"member_id"?: string | null,"secret_hash"?: string,"status"?: string,"updated_at"?: string,"wrong_entries"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_pairings_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"agent_run_steps": {
                   Row: {
                     "cached_input_tokens": number | null,"content_hash": string | null,"created_at": string,"effect_key": string | null,"ended_at": string,"error_code": string | null,"first_token_at": string | null,"id": string,"input_tokens": number | null,"key": string | null,"kind": string,"member_id": string | null,"model": string | null,"model_class": string | null,"output_tokens": number | null,"position": number,"run_id": string | null,"started_at": string,"topic": string | null,"verdict": string | null
@@ -730,11 +750,19 @@ isOneToOne: false
             "accept_lesson_share":
 { Args: { "p_lesson": string }; Returns: undefined
                            },
+"answer_agent_pairing":
+{ Args: { "p_answer": string,"p_code": string,"p_member": string }; Returns: string
+                           },
 "approve_lesson":
 { Args: { "p_lesson": string }; Returns: undefined
                            },
 "approve_public_course":
 { Args: { "p_course": string }; Returns: undefined
+                           },
+"claim_agent_pairing":
+{ Args: { "p_secret_hash": string }; Returns: {
+              "member_id": string,"status": string
+            }[]
                            },
 "claim_signup_request":
 { Args: { "p_email": string }; Returns: string
@@ -838,6 +866,9 @@ isOneToOne: false
               "activity_id": string,"id": string,"kind": string,"lesson_id": string,"position": number,"score": number,"start_seconds": number,"text": string
             }[]
                            },
+"set_agent_session_end":
+{ Args: { "p_end": string,"p_first": boolean,"p_session": string }; Returns: boolean
+                           },
 "share_lesson":
 { Args: { "p_lesson": string,"p_version": number }; Returns: string
                            },
@@ -848,6 +879,9 @@ isOneToOne: false
                            },
 "start_agent_opener":
 { Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string,"p_time_zone": string }; Returns: string
+                           },
+"start_agent_pairing":
+{ Args: { "p_address_hash": string,"p_code": string,"p_secret_hash": string }; Returns: string
                            },
 "start_agent_run":
 { Args: { "p_agent_key": string,"p_context"?: Json,"p_definition_hash": string,"p_entry_skill"?: string,"p_lesson_id"?: string,"p_message_id": string,"p_text": string }; Returns: string

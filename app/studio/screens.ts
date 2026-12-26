@@ -279,6 +279,21 @@ const defs = {
       'may',
     ],
   },
+  pair: {
+    title: 'Connect an agent',
+    states: [
+      'enter',
+      'checking',
+      'refused',
+      'unavailable',
+      'notice',
+      'confirming',
+      'declining',
+      'answer-unavailable',
+      'connected',
+      'declined',
+    ],
+  },
   language: { title: 'Language switch', states: ['en', 'vi'] },
 } as const
 
