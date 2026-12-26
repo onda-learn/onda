@@ -781,6 +781,11 @@ isOneToOne: false
 "copy_lesson":
 { Args: { "p_lesson": string }; Returns: string
                            },
+"course_candidates":
+{ Args: { "p_course": string,"p_search": string }; Returns: {
+              "added": boolean,"email": string,"id": string,"name": string
+            }[]
+                           },
 "course_learning_counts":
 { Args: { "p_course": string }; Returns: {
               "finished": number,"hidden": boolean,"members": number,"started": number
@@ -789,6 +794,11 @@ isOneToOne: false
 "course_lesson_counts":
 { Args: { "p_course": string }; Returns: {
               "finished": number,"hidden": boolean,"lesson_id": string
+            }[]
+                           },
+"course_member_names":
+{ Args: { "p_after_at": string,"p_after_id": string,"p_course": string,"p_limit": number }; Returns: {
+              "created_at": string,"id": string,"name": string
             }[]
                            },
 "course_preview":

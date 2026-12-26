@@ -32,7 +32,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). Onda has no screen for the tasks on this page yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
+An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). They also manage its members there and ask to open it to everyone. Onda has no screen for the tasks on this page yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
 
 ### Lessons in a course
 
@@ -54,10 +54,16 @@ A course is for invited members or for everyone. A new course is for invited mem
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
 - Being added to a course sets no deadline, no required completion and no reminder.
 
+### Finding members
+
+- The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
+- A part of a name finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
+- Only the owner searches members for their course and reads the list of its members.
+
 ### Opening a course to everyone
 
 - Only an admin opens a course to everyone.
-- The owner of a published course asks for it. Admins find the request in a list, the oldest first.
+- The owner of a published course asks for it. Admins find the request in a list, the oldest first. Asking again while a request waits keeps its place.
 - An admin approves or declines. A decline needs a note of 1 to 500 characters. The owner can ask again.
 - An admin asks and approves for their own course in the same way.
 - The members of the course keep the shared lessons they could read.
@@ -197,6 +203,3 @@ The mark stops affecting the order for a learner as soon as they [start the cour
 ## Planned
 
 - A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).
-- The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
-- A part of a name finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
-- Only the owner searches members for their course and reads the list of its members.

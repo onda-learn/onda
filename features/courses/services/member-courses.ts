@@ -348,3 +348,24 @@ export async function deleteCourse(client: Client, memberId: string, courseId: s
   if (error) return refused('delete', error)
   return data.length > 0 ? ok({}) : fail('forbidden')
 }
+
+// Asking again would move a waiting request to the back of the admins' list, so it is left as it is.
+export async function askToOpen(client: Client, memberId: string, courseId: string): Promise<Result<Course>> {
+  const own = await ownCourse(client, memberId, courseId)
+  if (!own.success) return own
+  const { status, audience, public_requested_at, public_declined_at } = own.data
+  const message =
+    status === 'disabled'
+      ? 'The course is disabled. An admin enables it first.'
+      : status !== 'published'
+        ? 'The course is not published. Publish it first.'
+        : audience === 'everyone'
+          ? 'The course is open to everyone already.'
+          : null
+  if (message) return fail('conflict', [{ field: 'status', message }])
+  if (!public_requested_at || public_declined_at) {
+    const { error } = await client.rpc('request_public_course', { p_course: courseId })
+    if (error) return refused('ask to open', error)
+  }
+  return loadCourse(client, memberId, courseId)
+}

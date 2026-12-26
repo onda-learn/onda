@@ -30,7 +30,9 @@ Turn existing material into lessons and a course through an [agent that acts as 
 4. The member tries the drafts in Onda as a learner.
 5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
 6. The agent creates the course, arranges the lectures and places the lessons.
-7. The member tells the agent to publish the course. A new course is for invited members. They [join through its link](../features/courses.md#course-members).
+7. The member tells the agent to publish the course. A new course is for invited members.
+8. The member names the people who should learn it. The agent [finds each one](../features/courses.md#finding-members) and adds them.
+9. To reach every member, the member tells the agent to ask for it. An admin then [opens the course to everyone](../features/courses.md#opening-a-course-to-everyone).
 
 ## Sequence
 
@@ -47,6 +49,9 @@ sequenceDiagram
     Agent->>Onda: Create and arrange the course
     Member->>Agent: Order publication
     Agent->>Onda: Publish the course
+    Member->>Agent: Name the people
+    Agent->>Onda: Add them to the course
+    Agent->>Onda: Ask to open the course to everyone
 ```
 
 ## Result
@@ -59,9 +64,7 @@ The member opens the course in Onda and finds each published lesson in its place
 - **The member may not do a task.** Onda refuses it, as it does for the member on a screen.
 - **A lesson waits for review.** The owner places it in the course once it is published, or at once when the owner wrote it.
 - **A lesson cannot be placed.** Onda keeps the former arrangement and names the lesson.
+- **Two members share a name.** Onda shows a part of each email. The agent asks the member which one they mean.
+- **An admin declined to open the course.** The agent reads the admin's note. The member changes the course and asks again.
 - **An admin disabled the course.** Its owner cannot publish it. An admin [enables it](../features/courses.md#disabling-a-course) first.
 - **The installation is too old.** The tool names the release that the installation needs.
-
-## Planned: reach every member
-
-The owner asks through the agent to [open the course to everyone](../features/courses.md#opening-a-course-to-everyone), and an admin approves.

@@ -54,18 +54,19 @@ A connected agent can name its member, their role and the version of Onda.
 | Create a course and arrange its lectures and lessons | [How a course is built](courses.md#how-a-course-is-built) |
 | Set its title, theme and cover, and turn its quiz on or off | [How a course is built](courses.md#how-a-course-is-built) |
 | Publish, unpublish or delete it | [Publication and removal](courses.md#publication-and-removal) |
+| Find, list, add and remove the members of a course | [Finding members](courses.md#finding-members) |
+| Ask to open it to everyone, and read the answer | [Opening a course to everyone](courses.md#opening-a-course-to-everyone) |
 | List the courses that the member reads | [Who reads a course](courses.md#who-reads-a-course) |
 
 - A member's shared lesson still waits for [review](lesson-publication.md#review).
-- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course. The member's answer is the approval.
+- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course, removes a member from one or asks to open one to everyone. The member's answer is the approval.
 - Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 - An agent cannot try a draft as a learner. The member does that in Onda.
 
-## Planned: members, admin tasks and accounts
+## Planned: admin tasks and accounts
 
 | Work | Rules |
 | --- | --- |
-| Find, add and remove the members of a course, and ask to open it to everyone | [Who reads a course](courses.md#who-reads-a-course) |
 | For an admin: feature a course, open it to everyone, disable it | [Who manages a course](courses.md#who-manages-a-course) |
 | For an admin: look up members, invite a person, suspend or reactivate a member | [Account tasks of an admin](account-access.md#planned-account-tasks-of-an-admin) |
 
