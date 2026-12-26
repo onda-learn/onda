@@ -1,0 +1,194 @@
+---
+title: Onda for agents
+template: prd
+label: Initiative PRD
+version: 0.1.0
+status: draft
+created: 2026-12-26
+updated: 2026-12-26
+sources:
+  - ../../initiative-onda-v1/initiative-onda-v1.md
+  - ../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md
+  - ../../../docs/features/account-access.md
+  - ../../../docs/features/lesson-publication.md
+  - ../../../docs/features/lesson-media.md
+  - ../../../docs/features/courses.md
+  - ../../../docs/features/installation-and-upgrades.md
+  - ../../../docs/workflows/manage-course.md
+  - ../../../AGENTS.md
+---
+
+# Onda for agents
+
+A member lets an AI agent that they run outside Onda build lessons and courses for them. Onda gains a public API, a command-line tool and a skill. It gains no new permission.
+
+## Table of Contents
+
+[Problem and users](#problem-and-users) · [OKRs](#okrs) · [Scope and non-goals](#scope-and-non-goals) · [Invariants](#invariants) · [Shared nouns and seams](#shared-nouns-and-seams) · [Journeys](#journeys) · [Capabilities Matrix](#capabilities-matrix) · [Epic map](#epic-map) · [Deferred decisions and risks](#deferred-decisions-and-risks)
+
+## Problem and users
+
+Product, architecture and coding agents read this page. It builds on the [Onda V1 PRD](../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md) and continues its id numbers. The business rules stay in [`docs/features/`](../../../docs/features/README.md).
+
+V1 ships the rules for lessons and courses, and few screens to use them. An operator adds a video file by hand and changes a course by hand. Onda has no public API.
+
+People now do this kind of work through AI agents, not through screens. The maintainer makes Onda's introduction videos with an agent, then needs them packed into the starter course. Onda for agents lets that same agent do the packing.
+
+- **Course owner or admin.** Builds and changes a course through an agent.
+- **Lesson author.** Makes video and other material with outside AI tools, then puts the lesson into Onda through an agent.
+
+A person who runs no agent is not served here. Members keep Mây to prepare a lesson. Learners keep the learner screens.
+
+## OKRs
+
+**Objective. A person builds a real course through their own agent, and no one edits the database.**
+
+The project can test both results itself. Every band below is a proposal that the maintainer has not yet confirmed. [ASSUMPTION: the bands of OKR-8 and OKR-9]
+
+| ID | Measure | Today | Passable | Good | Excellent | How to check | Epics |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OKR-8 | **Course by agent** | Not possible | The maintainer's agent builds the starter course on a new installation: three lectures and eleven lessons. | One person outside the project team builds a three-lesson course from their own material within 60 minutes, with the guide alone. | Three of three such people succeed. | Watch each session. Time it from sign-in until the course is published. Include the person's checks and corrections. Read before the release. | E14, E15, E16 |
+| OKR-9 | **No hand edits** | Every video file and every change in [Manage a course](../../../docs/workflows/manage-course.md) | No lesson task needs the operator. | No task of a course owner needs the operator. | No admin task on a course needs the operator. | Count the tasks in the operator guide that still need a database edit. Read at each release. | E15, E16 |
+
+Counter-measure for course by agent (OKR-8): a lesson that breaks the [publication rules](../../../docs/features/lesson-publication.md#publication-rules) fails the session.
+
+The maintainer runs the checks and judges the results.
+
+## Scope and non-goals
+
+In now:
+
+- A public HTTP API. Onda has none today.
+- A command-line tool that calls the API and answers in a form an agent reads.
+- A skill that teaches an agent to use the tool. The skill grows with each epic.
+- Lessons: a draft with its video, transcript, slides, quiz, flashcards and notes, then sharing.
+- Courses: every task of the owner and of an admin.
+
+Later:
+
+- **Accounts and roles.** After lessons and courses.
+- **Reports.** After accounts.
+- **An MCP server.** When members use agents that have no terminal.
+
+Never:
+
+- An identity for the agent itself. An agent has no account, no role and no key of its own.
+- A second set of permissions for the API.
+- A replacement for the learner screens or for Mây.
+
+| | |
+| --- | --- |
+| Stays | Who may do what. The publication rules. The learner screens. Mây. |
+| Changes | A lesson author and a course owner no longer need the operator. |
+| Added | The API, the tool and the skill. |
+| Must not change | The server scores answers. Access rules decide what a member reads. |
+
+## Invariants
+
+The [V1 invariants](../../initiative-onda-v1/prd-onda-v1/prd-onda-v1.md#invariants) still hold. This initiative adds six.
+
+- **INV-11 — Member identity:** The API shall act as one signed-in member on each request.
+- **INV-12 — Same rules:** IF the feature rules deny an action to a member, THEN the API shall refuse that action.
+- **INV-13 — No other credential:** The tool shall hold no credential other than the sign-in of its member.
+- **INV-14 — One installation:** The tool shall send a sign-in only to the installation that the member named.
+- **INV-15 — Version check:** IF an installation is older than a command needs, THEN the tool shall refuse the command and name the needed version.
+- **INV-16 — Stable contract:** The API shall keep each released operation of a version working across upgrades. [ASSUMPTION: the maintainer accepts this cost]
+
+## Shared nouns and seams
+
+| Noun | What it is | States | Record held by |
+| --- | --- | --- | --- |
+| Installation | One organization's Onda, at its own address and version | — | The organization |
+| API | The public HTTP contract of an installation | Versions | The installation |
+| Tool | The command-line program a member's agent runs | Signed in, signed out | The member's machine |
+| Sign-in | The proof that the tool acts as one member on one installation | Active, ended | The installation and the member's machine |
+| Skill | The instructions that teach an agent to use the tool | — | Ships with the tool |
+| Lesson | As in V1 | Draft, waiting for review, declined, published | The installation |
+| Course | As in V1 | Draft, published, unpublished, disabled | The installation |
+
+```mermaid
+flowchart LR
+    Person -->|asks| Agent
+    Agent -->|runs| Tool
+    Tool -->|API, as the member| Installation
+    Installation -->|plays| VideoHost[Video host]
+    Agent -->|reads| Skill
+```
+
+| Seam | What crosses | Owner of the other side |
+| --- | --- | --- |
+| The member's agent | Commands in, results out. What the agent reads leaves Onda. | The member |
+| Sign-in service | The installation's sign-in method: a password or an email code | The installation |
+| Video host | A link to a video | The host |
+
+## Journeys
+
+- **UJ-12 — Pack videos into a course.** The maintainer has eleven introduction videos with transcripts and questions. Their agent signs in to an installation as the maintainer (E14). It writes each lesson as a draft and reads what the draft still lacks (E15). The maintainer tries the drafts in Onda, then orders sharing. The agent builds the course, places the lessons and publishes it (E16). Every member can learn the course.
+- **UJ-13 — Share a lesson made outside.** A member makes a video with an outside AI tool. Their agent signs in as the member (E14), writes the draft with the video file and shares it (E15). An admin [reviews it](../../../docs/workflows/review-shared-lesson.md) as today.
+
+```mermaid
+flowchart LR
+    A[Sign in to an installation] --> B[Write draft lessons]
+    B --> C{Draft lacks nothing?}
+    C -->|No| B
+    C -->|Yes| D[Person tries the drafts]
+    D --> E[Share the lessons]
+    E --> F[Build and publish the course]
+```
+
+## Capabilities Matrix
+
+| ID | Capability | Owning Epics | OKRs Moved |
+| --- | --- | --- | --- |
+| CAP-15 | **Agent access.** A member's agent acts in an installation as that member. | E14 | OKR-8 |
+| CAP-16 | **Lessons by agent.** Delivers lesson creation (CAP-2) of V1 without a form. | E15 | OKR-8, OKR-9 |
+| CAP-17 | **Courses by agent.** Delivers course assembly (CAP-8) and the management tasks of course audience (CAP-14) of V1. | E16 | OKR-8, OKR-9 |
+| CAP-18 | **Accounts by agent.** Later. | E17 | — |
+
+## Epic map
+
+Each epic ships its part of the API, the tool and the skill together.
+
+### E14: Connect an agent
+
+Owns agent access (CAP-15). A member signs in from the tool to an installation they name, and signs out.
+Check that the tool names the member and the installation's version, and that a signed-out tool can do nothing.
+Moves course by agent (OKR-8). Needs nothing from another epic.
+
+Saved for this epic: The tool takes the installation address at sign-in. An installation can be older than the tool.
+
+### E15: Write a lesson with an agent
+
+Owns lessons by agent (CAP-16). An author's agent writes a draft lesson, learns what it lacks and shares it.
+Check that a lesson written through the tool passes the publication rules and plays on a phone.
+Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14.
+
+Saved for this epic: A video is a link or a file. People make the video with outside AI tools. [ASSUMPTION: the skill asks the person before it shares a lesson]
+
+### E16: Build a course with an agent
+
+Owns courses by agent (CAP-17). An owner's agent creates a course, arranges lectures and lessons, and publishes it. An admin's agent does the admin tasks.
+Check that every row of [Manage a course](../../../docs/workflows/manage-course.md) works through the tool, for the right person only.
+Moves course by agent (OKR-8) and no hand edits (OKR-9). Needs E14, and E15 for lessons to place.
+
+### E17: Manage accounts with an agent
+
+Owns accounts by agent (CAP-18). Later. Thin until its inception.
+
+**First epic: E14.** The other epics need its sign-in.
+
+## Deferred decisions and risks
+
+| ID | Decision | Owner and timing |
+| --- | --- | --- |
+| OQ-15 | **Sign-in from a terminal** — Does the tool reuse the installation's sign-in method, or does a member create a personal token? | Architecture, before E14 |
+| OQ-16 | **Distribution** — How does a member get the tool and the skill, and how do they match an installation's version? | Architecture, before E14 |
+| OQ-17 | **Operator identity** — The operator manages accounts and is not a role in Onda. How does an agent act as the operator? | Maintainer, before E17 |
+| OQ-18 | **V1 wording** — V1 says that the missing screens belong to the next initiative. Does V1 now say that an agent does these tasks? | Maintainer, before this page is final |
+
+| Risk | What is being done |
+| --- | --- |
+| An agent makes a large wrong change. | No other member sees a draft. Sharing is one explicit step. An owner can unpublish a course. |
+| A sign-in leaks from the member's machine. | Signing out ends it. Architecture sets how long a sign-in lasts (OQ-15). |
+| The API freezes shapes that Onda later needs to change. | Versions (INV-16). Each epic releases only the operations it needs. |
+| What the agent reads leaves the installation. | The agent reads only what its member may read. The feature page tells the member. |

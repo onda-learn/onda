@@ -1,0 +1,44 @@
+---
+title: Agent access
+type: feature
+status: draft
+created: 2026-12-26
+updated: 2026-12-26
+description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
+audience: [learner, admin]
+shipped: false
+related: [README.md, account-access.md, lesson-publication.md, courses.md, companion.md, ../workflows/build-course-with-agent.md]
+tags: [agents, access, authoring]
+---
+
+# Agent access
+
+A member can let an AI agent that they run outside Onda build lessons and courses for them. [Mây](companion.md) is Onda's own companion and follows its own rules.
+
+## Planned: acting as a member
+
+- The agent works through a command-line tool on the member's machine.
+- The member signs in from the tool to one installation, with that installation's [sign-in method](account-access.md#sign-in-method).
+- The agent acts as that member. It may do what the member [may do](account-access.md#who-can-do-what), and nothing more.
+- Onda treats each action as the member's own. An agent has no account and no role of its own.
+- Signing out ends the agent's access.
+- An agent of a suspended or removed member can do nothing.
+
+## Planned: what an agent can do
+
+| Work | Rules |
+| --- | --- |
+| Write a draft lesson, learn what it still lacks and share it | [Lesson publication](lesson-publication.md) |
+| Add a video by link or as a file | [Video and lesson sources](lesson-media.md#playback) |
+| Create a course, arrange it, manage its members and publish it | [Courses](courses.md) |
+
+A lesson or a course made through an agent follows the same rules as any other. A member's lesson still waits for [review](lesson-publication.md#review).
+
+## Planned: what leaves Onda
+
+- The agent reads only what its member can read.
+- What the agent reads leaves Onda with that agent. Onda does not control where the agent sends it.
+
+## Planned: an older installation
+
+When an installation is too old for a task, the tool refuses the task and names the release that the installation needs.
