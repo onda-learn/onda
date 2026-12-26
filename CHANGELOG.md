@@ -6,6 +6,7 @@
 - An author's agent writes a draft lesson, adds pictures and videos, and shares it. The author decides when to share.
 - An author's agent uploads a private video, up to 500 MB. The operator no longer adds it by hand.
 - An owner builds, arranges and publishes a course through their agent, with a cover and the course quiz.
+- An owner finds members by name, adds and removes them, and asks to open a course to everyone, all through their agent.
 - The screens that take a code show one slot for each character.
 
 ### Upgrade notes

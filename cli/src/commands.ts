@@ -40,6 +40,7 @@ const search = { name: 'search', value: 'text', summary: 'Only the items that ma
 const cursor = { name: 'cursor', value: 'cursor', summary: 'The next value of the page before.' }
 const lesson = { name: 'id', required: true, summary: 'The id of the lesson.' }
 const course = { name: 'id', required: true, summary: 'The id of the course.' }
+const courseMember = [course, { name: 'member', required: true, summary: 'The id of the member.' }]
 const startAgain = 'onda connect start <address>'
 const collect: Operation = { method: 'POST', path: '/pairings/collect' }
 
@@ -47,6 +48,11 @@ async function signedIn({ command, options }: Context): Promise<string> {
   const address = await chooseAddress(options.at, 'session')
   await requireVersion(address, command.since)
   return address
+}
+
+const fillPath = (path: string, values: string[]) => {
+  let next = 0
+  return path.replace(/\{\w+\}/g, () => encodeURIComponent(values[next++]!))
 }
 
 /**
@@ -59,11 +65,19 @@ async function callOperation(context: Context): Promise<Outcome> {
   if (command.input && !options.input) throw usage(`${command.name} needs --input <file|->.`)
   const body = command.input ? await readInput(options.input!, process.stdin) : method === 'POST' ? {} : undefined
   const address = await signedIn(context)
-  let next = 0
-  const filled = path.replace(/\{\w+\}/g, () => encodeURIComponent(values[next++]!))
+  const filled = fillPath(path, values)
   const query = new URLSearchParams()
   for (const name of ['search', 'cursor']) if (options[name] !== undefined) query.set(name, options[name])
   return { value: await authorised(address, { method, path: query.size ? `${filled}?${query}` : filled }, body) }
+}
+
+// The search goes in the body: it may be a member's email, which must stay out of server logs of addresses.
+async function findMember(context: Context): Promise<Outcome> {
+  const { command, arguments: values, options } = context
+  if (!options.search) throw usage(`${command.name} needs --search <text>.`)
+  const address = await signedIn(context)
+  const { method, path } = command.operation!
+  return { value: await authorised(address, { method, path: fillPath(path, values) }, { search: options.search }) }
 }
 
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
@@ -600,6 +614,51 @@ export const commands: Command[] = [
     options: [at],
     since: '0.13.0',
     operation: { method: 'DELETE', path: '/courses/{id}' },
+    run: callOperation,
+  },
+  {
+    name: 'course find-member',
+    summary: 'Find a member to add, by name or full email.',
+    arguments: [course],
+    options: [at, { ...search, summary: 'Required. A name, or a whole email.' }],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/candidates' },
+    run: findMember,
+  },
+  {
+    name: 'course members',
+    summary: 'List the members added to a course.',
+    arguments: [course],
+    options: [at, cursor],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/courses/{id}/members' },
+    run: callOperation,
+  },
+  {
+    name: 'course add-member',
+    summary: 'Let a member read a course.',
+    arguments: courseMember,
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'PUT', path: '/courses/{id}/members/{memberId}' },
+    run: callOperation,
+  },
+  {
+    name: 'course remove-member',
+    summary: 'Take a member off a course.',
+    arguments: courseMember,
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'DELETE', path: '/courses/{id}/members/{memberId}' },
+    run: callOperation,
+  },
+  {
+    name: 'course ask-opening',
+    summary: 'Ask an admin to open a course to everyone.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/opening' },
     run: callOperation,
   },
   {
