@@ -83,7 +83,7 @@ describe('starting a pairing', () => {
   it('returns a code and a secret, and stores the hash of the secret only', async () => {
     const answer = await start()
     expect(Object.keys(answer.data).sort()).toEqual(['code', 'expiresAt', 'path', 'pollSeconds', 'secret'])
-    expect(answer.data.code).toMatch(/^[BCDFGHJKLMNPQRSTVWXZ]{4}-[BCDFGHJKLMNPQRSTVWXZ]{4}$/)
+    expect(answer.data.code).toMatch(/^[BCFGHJKLMNPQRSTVXZ]{4}-[BCFGHJKLMNPQRSTVXZ]{4}$/)
     expect([answer.data.path, answer.data.pollSeconds]).toEqual(['/pair', 3])
     expect(Buffer.from(answer.data.secret, 'base64url')).toHaveLength(32)
     const [row] = await sql`select * from public.agent_pairings where code = ${answer.data.code.replace('-', '')}`
@@ -158,10 +158,24 @@ describe('confirming and collecting', () => {
     expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(refused)
   })
 
+  it('repeats the answer to its own member when the first reply was lost', async () => {
+    const [member, other] = [await newCaller(), await newCaller()]
+    const pairing = await newPairing()
+    const confirmed = { success: true, data: { status: 'confirmed' } }
+    expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(confirmed)
+    expect(await answerPairing(member.id, pairing.code, 'confirm')).toEqual(confirmed)
+    expect(await answerPairing(member.id, pairing.code, 'check')).toEqual(refused)
+    expect(await answerPairing(other.id, pairing.code, 'confirm')).toEqual(refused)
+    const declined = { success: true, data: { status: 'declined' } }
+    expect(await answerPairing(member.id, pairing.code, 'decline')).toEqual(declined)
+    expect(await collect(pairing.secret)).toEqual({ success: true, data: { status: 'declined' } })
+  })
+
   it('refuses a used code, an expired code and an unknown secret alike', async () => {
     const member = await newCaller()
     const used = await newPairing()
     await answerPairing(member.id, used.code, 'confirm')
+    await collect(used.secret)
     const expired = await newPairing()
     await sql`update public.agent_pairings set expires_at = now() - interval '1 second'
       where secret_hash = ${sha256(expired.secret)}`
@@ -255,6 +269,10 @@ describe('the tool session', () => {
     expect((await member.client.auth.refreshSession()).error).toBeNull()
   })
 
+  it('ends the sign-in of a tool that holds a junk token', async () => {
+    expect(await renew('junk')).toEqual({ success: false, error: 'unauthenticated' })
+  })
+
   it('never renews a browser session', async () => {
     const member = await newCaller()
     const browser = (await member.client.auth.getSession()).data.session!
@@ -286,6 +304,15 @@ describe('the tool session', () => {
     const tokens = await connect(member)
     expect((await member.client.auth.signOut({ scope: 'local' })).error).toBeNull()
     expect((await renew(tokens.refreshToken)).success).toBe(true)
+  })
+})
+
+describe('the pairing table', () => {
+  it('holds no answered pairing without its member', async () => {
+    const pairing = await newPairing()
+    await expect(
+      sql`update public.agent_pairings set status = 'confirmed' where secret_hash = ${sha256(pairing.secret)}`,
+    ).rejects.toThrow('agent_pairings_member_answered')
   })
 })
 

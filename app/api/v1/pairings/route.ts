@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   return answer(async () => {
     const body = await readBody(request, schema)
     if (!body.success) return body
-    // The nearest proxy writes the last entry, so a caller cannot choose it. Without one, all callers share a count.
+    // The last entry is trustworthy only behind a proxy that writes it, which the installation page requires.
     return startPairing(request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ?? '')
   })
 }

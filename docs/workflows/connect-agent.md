@@ -54,7 +54,7 @@ The agent names the member and the installation. It now acts as the member.
 ## Failures
 
 - **The code expired or was used.** The member asks the agent to connect again.
-- **The member entered a wrong code five times.** Onda refuses the code. The member asks the agent to connect again.
+- **The member entered a wrong code five times.** Onda refuses that member the code. The member asks the agent to connect again.
 - **The member declines.** The tool receives no access.
-- **Too many connections started from the same network.** The tool says so. The member tries again an hour later.
+- **Too many connections started from the same network, or in the whole installation.** The tool says which. The member tries again an hour later.
 - **The member is suspended or removed.** Onda refuses to connect the agent.

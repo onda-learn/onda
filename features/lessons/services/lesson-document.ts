@@ -36,8 +36,8 @@ export type Lesson = {
   status: MyLessonState
   note: string | null
   path: string
-  title: string
-  goal: string
+  title: string | null
+  goal: string | null
   language: string
   activities: Record<string, unknown>[]
   flashcards: { front: string; back: string }[]
@@ -178,8 +178,8 @@ export async function readLesson(
     status: stateOf(l),
     note: l.decline_note,
     path: pathOf(l.id),
-    title: l.title ?? '',
-    goal: l.goal ?? '',
+    title: l.title,
+    goal: l.goal,
     language: l.content_language,
     activities: l.activities.map(activityView),
     flashcards: l.flashcards.map(({ front, back }) => ({ front, back })),
@@ -256,6 +256,10 @@ export async function saveLesson(
       ])
     // Shared or deleted since the read above.
     if (error.code === sqlstates.draftNotSavable) return locked()
+    if (error.code === sqlstates.fileNotOwn)
+      return fail('invalid', [
+        { field: 'activities', message: 'Send the file first, then use the id that Onda returned' },
+      ])
     // A limit that only the database measures.
     if (error.code === '23514') return fail('invalid', [{ field: 'body', message: 'A part is larger than its limit' }])
     return unavailable('save', error)

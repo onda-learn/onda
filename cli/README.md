@@ -28,11 +28,23 @@ If PowerShell refuses to run scripts, type `npm.cmd` in place of `npm` and `onda
 
 ## 2. Teach your agent
 
+With [Node.js](https://nodejs.org) 22.20 or later:
+
+```bash
+npx skills add onda-learn/onda --skill onda -g
+```
+
+The command asks which agents you use and puts the skill where they look for it. It sends anonymous usage data to its makers. To stop that, set `DISABLE_TELEMETRY=1`.
+
+The tool also carries the skill. This command needs no download:
+
 ```bash
 onda skill install
 ```
 
-This puts the skill in `.agents/skills` in your home folder, and in `.claude/skills` when you use Claude Code. For an agent that reads another folder, add `--dir <folder>`. Start your agent again so that it finds the skill.
+It puts the skill in `.agents/skills` in your home folder, and in `.claude/skills` when you use Claude Code. For an agent that reads another folder, add `--dir <folder>`.
+
+Start your agent again so that it finds the skill.
 
 ## 3. Connect
 
@@ -67,7 +79,7 @@ Ask your agent to sign out of Onda. An agent that you do not use for 30 days is 
 | Mac | `brew upgrade onda-learn/tap/onda` |
 | Windows, Linux | The install command again |
 
-Then run `onda skill install` again.
+Then add the skill again, with the command that you used before.
 
 ## When something goes wrong
 

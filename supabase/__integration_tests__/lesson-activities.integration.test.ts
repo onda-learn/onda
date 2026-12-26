@@ -10,7 +10,6 @@ import {
   inserters,
   insert,
   lessonTree,
-  newFile,
   only,
   readers,
   service,
@@ -33,6 +32,20 @@ const quizRow = (lessonId: string, position = 1) => ({
   kind: 'quiz',
   position,
 })
+
+// A member names only their own verified file, so the constraints are reached with one.
+const ownVideo = async () =>
+  (
+    await insert('files', {
+      purpose: 'video',
+      filename: 'a.mp4',
+      media_type: 'video/mp4',
+      size_bytes: 10,
+      status: 'verified',
+      verified_at: new Date().toISOString(),
+      created_by: c.member.id,
+    })
+  ).id as string
 
 describe('lesson_activities: create', () => {
   it('lets only the author add an activity to a draft', async () => {
@@ -162,7 +175,7 @@ describe('lesson_activities: constraints', () => {
     }
     expect(
       await errorCode(
-        c.member.client.from(table).insert({ ...slides, id: crypto.randomUUID(), file_id: await newFile('video') }),
+        c.member.client.from(table).insert({ ...slides, id: crypto.randomUUID(), file_id: await ownVideo() }),
       ),
     ).toBe('23514')
     expect(
@@ -176,7 +189,7 @@ describe('lesson_activities: constraints', () => {
 
   it('sets file_id only on a video', async () => {
     const lessonId = await draftLesson({ created_by: c.member.id })
-    const fileId = await newFile('video')
+    const fileId = await ownVideo()
     expect(await errorCode(c.member.client.from(table).insert({ ...quizRow(lessonId), file_id: fileId }))).toBe('23514')
     const video = {
       id: crypto.randomUUID(),

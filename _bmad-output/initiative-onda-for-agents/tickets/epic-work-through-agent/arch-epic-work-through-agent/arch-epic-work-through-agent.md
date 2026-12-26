@@ -42,8 +42,9 @@ This page designs [E14](../epic-work-through-agent.md) against the code at versi
 | `server/privileged/slide-images.ts`: request, send, confirm | Kept. A picture through the API follows the same three steps. |
 | Course functions for status and audience exist, with no caller | Called through new service functions. |
 | Direct writes for a course's title, theme, illustration, quiz and mark | Row access rules already allow them to the right person. |
-| No write for an uploaded cover, for arranging, and no member search | Three new functions. |
-| `lesson-videos` has no size limit of its own | The API sets the limit when it signs. |
+| No write for an uploaded cover, for arranging, and no member search | New functions. |
+| `lesson-videos` has no size limit of its own | Story 3 sets 500 MB and MP4 on the bucket. A signed link carries no limit. |
+| A member writes `lesson_activities.file_id` and slide pictures directly | The database checks the file at each write (AD-24). |
 
 ## Story seam contracts
 
@@ -52,7 +53,7 @@ This page designs [E14](../epic-work-through-agent.md) against the code at versi
 - Success is `200` with `{ "success": true, "data": … }`.
 - A refusal is `{ "success": false, "error": "<code>", "issues": [{ "field", "message", "rule" }] }`. `issues` is optional. `rule` is there only for a publication rule.
 - A body is JSON of at most 4 MB.
-- A list takes `search` and `cursor`. It returns `{ "items": […], "next": "<cursor>" | null }` with at most 100 items.
+- A list takes `cursor`, and `search` where its row names it. It returns `{ "items": […], "next": "<cursor>" | null }` with at most 100 items.
 - Every path below starts with `/api/v1`.
 
 ### Connect (story 1)
@@ -101,7 +102,7 @@ The lesson:
   ],
   "flashcards": [{ "front": "…", "back": "…" }],
   "notes": [{ "id": "uuid", "text": "…" }],
-  "unmet": [{ "rule": "question_one_correct", "field": "activities.2.questions.0" }]
+  "unmet": [{ "rule": "lesson_goal", "field": "goal" }]
 }
 ```
 
@@ -109,6 +110,8 @@ A save takes `version` and any of `title`, `goal`, `language`, `activities`, `fl
 
 - An absent field keeps its value. A present list replaces the whole list, in order.
 - An item with the `id` that Onda returned keeps that id. An item without one is new.
+- In an item with an `id`, an absent field also keeps its value. `null` or `[]` clears it.
+- A draft takes several Videos, one Slides and one Quiz (AD-23).
 - `source` is `{ "link" }` or `{ "file" }`, or `null` while the Video has none.
 - `transcript` and the `text` of a caption take the text of a caption file, or the passages that a read returns.
 
@@ -144,11 +147,11 @@ A save takes `version` and any of `title`, `goal`, `language`, `activities`, `fl
 
 | Operation | Input | Result |
 | --- | --- | --- |
-| `GET /courses/{id}/candidates` | `search`, 2 characters or more | At most 20 of `{ id, name, email, added }` |
+| `POST /courses/{id}/candidates` | `{ search }`, 2 characters or more. In the body, because a log keeps an address and the search can be an email. | At most 20 of `{ id, name, email, added }`, with the email masked |
 | `GET /courses/{id}/members` | `cursor?` | Items of `{ id, name }` |
 | `PUT /courses/{id}/members/{memberId}` | — | `{}` |
 | `DELETE /courses/{id}/members/{memberId}` | — | `{}` |
-| `POST /courses/{id}/opening` | `{}` | The course |
+| `POST /courses/{id}/opening` | `{}` | The course. A request that already waits keeps its place. |
 
 ### Admin tasks (story 6)
 
@@ -203,7 +206,7 @@ One new table, `public.agent_pairings`. Story 1 writes its data-model page befor
 | `set_agent_session_end()` | Server, as the owner of the function | 1 | Sets the end of one session. A renewal moves only an end that exists. |
 | `save_lesson_document()` | The member | 2 | Replaces the named parts of a draft in one write |
 | `arrange_course()` | The member | 4 | Replaces the lectures and their lessons in one write |
-| `set_course_cover_file()` | The member, as the owner of the function | 4 | Sets a verified cover that the owner uploaded |
+| `set_course_cover()` | The member, as the owner of the function | 4 | Sets an illustration, a verified cover that the owner uploaded, or no cover, and clears the other column |
 | `course_candidates()`, `course_member_names()` | The member, as the owner of the function | 5 | Read names for the course's owner only |
 
 - Each of stories 1, 2, 4 and 5 that changes the schema adds one migration.
@@ -260,18 +263,20 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 
 - **Binds:** 14.1
 - **Prevents:** One member blocking another. A new code that is refused because of an old mistake.
-- **Rule:** A code has eight letters from `BCDFGHJKLMNPQRSTVWXZ`, shown as `XXXX-XXXX`. Onda ignores case, spaces and the hyphen.
+- **Rule:** A code has eight letters from `BCFGHJKLMNPQRSTVXZ`, shown as `XXXX-XXXX`. Onda ignores case, spaces and the hyphen.
 - **Rule:** A wrong entry adds one for that member on every waiting pairing.
 - **Rule:** Onda refuses a code to a member who has five wrong entries on its pairing.
 - **Rule:** Every refusal of a code reads the same.
-- **Why:** A wrong code names no pairing. A pairing that starts later starts at zero, so connecting again works, as the workflow says.
+- **Rule:** A repeated confirmation by the same member succeeds, and that member can still decline until the tool collects.
+- **Why:** A wrong code names no pairing. A pairing that starts later starts at zero, so connecting again works, as the workflow says. A Vietnamese keyboard changes `W` and a double `D`, so no code holds them.
 
 ### AD-21 — Two limits on starting a pairing
 
 - **Binds:** 14.1
 - **Rule:** One address starts at most 20 pairings an hour. One installation starts at most 200 an hour.
 - **Rule:** The address is the last entry of `X-Forwarded-For`. Without one, all callers share a count.
-- **Why:** The nearest proxy writes the last entry, so a caller cannot choose it. The second limit holds when a proxy hides the addresses.
+- **Rule:** The installation page requires a proxy that writes the caller's address as the last entry.
+- **Why:** Behind such a proxy a caller cannot choose the last entry. The second limit holds when a proxy hides the addresses.
 
 ### AD-22 — A refresh through the API is for tool sessions only
 
@@ -286,9 +291,11 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Binds:** 14.2, 14.3
 - **Prevents:** Ten small calls for one lesson. A lesson half written after a failure.
 - **Rule:** One call saves any parts of a draft, in one transaction, under one version.
+- **Rule:** A save refuses a second Slides or a second Quiz. The draft form and Mây edit one of each, and the author must be able to change every part there. One that an older draft already holds stays.
 - **Rule:** The function refuses while a run of the author's agent for that lesson is `queued`, `running` or `waiting`.
 - **Rule:** The save answers with the publication rules that the draft does not meet.
-- **Rule:** A question that breaks a publication rule is refused at the save, with the name of that rule.
+- **Rule:** A question that breaks a publication rule is refused at the save, with the name of that rule. `unmet` never names a rule of a question.
+- **Rule:** A save without a language keeps the stored one. The interface language is the fallback at the creation only.
 - **Why:** The agent learns what is missing without a second call. The stored shape of a question already needs one correct choice.
 
 ### AD-24 — One upload protocol for every file
@@ -297,12 +304,15 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Prevents:** A second uploader when video arrives.
 - **Rule:** Every file goes to storage with the resumable protocol (TUS 1.0) and the signature of the signed link. The tool sends no key and no token to storage.
 - **Rule:** The tool resumes a `video` only. A picture fits in one chunk.
+- **Rule:** A cover is a PNG, JPEG or WebP picture of at most 5 MiB. A member starts at most 20 cover uploads a day.
 - **Rule:** A member uses only a file that they sent and that Onda verified. A lesson keeps a file that it already holds.
+- **Rule:** The database checks this at each write of a member, because a member's token also reaches the database without the API.
 
 ### AD-25 — What Onda checks on a video
 
 - **Binds:** 14.3
 - **Rule:** A video is an MP4 file of at most 500 MB. A member starts at most 20 a day.
+- **Rule:** The bucket takes MP4 files of at most 500 MB. Onda removes a file that fails its check.
 - **Rule:** To verify it, the server compares the stored size with the declared size, and reads the first bytes only.
 - **Why:** Phones play MP4 without conversion. The server must not hold a whole video in memory. The storage service can have a lower limit of its own, and the tool then says so.
 
@@ -312,23 +322,27 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 - **Prevents:** A build for each system, and a signature from Apple.
 - **Rule:** The source is TypeScript. `tsc` compiles it, and `npm pack` makes one file with the skill inside. It has no dependency.
 - **Rule:** The release workflow adds the file to the GitHub release of `onda-learn/onda`, once with the version in its name and once as `onda-cli.tgz`.
-- **Rule:** On a Mac: `brew install onda-learn/tap/onda`. The formula runs the file with Homebrew's Node.js. The release workflow writes the formula to `onda-learn/homebrew-tap` with the secret `HOMEBREW_TAP_TOKEN`.
+- **Rule:** On a Mac: `brew install onda-learn/tap/onda`. The formula runs the file with Homebrew's Node.js. The release workflow writes the formula to `onda-learn/homebrew-tap` with the secret `HOMEBREW_TAP_TOKEN`. The maintainer sets that secret before the first release.
 - **Rule:** On Windows, with Node.js 24 or later: `npm install -g https://github.com/onda-learn/onda/releases/latest/download/onda-cli.tgz`. The same command serves Linux.
 - **Rule:** CI installs the packed file on Windows, and through the formula on macOS, and runs a command.
 - **Why:** A formula and not a cask. Homebrew marks the files of a cask for Apple's check and does not mark those of a formula. On a Mac on 2026-12-26, none of 400 programs from formulae carried the mark, and files from casks did.
 - **Why:** Node.js does not run TypeScript from a `node_modules` folder, so the package holds JavaScript.
 
-### AD-27 — The tool installs its own skill
+### AD-27 — A member installs the skill with the skills installer or with the tool
 
 - **Binds:** 14.1
-- **Rule:** `onda skill install` copies the skill to `~/.agents/skills/onda`, and to `~/.claude/skills/onda` when `~/.claude` exists. `--dir` names another folder.
+- **Rule:** The skill is `skills/onda` in the repository. `npx skills add onda-learn/onda --skill onda -g` installs it. The name is needed, because the repository also holds the skills of its developers.
+- **Rule:** The tool's package holds a copy. `onda skill install` puts it in `~/.agents/skills/onda`, and in `~/.claude/skills/onda` when `~/.claude` exists. `--dir` names another folder.
 - **Rule:** The skill says how to install the tool when it is missing, and names no other command than `onda commands`, connecting and signing out.
-- **Why:** The skill has the version of the tool, on both systems, with no second installer.
+- **Why:** Many agents and the directory skills.sh know the skills installer. The copy serves a computer without `npx` and has the version of the tool.
+- **Why:** The installer takes the skill of `main`, which can be newer than the tool. The skill reads each command from the installed tool, so it still fits.
 
 ### AD-28 — The version of the next release is on `main`
 
 - **Binds:** 14.1
 - **Rule:** Story 1 sets the version of the application and of the tool to 0.13.0. Every command of this epic names 0.13.0 as its lowest version.
+- **Rule:** Nobody releases 0.13.0 before all six stories are on `main`.
+- **Rule:** Story 1 also names 0.13.0 in `deploy/vercel-worker/Dockerfile`. The image exists once the tag is pushed, and an installation on Vercel deploys a released tag.
 - **Rule:** The release check fails when the two versions differ.
 - **Why:** The health check of a development build must answer with the version that serves the commands.
 
@@ -336,8 +350,9 @@ A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunk
 
 - **Binds:** 14.5
 - **Rule:** Search and the member list go through a course that the caller owns. An admin who is not its owner is refused.
-- **Rule:** A search result holds the name and the email. The member list holds the name.
-- **Why:** Two members can share a name. The owner needs the email to choose the right one.
+- **Rule:** A part of a name finds a member. An email finds one only as the whole address.
+- **Rule:** A search result holds the name and a masked email, such as `la…@example.com`. The member list holds the name.
+- **Why:** Two members can share a name, and the masked email tells them apart. Any member can own a course, so a search must not hand out the addresses of the organization.
 
 ### AD-30 — A refusal on a course says as much as its reader may know
 

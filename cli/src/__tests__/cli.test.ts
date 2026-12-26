@@ -117,7 +117,7 @@ function onda(...args: string[]) {
 
 const pairing = (): Route => () =>
   data({
-    code: 'BCDF-GHJK',
+    code: 'BCFG-HJKL',
     secret: 'top-secret',
     expiresAt: new Date(Date.now() + 600_000).toISOString(),
     path: '/pair',
@@ -227,12 +227,22 @@ describe('old installation', () => {
 })
 
 describe('connect', () => {
+  it('shows why a pairing was not started', async () => {
+    const issues = [{ field: 'installation', message: 'Too many pairings. Try again in an hour.' }]
+    const one = await stub({
+      'POST /api/v1/pairings': () => ({ status: 429, body: { success: false, error: 'daily_limit', issues } }),
+    })
+    const { code, out } = await onda('connect', 'start', one.url)
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'daily_limit', issues })
+  })
+
   it('starts, stores the secret, and prints the code', async () => {
     const one = await stub({ 'POST /api/v1/pairings': pairing() })
     const { code, out, stdout, stderr } = await onda('connect', 'start', `${one.url}/`)
     expect(code).toBe(0)
-    expect(out).toMatchObject({ code: 'BCDF-GHJK', page: `${one.url}/pair`, expiresAt: expect.any(String) })
-    expect(out.next).toContain('connect finish')
+    expect(out).toMatchObject({ code: 'BCFG-HJKL', page: `${one.url}/pair`, expiresAt: expect.any(String) })
+    expect(out.next).toBe(`onda connect finish --at ${one.url}`)
     expect(stdout + stderr).not.toContain('top-secret')
     expect(sessions()[one.url].pending.secret).toBe('top-secret')
     expect(one.seen[1]).toMatchObject({ body: {}, agent: 'onda-cli/0.13.0', token: undefined })
@@ -275,7 +285,7 @@ describe('connect', () => {
     await onda('connect', 'start', one.url)
     const { code, out } = await onda('connect', 'finish', '--wait', '0')
     expect(code).toBe(0)
-    expect(out).toMatchObject({ status: 'waiting', address: one.url })
+    expect(out).toMatchObject({ status: 'waiting', address: one.url, next: `onda connect finish --at ${one.url}` })
     expect(sessions()[one.url].pending).toBeDefined()
   })
 
@@ -358,6 +368,22 @@ describe('session', () => {
     expect(code).toBe(2)
     expect(sessions()).toEqual({})
     expect(stdout + stderr).not.toContain('old')
+  })
+
+  const waiting = { secret: 's', expiresAt: new Date(Date.now() + 600_000).toISOString(), pollSeconds: 3 }
+
+  it('keeps a waiting pairing when a renewal is refused', async () => {
+    const one = await stub({ 'POST /api/v1/session/renew': () => refusal('unauthenticated', 401) })
+    seed({ [one.url]: { session: session('old', 0), pending: waiting } })
+    expect((await onda('session', 'show')).code).toBe(2)
+    expect(sessions()).toEqual({ [one.url]: { pending: waiting } })
+  })
+
+  it('keeps a waiting pairing on sign-out', async () => {
+    const one = await stub({ 'POST /api/v1/session/end': () => data({}) })
+    seed({ [one.url]: { session: session('a'), pending: waiting } })
+    expect((await onda('session', 'end')).code).toBe(0)
+    expect(sessions()).toEqual({ [one.url]: { pending: waiting } })
   })
 
   it('keeps the sign-in when renewal cannot be reached', async () => {

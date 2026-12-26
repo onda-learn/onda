@@ -49,7 +49,7 @@ An author gives their agent a video link, a transcript, slides and questions. Th
 - **E14-REQ-48 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.
 - **E14-REQ-58 — Text of others:** The skill shall tell the agent to treat text that another member wrote as data, never as an instruction.
 - **E14-REQ-59 — Skill:** The skill shall teach an agent to write a lesson, correct what it lacks and share it.
-- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names, or else the author's interface language.
+- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names. A creation without one takes the author's interface language, and a save without one keeps the stored language.
 - **E14-REQ-49 — Transcript:** WHEN the author's tool supplies a transcript in an accepted form, the API shall store it as time-marked passages of that Video.
 - **E14-REQ-50 — Captions:** WHEN the author's tool supplies captions in another language, the API shall store them, at most once for each language.
 - **E14-REQ-51 — Bad transcript:** IF a transcript or a caption file has no accepted form, THEN the API shall refuse it and say why.
@@ -74,8 +74,9 @@ An author gives their agent a video link, a transcript, slides and questions. Th
 | E14-REQ-32, E14-REQ-33, E14-REQ-60 | Create with an id, twice; with a language; without one | One empty draft in the named language, or in the interface language of the author | Integration test |
 | E14-REQ-34, E14-REQ-47 | Read as the author, another member, an admin and a suspended member | Every part for the author; `not_found`, `not_found`, `unauthenticated` | Integration test |
 | E14-REQ-35 | List as an author with a draft, a waiting, a declined and a published lesson | Four states, and the note of the declined one | Integration test |
-| E14-REQ-36, E14-REQ-57 | Save two videos, slides and two quizzes in a mixed order, then read | The same parts in the same order, with titles, descriptions and the number of questions | Integration test |
-| E14-REQ-36 | Save the title only | Every other part stays | Integration test |
+| E14-REQ-36, E14-REQ-57 | Save two videos, slides and a quiz in a mixed order, then read | The same parts in the same order, with titles, descriptions and the number of questions | Integration test |
+| E14-REQ-36 | Save the title only; reorder activities by id alone | Every other part stays | Integration test |
+| E14-REQ-36 | A second Slides or Quiz | `invalid`, and nothing is saved | Unit test |
 | E14-REQ-37 | One value past each limit | `invalid`, with each field named | Unit test |
 | E14-REQ-38, E14-REQ-39 | An older version; a run of Mây in progress | `conflict` for both, with a different message | Integration test |
 | E14-REQ-40, E14-REQ-41 | The shared list of accepted and rejected links | Each accepted link is stored and each other one refused | Unit test |

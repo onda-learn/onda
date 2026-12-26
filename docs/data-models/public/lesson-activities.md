@@ -72,6 +72,7 @@ An ordered array of passages.
 - `file_id` is set only when `kind` is `video`.
 - `content` is a JSON object of at most 16 KiB.
 - `transcript` and `file_id` stay `NULL` when `kind` is `slides`.
+- A member writes a file id, in `file_id` or in a slide's `image`, only when a lesson of theirs already holds that file, or when they sent it and Onda verified it with the purpose of its place. A trigger refuses any other with `ON031`.
 - `(id, lesson_id)` is unique, so a child row can reference the activity and its lesson together.
 
 ## CRUD permissions
@@ -86,7 +87,8 @@ An ordered array of passages.
 ## Notes
 
 - The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
-- The server sets `file_id` exactly when `source` is `upload`. The file is verified and has the purpose `video`.
+- `file_id` is set only when `source` is `upload`. It can be empty while the lesson is a draft.
+- The server checks before a lesson is shared that `file_id` is set for `upload`.
 - A reorder changes `position` only. The `id` stays ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - `transcript` is also the captions in the lesson's language. The other languages are rows of [`lesson_captions`](lesson-captions.md) ([ADR-0038](../../adr/0038-video-captions.md)).
 - The questions of a Quiz are rows of [`quiz_questions`](quiz-questions.md).

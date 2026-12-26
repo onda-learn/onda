@@ -22,6 +22,7 @@ if [ "${1:-}" = --test ]; then
   no 'docs/features/courses.md\n'
   no 'docs/adr/0001-x.md\ndocs/workflows/a.md\n'
   no 'server/agents/skills/x.md\n'
+  no 'skills/onda/SKILL.md\n'
   no 'README.md\napp/page.tsx\n'
   no '.github/workflows/ci.yml\n'
   no 'package.json\n'

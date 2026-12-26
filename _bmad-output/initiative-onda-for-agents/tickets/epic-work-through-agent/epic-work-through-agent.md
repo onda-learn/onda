@@ -104,7 +104,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **E14-REQ-46 — Delete a draft:** WHEN the author's tool deletes a draft, the API shall delete it.
 - **E14-REQ-47 — Another member's draft:** IF a tool asks for another member's draft, THEN the API shall answer that it is not found.
 - **E14-REQ-48 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.
-- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names, or else the author's interface language.
+- **E14-REQ-60 — Language:** WHEN the author's tool creates or saves a draft, the API shall store the language it names. A creation without one takes the author's interface language, and a save without one keeps the stored language.
 - **E14-REQ-58 — Text of others:** The skill shall tell the agent to treat text that another member wrote as data, never as an instruction.
 - **E14-REQ-59 — Skill:** The skill shall teach an agent to write a lesson, correct what it lacks and share it.
 - **E14-REQ-49 — Transcript:** WHEN the author's tool supplies a transcript in an accepted form, the API shall store it as time-marked passages of that Video.

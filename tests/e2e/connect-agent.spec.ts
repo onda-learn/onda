@@ -61,3 +61,25 @@ test('a member connects an agent from the profile, and declines a second one', a
   await expect(page.getByRole('heading', { level: 1, name: m('pair.declinedTitle') })).toBeVisible()
   expect((await post(request, 'pairings/collect', { secret: second.secret })).status).toBe('declined')
 })
+
+test('a lost connection says so instead of waiting', async ({ page, request }) => {
+  await signInAs(page, seedAccounts.member)
+  const { code, path } = await post(request, 'pairings', {})
+  await page.goto(path)
+  // A Server Action posts to the page's own address.
+  const drop = () =>
+    page.route('**/pair', (route) => (route.request().method() === 'POST' ? route.abort() : route.fallback()))
+  const outage = page.getByText(m('unavailable.body'))
+
+  await drop()
+  await page.getByRole('textbox', { name: m('pair.code') }).pressSequentially(code)
+  await page.getByRole('button', { name: m('pair.submit') }).click()
+  await expect(outage).toBeVisible()
+
+  await page.unroute('**/pair')
+  await enterCode(page, code, 'type')
+  await drop()
+  await page.getByRole('button', { name: m('pair.connect') }).click()
+  await expect(outage).toBeVisible()
+  await expect(page.getByRole('button', { name: m('pair.connect') })).toBeEnabled()
+})
