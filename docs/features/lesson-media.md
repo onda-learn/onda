@@ -117,7 +117,7 @@ The lesson's author chooses what learners watch for each Video.
 | Input | What happens |
 | --- | --- |
 | HTTPS link | Onda identifies the source. The author can preview the video. |
-| Uploaded video | The file goes to [private storage](../adr/0003-file-storage.md). The author can resume an interrupted upload. |
+| Uploaded video | The file goes to [private storage](../adr/0003-file-storage.md). The author can resume an interrupted upload. The file is an MP4 of at most 500 MB, and an author starts at most 20 a day. |
 
 - The limits of each source are under [Playback](#playback). The rules for signed links are under [Uploaded video](#uploaded-video).
 - Use a private upload for a confidential recording.

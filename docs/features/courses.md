@@ -196,4 +196,7 @@ The mark stops affecting the order for a learner as soon as they [start the cour
 ## Planned
 
 - A [quiz for a lecture](lesson-activities.md#planned-quizzes-for-a-lecture).
-- The owner of a course searches the active members by name or email, and chooses the member to add from the results.
+- The owner uploads a cover as a PNG, JPEG or WebP picture of at most 5 MB, at most 20 a day.
+- The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
+- A part of a name finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
+- Only the owner searches members for their course and reads the list of its members.
