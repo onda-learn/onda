@@ -262,9 +262,9 @@ One new entity, the pairing. It relates to one member, so it needs no diagram. T
 
 | Contract | Status | Owning epic | Canonical path |
 | --- | --- | --- | --- |
-| Pairing and session operations | Planned | E14 | The `arch-epic` of E14 |
-| Lesson operations | Planned | E14 | The `arch-epic` of E14 |
-| Course operations | Planned | E14 | The `arch-epic` of E14 |
+| Pairing and session operations | Designed | E14 | [Technical design of E14](../tickets/epic-work-through-agent/arch-epic-work-through-agent/arch-epic-work-through-agent.md#story-seam-contracts) |
+| Lesson operations | Designed | E14 | [Technical design of E14](../tickets/epic-work-through-agent/arch-epic-work-through-agent/arch-epic-work-through-agent.md#story-seam-contracts) |
+| Course operations | Designed | E14 | [Technical design of E14](../tickets/epic-work-through-agent/arch-epic-work-through-agent/arch-epic-work-through-agent.md#story-seam-contracts) |
 | The tool's command list | Planned | E14 | The tool's own JSON description |
 
 ## Capability map
