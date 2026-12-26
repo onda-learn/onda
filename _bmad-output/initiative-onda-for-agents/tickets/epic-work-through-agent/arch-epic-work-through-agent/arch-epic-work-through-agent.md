@@ -252,7 +252,7 @@ The server marks the pairing used before it creates the session. When the sign-i
 2. It opens the upload at the signed link, keeps the upload's address, and sends chunks of 6 MB.
 3. After a stop, the same command finds the entry and asks storage how much it holds. It sends the rest.
 4. When storage refuses the signature, the tool asks the API for a new link to the same file.
-5. When storage no longer knows the upload, the tool starts it again with that file.
+5. When storage no longer knows the upload, the tool asks for a new link too and starts it again with that file. A `conflict` says that the whole file has arrived, and the tool goes to step 6.
 6. The API verifies the file and the tool removes the entry.
 
 A run on the local stack on 2026-12-26 sent a 13 MB file this way in three chunks. Storage reported the right offset after the first chunk. It refused a chunk without the signature and a chunk at a wrong offset.

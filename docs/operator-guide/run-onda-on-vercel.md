@@ -50,7 +50,7 @@ The operator does every step.
    docker run --rm --env-file .env ghcr.io/onda-learn/onda:0.4.0 node server/migrations/main.ts
    ```
 
-6. Set up Supabase Auth as in step 6 of [Install Onda](install-onda.md#flow).
+6. Set up Supabase Auth and the file size limit as in steps 6 and 7 of [Install Onda](install-onda.md#flow).
 7. In Vercel, import the fork.
    - Keep the root directory at the repository root.
    - Add every setting of `.env` except `ONDA_VERSION`, for the Production environment only.

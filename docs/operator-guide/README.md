@@ -3,7 +3,7 @@ title: "Operator Guide Index"
 type: index
 status: draft
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 related: [../README.md, ../workflows/README.md, ../features/installation-and-upgrades.md]
 tags: [index, operator]
 ---
@@ -21,7 +21,6 @@ These pages hold the technical steps of an installation operator: commands, sett
 | [Run Onda on Vercel](run-onda-on-vercel.md) | Install and upgrade without a server | Planned |
 | [Manage accounts in Studio](manage-accounts.md) | Invite, recover, suspend or remove a member, and change admin rights | Built |
 | [Manage courses in Studio](manage-courses.md) | Change the audience, members, cover, quiz or status of a course | Built |
-| [Add a private video in Studio](add-private-video.md) | Put a video from the organization's storage in a draft lesson | Built |
 
 ## Writing a page
 

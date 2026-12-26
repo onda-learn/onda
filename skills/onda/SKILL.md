@@ -52,6 +52,7 @@ How a save works:
 What a good save holds:
 
 - A video link on YouTube, Vimeo, a direct MP4 or HLS. Never embed code.
+- Or a video file: `onda file send <path> --for video` sends an MP4 of at most 500 MB. Use the `id` that it prints as the Video's `source`: `{"file": "<id>"}`. When the command stops halfway, run the same command again: it goes on where it stopped. A file stays private to the members who can open the lesson. A link does not.
 - A transcript with times, in the lesson's language: a WebVTT or SRT file, or the text copied from the video's page. `{"$file": "talk.vtt"}` puts a file's text in the input. The path starts at the folder of the input file. Never invent times.
 - Captions in other languages only. Translate them only when the person asks.
 - Two to four choices for a question, exactly one of them correct, and an explanation for every choice.

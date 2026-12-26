@@ -45,7 +45,7 @@ A connected agent can name its member, their role and the version of Onda.
 | --- | --- |
 | List them and read every part of one | [Who can see a draft](lesson-publication.md#who-can-see-a-draft) |
 | Write or correct a draft, and learn what it still lacks | [Changes through an agent](lesson-publication.md#changes-through-an-agent) |
-| Add a video link, a transcript and captions | [Video and lesson sources](lesson-media.md#adding-a-video-link) |
+| Add a video as a link or a file, a transcript and captions | [Video and lesson sources](lesson-media.md#adding-a-video-link) |
 | Add a picture to a slide | [Slide images](lesson-media.md#slide-images) |
 | Share a draft or delete it | [Sharing a lesson](lesson-publication.md#sharing-a-lesson) |
 
@@ -54,11 +54,10 @@ A connected agent can name its member, their role and the version of Onda.
 - Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 - An agent cannot try a draft as a learner. The member does that in Onda.
 
-## Planned: video files, courses and accounts
+## Planned: courses and accounts
 
 | Work | Rules |
 | --- | --- |
-| Add a video as a file | [Video and lesson sources](lesson-media.md#playback) |
 | Create a course, arrange it, manage its members and publish it | [Courses](courses.md) |
 | For an admin: feature a course, open it to everyone, disable it | [Who manages a course](courses.md#who-manages-a-course) |
 | For an admin: look up members, invite a person, suspend or reactivate a member | [Account tasks of an admin](account-access.md#planned-account-tasks-of-an-admin) |

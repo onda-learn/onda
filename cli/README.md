@@ -60,6 +60,8 @@ Give your agent the material and say what a learner should remember. For example
 
 > Write an Onda lesson from this video link and `talk.srt`. The goal: ask one open question in each meeting. Add one quiz question.
 
+For a private recording, give the agent an MP4 file of at most 500 MB in place of a link.
+
 1. The agent writes a draft and corrects what Onda says it still lacks.
 2. Open the draft in Onda and try it as a learner.
 3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares or deletes one. A shared lesson can no longer change.
@@ -86,4 +88,6 @@ Then add the skill again, with the command that you used before.
 | Onda refuses the code | Ask your agent to connect again. A code works once, for 10 minutes. |
 | The tool says that you are not signed in | Ask your agent to connect again. |
 | The tool names a newer version of Onda | Ask the person who runs your Onda to upgrade it. |
+| A video stops halfway | Ask your agent to send the same file again. It goes on where it stopped. |
+| The storage does not accept a file this large | Ask the person who runs your Onda to raise the limit. |
 | The tool cannot reach Onda | Check the address and your connection. The tool uses `https` only. |

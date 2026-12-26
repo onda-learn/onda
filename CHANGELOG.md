@@ -3,14 +3,17 @@
 ## 0.13.0
 
 - A member connects an AI agent that they run outside Onda. The agent works through a command-line tool and acts as that member. The [guide](https://github.com/onda-learn/onda/blob/v0.13.0/cli/README.md) holds the steps.
-- An author's agent writes a draft lesson, adds pictures and shares it. The author decides when to share.
+- An author's agent writes a draft lesson, adds pictures and videos, and shares it. The author decides when to share.
+- An author's agent uploads a private video, up to 500 MB. The operator no longer adds it by hand.
 - The screens that take a code show one slot for each character.
 
 ### Upgrade notes
 
 This release has new database migrations. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/upgrade-onda.md) apply them. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
 
-On your own server, check that the proxy writes the caller's address as the last entry of `X-Forwarded-For`, and that port 3000 is closed to the internet. The [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#prerequisites) says why. No setting is new.
+On your own server, check that the proxy writes the caller's address as the last entry of `X-Forwarded-For`, and that port 3000 is closed to the internet. The [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#prerequisites) says why.
+
+Raise the file size limit of Supabase Storage, which starts at 50 MB. Step 7 of the [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#flow) says how. Without it, Onda refuses larger videos. No setting of Onda is new.
 
 ### Tested with
 

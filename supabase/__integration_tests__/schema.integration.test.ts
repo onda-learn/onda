@@ -205,12 +205,12 @@ describe('public schema', () => {
 })
 
 describe('storage', () => {
-  it('creates the three private buckets, and limits the one for slide images to 5 MiB of PNG, JPEG and WebP', async () => {
+  it('creates the three private buckets, and limits the size and type of slide images and videos', async () => {
     const rows =
       await sql`select id, public, file_size_limit, allowed_mime_types from storage.buckets where id in ('lesson-videos', 'lesson-sources', 'slide-images') order by id`
     expect(rows.map((r) => ({ ...r }))).toEqual([
       { id: 'lesson-sources', public: false, file_size_limit: null, allowed_mime_types: null },
-      { id: 'lesson-videos', public: false, file_size_limit: null, allowed_mime_types: null },
+      { id: 'lesson-videos', public: false, file_size_limit: '524288000', allowed_mime_types: ['video/mp4'] },
       {
         id: 'slide-images',
         public: false,

@@ -1,5 +1,14 @@
-import { spawn } from 'node:child_process'
-import { chmodSync, mkdtempSync, readFileSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs'
+import { spawn, type ChildProcess } from 'node:child_process'
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  truncateSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs'
 import {
   createServer,
   type IncomingHttpHeaders,
@@ -33,7 +42,7 @@ type Seen = {
   headers: IncomingHttpHeaders
   raw: Buffer
 }
-type Reply = { status?: number; body?: unknown; headers?: Record<string, string> }
+type Reply = { status?: number; body?: unknown; headers?: Record<string, string>; drop?: boolean }
 type Route = (seen: Seen) => Reply
 
 type Stub = { server: Server; url: string; seen: Seen[]; routes: Record<string, Route> }
@@ -72,6 +81,7 @@ async function stub(routes: Record<string, Route> = {}): Promise<Stub> {
     }
     seen.push(one)
     const reply = all[`${one.method} ${one.path}`]?.(one) ?? refusal('not_found', 404)
+    if (reply.drop) return void request.socket.destroy()
     response.writeHead(reply.status ?? 200, { 'content-type': 'application/json', ...reply.headers })
     response.end(typeof reply.body === 'string' ? reply.body : JSON.stringify(reply.body))
   })
@@ -82,6 +92,7 @@ async function stub(routes: Record<string, Route> = {}): Promise<Stub> {
 }
 
 let home: string
+let running: ChildProcess
 beforeEach(() => {
   home = mkdtempSync(join(tmpdir(), 'onda-cli-'))
 })
@@ -95,7 +106,7 @@ const seed = (entries: Record<string, unknown>) => writeFileSync(join(home, 'ses
 
 function onda(...args: string[]) {
   return new Promise<{ code: number; out: Out; stdout: string; stderr: string }>((done) => {
-    const child = spawn(process.execPath, [entry, ...args], { env: { ...process.env, ONDA_HOME: home } })
+    const child = (running = spawn(process.execPath, [entry, ...args], { env: { ...process.env, ONDA_HOME: home } }))
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (chunk) => (stdout += chunk))
@@ -571,6 +582,350 @@ describe('file send', () => {
     const { code, out } = await onda('file', 'send', ...args())
     expect(code).toBe(1)
     expect(out.error).toBe(error)
+    expect(one.seen).toEqual([])
+  })
+})
+
+describe('file send of a video', () => {
+  const content = Buffer.from('0123456789')
+  const video = () => join(home, 'talk.mp4')
+  beforeEach(() => writeFileSync(video(), content))
+  const send = () => onda('file', 'send', video(), '--for', 'video')
+  const saved = () => Object.values(JSON.parse(readFileSync(join(home, 'uploads.json'), 'utf8')))
+
+  /** Storage that keeps what it got, and an installation that signs a new link each time it is asked. */
+  async function storage() {
+    // `fault` answers a request in place of storage, when it returns a reply.
+    const state = {
+      offset: 0,
+      files: 0,
+      links: 0,
+      received: 0,
+      signature: 's1',
+      fault: (() => {}) as (seen: Seen) => Reply | void,
+    }
+    const guard =
+      (route: Route): Route =>
+      (s) =>
+        state.fault(s) ?? (s.headers['x-signature'] === state.signature ? route(s) : { status: 403 })
+    const store = await stub({
+      'POST /storage/sign': guard(() => {
+        state.offset = 0
+        return { status: 201, headers: { location: '/storage/sign/u1' } }
+      }),
+      'HEAD /storage/sign/u1': guard(() => ({ status: 200, headers: { 'upload-offset': String(state.offset) } })),
+      'PATCH /storage/sign/u1': guard((s) => {
+        if (s.headers['upload-offset'] !== String(state.offset)) return { status: 409 }
+        state.offset += s.raw.length
+        state.received += s.raw.length
+        return { status: 204, headers: { 'upload-offset': String(state.offset) } }
+      }),
+    })
+    const upload = () => ({
+      url: `${store.url}/storage/sign`,
+      headers: { 'x-signature': `s${1 + state.links}` },
+      metadata: { bucketName: 'videos' },
+      chunkBytes: 4,
+    })
+    const one = await signedIn({
+      'POST /api/v1/files': () => data({ id: `f${++state.files}`, upload: upload() }),
+      'POST /api/v1/files/f1/link': () => {
+        state.links++
+        state.signature = `s${1 + state.links}`
+        return data({ id: 'f1', upload: upload() })
+      },
+      'POST /api/v1/files/f1/verify': () => data({ id: 'f1' }),
+      'POST /api/v1/files/f2/verify': () => data({ id: 'f2' }),
+    })
+    const offsets = (from = 0) =>
+      store.seen
+        .slice(from)
+        .filter((s) => s.method === 'PATCH')
+        .map((s) => s.headers['upload-offset'])
+    /** Kills the run when it sends the chunk at this offset. */
+    const killAt = (offset: number) => {
+      state.fault = (s) => {
+        if (s.method !== 'PATCH' || s.headers['upload-offset'] !== String(offset)) return
+        state.fault = () => {}
+        running.kill('SIGKILL')
+        return { drop: true }
+      }
+    }
+    return { store, one, state, offsets, killAt }
+  }
+
+  const stopped = async () => {
+    const made = await storage()
+    made.killAt(4)
+    await send()
+    return { ...made, before: made.store.seen.length }
+  }
+  const paths = (one: Stub) => calls(one).map((s) => s.path.replace('/api/v1', ''))
+
+  it('goes on at the stored offset when a killed run is repeated', async () => {
+    const { one, state, offsets, before } = await stopped()
+    expect(saved()).toMatchObject([{ id: 'f1', target: expect.stringContaining('/storage/sign/u1') }])
+    if (process.platform !== 'win32') expect(statSync(join(home, 'uploads.json')).mode & 0o777).toBe(0o600)
+
+    const { code, out, stdout, stderr } = await send()
+    expect(code).toBe(0)
+    expect(out).toEqual({ id: 'f1' })
+    expect(offsets(before)).toEqual(['4', '8'])
+    expect(state.received).toBe(content.length)
+    expect(paths(one)).toEqual(['/files', '/files/f1/verify'])
+    expect(stderr).toBe('Sent 40%.\nSent 80%.\nSent 100%.\n')
+    expect(stdout + stderr).not.toContain('s1')
+    expect(saved()).toEqual([])
+  })
+
+  it('saves the file id before the upload is opened', async () => {
+    const { one, state } = await storage()
+    state.fault = () => {
+      state.fault = () => {}
+      running.kill('SIGKILL')
+      return { drop: true }
+    }
+    await send()
+    expect(saved()).toMatchObject([{ id: 'f1' }])
+    expect((await send()).code).toBe(0)
+    expect(paths(one)).toEqual(['/files', '/files/f1/verify'])
+  })
+
+  it('gets a new link when the signature expired between the runs', async () => {
+    const { one, state, offsets, before } = await stopped()
+    state.signature = 'expired'
+    const { code, stdout, stderr } = await send()
+    expect(code).toBe(0)
+    expect(paths(one)).toEqual(['/files', '/files/f1/link', '/files/f1/verify'])
+    expect(offsets(before)).toEqual(['4', '8'])
+    expect(state.received).toBe(content.length)
+    expect(stdout + stderr).not.toMatch(/s[12]\b/)
+  })
+
+  it('gets a new link when a chunk is refused', async () => {
+    const { one, state, offsets } = await storage()
+    state.fault = (s) => {
+      if (s.method !== 'PATCH' || s.headers['upload-offset'] !== '4') return
+      state.signature = 'expired'
+      state.fault = () => {}
+    }
+    expect((await send()).code).toBe(0)
+    expect(offsets()).toEqual(['0', '4', '4', '8'])
+    expect(paths(one)).toEqual(['/files', '/files/f1/link', '/files/f1/verify'])
+  })
+
+  it.each([400, 401, 403])('gives up when a new link is refused with %i too', async (status) => {
+    const { one, state } = await storage()
+    state.fault = () => ({ status })
+    const { code, out, stdout, stderr } = await send()
+    expect(code).toBe(1)
+    expect(out.message).toContain('new link')
+    expect(paths(one)).toEqual(['/files', '/files/f1/link'])
+    expect(stdout + stderr).not.toMatch(/s[12]\b/)
+  })
+
+  it.each([404, 410])('opens a new upload for the same file when storage answers %i', async (status) => {
+    const { store, one, state, offsets, before } = await stopped()
+    state.fault = (s) => {
+      if (s.method !== 'HEAD') return
+      state.fault = () => {}
+      return { status }
+    }
+    expect((await send()).code).toBe(0)
+    expect(offsets(before)).toEqual(['0', '4', '8'])
+    expect(store.seen.slice(before).map((s) => s.method)).toEqual(['HEAD', 'POST', 'PATCH', 'PATCH', 'PATCH'])
+    expect(paths(one)).toEqual(['/files', '/files/f1/link', '/files/f1/verify'])
+  })
+
+  it.each([403, 404])('checks a file that had arrived whole when storage answers %i', async (status) => {
+    const { one, state, offsets, before } = await stopped()
+    state.fault = () => ({ status })
+    one.routes['POST /api/v1/files/f1/link'] = () => refusal('conflict', 409)
+    const { code, out } = await send()
+    expect(code).toBe(0)
+    expect(out).toEqual({ id: 'f1' })
+    expect(offsets(before)).toEqual([])
+    expect(paths(one)).toEqual(['/files', '/files/f1/link', '/files/f1/verify'])
+    expect(saved()).toEqual([])
+  })
+
+  it('starts over with a new file when the stored one is gone', async () => {
+    const { one, state, offsets, before } = await stopped()
+    state.signature = 'expired'
+    one.routes['POST /api/v1/files/f1/link'] = () => {
+      state.signature = 's1'
+      return refusal('not_found', 404)
+    }
+    const { code, out } = await send()
+    expect(code).toBe(0)
+    expect(out).toEqual({ id: 'f2' })
+    expect(offsets(before)).toEqual(['0', '4', '8'])
+    expect(saved()).toEqual([])
+  })
+
+  it('forgets the upload when verify answers invalid', async () => {
+    const { one } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => refusal('invalid')
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.error).toBe('invalid')
+    expect(saved()).toEqual([])
+  })
+
+  it('starts once from the beginning when verify answers not_found', async () => {
+    const { one, offsets } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => refusal('not_found', 404)
+    expect((await send()).out).toEqual({ id: 'f2' })
+    expect(offsets()).toEqual(['0', '4', '8', '0', '4', '8'])
+    expect(saved()).toEqual([])
+  })
+
+  it('gives up when verify answers not_found a second time', async () => {
+    const { one } = await storage()
+    for (const id of ['f1', 'f2']) one.routes[`POST /api/v1/files/${id}/verify`] = () => refusal('not_found', 404)
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.error).toBe('not_found')
+    expect(paths(one)).toEqual(['/files', '/files/f1/verify', '/files', '/files/f2/verify'])
+    expect(saved()).toEqual([])
+  })
+
+  it('refuses a file that changes while it is sent', async () => {
+    const { one, state } = await storage()
+    state.fault = (s) => {
+      if (s.method === 'PATCH' && s.headers['upload-offset'] === '8') writeFileSync(video(), `${content}more`)
+    }
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.error).toBe('invalid')
+    expect(out.message).toBe(`${video()} changed while it was sent. Send it again when it no longer changes.`)
+    expect(paths(one)).toEqual(['/files'])
+    expect(saved()).toEqual([])
+  })
+
+  const keyOf = (address: string) => JSON.stringify([address, video(), 10, Math.floor(statSync(video()).mtimeMs)])
+  const otherRun = () => ({ id: 'f2', upload: {}, savedAt: Date.now() })
+  const keep = (entries: Record<string, unknown>) => writeFileSync(join(home, 'uploads.json'), JSON.stringify(entries))
+  const kept = () => JSON.parse(readFileSync(join(home, 'uploads.json'), 'utf8'))
+
+  it.each(['session end', 'connect finish'])('forgets the uploads of the address on %s', async (command) => {
+    const { one } = await storage()
+    one.routes['POST /api/v1/session/end'] = () => data({})
+    one.routes['POST /api/v1/pairings/collect'] = () => data({ status: 'connected', session: session('b') })
+    one.routes['GET /api/v1/session'] = () => data({ member, version: '0.13.0' })
+    if (command === 'connect finish') {
+      const pending = { secret: 'x', expiresAt: new Date(Date.now() + 600_000).toISOString(), pollSeconds: 0.05 }
+      seed({ [one.url]: { pending } })
+    }
+    const elsewhere = keyOf('http://elsewhere')
+    keep({ [keyOf(one.url)]: otherRun(), [elsewhere]: otherRun() })
+    expect((await onda(...command.split(' '))).code).toBe(0)
+    expect(Object.keys(kept())).toEqual([elsewhere])
+  })
+
+  it('uses the upload that another first run stored meanwhile', async () => {
+    const { one, state } = await storage()
+    const make = one.routes['POST /api/v1/files']!
+    one.routes['POST /api/v1/files'] = (s) => {
+      const reply = make(s)
+      const { upload } = (reply.body as { data: { upload: object } }).data
+      keep({ [keyOf(one.url)]: { ...otherRun(), upload } })
+      return reply
+    }
+    expect((await send()).out).toEqual({ id: 'f2' })
+    expect(state.received).toBe(content.length)
+    expect(saved()).toEqual([])
+  })
+
+  it('does not forget the upload of another run', async () => {
+    const { one } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => {
+      keep({ [keyOf(one.url)]: otherRun() })
+      return data({ id: 'f1' })
+    }
+    expect((await send()).code).toBe(0)
+    expect(saved()).toMatchObject([{ id: 'f2' }])
+  })
+
+  it('goes straight to verify when storage holds everything', async () => {
+    const { one, offsets, store } = await storage()
+    one.routes['POST /api/v1/files/f1/verify'] = () => ({ status: 502 })
+    const lost = await send()
+    expect(lost.code).toBe(4)
+    expect(lost.out.next).toBe(`onda file send "${video()}" --for video`)
+    one.routes['POST /api/v1/files/f1/verify'] = () => data({ id: 'f1' })
+    const before = store.seen.length
+    expect((await send()).code).toBe(0)
+    expect(offsets(before)).toEqual([])
+  })
+
+  it('starts a new upload when the local file changed', async () => {
+    const { one, offsets, before } = await stopped()
+    utimesSync(video(), new Date(), new Date(Date.now() - 60_000))
+    expect((await send()).out).toEqual({ id: 'f2' })
+    expect(offsets(before)).toEqual(['0', '4', '8'])
+    expect(paths(one)).toEqual(['/files', '/files', '/files/f2/verify'])
+  })
+
+  it('drops entries older than two days', async () => {
+    await storage()
+    const old = { id: 'x', upload: {}, savedAt: Date.now() - 3 * 86_400_000 }
+    writeFileSync(join(home, 'uploads.json'), JSON.stringify({ old }))
+    expect((await send()).code).toBe(0)
+    expect(saved()).toEqual([])
+  })
+
+  it.each([
+    ['a dropped connection', { drop: true }],
+    ['a 503', { status: 503 }],
+    ['a 409', { status: 409 }],
+    ['a 423', { status: 423 }],
+  ])('retries a chunk after %s from the stored offset', async (_, reply) => {
+    const { state, offsets, store } = await storage()
+    let failed = 0
+    state.fault = (s) =>
+      s.method === 'PATCH' && s.headers['upload-offset'] === '4' && failed++ < 3 ? reply : undefined
+    expect((await send()).code).toBe(0)
+    expect(offsets()).toEqual(['0', '4', '4', '4', '4', '8'])
+    expect(store.seen.filter((s) => s.method === 'HEAD')).toHaveLength(3)
+    expect(state.received).toBe(content.length)
+  })
+
+  it('gives up after three retries and finishes in the next run', async () => {
+    const { state, offsets, store } = await storage()
+    state.fault = (s) => (s.method === 'PATCH' && s.headers['upload-offset'] === '4' ? { drop: true } : undefined)
+    const lost = await send()
+    expect(lost.code).toBe(4)
+    expect(lost.out.message).toContain('Run the same command again')
+    expect(lost.out.next).toBe(`onda file send "${video()}" --for video`)
+    expect(offsets()).toEqual(['0', '4', '4', '4', '4'])
+
+    state.fault = () => {}
+    const before = store.seen.length
+    expect((await send()).code).toBe(0)
+    expect(offsets(before)).toEqual(['4', '8'])
+    expect(state.received).toBe(content.length)
+  })
+
+  it('says who can raise the size limit of storage', async () => {
+    const { state } = await storage()
+    state.fault = () => ({ status: 413 })
+    const { code, out } = await send()
+    expect(code).toBe(1)
+    expect(out.message).toContain('a file this large. The person who runs Onda')
+  })
+
+  it.each([
+    ['a picture as a video', 'a.png', 'video', '.mp4'],
+    ['a video as a picture', 'a.mp4', 'slide_image', '.png'],
+    ['a video over 500 MiB', 'big.mp4', 'video', '500 MB'],
+  ])('refuses %s before any request', async (_, name, purpose, named) => {
+    const { one } = await storage()
+    writeFileSync(join(home, name), '')
+    if (name === 'big.mp4') truncateSync(join(home, name), 500 * 1024 * 1024 + 1)
+    const { code, out } = await onda('file', 'send', join(home, name), '--for', purpose)
+    expect(code).toBe(1)
+    expect(out.message).toContain(named)
     expect(one.seen).toEqual([])
   })
 })

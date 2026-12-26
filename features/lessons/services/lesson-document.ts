@@ -27,7 +27,7 @@ import type { Database, Json } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
 export type ImageFacts = (contents: unknown[]) => Promise<Result<ImageFileFact[]>>
-export type OwnFiles = (memberId: string, purpose: 'slide_image', ids: string[]) => Promise<Result<string[]>>
+export type OwnFiles = (memberId: string, purpose: 'slide_image' | 'video', ids: string[]) => Promise<Result<string[]>>
 type Unmet = { rule: PublicationRule; field: string }
 
 export type Lesson = {
@@ -225,17 +225,20 @@ export async function saveLesson(
   const prepared = prepareDocument({ version, ...parts }, loaded.data)
   if (!prepared.ok) return fail('invalid', prepared.issues)
 
-  if (prepared.images.length > 0) {
-    const own = await reads.ownFiles(memberId, 'slide_image', [...new Set(prepared.images.map((i) => i.id))])
+  const added = [
+    { purpose: 'slide_image', files: prepared.images, noun: 'picture' },
+    { purpose: 'video', files: prepared.videos, noun: 'video' },
+  ] as const
+  const refused: { field: string; message: string }[] = []
+  for (const { purpose, files, noun } of added) {
+    if (files.length === 0) continue
+    const own = await reads.ownFiles(memberId, purpose, [...new Set(files.map((f) => f.id))])
     if (!own.success) return own
     const sent = new Set(own.data)
-    const refused = prepared.images.filter((i) => !sent.has(i.id))
-    if (refused.length > 0)
-      return fail(
-        'invalid',
-        refused.map((i) => ({ field: i.field, message: 'Send the picture first, then use the id that Onda returned' })),
-      )
+    for (const { id, field } of files)
+      if (!sent.has(id)) refused.push({ field, message: `Send the ${noun} first, then use the id that Onda returned` })
   }
+  if (refused.length > 0) return fail('invalid', refused)
 
   const { data, error } = await client.rpc('save_lesson_document', {
     p_lesson_id: lessonId,

@@ -3,7 +3,7 @@ title: Prepare a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-26
 description: "How a member turns existing material into an ordered draft lesson."
 audience: [learner]
 shipped: false
@@ -26,7 +26,7 @@ Prepare a [lesson](../features/lesson-activities.md) from existing material in o
 ## Flow
 
 1. The author enters a title and one learning goal.
-2. For the first Video, the author pastes an HTTPS link or uploads a video. Onda shows a preview. Onda has no screen for an upload yet: the author asks the operator to [add the file](../operator-guide/add-private-video.md).
+2. For the first Video, the author pastes an HTTPS link or uploads a video. Onda shows a preview. Onda has no screen for this yet. The author [adds the video through their own agent](../features/lesson-media.md#adding-a-video-link).
 3. The author can add a [transcript](../features/lesson-media.md#transcript) to the Video. They paste it or upload a caption file. Learners see it as [captions](../features/lesson-media.md#captions) in the lesson's language.
 4. The author enters quiz questions, correct answers and explanations. The author can set [how many questions the quiz asks](../features/lesson-activities.md#questions-of-a-quiz).
 5. The author arranges the activities in the order learners will see them. The [publication rules](../features/lesson-publication.md#publication-rules) say which activities a lesson needs.

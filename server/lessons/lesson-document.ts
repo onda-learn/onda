@@ -116,9 +116,10 @@ export type CurrentLesson = {
   notes: { id: string }[]
 }
 
-// `images`: the files that the save adds to the lesson, so the caller can check who sent them.
+// `images` and `videos`: the files that the save adds to the lesson, so the caller can check who sent them.
+type AddedFile = { id: string; field: string }
 export type PreparedSave =
-  | { ok: true; document: Record<string, unknown>; images: { id: string; field: string }[] }
+  | { ok: true; document: Record<string, unknown>; images: AddedFile[]; videos: AddedFile[] }
   | { ok: false; issues: Issue[] }
 
 // `activities[0].questions[1]` as the field path of an issue.
@@ -148,7 +149,8 @@ const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value)) + spac
 
 export function prepareDocument(save: ParsedSave, current: CurrentLesson): PreparedSave {
   const issues: Issue[] = []
-  const images: { id: string; field: string }[] = []
+  const images: AddedFile[] = []
+  const videos: AddedFile[] = []
   const refuse = (field: string, message: string, rule?: PublicationRule) =>
     void issues.push(rule ? { field, message, rule } : { field, message })
 
@@ -239,8 +241,7 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
         else row.content = videoContentSchema.parse({ source: 'link', url, provider: link.provider })
         row.file_id = null
       } else {
-        if (!heldVideos.has(input.source.file))
-          refuse(`${field}.source.file`, 'Onda takes no video file yet. Send a link.')
+        if (!heldVideos.has(input.source.file)) videos.push({ id: input.source.file, field: `${field}.source.file` })
         row.content = { source: 'upload' }
         row.file_id = input.source.file
       }
@@ -345,6 +346,7 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
   return {
     ok: true,
     images,
+    videos,
     document: {
       ...(save.title === undefined ? {} : { title: save.title }),
       ...(save.goal === undefined ? {} : { goal: save.goal }),

@@ -145,9 +145,10 @@ describe('the source of a Video', () => {
     expect(issuesOf(source(url))[0]?.field).toBe('activities.0.source.link')
   })
 
-  it('refuses a file that the lesson does not hold', () => {
+  it('takes a file that the lesson does not hold, and names it for the owner check', () => {
     const file = crypto.randomUUID()
-    expect(issuesOf({ activities: [{ kind: 'video', source: { file } }] })[0]?.field).toBe('activities.0.source.file')
+    const result = prepare({ activities: [{ kind: 'video', source: { file } }] })
+    expect(result).toMatchObject({ ok: true, videos: [{ id: file, field: 'activities.0.source.file' }] })
   })
 })
 
