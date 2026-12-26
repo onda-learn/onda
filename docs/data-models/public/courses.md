@@ -20,7 +20,7 @@ One ordered path through existing lessons. **Built.**
 | `status` | `text` | `text` + `CHECK`: `draft`, `published`, `unpublished`, `disabled`. Default `draft`. See [Courses](../../features/courses.md#publication-and-removal). |
 | `audience` | `text` | `text` + `CHECK`: `everyone`, `invited`. Default `invited`. |
 | `cover_file_id` | `uuid` | _Nullable._ FK to `public.files`. The cover image. |
-| `cover_preset` | `text` | _Nullable._ One of the 24 [cover keys](../../operator-guide/manage-courses.md#set-a-cover). |
+| `cover_preset` | `text` | _Nullable._ One of the 24 [cover keys](#cover-keys). |
 | `is_featured` | `boolean` | Default `false`. Whether an admin [featured the course](../../features/courses.md#featured-courses). |
 | `theme` | `text` | `text` + `CHECK`: `islands`, `mountains`, `space`. Default `space`. The artwork of the course map. |
 | `has_final_quiz` | `boolean` | Default `true`. Whether a finished course offers its [quiz](../../features/courses.md#course-quiz). |
@@ -42,6 +42,14 @@ One ordered path through existing lessons. **Built.**
 - `public_declined_at`, `public_declined_by` and `public_decline_note` are set together, only when `public_requested_at` is set. `public_decline_note` is 1 to 500 characters.
 - `created_by` never changes.
 - `cover_file_id` names a file whose `purpose` is `course_cover`.
+
+## Cover keys
+
+| Collection | Keys |
+| :--- | :--- |
+| Islands | `palm`, `falls`, `beacon`, `sailboat`, `arch`, `seaplane`, `surfboard`, `pier` |
+| Mountains | `camp`, `cabin`, `summit`, `backpack`, `cable-car`, `bridge`, `compass`, `aurora` |
+| Space | `saturn`, `earth`, `mars`, `rocket`, `satellite`, `comet`, `rover`, `galaxy` |
 
 ## CRUD permissions
 

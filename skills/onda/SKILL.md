@@ -1,6 +1,6 @@
 ---
 name: onda
-description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
+description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
 ---
 
 # Onda
@@ -86,7 +86,7 @@ A course arranges lessons that exist already. Write and share the lessons first.
 - When Onda refuses an arrangement, it names the lesson and changes nothing.
 - An arrangement of a published course changes at once for its learners. Say so before you save one.
 
-Only the owner changes a course. `owned` says whether that is the person you help.
+Only the owner changes what a course holds. `owned` says whether that is the person you help.
 
 ## Publish, unpublish or delete a course
 
@@ -107,6 +107,21 @@ Ask the person first, each time, and name the course. Building it is not a yes t
 Only the owner does these tasks. Never collect names or emails for another purpose.
 
 An admin can disable a course. Its owner then cannot publish it. Give the person the admin's note, `disabledNote`.
+
+## Do an admin's tasks on any course
+
+Only for a person whose `role` in `onda session show` is `admin`. Ask first, each time, and name the course. `onda course openings` also names the owner of each course that waits.
+
+- `onda course openings` lists the requests to open a course to everyone, the oldest first.
+- `onda course show <id>` lets the admin check the course before they decide.
+- `onda course approve <id>` opens the course to every member. The owner can still change it later.
+- `onda course decline <id> --note <text>` keeps it for invited members. The owner reads the note. Use the admin's own words, or show them yours first.
+- `onda course feature <id>` puts a course first in Explore and among the suggestions on Home, for those who can read it. `onda course unfeature <id>` removes the mark.
+- `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops its owner from publishing it. The owner reads the note. Warn each time you ask: when the owner has left Onda, nobody can publish the course again after this. Onda does not tell you whether they have left.
+- `onda course enable <id>` ends that. The course is then unpublished, and its owner publishes it again. It stays open to everyone and featured when it was.
+- `onda course delete <id>` works on any course for an admin.
+
+An admin does not change the content, the cover or the members of someone else's course.
 
 ## Sign out
 

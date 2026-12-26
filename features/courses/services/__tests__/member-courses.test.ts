@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { featureCourse } from '../admin-courses'
 import { askToOpen, deleteCourse, moveCourse } from '../member-courses'
 
 vi.mock('server-only', () => ({}))
@@ -84,5 +85,18 @@ describe('a repeat that overlaps the first request', () => {
   ])('answers by the course that is %s when the delete changed no row', async (_, after, error) => {
     const client = stub({ courses: [answer(row('draft')), answer([]), answer(after)] })
     expect(await deleteCourse(client, 'me', id)).toEqual({ success: false, error })
+  })
+})
+
+describe('a right that goes away while a course is featured', () => {
+  it.each([
+    ['the trigger refuses', answer(null, '42501')],
+    ['no row matches', answer([])],
+  ])('answers not_admin when %s', async (_, update) => {
+    const client = stub({
+      members: [answer({ is_admin: true }), answer({ is_admin: false })],
+      courses: [answer(row('published')), update],
+    })
+    expect(await featureCourse(client, 'me', id, true)).toEqual({ success: false, error: 'not_admin' })
   })
 })

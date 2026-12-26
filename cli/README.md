@@ -82,6 +82,8 @@ A course puts lessons in order. Share its lessons first, then say what you want.
 
 A lesson that waits for review can be in your course at once. The course shows it after an admin approves it. Until then, the people in your course can open it through the lesson's own link. An admin reads a course too, in every state.
 
+An admin can also ask their agent what waits for a decision, and have it open, decline, feature, disable or enable a course.
+
 [Courses](https://github.com/onda-learn/onda/blob/main/docs/features/courses.md) holds the rules.
 
 ## Disconnect

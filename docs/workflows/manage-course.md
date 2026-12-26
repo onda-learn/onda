@@ -4,10 +4,10 @@ type: workflow
 status: draft
 created: 2026-12-23
 updated: 2026-12-26
-description: "How an operator changes a course by hand for its owner or an admin: its audience, its members, its cover, its quiz and its status."
-audience: [operator]
+description: "How the owner of a course or an admin changes it through their own agent: its audience, its members, its cover, its quiz and its status."
+audience: [learner, admin]
 shipped: true
-related: [README.md, ../features/courses.md, ../operator-guide/manage-courses.md, take-lesson.md]
+related: [README.md, ../features/courses.md, connect-agent.md, take-lesson.md]
 tags: [courses, access]
 ---
 
@@ -15,39 +15,43 @@ tags: [courses, access]
 
 ## Purpose
 
-Change a [course](../features/courses.md) at the request of its owner or an admin. Onda has no screen for these tasks yet. The operator [makes each change by hand](../operator-guide/manage-courses.md). [Agent access](../features/agent-access.md#what-an-agent-can-do) says which of them an owner does through their own agent.
+Change a [course](../features/courses.md) that exists already. The owner or an admin does it through [their own agent](../features/agent-access.md). Onda has no screen for these tasks yet.
 
 ## Prerequisites
 
 - The course exists.
-- The person who asks is the course's owner, or an admin for an admin task. [Who manages a course](../features/courses.md#who-manages-a-course) holds the rule.
+- The owner or the admin has [connected their agent](connect-agent.md).
 
 ## Flow
 
-1. The owner or the admin asks the operator for one change from the table below.
-2. The operator checks that this person may ask for it.
-3. The operator makes the change.
-4. The person who asked checks the course in Onda.
+1. The owner or the admin tells their agent which change they want.
+2. The agent names the course and what the change does. It asks first when [the change needs a yes](../features/agent-access.md#what-an-agent-can-do).
+3. Onda checks that this person may make the change, and makes it.
+4. The agent shows the course as it is now.
 
-| Change | Who asks | What the person supplies | Rules |
+| Change | Who | What the person supplies | Rules |
 | --- | --- | --- | --- |
-| Open the course to everyone | The owner asks, and an admin approves | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
-| Add or remove a member | The owner | The member | [Course members](../features/courses.md#course-members) |
+| Add or remove a member | The owner | The member's name or email | [Finding members](../features/courses.md#finding-members) |
+| Ask to open the course to everyone | The owner | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
+| Approve or decline that request | An admin | A note, to decline | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
 | Feature the course, or remove the mark | An admin | The course | [Featured courses](../features/courses.md#featured-courses) |
 | Set or clear the cover | The owner | An illustration or an image | [How a course is built](../features/courses.md#how-a-course-is-built) |
 | Turn the course quiz on or off | The owner | The choice | [Course quiz](../features/courses.md#course-quiz) |
 | Unpublish or publish again | The owner | The choice | [Publication and removal](../features/courses.md#publication-and-removal) |
+| Delete the course | The owner or an admin | The course | [Publication and removal](../features/courses.md#publication-and-removal) |
 | Disable or enable | An admin | A note, to disable | [Disabling a course](../features/courses.md#disabling-a-course) |
 
 ## Sequence
 
 ```mermaid
 sequenceDiagram
-    Requester->>Operator: Ask for a change
-    Operator->>Operator: Check that the requester may ask
-    Operator->>Onda: Make the change
-    Requester->>Onda: Open the course
-    Onda-->>Requester: Show the changed course
+    Owner->>Agent of the owner: Ask to open the course
+    Agent of the owner->>Onda: Send the request
+    Admin->>Agent of the admin: Show what waits
+    Onda-->>Agent of the admin: List the requests
+    Admin->>Agent of the admin: Approve, or decline with a note
+    Agent of the admin->>Onda: Store the decision
+    Onda-->>Agent of the owner: Show the decision with the course
 ```
 
 ## Result
@@ -64,7 +68,10 @@ Sign in as an added member. The course is on Home with its cover.
 
 | What happens | How to continue |
 | --- | --- |
-| The person who asks is not the owner or an admin. | The operator refuses and names who can ask. |
-| The owner wants to publish a disabled course. | An admin asks to enable it first. |
+| The person is not the owner or an admin. | Onda refuses. The person asks someone who can. |
+| An admin wants to open a course whose owner has not asked. | The owner asks first. |
+| An admin declines the request. | The owner reads the note, changes the course and asks again. |
+| The owner wants to publish a disabled course. | An admin enables it first. |
+| The owner of a course has left Onda. | Before an admin [disables it](../features/courses.md#disabling-a-course), they ask the operator whether the owner is still active. |
 | The owner wants a published course to be a draft again. | The owner unpublishes it instead. |
 | The member is already in the course. | Nothing changes. |

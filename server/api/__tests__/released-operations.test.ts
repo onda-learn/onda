@@ -33,6 +33,13 @@ const released = [
   'PUT /courses/{id}/members/{memberId}',
   'DELETE /courses/{id}/members/{memberId}',
   'POST /courses/{id}/opening',
+  'GET /openings',
+  'POST /courses/{id}/opening/approve',
+  'POST /courses/{id}/opening/decline',
+  'POST /courses/{id}/feature',
+  'POST /courses/{id}/unfeature',
+  'POST /courses/{id}/disable',
+  'POST /courses/{id}/enable',
 ]
 
 const commands: { name: string; operation?: { method: string; path: string } }[] = JSON.parse(

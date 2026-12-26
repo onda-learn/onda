@@ -156,6 +156,13 @@ describe('commands', () => {
       'course add-member',
       'course remove-member',
       'course ask-opening',
+      'course openings',
+      'course approve',
+      'course decline',
+      'course feature',
+      'course unfeature',
+      'course disable',
+      'course enable',
       'file send',
     ])
     for (const command of list) {
@@ -518,6 +525,17 @@ describe('course', () => {
     [['course', 'add-member', 'c1', 'm/2'], 'PUT /api/v1/courses/c1/members/m%2F2', undefined],
     [['course', 'remove-member', 'c1', 'm2'], 'DELETE /api/v1/courses/c1/members/m2', undefined],
     [['course', 'ask-opening', 'c1'], 'POST /api/v1/courses/c1/opening', {}],
+    [['course', 'openings'], 'GET /api/v1/openings', undefined],
+    [['course', 'approve', 'c1'], 'POST /api/v1/courses/c1/opening/approve', {}],
+    [
+      ['course', 'decline', 'c1', '--note', 'Add a quiz'],
+      'POST /api/v1/courses/c1/opening/decline',
+      { note: 'Add a quiz' },
+    ],
+    [['course', 'feature', 'c1'], 'POST /api/v1/courses/c1/feature', {}],
+    [['course', 'unfeature', 'c1'], 'POST /api/v1/courses/c1/unfeature', {}],
+    [['course', 'disable', 'c1', '--note', 'Old prices'], 'POST /api/v1/courses/c1/disable', { note: 'Old prices' }],
+    [['course', 'enable', 'c1'], 'POST /api/v1/courses/c1/enable', {}],
   ])('calls %j', async (args, route, body) => {
     const one = await signedIn({ [route]: () => data({ ok: true }) })
     const { code, out } = await onda(...args)
@@ -526,11 +544,15 @@ describe('course', () => {
     expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
   })
 
-  it('finds no member without --search', async () => {
+  it.each([
+    ['find-member', '--search <text>'],
+    ['decline', '--note <text>'],
+    ['disable', '--note <text>'],
+  ])('sends no %s without its option', async (verb, needed) => {
     const one = await signedIn({})
-    const { code, out } = await onda('course', 'find-member', 'c1')
+    const { code, out } = await onda('course', verb, 'c1')
     expect(code).toBe(1)
-    expect(out.error).toBe('usage')
+    expect(out).toMatchObject({ error: 'usage', message: `course ${verb} needs ${needed}.` })
     expect(calls(one)).toEqual([])
   })
 

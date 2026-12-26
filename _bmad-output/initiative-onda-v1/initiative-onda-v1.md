@@ -100,7 +100,7 @@ OKR-1, OKR-2 and OKR-4 are [product hypotheses](prd-onda-v1/prd-onda-v1.md#produ
 - Non-goal: mandatory assignments, deadlines and required completion (INV-1).
 - Touch point: starter courses — the operator loads them; no member builds a course in Onda in V1; owner: E03.
 - Touch point: Supabase Studio — the operator manages accounts, admin rights and the sign-up domain list; owner: E08.
-- Touch point: Supabase Studio — the operator manages courses: members, audience, featuring, cover and disabling (`docs/operator-guide/manage-courses.md`); owner: E13.
+- Touch point: the member's own agent — owners and admins manage courses: members, audience, featuring, cover and disabling (`docs/workflows/manage-course.md`); owner: E13.
 - Touch point: Supabase Auth — identity, sessions and email links; owner: E08.
 
 ## References

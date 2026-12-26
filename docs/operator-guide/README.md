@@ -20,7 +20,6 @@ These pages hold the technical steps of an installation operator: commands, sett
 | [Upgrade Onda](upgrade-onda.md) | Move an installation to a newer release | Built |
 | [Run Onda on Vercel](run-onda-on-vercel.md) | Install and upgrade without a server | Planned |
 | [Manage accounts in Studio](manage-accounts.md) | Invite, recover, suspend or remove a member, and change admin rights | Built |
-| [Manage courses in Studio](manage-courses.md) | Change the audience, members, cover, quiz or status of a course | Built |
 
 ## Writing a page
 

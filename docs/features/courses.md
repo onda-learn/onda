@@ -32,7 +32,7 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). They also manage its members there and ask to open it to everyone. Onda has no screen for managing a course yet. [Manage a course](../workflows/manage-course.md) holds the tasks that an operator does by hand.
+An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). They also manage its members there and ask to open it to everyone. An admin does the tasks of an admin in the same way. Onda has no screen for managing a course yet. [Manage a course](../workflows/manage-course.md) holds the steps.
 
 ### Lessons in a course
 
@@ -184,7 +184,7 @@ An unpublished course follows these rules:
 - An admin can disable a published or an unpublished course, whoever owns it. The admin writes a note of 1 to 500 characters.
 - A disabled course follows the rules of an unpublished one.
 - The owner still changes its content. The owner cannot publish it.
-- Only an admin enables it again. It is then unpublished, and its owner publishes it.
+- Only an admin enables it again. It is then unpublished, and its owner publishes it. When the owner has left Onda, nobody can.
 
 ## Featured courses
 

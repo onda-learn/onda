@@ -7,6 +7,7 @@
 - An author's agent uploads a private video, up to 500 MB. The operator no longer adds it by hand.
 - An owner builds, arranges and publishes a course through their agent, with a cover and the course quiz.
 - An owner finds members by name, adds and removes them, and asks to open a course to everyone, all through their agent.
+- An admin approves or declines a request to open a course, features a course, and disables or enables one through their agent.
 - The screens that take a code show one slot for each character.
 
 ### Upgrade notes
@@ -16,6 +17,8 @@ This release has new database migrations. The [upgrade steps](https://github.com
 On your own server, check that the proxy writes the caller's address as the last entry of `X-Forwarded-For`, and that port 3000 is closed to the internet. The [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#prerequisites) says why.
 
 Raise the file size limit of Supabase Storage, which starts at 50 MB. Step 7 of the [installation page](https://github.com/onda-learn/onda/blob/v0.13.0/docs/operator-guide/install-onda.md#flow) says how. Without it, Onda refuses larger videos. No setting of Onda is new.
+
+The page with database edits for courses is gone, because owners and admins manage courses through their agents. An admin can feature, disable, enable or delete a course without an active owner. Nobody can change its content, cover or members, or publish it.
 
 ### Tested with
 

@@ -41,6 +41,7 @@ const cursor = { name: 'cursor', value: 'cursor', summary: 'The next value of th
 const lesson = { name: 'id', required: true, summary: 'The id of the lesson.' }
 const course = { name: 'id', required: true, summary: 'The id of the course.' }
 const courseMember = [course, { name: 'member', required: true, summary: 'The id of the member.' }]
+const note = { name: 'note', value: 'text', summary: 'Required. The reason, at most 500 characters.' }
 const startAgain = 'onda connect start <address>'
 const collect: Operation = { method: 'POST', path: '/pairings/collect' }
 
@@ -71,14 +72,17 @@ async function callOperation(context: Context): Promise<Outcome> {
   return { value: await authorised(address, { method, path: query.size ? `${filled}?${query}` : filled }, body) }
 }
 
-// The search goes in the body: it may be a member's email, which must stay out of server logs of addresses.
-async function findMember(context: Context): Promise<Outcome> {
-  const { command, arguments: values, options } = context
-  if (!options.search) throw usage(`${command.name} needs --search <text>.`)
-  const address = await signedIn(context)
-  const { method, path } = command.operation!
-  return { value: await authorised(address, { method, path: fillPath(path, values) }, { search: options.search }) }
-}
+// The option goes in the body, never the address: a search may be a member's email, which must stay out of server logs.
+const sendOption =
+  (name: string) =>
+  async (context: Context): Promise<Outcome> => {
+    const { command, arguments: values, options } = context
+    const value = options[name]
+    if (!value) throw usage(`${command.name} needs --${name} <text>.`)
+    const address = await signedIn(context)
+    const { method, path } = command.operation!
+    return { value: await authorised(address, { method, path: fillPath(path, values) }, { [name]: value }) }
+  }
 
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
 async function create(context: Context): Promise<Outcome> {
@@ -623,7 +627,7 @@ export const commands: Command[] = [
     options: [at, { ...search, summary: 'Required. A name, or a whole email.' }],
     since: '0.13.0',
     operation: { method: 'POST', path: '/courses/{id}/candidates' },
-    run: findMember,
+    run: sendOption('search'),
   },
   {
     name: 'course members',
@@ -659,6 +663,69 @@ export const commands: Command[] = [
     options: [at],
     since: '0.13.0',
     operation: { method: 'POST', path: '/courses/{id}/opening' },
+    run: callOperation,
+  },
+  {
+    name: 'course openings',
+    summary: 'For an admin: list the courses that wait to open to everyone.',
+    arguments: [],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'GET', path: '/openings' },
+    run: callOperation,
+  },
+  {
+    name: 'course approve',
+    summary: 'For an admin: open a course to everyone, as its owner asked.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/opening/approve' },
+    run: callOperation,
+  },
+  {
+    name: 'course decline',
+    summary: 'For an admin: decline the request to open a course to everyone.',
+    arguments: [course],
+    options: [at, note],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/opening/decline' },
+    run: sendOption('note'),
+  },
+  {
+    name: 'course feature',
+    summary: 'For an admin: feature a course.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/feature' },
+    run: callOperation,
+  },
+  {
+    name: 'course unfeature',
+    summary: 'For an admin: stop featuring a course.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/unfeature' },
+    run: callOperation,
+  },
+  {
+    name: 'course disable',
+    summary: 'For an admin: disable a published or unpublished course.',
+    arguments: [course],
+    options: [at, note],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/disable' },
+    run: sendOption('note'),
+  },
+  {
+    name: 'course enable',
+    summary: 'For an admin: enable a disabled course. It stays unpublished.',
+    arguments: [course],
+    options: [at],
+    since: '0.13.0',
+    operation: { method: 'POST', path: '/courses/{id}/enable' },
     run: callOperation,
   },
   {
