@@ -12,6 +12,7 @@ import {
   copyLessonAction,
   removeSharedLessonAction,
   shareLessonAction,
+  startLessonUpdateAction,
 } from '@/features/lessons/actions/lesson-sharing-mutation-actions'
 import { LessonsToReview } from '@/features/lessons/components/lessons-to-review'
 import { MyLessons } from '@/features/lessons/components/my-lessons'
@@ -46,6 +47,7 @@ export default function Page() {
                 share: shareLessonAction,
                 copy: copyLessonAction,
                 removeShared: removeSharedLessonAction,
+                update: startLessonUpdateAction,
               }}
               share={sharing ? <ShareLesson create={createDraftAction} /> : undefined}
               openHref={sharing ? '/lessons/{id}/draft' : undefined}

@@ -6,6 +6,7 @@ import {
   readLessonForReview,
   removeLessonAsAdmin,
 } from '@/features/lessons/services/lesson-review'
+import { startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
 import { getLessonView, listLessons } from '@/features/learning/services/lesson-reads'
 import {
@@ -33,6 +34,21 @@ const waiting = async (sharedAt: string, authorId = c.member.id) => {
   return t
 }
 
+const versionOf = async (id: string) => (await stored('lessons', { id }))!.version as number
+
+// A member's update of their published lesson, saved and not yet sent.
+const startedUpdate = async () => {
+  const t = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
+  const started = await startLessonUpdate(c.member.client, c.member.id, t.lessonId)
+  if (!started.success) throw new Error(started.error)
+  return { lessonId: t.lessonId, updateId: started.data.id }
+}
+const submit = async (updateId: string) => {
+  const p_version = await versionOf(updateId)
+  const { data, error } = await c.member.client.rpc('share_lesson', { p_lesson: updateId, p_version })
+  expect([data, error]).toEqual(['submitted', null])
+}
+
 describe('listLessonsToReview (E11-REQ-50)', () => {
   it('lists the shared lessons that wait, oldest first, with title, author and day, and not a declined one', async () => {
     const [newer, older, declined] = [
@@ -40,13 +56,13 @@ describe('listLessonsToReview (E11-REQ-50)', () => {
       await waiting('2026-01-02T00:00:00Z'),
       await waiting('2026-01-01T00:00:00Z'),
     ]
-    await declineLesson(c.admin.client, c.admin.id, declined.lessonId, 'Fix')
+    await declineLesson(c.admin.client, c.admin.id, declined.lessonId, await versionOf(declined.lessonId), 'Fix')
     const r = await listLessonsToReview(c.admin.client, c.admin.id)
     if (!r.success) throw new Error('list expected')
     const mine = r.data.filter((l) => [newer, older, declined].some((t) => t.lessonId === l.id))
     expect(mine).toEqual([
-      { id: older.lessonId, title: 'Lesson', author: 'Lan', sharedAt: '2026-01-02T00:00:00+00:00' },
-      { id: newer.lessonId, title: 'Lesson', author: 'Lan', sharedAt: '2026-01-03T00:00:00+00:00' },
+      { id: older.lessonId, title: 'Lesson', author: 'Lan', sharedAt: '2026-01-02T00:00:00+00:00', isUpdate: false },
+      { id: newer.lessonId, title: 'Lesson', author: 'Lan', sharedAt: '2026-01-03T00:00:00+00:00', isUpdate: false },
     ])
     const times = r.data.map((l) => l.sharedAt)
     expect(times).toEqual([...times].sort())
@@ -115,7 +131,10 @@ describe('readLessonForReview (E11-REQ-51)', () => {
 describe('approveLesson (E11-REQ-52, E11-REQ-56)', () => {
   it('publishes the lesson: every member lists it, and the mark goes', async () => {
     const t = await waiting('2026-01-06T00:00:00Z')
-    expect(await approveLesson(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: true, data: null })
+    expect(await approveLesson(c.admin.client, c.admin.id, t.lessonId, await versionOf(t.lessonId))).toEqual({
+      success: true,
+      data: null,
+    })
     const list = await listLessons(c.other.client, c.other.id)
     expect(list.success && list.data.otherLessons.map((l) => l.id)).toContain(t.lessonId)
     expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toMatchObject({
@@ -128,34 +147,75 @@ describe('approveLesson (E11-REQ-52, E11-REQ-56)', () => {
 
   it('refuses a member, and an admin whose right was revoked in the session', async () => {
     const t = await waiting('2026-01-06T00:00:00Z')
-    expect(await approveLesson(c.member.client, c.member.id, t.lessonId)).toEqual({
+    expect(await approveLesson(c.member.client, c.member.id, t.lessonId, 1)).toEqual({
       success: false,
       error: 'not_admin',
     })
     const revoked = await newCaller({ is_admin: true })
     await setMember(revoked.id, { is_admin: false })
-    expect(await approveLesson(revoked.client, revoked.id, t.lessonId)).toEqual({ success: false, error: 'not_admin' })
+    expect(await approveLesson(revoked.client, revoked.id, t.lessonId, 1)).toEqual({
+      success: false,
+      error: 'not_admin',
+    })
     expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ status: 'shared' })
+  })
+})
+
+describe('reviewing an update', () => {
+  it('reads and lists a submitted update, and reads none that was not sent', async () => {
+    const { updateId } = await startedUpdate()
+    expect(await readLessonForReview(c.admin.client, c.admin.id, updateId)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
+    await submit(updateId)
+    expect(await readLessonForReview(c.admin.client, c.admin.id, updateId)).toMatchObject({
+      success: true,
+      data: {
+        waiting: true,
+        isUpdate: true,
+        version: await versionOf(updateId),
+        view: { author: { displayName: expect.any(String) } },
+      },
+    })
+    const list = await listLessonsToReview(c.admin.client, c.admin.id)
+    expect(list.success && list.data.find((l) => l.id === updateId)).toMatchObject({ isUpdate: true })
+  })
+
+  it('refuses an approval of a version the admin did not read, and applies the one they read', async () => {
+    const { lessonId, updateId } = await startedUpdate()
+    await submit(updateId)
+    const read = await versionOf(updateId)
+    expect(await approveLesson(c.admin.client, c.admin.id, updateId, read + 1)).toEqual({
+      success: false,
+      error: 'conflict',
+    })
+    expect(await approveLesson(c.admin.client, c.admin.id, updateId, read)).toEqual({ success: true, data: null })
+    expect(await stored('lessons', { id: lessonId })).toMatchObject({ edition: 2 })
   })
 })
 
 describe('declineLesson (E11-REQ-53, E11-REQ-54)', () => {
   it('needs a note, keeps the lesson reachable, leaves the list, and is never published', async () => {
     const t = await waiting('2026-01-07T00:00:00Z')
-    expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, '  ')).toEqual({
+    expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, await versionOf(t.lessonId), '  ')).toEqual({
       success: false,
       error: 'invalid',
     })
-    expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, 'x'.repeat(501))).toEqual({
+    expect(
+      await declineLesson(c.admin.client, c.admin.id, t.lessonId, await versionOf(t.lessonId), 'x'.repeat(501)),
+    ).toEqual({
       success: false,
       error: 'invalid',
     })
-    expect(await declineLesson(c.member.client, c.member.id, t.lessonId, 'No')).toEqual({
+    expect(await declineLesson(c.member.client, c.member.id, t.lessonId, await versionOf(t.lessonId), 'No')).toEqual({
       success: false,
       error: 'not_admin',
     })
     expect((await c.other.client.rpc('accept_lesson_share', { p_lesson: t.lessonId })).error).toBeNull()
-    expect(await declineLesson(c.admin.client, c.admin.id, t.lessonId, 'Add an example')).toEqual({
+    expect(
+      await declineLesson(c.admin.client, c.admin.id, t.lessonId, await versionOf(t.lessonId), 'Add an example'),
+    ).toEqual({
       success: true,
       data: null,
     })
@@ -168,7 +228,10 @@ describe('declineLesson (E11-REQ-53, E11-REQ-54)', () => {
       success: false,
       error: 'not_found',
     })
-    expect(await approveLesson(c.admin.client, c.admin.id, t.lessonId)).toEqual({ success: false, error: 'not_found' })
+    expect(await approveLesson(c.admin.client, c.admin.id, t.lessonId, 1)).toEqual({
+      success: false,
+      error: 'not_found',
+    })
 
     const mine = await listMyLessons(c.member.client, c.member.id)
     expect(mine.success && mine.data.find((l) => l.id === t.lessonId)).toMatchObject({
@@ -221,8 +284,8 @@ it('tells an admin who was suspended in the session from one whose right was rev
   await setMember(suspended.id, { status: 'suspended' })
   const { client, id } = suspended
   for (const answer of [
-    approveLesson(client, id, t.lessonId),
-    declineLesson(client, id, t.lessonId, 'No'),
+    approveLesson(client, id, t.lessonId, 1),
+    declineLesson(client, id, t.lessonId, 1, 'No'),
     removeLessonAsAdmin(client, id, t.lessonId),
   ])
     expect(await answer).toEqual({ success: false, error: 'forbidden' })

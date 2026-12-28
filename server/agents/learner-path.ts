@@ -1,13 +1,13 @@
 // What Mây reads of the learner's path (E10-REQ-2). The numbers come from My Ocean's own rule, so Mây and the home page agree.
 // Relative imports only: the worker loads this file without the `@/` alias.
-import { deriveOcean } from '../../features/ocean/services/derive-ocean.ts'
+import { deriveOcean, type StepCompletion } from '../../features/ocean/services/derive-ocean.ts'
 
 const MAX_LESSONS = 20
 const MAX_QUESTIONS = 10
 const MAX_PROMPT = 300
 
 export type PathInput = {
-  completions: { lessonId: string; activityId: string; at: string }[]
+  completions: StepCompletion[]
   attempts: { questionId: string; lessonId: string; isCorrect: boolean; at: string }[]
   ratings: { at: string; endsReview: boolean }[]
   activityCounts: Record<string, number>

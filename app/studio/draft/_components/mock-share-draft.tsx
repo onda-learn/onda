@@ -5,12 +5,21 @@ import type { PublicationRule } from '@/server/lessons/validate-lesson-for-publi
 import { ok } from '@/server/result'
 
 // The studio runs no action: a share always succeeds.
-export const MockShareDraft = ({ unmet, hint }: { unmet: PublicationRule[]; hint: boolean }) => (
+export const MockShareDraft = ({
+  unmet,
+  hint,
+  update,
+}: {
+  unmet: PublicationRule[]
+  hint: boolean
+  update: boolean
+}) => (
   <ShareDraft
     unmet={unmet}
     hint={hint}
+    update={update}
     lessonId="00000000-0000-4000-8000-000000000001"
-    share={async () => ok({ outcome: 'shared' as const })}
+    share={async () => ok({ outcome: update ? ('updated' as const) : ('shared' as const) })}
     doneHref="/studio/profile?state=lessons"
   />
 )

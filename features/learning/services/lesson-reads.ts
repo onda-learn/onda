@@ -22,6 +22,9 @@ import type { Database } from '@/server/supabase/database.types'
 // A link with a malformed id is a lesson that is not there.
 const isId = (id: string) => z.uuid().safeParse(id).success
 
+// Progress keeps the rows of retired steps. RLS hides those steps, so this inner join leaves their rows out of a count.
+export const LIVE_STEP = 'lesson_activities!inner(id)'
+
 // Every read here goes through the member client, so RLS decides what a member sees (AD-3, AD-7).
 type Client = SupabaseClient<Database>
 
@@ -44,6 +47,12 @@ export type LessonView = {
   title: string
   goal: string
   preview: boolean
+  // The member created this lesson. An admin previews a member's submitted update, which is not theirs.
+  isAuthor: boolean
+  // What `approve_lesson` needs: the version this view was read at.
+  version: number
+  // The member finished the lesson and has not worked with its newest update.
+  updatedSince: boolean
   // A shared lesson that no admin has approved. Its mark reads "not reviewed".
   notReviewed: boolean
   // A member who shared the lesson, shown while it waits and after it is published. Nothing else of the member.
@@ -79,11 +88,18 @@ export async function listLessons(
       .order('title'),
     client.from('lectures').select('id, course_id, title, position'),
     client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
-    client.from('lessons').select('id, title, status, lesson_activities(count)').eq('status', 'published'),
+    readAll((from, to) =>
+      client
+        .from('lessons')
+        .select('id, title, status, lesson_activities(count)')
+        .eq('status', 'published')
+        .order('id')
+        .range(from, to),
+    ),
     readAll((from, to) =>
       client
         .from('activity_progress')
-        .select('lesson_id, activity_id')
+        .select(`lesson_id, activity_id, ${LIVE_STEP}`)
         .eq('member_id', memberId)
         .order('created_at')
         .order('id')
@@ -93,13 +109,13 @@ export async function listLessons(
   for (const r of [courses, lectures, placements, lessons, progress])
     if (r.error) return failure('listLessons', r.error)
 
-  const activityCounts = Object.fromEntries(lessons.data!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
+  const activityCounts = Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
   return ok(
     buildLessonList({
       courses: courses.data!,
       lectures: lectures.data!,
       placements: placements.data!,
-      lessons: lessons.data!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
+      lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts,
       completedCounts: countCompleted(progress.rows!),
     }),
@@ -123,7 +139,7 @@ export async function listSearchLessons(client: Client, memberId: string): Promi
     readAll((from, to) =>
       client
         .from('activity_progress')
-        .select('lesson_id, activity_id')
+        .select(`lesson_id, activity_id, ${LIVE_STEP}`)
         .eq('member_id', memberId)
         .order('created_at')
         .order('id')
@@ -151,13 +167,16 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
 
   const lesson = await client
     .from('lessons')
-    .select('id, title, goal, status, shared_at')
+    .select('id, title, goal, status, shared_at, created_by, version, edition, submitted_at, updates_lesson_id')
     .eq('id', lessonId)
     // A signal opts out of the render's fetch memo: openLesson reads again after accepting a share and must see the row.
     .abortSignal(new AbortController().signal)
     .maybeSingle()
   if (lesson.error) return failure('getLessonView lesson', lesson.error)
   if (!lesson.data) return fail('not_found')
+
+  // An update that waits names the author of the lesson it updates.
+  const sharedId = lesson.data.submitted_at ? lesson.data.updates_lesson_id : lesson.data.shared_at && lessonId
 
   const [activities, questions, progress, attempts, placement, author] = await Promise.all([
     client
@@ -170,10 +189,14 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
       .select('id, activity_id, position, content')
       .eq('lesson_id', lessonId)
       .order('position'),
-    client.from('activity_progress').select('activity_id').eq('member_id', memberId).eq('lesson_id', lessonId),
+    client
+      .from('activity_progress')
+      .select(`activity_id, edition, ${LIVE_STEP}`)
+      .eq('member_id', memberId)
+      .eq('lesson_id', lessonId),
     client.from('question_attempts').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId),
     client.from('lecture_lessons').select('lecture_id').eq('lesson_id', lessonId).limit(1).maybeSingle(),
-    lesson.data.shared_at ? client.rpc('lesson_author', { p_lesson: lessonId }) : null,
+    sharedId ? client.rpc('lesson_author', { p_lesson: sharedId }) : null,
   ])
   for (const r of [activities, questions, progress, attempts, placement, author])
     if (r?.error) return failure('getLessonView', r.error)
@@ -184,12 +207,23 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
     : null
   if (lecture?.error) return failure('getLessonView lecture', lecture.error)
 
+  // A preview records nothing, so it has nothing to be behind.
+  const preview = lesson.data.status === 'draft'
+  const done = new Set(progress.data!.map((p) => p.activity_id))
+  const updatedSince =
+    !preview &&
+    activities.data!.every((a) => done.has(a.id)) &&
+    Math.max(...progress.data!.map((p) => p.edition)) < lesson.data.edition
+
   return ok({
     id: lesson.data.id,
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
-    // RLS shows a draft to its author only. A preview records nothing; a shared lesson records like a published one.
-    preview: lesson.data.status === 'draft',
+    // RLS shows a draft to its author, and a submitted update to an admin too. A preview records nothing; a shared lesson records like a published one.
+    preview,
+    isAuthor: lesson.data.created_by === memberId,
+    version: lesson.data.version,
+    updatedSince,
     notReviewed: lesson.data.status === 'shared',
     author: author?.data?.[0] ? { displayName: author.data[0].display_name, avatar: author.data[0].avatar } : null,
     lectureTitle: lecture?.data?.title ?? null,

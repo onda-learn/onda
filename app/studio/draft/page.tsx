@@ -136,6 +136,15 @@ export default async function Page({ searchParams }: StudioProps) {
           status="failed"
         />
       )}
+      {state === 'update' && (
+        <DraftMock
+          key={state}
+          draft={{ ...drafted, updates: drafted.id }}
+          items={[]}
+          status="idle"
+          initialTab="draft"
+        />
+      )}
     </ScreenShell>
   )
 }

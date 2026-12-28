@@ -7,14 +7,14 @@ export type Database = {
           Tables: {
             "activity_progress": {
                   Row: {
-                    "activity_id": string,"created_at": string,"id": string,"lesson_id": string,"member_id": string
+                    "activity_id": string,"created_at": string,"edition": number,"id": string,"lesson_id": string,"member_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_id": string,"created_at"?: string,"id"?: string,"lesson_id": string,"member_id": string
+                    "activity_id": string,"created_at"?: string,"edition"?: number,"id"?: string,"lesson_id": string,"member_id": string
                   }
                   Update: {
-                    "activity_id"?: string,"created_at"?: string,"id"?: string,"lesson_id"?: string,"member_id"?: string
+                    "activity_id"?: string,"created_at"?: string,"edition"?: number,"id"?: string,"lesson_id"?: string,"member_id"?: string
                   }
                   Relationships: [
                     {
@@ -365,14 +365,14 @@ isOneToOne: false
                   ]
                 },"lesson_activities": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"description": string | null,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"title": string | null,"transcript": Json | null,"updated_at": string
+                    "content": NonNullable<Json>,"created_at": string,"description": string | null,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"retired_at": string | null,"title": string | null,"transcript": Json | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -417,14 +417,14 @@ isOneToOne: false
                   ]
                 },"lesson_flashcards": {
                   Row: {
-                    "back": string,"created_at": string,"front": string,"id": string,"lesson_id": string,"position": number,"updated_at": string
+                    "back": string,"created_at": string,"front": string,"id": string,"lesson_id": string,"position": number,"retired_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "back": string,"created_at"?: string,"front": string,"id"?: string,"lesson_id": string,"position": number,"updated_at"?: string
+                    "back": string,"created_at"?: string,"front": string,"id"?: string,"lesson_id": string,"position": number,"retired_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "back"?: string,"created_at"?: string,"front"?: string,"id"?: string,"lesson_id"?: string,"position"?: number,"updated_at"?: string
+                    "back"?: string,"created_at"?: string,"front"?: string,"id"?: string,"lesson_id"?: string,"position"?: number,"retired_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -515,14 +515,14 @@ isOneToOne: false
                   ]
                 },"lessons": {
                   Row: {
-                    "content_language": string,"created_at": string,"created_by": string | null,"decline_note": string | null,"declined_at": string | null,"declined_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"goal": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"published_by": string | null,"shared_at": string | null,"status": string,"title": string | null,"updated_at": string,"updated_by": string | null,"version": number
+                    "content_language": string,"created_at": string,"created_by": string | null,"decline_note": string | null,"declined_at": string | null,"declined_by": string | null,"deleted_at": string | null,"deleted_by": string | null,"edition": number,"goal": string | null,"id": string,"is_deleted": boolean,"published_at": string | null,"published_by": string | null,"shared_at": string | null,"status": string,"submitted_at": string | null,"title": string | null,"updated_at": string,"updated_by": string | null,"updates_lesson_id": string | null,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "content_language": string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "content_language": string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"edition"?: number,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"submitted_at"?: string | null,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"updates_lesson_id"?: string | null,"version"?: number
                   }
                   Update: {
-                    "content_language"?: string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"version"?: number
+                    "content_language"?: string,"created_at"?: string,"created_by"?: string | null,"decline_note"?: string | null,"declined_at"?: string | null,"declined_by"?: string | null,"deleted_at"?: string | null,"deleted_by"?: string | null,"edition"?: number,"goal"?: string | null,"id"?: string,"is_deleted"?: boolean,"published_at"?: string | null,"published_by"?: string | null,"shared_at"?: string | null,"status"?: string,"submitted_at"?: string | null,"title"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"updates_lesson_id"?: string | null,"version"?: number
                   }
                   Relationships: [
                     {
@@ -542,6 +542,12 @@ isOneToOne: false
       columns: ["published_by"]
 isOneToOne: false
       referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lessons_updates_lesson_id_fkey"
+      columns: ["updates_lesson_id"]
+isOneToOne: false
+      referencedRelation: "lessons"
       referencedColumns: ["id"]
     }
                   ]
@@ -619,14 +625,14 @@ isOneToOne: false
                   ]
                 },"quiz_questions": {
                   Row: {
-                    "activity_id": string,"content": NonNullable<Json>,"created_at": string,"id": string,"kind": string,"lesson_id": string,"position": number,"updated_at": string
+                    "activity_id": string,"content": NonNullable<Json>,"created_at": string,"id": string,"kind": string,"lesson_id": string,"position": number,"retired_at": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity_id": string,"content": NonNullable<Json>,"created_at"?: string,"id"?: string,"kind": string,"lesson_id": string,"position": number,"updated_at"?: string
+                    "activity_id": string,"content": NonNullable<Json>,"created_at"?: string,"id"?: string,"kind": string,"lesson_id": string,"position": number,"retired_at"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "activity_id"?: string,"content"?: NonNullable<Json>,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"updated_at"?: string
+                    "activity_id"?: string,"content"?: NonNullable<Json>,"created_at"?: string,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"retired_at"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -754,7 +760,7 @@ isOneToOne: false
 { Args: { "p_answer": string,"p_code": string,"p_member": string }; Returns: string
                            },
 "approve_lesson":
-{ Args: { "p_lesson": string }; Returns: undefined
+{ Args: { "p_lesson": string,"p_version": number }; Returns: undefined
                            },
 "approve_public_course":
 { Args: { "p_course": string }; Returns: undefined
@@ -812,7 +818,7 @@ isOneToOne: false
             }[]
                            },
 "decline_lesson":
-{ Args: { "p_lesson": string,"p_note": string }; Returns: undefined
+{ Args: { "p_lesson": string,"p_note": string,"p_version": number }; Returns: undefined
                            },
 "decline_public_course":
 { Args: { "p_course": string,"p_note": string }; Returns: undefined
@@ -846,7 +852,7 @@ isOneToOne: false
                            },
 "lessons_to_review":
 { Args: Record<PropertyKey, never>; Returns: {
-              "author_name": string,"id": string,"shared_at": string,"title": string
+              "author_name": string,"id": string,"is_update": boolean,"shared_at": string,"title": string
             }[]
                            },
 "my_course_treasures":
@@ -888,9 +894,6 @@ isOneToOne: false
 "set_course_cover":
 { Args: { "p_course": string,"p_file": string,"p_preset": string }; Returns: undefined
                            },
-"set_questions_shown":
-{ Args: { "p_count": number,"p_lesson": string }; Returns: undefined
-                           },
 "share_lesson":
 { Args: { "p_lesson": string,"p_version": number }; Returns: string
                            },
@@ -910,6 +913,9 @@ isOneToOne: false
                            },
 "start_first_meeting":
 { Args: { "p_agent_key": string,"p_definition_hash": string,"p_entry_skill": string }; Returns: string
+                           },
+"start_lesson_update":
+{ Args: { "p_lesson": string }; Returns: string
                            },
 "store_review_rating":
 { Args: { "p_attempt"?: string,"p_day_end": string,"p_day_start": string,"p_due_at": string,"p_id": string,"p_item": string,"p_member": string,"p_now": string,"p_rating": string,"p_schedule": Json }; Returns: Json

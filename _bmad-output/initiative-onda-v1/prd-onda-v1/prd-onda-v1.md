@@ -316,7 +316,7 @@ Saved for this epic: Use the [video source rules](#video-sources). Play uploads 
 
 ### E03: Publish a lesson
 
-**Controlled publication (CAP-3).** In V1, Onda checks the publication rules, locks a published lesson and loads the starter lessons and courses. An admin publishes their own lesson by sharing it (E11). The preview, publish and delete screens belong to the next initiative.
+**Controlled publication (CAP-3).** In V1, Onda checks the publication rules, publishes a lesson and loads the starter lessons and courses. An admin publishes their own lesson by sharing it (E11). The preview, publish and delete screens belong to the next initiative.
 Verify that learners can open the published lesson and cannot publish drafts.
 Supports time to share (OKR-3). Later proposals support voluntary contribution (OKR-2).
 
@@ -423,9 +423,9 @@ In scope:
 - **Slides.** A second learning format beside Video. One Slides activity holds up to 10 slides. Each slide uses one layout from a fixed list: title, points, image, quote, comparison, steps. Onda draws the slides itself and stores no HTML. A lesson needs at least one Video or one Slides activity, and one Quiz.
 - **Drafting.** Mây asks what the member knows, who it is for and what a learner should remember. It drafts slides and a quiz with answers and explanations. The lesson says what the author told Mây. The author corrects it by asking Mây or by hand, and previews it as a learner.
 - **Images.** Mây generates an image for a slide on request, and the author can upload one. Each image has a text description. With no image model configured, Onda offers upload only.
-- **Sharing.** The author shares the lesson. It locks, gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. It counts like any lesson for progress, stars and review.
+- **Sharing.** The author shares the lesson. It gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. It counts like any lesson for progress, stars and review.
 - **Review.** An admin approves or declines, with a note on a decline. An approved lesson is published to every member. A declined lesson stays reachable by its link. Sharing an admin's own lesson publishes it.
-- **After sharing.** A shared or published lesson does not change, except that its author can change how many questions its quiz asks. For any other correction, the author copies it into a new draft. The author can remove their own shared lesson. An admin can remove any lesson.
+- **After sharing.** The author updates a shared or published lesson in place. The link and the learners' records stay, and the lesson gets the next version number. An admin approves a member's update of a published lesson first. The author can also copy a lesson into a new draft, and remove their own shared lesson. An admin can remove any lesson.
 
 Mây never shares, publishes or removes a lesson (INV-9). Check that a member cannot read another member's draft, and cannot approve a lesson (INV-4). Check that a shared lesson opens by its link for another member and appears in no list until approved. Check that slide text holding HTML shows as text.
 Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary contribution (OKR-2). Uses the companion (E10), publication (E03) and standalone learning (E01).
@@ -474,7 +474,6 @@ Moves trust (OKR-7). Supports voluntary return (OKR-1). Uses the course map and 
 | ID | Decision | Owner and timing |
 | --- | --- | --- |
 | OQ-3 | **Video readiness** — Which providers, streams and file formats pass playback and quiz transition tests on pilot phones? | E01 and E02 before inviting learners |
-| OQ-4 | **Future corrections** — How should a future revision affect earlier attempts and course references? | Before introducing lesson revisions after v0.1 |
 | OQ-5 | **Shared progress** — Does practice outside a course count toward that course and other courses using the same lesson? | E05 before enrollment design |
 | OQ-6 | **Private context** — What leaves the installation, what persists and how can members find out? | E02 and E04 before sending member content to a provider |
 | OQ-7 | **Lecture progression** — Each lecture is one landmark. What counts as finishing a lecture, and can members explore ahead? | E05 before testing navigation |

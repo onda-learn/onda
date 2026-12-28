@@ -23,6 +23,7 @@ One step of a lesson: a Video, Slides or a Quiz. **Built.**
 | `file_id` | `uuid` | _Nullable._ FK to `public.files`. The uploaded video. |
 | `content` | `jsonb` | Kind-specific content. Default `{}`. Shape below. |
 | `transcript` | `jsonb` | _Nullable._ What a Video says, in time-marked passages. Shape below. |
+| `retired_at` | `timestamptz` | _Nullable._ When an update of the lesson replaced or removed this activity. |
 | `created_at`, `updated_at` | Multiple | Audit fields. |
 
 ## `content` shape
@@ -65,7 +66,7 @@ An ordered array of passages.
 ## Constraints
 
 - `transcript` is set only when `kind` is `video`. It is a JSON array of at most 256 KiB, and its `start` values are at least 0 and rise.
-- `unique (lesson_id, position)`, checked at the end of the write.
+- `unique (lesson_id, position)` among the rows that are not retired, checked at the end of the write.
 - `position` is at least 1.
 - `kind` never changes after creation.
 - `title` is at most 80 characters and `description` at most 200. Neither is blank.
@@ -80,12 +81,13 @@ An ordered array of passages.
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Creator | The creator of the lesson, while it is a draft. |
-| **Read** | Creator, Member | As the lesson. |
-| **Update** | Creator | The creator of the lesson, while it is a draft. Later only `questions_shown` of a Quiz, through a [function](lessons.md#functions). |
+| **Read** | Creator, Member | As the lesson, while `retired_at` is empty. |
+| **Update** | Creator | The creator of the lesson, while it is a draft. |
 | **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. The questions and caption tracks of a deleted activity go with it. |
 
 ## Notes
 
+- A retired row stays for the learning records that point at it ([ADR-0050](../../adr/0050-lesson-updates.md)).
 - The server validates `content` against the schema of its `kind` ([ADR-0016](../../adr/0016-json-for-kind-content.md)).
 - `file_id` is set only when `source` is `upload`. It can be empty while the lesson is a draft.
 - The server checks before a lesson is shared that `file_id` is set for `upload`.

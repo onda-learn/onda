@@ -87,16 +87,6 @@ const sendOption =
     return { value: await authorised(address, { method, path: fillPath(path, values) }, { [name]: value }) }
   }
 
-// The server takes a number, and Number() alone would let '1e1' and ' 3' through.
-async function setQuestionCount(context: Context): Promise<Outcome> {
-  const { command, arguments: values, options } = context
-  if (!/^([1-9]|1\d|20)$/.test(options.count ?? '')) throw usage(`${command.name} needs --count <1-20>.`)
-  const address = await signedIn(context)
-  const { method, path } = command.operation!
-  const body = { questionsShown: Number(options.count) }
-  return { value: await authorised(address, { method, path: fillPath(path, values) }, body) }
-}
-
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
 async function create(context: Context): Promise<Outcome> {
   const { command, options } = context
@@ -616,16 +606,14 @@ export const commands: Command[] = [
     run: callOperation,
   },
   {
-    name: 'lesson questions',
-    summary: 'Set how many questions the quiz of a shared or published lesson asks.',
+    name: 'lesson update',
+    summary:
+      'Start an update of a lesson you shared or published, or read the one you started. The answer is a draft: save and share it by its own id, or delete it to drop it.',
     arguments: [lesson],
-    options: [
-      at,
-      { name: 'count', value: 'number', summary: 'Required. How many questions one visit asks, from 1 to 20.' },
-    ],
+    options: [at],
     since: '0.17.0',
-    operation: { method: 'PUT', path: '/lessons/{id}/questions-shown' },
-    run: setQuestionCount,
+    operation: { method: 'POST', path: '/lessons/{id}/update' },
+    run: callOperation,
   },
   {
     name: 'lesson delete',

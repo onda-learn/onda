@@ -2,18 +2,11 @@
 
 import { z } from 'zod'
 import { requireSession } from '@/features/access/services/current-member'
-import { visitCountSchema } from '@/features/learning/visit-count'
 import { complete, score } from '@/server/privileged/learning-records-server'
 import { videoUrlOfActivity } from '@/server/privileged/lesson-videos-server'
 import { fail, type Result } from '@/server/result'
 
-const scoreSchema = z.strictObject({
-  attemptId: z.uuid(),
-  questionId: z.uuid(),
-  choiceId: z.uuid(),
-  visitCount: visitCountSchema.optional(),
-})
-const completeSchema = z.strictObject({ activityId: z.uuid(), visitCount: visitCountSchema.optional() })
+const scoreSchema = z.strictObject({ attemptId: z.uuid(), questionId: z.uuid(), choiceId: z.uuid() })
 
 // The browser sends one attempt id per submission (ADR-0011 decision 11). The member id comes from the session only.
 export async function checkAnswerAction(
@@ -27,15 +20,12 @@ export async function checkAnswerAction(
 }
 
 // A video ended, or a quiz save is retried.
-export async function completeActivityAction(
-  activityId: string,
-  visitCount?: number,
-): Promise<Result<{ saved: boolean }>> {
+export async function completeActivityAction(activityId: string): Promise<Result<{ saved: boolean }>> {
   const session = await requireSession()
   if (!session.success) return session
-  const parsed = completeSchema.safeParse({ activityId, visitCount })
+  const parsed = z.uuid().safeParse(activityId)
   if (!parsed.success) return fail('invalid')
-  return complete(session.data.client, session.data.memberId, parsed.data.activityId, parsed.data.visitCount)
+  return complete(session.data.client, session.data.memberId, parsed.data)
 }
 
 // A new signed link for an uploaded video, after playback failed because the old one ran out (ADR-0013 decision 9).

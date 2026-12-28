@@ -3,7 +3,7 @@ title: Build a course with an agent
 type: workflow
 status: draft
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a member has their own AI agent write lessons from existing material and build a course from them."
 audience: [learner, admin]
 shipped: true
@@ -28,7 +28,7 @@ Turn existing material into lessons and a course through an [agent that acts as 
 2. The agent writes each lesson as a draft.
 3. Onda tells the agent what each draft still lacks. The agent corrects the draft.
 4. The member tries the drafts in Onda as a learner.
-5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md).
+5. The member tells the agent to share the lessons. An admin's lessons are published. Another member's lessons wait for [review](review-shared-lesson.md). The agent can [update a lesson](update-lesson.md) later.
 6. The agent creates the course, arranges the lectures and places the lessons.
 7. The member tells the agent to publish the course. A new course is for invited members.
 8. The member names the people who should learn it. The agent [finds each one](../features/courses.md#finding-members) and adds them.

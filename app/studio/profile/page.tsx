@@ -8,7 +8,7 @@ import { statesOf, type StateOf } from '../screens'
 import { longMemory, memory } from './_data/memory'
 import { MockMayMemory } from './mock-memory'
 import { MockMyLessons } from './mock-lessons'
-import { lessons, longLessons, toReview } from './_data/lessons'
+import { lessons, longLessons, toReview, updateLessons } from './_data/lessons'
 import { LessonsToReview } from '@/features/lessons/components/lessons-to-review'
 
 const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
@@ -32,6 +32,9 @@ const STATUS: Record<StateOf<'profile'>, ProfileStatus> = {
   'lessons-remove': 'idle',
   'lessons-failed': 'idle',
   'lessons-share': 'idle',
+  'lessons-updates': 'idle',
+  'lessons-confirm-update': 'idle',
+  'lessons-confirm-update-delete': 'idle',
   'review-list': 'idle',
   'review-empty': 'idle',
   full: 'idle',
@@ -43,13 +46,16 @@ const CONFIRMING: Partial<Record<StateOf<'profile'>, { kind: 'delete' | 'share' 
   'lessons-confirm': { kind: 'delete', id: lessons[0]!.id },
   'lessons-confirm-share': { kind: 'share', id: lessons[0]!.id },
   'lessons-remove': { kind: 'remove', id: lessons[2]!.id },
+  'lessons-confirm-update': { kind: 'share', id: updateLessons[0]!.id },
+  'lessons-confirm-update-delete': { kind: 'delete', id: updateLessons[0]!.id },
 }
 
 // `form` is the profile with no model configured: the section stays out. The memory states show it.
 export default async function Page({ searchParams }: StudioProps) {
   const state = pickState(statesOf('profile'), (await searchParams).state)
   const full = state === 'full'
-  const sharing = full || state === 'lessons-share'
+  const updating = state === 'lessons-updates' || state.startsWith('lessons-confirm-update')
+  const sharing = full || updating || state === 'lessons-share'
   const initial =
     state === 'memory-empty' ? { memories: [], journal: [] } : state === 'memory-long' ? longMemory : memory
   return (
@@ -84,7 +90,9 @@ export default async function Page({ searchParams }: StudioProps) {
               ? []
               : state === 'lessons-long'
                 ? longLessons
-                : lessons
+                : updating
+                  ? updateLessons
+                  : lessons
           }
           failed={state === 'lessons-failed'}
           confirming={CONFIRMING[state] ?? null}

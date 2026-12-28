@@ -3,7 +3,7 @@ title: Daily review
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-25
+updated: 2026-12-28
 description: "How Onda brings back a few questions and flashcards each day so a learner keeps what they learned."
 audience: [learner, admin]
 shipped: true
@@ -17,7 +17,7 @@ Each day Onda offers a learner a short review of what they practiced before. It 
 
 ## What comes back
 
-A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. Only questions the learner has answered enter. A question they first answer later enters then. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
+A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. Only questions the learner has answered enter. A question they first answer later enters then. After an [update](learning-progress.md#when-a-lesson-is-updated), items that the lesson no longer holds do not return. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
 
 Flashcards are optional. A lesson with flashcards is reviewed by its flashcards and its questions. A lesson without them is reviewed by its questions alone.
 
@@ -25,7 +25,7 @@ An item of a lesson that is no longer available leaves review.
 
 ## Flashcards
 
-A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](lesson-preparation.md) while the lesson is a draft, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. Flashcards appear only in review, never among the lesson's videos and quizzes.
+A flashcard has a front and a back, both short text. The lesson's author [asks Mây to write them](lesson-preparation.md) in a draft of the lesson, and they are published with it. A lesson holds at most 10. Mây writes each one from what the slides say. Flashcards appear only in review, never among the lesson's videos and quizzes.
 
 ## The daily session
 

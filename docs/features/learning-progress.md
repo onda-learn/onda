@@ -40,7 +40,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | Video | Playback reaches the end. |
 | Slides | The learner reaches the last slide. |
-| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. When the author [raised the number](lesson-activities.md#changing-the-number-after-sharing) during the visit, the number at its start counts. |
+| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. |
 | Lesson | Every activity is complete. |
 
 A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.
@@ -91,6 +91,17 @@ A learner can learn a finished lesson again at any time.
 - Finishing a video or slides again records nothing, so it does not count as learning that day. A new quiz answer counts.
 - A Quiz opens with a [new draw](lesson-activities.md#questions-of-a-quiz).
 - My Ocean says what a [repeat](my-ocean.md#the-lesson-summary) earns.
+
+### When a lesson is updated
+
+**Built.** An author can [update](lesson-publication.md#updating-a-lesson) a lesson that members already learned.
+
+- Onda records in which version a member last completed each activity.
+- A member who finished the lesson stays finished, in every course that holds it. They keep their stars and reef pieces, and the update earns nothing.
+- When that member opens the lesson again, Onda says that it changed. The message goes once they complete an activity in the new version.
+- A member who is under way continues in the new version. Activities and questions that did not change still count. A replaced activity is open again.
+- A changed question is a new question. Onda keeps the member's answers to the old one, and asks the old one nowhere.
+- The new version's flashcards enter the [daily review](daily-review.md) of the members who finished the lesson.
 
 ## Who sees learning
 

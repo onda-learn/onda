@@ -29,6 +29,7 @@ export function LessonsToReview({
                     {l.title || t('untitled')}
                   </span>
                   <span className="block text-sm text-muted break-words">
+                    {l.isUpdate && `${t('update')} · `}
                     {l.author ? t('sharedBy', { author: l.author, date }) : t('sharedOn', { date })}
                   </span>
                 </a>

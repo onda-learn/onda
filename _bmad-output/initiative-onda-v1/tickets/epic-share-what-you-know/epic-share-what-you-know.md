@@ -37,10 +37,10 @@ A member with something to pass on has a lesson that colleagues can learn the sa
 | Authors | Every active member prepares lessons. An admin prepares them the same way. |
 | Content | The lesson says what the author told Mây. Mây proposes wording, order, questions and explanations. The author checks all of it before sharing. |
 | Draft | Only its author reads and changes a draft. Mây acts for the author. |
-| Sharing | The author shares a draft. The lesson locks, gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. |
+| Sharing | The author shares a draft. The lesson gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. |
 | Review | An admin approves or declines a shared lesson, with a note on a decline. An approved lesson is published: every member finds it. A declined lesson stays reachable by its link. |
 | An admin's own lesson | Sharing it publishes it. |
-| Corrections | A shared or published lesson does not change, except for how many questions its quiz asks (ADR-0050). For any other correction, its author copies it into a new draft. |
+| Corrections | The author updates a shared or published lesson in place, by the [update rules](../../../../docs/features/lesson-publication.md#updating-a-lesson). |
 | Removal | The author removes their own shared lesson. An admin removes any lesson. |
 | Learning records | A shared lesson counts like any lesson for progress, stars and review. The author's preview saves nothing. |
 | Author name | A member-made lesson shows its author's display name and avatar. |

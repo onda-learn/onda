@@ -64,7 +64,7 @@ An author adds a [video link](#adding-a-video-link) or [file](#sending-a-video-f
 
 A Video can have a transcript. It holds what is said, in time-marked passages, in the lesson's language.
 
-- The transcript belongs to the lesson. It is locked with the lesson when the lesson is shared or published.
+- The transcript belongs to the lesson. After sharing, the author changes it in an [update](lesson-publication.md#updating-a-lesson).
 - A member who can open the lesson can read its transcript.
 - The transcript is the Video's captions in the lesson's language.
 - [Mây](companion.md) reads it to explain the passage a learner is watching.
@@ -100,8 +100,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 | Full screen | A video in full screen shows no Onda captions. |
 | Host captions | A video host's own captions are separate. Onda does not control them. |
 
-- Captions in every language are locked with the lesson.
-- A shared or [published](lesson-publication.md) lesson takes no new or corrected language.
+- A shared or published lesson takes a new or corrected language through an [update](lesson-publication.md#updating-a-lesson).
 - Onda has no screen to add a caption language. An author adds one [through their agent](#adding-a-transcript-and-captions).
 - Onda translates no captions. The sample lessons bring theirs.
 

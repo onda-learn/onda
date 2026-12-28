@@ -150,7 +150,8 @@
     "slideContinue": "Continue",
     "leftSlides": "Read these slides to complete the lesson.",
     "notReviewed": "Not reviewed yet",
-    "authorBy": "By {name}"
+    "authorBy": "By {name}",
+    "updatedSince": "This lesson has changed since you finished it."
   },
   "quiz": {
     "tag": "Question {current} of {total}",
@@ -305,7 +306,7 @@
     "confirmBody": "This can’t be undone.",
     "share": "Share",
     "shareTitle": "Share this lesson?",
-    "shareBody": "After you share it, only the number of quiz questions per visit can change.",
+    "shareBody": "You can still update it. Its link stays the same.",
     "notYet": "Not ready to share",
     "ruleLessonTitle": "Add a title.",
     "ruleLessonGoal": "Add a goal.",
@@ -329,7 +330,19 @@
     "remove": "Remove",
     "removeTitle": "Remove this lesson?",
     "removeBody": "Its link stops working. People who learned it keep their progress.",
-    "error": "Couldn’t do that. Try again."
+    "error": "Couldn’t do that. Try again.",
+    "update": "Update lesson",
+    "edition": "Version {edition}",
+    "updateDraft": "Update, not sent yet",
+    "updateWaiting": "Update, waiting for review",
+    "updateDeclined": "Update declined: {note}",
+    "updateTitle": "Update this lesson?",
+    "updateBody": "Learners get the new version. Their progress stays.",
+    "apply": "Update",
+    "updateDeleteTitle": "Delete this update?",
+    "updateDeleteBody": "The lesson stays as it is.",
+    "updatedNotice": "Lesson updated.",
+    "submittedNotice": "Sent for review. Learners keep the current version until an admin approves."
   },
   "lessonReview": {
     "listTitle": "Lessons to review",
@@ -356,9 +369,12 @@
     "removeBody": "Its link stops working. People who learned it keep their progress.",
     "open": "Review",
     "error": "Couldn’t do that. Try again.",
-    "gone": "Someone already answered this lesson.",
+    "gone": "This lesson no longer waits for an answer.",
     "revoked": "You can no longer review lessons.",
-    "notesPrivate": "Only the author and reviewers see notes."
+    "notesPrivate": "Only the author and reviewers see notes.",
+    "update": "Update",
+    "updateNote": "This updates a published lesson. Approve it to replace the current version.",
+    "changed": "The author changed this while you were reading. Read it again before you answer."
   },
   "draft": {
     "share": "Share what you know",

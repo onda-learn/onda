@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
-import { shareLesson } from '@/features/lessons/services/lesson-sharing'
+import { shareLesson, startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { deleteDraft, stateOf, type MyLessonState } from '@/features/lessons/services/member-lessons'
 import { prepareDocument, toFieldPath, type saveLessonSchema } from '@/server/lessons/lesson-document'
 import {
@@ -35,6 +35,9 @@ export type Lesson = {
   version: number
   status: MyLessonState
   note: string | null
+  edition: number
+  // The lesson that this draft updates.
+  updates: string | null
   path: string
   title: string | null
   goal: string | null
@@ -58,7 +61,7 @@ const locked = () =>
   fail('conflict', [
     {
       field: 'id',
-      message: 'A shared or published lesson does not change, except for how many questions its quiz asks.',
+      message: 'A shared or published lesson does not change here. Start an update of it, and save that instead.',
     },
   ])
 
@@ -73,7 +76,9 @@ async function ownLesson(client: Client, memberId: string, lessonId: string) {
   if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
   const { data, error } = await client
     .from('lessons')
-    .select('id, title, goal, content_language, version, status, declined_at, decline_note')
+    .select(
+      'id, title, goal, content_language, version, status, declined_at, decline_note, submitted_at, edition, updates_lesson_id',
+    )
     .eq('id', lessonId)
     .eq('created_by', memberId)
     .eq('is_deleted', false)
@@ -183,6 +188,8 @@ export async function readLesson(
     version: l.version,
     status: stateOf(l),
     note: l.decline_note,
+    edition: l.edition,
+    updates: l.updates_lesson_id,
     path: pathOf(l.id),
     title: l.title,
     goal: l.goal,
@@ -277,12 +284,27 @@ export async function saveLesson(
   return after.success ? ok({ version: data, unmet: after.data.unmet }) : after
 }
 
+// The open update of a lesson that left draft, made on the first call.
+export async function startOwnUpdate(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  imageFacts: ImageFacts,
+): Promise<Result<Lesson>> {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (!own.success) return own
+  if (own.data.status === 'draft')
+    return fail('conflict', [{ field: 'id', message: 'This lesson is a draft. Save it instead.' }])
+  const started = await startLessonUpdate(client, memberId, lessonId)
+  return started.success ? readLesson(client, memberId, started.data.id, imageFacts) : started
+}
+
 export async function shareOwnLesson(
   client: Client,
   memberId: string,
   lessonId: string,
   imageFacts: ImageFacts,
-): Promise<Result<{ status: MyLessonState; path: string }>> {
+): Promise<Result<{ status: MyLessonState; path: string; updated: boolean }>> {
   const own = await ownLesson(client, memberId, lessonId)
   if (!own.success) return own
   if (own.data.status !== 'draft') return locked()
@@ -297,7 +319,15 @@ export async function shareOwnLesson(
         message: 'This publication rule is not met',
       })),
     )
-  return ok({ status: shared.data.outcome === 'published' ? 'published' : 'waiting', path: pathOf(lessonId) })
+  const { outcome } = shared.data
+  const target = own.data.updates_lesson_id
+  if (!target)
+    return ok({ status: outcome === 'published' ? 'published' : 'waiting', path: pathOf(lessonId), updated: false })
+  if (outcome !== 'updated') return ok({ status: 'waiting', path: pathOf(target), updated: false })
+  // The update is gone: the answer is about the lesson that took its content.
+  const lesson = await ownLesson(client, memberId, target)
+  if (!lesson.success) return lesson
+  return ok({ status: stateOf(lesson.data), path: pathOf(target), updated: true })
 }
 
 export async function deleteLesson(client: Client, memberId: string, lessonId: string): Promise<Result<object>> {
@@ -306,25 +336,4 @@ export async function deleteLesson(client: Client, memberId: string, lessonId: s
   if (own.data.status !== 'draft') return locked()
   const deleted = await deleteDraft(client, memberId, lessonId)
   return deleted.success ? ok({}) : deleted
-}
-
-// The one change that a shared or published lesson takes (ADR-0050).
-export async function setQuestionsShown(
-  client: Client,
-  memberId: string,
-  lessonId: string,
-  count: number,
-): Promise<Result<{ questionsShown: number }>> {
-  const own = await ownLesson(client, memberId, lessonId)
-  if (!own.success) return own
-  if (own.data.status === 'draft')
-    return fail('conflict', [
-      { field: 'id', message: 'This lesson is a draft. Save questionsShown in its Quiz instead.' },
-    ])
-  const { error } = await client.rpc('set_questions_shown', { p_lesson: lessonId, p_count: count })
-  if (!error) return ok({ questionsShown: count })
-  if (error.code === sqlstates.lessonMoveNotFound) return fail('not_found')
-  if (error.code === sqlstates.lessonMoveForbidden) return fail('forbidden')
-  if (error.code === sqlstates.questionCountInvalid) return fail('invalid')
-  return unavailable('questions shown', error)
 }

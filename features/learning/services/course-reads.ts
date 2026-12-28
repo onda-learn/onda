@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { buildCourseMap, countCompleted, type CourseMap } from '@/features/learning/services/build-course-map'
 import { toTheme, type Theme } from '@/features/learning/theme'
+import { LIVE_STEP } from '@/features/learning/services/lesson-reads'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
@@ -47,7 +48,7 @@ export async function getCourseMap(
       .eq('status', 'published'),
     client
       .from('activity_progress')
-      .select('lesson_id, activity_id')
+      .select(`lesson_id, activity_id, ${LIVE_STEP}`)
       .eq('member_id', memberId)
       .in('lesson_id', lessonIds),
   ])

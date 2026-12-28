@@ -136,7 +136,7 @@ describe('lesson_activities: delete', () => {
 describe('lesson_activities: constraints', () => {
   it('keeps positions unique within a lesson and at least 1', async () => {
     const tree = await lessonTree({ authorId: c.member.id })
-    expect(await errorCode(c.member.client.from(table).insert(quizRow(tree.lessonId, 1)))).toBe('23505')
+    expect(await errorCode(c.member.client.from(table).insert(quizRow(tree.lessonId, 1)))).toBe('23P01')
     expect(await errorCode(c.member.client.from(table).insert(quizRow(tree.lessonId, 0)))).toBe('23514')
     expect(await canInsert(c.member, table, quizRow(tree.lessonId, 3), { lesson_id: tree.lessonId, position: 3 })).toBe(
       true,

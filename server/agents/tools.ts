@@ -355,10 +355,14 @@ const getLearningPath = defineTool({
         lessonIds.length === 0
           ? []
           : await tx`select id, title from public.lessons where id in ${tx(lessonIds)} and status = 'published'`
-      const counts =
+      // RLS hides a retired step, so a completion of a step not read here does not count toward its lesson.
+      const steps =
         lessonIds.length === 0
           ? []
-          : await tx`select lesson_id, count(*)::int as n from public.lesson_activities where lesson_id in ${tx(lessonIds)} group by lesson_id`
+          : await tx`select id, lesson_id from public.lesson_activities where lesson_id in ${tx(lessonIds)}`
+      const live = new Set(steps.map((r) => r.id as string))
+      const activityCounts: Record<string, number> = {}
+      for (const r of steps) activityCounts[r.lesson_id] = (activityCounts[r.lesson_id] ?? 0) + 1
       const questions =
         questionIds.length === 0
           ? []
@@ -370,6 +374,7 @@ const getLearningPath = defineTool({
           lessonId: r.lesson_id,
           activityId: r.activity_id,
           at: new Date(r.created_at).toISOString(),
+          ...(!live.has(r.activity_id) && { retired: true as const }),
         })),
         attempts: answers.map((r) => ({
           questionId: r.question_id,
@@ -378,7 +383,7 @@ const getLearningPath = defineTool({
           at: new Date(r.created_at).toISOString(),
         })),
         ratings: ratings.map((r) => ({ at: new Date(r.created_at).toISOString(), endsReview: r.ends_review })),
-        activityCounts: Object.fromEntries(counts.map((r) => [r.lesson_id, r.n])),
+        activityCounts,
         lessonTitles: Object.fromEntries(lessons.map((r) => [r.id, r.title])),
         questionPrompts: Object.fromEntries(questions.map((r) => [r.id, r.prompt])),
         reviewWaits: due !== undefined,

@@ -21,11 +21,14 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   const { lessonId } = await params
   const t = await getTranslations('summary')
   const td = await getTranslations('draft')
+  const tr = await getTranslations('lessonReview')
   return memberPage(async ({ client, memberId }) => {
     const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
     // The stored id: the one in the address may differ in letter case.
-    const { id, activities, completed, preview, title } = found.data
+    const { id, activities, completed, preview, isAuthor, title } = found.data
+    // An admin previews a member's update from its review, and cannot start a run of Mây on it.
+    const theirs = preview && !isAuthor
     const target = resumeTarget(
       activities.map((a) => a.id),
       completed,
@@ -36,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
       preview ? null : getCompletion(client, memberId, id),
       preview ? null : listLessons(client, memberId),
       preview ? null : getTreasures(client, id),
-      mayForLesson(client, memberId, found.data),
+      theirs ? null : mayForLesson(client, memberId, found.data),
     ])
     const earned = completion?.success ? completion.data : null
     const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned)
@@ -46,7 +49,11 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     )
     const screen = (
       <ScreenShell
-        {...(preview ? { exitHref: `/lessons/${id}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' })}
+        {...(!preview
+          ? { exitHref: '/lessons' }
+          : theirs
+            ? { exitHref: `/lessons/${id}/review`, exitLabel: tr('open') }
+            : { exitHref: `/lessons/${id}/draft`, exitLabel: td('backToDraft') })}
       >
         <LessonFinish
           {...step}

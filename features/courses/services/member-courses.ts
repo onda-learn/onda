@@ -142,7 +142,7 @@ export async function loadCourse(client: Client, memberId: string, courseId: str
     client.from('lectures').select('id, title').eq('course_id', c.id).order('position'),
     client
       .from('lecture_lessons')
-      .select('lecture_id, lessons!inner(id, title, status, declined_at)')
+      .select('lecture_id, lessons!inner(id, title, status, declined_at, submitted_at, updates_lesson_id)')
       .eq('course_id', c.id)
       .eq('lessons.is_deleted', false)
       .order('position'),

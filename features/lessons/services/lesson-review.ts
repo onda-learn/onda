@@ -9,7 +9,7 @@ import type { Database } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
 
-export type LessonToReview = { id: string; title: string; author: string; sharedAt: string }
+export type LessonToReview = { id: string; title: string; author: string; sharedAt: string; isUpdate: boolean }
 export type ReviewKey = { correctChoiceId: string; explanations: Record<string, string> }
 export type LessonForReview = {
   view: LessonView
@@ -17,19 +17,31 @@ export type LessonForReview = {
   flashcards: DraftFlashcard[]
   notes: DraftNote[]
   waiting: boolean
+  // The content the admin read. An approval names it.
+  version: number
+  isUpdate: boolean
 }
 
-// Shared lessons that wait for an answer, the oldest first. The database refuses a caller who is not an admin now.
+// Shared lessons and submitted updates that wait for an answer, the oldest first. The database refuses a caller who is not an admin now.
 export async function listLessonsToReview(client: Client, memberId: string): Promise<Result<LessonToReview[]>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   const { data, error } = await client.rpc('lessons_to_review')
   if (error) return moveFailure('listLessonsToReview', error)
-  return ok(data.map((l) => ({ id: l.id, title: l.title ?? '', author: l.author_name, sharedAt: l.shared_at })))
+  return ok(
+    data.map((l) => ({
+      id: l.id,
+      title: l.title ?? '',
+      author: l.author_name,
+      sharedAt: l.shared_at,
+      isUpdate: l.is_update,
+    })),
+  )
 }
 
 // The lesson as a learner reads it, plus the answer keys, the flashcards that approval publishes and the author's
-// notes. An admin reads them for a shared or published lesson through RLS; the current members row decides who is an admin.
+// notes. An admin reads them for a shared or published lesson, or a submitted update, through RLS; the current members
+// row decides who is an admin.
 export async function readLessonForReview(
   client: Client,
   memberId: string,
@@ -38,11 +50,17 @@ export async function readLessonForReview(
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
   if (!(await isAdminNow(client, memberId))) return fail('forbidden')
+  // The lesson row is read before the parts, so a save in between shows as a stale version at approval.
+  const meta = await client
+    .from('lessons')
+    .select('status, declined_at, submitted_at, updates_lesson_id, version')
+    .eq('id', lessonId)
+    .maybeSingle()
+  // Not a uuid: getLessonView answers not_found.
+  if (meta.error && meta.error.code !== '22P02') return moveFailure('readLessonForReview lesson', meta.error)
+  if (!meta.data || (meta.data.status === 'draft' && !meta.data.submitted_at)) return fail('not_found')
   const view = await getLessonView(client, memberId, lessonId)
   if (!view.success) return view
-  const meta = await client.from('lessons').select('status, declined_at').eq('id', lessonId).maybeSingle()
-  if (meta.error) return moveFailure('readLessonForReview lesson', meta.error)
-  if (!meta.data || meta.data.status === 'draft') return fail('not_found')
   const keys = await client.from('quiz_question_keys').select('question_id, key').eq('lesson_id', lessonId)
   if (keys.error) return moveFailure('readLessonForReview keys', keys.error)
   const parsed: Record<string, ReviewKey> = {}
@@ -53,8 +71,15 @@ export async function readLessonForReview(
   }
   const extras = await readLessonExtras(client, lessonId)
   if (extras.error) return moveFailure('readLessonForReview extras', extras.error)
-  const waiting = meta.data.status === 'shared' && meta.data.declined_at === null
-  return ok({ view: view.data, keys: parsed, ...extras.data, waiting })
+  const { status, declined_at, submitted_at, updates_lesson_id, version } = meta.data
+  return ok({
+    view: view.data,
+    keys: parsed,
+    ...extras.data,
+    waiting: submitted_at !== null || (status === 'shared' && declined_at === null),
+    version,
+    isUpdate: updates_lesson_id !== null,
+  })
 }
 
 // The caller passed the active-member check, so a refusal here means the admin right is gone.
@@ -63,10 +88,15 @@ function answerFailure(where: string, error: Parameters<typeof moveFailure>[1]):
   return !failure.success && failure.error === 'forbidden' ? fail('not_admin') : failure
 }
 
-export async function approveLesson(client: Client, memberId: string, lessonId: string): Promise<Result<null>> {
+export async function approveLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  version: number,
+): Promise<Result<null>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
-  const { error } = await client.rpc('approve_lesson', { p_lesson: lessonId })
+  const { error } = await client.rpc('approve_lesson', { p_lesson: lessonId, p_version: version })
   return error ? answerFailure('approveLesson', error) : ok(null)
 }
 
@@ -74,11 +104,12 @@ export async function declineLesson(
   client: Client,
   memberId: string,
   lessonId: string,
+  version: number,
   note: string,
 ): Promise<Result<null>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
-  const { error } = await client.rpc('decline_lesson', { p_lesson: lessonId, p_note: note })
+  const { error } = await client.rpc('decline_lesson', { p_lesson: lessonId, p_version: version, p_note: note })
   return error ? answerFailure('declineLesson', error) : ok(null)
 }
 

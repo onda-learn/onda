@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 related: [README.md, 0005-language-and-time.md, 0019-studio-authoring.md, 0030-settings-in-environment.md, 0037-one-image-and-database-command.md, ../features/installation-and-upgrades.md, ../operator-guide/install-onda.md]
 tags: [deployment, content, installation]
 ---
@@ -76,7 +76,7 @@ We will keep the starter course as files in the image and give the image a comma
 ### Harder
 
 - The course's text ships with a release. A correction needs a new release.
-- A newer release does not change a course that is already loaded. The lessons are locked once published.
+- A newer release does not change a course that is already loaded. The lessons are published.
 - The videos play only where the learner's network reaches the video host.
 - The command and the web app share no transaction. A run that is killed can leave a draft course to remove by hand.
 

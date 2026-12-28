@@ -18,7 +18,9 @@ export function DraftMock(
   return (
     <DraftLayout
       {...props}
-      header={<MockShareDraft unmet={props.draft.unmet} hint={!isBlankDraft(props.draft)} />}
+      header={
+        <MockShareDraft unmet={props.draft.unmet} hint={!isBlankDraft(props.draft)} update={!!props.draft.updates} />
+      }
       actions={actions}
       previewHref="/studio/slides?state=preview"
       backHref="/studio/profile?state=lessons"

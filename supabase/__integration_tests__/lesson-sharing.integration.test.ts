@@ -94,20 +94,31 @@ describe('share_lesson (E11-REQ-40, E11-REQ-45)', () => {
 describe('approve_lesson (E11-REQ-52, E11-REQ-56)', () => {
   it('publishes a waiting lesson for an admin', async () => {
     const { lessonId } = await lessonTree({ authorId: c.member.id, shared: true })
-    expect(await rpc(c.admin, 'approve_lesson', { p_lesson: lessonId })).toEqual({ data: null, code: null })
+    expect(await rpc(c.admin, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).toEqual({
+      data: null,
+      code: null,
+    })
     expect(await stored('lessons', { id: lessonId })).toMatchObject({ status: 'published', published_by: c.admin.id })
   })
 
   it('refuses a member, the author, a suspended admin, and an admin whose right was revoked in the session', async () => {
     const { lessonId } = await lessonTree({ authorId: c.member.id, shared: true })
-    expect((await rpc(c.member, 'approve_lesson', { p_lesson: lessonId })).code).toBe(sqlstates.lessonMoveForbidden)
-    expect((await rpc(c.other, 'approve_lesson', { p_lesson: lessonId })).code).toBe(sqlstates.lessonMoveForbidden)
-    expect((await rpc(c.suspended, 'approve_lesson', { p_lesson: lessonId })).code).toBe(sqlstates.lessonMoveForbidden)
+    expect((await rpc(c.member, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).code).toBe(
+      sqlstates.lessonMoveForbidden,
+    )
+    expect((await rpc(c.other, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).code).toBe(
+      sqlstates.lessonMoveForbidden,
+    )
+    expect((await rpc(c.suspended, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).code).toBe(
+      sqlstates.lessonMoveForbidden,
+    )
 
     const revoked = c.other
     await setMember(revoked.id, { is_admin: true })
     await setMember(revoked.id, { is_admin: false })
-    expect((await rpc(revoked, 'approve_lesson', { p_lesson: lessonId })).code).toBe(sqlstates.lessonMoveForbidden)
+    expect((await rpc(revoked, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).code).toBe(
+      sqlstates.lessonMoveForbidden,
+    )
     expect(await stored('lessons', { id: lessonId })).toMatchObject({ status: 'shared' })
   })
 
@@ -116,7 +127,9 @@ describe('approve_lesson (E11-REQ-52, E11-REQ-56)', () => {
     const published = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
     const gone = await lessonTree({ authorId: c.member.id, shared: true, deleted: true })
     for (const t of [draft, published, gone])
-      expect((await rpc(c.admin, 'approve_lesson', { p_lesson: t.lessonId })).code).toBe(sqlstates.lessonMoveNotFound)
+      expect((await rpc(c.admin, 'approve_lesson', { p_lesson: t.lessonId, p_version: 1 })).code).toBe(
+        sqlstates.lessonMoveNotFound,
+      )
   })
 })
 
@@ -124,22 +137,28 @@ describe('decline_lesson (E11-REQ-53)', () => {
   it('needs a note of 1 to 500 characters, blank ones refused', async () => {
     const { lessonId } = await lessonTree({ authorId: c.member.id, shared: true })
     for (const note of ['', '   ', 'x'.repeat(501), null]) {
-      expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_note: note })).code).toBe(
+      expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_version: 1, p_note: note })).code).toBe(
         sqlstates.declineNoteInvalid,
       )
     }
     expect(await stored('lessons', { id: lessonId })).toMatchObject({ declined_at: null })
-    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_note: 'x'.repeat(500) })).code).toBeNull()
+    expect(
+      (await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_version: 1, p_note: 'x'.repeat(500) })).code,
+    ).toBeNull()
   })
 
   it('keeps the lesson shared with the note, the admin and the moment, and then refuses approval and a second decline', async () => {
     const { lessonId } = await lessonTree({ authorId: c.member.id, shared: true })
-    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_note: ' Add a source. ' })).code).toBeNull()
+    expect(
+      (await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_version: 1, p_note: ' Add a source. ' })).code,
+    ).toBeNull()
     const row = await stored('lessons', { id: lessonId })
     expect(row).toMatchObject({ status: 'shared', declined_by: c.admin.id, decline_note: 'Add a source.' })
     expect(row?.declined_at).not.toBeNull()
-    expect((await rpc(c.admin, 'approve_lesson', { p_lesson: lessonId })).code).toBe(sqlstates.lessonMoveNotFound)
-    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_note: 'Again' })).code).toBe(
+    expect((await rpc(c.admin, 'approve_lesson', { p_lesson: lessonId, p_version: 1 })).code).toBe(
+      sqlstates.lessonMoveNotFound,
+    )
+    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: lessonId, p_version: 1, p_note: 'Again' })).code).toBe(
       sqlstates.lessonMoveNotFound,
     )
     expect(await stored('lessons', { id: lessonId })).toMatchObject({ status: 'shared' })
@@ -147,11 +166,11 @@ describe('decline_lesson (E11-REQ-53)', () => {
 
   it('refuses a member and a draft', async () => {
     const shared = await lessonTree({ authorId: c.member.id, shared: true })
-    expect((await rpc(c.member, 'decline_lesson', { p_lesson: shared.lessonId, p_note: 'No' })).code).toBe(
-      sqlstates.lessonMoveForbidden,
-    )
+    expect(
+      (await rpc(c.member, 'decline_lesson', { p_lesson: shared.lessonId, p_version: 1, p_note: 'No' })).code,
+    ).toBe(sqlstates.lessonMoveForbidden)
     const draft = await lessonTree({ authorId: c.member.id })
-    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: draft.lessonId, p_note: 'No' })).code).toBe(
+    expect((await rpc(c.admin, 'decline_lesson', { p_lesson: draft.lessonId, p_version: 1, p_note: 'No' })).code).toBe(
       sqlstates.lessonMoveNotFound,
     )
   })
@@ -309,7 +328,7 @@ describe('copy_lesson (E11-REQ-46)', () => {
 
   it('copies a declined lesson', async () => {
     const src = await lessonTree({ authorId: c.member.id, shared: true })
-    await rpc(c.admin, 'decline_lesson', { p_lesson: src.lessonId, p_note: 'Fix it' })
+    await rpc(c.admin, 'decline_lesson', { p_lesson: src.lessonId, p_version: 1, p_note: 'Fix it' })
     expect((await rpc(c.member, 'copy_lesson', { p_lesson: src.lessonId })).code).toBeNull()
   })
 })

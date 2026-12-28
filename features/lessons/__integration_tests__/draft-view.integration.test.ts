@@ -63,6 +63,7 @@ describe('getDraftView (E11-REQ-26)', () => {
       data: {
         id,
         version: 1,
+        updates: null,
         title: 'T',
         goal: 'G',
         slides: [{ id: slideId, layout: 'title', title: 'Hello' }],

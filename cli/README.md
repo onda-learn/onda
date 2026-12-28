@@ -66,9 +66,10 @@ For a private recording, give the agent an MP4 file of at most 500 MB in place o
 
 1. The agent writes a draft and corrects what Onda says it still lacks.
 2. Open the draft in Onda and try it as a learner.
-3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares or deletes one. After that, only the number of questions that its quiz asks can change.
+3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares or deletes one.
+4. To change a lesson that you shared, tell your agent what to change. It saves the change as an update of the lesson, then shares the update.
 
-[Lesson publication](https://github.com/onda-learn/onda/blob/main/docs/features/lesson-publication.md) says what happens after you share.
+[Lesson publication](https://github.com/onda-learn/onda/blob/main/docs/features/lesson-publication.md) says what happens after you share, and when an update waits for an admin.
 
 ## 5. Ask for a course
 

@@ -32,6 +32,7 @@ const review = (questionsShown: number, total = 2) =>
       },
       keys,
       waiting: true,
+      version: 3,
       actions: { approve: done, decline: done, remove: done },
       learnerHref: '/',
     }),
