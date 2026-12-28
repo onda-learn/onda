@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.16.0
+
+- The lesson summary leads to the next lesson. Home stays one tap away.
+- After the last lesson of a course, the summary names the course and leads to its quiz, when the course offers one.
+- The summary shows the course, its done stops and a link to its map.
+- A second try on the day of completion keeps the rewards on the summary.
+- The summary no longer links to "Review the question". Review stays in the main navigation.
+
+Thanks to Nguyen Binh Son for this release.
+
+### Upgrade notes
+
+No migration and no setting is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.16.0/docs/operator-guide/upgrade-onda.md) move the server to this release. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.16.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
+
+The command-line tool and the skill do not change.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.15.0
 
 - `onda session list` names every installation that the command-line tool is connected to, with the member and the status of each.
