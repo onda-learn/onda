@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
@@ -122,6 +122,7 @@ The Lessons tab lists every published lesson the member can read, in a course or
 - A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
 - The current stop is the first stop in course order that is not done.
 - A member can finish a later stop first. It stays done.
+- A done stop opens its lesson [to learn it again](learning-progress.md#learning-a-lesson-again).
 - The member can continue the current lesson from the map, at their [resume point](learning-progress.md#resuming-and-reviewing).
 - A course is finished when it has at least one stop and every stop is done. The learner earns a [treasure](my-ocean.md#course-treasures). The map also offers the optional [course quiz](#course-quiz) when enabled.
 - The map adds no progress record. It reads the member's [learning progress](learning-progress.md).

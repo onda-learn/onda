@@ -91,6 +91,10 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopCurrent'))
   await expect(proceed(page, 2)).toBeVisible()
+
+  // A done stop opens its lesson from the start, to learn it again.
+  await stop(page, FIRST).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${await lessonId(FIRST)}/1$`))
 })
 
 test('the header counters show the same stars and streak as home, and the Onda mark leads home', async ({ page }) => {

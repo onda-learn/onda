@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a learner moves through a lesson, gets feedback, what the summary leads to, and how they resume and review."
 audience: [learner, admin]
 shipped: true
@@ -63,6 +63,7 @@ The summary appears only when every activity is complete. It lists the [rewards]
 | Onda cannot read the lessons, no lesson is listed, or the author previews a draft | The home page. The summary says nothing about what is left. |
 
 - The home page is always one tap away. Nothing starts by itself.
+- The summary also offers to [learn the lesson again](#learning-a-lesson-again).
 - When the next lesson is outside the course, the summary calls it a suggestion.
 - When the learner skipped ahead, the lesson to learn can come before the one just finished. The summary then says that it is still to learn in the course.
 - The summary shows the lesson's course, its done stops and a link to its [map](courses.md#course-map). When several courses hold the lesson, the first one in the lesson list counts. The next lesson follows the same course.
@@ -79,6 +80,17 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 - If only later activities are complete, resuming opens the first incomplete one.
 
 [Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
+
+### Learning a lesson again
+
+A learner can learn a finished lesson again at any time.
+
+- Opening a finished lesson starts it at the first activity. "Learn again" on the summary does the same.
+- Onda keeps no place in a repeat. A learner who leaves it starts at the first activity next time.
+- The lesson stays complete, in every course that holds it.
+- Finishing a video or slides again records nothing, so it does not count as learning that day. A new quiz answer counts.
+- A Quiz opens with a [new draw](lesson-activities.md#questions-of-a-quiz).
+- My Ocean says what a [repeat](my-ocean.md#the-lesson-summary) earns.
 
 ## Who sees learning
 
