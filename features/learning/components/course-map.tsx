@@ -117,10 +117,9 @@ function Segment({ from, to, height, reached }: { from: number; to: number; heig
   )
 }
 
-const side = (x: number, near = false) =>
-  x > 50 ? `right-full text-right ${near ? 'mr-1' : 'mr-3'}` : `left-full ${near ? 'ml-1' : 'ml-3'}`
+const side = (x: number) => (x > 50 ? 'right-full text-right' : 'left-full')
 
-// The title is the button. The picture opens the same stage for a pointer, so it stays out of the focus order.
+// The title is the button, and its tap area covers the stage number too. The picture opens the same stage for a pointer, so it stays out of the focus order.
 function Landmark({
   lecture,
   art,
@@ -162,13 +161,15 @@ function Landmark({
           </span>
         )}
       </div>
-      <div className={`absolute top-1/2 w-max max-w-40 -translate-y-1/2 min-[366px]:max-w-44 ${TEXT} ${side(x, true)}`}>
+      <div
+        className={`absolute top-1/2 w-max max-w-40 -translate-y-1/2 min-[366px]:max-w-44 ${TEXT} ${side(x)} ${x > 50 ? 'mr-1' : 'ml-1'}`}
+      >
         <h2 className="text-lg font-bold leading-tight text-white">
           <button
             ref={title}
             type="button"
             onClick={choose}
-            className="flex min-h-11 items-center text-inherit [text-align:inherit]"
+            className="flex min-h-11 items-center text-inherit [text-align:inherit] after:absolute after:-inset-2"
           >
             {lecture.title}
           </button>
@@ -192,6 +193,7 @@ const CIRCLE = {
 }
 
 // The whole stop is one link. The icon shows its state; the same state is text for assistive technology, never colour alone (E05-REQ-05.1).
+// The tap area is 88 px high and joins the circle to the title. A row is 96 px, so two stops never overlap.
 // While the marker travels in from the last stop, the current stop waits without it.
 function StopLink({ stop, x, marker, waiting }: { stop: Stop; x: number; marker: string; waiting: boolean }) {
   const t = useTranslations('courseMap')
@@ -200,7 +202,7 @@ function StopLink({ stop, x, marker, waiting }: { stop: Stop; x: number; marker:
     <a
       href={stop.href}
       data-here={stop.state === 'current' ? '' : undefined}
-      className={`absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full ${CIRCLE[stop.state]}`}
+      className={`absolute top-1/2 grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full before:absolute ${stop.state === 'current' ? 'before:-inset-4' : 'before:-inset-5'} ${CIRCLE[stop.state]}`}
       style={{ left: `${x}%` }}
     >
       {stop.state === 'done' && <Check className="size-6" />}
@@ -215,7 +217,9 @@ function StopLink({ stop, x, marker, waiting }: { stop: Stop; x: number; marker:
           className={`size-10 motion-safe:animate-marker-float ${waiting ? 'motion-safe:invisible' : ''}`}
         />
       )}
-      <span className={`absolute top-1/2 w-max max-w-40 -translate-y-1/2 min-[366px]:max-w-44 ${TEXT} ${side(x)}`}>
+      <span
+        className={`absolute top-1/2 w-max max-w-43 -translate-y-1/2 py-3 min-[366px]:max-w-47 ${TEXT} ${side(x)} ${x > 50 ? 'pr-3' : 'pl-3'}`}
+      >
         <span className="sr-only">{state}: </span>
         <span
           className={`block text-sm font-bold uppercase tracking-wide ${stop.state === 'upcoming' ? 'text-[#c9cdf0]' : 'text-(--accent)'}`}
