@@ -20,7 +20,7 @@ A member prepares a lesson and [shares it by link](../workflows/share-lesson.md)
 ### Who can see a draft
 
 - A draft belongs to its author. Any active member can be an author.
-- No other member and no admin can open a draft or read its parts. They get no playback links for its private files.
+- No other member and no admin can open a draft or read its parts. They get no playback links for its private files. The one exception is an [update](#updating-a-lesson) that its author sent: an admin reads it.
 
 ### My lessons
 

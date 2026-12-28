@@ -39,7 +39,7 @@ One document or note kept with a lesson. **Built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Creator | The creator of the lesson, while it is a draft. |
-| **Read** | Creator, Admin | The creator of the lesson, in every status. An admin, once the lesson is shared or published. |
+| **Read** | Creator, Admin | The creator of the lesson, in every status. An admin, once the lesson is shared or published, or is a submitted update. |
 | **Update** | Creator | The creator of the lesson, while it is a draft. |
 | **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. |
 

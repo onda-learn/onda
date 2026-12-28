@@ -48,11 +48,13 @@ alter table public.activity_progress
 grant update (edition) on public.activity_progress to service_role;
 
 -- A changed update is no longer the one the author sent, so it leaves the review list. A member can write the rows of
--- their draft without the server, so every content write counts, not only one that raises the version.
+-- their draft without the server, so every content write counts, and each one raises the version: an answer names the
+-- version that the admin read, also after the author sent the update again.
 create function private.withdraw_changed_update() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   new.submitted_at := null;
+  new.version := greatest(new.version, old.version + 1);
   return new;
 end $$;
 revoke all on function private.withdraw_changed_update() from public;
@@ -62,14 +64,23 @@ create trigger withdraw_changed_update before update on public.lessons
     and (new.version, new.title, new.goal, new.content_language) is distinct from (old.version, old.title, old.goal, old.content_language)
   )
   execute function private.withdraw_changed_update();
+-- A member writes the version of a draft, and could otherwise set back the one that the admin read.
+create function private.refuse_older_version() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  raise exception using errcode = 'check_violation', constraint = 'lessons_version_rises', message = 'a lesson version never goes back';
+end $$;
+revoke all on function private.refuse_older_version() from public;
+create trigger refuse_older_version before update of version on public.lessons
+  for each row when (new.version < old.version) execute function private.refuse_older_version();
 create function private.withdraw_update_of_part() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op <> 'INSERT' then
-    update public.lessons set submitted_at = null where id = old.lesson_id and submitted_at is not null;
+    update public.lessons set submitted_at = null, version = version + 1 where id = old.lesson_id and submitted_at is not null;
   end if;
   if tg_op <> 'DELETE' then
-    update public.lessons set submitted_at = null where id = new.lesson_id and submitted_at is not null;
+    update public.lessons set submitted_at = null, version = version + 1 where id = new.lesson_id and submitted_at is not null;
   end if;
   return null;
 end $$;
@@ -377,19 +388,20 @@ begin
   order by p.member_id
   on conflict (member_id, activity_id) do nothing;
   -- Read again: a member whose only open step was removed has finished now, and starts their review.
+  -- A new item first returns the next day.
   v_finished := array(
     select s.member_id from (select distinct p.member_id from public.activity_progress p where p.lesson_id = v_lesson.id) s
     where private.finished_lesson(s.member_id, v_lesson.id)
     order by s.member_id
   );
   insert into public.review_items (member_id, lesson_id, question_id, due_at)
-  select m.id, v_lesson.id, q.id, now() from unnest(v_finished) as m (id)
+  select m.id, v_lesson.id, q.id, now() + interval '1 day' from unnest(v_finished) as m (id)
   cross join public.quiz_questions q
   where q.lesson_id = v_lesson.id and q.retired_at is null
     and exists (select 1 from public.question_attempts t where t.member_id = m.id and t.question_id = q.id)
   on conflict do nothing;
   insert into public.review_items (member_id, lesson_id, flashcard_id, due_at)
-  select m.id, v_lesson.id, f.id, now() from unnest(v_finished) as m (id)
+  select m.id, v_lesson.id, f.id, now() + interval '1 day' from unnest(v_finished) as m (id)
   cross join public.lesson_flashcards f
   where f.lesson_id = v_lesson.id and f.retired_at is null
   on conflict do nothing;

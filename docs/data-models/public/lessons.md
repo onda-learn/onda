@@ -19,7 +19,7 @@ One lesson with one learning goal. **Built.**
 | `goal` | `text` | _Nullable._ The one learning goal. |
 | `content_language` | `text` | Language of the lesson content, as a language tag such as `vi` or `en`. The author can change it while the lesson is a draft. |
 | `status` | `text` | `text` + `CHECK`: `draft`, `shared`, `published`. Default `draft`. See [Lesson publication](../../features/lesson-publication.md). |
-| `version` | `integer` | Default `1`. Each save raises it by one. The database stores the value it is given and does not raise or compare it. |
+| `version` | `integer` | Default `1`. Each save raises it by one. The caller gives the value. The database raises it only on a [submitted update](#constraints). |
 | `edition` | `integer` | Default `1`. The version that learners see. Each applied update raises it by one. |
 | `updates_lesson_id` | `uuid` | _Nullable._ FK to `public.lessons`. The lesson that this draft updates. |
 | `submitted_at` | `timestamptz` | _Nullable._ When the author sent this update for approval. |
@@ -43,7 +43,8 @@ One lesson with one learning goal. **Built.**
 - `edition` is at least 1.
 - `updates_lesson_id` is set only on a draft, and `submitted_at` only on an update. `submitted_at` and `declined_at` are never set together.
 - One update that is not deleted exists for each lesson.
-- Any write to a submitted update or to its parts clears `submitted_at`.
+- `version` never goes down.
+- Any write to a submitted update or to its parts clears `submitted_at` and raises `version`.
 
 ## CRUD permissions
 

@@ -82,7 +82,7 @@ We will store added languages in `lesson_captions` and draw every caption below 
 
 ### Harder
 
-- A new or corrected caption language on a shared or published lesson needs a copy of the lesson.
+- A new or corrected caption language on a shared or published lesson needs an update of the lesson ([ADR-0050](0050-lesson-updates.md)).
 - Code that copies a lesson must copy its caption tracks.
 - A video in full screen shows no Onda captions.
 - The choice does not follow a learner to another device.

@@ -551,8 +551,10 @@ describe('learners across an update', () => {
           .eq('id', slides.id as string),
       )
     })
-    // Three answered questions and two flashcards.
-    expect(await rows('review_items', { member_id: learner.id })).toHaveLength(5)
+    // Three answered questions and two flashcards, none of them due today.
+    const items = await rows('review_items', { member_id: learner.id })
+    expect(items).toHaveLength(5)
+    for (const i of items) expect(Date.parse(i.due_at as string)).toBeGreaterThan(Date.now() + 23 * 3600_000)
   })
 
   it('offers no retired item in review, and a retired item does not keep the day open', async () => {
@@ -618,7 +620,23 @@ describe('the review of an update', () => {
     expect(await approve(updateId)).toBe('error ON020')
   })
 
-  it('is withdrawn by a write that skips the server and leaves the version as it was', async () => {
+  it('is not approved with the old read once it was changed past the server and sent again', async () => {
+    const { t, updateId } = await submitted()
+    const read = await version(updateId)
+    const setBack = () => author.client.from('lessons').update({ version: read }).eq('id', updateId)
+    await ok(author.client.from('lessons').update({ title: 'Unseen' }).eq('id', updateId))
+    expect((await setBack()).error?.code).toBe('23514')
+    expect(await send(updateId)).toBe('submitted')
+    expect((await setBack()).error?.code).toBe('23514')
+    for (const [fn, note] of [
+      ['approve_lesson', {}],
+      ['decline_lesson', { p_note: 'No' }],
+    ] as const)
+      expect(await call(admin, fn, { p_lesson: updateId, p_version: read, ...note })).toBe('error ON021')
+    expect((await stored('lessons', { id: t.id }))!.title).not.toBe('Unseen')
+  })
+
+  it('is withdrawn by a write that skips the server, which raises its version', async () => {
     const writes: ((id: string) => PromiseLike<{ error: { message: string } | null }>)[] = [
       (id) => author.client.from('lessons').update({ title: 'Unseen' }).eq('id', id),
       (id) => author.client.from('lesson_flashcards').update({ front: 'Unseen' }).eq('lesson_id', id),
@@ -629,7 +647,7 @@ describe('the review of an update', () => {
       const { updateId } = await submitted()
       const read = await version(updateId)
       expect((await write(updateId)).error).toBeNull()
-      expect(await stored('lessons', { id: updateId })).toMatchObject({ submitted_at: null, version: read })
+      expect(await stored('lessons', { id: updateId })).toMatchObject({ submitted_at: null, version: read + 1 })
       expect(await call(admin, 'approve_lesson', { p_lesson: updateId, p_version: read })).toBe('error ON020')
     }
   })

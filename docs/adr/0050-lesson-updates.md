@@ -52,9 +52,9 @@ We will make each update a draft that names its lesson, and merge it into the le
 ### The update
 
 1. An update is a row of [`lessons`](../data-models/public/lessons.md) with the status `draft` and the id of the lesson that it updates. A lesson has at most one open update.
-2. The author submits it with the function that shares a draft. The function applies it, or marks it as submitted when an admin must approve it.
-3. An admin reads a submitted update and its parts. Nobody but the author reads one that is not submitted.
-4. An approval and a decline name the version that the admin read. Any write to a submitted update withdraws it, also one that skips the server. An admin therefore never answers text that they did not see.
+2. The author submits it with the function that shares a draft. The function applies it, or sets `submitted_at`. The [feature page](../features/lesson-publication.md#updating-a-lesson) says when an admin must approve.
+3. RLS opens an update and its parts to an admin while `submitted_at` is set.
+4. An approval and a decline name the version that the admin read. Any write to a submitted update withdraws it and raises its version, also one that skips the server. The version never goes back. An admin therefore never answers text that they did not see.
 
 ### The merge
 
