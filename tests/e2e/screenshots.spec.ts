@@ -159,7 +159,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await expect(page).toHaveURL(/\/summary$/)
   await shot(page, 'summary')
 
-  await page.getByRole('link', { name: m('summary.ocean') }).click()
+  await page.getByRole('link', { name: m('summary.newPiece') }).click()
   await expect(page.getByRole('heading', { level: 1, name: m('ocean.title') })).toBeVisible()
   // The new coral grows in first; shoot the finished reef.
   await page.evaluate(() =>
@@ -173,7 +173,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await shot(page, 'my-ocean')
   await page.goBack()
 
-  await page.getByRole('link', { name: m('summary.back') }).click()
+  await page.getByRole('link', { name: m('summary.later') }).click()
   // The home page, with the coral this member just earned and the action naming the next lesson.
   await expect(page.getByRole('link', { name: m('home.keepLearning'), exact: true })).toBeVisible()
   await shot(page, 'home')

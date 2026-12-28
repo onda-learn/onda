@@ -3,14 +3,15 @@ import { getTranslations } from 'next-intl/server'
 import { LessonMay } from '@/features/companion/components/lesson-may'
 import { MayProvider } from '@/features/companion/components/may-provider'
 import { mayForLesson } from '@/features/companion/services/may-for-lesson'
-import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
-import { LessonSummary } from '@/features/learning/components/lesson-summary'
+import { LessonFinish } from '@/features/learning/components/lesson-finish'
 import { resumeTarget } from '@/features/learning/resume'
-import { getLessonCourseId } from '@/features/learning/services/course-reads'
+import { finishStep } from '@/features/learning/services/finish-step'
+import { listLessons } from '@/features/learning/services/lesson-reads'
 import { openLesson } from '@/features/learning/services/open-lesson'
-import { getSummaryRewards } from '@/features/ocean/services/ocean-reads'
+import { getCompletion } from '@/features/ocean/services/ocean-reads'
+import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 // The summary exists only when every activity is complete in the database (E01-REQ-15.1, 15.2).
@@ -23,40 +24,38 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   return memberPage(async ({ client, memberId }) => {
     const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
-    const { activities, completed, preview, title } = found.data
+    // The stored id: the one in the address may differ in letter case.
+    const { id, activities, completed, preview, title } = found.data
     const target = resumeTarget(
       activities.map((a) => a.id),
       completed,
     )
-    if (!preview && target.kind === 'activity') redirect(`/lessons/${lessonId}/${target.position}?left=1`)
-    // A failed reward read leaves the lines out. The summary itself still stands.
-    const rewards = preview ? null : await getSummaryRewards(client, memberId, lessonId)
-    const [courseId, collection] = preview
-      ? [null, null]
-      : await Promise.all([getLessonCourseId(client, lessonId), getTreasures(client, lessonId)])
-    // A first completion names its lesson, so the map moves the marker once (E05-REQ-08.1) and My Ocean grows its coral (E06-REQ-07.2).
-    const may = await mayForLesson(client, memberId, found.data)
-    const earned = rewards?.success === true && rewards.data.lesson > 0
+    if (!preview && target.kind === 'activity') redirect(`/lessons/${id}/${target.position}?left=1`)
+    // A failed read only leaves its own part out: the summary still stands.
+    const [completion, list, treasures, may] = await Promise.all([
+      preview ? null : getCompletion(client, memberId, id),
+      preview ? null : listLessons(client, memberId),
+      preview ? null : getTreasures(client, id),
+      mayForLesson(client, memberId, found.data),
+    ])
+    const earned = completion?.success ? completion.data : null
+    const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned)
+    // A course the learner can no longer read has no title. My Ocean still holds its chest.
+    const chests = (treasures?.success ? treasures.data : []).flatMap((row) =>
+      !row.item && row.title ? [{ id: row.id, title: row.title, href: `/ocean/treasures/${row.id}` }] : [],
+    )
     const screen = (
       <ScreenShell
-        {...(preview
-          ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }
-          : { exitHref: '/lessons' })}
+        {...(preview ? { exitHref: `/lessons/${id}/draft`, exitLabel: td('backToDraft') } : { exitHref: '/lessons' })}
       >
-        <LessonSummary
-          summary={{ headline: t('headline', { title }) }}
+        <LessonFinish
+          {...step}
+          headline={finishedCourse ? t('courseHeadline', { title: finishedCourse }) : t('headline', { title })}
+          rewards={earned?.rewards ?? null}
+          chests={chests}
           homeHref="/"
-          offers={
-            collection?.success
-              ? collection.data.flatMap((row) =>
-                  !row.item && row.title ? [{ id: row.id, title: row.title, href: '/ocean/treasures/' + row.id }] : [],
-                )
-              : []
-          }
-          reviewHref="/review"
-          mapHref={courseId ? `/courses/${courseId}${earned ? `?from=${lessonId}` : ''}` : null}
-          oceanHref={earned ? `/ocean?new=${lessonId}` : '/ocean'}
-          rewards={rewards?.success ? rewards.data : null}
+          // `new` makes My Ocean grow the piece once (E06-REQ-07.2).
+          oceanHref={earned?.rewards.lesson ? `/ocean?new=${id}` : '/ocean'}
           companion={may && <LessonMay step="summary" />}
         />
       </ScreenShell>

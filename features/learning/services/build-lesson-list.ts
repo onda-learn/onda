@@ -3,7 +3,14 @@ import { isLessonDone } from '@/features/learning/services/build-course-map'
 import { toTheme } from '@/features/learning/theme'
 
 type Input = {
-  courses: { id: string; title: string; theme?: string; is_featured?: boolean; published_at?: string | null }[]
+  courses: {
+    id: string
+    title: string
+    theme?: string
+    is_featured?: boolean
+    published_at?: string | null
+    has_final_quiz?: boolean
+  }[]
   lectures: { id: string; course_id: string; title: string; position: number }[]
   placements: { lecture_id: string; lesson_id: string; position: number }[]
   lessons: { id: string; title: string; status: string }[]
@@ -56,6 +63,7 @@ export function buildLessonList({ courses, lectures, placements, lessons, activi
             theme: toTheme(c.theme),
             featured: c.is_featured,
             publishedAt: c.published_at ?? undefined,
+            hasFinalQuiz: c.has_final_quiz,
             started: stops.some((lesson) => lesson.completed > 0),
             lectures: lecs,
             done,

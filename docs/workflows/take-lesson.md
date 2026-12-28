@@ -3,11 +3,11 @@ title: Take or resume a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
-description: "How a learner takes a lesson from video or slides to quiz to summary, and resumes after leaving."
+updated: 2026-12-26
+description: "How a learner takes a lesson from video or slides to quiz to summary, goes on to the next one, and resumes after leaving."
 audience: [learner]
 shipped: true
-related: [README.md, ../features/companion.md, ../features/home-page.md, ../features/my-ocean.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, ../features/lesson-media.md, recover-account.md]
+related: [README.md, take-course-quiz.md, ../features/companion.md, ../features/home-page.md, ../features/my-ocean.md, ../features/courses.md, ../features/learning-progress.md, ../features/lesson-activities.md, ../features/lesson-media.md, recover-account.md]
 tags: [learning, quiz, progress]
 ---
 
@@ -43,7 +43,12 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 7. The learner retries or continues. Onda saves progress by activity.
 8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
    If this finishes a course, the learner can [open its chest](collect-treasure.md) now or later.
-9. The learner goes to the home page or opens [My Ocean](../features/my-ocean.md).
+9. The learner takes the [next step](../features/learning-progress.md#the-lesson-summary) that the summary leads to.
+   - **A lesson.** One tap opens it. Continue at step 3.
+   - **The course quiz.** Onda offers it when this lesson finished the course. See [Take the course quiz](take-course-quiz.md).
+   - **The home page.** It leads when Onda offers no other step.
+
+   From the summary, the learner can also stop and go to the home page, open the course map or open [My Ocean](../features/my-ocean.md).
 
 The learner can stop at any step, sign out and return later.
 
@@ -67,7 +72,7 @@ sequenceDiagram
 ## Result
 
 - In a four-step lesson, leave at activity three and sign back in. Check that Onda returns to activity three.
-- Finish the last step. Check that the summary lists its rewards.
+- Finish the last step. Check that the summary lists its rewards and leads to the next lesson.
 - Open My Ocean. Check that the reef has one coral and a sentence that names the lesson.
 - Open the course map of a course that places the lesson. Check that the next stop is now the current one.
 
@@ -81,6 +86,7 @@ sequenceDiagram
 | The next quiz does not appear automatically. | Use the manual quiz action. |
 | An answer does not reach the server. | Onda keeps the choice. Use Retry to send it again. |
 | A progress save fails, also at the last slide. | Use Retry saving. |
+| Onda cannot read what comes after the lesson. | The summary still shows. It leads to the home page. |
 | The lesson is deleted. | Onda shows that the lesson is unavailable. It shows no lesson content. |
 | Your account is suspended or removed. | Onda signs you out at the next page load. The operator handles [reactivation](change-member-access.md). |
 | Mây cannot reply. | The learner can try again. Their message stays. The lesson itself is not affected. |

@@ -168,12 +168,72 @@ describe('rewardsOfCompletion: the rewards a lesson ending earned (E06-REQ-04.1)
     expect(rewardsOfCompletion(i, 'L2')).toEqual({ daily: 1, lesson: 3, bonus: null })
   })
 
-  it('a repeat on a later day shows the daily star only; a repeat on a day already counted shows none', () => {
-    const base = { completions: [done('A', 1)], activityCounts: { A: 1 } }
-    const next = input({ ...base, attempts: [{ lessonId: 'A', at: at(2) }], now: at(2, '20:00:00') })
-    expect(rewardsOfCompletion(next, 'A')).toEqual({ daily: 1, lesson: 0, bonus: null })
-    const same = input({ ...base, attempts: [{ lessonId: 'A', at: at(1, '15:00:00') }], now: at(1, '20:00:00') })
-    expect(rewardsOfCompletion(same, 'A')).toEqual(none)
+  // A wrong last answer completes the lesson, and "Try again" stores one more attempt after it.
+  const retried = (day: number, time: string, over: Partial<OceanInput> = {}) =>
+    input({
+      completions: [done('A', 1, '10:00:01')],
+      attempts: [
+        { lessonId: 'A', at: at(1, '10:00:00') },
+        { lessonId: 'A', at: at(day, time) },
+      ],
+      activityCounts: { A: 1, B: 1 },
+      now: at(day, '23:59:59'),
+      ...over,
+    })
+
+  it('a retry the same day belongs to the completion and keeps its rewards', () => {
+    expect(rewardsOfCompletion(retried(1, '10:00:20'), 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+    expect(rewardsOfCompletion(retried(1, '22:00:00'), 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+  })
+
+  it('a retry the same day keeps the streak bonus', () => {
+    const days = lessonPerDay([1, 2, 3])
+    const i = input({ ...days, attempts: [{ lessonId: 'L3', at: at(3, '10:00:20') }], now: at(3, '20:00:00') })
+    expect(rewardsOfCompletion(i, 'L3')).toEqual({ daily: 1, lesson: 3, bonus: { stars: 3, days: 3 } })
+  })
+
+  it('a repeat on a later day shows the daily star when the day is new, and never the lesson reward', () => {
+    expect(rewardsOfCompletion(retried(2, '10:00:00'), 'A')).toEqual({ daily: 1, lesson: 0, bonus: null })
+    const counted = retried(2, '10:00:00', { ratings: [{ at: at(2, '08:00:00') }] })
+    expect(rewardsOfCompletion(counted, 'A')).toEqual(none)
+  })
+
+  it('a retry after midnight is a repeat, in the zone of the organization', () => {
+    // 17:00 UTC is midnight in Ho Chi Minh City: the same two moments are one day in UTC.
+    const over = { completions: [done('A', 1, '16:59:50')], attempts: [{ lessonId: 'A', at: at(1, '17:00:10') }] }
+    expect(rewardsOfCompletion(retried(1, '', over), 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+    const there = retried(1, '', { ...over, timeZone: 'Asia/Ho_Chi_Minh' })
+    expect(rewardsOfCompletion(there, 'A')).toEqual({ daily: 1, lesson: 0, bonus: null })
+  })
+
+  it('lists no star of another lesson that was finished between two answers', () => {
+    // B ends between the completion of A and its retry.
+    const between = { completions: [done('A', 1, '10:00:01'), done('B', 1, '11:00:00')] }
+    expect(rewardsOfCompletion(retried(1, '12:00:00', between), 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+    // B ends between the first answer of A and its completion.
+    const inside = { completions: [done('B', 1, '10:00:00'), done('A', 1, '12:00:00')] }
+    const i = retried(1, '12:00:20', { ...inside, attempts: [{ lessonId: 'A', at: at(1, '09:00:00') }] })
+    expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 1, lesson: 3, bonus: null })
+    // B ends during a repeat of A on a later day.
+    const repeat = retried(2, '09:00:00', {
+      completions: [done('A', 1), done('B', 2, '10:00:00')],
+      attempts: [
+        { lessonId: 'A', at: at(2, '09:00:00') },
+        { lessonId: 'A', at: at(2, '11:00:00') },
+      ],
+    })
+    expect(rewardsOfCompletion(repeat, 'A')).toEqual({ daily: 1, lesson: 0, bonus: null })
+  })
+
+  it('a retry after an earlier lesson the same day lists the lesson reward and no daily star', () => {
+    const i = retried(1, '10:00:20', { completions: [done('B', 1, '08:00:00'), done('A', 1, '10:00:01')] })
+    expect(rewardsOfCompletion(i, 'A')).toEqual({ daily: 0, lesson: 3, bonus: null })
+  })
+
+  it('a retry changes no total', () => {
+    const before = deriveOcean(retried(1, '10:00:00'))
+    expect(deriveOcean(retried(1, '10:00:20'))).toEqual(before)
+    expect(before.stars.total).toBe(4)
   })
 
   it('does not change when the member learns more afterwards', () => {

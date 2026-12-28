@@ -73,7 +73,7 @@ export async function listLessons(
   const [courses, lectures, placements, lessons, progress] = await Promise.all([
     client
       .from('courses')
-      .select('id, title, theme, is_featured, published_at')
+      .select('id, title, theme, is_featured, published_at, has_final_quiz')
       .eq('status', 'published')
       .order('published_at')
       .order('title'),

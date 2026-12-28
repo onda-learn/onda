@@ -4,10 +4,10 @@ type: feature
 status: draft
 created: 2026-12-21
 updated: 2026-12-26
-description: "How a learner moves through a lesson, gets feedback, resumes where they stopped and reviews earlier questions."
+description: "How a learner moves through a lesson, gets feedback, what the summary leads to, and how they resume and review."
 audience: [learner, admin]
 shipped: true
-related: [README.md, lesson-activities.md, courses.md, ../workflows/take-lesson.md, ../workflows/review-lesson.md, ../adr/0010-member-rights.md, ../adr/0045-learning-counts.md]
+related: [README.md, lesson-activities.md, courses.md, home-page.md, my-ocean.md, ../workflows/take-lesson.md, ../workflows/review-lesson.md, ../adr/0010-member-rights.md, ../adr/0045-learning-counts.md]
 tags: [learning, feedback, progress]
 ---
 
@@ -32,7 +32,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. After a right one, they continue. |
 | The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
 | A progress save fails | Say so. Retry saving, with no new attempt. |
-| The final activity ends | Show the lesson summary. Earlier quizzes do not end the lesson. |
+| The final activity ends | Show the [lesson summary](#the-lesson-summary). Earlier quizzes do not end the lesson. |
 
 ## When an activity counts as complete
 
@@ -51,6 +51,25 @@ A learner can open any activity of a lesson in any order. A learner who opens a 
 
 These rules follow the usual practice for ungraded quizzes in other learning products. Onda has not tested them with learners.
 
+## The lesson summary
+
+The summary appears only when every activity is complete. It lists the [rewards](my-ocean.md#the-lesson-summary) and leads to one next step. The first row that fits decides the step:
+
+| Situation | What leads |
+| --- | --- |
+| This completion finished the course, and the course [offers its quiz](courses.md#when-the-quiz-opens) | The course quiz |
+| A lesson is left to learn | The lesson chosen by the [home page's rules](home-page.md#which-lesson-comes-next), with the lesson just finished as the last one |
+| Every listed lesson is finished | The home page. The summary says that nothing is left. |
+| Onda cannot read the lessons, no lesson is listed, or the author previews a draft | The home page. The summary says nothing about what is left. |
+
+- The home page is always one tap away. Nothing starts by itself.
+- When the next lesson is outside the course, the summary calls it a suggestion.
+- When the learner skipped ahead, the lesson to learn can come before the one just finished. The summary then says that it is still to learn in the course.
+- The summary shows the lesson's course, its done stops and a link to its [map](courses.md#course-map). When several courses hold the lesson, the first one in the lesson list counts. The next lesson follows the same course.
+- While a course that holds the lesson has an unopened [chest](my-ocean.md#course-treasures), the summary links to it. The chest never replaces the next step.
+- The summary announces a finished course only after the completion that finished it. Like the rewards, the announcement stays until the learner repeats that lesson. An answer in the [course quiz](courses.md#course-quiz) on a later day is such a [repeat](my-ocean.md#the-lesson-summary). The course's other lessons do not announce it.
+- After a shared lesson that is in no listed course, the summary shows no course and suggests a lesson.
+
 ## Resuming and reviewing
 
 Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings the member back to the step they reached.
@@ -58,7 +77,6 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 - Resuming opens the activity after the furthest one the learner completed.
 - A learner with no completed activity starts at the first.
 - If only later activities are complete, resuming opens the first incomplete one.
-- The summary appears only when every activity is complete.
 
 [Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
 

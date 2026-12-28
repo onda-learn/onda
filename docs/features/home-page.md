@@ -3,7 +3,7 @@ title: Home page
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 description: "What a learner finds on the home page, which lesson it offers next and what it never shows."
 audience: [learner]
 shipped: true
@@ -40,6 +40,8 @@ Onda offers one lesson, by the first rule that fits:
 "Last worked on" means the newest completed activity or submitted answer. A lesson that is no longer published counts as no last lesson.
 
 With nothing left to learn, the home page says so and offers the Lessons tab. With no published lesson, it says there are none.
+
+The [lesson summary](learning-progress.md#the-lesson-summary) uses the same rules after a finished lesson.
 
 ## What never shows
 

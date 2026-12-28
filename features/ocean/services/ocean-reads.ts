@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { buildOceanView, type OceanView } from '@/features/ocean/services/build-ocean-view'
-import { rewardsOfCompletion, type Rewards } from '@/features/ocean/services/derive-ocean'
+import { deriveOcean, rewardsOfCompletion, type Completion } from '@/features/ocean/services/derive-ocean'
 import { oceanFacts } from '@/server/privileged/ocean-reads-server'
 import { ok, type Result } from '@/server/result'
 import { organizationTimeZone } from '@/server/settings/time-zone'
@@ -14,11 +14,14 @@ export async function getOcean(client: Client, memberId: string): Promise<Result
   return ok(buildOceanView(facts.data, organizationTimeZone(), new Date().toISOString(), memberId))
 }
 
-// The rewards that finishing this lesson earned, derived from the member's records (E06-REQ-04.1).
-export async function getSummaryRewards(client: Client, memberId: string, lessonId: string): Promise<Result<Rewards>> {
+// The rewards that finishing this lesson earned, derived from the member's records (E06-REQ-04.1), and the order in which
+// the member finished their lessons.
+export async function getCompletion(client: Client, memberId: string, lessonId: string): Promise<Result<Completion>> {
   const facts = await oceanFacts(client, memberId)
   if (!facts.success) return facts
-  return ok(
-    rewardsOfCompletion({ ...facts.data, timeZone: organizationTimeZone(), now: new Date().toISOString() }, lessonId),
-  )
+  const input = { ...facts.data, timeZone: organizationTimeZone(), now: new Date().toISOString() }
+  return ok({
+    rewards: rewardsOfCompletion(input, lessonId),
+    finished: deriveOcean(input).lessons.map((l) => l.lessonId),
+  })
 }

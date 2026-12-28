@@ -174,14 +174,22 @@
   "summary": {
     "headline": "You finished “{title}”.",
     "back": "Back to home",
-    "review": "Review the question",
     "rewardsTitle": "Earned this time",
     "rewardDaily": "Daily star",
     "rewardLesson": "Lesson reward",
     "rewardBonus": "Streak bonus: {days} days in a row",
     "rewardStars": "+{count, plural, one {# star} other {# stars}}",
-    "map": "Course map",
-    "ocean": "See My Ocean"
+    "ocean": "See My Ocean",
+    "courseHeadline": "You finished the course “{title}”.",
+    "newPiece": "See the new piece in My Ocean",
+    "nextLabel": "Next lesson",
+    "remainingLabel": "Still to learn in this course",
+    "suggestedLabel": "Suggested for you",
+    "steps": "{count, plural, one {# step} other {# steps}}",
+    "nextLesson": "Start next lesson",
+    "startLesson": "Start this lesson",
+    "quizInvite": "Go back over the whole course in one quiz.",
+    "later": "Later, back to home"
   },
   "review": {
     "tag": "Review",

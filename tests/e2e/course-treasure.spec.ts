@@ -39,7 +39,8 @@ for (const locale of ['en', 'vi'] as const) {
     const key = { member_id: id, course_id: course.id }
     const row = await stored('course_treasures', key)
     expect(row?.opened_at).toBeNull()
-    await page.getByRole('link', { name: m.summary.map }).click()
+    await page.getByRole('link', { name: `${m.courseMap.mapLabel}: ${title}` }).click()
+    await expect(page).toHaveURL(new RegExp(`/courses/${course.id}`))
     await expect(page.getByRole('link', { name: m.courseMap.quiz })).toHaveCount(locale === 'en' ? 1 : 0)
     await page.getByRole('link', { name: m.courseTreasure.open }).click()
     await page.emulateMedia({ reducedMotion: 'reduce' })
