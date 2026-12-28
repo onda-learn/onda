@@ -164,6 +164,14 @@ it.each(['none', 'failed', 'preview'])('leads Home from the %s summary', async (
   expect(html.includes(en.home.allDone)).toBe(state === 'none')
 })
 
+it.each(['next', 'course-done', 'none', 'failed', 'preview'])('offers the %s lesson again', async (state) => {
+  for (const [locale, m] of [
+    ['en', en],
+    ['vi', vi],
+  ] as const)
+    expect(await render(Summary, state, locale)).toMatch(new RegExp(`href="/studio/video"[^>]*>${m.summary.again}</a>`))
+})
+
 it('names the same next lesson as the home rule', async () => {
   const target = chooseKeepLearning({ courses, otherLessons }, 'open-questions')
   expect(await render(Summary, 'next')).toContain(target!.title)

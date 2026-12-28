@@ -23,6 +23,7 @@ function Summary({ state }: { state: StateOf<'summary'> }) {
         headline={finishedCourse ? t('courseHeadline', { title: finishedCourse }) : t('headline', { title })}
         chests={finishedCourse ? [{ id: 'chest', title: finishedCourse, href: '/studio/course-treasure' }] : []}
         homeHref="/studio/home"
+        againHref="/studio/video"
         oceanHref={example.rewards?.lesson ? '/studio/ocean?state=new-coral' : '/studio/ocean?state=small'}
         companion={may && <MayChat key={state} {...may} />}
       />

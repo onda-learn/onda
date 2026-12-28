@@ -3,7 +3,7 @@ title: Take or resume a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a learner takes a lesson from video or slides to quiz to summary, goes on to the next one, and resumes after leaving."
 audience: [learner]
 shipped: true
@@ -48,7 +48,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
    - **The course quiz.** Onda offers it when this lesson finished the course. See [Take the course quiz](take-course-quiz.md).
    - **The home page.** It leads when Onda offers no other step.
 
-   From the summary, the learner can also stop and go to the home page, open the course map or open [My Ocean](../features/my-ocean.md).
+   From the summary, the learner can also [learn the lesson again](../features/learning-progress.md#learning-a-lesson-again), stop and go to the home page, open the course map or open [My Ocean](../features/my-ocean.md).
 
 The learner can stop at any step, sign out and return later.
 

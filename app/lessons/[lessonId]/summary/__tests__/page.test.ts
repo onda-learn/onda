@@ -85,6 +85,7 @@ it('leads to the next lesson and names the finished one to the map and to My Oce
   expect(html).toContain('href="/courses/c1?from=a"')
   expect(html).toContain('href="/ocean?new=a"')
   expect(html).toContain(`>${en.summary.later}</a>`)
+  expect(html).toMatch(new RegExp(`href="/lessons/a/1"[^>]*>${en.summary.again}</a>`))
 })
 
 it('announces the course that this lesson finished and leads with its quiz', async () => {

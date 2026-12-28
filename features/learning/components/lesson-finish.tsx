@@ -132,6 +132,7 @@ export function LessonFinish({
   rewards,
   chests = [],
   homeHref,
+  againHref,
   oceanHref,
   companion,
 }: {
@@ -141,6 +142,8 @@ export function LessonFinish({
   rewards: Rewards | null
   chests?: FinishChest[]
   homeHref: string
+  // The lesson's first step.
+  againHref: string
   oceanHref: string
   // The invitation to Mây, when the installation has a model configured.
   companion?: React.ReactNode
@@ -171,13 +174,11 @@ export function LessonFinish({
           </>
         )}
         {next.kind === 'none' && <p className="mb-2 font-semibold">{home('allDone')}</p>}
-        {leads ? (
-          <div className="mt-1.5 flex justify-center">
-            <QuietAction href={homeHref}>{t('later')}</QuietAction>
-          </div>
-        ) : (
-          <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>
-        )}
+        {!leads && <PrimaryAction href={homeHref}>{t('back')}</PrimaryAction>}
+        <div className="mt-1.5 flex flex-wrap justify-center gap-x-3">
+          <QuietAction href={againHref}>{t('again')}</QuietAction>
+          {leads && <QuietAction href={homeHref}>{t('later')}</QuietAction>}
+        </div>
       </Footer>
     </>
   )

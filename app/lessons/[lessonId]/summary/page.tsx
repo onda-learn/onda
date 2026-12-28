@@ -54,6 +54,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
           rewards={earned?.rewards ?? null}
           chests={chests}
           homeHref="/"
+          againHref={`/lessons/${id}/1`}
           // `new` makes My Ocean grow the piece once (E06-REQ-07.2).
           oceanHref={earned?.rewards.lesson ? `/ocean?new=${id}` : '/ocean'}
           companion={may && <LessonMay step="summary" />}
