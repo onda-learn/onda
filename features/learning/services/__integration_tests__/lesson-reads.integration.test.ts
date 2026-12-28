@@ -240,3 +240,37 @@ describe('a member’s own records (E01-REQ-20.1)', () => {
     })
   })
 })
+
+describe('a lesson after an update', () => {
+  it('counts only the steps in use, and tells a finished member until they work with the new version', async () => {
+    const t = await lessonTree({ publishedBy: c.admin.id })
+    const reader = await newCaller()
+    const done = (activity_id: string, edition: number) =>
+      insert('activity_progress', { member_id: reader.id, activity_id, lesson_id: t.lessonId, edition })
+    const view = async () => {
+      const r = await getLessonView(reader.client, reader.id, t.lessonId)
+      if (!r.success) throw new Error(r.error)
+      return r.data
+    }
+    const listed = async () => {
+      const r = await listLessons(reader.client, reader.id)
+      if (!r.success) throw new Error(r.error)
+      return r.data.otherLessons.find((l) => l.id === t.lessonId)
+    }
+    await done(t.videoId, 1)
+    // The update replaces the Quiz step: the member's row for the old one stays.
+    await done(t.quizId, 1)
+    await update('lesson_activities', { id: t.quizId }, { retired_at: new Date().toISOString() })
+    const added = (await insert('lesson_activities', { lesson_id: t.lessonId, kind: 'quiz', position: 2, content: {} }))
+      .id as string
+    await update('lessons', { id: t.lessonId }, { edition: 2 })
+
+    expect(await view()).toMatchObject({ completed: [t.videoId], updatedSince: false, isAuthor: false })
+    expect(await listed()).toMatchObject({ activityCount: 2, completed: 1 })
+
+    await done(added, 1)
+    expect((await view()).updatedSince).toBe(true)
+    await update('activity_progress', { member_id: reader.id, activity_id: added }, { edition: 2 })
+    expect((await view()).updatedSince).toBe(false)
+  })
+})

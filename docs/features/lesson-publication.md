@@ -3,11 +3,11 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
-description: "Who can see and change a draft lesson, how a member shares it, who reads a shared lesson, how an admin reviews it, and what sharing and publishing change."
+updated: 2026-12-28
+description: "Who can see and change a draft lesson, who reads a shared lesson, how an admin reviews it, and how an author updates it after sharing."
 audience: [learner, admin]
 shipped: true
-related: [README.md, ../workflows/publish-lesson.md, ../workflows/share-lesson.md, ../adr/0044-member-courses-and-lesson-readers.md, courses.md, lesson-activities.md, lesson-media.md]
+related: [README.md, ../workflows/publish-lesson.md, ../workflows/share-lesson.md, ../workflows/update-lesson.md, ../adr/0044-member-courses-and-lesson-readers.md, courses.md, lesson-activities.md, lesson-media.md]
 tags: [lessons, publication, permissions]
 ---
 
@@ -20,12 +20,13 @@ A member prepares a lesson and [shares it by link](../workflows/share-lesson.md)
 ### Who can see a draft
 
 - A draft belongs to its author. Any active member can be an author.
-- No other member and no admin can open a draft or read its parts. They get no playback links for its private files.
+- No other member and no admin can open a draft or read its parts. They get no playback links for its private files. The one exception is an [update](#updating-a-lesson) that its author sent: an admin reads it.
 
 ### My lessons
 
 - The author finds every lesson they wrote under "My lessons" in their profile. Their agent can list them too.
 - Each lesson is a draft, waiting for review, declined or published. A declined lesson shows the admin's note.
+- An open [update](#updating-a-lesson) has its own line. A lesson that was updated shows its version number.
 - The author shares or deletes a draft there. Onda asks for confirmation first.
 
 The author can learn [how many members started and finished](learning-progress.md#counts) a lesson. Onda has no screen for it yet.
@@ -95,14 +96,13 @@ An author can write a whole draft through [their own agent](agent-access.md).
 - Onda refuses a question that breaks a [publication rule](#publication-rules). Any other unmet rule stays open until the author shares.
 - The agent cannot save while Mây writes the draft.
 - A save fails when the draft changed since the agent read it.
-- A shared or published lesson does not change.
+- A shared or published lesson changes only through an [update](#updating-a-lesson). The agent can start one.
 
 ## Sharing a lesson
 
 - The author shares a draft that meets the [publication rules](#publication-rules). Onda checks the rules first.
 - A lesson that is not finished stays a draft. Nobody shares a draft.
-- Sharing locks the title, the goal, the activities, the flashcards and the notes. Onda says so before the author confirms.
-- Onda refuses every later edit, even from a draft that was already open.
+- After sharing, Onda refuses every edit from a draft that was still open. The author changes the lesson through an [update](#updating-a-lesson).
 - The shared lesson has its own link. The author passes it on.
 - When an admin shares a lesson they wrote, Onda publishes it at once.
 
@@ -122,7 +122,7 @@ An author can write a whole draft through [their own agent](agent-access.md).
 
 ## Review
 
-- Admins find the shared lessons that wait under "Lessons to review" in their profile, the oldest first. No other member has this list.
+- Admins find the shared lessons and the [updates](#updating-a-lesson) that wait under "Lessons to review" in their profile, the oldest first. No other member has this list.
 - An admin reads the lesson with the correct choice and every explanation of each question. They can also open it as a learner does.
 - The admin also sees the lesson's [flashcards](daily-review.md#flashcards) and the author's [notes](lesson-media.md#notes).
 
@@ -131,7 +131,7 @@ An admin approves or declines:
 | Decision | Result |
 | --- | --- |
 | Approve | The lesson is published. The label "Not reviewed yet" goes. |
-| Decline | The admin writes a note of 1 to 500 characters. The author reads it in My lessons. The lesson leaves the review list and is never published. Its link still works. Its author can copy it into a new draft. |
+| Decline | The admin writes a note of 1 to 500 characters. The author reads it in My lessons. The lesson leaves the review list. Its link still works. Its author can [update](#updating-a-lesson) it, and it then waits for review again. |
 
 - Onda checks the admin right on every approval, decline and removal.
 - Onda refuses a member whose admin right was revoked, even in an open session. The member reads that they can no longer review, and stays signed in. A lesson they share afterwards waits for review. A lesson that already waits stays in the list for the other admins.
@@ -139,7 +139,30 @@ An admin approves or declines:
 
 ## After sharing
 
-A shared or published lesson does not change. To correct it, its author copies it into a new draft, corrects the copy and shares it.
+### Updating a lesson
+
+The author [updates](../workflows/update-lesson.md) a shared or published lesson in place. The link, the readers and the places in courses stay. **Built.**
+
+- Only the author starts an update. It is a draft with the lesson's current content, and the rules for [drafts](#drafts) apply to it.
+- A lesson has one open update at a time.
+- Onda's own screens for an update need an AI model, like those of any draft. An author updates [through an agent](#changes-through-an-agent) without one.
+- Learners see the current version until the update takes effect. They then see the whole new version.
+- An update meets the [publication rules](#publication-rules) before it takes effect.
+
+| Lesson | Who sends the update | When it takes effect |
+| --- | --- | --- |
+| Waits for review, or declined | A member or an admin | At once |
+| Published | An admin who wrote the lesson | At once |
+| Published | A member who wrote the lesson | When an admin approves it |
+
+- A declined lesson waits for review again after its update.
+- An admin sees an update only after the author sent it. They approve or decline it as they do a lesson.
+- An admin approves or declines the content that they read. When the author changes an update that waits, it leaves the review list until they send it again.
+- A declined update keeps the admin's note. The lesson stays as it is, and the author can correct the update and send it again.
+- The author can delete an open update. The lesson stays as it is.
+- Each update that takes effect gives the lesson the next version number: 1, 2, 3. Onda keeps no old version to go back to.
+
+[Practice and progress](learning-progress.md#when-a-lesson-is-updated) says what an update means for learners.
 
 ### Copying a lesson
 
@@ -152,7 +175,7 @@ A shared or published lesson does not change. To correct it, its author copies i
 
 - The author removes their own shared lesson. They cannot remove a published one.
 - An admin removes any shared or published lesson.
-- Onda asks for confirmation first. The lesson's link then stops working for everyone.
+- Onda asks for confirmation first. The lesson's link then stops working for everyone. An open update is deleted with it.
 - Onda keeps the lesson's record. Members keep their attempts and progress.
 
 Mây never shares, publishes or removes a lesson.

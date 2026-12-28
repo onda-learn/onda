@@ -7,8 +7,8 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-25
-updated: 2026-12-25
-related: [README.md, 0043-course-quiz-draw.md, 0012-lesson-version-and-lock.md, 0016-json-for-kind-content.md, ../features/lesson-activities.md, ../features/courses.md, ../features/learning-progress.md, ../data-models/public/lesson-activities.md, ../data-models/public/question-attempts.md]
+updated: 2026-12-28
+related: [README.md, 0043-course-quiz-draw.md, 0012-lesson-version-and-lock.md, 0016-json-for-kind-content.md, 0050-lesson-updates.md, ../features/lesson-activities.md, ../features/courses.md, ../features/learning-progress.md, ../data-models/public/lesson-activities.md, ../data-models/public/question-attempts.md]
 tags: [quiz, lessons, courses]
 ---
 
@@ -28,7 +28,7 @@ A [Quiz asks some of its questions](../features/lesson-activities.md#questions-o
 
 1. A reload or the Back control shows the same questions.
 2. A lesson and a course quiz follow one rule.
-3. A published lesson does not change ([ADR-0012](0012-lesson-version-and-lock.md)).
+3. A published lesson changes only through an update ([ADR-0050](0050-lesson-updates.md)).
 4. No record exists that nothing reads.
 
 ## Options considered

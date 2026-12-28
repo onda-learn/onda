@@ -97,7 +97,7 @@ describe('lesson_flashcards: constraints', () => {
   it('keeps one position per lesson, at least 1', async () => {
     const lessonId = await draftLesson({ created_by: c.member.id })
     expect(await code(row(lessonId, 1))).toBeNull()
-    expect(await code(row(lessonId, 1))).toBe('23505')
+    expect(await code(row(lessonId, 1))).toBe('23P01')
     expect(await code(row(lessonId, 0))).toBe('23514')
   })
 

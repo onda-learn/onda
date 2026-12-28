@@ -6,6 +6,7 @@ const id = (n: number) => `5b1c0f3e-0000-4000-8000-${String(n).padStart(12, '0')
 export const empty: DraftView = {
   id: id(1),
   version: 1,
+  updates: null,
   title: '',
   goal: '',
   slides: [],
@@ -21,6 +22,7 @@ export const empty: DraftView = {
 export const drafted: DraftView = {
   id: id(2),
   version: 4,
+  updates: null,
   unmet: [],
   imageUrls: {},
   questionsShown: 1,

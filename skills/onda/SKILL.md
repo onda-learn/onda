@@ -1,6 +1,6 @@
 ---
 name: onda
-description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
+description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share, update or delete a lesson or a course there, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "cập nhật bài trên Onda", "tạo khoá học trên Onda").
 ---
 
 # Onda
@@ -81,10 +81,21 @@ What a good save holds:
 
 Ask the person first, each time, and name the lesson. Their yes covers that lesson only. "Write it and share it" is not a yes yet: they have not seen the draft. Ask when it is ready.
 
-- `onda lesson share <id>` locks the lesson for good. Say so when you ask. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
+- `onda lesson share <id>` opens the lesson to others. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
 
-A shared or published lesson does not change. When it needs a correction, tell the person to copy it into a new draft in Onda.
+## Update a shared or published lesson
+
+A shared or published lesson changes through an update: a draft that holds the lesson's current content. The link and the learners' progress stay.
+
+1. `onda lesson update <id>` starts the update, or returns the one that is open. The answer is a draft with its own `id`. Its `updates` names the lesson.
+2. Save that draft with `onda lesson save`, under the `id` of the update.
+3. Ask the person, and name what changes for learners. Then run `onda lesson share` with the `id` of the update.
+
+- Keep the `id` of every part that you do not change. A question that changes in any word counts as a new question for learners.
+- An update of a lesson that is not published yet takes effect at once. So does an admin's update. A member's update of a published lesson waits for an admin, and learners keep the current version until then. Tell the person which one happened.
+- A save of an update that waits takes it out of review. Share it again.
+- `onda lesson delete` with the `id` of the update drops the update. The lesson stays.
 
 ## Build a course
 
@@ -97,7 +108,7 @@ A course arranges lessons that exist already. Write and share the lessons first.
 5. `onda course save <id>` sets the title, the description, the theme, the cover and the quiz. A field that you leave out stays.
 6. Show the person the outline that came back, in the chat. The course has no page before it is published, not even for its owner. After that, its link is the `address` of `onda session show` followed by the course's `path`.
 
-- A lesson with the status `waiting` is in the course, but its map shows only published lessons. The lesson takes its stop when an admin approves it. A `declined` lesson never does. `onda lesson list` holds the admin's `note`, and the person can write a new lesson from it. Until then, a member of the course can open it through its own link. Tell the person, and give them that link. A new course whose lessons all wait has an empty map.
+- A lesson with the status `waiting` is in the course, but its map shows only published lessons. The lesson takes its stop when an admin approves it. A `declined` lesson never does. `onda lesson list` holds the admin's `note`, and the person can update the lesson: it then waits for review again. Until then, a member of the course can open it through its own link. Tell the person, and give them that link. A new course whose lessons all wait has an empty map.
 - Lessons can share a title. Search with more words, and show the person the lesson's link when you cannot tell two apart.
 - The cover is an illustration, a picture or nothing. `onda commands course` lists the illustrations. Send a picture with `onda file send <path> --for course_cover` and use the `id` that it prints.
 - The quiz is on at the start. A learner who finishes the course can then take it. Its questions come from the lessons.

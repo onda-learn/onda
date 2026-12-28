@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import type { StepCompletion } from '@/features/ocean/services/derive-ocean'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { readAll } from '@/server/supabase/read-all'
 import { fail, ok, type Result } from '@/server/result'
@@ -12,7 +13,7 @@ type Client = SupabaseClient<Database>
 export type Deps = { member: Client; service: Client }
 
 export type OceanFacts = {
-  completions: { lessonId: string; activityId: string; at: string }[]
+  completions: StepCompletion[]
   attempts: { lessonId: string; at: string }[]
   ratings: { at: string; endsReview: boolean }[]
   activityCounts: Record<string, number>
@@ -67,7 +68,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
     lessonIds.length === 0
       ? [
           { rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null },
-          { rows: [] as { lesson_id: string }[], error: null },
+          { rows: [] as { id: string; lesson_id: string; retired_at: string | null }[], error: null },
           { rows: [] as { id: string }[], error: null },
         ]
       : await Promise.all([
@@ -77,7 +78,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
           readAll((from, to) =>
             service
               .from('lesson_activities')
-              .select('id, lesson_id')
+              .select('id, lesson_id, retired_at')
               .in('lesson_id', lessonIds)
               .order('id')
               .range(from, to),
@@ -91,9 +92,18 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   const open = new Set(readable.rows.map((l) => l.id))
 
   const activityCounts: Record<string, number> = {}
-  for (const a of activities.rows) activityCounts[a.lesson_id] = (activityCounts[a.lesson_id] ?? 0) + 1
+  const retired = new Set<string>()
+  for (const a of activities.rows) {
+    if (a.retired_at) retired.add(a.id)
+    else activityCounts[a.lesson_id] = (activityCounts[a.lesson_id] ?? 0) + 1
+  }
   return ok({
-    completions: progress.rows.map((r) => ({ lessonId: r.lesson_id, activityId: r.activity_id, at: r.created_at })),
+    completions: progress.rows.map((r) => ({
+      lessonId: r.lesson_id,
+      activityId: r.activity_id,
+      at: r.created_at,
+      ...(retired.has(r.activity_id) && { retired: true as const }),
+    })),
     attempts: attempts.rows.map((r) => ({ lessonId: r.lesson_id, at: r.created_at })),
     ratings: ratings.rows.map((r) => ({ at: r.created_at, endsReview: r.ends_review })),
     activityCounts,

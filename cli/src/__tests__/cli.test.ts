@@ -152,6 +152,7 @@ describe('commands', () => {
       'lesson show',
       'lesson save',
       'lesson share',
+      'lesson update',
       'lesson delete',
       'lesson placeable',
       'course list',
@@ -177,7 +178,8 @@ describe('commands', () => {
       'file send',
     ])
     for (const command of list) {
-      expect(command).toMatchObject({ summary: expect.any(String), since: '0.13.0' })
+      const since = command.name === 'lesson update' ? '0.17.0' : '0.13.0'
+      expect(command).toMatchObject({ summary: expect.any(String), since })
       expect(command.arguments).toBeInstanceOf(Array)
       expect(command.options).toBeInstanceOf(Array)
       expect(command.run).toBeUndefined()
@@ -925,6 +927,21 @@ describe('lesson', () => {
     expect(code).toBe(0)
     expect(out).toEqual({ done: true })
     expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
+  })
+
+  it('starts an update on an installation that has updates', async () => {
+    const route = 'POST /api/v1/lessons/l1/update'
+    const routes: Record<string, Route> = {
+      'GET /api/health': () => ({ body: { version: '0.17.0', database: 'current' } }),
+      [route]: () => data({ id: 'u1' }),
+    }
+    const one = await signedIn(routes)
+    const { code, out } = await onda('lesson', 'update', 'l1')
+    expect([code, out]).toEqual([0, { id: 'u1' }])
+    expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, {}]])
+
+    one.routes['GET /api/health'] = () => ({ body: { version: '0.16.0', database: 'current' } })
+    expect((await onda('lesson', 'update', 'l1')).out.message).toContain('0.17.0')
   })
 
   it('saves the input, with the text of a named file', async () => {

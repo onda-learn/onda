@@ -6,7 +6,9 @@ import {
   readLesson,
   saveLesson,
   shareOwnLesson,
+  startOwnUpdate,
 } from '@/features/lessons/services/lesson-document'
+import { POST as updateRoute } from '@/app/api/v1/lessons/[id]/update/route'
 import { pageMyLessons } from '@/features/lessons/services/member-lessons'
 import { parseListQuery } from '@/server/api/list-query'
 import { saveLessonSchema, type LessonSave } from '@/server/lessons/lesson-document'
@@ -432,7 +434,7 @@ describe('sharing and deleting', () => {
     data(await save(c.member, id, { ...complete, version: 2 }))
     expect(await share(c.member, id)).toEqual({
       success: true,
-      data: { status: 'waiting', path: `/lessons/${id}` },
+      data: { status: 'waiting', path: `/lessons/${id}`, updated: false },
     })
     const mine = await draft(c.admin)
     data(await save(c.admin, mine, complete))
@@ -460,6 +462,71 @@ describe('sharing and deleting', () => {
     expect(await remove(c.other, id)).toEqual({ success: false, error: 'not_found' })
     expect(await remove(c.member, id)).toEqual({ success: true, data: {} })
     expect(await read(c.member, id)).toEqual({ success: false, error: 'not_found' })
+  })
+})
+
+describe('updating a lesson that left draft', () => {
+  const start = (who: Caller, id: string) => startOwnUpdate(who.client, who.id, id, facts)
+  const sent = async (who: Caller) => {
+    const id = await draft(who)
+    data(await save(who, id, complete))
+    data(await share(who, id))
+    return id
+  }
+
+  it('starts one update, returns it again, and refuses a draft and another member', async () => {
+    const id = await sent(c.member)
+    const update = data(await start(c.member, id))
+    expect(update).toMatchObject({ status: 'draft', updates: id, edition: 1, title: 'Ask' })
+    expect(data(await start(c.member, id)).id).toBe(update.id)
+    expect(await start(c.other, id)).toEqual({ success: false, error: 'not_found' })
+    expect(await start(c.member, await draft())).toMatchObject({ success: false, error: 'conflict' })
+  })
+
+  it('applies at once on a shared lesson', async () => {
+    const id = await sent(c.member)
+    const update = data(await start(c.member, id))
+    data(await save(c.member, update.id, { version: update.version, title: 'Ask better' }))
+    expect(data(await share(c.member, update.id))).toEqual({ status: 'waiting', path: `/lessons/${id}`, updated: true })
+    expect(data(await read(c.member, id))).toMatchObject({ title: 'Ask better', edition: 2, updates: null })
+  })
+
+  it('waits for an admin on a published lesson of a member', async () => {
+    const id = await sent(c.member)
+    const version = (await stored('lessons', { id }))!.version as number
+    await c.admin.client.rpc('approve_lesson', { p_lesson: id, p_version: version })
+    const update = data(await start(c.member, id))
+    expect(data(await share(c.member, update.id))).toEqual({
+      status: 'waiting',
+      path: `/lessons/${id}`,
+      updated: false,
+    })
+    expect(data(await read(c.member, update.id)).status).toBe('waiting')
+    expect(await stored('lessons', { id })).toMatchObject({ edition: 1 })
+  })
+
+  it('applies at once for an admin', async () => {
+    const id = await sent(c.admin)
+    const update = data(await start(c.admin, id))
+    expect(data(await share(c.admin, update.id))).toEqual({
+      status: 'published',
+      path: `/lessons/${id}`,
+      updated: true,
+    })
+    expect(await stored('lessons', { id })).toMatchObject({ edition: 2 })
+  })
+
+  it('answers over the public API with the update as a lesson document', async () => {
+    const id = await sent(c.member)
+    const { data: session } = await c.member.client.auth.getSession()
+    const request = new Request(`http://onda.test/api/v1/lessons/${id}/update`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.session!.access_token}`, 'Content-Type': 'application/json' },
+      body: '{}',
+    })
+    const response = await updateRoute(request, { params: Promise.resolve({ id }) })
+    expect(response.status).toBe(200)
+    expect(await response.json()).toMatchObject({ success: true, data: { updates: id, status: 'draft' } })
   })
 })
 

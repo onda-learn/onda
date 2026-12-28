@@ -19,6 +19,7 @@ const base = (): DraftView => {
   return {
     id: id(),
     version: 3,
+    updates: null,
     title: 'Feedback',
     goal: 'Say what you saw',
     slides: [

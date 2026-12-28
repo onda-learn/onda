@@ -106,7 +106,7 @@ describe('quiz_questions: delete', () => {
 describe('quiz_questions: constraints', () => {
   it('keeps positions unique within a quiz and at least 1', async () => {
     const t = await lessonTree({ authorId: c.member.id })
-    expect(await errorCode(c.member.client.from(table).insert(questionRow(t.quizId, t.lessonId, 1)))).toBe('23505')
+    expect(await errorCode(c.member.client.from(table).insert(questionRow(t.quizId, t.lessonId, 1)))).toBe('23P01')
     expect(await errorCode(c.member.client.from(table).insert(questionRow(t.quizId, t.lessonId, 0)))).toBe('23514')
   })
 

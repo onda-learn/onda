@@ -13,11 +13,14 @@ let admin: Caller
 let fake: FakeModel
 // A request that holds this text gets an error.
 let failOn: string | null = null
+// Runs while the first request is answered.
+let during: (() => Promise<unknown>) | null = null
 beforeAll(async () => {
   admin = await newCaller({ is_admin: true })
-  fake = await startFakeModel((request): FakeReply =>
-    failOn && request.body.input?.some((t) => t.includes(failOn!)) ? { status: 500 } : {},
-  )
+  fake = await startFakeModel(async (request): Promise<FakeReply> => {
+    await during?.()
+    return failOn && request.body.input?.some((t) => t.includes(failOn!)) ? { status: 500 } : {}
+  })
 })
 afterAll(async () => {
   await fake.close()
@@ -25,6 +28,7 @@ afterAll(async () => {
 })
 afterEach(() => {
   failOn = null
+  during = null
   fake.requests.length = 0
   vi.restoreAllMocks()
 })
@@ -185,6 +189,31 @@ describe('indexLessons', () => {
     }
     expect((await piecesOf(a.lessonId)).map((p) => p.id)).not.toEqual(before)
     expect(await piecesOf(a.lessonId)).toHaveLength(2)
+  })
+
+  it('leaves out a retired step', async () => {
+    const retired = await lesson()
+    await sql`update public.lesson_activities set retired_at = now() where id = ${retired.videoId}`
+    await indexLessons(sql, { env: envFor(newModel()) })
+    expect((await piecesOf(retired.lessonId)).map((p) => p.kind)).toEqual(['summary'])
+  })
+
+  it('writes nothing for a lesson that an update changed while it was embedded', async () => {
+    const changing = await lesson({ title: `changing ${crypto.randomUUID()}` })
+    let changed = false
+    during = async () => {
+      if (changed) return
+      const sent = fake.requests.flatMap((r) => r.body.input ?? [])
+      if (!sent.some((t) => t.includes('changing '))) return
+      changed = true
+      await sql`update public.lessons set edition = edition + 1 where id = ${changing.lessonId}`
+    }
+    const model = newModel()
+    await indexLessons(sql, { env: envFor(model) })
+    expect(changed).toBe(true)
+    expect(await piecesOf(changing.lessonId)).toEqual([])
+    await indexLessons(sql, { env: envFor(model) })
+    expect((await piecesOf(changing.lessonId)).length).toBe(2)
   })
 
   it('does nothing, sends no request and says so once when no embedding model is set', async () => {

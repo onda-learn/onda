@@ -15,7 +15,8 @@ type Client = SupabaseClient<Database>
 // The answer to a share: the lesson moved, or the rules it still breaks. Unmet rules are an answer, not a failure.
 // `rules` names each broken rule once, for the screen. `unmet` says where each one is broken.
 export type ShareOutcome =
-  { outcome: 'shared' | 'published' } | { outcome: 'unmet'; rules: PublicationRule[]; unmet: UnmetRule[] }
+  | { outcome: 'shared' | 'published' | 'updated' | 'submitted' }
+  | { outcome: 'unmet'; rules: PublicationRule[]; unmet: UnmetRule[] }
 
 // Each custom SQLSTATE of the move functions (server/sqlstates.ts) is one code of the registry.
 const refusals: Record<string, ErrorCode> = {
@@ -98,7 +99,7 @@ export async function shareLesson(
 
   const { data, error } = await client.rpc('share_lesson', { p_lesson: lessonId, p_version: lesson.data.version })
   if (error) return moveFailure('shareLesson', error)
-  return ok({ outcome: data === 'published' ? 'published' : 'shared' })
+  return ok({ outcome: data === 'published' || data === 'updated' || data === 'submitted' ? data : 'shared' })
 }
 
 // A new draft of the caller, with the content of a lesson they shared.
@@ -107,6 +108,18 @@ export async function copyLesson(client: Client, memberId: string, lessonId: str
   if (!active.success) return active
   const { data, error } = await client.rpc('copy_lesson', { p_lesson: lessonId })
   return error ? moveFailure('copyLesson', error) : ok({ id: data })
+}
+
+// The caller's open update of a shared or published lesson of theirs: a draft that sharing moves into that lesson.
+export async function startLessonUpdate(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+): Promise<Result<{ id: string }>> {
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
+  const { data, error } = await client.rpc('start_lesson_update', { p_lesson: lessonId })
+  return error ? moveFailure('startLessonUpdate', error) : ok({ id: data })
 }
 
 // The author takes back a shared lesson. A draft goes through `deleteDraft`; RLS refuses a published one.

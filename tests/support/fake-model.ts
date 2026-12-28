@@ -99,7 +99,7 @@ export const FAKE_LONG_REPLY = {
 }
 
 export async function startFakeModel(
-  respond: (request: FakeRequest, call: number) => FakeReply = () => ({}),
+  respond: (request: FakeRequest, call: number) => FakeReply | Promise<FakeReply> = () => ({}),
   port = 0,
 ): Promise<FakeModel> {
   const requests: FakeRequest[] = []
@@ -110,7 +110,7 @@ export async function startFakeModel(
       body: JSON.parse(await readBody(req)),
     }
     requests.push(request)
-    const reply = respond(request, requests.length)
+    const reply = await respond(request, requests.length)
     if ('hang' in reply) return
     if ('status' in reply) {
       res.writeHead(reply.status, { 'content-type': 'application/json' })

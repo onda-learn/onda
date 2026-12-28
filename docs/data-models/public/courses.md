@@ -85,7 +85,7 @@ Each function runs with its owner's right, reads the caller from the session and
 ## Notes
 
 - A course holds no lesson content. Its lectures reference lessons ([courses](../../features/courses.md)).
-- A published course has no lock. Only lessons are locked.
+- A published course has no lock.
 - A course without an owner can exist. No member changes such a course.
 - The server's loader sets the owner of a course it writes: the admin who has been a member the longest.
 - The server writes every column directly ([ADR-0044](../../adr/0044-member-courses-and-lesson-readers.md)).

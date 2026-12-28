@@ -6,6 +6,7 @@ import {
   copyLesson,
   removeSharedLesson,
   shareLesson,
+  startLessonUpdate,
   type ShareOutcome,
 } from '@/features/lessons/services/lesson-sharing'
 import { imageFactsOfContents } from '@/server/privileged/slide-images-server'
@@ -28,6 +29,14 @@ export async function copyLessonAction(lessonId: string): Promise<Result<{ id: s
   const parsed = id.safeParse(lessonId)
   if (!parsed.success) return fail('invalid')
   return copyLesson(session.data.client, session.data.memberId, parsed.data)
+}
+
+export async function startLessonUpdateAction(lessonId: string): Promise<Result<{ id: string }>> {
+  const session = await requireSession()
+  if (!session.success) return session
+  const parsed = id.safeParse(lessonId)
+  if (!parsed.success) return fail('invalid')
+  return startLessonUpdate(session.data.client, session.data.memberId, parsed.data)
 }
 
 export async function removeSharedLessonAction(lessonId: string): Promise<Result<null>> {

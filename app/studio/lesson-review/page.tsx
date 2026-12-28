@@ -15,6 +15,9 @@ export default async function Page({ searchParams }: StudioProps) {
         flashcards={flashcards}
         notes={notes}
         waiting={state !== 'published'}
+        version={3}
+        isUpdate={state === 'update'}
+        changed={state === 'changed'}
         deciding={state === 'decline' ? 'decline' : state === 'remove' ? 'remove' : null}
         failed={state === 'failed'}
         lostRight={state === 'revoked'}

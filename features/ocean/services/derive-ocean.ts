@@ -3,17 +3,20 @@
 
 export type OceanInput = {
   // One row per completed activity (`activity_progress`).
-  completions: { lessonId: string; activityId: string; at: string }[]
+  completions: StepCompletion[]
   // One row per submitted answer (`question_attempts`).
   attempts: { lessonId: string; at: string }[]
   // One row per review rating (`review_ratings`). A rated item counts as learning that day (E09-REQ-8).
   ratings?: { at: string; endsReview?: boolean }[]
-  // Activities per lesson, removed lessons included. A lesson is complete when all of them are.
+  // Activities in use per lesson, removed lessons included. A lesson is complete when all of them are.
   activityCounts: Record<string, number>
   // IANA name of the organization's time zone.
   timeZone: string
   now: string
 }
+
+// `retired`: an update of the lesson replaced the step. It was learning, and it no longer counts toward the lesson.
+export type StepCompletion = { lessonId: string; activityId: string; at: string; retired?: true }
 
 export type Stars = { daily: number; lesson: number; review: number; bonus: number; total: number }
 // `lastDay` and `today` are learning-day numbers in the organization's zone. `lastDay` is null before any learning.
@@ -92,6 +95,7 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
   // A lesson is complete when each of its activities has a row; it completed when the last of them did.
   const firstDone = new Map<string, Map<string, string>>()
   for (const c of known(completions)) {
+    if (c.retired) continue
     const byActivity = firstDone.get(c.lessonId) ?? new Map<string, string>()
     const earlier = byActivity.get(c.activityId)
     if (earlier === undefined || Date.parse(c.at) < Date.parse(earlier)) byActivity.set(c.activityId, c.at)

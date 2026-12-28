@@ -208,6 +208,7 @@ const defs = {
       'edit-image-daily',
       'running',
       'failed',
+      'update',
     ],
   },
   ocean: {
@@ -253,7 +254,7 @@ const defs = {
   },
   'lesson-review': {
     title: 'Admin review of a shared lesson',
-    states: ['waiting', 'decline', 'remove', 'failed', 'revoked', 'published'],
+    states: ['waiting', 'decline', 'remove', 'failed', 'revoked', 'published', 'update', 'changed'],
   },
   'access-lost': { title: 'Access lost', states: ['lost', 'account'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },
@@ -280,6 +281,9 @@ const defs = {
       'lessons-remove',
       'lessons-failed',
       'lessons-share',
+      'lessons-updates',
+      'lessons-confirm-update',
+      'lessons-confirm-update-delete',
       'full',
       'review-list',
       'review-empty',

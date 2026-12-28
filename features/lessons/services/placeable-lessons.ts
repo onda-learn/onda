@@ -13,7 +13,7 @@ export async function pagePlaceableLessons(client: Client, memberId: string, que
   const page = await titlePage(async (after, limit) => {
     let read = client
       .from('lessons')
-      .select('id, title, status, declined_at, created_at')
+      .select('id, title, status, declined_at, submitted_at, updates_lesson_id, created_at')
       .eq('is_deleted', false)
       .or(`status.eq.published,and(status.eq.shared,created_by.eq.${memberId})`)
       .order('created_at', { ascending: false })

@@ -5,12 +5,12 @@ import { buildPassages } from './build-passages.ts'
 import { slidesContentSchema, type Slide } from './lesson-content.ts'
 import type { Passage } from './parse-transcript.ts'
 
-type Lesson = { id: string; title: string; goal: string }
+type Lesson = { id: string; title: string; goal: string; edition: number }
 
 // Makes the pieces of every published lesson that has none, or whose pieces another embedding model made. It reads
 // lesson text as the worker, not as a member: it is bookkeeping, and only the search is a member's act. A lesson is
 // replaced in one transaction, so a reader sees the old pieces or the new ones. One failing lesson does not stop the
-// others, and the next run tries it again.
+// others, and the next run tries it again. A lesson that an update changed while its text was embedded is left to that run.
 export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<string, string | undefined> } = {}) {
   const model = embeddingModel(opts.env)
   if (!model) {
@@ -18,7 +18,7 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
     return { indexed: 0, failed: 0, unavailable: true }
   }
   const lessons = await sql<Lesson[]>`
-    select l.id, l.title, l.goal from public.lessons l
+    select l.id, l.title, l.goal, l.edition from public.lessons l
     where l.status = 'published' and not l.is_deleted
       and (not exists (select 1 from public.lesson_passages p where p.lesson_id = l.id)
         or exists (select 1 from public.lesson_passages p where p.lesson_id = l.id and p.embedding_model <> ${model}))
@@ -29,10 +29,10 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
     try {
       const videos = await sql<{ activityId: string; transcript: Passage[] | null }[]>`
         select a.id as "activityId", a.transcript from public.lesson_activities a
-        where a.lesson_id = ${lesson.id} and a.kind = 'video' order by a.position`
+        where a.lesson_id = ${lesson.id} and a.kind = 'video' and a.retired_at is null order by a.position`
       const decks = await sql<{ activityId: string; content: unknown }[]>`
         select a.id as "activityId", a.content from public.lesson_activities a
-        where a.lesson_id = ${lesson.id} and a.kind = 'slides' order by a.position`
+        where a.lesson_id = ${lesson.id} and a.kind = 'slides' and a.retired_at is null order by a.position`
       // The database refuses slides that break the shape, so a failed parse only skips a row that cannot be there.
       const slides = decks.flatMap((d) => {
         const parsed = slidesContentSchema.safeParse(d.content)
@@ -43,7 +43,10 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
         pieces.map((p) => p.text),
         { env: opts.env },
       )
-      await sql.begin(async (tx) => {
+      const stored = await sql.begin(async (tx) => {
+        // The lock orders this write against an update of the lesson.
+        const [now] = await tx`select edition from public.lessons where id = ${lesson.id} for update`
+        if (now?.edition !== lesson.edition) return false
         await tx`delete from public.lesson_passages where lesson_id = ${lesson.id}`
         for (const [i, p] of pieces.entries()) {
           // react-doctor-disable-next-line react-doctor/async-await-in-loop -- one transaction has one connection
@@ -51,8 +54,9 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
             insert into public.lesson_passages (lesson_id, activity_id, kind, position, start_seconds, text, embedding, embedding_model)
             values (${lesson.id}, ${p.activityId}, ${p.kind}, ${p.position}, ${p.startSeconds}, ${p.text}, ${JSON.stringify(vectors[i])}::extensions.vector, ${model})`
         }
+        return true
       })
-      indexed++
+      if (stored) indexed++
     } catch (error) {
       failed++
       // The lesson's id and a code: an error message can hold the text that was sent.

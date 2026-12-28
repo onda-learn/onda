@@ -1,6 +1,7 @@
+import { startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createDraft, deleteDraft, listMyLessons } from '@/features/lessons/services/member-lessons'
-import { callers, draftLesson, share, stored, update, type Callers } from '@/tests/support/onda-db'
+import { callers, draftLesson, lessonTree, share, stored, update, type Callers } from '@/tests/support/onda-db'
 
 let c: Callers
 beforeAll(async () => {
@@ -44,9 +45,9 @@ describe('listMyLessons (E11-REQ-13)', () => {
     if (!r.success) throw new Error('list expected')
     const mine = r.data.filter((l) => [older, newer, shared, theirs, gone].includes(l.id))
     expect(mine).toEqual([
-      { id: shared, title: 'Shared', state: 'waiting' },
-      { id: newer, title: '', state: 'draft' },
-      { id: older, title: 'Older', state: 'draft' },
+      { id: shared, title: 'Shared', state: 'waiting', edition: 1 },
+      { id: newer, title: '', state: 'draft', edition: 1 },
+      { id: older, title: 'Older', state: 'draft', edition: 1 },
     ])
   })
 
@@ -54,6 +55,26 @@ describe('listMyLessons (E11-REQ-13)', () => {
     const draft = await draftLesson({ created_by: c.member.id })
     const r = await listMyLessons(c.other.client, c.other.id)
     expect(r.success && r.data.map((l) => l.id)).not.toContain(draft)
+  })
+})
+
+describe('an update in listMyLessons', () => {
+  it('names its lesson, and is a draft until sent, then waits, then carries the decline', async () => {
+    const t = await lessonTree({ authorId: c.member.id, shared: true, publishedBy: c.admin.id })
+    const started = await startLessonUpdate(c.member.client, c.member.id, t.lessonId)
+    if (!started.success) throw new Error(started.error)
+    const id = started.data.id
+    const row = async () => {
+      const r = await listMyLessons(c.member.client, c.member.id)
+      return r.success ? r.data.find((l) => l.id === id) : undefined
+    }
+    expect(await row()).toMatchObject({ state: 'draft', updates: t.lessonId, edition: 1 })
+    const p_version = (await stored('lessons', { id }))!.version as number
+    await c.member.client.rpc('share_lesson', { p_lesson: id, p_version })
+    expect(await row()).toMatchObject({ state: 'waiting' })
+    await c.admin.client.rpc('decline_lesson', { p_lesson: id, p_version, p_note: 'Fix' })
+    expect(await row()).toMatchObject({ state: 'declined', note: 'Fix' })
+    expect((await deleteDraft(c.member.client, c.member.id, id)).success).toBe(true)
   })
 })
 

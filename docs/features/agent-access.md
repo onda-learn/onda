@@ -3,7 +3,7 @@ title: Agent access
 type: feature
 status: draft
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
 audience: [learner, admin]
 shipped: true
@@ -64,6 +64,7 @@ A connected agent can name its member, their role and the version of Onda.
 | Add a video as a file | [Sending a video file](lesson-media.md#sending-a-video-file) |
 | Add a picture to a slide | [Slide images](lesson-media.md#slide-images) |
 | Share a draft or delete it | [Sharing a lesson](lesson-publication.md#sharing-a-lesson) |
+| Start an update of a shared or published lesson, change it and send it | [Updating a lesson](lesson-publication.md#updating-a-lesson) |
 
 | Work on courses | Rules |
 | --- | --- |
@@ -81,8 +82,8 @@ A connected agent can name its member, their role and the version of Onda.
 | Disable or enable a course | [Disabling a course](courses.md#disabling-a-course) |
 | Delete a course | [Publication and removal](courses.md#publication-and-removal) |
 
-- A member's shared lesson still waits for [review](lesson-publication.md#review).
-- The agent asks its member before it shares or deletes a lesson, and before it publishes, unpublishes or deletes a course, removes a member from one or asks to open one to everyone. The agent of an admin asks before each of these tasks except listing. The member's answer is the approval.
+- A member's shared lesson, and their update of a published one, still wait for [review](lesson-publication.md#review).
+- The agent asks its member before it shares, updates or deletes a lesson, and before it publishes, unpublishes or deletes a course, removes a member from one or asks to open one to everyone. The agent of an admin asks before each of these tasks except listing. The member's answer is the approval.
 - Onda cannot tell an agent's action from the member's own, so it adds no check of its own.
 - An agent cannot try a draft as a learner. The member does that in Onda.
 

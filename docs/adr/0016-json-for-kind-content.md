@@ -27,7 +27,7 @@ A lesson is built from parts that come in kinds. v0.1 has two activity kinds, Vi
 - Each kind needs its own fields. A video needs a source. A single-choice question needs choices.
 - Other records point at a part. An attempt points at a question. Progress points at an activity. A later course quiz will select questions from its lessons.
 - A learner must not read an answer key ([ADR-0011](0011-database-clients.md)).
-- A published lesson never changes ([ADR-0012](0012-lesson-version-and-lock.md)).
+- A published lesson changes only through an update ([ADR-0050](0050-lesson-updates.md)).
 
 ## Decision drivers
 

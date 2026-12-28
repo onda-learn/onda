@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -58,7 +58,7 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 - A number above the size of the pool asks every question.
 - Onda draws the questions at random and asks them in random order.
 - A reload keeps the drawn questions. Opening the quiz again makes a new draw.
-- The author changes the number while the lesson is a draft, by hand or with Mây.
+- The author changes the number by hand, with Mây or through their agent. After sharing, they do so in an [update](lesson-publication.md#updating-a-lesson).
 - An admin who reviews the lesson sees every question and the number.
 
 ## Slides

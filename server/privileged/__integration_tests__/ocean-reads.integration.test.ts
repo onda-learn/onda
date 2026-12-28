@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { deriveOcean } from '@/features/ocean/services/derive-ocean'
 import { readOceanFacts } from '@/server/privileged/ocean-reads'
-import { callers, insert, lessonTree, service, type Callers, type Tree } from '@/tests/support/onda-db'
+import { callers, insert, lessonTree, service, update, type Callers, type Tree } from '@/tests/support/onda-db'
 
 let c: Callers
 
@@ -102,5 +102,18 @@ describe('readOceanFacts', () => {
     expect(await facts(c.suspended)).toEqual({ success: false, error: 'forbidden' })
     expect(await facts(c.removed)).toEqual({ success: false, error: 'forbidden' })
     expect((await facts(c.anon)).success).toBe(false)
+  })
+})
+
+describe('readOceanFacts after a lesson update', () => {
+  it('counts only the steps in use, and marks the completion of a retired one', async () => {
+    const member = (await callers()).member
+    const tree = await finishedLesson(member)
+    await update('lesson_activities', { id: tree.videoId }, { retired_at: new Date().toISOString() })
+
+    const { facts: f, ocean: o } = await ocean(member)
+    expect(f.activityCounts[tree.lessonId]).toBe(1)
+    expect(f.completions.find((x) => x.activityId === tree.videoId)?.retired).toBe(true)
+    expect(o.lessons.map((l) => l.lessonId)).toEqual([tree.lessonId])
   })
 })

@@ -150,7 +150,8 @@
     "slideContinue": "Tiếp tục",
     "leftSlides": "Hãy xem hết slide để hoàn thành bài học.",
     "notReviewed": "Chưa được duyệt",
-    "authorBy": "Tác giả: {name}"
+    "authorBy": "Tác giả: {name}",
+    "updatedSince": "Bài học này đã thay đổi từ lần bạn học xong."
   },
   "quiz": {
     "tag": "Câu {current}/{total}",
@@ -305,7 +306,7 @@
     "confirmBody": "Xóa rồi không lấy lại được.",
     "share": "Chia sẻ",
     "shareTitle": "Chia sẻ bài học này?",
-    "shareBody": "Chia sẻ rồi thì bạn không sửa được nữa.",
+    "shareBody": "Bạn vẫn cập nhật được sau khi chia sẻ. Link không đổi.",
     "notYet": "Chưa chia sẻ được",
     "ruleLessonTitle": "Thêm tên bài học.",
     "ruleLessonGoal": "Thêm mục tiêu.",
@@ -329,7 +330,19 @@
     "remove": "Gỡ",
     "removeTitle": "Gỡ bài học này?",
     "removeBody": "Liên kết sẽ không mở được nữa. Người đã học vẫn giữ tiến độ.",
-    "error": "Chưa làm được. Bạn thử lại nhé."
+    "error": "Chưa làm được. Bạn thử lại nhé.",
+    "update": "Cập nhật bài học",
+    "edition": "Phiên bản {edition}",
+    "updateDraft": "Bản cập nhật, chưa gửi",
+    "updateWaiting": "Bản cập nhật, chờ duyệt",
+    "updateDeclined": "Bản cập nhật bị từ chối: {note}",
+    "updateTitle": "Cập nhật bài học này?",
+    "updateBody": "Người học sẽ thấy phiên bản mới. Tiến độ của họ được giữ nguyên.",
+    "apply": "Cập nhật",
+    "updateDeleteTitle": "Xóa bản cập nhật này?",
+    "updateDeleteBody": "Bài học vẫn giữ như hiện tại.",
+    "updatedNotice": "Đã cập nhật bài học.",
+    "submittedNotice": "Đã gửi duyệt. Người học vẫn thấy phiên bản hiện tại cho đến khi admin duyệt."
   },
   "lessonReview": {
     "listTitle": "Bài học chờ duyệt",
@@ -356,9 +369,12 @@
     "removeBody": "Liên kết sẽ không mở được nữa. Người đã học vẫn giữ tiến độ.",
     "open": "Duyệt bài",
     "error": "Chưa làm được. Bạn thử lại nhé.",
-    "gone": "Đã có người trả lời bài học này.",
+    "gone": "Bài học này không còn chờ duyệt.",
     "revoked": "Bạn không còn quyền duyệt bài học.",
-    "notesPrivate": "Chỉ tác giả và người duyệt bài xem được ghi chú."
+    "notesPrivate": "Chỉ tác giả và người duyệt bài xem được ghi chú.",
+    "update": "Bản cập nhật",
+    "updateNote": "Đây là bản cập nhật của một bài đã xuất bản. Duyệt để thay phiên bản hiện tại.",
+    "changed": "Tác giả vừa sửa bài trong lúc bạn đọc. Hãy đọc lại trước khi trả lời."
   },
   "draft": {
     "share": "Chia sẻ điều bạn biết",

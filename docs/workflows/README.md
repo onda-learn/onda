@@ -3,7 +3,7 @@ title: "Workflows Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-26
+updated: 2026-12-28
 related: [../README.md, ../features/README.md, ../operator-guide/README.md, ../adr/README.md]
 tags: [index, workflows]
 ---
@@ -33,6 +33,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Build a course with an agent](build-course-with-agent.md) | E14 · Have your own AI agent write lessons and build a course | Built |
 | [Share a lesson](share-lesson.md) | E11 · Share a draft by link, copy it or remove it | Built |
 | [Review a shared lesson](review-shared-lesson.md) | E11 · Approve, decline or remove a lesson a member shared | Built |
+| [Update a lesson](update-lesson.md) | E11 · Change a shared or published lesson and keep its link | Built |
 | [Take or resume a lesson](take-lesson.md) | E01 · Follow activities and continue after a break | Built |
 | [Collect a course treasure](collect-treasure.md) | Open a chest and find the treasure again in My Ocean | Built |
 | [Take the course quiz](take-course-quiz.md) | E05 · Go back over a finished course in one quiz | Built |

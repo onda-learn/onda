@@ -606,6 +606,16 @@ export const commands: Command[] = [
     run: callOperation,
   },
   {
+    name: 'lesson update',
+    summary:
+      'Start an update of a lesson you shared or published, or read the one you started. The answer is a draft: save and share it by its own id, or delete it to drop it.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.17.0',
+    operation: { method: 'POST', path: '/lessons/{id}/update' },
+    run: callOperation,
+  },
+  {
     name: 'lesson delete',
     summary: 'Delete a draft.',
     arguments: [lesson],

@@ -76,13 +76,17 @@ export default async function Page({ params, searchParams }: Props) {
       drawId = parsed.data
       questions = drawQuestions(activity.questions, activity.questionsShown, drawId)
     }
-    const may = await mayForLesson(client, memberId, view, questions)
+    // An admin reading a member's update cannot start a run on it, so Mây is not offered there.
+    const theirs = view.preview && !view.isAuthor
+    const may = theirs ? null : await mayForLesson(client, memberId, view, questions)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
-    // A member's own draft is previewed from the draft screen, and the exit goes back there.
-    const exit = view.preview
-      ? { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }
-      : { exitHref: '/lessons' }
+    // A member's own draft is previewed from the draft screen, and an admin previews a member's update from its review.
+    const exit = !view.preview
+      ? { exitHref: '/lessons' }
+      : theirs
+        ? { exitHref: `/lessons/${lessonId}/review`, exitLabel: tr('open') }
+        : { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }
     const preview = view.preview && <StateNotice>{t('preview')}</StateNotice>
     // An admin reaches the review screen from any lesson, and removes a published lesson there (E11-REQ-55).
     const admin = !view.preview && (await isAdminNow(client, memberId))
@@ -97,6 +101,15 @@ export default async function Page({ params, searchParams }: Props) {
       <StateNotice>
         {t(activity.kind === 'video' ? 'leftVideo' : activity.kind === 'slides' ? 'leftSlides' : 'leftQuiz')}
       </StateNotice>
+    )
+    // The news of an update stands in the place of the other notices.
+    const notices = view.updatedSince ? (
+      <StateNotice>{t('updatedSince')}</StateNotice>
+    ) : (
+      <>
+        {preview}
+        {leftNotice}
+      </>
     )
 
     if (activity.kind === 'video') {
@@ -113,9 +126,10 @@ export default async function Page({ params, searchParams }: Props) {
       return withMay(
         <ScreenShell {...exit} width="media">
           {byline}
-          {preview}
-          {leftNotice}
+          {notices}
           <LessonVideoActivity
+            // An update can put another step in this place.
+            key={activity.id}
             lesson={header}
             url={activity.video?.source === 'link' ? activity.video.url : upload.success ? upload.data : null}
             signed={upload.success}
@@ -137,9 +151,9 @@ export default async function Page({ params, searchParams }: Props) {
       return withMay(
         <ScreenShell {...exit}>
           {byline}
-          {preview}
-          {leftNotice}
+          {notices}
           <LessonSlidesActivity
+            key={activity.id}
             lesson={header}
             slides={activity.slides}
             activityId={activity.id}
@@ -159,8 +173,7 @@ export default async function Page({ params, searchParams }: Props) {
     return withMay(
       <ScreenShell {...exit}>
         {byline}
-        {preview}
-        {leftNotice}
+        {notices}
         <ActivityProgress
           current={pos}
           total={n}

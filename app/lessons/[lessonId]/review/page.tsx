@@ -32,6 +32,8 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
           flashcards={found.data.flashcards}
           notes={found.data.notes}
           waiting={found.data.waiting}
+          version={found.data.version}
+          isUpdate={found.data.isUpdate}
           imageUrls={imageUrls}
           actions={{ approve: approveLessonAction, decline: declineLessonAction, remove: removeLessonAsAdminAction }}
           learnerHref={`/lessons/${lessonId}`}

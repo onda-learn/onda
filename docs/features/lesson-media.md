@@ -3,7 +3,7 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
 audience: [learner, admin]
 shipped: true
@@ -64,7 +64,7 @@ An author adds a [video link](#adding-a-video-link) or [file](#sending-a-video-f
 
 A Video can have a transcript. It holds what is said, in time-marked passages, in the lesson's language.
 
-- The transcript belongs to the lesson. It is locked with the lesson when the lesson is shared or published.
+- The transcript belongs to the lesson. After sharing, the author changes it in an [update](lesson-publication.md#updating-a-lesson).
 - A member who can open the lesson can read its transcript.
 - The transcript is the Video's captions in the lesson's language.
 - [Mây](companion.md) reads it to explain the passage a learner is watching.
@@ -94,14 +94,13 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 | First choice | Captions start on, so that a learner without sound can follow at once. Onda takes the learner's interface language, or else the lesson's language. When the Video has neither, captions start off. |
 | Regional variant | A variant, such as British English, counts as its language when the exact one is missing. |
 | Memory | Onda remembers the choice on that device. A Video without the chosen language uses the first choice. The remembered choice stays. |
-| Access | A member who can open the lesson can read its captions in every language. Only the author reads the captions of a draft. |
+| Access | A member who can open the lesson can read its captions in every language. [Who can see a draft](lesson-publication.md#who-can-see-a-draft) decides who reads the captions of a draft. |
 | Timing | A passage shows from its start until the next passage starts. The last one stays one second for every 15 characters, for at least 3 and at most 15 seconds. |
 | Sources | Captions work for YouTube, Vimeo, MP4 and HLS. |
 | Full screen | A video in full screen shows no Onda captions. |
 | Host captions | A video host's own captions are separate. Onda does not control them. |
 
-- Captions in every language are locked with the lesson, because a lesson that learners can open never changes.
-- A shared or [published](lesson-publication.md) lesson takes no new or corrected language.
+- A shared or published lesson takes a new or corrected language through an [update](lesson-publication.md#updating-a-lesson).
 - Onda has no screen to add a caption language. An author adds one [through their agent](#adding-a-transcript-and-captions).
 - Onda translates no captions. The sample lessons bring theirs.
 

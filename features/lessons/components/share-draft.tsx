@@ -21,12 +21,15 @@ export function ShareDraft({
   share,
   unmet,
   hint = true,
+  update = false,
   doneHref = '/profile',
 }: {
   lessonId: string
   share: (id: string) => Promise<Result<ShareOutcome>>
   unmet: PublicationRule[]
   hint?: boolean
+  // The draft updates a shared or published lesson.
+  update?: boolean
   doneHref?: string
 }) {
   const t = useTranslations('myLessons')
@@ -35,6 +38,8 @@ export function ShareDraft({
   const redirectOnLoss = useAccessRedirect()
   const [dialog, setDialog] = useState<'confirm' | PublicationRule[] | null>(null)
   const [error, setError] = useState(false)
+
+  const label = t(update ? 'apply' : 'share')
 
   async function go() {
     setDialog(null)
@@ -66,16 +71,16 @@ export function ShareDraft({
         aria-describedby={hint && unmet.length > 0 ? 'share-wait' : undefined}
         onClick={() => setDialog('confirm')}
       >
-        {t('share')}
+        {label}
       </Button>
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
         <DialogContent className="bg-surface p-5">
           {dialog === 'confirm' ? (
             <>
-              <DialogTitle className="text-lg font-bold">{t('shareTitle')}</DialogTitle>
-              <p className="mt-2 text-base">{t('shareBody')}</p>
+              <DialogTitle className="text-lg font-bold">{t(update ? 'updateTitle' : 'shareTitle')}</DialogTitle>
+              <p className="mt-2 text-base">{t(update ? 'updateBody' : 'shareBody')}</p>
               <div className="mt-4 flex flex-col gap-1">
-                <PrimaryAction onClick={() => void go()}>{t('share')}</PrimaryAction>
+                <PrimaryAction onClick={() => void go()}>{label}</PrimaryAction>
                 <QuietAction onClick={() => setDialog(null)}>{t('cancel')}</QuietAction>
               </div>
             </>

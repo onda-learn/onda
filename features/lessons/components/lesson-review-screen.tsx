@@ -19,21 +19,45 @@ import { Label } from '@/features/shared/components/ui/label'
 import type { Result } from '@/server/result'
 
 export type ReviewActions = {
-  approve: (id: string) => Promise<Result<null>>
-  decline: (id: string, note: string) => Promise<Result<null>>
+  // `version` is the one the admin read.
+  approve: (id: string, version: number) => Promise<Result<null>>
+  decline: (id: string, version: number, note: string) => Promise<Result<null>>
   remove: (id: string) => Promise<Result<null>>
 }
 
 const MAX_NOTE = 500
 
+function ReviewNotices(props: { isUpdate: boolean; changed: boolean; failed: boolean; gone: boolean }) {
+  const t = useTranslations('lessonReview')
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      {props.isUpdate && <StateNotice>{t('updateNote')}</StateNotice>}
+      {props.changed && (
+        <StateNotice tone="warning" alert>
+          {t('changed')}
+        </StateNotice>
+      )}
+      {props.failed && (
+        <StateNotice tone="error" alert>
+          {t('error')}
+        </StateNotice>
+      )}
+      {props.gone && <StateNotice tone="warning">{t('gone')}</StateNotice>}
+    </div>
+  )
+}
+
 // A waiting lesson as a learner reads it, with the correct choice and every explanation of each question, and the
-// admin's three answers: approve, decline with a note, remove after one confirmation.
+// admin's three answers: approve, decline with a note, remove after one confirmation. An update of a published lesson
+// is approved or declined: removing is for lessons.
 export function LessonReviewScreen({
   lesson,
   keys,
   flashcards,
   notes,
   waiting,
+  version,
+  isUpdate = false,
   imageUrls = {},
   actions,
   learnerHref,
@@ -41,12 +65,15 @@ export function LessonReviewScreen({
   deciding = null,
   failed = false,
   lostRight = false,
+  changed = false,
 }: {
   lesson: LessonView
   keys: Record<string, ReviewKey>
   flashcards?: DraftFlashcard[]
   notes?: DraftNote[]
   waiting: boolean
+  version: number
+  isUpdate?: boolean
   imageUrls?: Record<string, string>
   actions: ReviewActions
   learnerHref: string
@@ -55,6 +82,7 @@ export function LessonReviewScreen({
   deciding?: 'decline' | 'remove' | null
   failed?: boolean
   lostRight?: boolean
+  changed?: boolean
 }) {
   const t = useTranslations('lessonReview')
   const draft = useTranslations('draft')
@@ -67,10 +95,12 @@ export function LessonReviewScreen({
   const [gone, setGone] = useState(false)
   const [revoked, setRevoked] = useState(lostRight)
   const [busy, setBusy] = useState(false)
+  const [stale, setStale] = useState(changed)
 
   async function answer(run: () => Promise<Result<null>>) {
     setBusy(true)
     setError(false)
+    setStale(false)
     const result = await run().finally(() => setBusy(false))
     if (result.success) return router.push(backHref)
     // The admin right is gone, not the session.
@@ -81,6 +111,11 @@ export function LessonReviewScreen({
     if (redirectOnLoss(result.error)) return
     // A lesson another admin answered first, or one that is gone, is not a failure to retry.
     if (result.error === 'not_found') return setGone(true)
+    // The author changed it while the admin read: show the current content, and let the admin answer that.
+    if (result.error === 'conflict') {
+      setStale(true)
+      return router.refresh()
+    }
     setError(true)
     setStep(null)
   }
@@ -89,15 +124,9 @@ export function LessonReviewScreen({
   return (
     <>
       <ScreenHeading title={lesson.title} intro={lesson.goal || undefined} />
-      <LessonAuthorNote author={lesson.author} notReviewed={waiting} />
-      <div className="mt-3 flex flex-col gap-3">
-        {error && (
-          <StateNotice tone="error" alert>
-            {t('error')}
-          </StateNotice>
-        )}
-        {gone && <StateNotice tone="warning">{t('gone')}</StateNotice>}
-      </div>
+      {/* The lesson an update replaces is already reviewed. */}
+      <LessonAuthorNote author={lesson.author} notReviewed={waiting && !isUpdate} />
+      <ReviewNotices isUpdate={isUpdate} changed={stale} failed={error} gone={gone} />
 
       <ol className="mt-4 flex flex-col gap-6">
         {lesson.activities.map((a) => (
@@ -169,7 +198,7 @@ export function LessonReviewScreen({
       ) : (
         <Footer>
           {waiting && step !== 'decline' && (
-            <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id))}>
+            <PrimaryAction disabled={busy} onClick={() => void answer(() => actions.approve(lesson.id, version))}>
               {t('approve')}
             </PrimaryAction>
           )}
@@ -178,7 +207,7 @@ export function LessonReviewScreen({
               className="flex flex-col gap-1.5"
               onSubmit={(e) => {
                 e.preventDefault()
-                if (trimmed) void answer(() => actions.decline(lesson.id, trimmed))
+                if (trimmed) void answer(() => actions.decline(lesson.id, version, trimmed))
               }}
             >
               <Label htmlFor={`${ids}-note`}>{t('noteLabel')}</Label>
@@ -204,7 +233,7 @@ export function LessonReviewScreen({
             waiting && <QuietAction onClick={() => setStep('decline')}>{t('decline')}</QuietAction>
           )}
           <QuietAction href={learnerHref}>{t('tryIt')}</QuietAction>
-          <QuietAction onClick={() => setStep('remove')}>{t('remove')}</QuietAction>
+          {!isUpdate && <QuietAction onClick={() => setStep('remove')}>{t('remove')}</QuietAction>}
         </Footer>
       )}
 

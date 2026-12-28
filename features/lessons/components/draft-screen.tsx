@@ -73,7 +73,15 @@ export function DraftScreen({
   }
   return (
     <DraftLayout
-      header={<ShareDraft lessonId={draft.id} share={share} unmet={draft.unmet} hint={!isBlankDraft(draft)} />}
+      header={
+        <ShareDraft
+          lessonId={draft.id}
+          share={share}
+          unmet={draft.unmet}
+          hint={!isBlankDraft(draft)}
+          update={!!draft.updates}
+        />
+      }
       draft={draft}
       items={items}
       actions={actions}

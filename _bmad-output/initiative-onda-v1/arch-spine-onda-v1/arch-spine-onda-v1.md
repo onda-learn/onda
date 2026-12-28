@@ -5,7 +5,7 @@ label: Architecture Spine
 version: 1.2.0
 status: final
 created: 2026-12-21
-updated: 2026-12-22
+updated: 2026-12-28
 sources:
   - ../initiative-onda-v1.md
   - ../prd-onda-v1/prd-onda-v1.md
@@ -228,8 +228,9 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** Each lesson carries one version number. Every draft save sends the version it read and raises it by one.
 - **Rule:** A save with an old version changes nothing and returns `conflict`.
 - **Rule:** Status moves from `draft` to `published` once. No path moves it back.
-- **Rule:** Deleting a lesson is the one write permitted after publication. It sets the soft-delete trio only.
-- **Rule:** RLS permits changes to a lesson and its parts only while the lesson is a draft and the caller is an admin.
+- **Rule:** Deleting a lesson sets the soft-delete trio only.
+- **Rule:** RLS permits changes to a lesson and its parts only while the lesson is a draft and the caller is its author.
+- **Rule:** A shared or published lesson changes only when an update, a draft that names it, is applied ([ADR-0050](../../../docs/adr/0050-lesson-updates.md)).
 - **Rule:** The server validates the publication rules. The publish write carries the version that the server validated.
 - **Rule:** Each activity and each question keeps a stable id. A reorder changes positions only.
 - **Why:** Meets release checks 4 and 8 and publication authority (INV-4). ADR-0009 needs the same version rule for agent edits later.
@@ -476,7 +477,6 @@ Build order: E08, then E02, E03 and E01.
 | Unlinked file cleanup | The worker | The worker ships, or storage use troubles the pilot |
 | Worker, queue, Realtime, ingestion, agent runtime | E04 and later | Companion practice is planned |
 | Groups and audiences beyond one | A later access epic | A second audience is needed |
-| Lesson revisions after publication | PRD OQ-4 | Before lesson revisions |
 | Service worker and offline use | E01 follow-up | Pilot learners report connection loss |
 | Organization settings table for default language and time zone | E06 | Streaks need a day boundary. Until then, environment variables hold them: `ONDA_DEFAULT_LOCALE` and `ONDA_TIME_ZONE`. |
 | Transcoding and adaptive streaming | ADR-0003 | Uploaded files fail on pilot phones |

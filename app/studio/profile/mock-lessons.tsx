@@ -11,9 +11,13 @@ export function MockMyLessons(props: Omit<React.ComponentProps<typeof MyLessons>
       linkOf={() => new URL('/studio/video', window.location.origin).href}
       actions={{
         remove: async () => ok(null),
-        share: async () => ok({ outcome: 'shared' as const }),
+        share: async (id) =>
+          ok({
+            outcome: props.initial.some((l) => l.id === id && l.updates) ? ('updated' as const) : ('shared' as const),
+          }),
         copy: async () => ok({ id: crypto.randomUUID() }),
         removeShared: async () => ok(null),
+        update: async () => ok({ id: crypto.randomUUID() }),
       }}
     />
   )

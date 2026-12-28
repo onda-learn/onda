@@ -27,6 +27,8 @@ export type DraftLabel = { title: string; description: string }
 export type DraftView = {
   id: string
   version: number
+  // The lesson that this draft updates.
+  updates: string | null
   title: string
   goal: string
   slides: Slide[]
@@ -61,7 +63,7 @@ export async function getDraftView(
   if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
   const lesson = await client
     .from('lessons')
-    .select('id, title, goal, version')
+    .select('id, title, goal, version, updates_lesson_id')
     .eq('id', lessonId)
     .eq('created_by', memberId)
     .eq('status', 'draft')
@@ -109,6 +111,7 @@ export async function getDraftView(
   return ok({
     id: lesson.data.id,
     version: lesson.data.version,
+    updates: lesson.data.updates_lesson_id,
     title: lesson.data.title ?? '',
     goal: lesson.data.goal ?? '',
     slides,

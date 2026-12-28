@@ -88,9 +88,20 @@ A learner can learn a finished lesson again at any time.
 - Opening a finished lesson starts it at the first activity. "Learn again" on the summary does the same.
 - Onda keeps no place in a repeat. A learner who leaves it starts at the first activity next time.
 - The lesson stays complete, in every course that holds it.
-- Finishing a video or slides again records nothing, so it does not count as learning that day. A new quiz answer counts.
+- Finishing a video or slides again earns nothing and does not count as learning that day. Onda records only the [version](#when-a-lesson-is-updated) of the lesson. A new quiz answer counts.
 - A Quiz opens with a [new draw](lesson-activities.md#questions-of-a-quiz).
 - My Ocean says what a [repeat](my-ocean.md#the-lesson-summary) earns.
+
+### When a lesson is updated
+
+**Built.** An author can [update](lesson-publication.md#updating-a-lesson) a lesson that members already learned.
+
+- Onda records in which version a member last completed each activity.
+- A member who finished the lesson stays finished, in every course that holds it. They keep their stars and reef pieces, and the update earns nothing.
+- When that member opens the lesson again, Onda says that it changed. The message goes once they complete an activity in the new version.
+- A member who is under way continues in the new version. Activities and questions that did not change still count. A replaced activity is open again.
+- A changed question is a new question. Onda keeps the member's answers to the old one, and asks the old one nowhere.
+- The new version's flashcards enter the [daily review](daily-review.md) of the members who finished the lesson.
 
 ## Who sees learning
 

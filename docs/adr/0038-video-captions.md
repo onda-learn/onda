@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 related: [README.md, 0005-language-and-time.md, 0012-lesson-version-and-lock.md, 0013-video-playback.md, 0016-json-for-kind-content.md, 0035-member-drafts-and-shared-lessons.md, ../data-models/public/lesson-captions.md, ../data-models/public/lesson-activities.md, ../features/lesson-media.md]
 tags: [video, captions, language, accessibility]
 ---
@@ -26,7 +26,7 @@ A Video can show captions in several languages. The [caption rules](../features/
 
 - A Video already stores its transcript: ordered passages with a start time, in the lesson's language. The companion and the lesson search read it.
 - The transcript is one column of the activity. The lesson form will write it.
-- A lesson never changes after it leaves `draft` ([ADR-0035](0035-member-drafts-and-shared-lessons.md)).
+- A lesson changes after it leaves `draft` only through an update ([ADR-0050](0050-lesson-updates.md)).
 - YouTube and Vimeo play in a frame of another host. Onda cannot draw inside it or add its own caption file to it.
 
 ## Decision drivers
@@ -63,7 +63,7 @@ We will store added languages in `lesson_captions` and draw every caption below 
 1. The caption track in the lesson's language is the activity's `transcript`. It is stored nowhere else.
 2. `lesson_captions` holds one row for each other language of a Video, with passages in the transcript's shape and limits.
 3. The database refuses a track in the lesson's language. It also refuses to change a lesson's language to that of one of its tracks.
-4. A track is a part of the lesson. It has the read and write rules of the other parts, so it locks with the lesson. The database refuses a track outside a draft from every writer, the server included.
+4. A track is a part of the lesson. It has the read and write rules of the other parts, so it locks with the lesson. The database refuses a track outside a draft from every writer, the server included. The one exception is an applied [update](0050-lesson-updates.md).
 
 ### Reading and drawing
 
@@ -82,7 +82,7 @@ We will store added languages in `lesson_captions` and draw every caption below 
 
 ### Harder
 
-- A new or corrected caption language on a shared or published lesson needs a copy of the lesson.
+- A new or corrected caption language on a shared or published lesson needs an update of the lesson ([ADR-0050](0050-lesson-updates.md)).
 - Code that copies a lesson must copy its caption tracks.
 - A video in full screen shows no Onda captions.
 - The choice does not follow a learner to another device.

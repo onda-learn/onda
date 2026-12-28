@@ -3,12 +3,12 @@ title: "ADR-0012: Version the lesson as one aggregate and lock it on publication
 type: adr
 id: ADR-0012
 template: decision-record
-version: 1.4.0
+version: 1.5.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-23
-related: [README.md, 0009-agent-workspace.md, 0010-member-rights.md, 0011-database-clients.md, 0016-json-for-kind-content.md, 0017-soft-delete.md, ../features/lesson-publication.md, ../features/lesson-activities.md, ../workflows/publish-lesson.md]
+updated: 2026-12-28
+related: [README.md, 0009-agent-workspace.md, 0010-member-rights.md, 0011-database-clients.md, 0016-json-for-kind-content.md, 0017-soft-delete.md, 0050-lesson-updates.md, ../features/lesson-publication.md, ../features/lesson-activities.md, ../workflows/publish-lesson.md]
 tags: [lessons, publication, versioning, concurrency]
 ---
 
@@ -25,6 +25,8 @@ tags: [lessons, publication, versioning, concurrency]
 [ADR-0035](0035-member-drafts-and-shared-lessons.md) replaces decisions 4 and 5: a draft belongs to its author, and a lesson locks when it is shared or published.
 
 [ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decision 6 for the structural rules: the database function checks them too.
+
+[ADR-0050](0050-lesson-updates.md) settles revisions: an author updates a shared or published lesson through a draft.
 
 ## Context
 

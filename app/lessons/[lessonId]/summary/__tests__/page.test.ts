@@ -119,7 +119,7 @@ it('still leads to the next lesson when the rewards cannot be read', async () =>
 })
 
 it('leads a preview Home, earns nothing and exits to the draft', async () => {
-  reads.openLesson.mockResolvedValue(opened({ preview: true, completed: [] }))
+  reads.openLesson.mockResolvedValue(opened({ preview: true, isAuthor: true, completed: [] }))
   const html = await show()
   expect(primary(html)).toContain('href="/"')
   expect(html).toContain('href="/lessons/a/draft"')
@@ -159,4 +159,9 @@ it('leaves only the chest out when the treasures cannot be read', async () => {
   expect(html).not.toContain('/ocean/treasures/')
   expect(primary(html)).toContain('href="/lessons/b"')
   expect(html).toContain(en.summary.rewardLesson)
+})
+
+it('sends an admin who previews a member’s update back to its review', async () => {
+  reads.openLesson.mockResolvedValue(opened({ preview: true, isAuthor: false, completed: [] }))
+  expect(await show()).toContain('href="/lessons/a/review"')
 })
