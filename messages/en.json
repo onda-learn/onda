@@ -305,7 +305,7 @@
     "confirmBody": "This can’t be undone.",
     "share": "Share",
     "shareTitle": "Share this lesson?",
-    "shareBody": "It can’t change after you share it.",
+    "shareBody": "After you share it, only the number of quiz questions per visit can change.",
     "notYet": "Not ready to share",
     "ruleLessonTitle": "Add a title.",
     "ruleLessonGoal": "Add a goal.",

@@ -3,7 +3,7 @@ title: Publish a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-24
+updated: 2026-12-28
 description: "How an admin checks their own draft in preview and publishes it by sharing it."
 audience: [admin]
 shipped: true
@@ -29,7 +29,7 @@ A draft belongs to its author. An admin does not publish another member's draft.
 2. The admin plays each video and checks each quiz, including the feedback for incorrect answers.
 3. The admin confirms that the material is suitable for the intended audience.
 4. The admin [shares](share-lesson.md) the lesson.
-5. Onda checks the publication rules and the admin right. It locks the lesson against edits and publishes it. Every member can now open it.
+5. Onda checks the publication rules and the admin right. It locks the lesson, except for [how many questions its quiz asks](../features/lesson-activities.md#changing-the-number-after-sharing), and publishes it. Every member can now open it.
 6. An invited member opens the lesson on a phone without joining a course.
 
 ## Sequence
@@ -55,7 +55,7 @@ The member can [start learning](take-lesson.md).
 
 - Check that the member cannot open drafts.
 - Check that the member cannot read the notes.
-- Check that the admin cannot edit the published lesson.
+- Check that the admin cannot edit any other part of the published lesson.
 
 ## Failures
 

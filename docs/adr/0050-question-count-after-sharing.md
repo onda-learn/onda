@@ -38,6 +38,7 @@ The server decides that a Quiz is complete from the attempts and the present num
 | --- | --- | --- |
 | **One function for the number, and the visit's number in its link** | The lock and its policies stay as they are. No table. | The browser says how many questions its visit asked. |
 | A policy that lets the author update a shared Quiz | No function | A policy cannot limit the write to one field of `content`. |
+| Sign the visit's number in the link | The server still decides the number. | A signature to make and check on every answer, for a Quiz with no pass mark |
 | Store the start of each visit | The server knows the number of each visit | A table and its cleanup, for a rare change |
 | Extend a visit when the number rises | Nothing new in the link | The learner's quiz grows while they take it. |
 
@@ -45,13 +46,12 @@ The server decides that a Quiz is complete from the attempts and the present num
 
 We will change the number through one Postgres function, and keep a visit's number in its link.
 
-1. [`public.set_questions_shown`](../data-models/public/lessons.md#functions) is the only path that changes a part of a shared or published lesson. It checks in current rows that the caller is the active author.
+1. [`public.set_questions_shown`](../data-models/public/lessons.md#functions) is the only path that changes a part of a shared or published lesson. It checks in current rows that the caller [may change the number](../features/lesson-activities.md#changing-the-number-after-sharing).
 2. It raises the lesson's `version`, because the version covers every part.
 3. It takes no version from the caller. It sets one value, so the last write wins and no other change is lost.
 4. The link of a visit carries the number of questions beside the draw. A link without a valid number uses the present one.
-5. An answer sends the visit's number. The Quiz is complete when the learner has answered that many different questions, or the present number when that is lower, or the whole pool when that is lower still.
+5. An answer sends the visit's number as `visitCount`. The server takes the lowest of `visitCount`, the present number and the size of the pool. [Learning progress](../features/learning-progress.md) holds the completion rule.
 6. The course quiz keeps no number in its link. It completes no Quiz, because the course is already finished.
-7. The public API and the command-line tool serve the change. No screen does yet.
 
 ## Consequences
 
@@ -62,7 +62,7 @@ We will change the number through one Postgres function, and keep a visit's numb
 
 ### Harder
 
-- A learner can edit the number in the link and complete a Quiz with fewer answers. The server already trusts the browser for the end of a video, and a Quiz has no pass mark.
+- A learner can edit the number in the link and complete any Quiz with one answer. The server already trusts the browser for the end of a video, and a Quiz has no pass mark.
 - A change can alter a course quiz that is under way.
 
 ## Confirmation

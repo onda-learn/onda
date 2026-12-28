@@ -81,7 +81,7 @@ What a good save holds:
 
 Ask the person first, each time, and name the lesson. Their yes covers that lesson only. "Write it and share it" is not a yes yet: they have not seen the draft. Ask when it is ready.
 
-- `onda lesson share <id>` locks the lesson for good. Say so when you ask. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
+- `onda lesson share <id>` locks the lesson for good, except for how many questions its quiz asks. Say so when you ask. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
 
 A shared or published lesson does not change, except for how many questions its quiz asks. For any other correction, tell the person to copy it into a new draft in Onda.
