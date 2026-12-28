@@ -79,16 +79,18 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 - A learner with no completed activity starts at the first.
 - If only later activities are complete, resuming opens the first incomplete one.
 
+[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
+
 ### Learning a lesson again
 
 A learner can learn a finished lesson again at any time.
 
 - Opening a finished lesson starts it at the first activity. "Learn again" on the summary does the same.
+- Onda keeps no place in a repeat. A learner who leaves it starts at the first activity next time.
 - The lesson stays complete, in every course that holds it.
-- A Quiz makes a new draw. Onda keeps each new answer with the earlier ones.
+- Finishing a video or slides again records nothing, so it does not count as learning that day. A new quiz answer counts.
+- A Quiz opens with a [new draw](lesson-activities.md#questions-of-a-quiz).
 - My Ocean says what a [repeat](my-ocean.md#the-lesson-summary) earns.
-
-[Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
 
 ## Who sees learning
 
