@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-28
 related: [README.md, 0010-member-rights.md, 0011-database-clients.md, 0012-lesson-version-and-lock.md, 0017-soft-delete.md, ../data-models/public/lessons.md, ../features/lesson-publication.md]
 tags: [lessons, publication, permissions, sharing]
 ---
@@ -20,7 +20,7 @@ tags: [lessons, publication, permissions, sharing]
 
 It replaces decisions 4 and 5 of [ADR-0012](0012-lesson-version-and-lock.md) and decision 7 of [ADR-0010](0010-member-rights.md), where only an admin changes a draft and a lesson is a draft or published.
 
-[ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decisions 7 and 9.
+[ADR-0044](0044-member-courses-and-lesson-readers.md) replaces decisions 7 and 9. [ADR-0050](0050-question-count-after-sharing.md) adds one exception to decision 8.
 
 ## Context
 

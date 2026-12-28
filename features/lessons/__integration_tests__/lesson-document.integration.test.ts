@@ -1,10 +1,12 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { PUT as questionsShownRoute } from '@/app/api/v1/lessons/[id]/questions-shown/route'
 import { GET as showRoute, PUT as saveRoute } from '@/app/api/v1/lessons/[id]/route'
 import {
   createLesson,
   deleteLesson,
   readLesson,
   saveLesson,
+  setQuestionsShown,
   shareOwnLesson,
 } from '@/features/lessons/services/lesson-document'
 import { pageMyLessons } from '@/features/lessons/services/member-lessons'
@@ -460,6 +462,127 @@ describe('sharing and deleting', () => {
     expect(await remove(c.other, id)).toEqual({ success: false, error: 'not_found' })
     expect(await remove(c.member, id)).toEqual({ success: true, data: {} })
     expect(await read(c.member, id)).toEqual({ success: false, error: 'not_found' })
+  })
+})
+
+describe('changing how many questions a quiz asks', () => {
+  const change = (who: Caller, id: string, count: number) => setQuestionsShown(who.client, who.id, id, count)
+  const rpc = (who: Caller, id: string, count: number | null) =>
+    who.client.rpc('set_questions_shown', { p_lesson: id, p_count: count as number })
+  const put = async (who: Caller, id: string, body: unknown) => {
+    const { data: session } = await who.client.auth.getSession()
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (session.session) headers.Authorization = `Bearer ${session.session.access_token}`
+    const url = `http://onda.test/api/v1/lessons/${id}/questions-shown`
+    const request = new Request(url, { method: 'PUT', headers, body: JSON.stringify(body) })
+    const response = await questionsShownRoute(request, { params: Promise.resolve({ id }) })
+    return [response.status, await response.json()] as const
+  }
+  const published = () => lessonTree({ authorId: c.member.id, publishedBy: c.admin.id })
+  const rows = async (table: string, column: string, id: string) => {
+    const { data: found, error } = await service.from(table).select().eq(column, id)
+    if (error) throw new Error(`rows ${table}: ${error.message}`)
+    return found as Any[]
+  }
+  // Every column of the lesson and its parts, except the ones a change may write.
+  const snapshot = async (lessonId: string) => {
+    const tables = ['lesson_activities', 'quiz_questions', 'quiz_question_keys', 'lesson_sources', 'lesson_flashcards']
+    const read = await Promise.all([
+      rows('lessons', 'id', lessonId),
+      ...tables.map((t) => rows(t, 'lesson_id', lessonId)),
+    ])
+    // The replacer drops these keys at any depth.
+    const written = ['updated_at', 'updated_by', 'version', 'questions_shown']
+    const drop = (key: string, value: unknown) => (written.includes(key) ? undefined : value)
+    return read.map((table) =>
+      table
+        .map((row) => JSON.parse(JSON.stringify(row, drop)) as Any)
+        .sort((x, y) => String(x.id ?? x.question_id).localeCompare(String(y.id ?? y.question_id))),
+    )
+  }
+
+  it.each(['shared', 'published'])(
+    'changes every Quiz of a %s lesson of the author, and nothing else',
+    async (state) => {
+      const t = state === 'shared' ? await lessonTree({ authorId: c.member.id, shared: true }) : await published()
+      await insert('lesson_activities', { lesson_id: t.lessonId, kind: 'quiz', position: 3 })
+      const before = await snapshot(t.lessonId)
+      const { version } = data(await read(c.member, t.lessonId))
+
+      expect(await change(c.member, t.lessonId, 20)).toEqual({ success: true, data: { questionsShown: 20 } })
+
+      const after = data(await read(c.member, t.lessonId))
+      expect(after.version).toBe(version + 1)
+      const quizzes = (after.activities as Any[]).filter((a) => a.kind === 'quiz')
+      expect(quizzes.map((a) => a.questionsShown)).toEqual([20, 20])
+      expect(await snapshot(t.lessonId)).toEqual(before)
+    },
+  )
+
+  it('refuses every other member, a draft and a deleted lesson', async () => {
+    const t = await published()
+    const before = await stored('lessons', { id: t.lessonId })
+    for (const who of [c.other, c.admin]) {
+      expect(await change(who, t.lessonId, 2)).toEqual({ success: false, error: 'not_found' })
+      expect((await rpc(who, t.lessonId, 2)).error?.code).toBe('ON020')
+    }
+    expect((await rpc(c.anon, t.lessonId, 2)).error?.code).toBe('42501')
+    expect((await put(c.anon, t.lessonId, { questionsShown: 2 }))[0]).toBe(401)
+    expect(await stored('lessons', { id: t.lessonId })).toEqual(before)
+
+    const id = await draft()
+    expect(await change(c.member, id, 2)).toEqual({
+      success: false,
+      error: 'conflict',
+      issues: [{ field: 'id', message: 'This lesson is a draft. Save questionsShown in its Quiz instead.' }],
+    })
+    expect((await rpc(c.member, id, 2)).error?.code).toBe('ON020')
+
+    const gone = await lessonTree({ authorId: c.member.id, publishedBy: c.admin.id, deleted: true })
+    expect(await change(c.member, gone.lessonId, 2)).toEqual({ success: false, error: 'not_found' })
+    expect((await rpc(c.member, gone.lessonId, 2)).error?.code).toBe('ON020')
+
+    const theirs = await lessonTree({ authorId: c.suspended.id, publishedBy: c.admin.id })
+    expect((await rpc(c.suspended, theirs.lessonId, 2)).error?.code).toBe('ON022')
+    expect((await put(c.suspended, theirs.lessonId, { questionsShown: 2 }))[0]).toBe(401)
+    expect(await stored('lessons', { id: theirs.lessonId })).toMatchObject({ version: 1 })
+  })
+
+  it('takes 1 to 20 only, at the function and over the public address', async () => {
+    const t = await published()
+    for (const count of [0, 21, null]) expect((await rpc(c.member, t.lessonId, count)).error?.code).toBe('ON041')
+    for (const body of [
+      { questionsShown: 0 },
+      { questionsShown: 21 },
+      { questionsShown: 1.5 },
+      { questionsShown: 2, title: 'Late' },
+    ])
+      expect((await put(c.member, t.lessonId, body))[0]).toBe(422)
+    expect(await stored('lessons', { id: t.lessonId })).toMatchObject({ version: 1 })
+    expect(await put(c.member, t.lessonId, { questionsShown: 1 })).toEqual([
+      200,
+      { success: true, data: { questionsShown: 1 } },
+    ])
+  })
+
+  it('opens no direct write of the author on a published lesson', async () => {
+    const t = await published()
+    const before = await snapshot(t.lessonId)
+    const own = c.member.client
+    for (const q of [
+      own
+        .from('lesson_activities')
+        .update({ content: { questions_shown: 5 } })
+        .eq('id', t.quizId)
+        .select(),
+      own.from('quiz_questions').update({ position: 9 }).eq('id', t.questionId).select(),
+      own.from('quiz_question_keys').update({ key: {} }).eq('question_id', t.questionId).select(),
+    ]) {
+      const { data: changed, error } = await q
+      expect(error ? [] : changed).toEqual([])
+    }
+    expect(await snapshot(t.lessonId)).toEqual(before)
+    expect((await stored('lesson_activities', { id: t.quizId }))!.content).not.toHaveProperty('questions_shown')
   })
 })
 

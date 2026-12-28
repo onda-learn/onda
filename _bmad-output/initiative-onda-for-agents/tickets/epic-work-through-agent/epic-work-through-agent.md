@@ -100,7 +100,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **E14-REQ-42 — What it lacks:** WHEN the author's tool asks, the API shall name each publication rule that the saved draft does not meet.
 - **E14-REQ-43 — Share:** WHEN the author's tool shares a draft that meets every publication rule, the API shall lock it and return its status and link.
 - **E14-REQ-44 (OKR-8) — Refused share:** IF a draft breaks a publication rule, THEN the API shall refuse to share it and name each unmet rule.
-- **E14-REQ-45 — Locked lesson:** IF a tool changes a shared or published lesson, THEN the API shall refuse the change.
+- **E14-REQ-45 — Locked lesson:** IF a tool changes a shared or published lesson, THEN the API shall refuse the change. The author's change of how many questions its quiz asks is the one exception (ADR-0050).
 - **E14-REQ-46 — Delete a draft:** WHEN the author's tool deletes a draft, the API shall delete it.
 - **E14-REQ-47 — Another member's draft:** IF a tool asks for another member's draft, THEN the API shall answer that it is not found.
 - **E14-REQ-48 — Ask first:** The skill shall tell the agent to ask its member before it shares or deletes a lesson.

@@ -3,7 +3,7 @@ title: Agent access
 type: feature
 status: draft
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
 audience: [learner, admin]
 shipped: true
@@ -64,6 +64,7 @@ A connected agent can name its member, their role and the version of Onda.
 | Add a video as a file | [Sending a video file](lesson-media.md#sending-a-video-file) |
 | Add a picture to a slide | [Slide images](lesson-media.md#slide-images) |
 | Share a draft or delete it | [Sharing a lesson](lesson-publication.md#sharing-a-lesson) |
+| Change how many questions the quiz of a shared or published lesson asks | [Changing the number after sharing](lesson-activities.md#changing-the-number-after-sharing) |
 
 | Work on courses | Rules |
 | --- | --- |

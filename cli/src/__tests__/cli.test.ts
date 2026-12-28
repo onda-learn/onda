@@ -152,6 +152,7 @@ describe('commands', () => {
       'lesson show',
       'lesson save',
       'lesson share',
+      'lesson questions',
       'lesson delete',
       'lesson placeable',
       'course list',
@@ -177,7 +178,8 @@ describe('commands', () => {
       'file send',
     ])
     for (const command of list) {
-      expect(command).toMatchObject({ summary: expect.any(String), since: '0.13.0' })
+      const since = command.name === 'lesson questions' ? '0.17.0' : '0.13.0'
+      expect(command).toMatchObject({ summary: expect.any(String), since })
       expect(command.arguments).toBeInstanceOf(Array)
       expect(command.options).toBeInstanceOf(Array)
       expect(command.run).toBeUndefined()
@@ -925,6 +927,33 @@ describe('lesson', () => {
     expect(code).toBe(0)
     expect(out).toEqual({ done: true })
     expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
+  })
+
+  const release = (version: string) => ({ 'GET /api/health': () => ({ body: { version } }) })
+
+  it.each(['1', '20'])('sends %s questions as a number', async (count) => {
+    const route = 'PUT /api/v1/lessons/l1/questions-shown'
+    const one = await signedIn({ ...release('0.17.0'), [route]: (s) => data(s.body) })
+    const { code, out } = await onda('lesson', 'questions', 'l1', '--count', count)
+    expect(code).toBe(0)
+    expect(out).toEqual({ questionsShown: Number(count) })
+    expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, out]])
+  })
+
+  it.each([undefined, '0', '21', '1.5', 'abc', '', '1e1', ' 3'])('asks nothing for --count %j', async (count) => {
+    const one = await signedIn(release('0.17.0'))
+    const { code, out } = await onda('lesson', 'questions', 'l1', ...(count === undefined ? [] : ['--count', count]))
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'usage', message: 'lesson questions needs --count <1-20>.' })
+    expect(one.seen).toEqual([])
+  })
+
+  it('does not set the number on an older installation', async () => {
+    const one = await signedIn(release('0.16.0'))
+    const { code, out } = await onda('lesson', 'questions', 'l1', '--count', '3')
+    expect(code).toBe(3)
+    expect(out.message).toContain('0.17.0')
+    expect(calls(one)).toEqual([])
   })
 
   it('saves the input, with the text of a named file', async () => {

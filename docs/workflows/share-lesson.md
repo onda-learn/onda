@@ -3,7 +3,7 @@ title: Share a lesson
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-24
+updated: 2026-12-28
 description: "How a member shares a draft by link, and how the author copies or removes the shared lesson."
 audience: [learner, admin]
 shipped: true
@@ -30,7 +30,7 @@ Sign in as an active member who has a [draft](prepare-lesson-with-may.md) that m
    - Every rule is met: the lesson now waits for review.
 4. The author selects Copy link or Send link.
 5. Another member opens the link. Onda adds them to the lesson's readers, and they learn the lesson. It shows "Not reviewed yet" with the author's name and picture.
-6. To change the lesson, the author selects "Copy to a new draft". They correct the copy and share it. The copy has a new link.
+6. To change the lesson, except for [how many questions its quiz asks](../features/lesson-activities.md#changing-the-number-after-sharing), the author selects "Copy to a new draft". They correct the copy and share it. The copy has a new link.
 7. To withdraw the lesson, the author selects Remove and confirms.
 
 ## Sequence

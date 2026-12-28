@@ -40,7 +40,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | Video | Playback reaches the end. |
 | Slides | The learner reaches the last slide. |
-| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. |
+| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. When the author [raised the number](lesson-activities.md#changing-the-number-after-sharing) during the visit, the number at its start counts. |
 | Lesson | Every activity is complete. |
 
 A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.

@@ -54,7 +54,13 @@ const stale = () =>
       message: 'The draft changed since you read it. Read the lesson again and save with its version.',
     },
   ])
-const locked = () => fail('conflict', [{ field: 'id', message: 'A shared or published lesson does not change.' }])
+const locked = () =>
+  fail('conflict', [
+    {
+      field: 'id',
+      message: 'A shared or published lesson does not change, except for how many questions its quiz asks.',
+    },
+  ])
 
 function unavailable(where: string, error: { code?: string }): Result<never> {
   // A code only: an error message can hold row data.
@@ -300,4 +306,25 @@ export async function deleteLesson(client: Client, memberId: string, lessonId: s
   if (own.data.status !== 'draft') return locked()
   const deleted = await deleteDraft(client, memberId, lessonId)
   return deleted.success ? ok({}) : deleted
+}
+
+// The one change that a shared or published lesson takes (ADR-0050).
+export async function setQuestionsShown(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  count: number,
+): Promise<Result<{ questionsShown: number }>> {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (!own.success) return own
+  if (own.data.status === 'draft')
+    return fail('conflict', [
+      { field: 'id', message: 'This lesson is a draft. Save questionsShown in its Quiz instead.' },
+    ])
+  const { error } = await client.rpc('set_questions_shown', { p_lesson: lessonId, p_count: count })
+  if (!error) return ok({ questionsShown: count })
+  if (error.code === sqlstates.lessonMoveNotFound) return fail('not_found')
+  if (error.code === sqlstates.lessonMoveForbidden) return fail('forbidden')
+  if (error.code === sqlstates.questionCountInvalid) return fail('invalid')
+  return unavailable('questions shown', error)
 }

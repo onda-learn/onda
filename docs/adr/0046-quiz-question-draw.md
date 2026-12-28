@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-28
 related: [README.md, 0043-course-quiz-draw.md, 0012-lesson-version-and-lock.md, 0016-json-for-kind-content.md, ../features/lesson-activities.md, ../features/courses.md, ../features/learning-progress.md, ../data-models/public/lesson-activities.md, ../data-models/public/question-attempts.md]
 tags: [quiz, lessons, courses]
 ---
@@ -19,6 +19,8 @@ tags: [quiz, lessons, courses]
 **Accepted** by Lưu Trọng Hiếu on 2026-12-25.
 
 It replaces [ADR-0043](0043-course-quiz-draw.md), which drew one whole Quiz from each lesson of a course.
+
+[ADR-0050](0050-question-count-after-sharing.md) adds the number of questions to the link of decision 1, and changes decision 5.
 
 ## Context
 

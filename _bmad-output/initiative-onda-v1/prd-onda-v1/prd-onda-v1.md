@@ -5,7 +5,7 @@ label: Initiative PRD
 version: 1.16.0
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 sources:
   - ../../brief-onda/brief-onda.md
   - ../../../docs/research/synthesis/README.md
@@ -425,7 +425,7 @@ In scope:
 - **Images.** Mây generates an image for a slide on request, and the author can upload one. Each image has a text description. With no image model configured, Onda offers upload only.
 - **Sharing.** The author shares the lesson. It locks, gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. It counts like any lesson for progress, stars and review.
 - **Review.** An admin approves or declines, with a note on a decline. An approved lesson is published to every member. A declined lesson stays reachable by its link. Sharing an admin's own lesson publishes it.
-- **After sharing.** A shared or published lesson does not change. Its author copies it into a new draft, and can remove their own shared lesson. An admin can remove any lesson.
+- **After sharing.** A shared or published lesson does not change, except that its author can change how many questions its quiz asks. For any other correction, the author copies it into a new draft. The author can remove their own shared lesson. An admin can remove any lesson.
 
 Mây never shares, publishes or removes a lesson (INV-9). Check that a member cannot read another member's draft, and cannot approve a lesson (INV-4). Check that a shared lesson opens by its link for another member and appears in no list until approved. Check that slide text holding HTML shows as text.
 Moves time to share (OKR-3) and trust (OKR-7). Supports voluntary contribution (OKR-2). Uses the companion (E10), publication (E03) and standalone learning (E01).

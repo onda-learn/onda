@@ -120,7 +120,7 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   await expect(page.getByText('Dùng câu hỏi đóng để xác nhận')).toBeVisible()
 
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   const first = page.getByRole('heading', { level: 1 })
   await expect(first).toBeFocused()
   const prompt = await first.innerText()
@@ -155,18 +155,18 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
 
   // Free order from the bar, and no summary while an activity is incomplete.
   await page.getByRole('link', { name: m('lesson.openActivity').replace('{n}', '4') }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   await expect(page.getByText('Question 1 of 1')).toBeVisible()
   await page.goto(`/lessons/${id}/summary`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?left=1$`))
   await expect(page.getByRole('status').filter({ hasText: m('lesson.leftVideo') })).toBeVisible()
   await page.getByRole('link', { name: m('lesson.startQuiz'), exact: false }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}&n=\\d+$`))
 
   // Video 3 was left unwatched: finish it, then the last quiz, then the summary.
   await page.goto(`/lessons/${id}/3`)
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/4\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   await choice(page, 'What got in the way of the deadline').click()
   await check(page).click()
   await expect(page.getByText(m('quiz.correctTitle'))).toBeVisible()
@@ -248,7 +248,7 @@ test('the video states: loading, error with Retry, save failed with Retry saving
   expect(await progressOf(who.id)).toEqual([])
   await page.unroute('**/*')
   await page.getByRole('button', { name: m('quiz.retrySave') }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   expect(await progressOf(who.id)).toHaveLength(1)
 })
 
@@ -319,7 +319,7 @@ test('Continue opens the next question when a background read fails under it (BU
   await choice(page, 'Right').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&q=2$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+&q=2$`))
   await expect(page.getByText('Question 2 of 2')).toBeVisible()
   await expect(title).not.toHaveText(prompt)
 })
@@ -419,7 +419,7 @@ test('Continue that returns to a skipped video says what is left (skipped video 
   await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await page.getByRole('link', { name: new RegExp(m('lesson.startQuiz')) }).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/3\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   await choice(page, '^A').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
@@ -445,7 +445,7 @@ test('the progress bar tells the current segment from completed and upcoming one
   await signInAs(page, who)
   await page.goto(`/lessons/${id}/1`)
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   const colour = (n: number) =>
     page
       .getByRole('link', { name: m('lesson.openActivity').replace('{n}', String(n)) })

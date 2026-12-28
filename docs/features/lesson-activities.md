@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -59,7 +59,19 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 - Onda draws the questions at random and asks them in random order.
 - A reload keeps the drawn questions. Opening the quiz again makes a new draw.
 - The author changes the number while the lesson is a draft, by hand or with Mây.
+- After sharing, the author can still [change the number](#changing-the-number-after-sharing).
 - An admin who reviews the lesson sees every question and the number.
+
+### Changing the number after sharing
+
+**Built.** The author can change how many questions the quiz of their shared or published lesson asks. They do it through [their own agent](agent-access.md) or the command-line tool. Onda has no screen for it yet.
+
+- Only the author changes the number. An admin cannot change it on another member's lesson.
+- Nothing else in the lesson changes. The questions, the choices and the correct answers stay locked.
+- The next visit asks the new number. A visit under way keeps the number it opened with.
+- Members keep their answers and their completed quizzes, whether the number goes up or down.
+- When a lesson has several quizzes, all of them take the new number.
+- The [course quiz](courses.md#the-draw) follows the new number at once, even for a learner who is taking it.
 
 ## Slides
 

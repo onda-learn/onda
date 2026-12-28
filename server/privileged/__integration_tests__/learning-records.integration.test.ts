@@ -80,9 +80,12 @@ const answer = (
   q: Fixture['questions'][number],
   choiceId: string,
   attemptId = crypto.randomUUID(),
-) => scoreAnswer({ member: who.client, service }, who.id, { attemptId, questionId: q.id, choiceId })
-const finish = (who: Callers['member'], activityId: string) =>
-  completeActivity({ member: who.client, service }, who.id, { activityId })
+  visitCount?: number,
+) => scoreAnswer({ member: who.client, service }, who.id, { attemptId, questionId: q.id, choiceId, visitCount })
+const finish = (who: Callers['member'], activityId: string, visitCount?: number) =>
+  completeActivity({ member: who.client, service }, who.id, { activityId, visitCount })
+const setShown = (quizId: string, shown: number) =>
+  update('lesson_activities', { id: quizId }, { content: { questions_shown: shown } })
 
 beforeAll(async () => {
   c = await callers()
@@ -237,6 +240,54 @@ describe('completeActivity', () => {
     expect(await finish(c.member, f.quizId)).toEqual({ success: false, error: 'conflict' })
     await answer(c.member, f.questions[1]!, f.questions[1]!.right)
     expect(await finish(c.member, f.quizId)).toEqual({ success: true, data: { saved: true } })
+  })
+})
+
+describe('a number of questions that changes during a visit (ADR-0050)', () => {
+  const first = (f: Fixture, who: Callers['member'], visitCount?: number) =>
+    answer(who, f.questions[0]!, f.questions[0]!.right, crypto.randomUUID(), visitCount)
+
+  it('completes on the number the visit opened with after the number rose', async () => {
+    const f = await fixture(c.admin.id)
+    await setShown(f.quizId, 3)
+    const who = await newCaller()
+    await first(f, who)
+    expect(await progress(who.id, f.lessonId)).toEqual([])
+    await first(f, who, 1)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('completes at the next answer after the number fell', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 3)
+    const who = await newCaller()
+    await setShown(f.quizId, 1)
+    await first(f, who, 3)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('does not let a larger visit number raise the requirement', async () => {
+    const f = await fixture(c.admin.id)
+    const who = await newCaller()
+    await first(f, who, 2)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('keeps a completed Quiz completed after the number rose', async () => {
+    const f = await fixture(c.admin.id)
+    const who = await newCaller()
+    await first(f, who)
+    await setShown(f.quizId, 3)
+    await first(f, who)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('retries a save with the number of the visit', async () => {
+    const f = await fixture(c.admin.id)
+    const who = await newCaller()
+    await setShown(f.quizId, 3)
+    await first(f, who)
+    expect(await finish(who, f.quizId)).toEqual({ success: false, error: 'conflict' })
+    expect(await finish(who, f.quizId, 1)).toEqual({ success: true, data: { saved: true } })
   })
 })
 

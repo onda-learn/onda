@@ -40,7 +40,7 @@ A member with something to pass on has a lesson that colleagues can learn the sa
 | Sharing | The author shares a draft. The lesson locks, gets a link and enters the admins' review list. Any member with the link learns it. It carries a "not reviewed" mark and appears in no list or search. |
 | Review | An admin approves or declines a shared lesson, with a note on a decline. An approved lesson is published: every member finds it. A declined lesson stays reachable by its link. |
 | An admin's own lesson | Sharing it publishes it. |
-| Corrections | A shared or published lesson does not change. Its author copies it into a new draft. |
+| Corrections | A shared or published lesson does not change, except for how many questions its quiz asks (ADR-0050). For any other correction, its author copies it into a new draft. |
 | Removal | The author removes their own shared lesson. An admin removes any lesson. |
 | Learning records | A shared lesson counts like any lesson for progress, stars and review. The author's preview saves nothing. |
 | Author name | A member-made lesson shows its author's display name and avatar. |

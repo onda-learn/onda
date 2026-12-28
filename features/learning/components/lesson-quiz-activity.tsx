@@ -20,6 +20,8 @@ type Props = {
   questionCount: number
   // Practice only: the Quiz whose progress a failed save retries.
   activityId?: string
+  // Lesson only: how many questions this visit asks, from its link.
+  visitCount?: number
   replayHref: string
   nextHref: string
   // Review only: the member's last answer, shown behind a reveal.
@@ -43,6 +45,7 @@ export function LessonQuizActivity({
   questionIndex,
   questionCount,
   activityId,
+  visitCount,
   replayHref,
   nextHref: nextHrefNow,
   earlier: earlierNow,
@@ -62,7 +65,7 @@ export function LessonQuizActivity({
   async function submit(attemptId: string, index: number) {
     const choice = choices[index]
     if (!choice) return
-    const r = await attempt(() => checkAnswerAction({ attemptId, questionId, choiceId: choice.id }))
+    const r = await attempt(() => checkAnswerAction({ attemptId, questionId, choiceId: choice.id, visitCount }))
     // No router.refresh() here: when that read fails, Next reloads this URL and cancels the learner's tap on Continue.
     if (r.success) {
       if (r.data.isCorrect) playCorrect()
@@ -72,7 +75,7 @@ export function LessonQuizActivity({
 
   async function retrySave() {
     if (!activityId) return
-    const r = await attempt(() => completeActivityAction(activityId))
+    const r = await attempt(() => completeActivityAction(activityId, visitCount))
     if (r.success) dispatch({ type: 'saved' })
     else leave(r.error)
   }

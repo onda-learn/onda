@@ -3,7 +3,7 @@ title: "public.lesson_activities"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-28
 related: [README.md, lessons.md, files.md, quiz-questions.md, lesson-captions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
@@ -81,7 +81,7 @@ An ordered array of passages.
 | :--- | :--- | :--- |
 | **Create** | Creator | The creator of the lesson, while it is a draft. |
 | **Read** | Creator, Member | As the lesson. |
-| **Update** | Creator | The creator of the lesson, while it is a draft. |
+| **Update** | Creator | The creator of the lesson, while it is a draft. Later only `questions_shown` of a Quiz, through a [function](lessons.md#functions). |
 | **Delete** | Creator | Hard delete, while the lesson is a draft. No record points at a part of a draft. The questions and caption tracks of a deleted activity go with it. |
 
 ## Notes

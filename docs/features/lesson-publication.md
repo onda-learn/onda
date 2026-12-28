@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "Who can see and change a draft lesson, how a member shares it, who reads a shared lesson, how an admin reviews it, and what sharing and publishing change."
 audience: [learner, admin]
 shipped: true
@@ -95,14 +95,14 @@ An author can write a whole draft through [their own agent](agent-access.md).
 - Onda refuses a question that breaks a [publication rule](#publication-rules). Any other unmet rule stays open until the author shares.
 - The agent cannot save while Mây writes the draft.
 - A save fails when the draft changed since the agent read it.
-- A shared or published lesson does not change.
+- After sharing, the agent can change only what the author [still can](#after-sharing).
 
 ## Sharing a lesson
 
 - The author shares a draft that meets the [publication rules](#publication-rules). Onda checks the rules first.
 - A lesson that is not finished stays a draft. Nobody shares a draft.
 - Sharing locks the title, the goal, the activities, the flashcards and the notes. Onda says so before the author confirms.
-- Onda refuses every later edit, even from a draft that was already open.
+- Onda refuses every later edit, even from a draft that was already open. [After sharing](#after-sharing) names the one exception.
 - The shared lesson has its own link. The author passes it on.
 - When an admin shares a lesson they wrote, Onda publishes it at once.
 
@@ -139,7 +139,7 @@ An admin approves or declines:
 
 ## After sharing
 
-A shared or published lesson does not change. To correct it, its author copies it into a new draft, corrects the copy and shares it.
+A shared or published lesson does not change, with one exception: its author can change [how many questions the quiz asks](lesson-activities.md#changing-the-number-after-sharing). To correct anything else, the author copies the lesson into a new draft, corrects the copy and shares it.
 
 ### Copying a lesson
 

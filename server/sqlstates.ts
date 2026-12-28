@@ -23,4 +23,5 @@ export const sqlstates = {
   fileNotOwn: 'ON031',
   lessonNotPlaceable: 'ON032',
   lessonNotShared: 'ON040',
+  questionCountInvalid: 'ON041',
 } as const

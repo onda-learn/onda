@@ -888,6 +888,9 @@ isOneToOne: false
 "set_course_cover":
 { Args: { "p_course": string,"p_file": string,"p_preset": string }; Returns: undefined
                            },
+"set_questions_shown":
+{ Args: { "p_count": number,"p_lesson": string }; Returns: undefined
+                           },
 "share_lesson":
 { Args: { "p_lesson": string,"p_version": number }; Returns: string
                            },

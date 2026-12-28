@@ -14,6 +14,7 @@ import type { VideoLesson } from '@/features/learning/components/lesson-video-vi
 import { getCaptions } from '@/features/learning/services/caption-reads'
 import { nextTarget } from '@/features/learning/resume'
 import { drawQuestions } from '@/features/learning/services/draw-questions'
+import { visitCountFrom } from '@/features/learning/visit-count'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -26,14 +27,20 @@ import { StateNotice } from '@/features/shared/components/state-notice'
 
 type Props = {
   params: Promise<{ lessonId: string; position: string }>
-  searchParams: Promise<{ q?: string | string[]; draw?: string | string[]; left?: string; from?: string }>
+  searchParams: Promise<{
+    q?: string | string[]
+    draw?: string | string[]
+    n?: string | string[]
+    left?: string
+    from?: string
+  }>
 }
 
 // One activity of a lesson, at the position in the URL. Any activity opens in any order (E01-REQ-14.1).
-// A Quiz URL also holds its draw and the question, so a reload and Back keep the same questions.
+// A Quiz URL also holds its draw, its number of questions and the question, so a reload and Back keep the same ones.
 export default async function Page({ params, searchParams }: Props) {
   const { lessonId, position } = await params
-  const { q, draw, left, from } = await searchParams
+  const { q, draw, n: count, left, from } = await searchParams
   const t = await getTranslations('lesson')
   const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
@@ -70,11 +77,17 @@ export default async function Page({ params, searchParams }: Props) {
     // An empty Quiz draws nothing: it is not found below, with no redirect.
     let questions: typeof activity.questions = []
     let drawId = ''
+    let visitCount = 0
     if (activity.kind === 'quiz' && activity.questions.length > 0) {
       const parsed = z.uuid().safeParse(draw)
-      if (!parsed.success) redirect(`${at(pos)}?draw=${crypto.randomUUID()}${left === '1' ? '&left=1' : ''}`)
+      if (!parsed.success) {
+        const fresh = `draw=${crypto.randomUUID()}&n=${activity.questionsShown}`
+        redirect(`${at(pos)}?${fresh}${left === '1' ? '&left=1' : ''}`)
+      }
       drawId = parsed.data
-      questions = drawQuestions(activity.questions, activity.questionsShown, drawId)
+      // The author may change the number during a visit (ADR-0050).
+      visitCount = visitCountFrom(count, activity.questionsShown)
+      questions = drawQuestions(activity.questions, visitCount, drawId)
     }
     const may = await mayForLesson(client, memberId, view, questions)
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
@@ -179,8 +192,11 @@ export default async function Page({ params, searchParams }: Props) {
           questionIndex={index + 1}
           questionCount={questions.length}
           activityId={activity.id}
+          visitCount={visitCount}
           replayHref={at(replay ? replay.position : 1)}
-          nextHref={index + 1 < questions.length ? `${at(pos)}?draw=${drawId}&q=${index + 2}` : nextHref}
+          nextHref={
+            index + 1 < questions.length ? `${at(pos)}?draw=${drawId}&n=${visitCount}&q=${index + 2}` : nextHref
+          }
         />
       </ScreenShell>,
     )

@@ -1,6 +1,6 @@
 ---
 name: onda
-description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
+description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share or delete a lesson or a course there, to change how many questions a quiz asks, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "tạo khoá học trên Onda").
 ---
 
 # Onda
@@ -84,7 +84,16 @@ Ask the person first, each time, and name the lesson. Their yes covers that less
 - `onda lesson share <id>` locks the lesson for good. Say so when you ask. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
 
-A shared or published lesson does not change. When it needs a correction, tell the person to copy it into a new draft in Onda.
+A shared or published lesson does not change, except for how many questions its quiz asks. For any other correction, tell the person to copy it into a new draft in Onda.
+
+## Change how many questions a shared quiz asks
+
+`onda lesson questions <id> --count <1-20>` sets how many questions one visit asks, on a shared or published lesson that the person wrote. For a draft, save `questionsShown` in the Quiz instead.
+
+- Run it when the person asks for it. Name the lesson and the number.
+- `onda lesson show <id>` shows the present number, `questionsShown`, and the questions. A number above the size of the quiz asks every question.
+- The next visit of each learner asks the new number. Learners keep their answers and what they completed. A course quiz that uses the lesson changes too.
+- For a whole course, `onda course show <id>` lists the lessons. Show the person the list first, then run the command once for each lesson that they wrote. Another author's lesson is refused as `not_found`: name those to the person.
 
 ## Build a course
 

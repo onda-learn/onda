@@ -15,7 +15,7 @@ export type Deps = { member: Client; service: Client; clock?: Clock }
 const UNIQUE_VIOLATION = '23505'
 const CHECK_VIOLATION = '23514'
 
-export type ScoreInput = { attemptId: string; questionId: string; choiceId: string }
+export type ScoreInput = { attemptId: string; questionId: string; choiceId: string; visitCount?: number }
 export type ScoreResult = { isCorrect: boolean; explanation: string; progressSaved: boolean }
 
 // The raw error stays in the server log. The caller gets a registry code only.
@@ -79,12 +79,14 @@ async function insertProgress(
 }
 
 // Stores the Quiz's progress once the member has answered as many of its questions as a visit asks, or all of them
-// when it holds fewer (E01-REQ-12.2). Returns true when the Quiz is complete and stored, false while it is not.
+// when it holds fewer (E01-REQ-12.2). `visitCount` comes from the browser, so it only lowers that need (ADR-0050).
+// Returns true when the Quiz is complete and stored, false while it is not.
 async function completeQuizIfAnswered(
   deps: Deps,
   memberId: string,
   activityId: string,
   lessonId: string,
+  visitCount = Infinity,
 ): Promise<Result<boolean>> {
   const activity = await deps.member.from('lesson_activities').select('content').eq('id', activityId).single()
   if (activity.error) return dbFailure('completeQuiz activity', activity.error)
@@ -98,7 +100,8 @@ async function completeQuizIfAnswered(
     .in('question_id', ids)
   if (attempts.error) return dbFailure('completeQuiz attempts', attempts.error)
   const answered = new Set(attempts.data.map((a) => a.question_id))
-  if (ids.length === 0 || answered.size < Math.min(questionsShown(activity.data.content), ids.length)) return ok(false)
+  const needed = Math.min(visitCount, questionsShown(activity.data.content), ids.length)
+  if (ids.length === 0 || answered.size < needed) return ok(false)
   const stored = await insertProgress(deps, memberId, activityId, lessonId)
   return stored.success ? ok(true) : stored
 }
@@ -106,7 +109,7 @@ async function completeQuizIfAnswered(
 export async function scoreAnswer(
   deps: Deps,
   memberId: string,
-  { attemptId, questionId, choiceId }: ScoreInput,
+  { attemptId, questionId, choiceId, visitCount }: ScoreInput,
 ): Promise<Result<ScoreResult>> {
   const active = await requireActive(deps, memberId)
   if (!active.success) return active
@@ -157,7 +160,7 @@ export async function scoreAnswer(
   }
 
   // A failed progress save does not undo the attempt: the learner retries the save only (E01-REQ-18.2).
-  const progress = await completeQuizIfAnswered(deps, memberId, activityId, lessonId)
+  const progress = await completeQuizIfAnswered(deps, memberId, activityId, lessonId, visitCount)
   return ok({ ...result, progressSaved: progress.success })
 }
 
@@ -165,7 +168,7 @@ export async function scoreAnswer(
 export async function completeActivity(
   deps: Deps,
   memberId: string,
-  { activityId }: { activityId: string },
+  { activityId, visitCount }: { activityId: string; visitCount?: number },
 ): Promise<Result<{ saved: boolean }>> {
   const active = await requireActive(deps, memberId)
   if (!active.success) return active
@@ -181,7 +184,7 @@ export async function completeActivity(
   if (lesson.data.preview) return ok({ saved: false })
 
   if (data.kind === 'quiz') {
-    const done = await completeQuizIfAnswered(deps, memberId, activityId, data.lesson_id)
+    const done = await completeQuizIfAnswered(deps, memberId, activityId, data.lesson_id, visitCount)
     if (!done.success) return done
     return done.data ? ok({ saved: true }) : fail('conflict')
   }

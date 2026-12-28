@@ -3,7 +3,7 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
 audience: [learner, admin]
 shipped: true
@@ -100,7 +100,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 | Full screen | A video in full screen shows no Onda captions. |
 | Host captions | A video host's own captions are separate. Onda does not control them. |
 
-- Captions in every language are locked with the lesson, because a lesson that learners can open never changes.
+- Captions in every language are locked with the lesson.
 - A shared or [published](lesson-publication.md) lesson takes no new or corrected language.
 - Onda has no screen to add a caption language. An author adds one [through their agent](#adding-a-transcript-and-captions).
 - Onda translates no captions. The sample lessons bring theirs.

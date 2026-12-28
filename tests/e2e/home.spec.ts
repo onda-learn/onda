@@ -213,7 +213,7 @@ test('the chips show stars and days in a row as text, and the card shows the nex
   await expect(page).toHaveURL(/\/ocean$/)
   await page.goBack()
   await keepLearning(page).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${who.lessonId}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${who.lessonId}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
 })
 
 // E06-REQ-06.3, unchanged by story 6.3
@@ -223,12 +223,12 @@ test('after leaving a lesson midway, home names it and keep learning resumes it'
   await page.goto(`/lessons/${id}`)
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1$`))
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
 
   await page.goto('/')
   await expect(keepLearning(page)).toHaveAccessibleDescription(SECOND)
   await keepLearning(page).click()
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
 })
 
 // E06-REQ-08.4
@@ -588,7 +588,7 @@ test('the video and quiz screens carry no reef and no reef motion', async ({ pag
   expect(await reefMotion()).toEqual({ reefs: 0, running: [] })
 
   await player(page, 'ended')
-  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}&n=\\d+$`))
   await expect(page.getByRole('button', { name: m('quiz.check'), exact: true })).toBeVisible()
   expect(await reefMotion()).toEqual({ reefs: 0, running: [] })
 })

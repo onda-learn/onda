@@ -3,7 +3,7 @@ title: "public.lessons"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-28
 related: [README.md, lesson-activities.md, lesson-readers.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../workflows/share-lesson.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0017-soft-delete.md, ../../adr/0005-language-and-time.md, ../../features/lesson-publication.md, ../../workflows/publish-lesson.md]
 tags: [data-model, lessons, publication]
 ---
@@ -58,7 +58,7 @@ No course limits the read of a published lesson. Every part of a lesson follows 
 
 ## Functions
 
-Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON020` the lesson is not there for this caller in this state, `ON021` the version is stale, `ON022` the caller has no right, `ON023` the decline note is not 1 to 500 characters, `ON024` the lesson breaks a structural publication rule, `ON040` the lesson is not shared.
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. A refusal carries one SQLSTATE: `ON020` the lesson is not there for this caller in this state, `ON021` the version is stale, `ON022` the caller has no right, `ON023` the decline note is not 1 to 500 characters, `ON024` the lesson breaks a structural publication rule, `ON040` the lesson is not shared, `ON041` the count is not 1 to 20.
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
@@ -69,6 +69,7 @@ Each function runs with its owner's right, reads the caller from the session and
 | `public.copy_lesson(lesson)` | The author | Makes a new draft of the caller from their own shared or published lesson: new ids for the lesson, activities, slides, questions, answer keys, flashcards, sources and [caption tracks](lesson-captions.md). Choice ids and files stay. Returns the new id. |
 | `public.accept_lesson_share(lesson)` | A member | Adds a [reader row](lesson-readers.md) for the caller on a shared lesson. Does nothing when the row exists or the lesson is published. Refuses any other lesson. |
 | `public.shared_lesson_preview(lesson)` | A member | Returns the title, the goal, and the author's display name and avatar of a shared or published lesson. The caller need not be a reader. |
+| `public.set_questions_shown(lesson, count)` | The author | Sets `questions_shown` of every Quiz of the caller's own shared or published lesson, and raises `version` by one. Changes nothing else. Refuses a draft and any other lesson (`ON020`), and a count that is not 1 to 20 (`ON041`). |
 | `public.lesson_learning_counts(lesson)` | The author, an admin | Returns how many members started the lesson and how many finished it, from [`activity_progress`](activity-progress.md). Returns neither count, and says so, while fewer than five members started. Refuses any other caller. |
 | `public.lesson_author(lesson)` | A member | Returns the display name and avatar of the member who shared a lesson the caller may read. Returns nothing for a lesson never shared. |
 
@@ -77,7 +78,7 @@ Each function runs with its owner's right, reads the caller from the session and
 - `version` covers the lesson and all its parts ([ADR-0012](../../adr/0012-lesson-version-and-lock.md)).
 - `public.save_lesson_draft(lesson, version, basics, slides, questions, flashcards, notes, labels)` saves a draft as the caller, so RLS decides. It locks the lesson, then replaces each part it is given: the title, goal and language, the content of the Slides activity, the whole Quiz with its answer keys, and every [flashcard](lesson-flashcards.md). Given `notes`, it removes the named [notes](lesson-sources.md), then adds the new ones. Given `labels`, it sets the title and description of the Slides or the Quiz, and the Quiz's `questions_shown`. A missing Slides activity is created first and a missing Quiz last. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or a question id from another lesson (`ON012`), and an old `version` (`ON013`). The server validates every shape before the call.
 - `public.save_lesson_document(lesson, version, document)` saves a whole draft as the caller, so RLS decides. The author's own tool uses it ([ADR-0049](../../adr/0049-public-api-for-member-agents.md)). `document` holds any of the title, goal, language, activities, flashcards and notes. A named list replaces the stored list, in order, and what it leaves out is deleted. Captions, transcripts, questions and answer keys go with their activity. It raises `version` by one and returns it. It refuses a lesson that is not the caller's draft, or an id from another lesson or of another kind (`ON012`), an old `version` (`ON013`), and a draft whose author agent has an unfinished [run](agent-runs.md) (`ON014`). The server validates every shape before the call.
-- A shared or published lesson never changes, except for its status columns and its soft-delete trio ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md)).
+- A shared or published lesson never changes, except for its status columns, its soft-delete trio and the `questions_shown` of its Quizzes with the `version` that covers it ([ADR-0035](../../adr/0035-member-drafts-and-shared-lessons.md), [ADR-0017](../../adr/0017-soft-delete.md), [ADR-0050](../../adr/0050-question-count-after-sharing.md)).
 - A declined lesson is never published. Its author copies it into a new draft.
 - A shared or published lesson stores learning records. A draft is a preview and stores none.
 - A list or a search returns published lessons only. The creator's own list and the admins' review list name their statuses.
