@@ -25,19 +25,26 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       code: ${{ steps.diff.outputs.code }}
+      systems: ${{ steps.diff.outputs.systems }}
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - id: diff
         env:
           BASE: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
         run: |
           code=true
+          systems='["windows-latest","macos-latest"]'
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             git diff --name-only "origin/$BASE...HEAD" | tee files.txt
             sh scripts/docs-only.sh < files.txt && code=false
           fi
+          # GitHub often has no free macOS machine, so that job runs only when the tool can differ. A release always runs it.
+          if [ "$GITHUB_REF" = refs/heads/main ]; then git diff --name-only "$BEFORE" HEAD | tee files.txt; fi
+          if [ -f files.txt ] && ! sh scripts/cli-changed.sh < files.txt; then systems='["windows-latest"]'; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "systems=$systems" >> "$GITHUB_OUTPUT"
 
   static:
     name: Format, lint, types, docs
@@ -58,6 +65,7 @@ jobs:
       - run: pnpm check:agents
       - run: pnpm check:migrations
       - run: sh scripts/docs-only.sh --test
+      - run: sh scripts/cli-changed.sh --test
 
   unit:
     name: Unit
@@ -169,7 +177,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
-      matrix: { os: [windows-latest, macos-latest] }
+      matrix: { os: '${{ fromJSON(needs.changes.outputs.systems || ''["windows-latest","macos-latest"]'') }}' }
     steps:
       - uses: actions/checkout@v7
       - run: corepack enable
