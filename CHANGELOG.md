@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.17.0
+
+- An author can update a lesson that they shared or published. The link and the places in courses stay, and the lesson gets the next version number.
+- "Update lesson" in My lessons opens a draft with the current content. Learners see the current version until the update takes effect.
+- A member's update of a published lesson waits for an admin. An update of a lesson that nobody approved yet, or an admin's own update, takes effect at once.
+- A member who finished the lesson stays finished. Onda records the version they learned and says when the lesson changed.
+- A member who is under way continues in the new version. Steps and questions that did not change still count.
+- The number of questions that a quiz asks can change in an update.
+- A finished lesson opens at its first step, and its summary offers "Learn again".
+- The lesson list shows more than 1,000 lessons.
+- `onda lesson update <id>` opens an update from the command-line tool. The skill tells an agent how to use it.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.17.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.17.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+On Vercel, an admin cannot approve or decline a lesson between the migration and the end of the deployment. Both work again after that.
+
+"Update lesson" in My lessons needs an AI model, like the draft screen. Without one, an author updates through the command-line tool or an agent.
+
+Members update the tool and the skill on their own computers. The [guide of the tool](https://github.com/onda-learn/onda/blob/v0.17.0/cli/README.md#update) holds the commands. The tool of 0.16.0 still works with this release. `onda lesson update` needs an installation of 0.17.0 or later.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.16.0
 
 - The lesson summary leads to the next lesson. Home stays one tap away.
