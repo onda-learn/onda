@@ -10,6 +10,7 @@ import { getHome } from '@/features/learning/services/home-reads'
 import { getOcean } from '@/features/ocean/services/ocean-reads'
 import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { reefFloor } from '@/features/ocean/services/treasures'
+import { waitingChest } from '@/features/ocean/services/waiting-chest'
 import { reviewSession } from '@/server/privileged/review-records-server'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
@@ -33,6 +34,7 @@ export default async function HomePage() {
           avatar={profile.avatar}
           displayName={profile.display_name ?? ''}
           treasures={found.success ? reefFloor(found.data) : undefined}
+          chest={found.success ? waitingChest(found.data) : undefined}
           target={home.data.target}
           courses={home.data.courses}
           featured={home.data.featured}

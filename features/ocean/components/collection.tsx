@@ -2,6 +2,7 @@ import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 import { QuietAction } from '@/features/shared/components/actions'
 import { treasureThumb, type Discovery } from '../services/treasures'
+import { ChestLink } from './chest-link'
 
 type Entry = Omit<Discovery, 'course_id' | 'opened_at'> & { href: string }
 export function Collection({ items, retryHref }: { items: Entry[] | null; retryHref: string }) {
@@ -53,8 +54,9 @@ function Grid({ items }: { items: Entry[] }) {
 function Tile({ entry }: { entry: Entry }) {
   const t = useTranslations('courseTreasure')
   const names = useTranslations('treasureNames')
+  const Anchor = entry.item ? 'a' : ChestLink
   return (
-    <a
+    <Anchor
       className="flex h-full min-h-11 flex-col items-center justify-center rounded-xl bg-tile p-2 text-center text-xs font-bold text-tile-ink"
       href={entry.href}
     >
@@ -70,6 +72,6 @@ function Tile({ entry }: { entry: Entry }) {
           {entry.title && <span className="mt-1 line-clamp-2 font-medium">{entry.title}</span>}
         </>
       )}
-    </a>
+    </Anchor>
   )
 }

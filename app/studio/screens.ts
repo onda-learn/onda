@@ -75,6 +75,8 @@ const defs = {
       'my-courses',
       'featured',
       'treasures',
+      'chest',
+      'chests',
     ],
   },
   lessons: { title: 'Lessons tab: all lessons', states: ['many', 'no-match', 'none'] },
@@ -85,9 +87,9 @@ const defs = {
   },
   'course-treasure': {
     title: 'Course complete · Treasure chest',
-    states: ['closed', 'opening', 'revealed', 'saved', 'error', 'long'],
+    states: ['opening', 'revealed', 'saved', 'error', 'long'],
   },
-  'course-quiz': { title: 'Course quiz', states: ['question', 'done'] },
+  'course-quiz': { title: 'Course quiz', states: ['question', 'done', 'done-chest'] },
   video: {
     title: 'Lesson video',
     states: [

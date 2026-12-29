@@ -1,4 +1,4 @@
-import type { FinishCourse, FinishNext } from '@/features/learning/components/lesson-finish'
+import type { FinishChest, FinishCourse, FinishNext } from '@/features/learning/components/lesson-finish'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 import { chooseKeepLearning, courseHolding } from '@/features/learning/services/choose-keep-learning'
 import type { Completion } from '@/features/ocean/services/derive-ocean'
@@ -19,6 +19,8 @@ export function finishStep(
   list: { courses: Course[]; otherLessons: LessonListItem[] } | null,
   lessonId: string,
   completion: Completion | null,
+  // The learner's unopened chests of this lesson.
+  chests: FinishChest[] = [],
 ): { next: FinishNext; course: FinishCourse | null; finishedCourse: string | null } {
   if (!list || list.courses.length + list.otherLessons.length === 0)
     return { next: { kind: 'unknown' }, course: null, finishedCourse: null }
@@ -30,11 +32,14 @@ export function finishStep(
   const finished = course && earned && closing && course.done === course.total ? course : null
 
   const target = chooseKeepLearning(list, lessonId)
+  const chest = finished && chests.find((c) => c.courseId === finished.id)
   const next: FinishNext = finished?.hasFinalQuiz
     ? { kind: 'quiz', href: `${finished.href}/quiz` }
-    : target
-      ? { kind: 'lesson', target, place: placeOf(course, target.id, lessonId) }
-      : { kind: 'none' }
+    : chest
+      ? { kind: 'chest', href: chest.href }
+      : target
+        ? { kind: 'lesson', target, place: placeOf(course, target.id, lessonId) }
+        : { kind: 'none' }
   return {
     next,
     course: course

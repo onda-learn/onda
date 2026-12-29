@@ -87,6 +87,35 @@ describe('finishStep', () => {
       expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'd' }, place: 'elsewhere' })
     })
 
+    const chest = (courseId: string) => ({
+      id: `t-${courseId}`,
+      courseId,
+      href: `/ocean/treasures/t-${courseId}`,
+      title: `Course ${courseId}`,
+    })
+
+    it('keeps the quiz in the lead while the chest waits', () => {
+      const step = finishStep(done(true), 'b', first('a', 'b'), [chest('c1')])
+      expect(step.next).toEqual({ kind: 'quiz', href: '/courses/c1/quiz' })
+    })
+
+    it('leads to the chest of the finished course when it has no quiz', () => {
+      const step = finishStep(done(false), 'b', first('a', 'b'), [chest('c2'), chest('c1')])
+      expect(step.next).toEqual({ kind: 'chest', href: '/ocean/treasures/t-c1' })
+    })
+
+    it('does not lead to the chest of another course', () => {
+      const step = finishStep(done(false), 'b', first('a', 'b'), [chest('c2')])
+      expect(step.next).toMatchObject({ kind: 'lesson', target: { id: 'd' } })
+    })
+
+    it.each([
+      ['a repeat', repeat('a', 'b'), 'b'],
+      ['an older lesson that is opened again', first('a', 'b'), 'a'],
+    ])('does not lead to the chest after %s', (_, completion, id) => {
+      expect(finishStep(done(false), id, completion, [chest('c1')]).next).toMatchObject({ kind: 'lesson' })
+    })
+
     it.each([
       ['a repeat', 'b', repeat('a', 'b')],
       // Its first rewards stay listed until a repeat, so the reward alone would announce the course again.

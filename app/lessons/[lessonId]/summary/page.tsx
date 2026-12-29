@@ -42,11 +42,13 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
       theirs ? null : mayForLesson(client, memberId, found.data),
     ])
     const earned = completion?.success ? completion.data : null
-    const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned)
     // A course the learner can no longer read has no title. My Ocean still holds its chest.
     const chests = (treasures?.success ? treasures.data : []).flatMap((row) =>
-      !row.item && row.title ? [{ id: row.id, title: row.title, href: `/ocean/treasures/${row.id}` }] : [],
+      !row.item && row.title && row.course_id
+        ? [{ id: row.id, courseId: row.course_id, title: row.title, href: `/ocean/treasures/${row.id}` }]
+        : [],
     )
+    const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned, chests)
     const screen = (
       <ScreenShell
         {...(!preview

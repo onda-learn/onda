@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/features/shared/components/ui/button'
 import { QuietAction, PrimaryAction } from '@/features/shared/components/actions'
@@ -11,7 +11,7 @@ import type { Result } from '@/server/result'
 import { Chest } from './chest'
 import styles from './treasure.module.css'
 
-type Phase = 'closed' | 'opening' | 'revealed' | 'saved' | 'error'
+type Phase = 'opening' | 'revealed' | 'saved' | 'error'
 type Props = {
   initial: Phase
   title: string | null
@@ -54,11 +54,7 @@ export function Treasure({
     )
     return () => window.clearTimeout(timer)
   }, [opening, prize])
-  async function advance() {
-    // A phone allows sound only if readied inside the tap.
-    readyCheer()
-    if (opening) return
-    setState({ phase: 'opening', prize: null })
+  async function openChest() {
     try {
       const result = await openAction()
       if (result.success) {
@@ -69,6 +65,21 @@ export function Treasure({
       /* A lost response is safe to retry. */
     }
     setState({ phase: 'error', prize: null })
+  }
+  // The chest opens as its page loads: the tap on the link that led here was the only one.
+  const asked = useRef(false)
+  const openOnLoad = useEffectEvent(() => {
+    if (initial !== 'opening' || item || asked.current) return
+    asked.current = true
+    void openChest()
+  })
+  useEffect(() => openOnLoad(), [])
+  function retry() {
+    // A phone allows sound only if readied inside the tap.
+    readyCheer()
+    if (opening) return
+    setState({ phase: 'opening', prize: null })
+    void openChest()
   }
   return (
     <section className="my-auto flex flex-col gap-4 pb-4 text-center">
@@ -83,14 +94,14 @@ export function Treasure({
         <h1 className="mt-3 text-2xl font-extrabold">{count === null ? t('title') : map('completeTitle')}</h1>
         <p className="mt-1 font-semibold text-muted">{title}</p>
       </div>
-      <div className={styles.scene} data-phase={phase}>
+      <div className={styles.scene} data-phase={opening && !prize ? 'waiting' : phase}>
         {children}
         <div aria-hidden="true">
           <Chest item={open ? prize : null} />
         </div>
-        {!open && !opening && (
+        {failed && (
           <label htmlFor="chest-action" aria-hidden="true" className="absolute inset-0 cursor-pointer">
-            <span className="sr-only">{failed ? t('retry') : t('open')}</span>
+            <span className="sr-only">{t('retry')}</span>
           </label>
         )}
       </div>
@@ -99,8 +110,8 @@ export function Treasure({
         {open ? (
           <PrimaryAction href={collectionHref}>{t('view')}</PrimaryAction>
         ) : (
-          <Button id="chest-action" type="button" onClick={advance} aria-disabled={opening}>
-            {opening ? t('opening') : failed ? t('retry') : t('open')}
+          <Button id="chest-action" type="button" onClick={retry} aria-disabled={opening}>
+            {opening ? t('opening') : t('retry')}
           </Button>
         )}
         {open && replay}
@@ -121,7 +132,6 @@ function ChestStatus({ phase, prize, earned }: { phase: Phase; prize: TreasureId
   const saved = phase === 'saved'
   const open = saved || phase === 'revealed'
   const failed = phase === 'error'
-  const opening = phase === 'opening'
   return (
     <div role="status" aria-atomic="true" className="flex min-h-14 flex-col justify-center">
       {open ? (
@@ -132,7 +142,7 @@ function ChestStatus({ phase, prize, earned }: { phase: Phase; prize: TreasureId
         </>
       ) : (
         <p className={failed ? 'rounded-md bg-retry p-2 text-retry-ink' : 'font-semibold text-muted'}>
-          {failed ? t('error') : opening ? t('opening') : t('invite')}
+          {failed ? t('error') : t('opening')}
         </p>
       )}
     </div>

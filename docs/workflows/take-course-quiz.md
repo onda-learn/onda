@@ -30,7 +30,7 @@ Finish every lesson of a course whose quiz is on.
    - "Try again" answers the same question again.
    - "Continue" goes on.
    - "See it again" goes back to the lesson's video or slides before that question.
-5. After the last question, Onda says the quiz is done. The learner returns to the map, or takes the quiz again with a new draw.
+5. After the last question, Onda says the quiz is done. It leads to the course's [chest](collect-treasure.md) while the chest is unopened. The learner can also return to the map, or take the quiz again with a new draw.
 
 ## Result
 

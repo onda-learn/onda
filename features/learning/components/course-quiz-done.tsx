@@ -2,13 +2,25 @@
 
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
+import { ChestLink } from '@/features/ocean/components/chest-link'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { Mascot } from '@/features/shared/components/mascot'
 import { StateNotice } from '@/features/shared/components/state-notice'
+import { Button } from '@/features/shared/components/ui/button'
 
 // After the last question. The quiz is optional and has no score or pass mark, so the screen reports neither.
-export function CourseQuizDone({ mapHref, againHref }: { mapHref: string; againHref: string }) {
+// An unopened chest of the course takes the lead.
+export function CourseQuizDone({
+  mapHref,
+  againHref,
+  chestHref = null,
+}: {
+  mapHref: string
+  againHref: string
+  chestHref?: string | null
+}) {
   const t = useTranslations('courseQuiz')
+  const chest = useTranslations('courseTreasure')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
   return (
@@ -19,8 +31,17 @@ export function CourseQuizDone({ mapHref, againHref }: { mapHref: string; againH
       </h1>
       <StateNotice tone="success">{t('doneBody')}</StateNotice>
       <Footer>
-        <PrimaryAction href={mapHref}>{t('toMap')}</PrimaryAction>
-        <QuietAction href={againHref}>{t('again')}</QuietAction>
+        {chestHref ? (
+          <Button asChild>
+            <ChestLink href={chestHref}>{chest('open')}</ChestLink>
+          </Button>
+        ) : (
+          <PrimaryAction href={mapHref}>{t('toMap')}</PrimaryAction>
+        )}
+        <div className="mt-1.5 flex flex-wrap justify-center gap-x-3">
+          {chestHref && <QuietAction href={mapHref}>{t('toMap')}</QuietAction>}
+          <QuietAction href={againHref}>{t('again')}</QuietAction>
+        </div>
       </Footer>
     </>
   )

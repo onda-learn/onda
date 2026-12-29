@@ -163,6 +163,7 @@ These rules also apply:
 
 - The answers join the learner's [practice records](learning-progress.md#resuming-and-reviewing).
 - The quiz has no pass mark and shows no score. A course is finished without it.
+- After the last question, the quiz leads to the course's [chest](my-ocean.md#course-treasures) while it is unopened.
 - The quiz earns no star of its own. An answer counts toward the [learning day](my-ocean.md#rules), like any other.
 - The quiz does not offer [Mây](companion.md), because each conversation in a lesson belongs to that lesson.
 

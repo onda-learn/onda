@@ -6,6 +6,7 @@ import { CourseQuizDone } from '@/features/learning/components/course-quiz-done'
 import { LessonQuizActivity } from '@/features/learning/components/lesson-quiz-activity'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { getCourseQuiz } from '@/features/learning/services/course-quiz-reads'
+import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
 // A finished course's quiz, one question per screen. The URL holds the draw and the question, so a reload keeps the place.
@@ -33,9 +34,18 @@ export default async function Page({
     const question = questions[asked - 1]
     const exit = { exitHref: map, exitLabel: t('toMap') }
     if (!question) {
+      // A failed read only leaves the chest out.
+      const treasures = await getTreasures(client)
+      const chest = treasures.success
+        ? treasures.data.find((d) => d.course_id === courseId.toLowerCase() && !d.item)
+        : undefined
       return (
         <ScreenShell {...exit}>
-          <CourseQuizDone mapHref={map} againHref={`${map}/quiz`} />
+          <CourseQuizDone
+            mapHref={map}
+            againHref={`${map}/quiz`}
+            chestHref={chest ? `/ocean/treasures/${chest.id}` : null}
+          />
         </ScreenShell>
       )
     }

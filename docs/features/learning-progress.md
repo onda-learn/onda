@@ -59,6 +59,7 @@ The summary appears only when every activity is complete. It lists the [rewards]
 | Situation | What leads |
 | --- | --- |
 | This completion finished the course, and the course [offers its quiz](courses.md#when-the-quiz-opens) | The course quiz |
+| This completion finished the course, the course offers no quiz and its [chest](my-ocean.md#course-treasures) is unopened | The chest |
 | A lesson is left to learn | The lesson chosen by the [home page's rules](home-page.md#which-lesson-comes-next), with the lesson just finished as the last one |
 | Every listed lesson is finished | The home page. The summary says that nothing is left. |
 | Onda cannot read the lessons, no lesson is listed, or the author previews a draft | The home page. The summary says nothing about what is left. |
@@ -68,7 +69,7 @@ The summary appears only when every activity is complete. It lists the [rewards]
 - When the next lesson is outside the course, the summary calls it a suggestion.
 - When the learner skipped ahead, the lesson to learn can come before the one just finished. The summary then says that it is still to learn in the course.
 - The summary shows the lesson's course, its done stops and a link to its [map](courses.md#course-map). When several courses hold the lesson, the first one in the lesson list counts. The next lesson follows the same course.
-- While a course that holds the lesson has an unopened [chest](my-ocean.md#course-treasures), the summary links to it. The chest never replaces the next step.
+- While a course that holds the lesson has an unopened chest, the summary links to it, also when something else leads.
 - The summary announces a finished course only after the completion that finished it. Like the rewards, the announcement stays until the learner repeats that lesson. An answer in the [course quiz](courses.md#course-quiz) on a later day is such a [repeat](my-ocean.md#the-lesson-summary). The course's other lessons do not announce it.
 - After a shared lesson that is in no listed course, the summary shows no course and suggests a lesson.
 

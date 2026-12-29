@@ -104,7 +104,6 @@
   },
   "courseTreasure": {
     "long": "Listening and asking follow-up questions to understand each other in everyday conversations",
-    "invite": "A treasure awaits you on the ocean floor.",
     "open": "Open chest",
     "opening": "Opening chest…",
     "found": "You found a treasure!",
@@ -118,6 +117,7 @@
     "view": "View collection",
     "title": "Course treasure",
     "offer": "Open chest · {title}",
+    "waiting": "{count} chests are waiting for you",
     "more": "{count, plural, one {Show # more treasure} other {Show # more treasures}}",
     "earned": "Found on {date}"
   },
