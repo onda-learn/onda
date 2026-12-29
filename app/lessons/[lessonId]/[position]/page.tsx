@@ -12,7 +12,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
-import { nextTarget } from '@/features/learning/resume'
+import { nextTarget, resumeTarget } from '@/features/learning/resume'
 import { drawQuestions } from '@/features/learning/services/draw-questions'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
@@ -44,10 +44,18 @@ export default async function Page({ params, searchParams }: Props) {
 
     const n = view.activities.length
     const pos = /^\d+$/.test(position) ? Number(position) : 0
+    const at = (i: number) => `/lessons/${lessonId}/${i}`
+    // An update can remove steps while a learner is on one, so a place past the end leads on.
+    if (n > 0 && pos > n) {
+      const resume = resumeTarget(
+        view.activities.map((a) => a.id),
+        view.completed,
+      )
+      redirect(resume.kind === 'activity' ? at(resume.position) : `/lessons/${lessonId}/summary`)
+    }
     const activity = view.activities[pos - 1]
     if (!activity) return lessonFailure('not_found')
 
-    const at = (i: number) => `/lessons/${lessonId}/${i}`
     const done = new Set(view.completed)
     const next = nextTarget(
       view.activities.map((a) => a.id),

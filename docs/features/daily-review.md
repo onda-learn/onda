@@ -17,7 +17,7 @@ Each day Onda offers a learner a short review of what they practiced before. It 
 
 ## What comes back
 
-A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. Only questions the learner has answered enter. A question they first answer later enters then. After an [update](learning-progress.md#when-a-lesson-is-updated), items that the lesson no longer holds do not return. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
+A review item is a quiz question or a flashcard of a lesson. Both enter review when the learner finishes that lesson. Only questions the learner has answered enter. A question they first answer later enters then. After an [update](learning-progress.md#when-a-lesson-is-updated), items that the lesson no longer holds do not return. A new question enters once the learner has answered as many of the Quiz's current questions as it asks. A [shared lesson](lesson-publication.md#sharing-a-lesson) counts like a published one.
 
 Flashcards are optional. A lesson with flashcards is reviewed by its flashcards and its questions. A lesson without them is reviewed by its questions alone.
 

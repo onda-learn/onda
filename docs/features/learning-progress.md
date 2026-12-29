@@ -100,6 +100,8 @@ A learner can learn a finished lesson again at any time.
 - A member who finished the lesson stays finished, in every course that holds it. They keep their stars and reef pieces, and the update earns nothing.
 - When that member opens the lesson again, Onda says that it changed. The message goes once they complete an activity in the new version.
 - A member who is under way continues in the new version. Activities and questions that did not change still count. A replaced activity is open again.
+- A Quiz that the member completed stays complete, even when all its questions changed.
+- When the member's place no longer exists, Onda opens their next open activity, or the summary when none is open.
 - A changed question is a new question. Onda keeps the member's answers to the old one, and asks the old one nowhere.
 - The new version's flashcards enter the [daily review](daily-review.md) of the members who finished the lesson.
 
