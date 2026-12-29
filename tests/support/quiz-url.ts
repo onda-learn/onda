@@ -12,6 +12,8 @@ export async function quizUrl(lessonId: string, position: number, prompt: string
   const { data } = await service.from('quiz_questions').select('id, content').eq('activity_id', activity.data!.id)
   const wanted = data!.find((q) => (q.content as { prompt: string }).prompt === prompt)!.id
   let draw = crypto.randomUUID()
-  while (drawQuestions(data!, 1, draw)[0]!.id !== wanted) draw = crypto.randomUUID()
+  // Only the question ids matter here, so no choices are passed.
+  const pool = data!.map(({ id }) => ({ id, choices: [] }))
+  while (drawQuestions(pool, 1, draw)[0]!.id !== wanted) draw = crypto.randomUUID()
   return `/lessons/${lessonId}/${position}?draw=${draw}`
 }

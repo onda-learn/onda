@@ -197,7 +197,7 @@ const readSlides = defineTool({
 const getQuestion = defineTool({
   key: 'get_question',
   description:
-    "Read one question of the lesson: its text, its choices, and the learner's latest checked answer when there is one.",
+    "Read one question of the lesson: its text, its choices, and the learner's latest checked answer when there is one. The learner may see the choices in another order, so name a choice by its text, never by letter or position.",
   level: 'read',
   schema: z.strictObject({ question_id: z.uuid() }),
   allow: () => true,

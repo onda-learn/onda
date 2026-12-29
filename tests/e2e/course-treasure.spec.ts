@@ -32,7 +32,7 @@ for (const locale of ['en', 'vi'] as const) {
     await insert('activity_progress', { member_id: id, lesson_id: tree.lessonId, activity_id: tree.videoId })
     await signInAs(page, member)
     await page.goto(`/lessons/${tree.lessonId}/2`)
-    await page.getByRole('group', { name: m.quiz.choices }).getByRole('button').last().click()
+    await page.getByRole('group', { name: m.quiz.choices }).getByRole('button', { name: /B$/ }).click()
     await page.getByRole('button', { name: m.quiz.check, exact: true }).click()
     await page.getByRole('link', { name: m.quiz.continue }).click()
     await expect(page.getByRole('link', { name: m.courseTreasure.offer.replace('{title}', title) })).toBeVisible()
