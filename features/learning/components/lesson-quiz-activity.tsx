@@ -5,7 +5,7 @@ import { LessonMay } from '@/features/companion/components/lesson-may'
 import { useMay } from '@/features/companion/components/may-provider'
 import { checkAnswerAction, completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
 import { QuizView, type EarlierAnswer } from '@/features/learning/components/quiz-view'
-import { playCorrect, readySound } from '@/features/learning/correct-sound'
+import { playCorrect, playWrong, readyAnswer } from '@/features/learning/correct-sound'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { initialQuizState, quizReducer } from '@/features/learning/quiz-state'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
@@ -66,6 +66,7 @@ export function LessonQuizActivity({
     // No router.refresh() here: when that read fails, Next reloads this URL and cancels the learner's tap on Continue.
     if (r.success) {
       if (r.data.isCorrect) playCorrect()
+      else void playWrong()
       dispatch({ type: 'scored', ...r.data })
     } else if (!leave(r.error)) dispatch({ type: 'failed' })
   }
@@ -78,7 +79,7 @@ export function LessonQuizActivity({
   }
 
   function onPrimary() {
-    readySound()
+    readyAnswer()
     if (state.phase === 'question' && state.selected !== null) {
       const id = newAttemptId()
       dispatch({ type: 'check', attemptId: id })

@@ -22,7 +22,7 @@ type Result = 'wrong' | 'correct' | 'earlier'
 const LOCKED: QuizPhase[] = ['checking', 'wrong', 'correct', 'offline', 'save-failed', 'earlier']
 const FEEDBACK: QuizPhase[] = ['wrong', 'correct', 'offline', 'save-failed', 'earlier']
 const ROW_TONE: Record<Result, string> = {
-  wrong: 'border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
+  wrong: 'animate-wobble border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
   correct: 'border-success-line bg-success shadow-[0_3px_var(--color-success-lip)]',
   earlier: 'border-retry-line bg-retry shadow-[0_3px_var(--color-retry-lip)]',
 }

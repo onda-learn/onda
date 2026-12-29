@@ -1,9 +1,10 @@
-// Three rising marimba notes for a right answer. Made in the browser, so there is no audio file to load.
-// A phone lets a page make sound only from a tap: call `readySound` in the tap on Check, and `playCorrect` once the
-// server has scored the answer. Sound is a bonus: any failure is silent.
+// Three rising marimba notes for a right answer, made in the browser. A voice's soft "ohh" for a wrong one, and a crowd
+// for a finished course, are recordings.
+// A phone lets a page make sound only from a tap: call `readyAnswer` in the tap on Check, and `playCorrect` or
+// `playWrong` once the server has scored the answer. Sound is a bonus: any failure is silent.
 let context: AudioContext | undefined
 
-export function readySound() {
+function readySound() {
   try {
     context ??= new AudioContext()
     context.resume().catch(() => {})
@@ -44,35 +45,42 @@ export function playCorrect() {
   }
 }
 
-// A crowd cheering a win, for a finished course. Recorded by FoolBoyMedia, CC0: https://freesound.org/s/397434/
-let cheer: Promise<AudioBuffer> | undefined
-
-// Call it in the tap, like `readySound`. It loads the recording while the server answers.
-export function readyCheer() {
-  readySound()
-  const ready = context
-  if (!ready) return
-  cheer ??= fetch('/sounds/crowd-cheer.mp3')
-    .then((response) => {
-      if (!response.ok) throw new Error(`cheer ${response.status}`)
-      return response.arrayBuffer()
-    })
-    .then((bytes) => ready.decodeAudioData(bytes))
-  // A failed load tries again at the next tap.
-  cheer.catch(() => {
-    cheer = undefined
-  })
-}
-
-export async function playCheer() {
-  try {
-    const buffer = await cheer
-    if (!buffer || context?.state !== 'running') return
-    const source = context.createBufferSource()
-    source.buffer = buffer
-    source.connect(context.destination)
-    source.start()
-  } catch {
-    // The recording did not load.
+// A recording. Call `ready` in the tap: it loads the file while the server answers.
+function recording(url: string) {
+  let sound: Promise<AudioBuffer> | undefined
+  return {
+    ready() {
+      readySound()
+      const ready = context
+      if (!ready) return
+      sound ??= fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error(`${url} ${response.status}`)
+          return response.arrayBuffer()
+        })
+        .then((bytes) => ready.decodeAudioData(bytes))
+      // A failed load tries again at the next tap.
+      sound.catch(() => {
+        sound = undefined
+      })
+    },
+    async play() {
+      try {
+        const buffer = await sound
+        if (!buffer || context?.state !== 'running') return
+        const source = context.createBufferSource()
+        source.buffer = buffer
+        source.connect(context.destination)
+        source.start()
+      } catch {
+        // The recording did not load.
+      }
+    },
   }
 }
+
+// A soft "ohh" in a synthetic voice, made with VieNeu-TTS v3 Turbo (Apache-2.0) and a new pitch line.
+export const { ready: readyAnswer, play: playWrong } = recording('/sounds/wrong-ohh.mp3')
+
+// A crowd cheering a win, for a finished course. Recorded by FoolBoyMedia, CC0: https://freesound.org/s/397434/
+export const { ready: readyCheer, play: playCheer } = recording('/sounds/crowd-cheer.mp3')

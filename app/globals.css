@@ -59,6 +59,20 @@
   /* One fall of confetti for a right answer. */
   --animate-confetti: confetti 1.8s ease-in both;
 
+  /* The chosen row shakes its head once for a wrong answer. */
+  --animate-wobble: wobble 0.5s ease-in-out;
+
+  @keyframes wobble {
+    20%,
+    60% {
+      transform: translateX(-5px);
+    }
+    40%,
+    80% {
+      transform: translateX(5px);
+    }
+  }
+
   @keyframes confetti {
     70% {
       opacity: 1;
