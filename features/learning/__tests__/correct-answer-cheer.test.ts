@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
@@ -16,6 +17,7 @@ const quiz = (phase: QuizPhase) =>
     createElement(QuizView, {
       quiz: { questionIndex: 1, questionCount: 2, prompt: 'Pick', choices: ['A', 'B'] },
       phase,
+      selectedIndex: 0,
       replayHref: '/r',
       nextHref: '/n',
     }),
@@ -39,6 +41,16 @@ describe('the confetti', () => {
       expect(quiz(phase), phase).not.toContain('data-confetti')
     expect(review('correct')).toContain('data-confetti')
     expect(review('wrong')).not.toContain('data-confetti')
+  })
+})
+
+describe('the wobble', () => {
+  it('shakes the chosen row for a wrong answer only, in a quiz and in the daily review', () => {
+    expect(quiz('wrong').match(/animate-wobble/g)).toHaveLength(1)
+    for (const phase of ['question', 'checking', 'correct', 'offline', 'earlier'] as const)
+      expect(quiz(phase), phase).not.toContain('animate-wobble')
+    expect(review('wrong').match(/animate-wobble/g)).toHaveLength(1)
+    expect(review('correct')).not.toContain('animate-wobble')
   })
 })
 
@@ -83,7 +95,15 @@ describe('the chime', () => {
       linearRampToValueAtTime: vi.fn(),
       exponentialRampToValueAtTime: vi.fn(),
     }
-    const node = { frequency: param, gain: param, type: '', connect: (to: unknown) => to, start, stop: vi.fn() }
+    const node = {
+      frequency: param,
+
+      gain: param,
+      type: '',
+      connect: (to: unknown) => to,
+      start,
+      stop: vi.fn(),
+    }
     vi.stubGlobal(
       'AudioContext',
       class {
@@ -95,10 +115,11 @@ describe('the chime', () => {
         createGain = () => node
       },
     )
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
     const sound = await import('@/features/learning/correct-sound')
     sound.playCorrect()
     expect(start).not.toHaveBeenCalled()
-    sound.readySound()
+    sound.readyAnswer()
     sound.playCorrect()
     expect(new Set(start.mock.calls.map(([at]) => at)).size).toBe(3)
   })
@@ -107,19 +128,23 @@ describe('the chime', () => {
     vi.stubGlobal('AudioContext', undefined)
     const sound = await import('@/features/learning/correct-sound')
     expect(() => {
-      sound.readySound()
+      sound.readyAnswer()
       sound.playCorrect()
+      void sound.playWrong()
     }).not.toThrow()
   })
 })
 
-describe('the crowd', () => {
+describe('the recordings', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.resetModules()
   })
 
-  it('plays after a tap has loaded it, and a failed load stays silent and loads again', async () => {
+  it.each([
+    ['readyCheer', 'playCheer', '/sounds/crowd-cheer.mp3'],
+    ['readyAnswer', 'playWrong', '/sounds/wrong-ohh.mp3'],
+  ] as const)('%s loads it in a tap, and a failed load stays silent and loads again', async (ready, play, url) => {
     const start = vi.fn()
     vi.stubGlobal(
       'AudioContext',
@@ -134,13 +159,14 @@ describe('the crowd', () => {
     const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValue(new Response('x'))
     vi.stubGlobal('fetch', load)
     const sound = await import('@/features/learning/correct-sound')
-    await sound.playCheer()
-    sound.readyCheer()
-    await sound.playCheer()
+    await sound[play]()
+    sound[ready]()
+    await sound[play]()
     expect(start).not.toHaveBeenCalled()
-    sound.readyCheer()
-    await sound.playCheer()
-    expect(load).toHaveBeenCalledTimes(2)
+    sound[ready]()
+    await sound[play]()
+    expect(load.mock.calls).toEqual([[url], [url]])
+    expect(existsSync(`public${url}`)).toBe(true)
     expect(start).toHaveBeenCalledOnce()
   })
 })

@@ -29,6 +29,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
 | The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |
 | The answer is right | Celebrate briefly, with a sound. |
+| The answer is wrong | Respond briefly, with a soft and friendly sound. |
 | The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. After a right one, they continue. |
 | The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
 | A progress save fails | Say so. Retry saving, with no new attempt. |
