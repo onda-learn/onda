@@ -31,7 +31,9 @@ export default async function Page({
     if (!view.success) return lessonFailure(view.error)
     const { course, map } = view.data
     const collection = map.complete ? await getTreasures(client) : null
-    const chest = collection?.success ? collection.data.find((d) => d.course_id === courseId && !d.item) : null
+    const chest = collection?.success
+      ? collection.data.find((d) => d.course_id === courseId.toLowerCase() && !d.item)
+      : null
     const travelFrom = travelOrigin(map, typeof from === 'string' ? from : undefined)
     return (
       <CourseMapView

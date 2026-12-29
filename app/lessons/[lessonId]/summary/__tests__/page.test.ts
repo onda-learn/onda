@@ -101,6 +101,42 @@ it('announces the course that this lesson finished and leads with its quiz', asy
   expect(primary(html)).toContain('href="/courses/c1/quiz"')
 })
 
+const finishedCourse = (hasFinalQuiz: boolean) => ({
+  success: true,
+  data: {
+    courses: [
+      {
+        ...course,
+        hasFinalQuiz,
+        done: 2,
+        lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
+      },
+    ],
+    otherLessons: [],
+  },
+})
+const waiting = { success: true, data: [{ id: 't1', course_id: 'c1', title: 'Course one', item: null }] }
+const offer = en.courseTreasure.offer.replace('{title}', 'Course one')
+
+it('leads to the chest of a finished course without a quiz, and offers it once', async () => {
+  reads.listLessons.mockResolvedValue(finishedCourse(false))
+  reads.getTreasures.mockResolvedValue(waiting)
+  const html = await show()
+  expect(primary(html)).toContain('href="/ocean/treasures/t1"')
+  expect(html.match(/\/ocean\/treasures\/t1/g)).toHaveLength(1)
+  expect(html).toContain(`>${en.courseTreasure.open}</a>`)
+  expect(html).toContain(`>${en.summary.later}</a>`)
+})
+
+it('offers the chest above My Ocean while the quiz leads', async () => {
+  reads.listLessons.mockResolvedValue(finishedCourse(true))
+  reads.getTreasures.mockResolvedValue(waiting)
+  const html = await show()
+  expect(primary(html)).toContain('href="/courses/c1/quiz"')
+  expect(html).toContain(offer)
+  expect(html.indexOf('/ocean/treasures/t1')).toBeLessThan(html.indexOf('/ocean?new=a'))
+})
+
 it('leads Home and claims nothing when the lessons cannot be read', async () => {
   reads.listLessons.mockResolvedValue(failed)
   const html = await show()
@@ -138,8 +174,8 @@ it('links to each unopened chest of the lesson and keeps the next step in the le
   reads.getTreasures.mockResolvedValue({
     success: true,
     data: [
-      { id: 't1', title: 'Course one', item: null },
-      { id: 't2', title: 'Course two', item: null },
+      { id: 't1', course_id: 'c1', title: 'Course one', item: null },
+      { id: 't2', course_id: 'c2', title: 'Course two', item: null },
       // Opened already, and a course the learner can no longer read.
       { id: 't3', title: 'Course three', item: 'compass' },
       { id: 't4', title: null, item: null },

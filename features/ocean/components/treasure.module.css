@@ -35,6 +35,10 @@
   .scene[data-phase='opening'] .box {
     animation: shake 0.14s ease-in-out 4;
   }
+  /* The lid stays shut until the server confirms the prize, so the learner sees it open. */
+  .scene[data-phase='waiting'] .box {
+    animation: shake 0.28s ease-in-out infinite;
+  }
   .scene[data-phase='opening'] .lid {
     transition: transform 0.38s 0.56s;
   }
@@ -54,9 +58,6 @@
   }
   .scene[data-phase='revealed'] .stars {
     animation: scatter 0.7s ease-out;
-  }
-  .scene[data-phase='closed'] .stars {
-    animation: shine 2s ease-in-out 2;
   }
 }
 @keyframes shake {
@@ -100,10 +101,5 @@
   }
   70% {
     transform: scale(1.12);
-  }
-}
-@keyframes shine {
-  50% {
-    opacity: 0.25;
   }
 }

@@ -22,7 +22,7 @@ export function Treasure({
   const format = useFormatter()
   return (
     <Chest
-      initial={initial === 'long' ? 'closed' : initial}
+      initial={initial === 'long' ? 'revealed' : initial}
       title={initial === 'long' ? t('long') : title}
       count={count}
       item={item}

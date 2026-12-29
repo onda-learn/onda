@@ -1,3 +1,4 @@
+import type { FinishChest } from '@/features/learning/components/lesson-finish'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
 import { finishStep } from '@/features/learning/services/finish-step'
 import type { Rewards } from '@/features/ocean/services/derive-ocean'
@@ -13,7 +14,7 @@ const streak = reward(1, 3, { stars: 10, days: 7 })
 const nothing = reward(0, 0)
 
 type List = { courses: Course[]; otherLessons: LessonListItem[] }
-type Example = ReturnType<typeof finishStep> & { title: string; rewards: Rewards | null }
+type Example = ReturnType<typeof finishStep> & { title: string; rewards: Rewards | null; chests?: FinishChest[] }
 
 const finish = (l: LessonListItem): LessonListItem => ({ ...l, done: true, completed: l.activityCount })
 const lessonsOf = (c: Course) => c.lectures.flatMap((l) => l.lessons)
@@ -34,13 +35,22 @@ const withDone = (ids: string[], hasFinalQuiz = false): List => {
 function after(list: List, lessonId: string, mapState: string, rewards: Rewards): Example {
   const lessons = [...list.courses.flatMap(lessonsOf), ...list.otherLessons]
   const others = lessons.filter((l) => l.done && l.id !== lessonId).map((l) => l.id)
-  const { next, course, finishedCourse } = finishStep(list, lessonId, { rewards, finished: [...others, lessonId] })
+  // A finished course leaves its chest unopened.
+  const chests = list.courses.map((c) => ({
+    id: c.id,
+    courseId: c.id,
+    title: c.title,
+    href: '/studio/course-treasure',
+  }))
+  const completion = { rewards, finished: [...others, lessonId] }
+  const { next, course, finishedCourse } = finishStep(list, lessonId, completion, chests)
   return {
     title: lessons.find((l) => l.id === lessonId)!.title,
     next: next.kind === 'quiz' ? { ...next, href: '/studio/course-quiz' } : next,
     course: course && { ...course, mapHref: `/studio/course-map?state=${mapState}` },
     finishedCourse,
     rewards,
+    chests: chests.filter((c) => c.title === finishedCourse),
   }
 }
 

@@ -46,6 +46,7 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
 9. The learner takes the [next step](../features/learning-progress.md#the-lesson-summary) that the summary leads to.
    - **A lesson.** One tap opens it. Continue at step 3.
    - **The course quiz.** Onda offers it when this lesson finished the course. See [Take the course quiz](take-course-quiz.md).
+   - **The chest.** It leads when this lesson finished a course that offers no quiz. See [Collect a course treasure](collect-treasure.md).
    - **The home page.** It leads when Onda offers no other step.
 
    From the summary, the learner can also [learn the lesson again](../features/learning-progress.md#learning-a-lesson-again), stop and go to the home page, open the course map or open [My Ocean](../features/my-ocean.md).

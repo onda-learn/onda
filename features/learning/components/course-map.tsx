@@ -19,6 +19,7 @@ import type { Theme } from '@/features/learning/theme'
 import { BACKDROPS, gradient } from '@/features/learning/theme-sky'
 import { useMarkerTravel } from '@/features/learning/use-marker-travel'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
+import { ChestLink } from '@/features/ocean/components/chest-link'
 import { Footer, PrimaryAction } from '@/features/shared/components/actions'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/features/shared/components/ui/dialog'
 import { Progress } from '@/features/shared/components/ui/progress'
@@ -395,9 +396,9 @@ function PinnedAction({
                 </a>
               </div>
               {treasureHref && (
-                <a className={PINNED} href={treasureHref}>
+                <ChestLink className={PINNED} href={treasureHref}>
                   {chest('open')}
-                </a>
+                </ChestLink>
               )}
               {quizHref && (
                 <a href={quizHref} className={PINNED}>

@@ -23,9 +23,10 @@ Sign in and finish a [course](../features/courses.md#course-map).
 
 ## Flow
 
-1. The learner opens the chest from the lesson summary, course map or My Ocean.
-2. Onda reveals the item, celebrates and saves the discovery. The item now lies on the reef floor.
-3. The learner returns to My Ocean. If one lesson finished several courses, open each remaining chest there or on its course map.
+1. The learner finishes the course. The [lesson summary](../features/learning-progress.md#the-lesson-summary) leads to the chest, or to the course quiz when the course has one. The end of the quiz leads to the chest.
+2. The learner taps "Open chest". A learner who left earlier finds the chest on the home page, the course map or in My Ocean.
+3. The chest opens at once. Onda reveals the item, celebrates and saves the discovery. The item now lies on the reef floor.
+4. The learner returns to My Ocean. If one lesson finished several courses, open each remaining chest there or on its course map.
 
 ## Sequence
 
@@ -33,6 +34,7 @@ Sign in and finish a [course](../features/courses.md#course-map).
 sequenceDiagram
     Learner->>Onda: Finish the last stop
     Onda->>Onda: Reserve a treasure
+    Onda-->>Learner: Offer the course quiz, then the chest
     Learner->>Onda: Open the chest now or later
     Onda-->>Learner: Reveal the reserved item
 ```

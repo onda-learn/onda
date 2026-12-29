@@ -104,7 +104,6 @@
   },
   "courseTreasure": {
     "long": "Lắng nghe và đặt câu hỏi để hiểu nhau hơn trong những cuộc trò chuyện hằng ngày",
-    "invite": "Một kho báu đang chờ bạn dưới đáy biển.",
     "open": "Mở rương",
     "opening": "Đang mở rương…",
     "found": "Bạn tìm thấy kho báu!",
@@ -118,6 +117,7 @@
     "view": "Xem bộ sưu tập",
     "title": "Kho báu khóa học",
     "offer": "Mở rương · {title}",
+    "waiting": "{count} rương đang chờ bạn mở",
     "more": "Xem thêm {count} kho báu",
     "earned": "Nhận ngày {date}"
   },

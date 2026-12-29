@@ -20,6 +20,7 @@ The home page answers one question: what do I learn today? **Built.** It opens a
 | Part | What the learner gets |
 | --- | --- |
 | Next lesson | One lesson to continue, with the learner's progress in it. It opens at the [saved position](learning-progress.md#resuming-and-reviewing). |
+| [Unopened chest](my-ocean.md#course-treasures) | One tap opens it. With several, the offer leads to the list in My Ocean. |
 | [Daily review](daily-review.md) | An offer while an item is due and the learner rated fewer than three today |
 | [My courses](courses.md#my-courses) | The learner's own courses, each with its count of done stops |
 | [Featured courses](#featured-courses) | Courses to try next |

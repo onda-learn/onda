@@ -35,19 +35,30 @@ for (const locale of ['en', 'vi'] as const) {
     await page.getByRole('group', { name: m.quiz.choices }).getByRole('button', { name: /B$/ }).click()
     await page.getByRole('button', { name: m.quiz.check, exact: true }).click()
     await page.getByRole('link', { name: m.quiz.continue }).click()
-    await expect(page.getByRole('link', { name: m.courseTreasure.offer.replace('{title}', title) })).toBeVisible()
+    // A course with a quiz offers the chest beside it. Without one, the chest is the next step.
+    const offer = page.getByRole('link', { name: m.courseTreasure.offer.replace('{title}', title) })
+    const openLink = page.getByRole('link', { name: m.courseTreasure.open, exact: true })
+    await expect(locale === 'en' ? offer : openLink).toBeVisible()
     const key = { member_id: id, course_id: course.id }
     const row = await stored('course_treasures', key)
     expect(row?.opened_at).toBeNull()
     await page.getByRole('link', { name: `${m.courseMap.mapLabel}: ${title}` }).click()
     await expect(page).toHaveURL(new RegExp(`/courses/${course.id}`))
     await expect(page.getByRole('link', { name: m.courseMap.quiz })).toHaveCount(locale === 'en' ? 1 : 0)
-    await page.getByRole('link', { name: m.courseTreasure.open }).click()
+    await expect(openLink).toBeVisible()
+    await page.goto('/')
+    expect((await stored('course_treasures', key))?.opened_at).toBeNull()
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.getByRole('button', { name: m.courseTreasure.open, exact: true }).press('Enter')
+    await offer.click()
     const item = treasureIds[Number(row!.item) - 1]!
     await expect(page.getByRole('heading', { name: m.treasureNames[item] })).toBeVisible()
     expect((await stored('course_treasures', key))?.opened_at).toBeTruthy()
+    // Back and Forward read the opened chest, not the page as it was before.
+    await page.goBack()
+    await expect(page.locator(`[data-treasure="${item}"]`)).toHaveCount(1)
+    await expect(offer).toHaveCount(0)
+    await page.goForward()
+    await expect(page.locator('[data-phase="saved"]')).toBeVisible()
     await page.getByRole('link', { name: m.courseTreasure.view }).click()
     const discovery = page.getByRole('link', { name: new RegExp(m.treasureNames[item]) })
     await expect(discovery.locator('img')).toHaveAttribute('src', treasureThumb(item))
@@ -60,6 +71,7 @@ for (const locale of ['en', 'vi'] as const) {
     for (const path of ['/', '/ocean']) {
       await page.goto(path)
       await expect(page.locator(`[data-treasure="${item}"]`)).toHaveCount(1)
+      await expect(offer).toHaveCount(0)
     }
     await discovery.click()
     await expect(page.getByRole('heading', { name: m.treasureNames[item] })).toBeVisible()

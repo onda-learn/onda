@@ -142,7 +142,7 @@ it.each([
   ['skipped', 'en', en.summary.startLesson, '/studio/video'],
   ['repeat', 'en', en.summary.nextLesson, '/studio/video'],
   ['course-done', 'en', en.courseMap.quiz, '/studio/course-quiz'],
-  ['course-done-no-quiz', 'en', en.summary.startLesson, '/studio/video'],
+  ['course-done-no-quiz', 'en', en.courseTreasure.open, '/studio/course-treasure'],
 ] as const)(
   'leads from the %s summary (%s) to the next step and keeps Home quiet',
   async (state, locale, label, href) => {
@@ -276,19 +276,43 @@ it.each(['en', 'vi'])('shows the date of a saved treasure on its own screen (%s)
   expect(await render(Treasure, 'saved', locale)).toContain('2026')
 })
 
-it.each(['en', 'vi'])(
-  'links the summary to the chest without taking the lead from the next step (%s)',
-  async (locale) => {
-    const m = locale === 'en' ? en : vi
-    const offer = m.courseTreasure.offer.replace('{title}', courses[0]!.title)
-    for (const [state, href] of [
-      ['course-done', '/studio/course-quiz'],
-      ['course-done-no-quiz', '/studio/video'],
-    ] as const) {
-      const html = await render(Summary, state, locale)
-      expect(html).toMatch(new RegExp(`<a href="/studio/course-treasure"[^>]*><span[^>]*>${offer}<`))
-      expect(primary(html)).toContain(`href="${href}"`)
-    }
-    expect(await render(Summary, 'next', locale)).not.toContain('/studio/course-treasure')
-  },
-)
+// next/link does not keep a fixed attribute order.
+const link = (html: string, href: string) =>
+  html.match(/<a [^>]*>[\s\S]*?<\/a>/g)?.find((a) => a.slice(0, a.indexOf('>')).includes(`href="${href}"`)) ?? ''
+
+it.each(['en', 'vi'])('leads from a finished course to its quiz or its chest (%s)', async (locale) => {
+  const m = locale === 'en' ? en : vi
+  const offer = m.courseTreasure.offer.replace('{title}', courses[0]!.title)
+
+  const quiz = await render(Summary, 'course-done', locale)
+  expect(primary(quiz)).toContain('href="/studio/course-quiz"')
+  expect(link(quiz, '/studio/course-treasure')).toContain(offer)
+
+  const noQuiz = await render(Summary, 'course-done-no-quiz', locale)
+  expect(primary(noQuiz)).toContain('href="/studio/course-treasure"')
+  expect(link(noQuiz, '/studio/course-treasure')).toContain(`>${m.courseTreasure.open}</a>`)
+  expect(noQuiz.match(/href="\/studio\/course-treasure"/g)).toHaveLength(1)
+
+  expect(await render(Summary, 'next', locale)).not.toContain('/studio/course-treasure')
+})
+
+it.each(['en', 'vi'])('offers a waiting chest on the home page (%s)', async (locale) => {
+  const m = locale === 'en' ? en : vi
+  const one = await render(Home, 'chest', locale)
+  expect(link(one, '/studio/course-treasure')).toContain(m.courseTreasure.offer.replace('{title}', courses[0]!.title))
+  const several = await render(Home, 'chests', locale)
+  expect(link(several, '/studio/ocean?state=collection#treasures')).toContain(
+    m.courseTreasure.waiting.replace('{count}', '2'),
+  )
+  const none = await render(Home, 'courses', locale)
+  expect(none).not.toContain('/studio/course-treasure')
+  expect(none).not.toContain('#treasures')
+})
+
+it('leads from the finished course quiz to the chest, and keeps the map', async () => {
+  const { default: CourseQuiz } = await import('../../course-quiz/page')
+  const chest = await render(CourseQuiz, 'done-chest')
+  expect(primary(chest)).toContain('href="/studio/course-treasure"')
+  expect(chest).toContain('href="/studio/course-map?state=complete"')
+  expect(primary(await render(CourseQuiz, 'done'))).toContain('href="/studio/course-map?state=complete"')
+})

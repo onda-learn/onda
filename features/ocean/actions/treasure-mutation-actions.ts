@@ -1,5 +1,6 @@
 'use server'
 
+import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireSession } from '@/features/access/services/current-member'
 import { openTreasure } from '@/features/ocean/services/treasure-reads'
@@ -10,5 +11,8 @@ export async function openTreasureAction(id: string) {
   if (!session.success) return session
   const parsed = z.uuid().safeParse(id)
   if (!parsed.success) return fail('invalid')
-  return openTreasure(session.data.client, parsed.data)
+  const result = await openTreasure(session.data.client, parsed.data)
+  // Back and Forward must not offer the chest again or open it a second time.
+  if (result.success) revalidatePath('/', 'layout')
+  return result
 }

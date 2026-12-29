@@ -90,7 +90,13 @@ test('a member finishes a course, takes its quiz from the summary, keeps the que
   // The last question was answered in its lesson and again in the quiz.
   expect(attempts.data!.map((a) => a.question_id).sort()).toEqual([...questions, questions[1]!].map((q) => q.id).sort())
 
-  // The header exit carries the same name; the last one is the screen's main action.
+  // Finishing the course earned a chest, and it takes the lead.
+  await expect(page.getByRole('link', { name: m('courseTreasure.open') })).toHaveAttribute(
+    'href',
+    /^\/ocean\/treasures\/[0-9a-f-]{36}$/,
+  )
+
+  // The header exit carries the same name; the last one is the screen's own way to the map.
   await page
     .getByRole('link', { name: m('courseQuiz.toMap') })
     .last()

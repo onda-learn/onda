@@ -34,7 +34,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <ScreenShell exitHref={mapHref ?? '/ocean'} exitLabel={mapHref ? t('courseMap.mapLabel') : t('ocean.title')}>
         <Treasure
           key={id}
-          initial={entry.item ? 'saved' : 'closed'}
+          initial={entry.item ? 'saved' : 'opening'}
           item={entry.item}
           earned={format.dateTime(new Date(entry.created_at), {
             dateStyle: 'medium',

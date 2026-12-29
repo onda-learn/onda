@@ -87,7 +87,8 @@ A lesson completes when its last activity does, under the [progress rules](learn
 Onda reserves one treasure for every published [course the learner finishes](courses.md#course-map) and can read. This includes courses already finished when the collection becomes available. One lesson can finish several courses. Neither a correct answer nor a course quiz is required.
 
 - Each chest holds a different item until all 36 are reserved. Then a new set of 36 begins. An item can appear again in a later set.
-- The learner can [open the chest](../workflows/collect-treasure.md) later. Repeating a course or reopening its chest earns nothing extra.
+- The chest is offered as soon as the learner finishes the course, or after the [course quiz](courses.md#when-the-quiz-opens) when the course has one. One tap [opens it](../workflows/collect-treasure.md).
+- An unopened chest never expires. The [home page](home-page.md#what-a-learner-can-start-from-it) offers it until the learner opens it. Repeating a course or reopening its chest earns nothing extra.
 - Onda celebrates briefly, with a sound, when the chest opens. A later visit to the treasure does not celebrate again.
 - The 20 treasures opened last lie on the reef floor, on the home page and in My Ocean. My Ocean lists every treasure and unopened chest.
 - My Ocean keeps the treasure and the date Onda reserved it through course changes, removal and loss of access. It shows the course only while the learner can open its published map.

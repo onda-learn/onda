@@ -12,8 +12,12 @@ function Mock({ state }: { state: StateOf<'course-quiz'> }) {
   const t = useTranslations('courseQuiz')
   return (
     <ScreenShell exitHref={MAP} exitLabel={t('toMap')}>
-      {state === 'done' ? (
-        <CourseQuizDone mapHref={MAP} againHref="/studio/course-quiz" />
+      {state === 'done' || state === 'done-chest' ? (
+        <CourseQuizDone
+          mapHref={MAP}
+          againHref="/studio/course-quiz"
+          chestHref={state === 'done-chest' ? '/studio/course-treasure' : null}
+        />
       ) : (
         <QuizView
           quiz={courseQuestion}

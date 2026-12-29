@@ -43,6 +43,14 @@ const SHOWS: Record<
   share: { ocean: oceans.small, list: { courses, otherLessons } },
   // Found treasures lie on the reef floor.
   treasures: { ocean: oceans.small, list: { courses, otherLessons } },
+  // One chest waits, or two.
+  chest: { ocean: oceans.small, list: { courses, otherLessons } },
+  chests: { ocean: oceans.small, list: { courses, otherLessons } },
+}
+
+const CHESTS: Partial<Record<StateOf<'home'>, React.ComponentProps<typeof HomeView>['chest']>> = {
+  chest: { href: '/studio/course-treasure', title: courses[0]!.title },
+  chests: { href: '/studio/ocean?state=collection#treasures', count: 2 },
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -63,6 +71,7 @@ export default async function Page({ searchParams }: StudioProps) {
         share={state === 'share' ? <MockShare /> : undefined}
         may={state === 'may' ? <MockHomeMay returnTo="home" /> : undefined}
         treasures={state === 'treasures' ? reefTreasures : undefined}
+        chest={CHESTS[state]}
       />
     </ScreenShell>
   )
