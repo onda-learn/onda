@@ -57,6 +57,7 @@ A lesson stands on its own. It can also be part of one or more [courses](courses
 - The author sets how many questions the quiz asks, from 1 to 20. The default is 1.
 - A number above the size of the pool asks every question.
 - Onda draws the questions at random and asks them in random order.
+- The choices of each question also come in random order.
 - A reload keeps the drawn questions. Opening the quiz again makes a new draw.
 - The author changes the number by hand, with Mây or through their agent. After sharing, they do so in an [update](lesson-publication.md#updating-a-lesson).
 - An admin who reviews the lesson sees every question and the number.

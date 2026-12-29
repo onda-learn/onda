@@ -50,12 +50,11 @@ async function setUp() {
 const quizLink = (page: Page) => page.getByRole('link', { name: m('courseMap.quiz') })
 const question = (page: Page, prompt: string) => page.getByRole('heading', { level: 1, name: prompt })
 
-// The first choice of a `lessonTree` question is the correct one.
+// Choice `A` of a `lessonTree` question is the correct one. It is found by its text, because choices are shuffled.
 async function answer(page: Page) {
   await page
     .getByRole('group', { name: m('quiz.choices') })
-    .getByRole('button')
-    .first()
+    .getByRole('button', { name: /A$/ })
     .click()
   await page.getByRole('button', { name: m('quiz.check'), exact: true }).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
