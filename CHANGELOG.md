@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.18.0
+
+- The choices of each quiz question come in random order, in lessons and course quizzes.
+- A wrong answer gets a soft sound and a small shake.
+- A learner who finishes a course is led to its chest. A course with a quiz leads there after the last question.
+- One tap opens a chest.
+- The home page offers unopened chests until the learner opens them.
+
+### Upgrade notes
+
+No database migration and no setting is new. Follow the [upgrade steps](https://github.com/onda-learn/onda/blob/v0.18.0/docs/operator-guide/upgrade-onda.md). On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.18.0/docs/operator-guide/run-onda-on-vercel.md#upgrade).
+
+The command-line tool of 0.17.0 still works with this release.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.17.0
 
 - An author can update a lesson that they shared or published. The link and the places in courses stay, and the lesson gets the next version number.
