@@ -95,6 +95,16 @@ export const saveLessonSchema = z.strictObject({
     .array(z.strictObject({ id: z.uuid().optional(), text: notesSchema.shape.add.unwrap() }))
     .max(draftLimits.notes)
     .optional(),
+  references: z
+    .array(
+      z.strictObject({
+        id: z.uuid().optional(),
+        title: z.string().trim().min(1).max(draftLimits.referenceTitle),
+        text: z.string().trim().min(1).max(draftLimits.referenceChars),
+      }),
+    )
+    .max(draftLimits.references)
+    .optional(),
 })
 export type LessonSave = z.input<typeof saveLessonSchema>
 type ParsedSave = z.output<typeof saveLessonSchema>
@@ -114,6 +124,7 @@ export type CurrentLesson = {
     questions: { id: string; content: unknown }[]
   }[]
   notes: { id: string }[]
+  references: { id: string }[]
 }
 
 // `images` and `videos`: the files that the save adds to the lesson, so the caller can check who sent them.
@@ -342,6 +353,16 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
     text: note.text,
   }))
 
+  const references = save.references?.map((reference, i) => ({
+    ...reference,
+    id: claim(
+      `references.${i}.id`,
+      reference.id,
+      current.references.map((r) => r.id),
+      used,
+    ),
+  }))
+
   if (issues.length > 0) return { ok: false, issues }
   return {
     ok: true,
@@ -354,6 +375,7 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
       ...(activities ? { activities } : {}),
       ...(save.flashcards ? { flashcards: save.flashcards.map((card) => ({ id: crypto.randomUUID(), ...card })) } : {}),
       ...(notes ? { notes } : {}),
+      ...(references ? { references } : {}),
     },
   }
 }

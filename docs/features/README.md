@@ -3,7 +3,7 @@ title: "Features Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-26
+updated: 2026-12-30
 related: [../README.md, ../workflows/README.md, ../adr/README.md]
 tags: [index, features]
 ---
@@ -21,7 +21,7 @@ These pages describe the approved [v0.1 scope](../../_bmad-output/initiative-ond
 | [Why Onda works this way](why-onda.md) | What Onda believes about learning, and the reasons behind its design | Built |
 | [Account access](account-access.md) | E08 · Operator, admin and member permissions | Built |
 | [Lessons and learning activities](lesson-activities.md) | E02, E11 · One goal and an ordered sequence of videos, slides and quizzes | Built, Planned |
-| [Video and lesson sources](lesson-media.md) | E01, E02, E11 · Playback, captions, uploads, slide images and notes | Built, Planned |
+| [Video and lesson sources](lesson-media.md) | E01, E02, E11 · Playback, captions, uploads, slide images, notes and references | Built, Planned |
 | [Lesson publication](lesson-publication.md) | E03, E11 · Draft access, preview, sharing by link and review | Built, Planned |
 | [Courses](courses.md) | E05, E07, E13 · Course ownership, access, lectures and discovery | Built, Planned |
 | [Practice and progress](learning-progress.md) | E01 · Transitions, feedback, saved position, review and who sees learning | Built |

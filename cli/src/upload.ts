@@ -22,7 +22,7 @@ export type Resume = {
 }
 
 // Long enough for one chunk on a slow line.
-const timeoutMs = 300_000
+export const uploadTimeoutMs = 300_000
 const retries = 3
 const firstWaitMs = 250
 
@@ -53,7 +53,7 @@ async function call(
       body,
       // A redirect could carry the signature to another host.
       redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: AbortSignal.timeout(uploadTimeoutMs),
       headers: { ...upload.headers, ...headers, 'tus-resumable': '1.0.0' },
     })
     await response.arrayBuffer()

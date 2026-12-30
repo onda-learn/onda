@@ -9,6 +9,8 @@ import { DraftLayout } from '@/features/lessons/components/draft-layout'
 const actions = {
   save: async () => ({ success: true as const, data: { version: 99 } }),
   reload: async () => {},
+  saveReferences: async () => ({ success: true as const }),
+  readFile: async () => ({ success: true as const, data: { text: 'Say what you saw, then ask.' } }),
   uploadImage: async () => ({ success: true as const, data: { fileId: crypto.randomUUID() } }),
 }
 

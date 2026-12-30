@@ -19,7 +19,12 @@ const panel = (draft: DraftView, editing = false) =>
   render(
     createElement(DraftPanel, {
       draft,
-      actions: { save: async () => ({ success: true as const, data: { version: 1 } }), reload: async () => {} },
+      actions: {
+        save: async () => ({ success: true as const, data: { version: 1 } }),
+        reload: async () => {},
+        saveReferences: async () => ({ success: true as const }),
+        readFile: async () => ({ success: true as const, data: { text: '' } }),
+      },
       start: { editing },
     }),
   )

@@ -35,6 +35,7 @@ export const may: AgentDefinition = {
     'get_lesson',
     'read_transcript',
     'read_slides',
+    'read_reference',
     'get_question',
     'list_pages',
     'read_page',

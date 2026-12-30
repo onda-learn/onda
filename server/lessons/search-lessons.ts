@@ -7,7 +7,7 @@ export type LessonHit = {
   id: string
   lessonId: string
   activityId: string | null
-  kind: 'summary' | 'transcript' | 'slide'
+  kind: 'summary' | 'transcript' | 'slide' | 'reference'
   position: number
   startSeconds: number | null
   text: string

@@ -28,6 +28,9 @@ export const draftLimits = {
   flashcardBack: 500,
   notes: 3,
   noteChars: 6000,
+  references: 5,
+  referenceTitle: 120,
+  referenceChars: 30_000,
 } as const
 
 // An absent field keeps its value. Null clears it.

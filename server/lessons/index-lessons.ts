@@ -8,7 +8,7 @@ import type { Passage } from './parse-transcript.ts'
 type Lesson = { id: string; title: string; goal: string; edition: number }
 
 // Makes the pieces of every published lesson that has none, or whose pieces another embedding model made. It reads
-// lesson text as the worker, not as a member: it is bookkeeping, and only the search is a member's act. A lesson is
+// lesson text and references, never a note, as the worker, not as a member: it is bookkeeping, and only the search is a member's act. A lesson is
 // replaced in one transaction, so a reader sees the old pieces or the new ones. One failing lesson does not stop the
 // others, and the next run tries it again. A lesson that an update changed while its text was embedded is left to that run.
 export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<string, string | undefined> } = {}) {
@@ -38,7 +38,11 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
         const parsed = slidesContentSchema.safeParse(d.content)
         return parsed.success ? [{ activityId: d.activityId, slides: parsed.data.slides as Slide[] }] : []
       })
-      const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos, slides })
+      // The worker reads past RLS, and every member who opens the lesson reads the pieces: only the kind filter keeps notes out.
+      const references = await sql<{ title: string; text: string }[]>`
+        select s.content->>'title' as title, s.content->>'text' as text from public.lesson_sources s
+        where s.lesson_id = ${lesson.id} and s.kind = 'reference' order by s.content->'position', s.created_at, s.id`
+      const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos, slides, references })
       const { vectors } = await embed(
         pieces.map((p) => p.text),
         { env: opts.env },

@@ -74,6 +74,7 @@ What a good save holds:
 - A transcript with times, in the lesson's language: a WebVTT or SRT file, or the text copied from the video's page. `{"$file": "talk.vtt"}` puts a file's text in the input. The path starts at the folder of the input file. Never invent times.
 - Captions in other languages only. Translate them only when the person asks.
 - Two to four choices for a question, exactly one of them correct, and an explanation for every choice.
+- References, only when the person gives background for Mây, Onda's companion: at most 5, each a `title` and a `text` of at most 30,000 characters. `{"$file": "background.pdf"}` as the `text` also reads a text-based PDF or a DOCX of at most 4 MB. Read the text in the answer back against the file. Mây answers learners from references, so private source text belongs in `notes`. References need Onda 0.19.0 or later.
 
 `onda lesson list` finds the lessons that the person wrote, and `--search` narrows them by title. A declined one carries the admin's `note`.
 

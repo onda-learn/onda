@@ -3,7 +3,7 @@ title: Agent access
 type: feature
 status: draft
 created: 2026-12-26
-updated: 2026-12-28
+updated: 2026-12-30
 description: "How a member lets an AI agent that they run outside Onda work in Onda for them, and what that agent may do."
 audience: [learner, admin]
 shipped: true
@@ -62,6 +62,7 @@ A connected agent can name its member, their role and the version of Onda.
 | Write or correct a draft, and learn what it still lacks | [Changes through an agent](lesson-publication.md#changes-through-an-agent) |
 | Add a video as a link, a transcript and captions | [Adding a video link](lesson-media.md#adding-a-video-link) |
 | Add a video as a file | [Sending a video file](lesson-media.md#sending-a-video-file) |
+| Add background for Mây, as text or from a file | [References](lesson-media.md#references) |
 | Add a picture to a slide | [Slide images](lesson-media.md#slide-images) |
 | Share a draft or delete it | [Sharing a lesson](lesson-publication.md#sharing-a-lesson) |
 | Start an update of a shared or published lesson, change it and send it | [Updating a lesson](lesson-publication.md#updating-a-lesson) |

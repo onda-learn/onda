@@ -97,9 +97,35 @@ describe('buildPassages', () => {
     expect(out.map((p) => p.position)).toEqual(out.map((_, i) => i + 1))
   })
 
-  it('holds nothing but the title, the goal and transcript words', () => {
+  it('holds nothing but the title, the goal and transcript words when a lesson has no slides or references', () => {
     const all = pieces.map((p) => p.text).join('\n')
     expect(all).not.toMatch(/explanation|answer|key|choice|note/i)
     expect(Object.keys(lesson)).toEqual(['title', 'goal', 'videos'])
+  })
+
+  it('puts the references last, in order, each piece opening with its title and within 2,000 characters', () => {
+    const long = sentence(1500)
+    const lines = Array.from({ length: 100 }, (_, i) => `line-${i}`).join('\n')
+    const title = 't'.repeat(120)
+    const out = buildPassages({
+      ...lesson,
+      slides: [{ activityId: 's1', slides: [{ id: 'x', layout: 'quote', quote: 'Ask first.' }] }],
+      references: [
+        { title, text: long },
+        { title: 'Second', text: lines },
+        { title: 'Blank', text: '  \n ' },
+      ],
+    })
+    const made = out.filter((p) => p.kind === 'reference')
+    expect(out.slice(-made.length)).toEqual(made)
+    expect(made.every((p) => p.activityId === null && p.startSeconds === null && p.text.length <= 2000)).toBe(true)
+    expect(out.map((p) => p.position)).toEqual(out.map((_, i) => i + 1))
+    const body = (name: string) =>
+      made.filter((p) => p.text.startsWith(`${name}\n`)).map((p) => p.text.slice(name.length + 1))
+    expect(body(title).join(' ')).toBe(long)
+    // A text of lines only is cut at a line break, never inside a word.
+    expect(body('Second').join('\n')).toBe(lines)
+    expect(body('Blank')).toEqual([])
+    expect(made.findIndex((p) => p.text.startsWith('Second'))).toBe(body(title).length)
   })
 })

@@ -3,7 +3,7 @@ title: Prepare a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-30
 description: "How a member turns existing material into an ordered draft lesson."
 audience: [learner]
 shipped: false
@@ -30,7 +30,7 @@ Prepare a [lesson](../features/lesson-activities.md) from existing material in o
 3. The author can add a [transcript](../features/lesson-media.md#transcript) to the Video. They paste it or upload a caption file. Learners see it as [captions](../features/lesson-media.md#captions) in the lesson's language.
 4. The author enters quiz questions, correct answers and explanations. The author can set [how many questions the quiz asks](../features/lesson-activities.md#questions-of-a-quiz).
 5. The author arranges the activities in the order learners will see them. The [publication rules](../features/lesson-publication.md#publication-rules) say which activities a lesson needs.
-6. The author can upload supporting documents and enter notes. The author can read these sources at any time. Admins can read them once the lesson is shared or published. No other member can.
+6. The author can add [references](../features/lesson-media.md#references) that Mây uses to answer learners. They can also keep private [notes](../features/lesson-media.md#notes).
 7. The author previews the draft and checks that each quiz still has the intended answers and feedback.
 
 ## Sequence
@@ -47,10 +47,10 @@ sequenceDiagram
 
 ## Result
 
-The draft is ready to [share](share-lesson.md). Reopen it to check the sequence and any saved documents or notes.
+The draft is ready to [share](share-lesson.md). Reopen it to check the sequence and any saved references or notes.
 
 ## Failures
 
 - If a link fails, keep the draft. Replace the link or upload the video.
 - If an upload is interrupted, resume it.
-- If a supporting document fails, continue to enter quiz questions manually.
+- If a reference file fails, continue to enter quiz questions manually.

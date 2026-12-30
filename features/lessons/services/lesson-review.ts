@@ -1,6 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getLessonView, type LessonView } from '@/features/learning/services/lesson-reads'
-import { readLessonExtras, type DraftFlashcard, type DraftNote } from '@/features/lessons/services/lesson-extras'
+import {
+  readLessonExtras,
+  type DraftFlashcard,
+  type DraftNote,
+  type DraftReference,
+} from '@/features/lessons/services/lesson-extras'
 import { moveFailure } from '@/features/lessons/services/lesson-sharing'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceKeySchema } from '@/server/lessons/lesson-content'
@@ -16,6 +21,7 @@ export type LessonForReview = {
   keys: Record<string, ReviewKey>
   flashcards: DraftFlashcard[]
   notes: DraftNote[]
+  references: DraftReference[]
   waiting: boolean
   // The content the admin read. An approval names it.
   version: number

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { useAccessRedirect } from '@/features/access/components/use-access-redirect'
 import { MiniButton, Field } from '@/features/lessons/components/draft-fields'
+import type { ReferenceActions } from '@/features/lessons/components/draft-references'
 import { QuestionFields } from '@/features/lessons/components/question-fields'
 import { SlideFields } from '@/features/lessons/components/slide-fields'
 import { SlideImageControl, type ImageNotice } from '@/features/lessons/components/slide-image-control'
@@ -33,9 +34,8 @@ import type { ErrorCode, Result } from '@/server/result'
 
 export type SaveStatus = 'idle' | 'saving' | 'conflict' | 'failed'
 // What the screen gives the editor. In the studio, both are stubs.
-export type DraftActions = {
+export type DraftActions = ReferenceActions & {
   save: (version: number, parts: DraftParts) => Promise<SaveResult | { success: false; error: ErrorCode }>
-  reload: () => Promise<void>
   // A file to a slide: asks for a target, sends it, has the server check it. Without it the editor offers no image.
   uploadImage?: (file: File) => Promise<Result<{ fileId: string }>>
 }

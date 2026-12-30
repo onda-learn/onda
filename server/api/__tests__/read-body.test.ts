@@ -38,6 +38,11 @@ describe('respond', () => {
       daily_limit: 429,
       unavailable: 503,
       no_model: 503,
+      unsupported_file: 415,
+      file_too_large: 413,
+      file_no_text: 422,
+      file_unreadable: 422,
+      text_too_long: 422,
     } as const
     for (const [error, status] of Object.entries(statuses)) {
       const response = respond(fail(error as keyof typeof statuses))

@@ -1,3 +1,4 @@
+import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fakeEmbedding } from '@/tests/support/fake-model'
 import {
@@ -8,6 +9,7 @@ import {
   newCaller,
   newCaptions,
   newFlashcard,
+  newReference,
   publish,
   service,
   share,
@@ -60,7 +62,7 @@ const question = (prompt: string) => {
 }
 const slide = (body: string) => ({ slides: [{ id: crypto.randomUUID(), layout: 'text', title: 'T', body }] })
 
-// One Video, one Slides, one Quiz of three questions, two flashcards and one note; a caption track when asked.
+// One Video, one Slides, one Quiz of three questions, two flashcards, one note and one reference; a caption track when asked.
 async function fullLesson(status: 'shared' | 'published' = 'published', by = author, captions = false) {
   const id = await draftLesson({ created_by: by.id })
   const activity = async (kind: string, position: number, content: Row, extra: Row = {}) =>
@@ -83,6 +85,7 @@ async function fullLesson(status: 'shared' | 'published' = 'published', by = aut
   }
   const flashcards = [await newFlashcard(id, 1), await newFlashcard(id, 2)]
   await insert('lesson_sources', { lesson_id: id, kind: 'note', content: { text: 'Note' } })
+  await newReference(id)
   if (captions) await newCaptions({ lessonId: id, videoId }, 'vi')
   await share(id)
   if (status === 'published') await publish(id, admin.id)
@@ -172,7 +175,10 @@ describe('start_lesson_update', () => {
     expect(parts.flashcards).toHaveLength(2)
     expect((await keyOf(parts.questions[0]!.id)).correct_choice_id).toBeDefined()
     expect(await rows('lesson_captions', { lesson_id: updateId })).toMatchObject([{ language: 'vi' }])
-    expect(await rows('lesson_sources', { lesson_id: updateId })).toMatchObject([{ content: { text: 'Note' } }])
+    expect(await rows('lesson_sources', { lesson_id: updateId }, 'kind')).toMatchObject([
+      { kind: 'note', content: { text: 'Note' } },
+      { kind: 'reference', content: { title: 'T', text: 'Body' } },
+    ])
   })
 
   it('refuses another member, an admin who is not the author and a draft', async () => {
@@ -462,16 +468,39 @@ describe('applying an update', () => {
     expect(after.questions).toEqual([added.id])
   })
 
-  it('replaces the captions and the notes', async () => {
+  it('replaces the captions, the notes and the references', async () => {
     const t = await fullLesson('published', author, true)
     await applied(t, async (_, updateId) => {
       await update('lesson_captions', { lesson_id: updateId }, { language: 'ja' })
-      await update('lesson_sources', { lesson_id: updateId }, { content: { text: 'New note' } })
+      await update('lesson_sources', { lesson_id: updateId, kind: 'note' }, { content: { text: 'New note' } })
+      const content = { title: 'New', text: 'New body' }
+      await update('lesson_sources', { lesson_id: updateId, kind: 'reference' }, { content })
     })
     expect(await rows('lesson_captions', { lesson_id: t.id })).toMatchObject([
       { activity_id: t.videoId, language: 'ja' },
     ])
-    expect(await rows('lesson_sources', { lesson_id: t.id })).toMatchObject([{ content: { text: 'New note' } }])
+    expect(await rows('lesson_sources', { lesson_id: t.id }, 'kind')).toMatchObject([
+      { content: { text: 'New note' } },
+      { content: { title: 'New', text: 'New body' } },
+    ])
+  })
+
+  it('keeps the references in the order the author saved them, in the update and after it', async () => {
+    const t = await fullLesson('published', author, true)
+    const titles = async (id: string) =>
+      (await readLessonExtras(author.client as never, id)).data!.references.map((r) => r.title)
+    const wanted = ['1', '2', '3', '4', '5']
+    await applied(t, async (_, updateId) => {
+      const references = wanted.map((title) => ({ id: crypto.randomUUID(), title, text: 'Body' }))
+      const p_document = { references }
+      await call(author, 'save_lesson_document', {
+        p_lesson_id: updateId,
+        p_version: await version(updateId),
+        p_document,
+      })
+    })
+    expect(await titles(t.id)).toEqual(wanted)
+    expect(await titles(await start(t.id))).toEqual(wanted)
   })
 
   it('changes the content language to that of a former caption track', async () => {

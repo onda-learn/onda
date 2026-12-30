@@ -211,6 +211,13 @@ const defs = {
       'running',
       'failed',
       'update',
+      'references-none',
+      'references',
+      'references-form',
+      'references-reading',
+      'references-file-error',
+      'references-limit',
+      'references-locked',
     ],
   },
   ocean: {
@@ -256,7 +263,7 @@ const defs = {
   },
   'lesson-review': {
     title: 'Admin review of a shared lesson',
-    states: ['waiting', 'decline', 'remove', 'failed', 'revoked', 'published', 'update', 'changed'],
+    states: ['waiting', 'decline', 'remove', 'failed', 'revoked', 'published', 'update', 'changed', 'no-references'],
   },
   'access-lost': { title: 'Access lost', states: ['lost', 'account'] },
   privacy: { title: 'Progress privacy statement', states: ['statement'] },

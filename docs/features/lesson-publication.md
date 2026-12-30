@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-30
 description: "Who can see and change a draft lesson, who reads a shared lesson, how an admin reviews it, and how an author updates it after sharing."
 audience: [learner, admin]
 shipped: true
@@ -44,7 +44,7 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 | Quiz | Has at least one question. |
 | Question | Has at least two choices and exactly one correct choice. Every choice has an explanation. |
 
-[Notes](lesson-media.md#notes) and [flashcards](daily-review.md#flashcards) are optional.
+[Notes](lesson-media.md#notes), [references](lesson-media.md#references) and [flashcards](daily-review.md#flashcards) are optional.
 
 ### Published lessons
 
@@ -68,7 +68,8 @@ The author can change these parts without Mây:
 
 - the title and the goal;
 - the slides: add one of a chosen layout, delete it, reorder it, and change each field of its layout;
-- the questions: add, delete or reorder them, and change the question, its choices, the correct choice and the explanation of each choice.
+- the questions: add, delete or reorder them, and change the question, its choices, the correct choice and the explanation of each choice;
+- the [references](lesson-media.md#references): add, change or remove one.
 
 The author cannot edit by hand while Mây writes. When the author changes the correct choice, Onda asks them to check the explanations. Onda does not rewrite them.
 
@@ -89,7 +90,7 @@ A save fails when the draft changed in the meantime. The author keeps the text t
 
 An author can write a whole draft through [their own agent](agent-access.md).
 
-- The agent can change every part: the title, the goal, the language, the activities, the flashcards and the notes.
+- The agent can change every part: the title, the goal, the language, the activities, the flashcards, the notes and the references.
 - A draft can hold several Videos, one Slides and one Quiz, in the order that the author wants. The author can then still change every slide and question by hand or with Mây.
 - A part that the agent leaves out stays as it is.
 - Onda names each part that goes past a limit and saves nothing of that change.
@@ -124,7 +125,7 @@ An author can write a whole draft through [their own agent](agent-access.md).
 
 - Admins find the shared lessons and the [updates](#updating-a-lesson) that wait under "Lessons to review" in their profile, the oldest first. No other member has this list.
 - An admin reads the lesson with the correct choice and every explanation of each question. They can also open it as a learner does.
-- The admin also sees the lesson's [flashcards](daily-review.md#flashcards) and the author's [notes](lesson-media.md#notes).
+- The admin also sees the lesson's [flashcards](daily-review.md#flashcards) and [references](lesson-media.md#references), and the author's [notes](lesson-media.md#notes).
 
 An admin approves or declines:
 
@@ -167,7 +168,7 @@ The author [updates](../workflows/update-lesson.md) a shared or published lesson
 ### Copying a lesson
 
 - Only the author copies a lesson. The lesson must be shared or published.
-- The copy holds the videos, transcripts, captions, slides, images, quiz, answer keys, flashcards and notes.
+- The copy holds the videos, transcripts, captions, slides, images, quiz, answer keys, flashcards, notes and references.
 - The copy is a new draft with a new link. The first lesson stays as it is.
 - Copying needs no AI model. Without one, the new draft waits in My lessons and the author cannot open it.
 

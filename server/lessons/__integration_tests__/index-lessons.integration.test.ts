@@ -7,6 +7,7 @@ import { draftLesson, insert, lessonTree, newCaller, publish, update, type Calle
 import { piece, transcriptLesson } from '@/tests/support/passages'
 import { localStack } from '@/tests/support/stack'
 import { indexLessons } from '../index-lessons.ts'
+import { searchLessons } from '../search-lessons.ts'
 
 const sql = postgres(localStack().dbUrl, { max: 2 })
 let admin: Caller
@@ -97,6 +98,34 @@ describe('indexLessons', () => {
     const sent = fake.requests.flatMap((r) => r.body.input ?? [])
     expect(sent).toContain('Spoken words only.')
     for (const text of ['Pick one', 'Yes', 'No', 'Note']) expect(sent).not.toContain(text)
+  })
+
+  it('stores the references of a lesson and no note text, so a search finds only the reference', async () => {
+    const tree = await lessonTree()
+    const source = (kind: string, content: object) =>
+      insert('lesson_sources', { lesson_id: tree.lessonId, kind, content })
+    const [wanted, secret] = [`zebra ${crypto.randomUUID()}`, `walrus ${crypto.randomUUID()}`]
+    await source('note', { text: secret })
+    await source('reference', { title: 'Background', text: wanted })
+    await publish(tree.lessonId, admin.id)
+    const env = envFor(newModel())
+    await indexLessons(sql, { env })
+    const stored = await piecesOf(tree.lessonId)
+    expect(stored.map((p) => [p.kind, p.text])).toEqual([
+      ['summary', 'Lesson\nGoal'],
+      ['reference', `Background\n${wanted}`],
+    ])
+    const sent = fake.requests.flatMap((r) => r.body.input ?? []).join('\n')
+    expect(sent).toContain(wanted)
+    expect(sent).not.toContain(secret)
+    const reader = await newCaller()
+    const search = async (question: string) => {
+      const found = await searchLessons(sql, reader.id, question, { env, limit: 20 })
+      if (!found.ok) throw new Error('unavailable')
+      return found.hits
+    }
+    expect((await search(wanted))[0]).toMatchObject({ lessonId: tree.lessonId, kind: 'reference' })
+    expect((await search(secret)).filter((h) => h.text.includes(secret))).toEqual([])
   })
 
   it('makes one slide piece for each slide, and none from a quiz answer', async () => {

@@ -93,3 +93,10 @@ export const keys: Record<string, ReviewKey> = {
     explanations: { [id(13)]: 'Your friend only has to agree.', [id(14)]: 'A story comes from an open question.' },
   },
 }
+export const references = [
+  {
+    id: id(50),
+    title: 'Feedback handbook',
+    text: 'Start with what you saw. Name the moment and the words, not the person.\nThen say what it caused, and ask what they make of it.',
+  },
+]

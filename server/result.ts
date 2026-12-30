@@ -10,6 +10,12 @@ export const errorCodes = [
   'unavailable',
   'no_model',
   'daily_limit',
+  // An author's file that gives no text for a reference.
+  'unsupported_file',
+  'file_too_large',
+  'file_no_text',
+  'file_unreadable',
+  'text_too_long',
 ] as const
 export type ErrorCode = (typeof errorCodes)[number]
 

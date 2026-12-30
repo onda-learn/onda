@@ -594,6 +594,58 @@ describe('connect start --wait', () => {
   )
 })
 
+describe('references from files', () => {
+  const save = async (health: string, references: unknown, routes: Record<string, Route> = {}) => {
+    const one = await stub({
+      'GET /api/health': () => ({ body: { version: health, database: 'current' } }),
+      'POST /api/v1/documents/text?name=file.pdf': () => data({ text: 'From the PDF' }),
+      'PUT /api/v1/lessons/l1': () => data({ id: 'l1' }),
+      ...routes,
+    })
+    seed({ [one.url]: { session: session('a') } })
+    writeFileSync(join(home, 'bài.pdf'), '%PDF-1.4 bytes')
+    writeFileSync(join(home, 'notes.md'), 'From the text file\n')
+    writeFileSync(join(home, 'lesson.json'), JSON.stringify({ version: 1, references }))
+    return { one, result: await onda('lesson', 'save', 'l1', '--input', join(home, 'lesson.json')) }
+  }
+
+  it('sends a PDF to the installation and inlines a text file', async () => {
+    const { one, result } = await save('0.19.0', [{ text: { $file: 'bài.pdf' } }, { text: { $file: 'notes.md' } }])
+    expect(result.code).toBe(0)
+    const [upload, stored] = one.seen.filter((seen) => seen.path.startsWith('/api/v1/'))
+    expect(upload!.raw.toString()).toBe('%PDF-1.4 bytes')
+    expect(upload!.token).toBe('Bearer access-a')
+    expect(stored!.body).toEqual({
+      version: 1,
+      references: [{ text: 'From the PDF' }, { text: 'From the text file\n' }],
+    })
+  })
+
+  it('names the file that the installation refuses, and saves nothing', async () => {
+    const { one, result } = await save('0.19.0', [{ text: { $file: 'bài.pdf' } }], {
+      'POST /api/v1/documents/text?name=file.pdf': () => refusal('file_no_text', 422),
+    })
+    expect(result.code).toBe(1)
+    expect(result.out).toMatchObject({ error: 'file_no_text', message: expect.stringContaining('bài.pdf: ') })
+    expect(one.seen.some((seen) => seen.method === 'PUT')).toBe(false)
+  })
+
+  it.each([[[{ text: { $file: 'bài.pdf' } }]], [[{ text: 'typed' }]]])(
+    'needs a newer installation for %j',
+    async (references) => {
+      const { one, result } = await save('0.18.0', references)
+      expect(result.code).toBe(3)
+      expect(result.out).toMatchObject({ error: 'old_installation', message: expect.stringContaining('0.19.0') })
+      expect(one.seen.filter((seen) => seen.path.startsWith('/api/v1/'))).toEqual([])
+    },
+  )
+
+  it('still saves a lesson without references on an older installation', async () => {
+    const { result } = await save('0.13.0', undefined)
+    expect(result.code).toBe(0)
+  })
+})
+
 describe('signed out with a pairing', () => {
   const pendingFor = (ms: number) => ({
     pending: { secret: 'top-secret', expiresAt: new Date(Date.now() + ms).toISOString(), pollSeconds: 3 },

@@ -191,6 +191,11 @@ export async function lessonTree(
   return { lessonId, videoId, quizId, questionId, sourceId }
 }
 
+// A reference of a lesson, written through the service client.
+export const newReference = async (lessonId: string) =>
+  (await insert('lesson_sources', { lesson_id: lessonId, kind: 'reference', content: { title: 'T', text: 'Body' } }))
+    .id as string
+
 // A flashcard of a lesson, written through the service client.
 export const newFlashcard = async (lessonId: string, position = 1, extra: Row = {}) =>
   (

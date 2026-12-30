@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { DraftExtras } from '@/features/lessons/components/draft-extras'
+import { DraftReferences, type ReferencesStart } from '@/features/lessons/components/draft-references'
 import { DraftEditor, type DraftActions, type SaveStatus } from '@/features/lessons/components/draft-editor'
 import type { ImageNotice } from '@/features/lessons/components/slide-image-control'
 import { RULE_KEYS } from '@/features/lessons/rule-keys'
@@ -18,6 +19,7 @@ export type PanelStart = {
   attempted?: boolean
   edit?: EditDraft
   imageNotice?: ImageNotice
+  reference?: ReferencesStart
 }
 
 // The draft as a learner would see it, with the answer key beside each question (E11-REQ-26). The author reads it, tries it as a
@@ -36,29 +38,8 @@ export function DraftPanel({
   start?: PanelStart
 }) {
   const t = useTranslations('draft')
-  const rules = useTranslations('myLessons')
   const [editing, setEditing] = useState(start.editing ?? false)
   const [saved, setSaved] = useState(false)
-
-  if (editing) {
-    return (
-      <DraftEditor
-        draft={draft}
-        locked={locked}
-        actions={actions}
-        initialStatus={start.status}
-        initialAttempted={start.attempted}
-        initialEdit={start.edit}
-        initialImageNotice={start.imageNotice}
-        onCancel={() => setEditing(false)}
-        onSaved={() => {
-          setSaved(true)
-          setEditing(false)
-          void actions.reload()
-        }}
-      />
-    )
-  }
 
   const blank = isBlankDraft(draft)
   const toolbar = (
@@ -85,17 +66,56 @@ export function DraftPanel({
       {locked && <span className="text-sm text-muted">{t('locked')}</span>}
     </div>
   )
-  if (blank) {
+  // The references stay mounted while the editor is open, so what the author typed there is not lost.
+  return (
+    <div className="flex flex-col gap-6">
+      {editing ? (
+        <DraftEditor
+          draft={draft}
+          locked={locked}
+          actions={actions}
+          initialStatus={start.status}
+          initialAttempted={start.attempted}
+          initialEdit={start.edit}
+          initialImageNotice={start.imageNotice}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setSaved(true)
+            setEditing(false)
+            void actions.reload()
+          }}
+        />
+      ) : (
+        <DraftContent draft={draft} saved={saved} toolbar={toolbar} />
+      )}
+      <div hidden={editing}>
+        <DraftReferences
+          references={draft.references}
+          version={draft.version}
+          locked={locked}
+          actions={actions}
+          start={start.reference}
+        />
+      </div>
+      {!editing && <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />}
+    </div>
+  )
+}
+
+// What a learner would see, and what the draft still lacks.
+function DraftContent({ draft, saved, toolbar }: { draft: DraftView; saved: boolean; toolbar: React.ReactNode }) {
+  const t = useTranslations('draft')
+  const rules = useTranslations('myLessons')
+  if (isBlankDraft(draft)) {
     return (
-      <div className="flex flex-col gap-6">
+      <>
         {toolbar}
         <p className="text-base text-muted">{t('empty')}</p>
-        <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />
-      </div>
+      </>
     )
   }
   return (
-    <div className="flex flex-col gap-6">
+    <>
       {saved && <StateNotice tone="success">{t('saved')}</StateNotice>}
       {toolbar}
       <header>
@@ -186,8 +206,7 @@ export function DraftPanel({
           </ol>
         )}
       </section>
-      <DraftExtras flashcards={draft.flashcards} notes={draft.notes} notesHint={t('notesPrivate')} />
-    </div>
+    </>
   )
 }
 
