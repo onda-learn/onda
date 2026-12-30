@@ -86,5 +86,11 @@
       "front": "Trả lời sai một câu hỏi thì sao?",
       "back": "Onda cho biết vì sao. Thử lại bao nhiêu lần cũng được. Không có điểm đạt hay trượt."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách lưu tiến trình, học tiếp và học lại",
+      "text": "Onda lưu tiến trình sau từng hoạt động để bạn có thể dừng bất cứ lúc nào và quay lại đúng chỗ cũ.\n\n- Video tính là xong khi xem hết. Slide tính là xong khi bạn tới trang cuối. Câu hỏi tính là xong khi bạn trả lời đủ số câu hỏi khác nhau mà bài yêu cầu, bất kể đúng hay sai.\n- Bạn mở các hoạt động theo thứ tự nào cũng được. Khi quay lại, Onda đưa bạn tới hoạt động chưa xong tiếp theo.\n- Khi trả lời sai, bạn có thể thử lại, quay lại xem Video hoặc Slide ngay trước đó, hoặc đi tiếp.\n- Hoàn thành hết các hoạt động sẽ mở màn hình tổng kết, tặng 3 sao và 1 mảnh mới trong Đại dương của tôi.\n- Bạn có thể mở bất kỳ bài đã xong nào để chọn \"Học lại\". Bài bắt đầu từ hoạt động đầu tiên, rút một lượt câu hỏi mới và vẫn giữ trạng thái đã hoàn thành."
+    }
   ]
 }

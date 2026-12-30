@@ -86,5 +86,11 @@
       "front": "Sau khi đóng vai, Mây nói gì với bạn?",
       "back": "Điều bạn làm tốt, và một điều để thử lần sau."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách tập đóng vai cùng Mây",
+      "text": "Ở cuối mỗi bài học, màn hình tổng kết có gợi ý một lượt đóng vai ngắn cùng Mây để bạn tập thử mục tiêu bài học trước khi áp dụng ngoài thực tế.\n\n- Mây vào vai một đồng nghiệp và nói chuyện đúng nhân vật trong khi bạn viết câu trả lời của mình.\n- Sau ba lượt trả lời, Mây thoát vai, chỉ ra điểm bạn làm tốt và gợi ý một điều cụ thể để thử tiếp.\n- Buổi đóng vai bám sát mục tiêu bài học và bạn có thể dừng bất cứ lúc nào.\n- Đóng vai hoàn toàn riêng tư, không cộng thêm sao và không tốn gì."
+    }
   ]
 }

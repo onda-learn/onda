@@ -67,6 +67,8 @@ describe.each(['en', 'vi'] as const)('the %s starter course', (language) => {
       expect(l.captions.map((c) => c.language)).toEqual([language === 'en' ? 'vi' : 'en'])
       expect(l.questions).toHaveLength(3)
       expect(l.flashcards.length).toBeGreaterThan(0)
+      expect(l.references.length).toBeGreaterThan(0)
+      expect(l.references.length).toBeLessThanOrEqual(5)
       for (const a of l.activities) {
         expect(a.title, `${l.lesson.key} ${a.kind}`).toMatch(/^.{1,80}$/)
         expect(a.description, `${l.lesson.key} ${a.kind}`).toMatch(/^.{1,200}$/)
@@ -85,4 +87,16 @@ it('supplies explicit defaults for courses in a batch insert', () => {
     { is_featured: false, cover_preset: null },
     { is_featured: true, cover_preset: null },
   ])
+})
+
+it('refuses invalid lesson references before writing', () => {
+  const baseLesson = readStarterCourse('en').lessons[0]!
+  const withRefs = (references: { title: string; text: string }[]) =>
+    prepareContent({ lessons: [{ ...baseLesson, references }], courses: [] }, crypto.randomUUID())
+
+  expect(() => withRefs(Array.from({ length: 6 }, (_, i) => ({ title: `R${i + 1}`, text: 'Body' })))).toThrow(
+    /at most 5 references/,
+  )
+  expect(() => withRefs([{ title: '', text: 'Body' }])).toThrow(/title must be 1 to 120/)
+  expect(() => withRefs([{ title: 'Title', text: '' }])).toThrow(/text must be 1 to 30,000/)
 })

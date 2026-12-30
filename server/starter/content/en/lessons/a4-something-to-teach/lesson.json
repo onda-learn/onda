@@ -86,5 +86,11 @@
       "front": "What is the smallest way to share what you know?",
       "back": "Tell one colleague. Two minutes, over coffee."
     }
+  ],
+  "references": [
+    {
+      "title": "How any member writes and shares a lesson",
+      "text": "Any active member can create a lesson by choosing \"Share what you know\" and preparing a draft with Mây.\n\nHow authoring works:\n- Mây asks three things first: what you know, who it is for, and what a learner should remember. It then drafts a title, a goal, 5 to 8 slides, and 2 to 3 quiz questions.\n- You can also edit the title, goal, slides, questions, and references by hand, or write a lesson through your own connected AI agent.\n- Drafts are private to you until you share them. You can preview a draft as a learner without saving progress.\n- Sharing a draft creates a link labelled \"Not reviewed yet\" and puts it in the admin review list. Once an admin approves it, the lesson is published for everyone and can be placed in courses.\n- You can update a shared or published lesson in place at any time while keeping its link and learners' progress."
+    }
   ]
 }

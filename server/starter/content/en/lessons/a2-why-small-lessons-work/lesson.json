@@ -86,5 +86,11 @@
       "front": "What three things make a small lesson stay?",
       "back": "One idea. It comes back. You use it."
     }
+  ],
+  "references": [
+    {
+      "title": "How Onda structures a small lesson",
+      "text": "Each Onda lesson focuses on one clear goal and breaks it into short activities in order: Video, Slides, and Quiz.\n\n- A Slides activity holds 1 to 10 concise screens.\n- A Quiz draws from a pool of questions in random order, with choices also in random order, and explains why each choice is right or wrong.\n- A wrong answer never blocks you from moving on. Practice is meant to be a safe place to test your understanding.\n- Learning research supports recalling an answer and checking feedback, and returning to an idea after a gap of time instead of cramming it all at once."
+    }
   ]
 }

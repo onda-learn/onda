@@ -86,5 +86,11 @@
       "front": "Dấu mốc trên bản đồ chỉ điều gì?",
       "back": "Bài tiếp theo của bạn: bài đầu tiên bạn chưa học xong."
     }
+  ],
+  "references": [
+    {
+      "title": "Bản đồ khóa học, quyền truy cập và bài kiểm tra cuối khóa",
+      "text": "Khóa học sắp xếp các bài học có sẵn thành các chương theo thứ tự để bạn rèn một kỹ năng lớn hơn từng bước một.\n\n- Không cần đăng ký và không bài nào bị khóa. Bạn mở bất kỳ bài nào theo thứ tự nào cũng được.\n- Dấu mốc trên bản đồ luôn chỉ bài đầu tiên bạn chưa học xong theo thứ tự khóa. Học xong một bài ở bất cứ đâu thì bài đó được tính là xong trong mọi khóa học có chứa nó.\n- Mục Khám phá liệt kê mọi khóa học đã xuất bản bạn có thể xem. Trang chủ hiển thị các khóa bạn được thêm vào hoặc đã bắt đầu học.\n- Học xong mọi điểm dừng trong khóa sẽ nhận một rương kho báu trong Đại dương của tôi (từ bộ 36 món; rương chưa mở không bao giờ hết hạn) và mở bài kiểm tra cuối khóa không bắt buộc nếu khóa bật tính năng này.\n- Bài kiểm tra cuối khóa rút câu hỏi từ các bài trong khóa, không có điểm đỗ, không hiện điểm số và không bắt buộc để hoàn thành khóa."
+    }
   ]
 }

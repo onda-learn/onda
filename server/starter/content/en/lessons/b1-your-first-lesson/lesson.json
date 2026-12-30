@@ -86,5 +86,11 @@
       "front": "What happens when you get a quiz question wrong?",
       "back": "Onda tells you why. Try again as often as you like. There is no pass mark."
     }
+  ],
+  "references": [
+    {
+      "title": "How progress, resuming, and repeating work",
+      "text": "Onda saves your progress after each activity so you can stop and return without losing your place.\n\n- A Video counts as complete when playback reaches the end. Slides count as complete on the last slide. A Quiz counts as complete once you answer as many different questions as it asks, right or wrong.\n- You can open activities in any order. Resuming takes you to the next incomplete activity.\n- After a wrong quiz answer, you can try again, jump back to the Video or Slides before the quiz, or continue.\n- Completing every activity shows the lesson summary and awards 3 stars plus 1 new piece in My Ocean.\n- You can open any finished lesson to \"Learn again\". It starts at the first activity, draws a fresh set of quiz questions, and keeps the lesson complete."
+    }
   ]
 }

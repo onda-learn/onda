@@ -24,6 +24,22 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
     front: f.front,
     back: f.back,
   }))
+  const rawReferences = lesson.references ?? []
+  if (rawReferences.length > 5) throw new Error(`"${lesson.title}": at most 5 references allowed`)
+  const references: Row[] = rawReferences.map((r, i) => {
+    const title = r.title.trim()
+    const text = r.text.trim()
+    if (title.length < 1 || title.length > 120)
+      throw new Error(`"${lesson.title}": reference ${i + 1} title must be 1 to 120 characters`)
+    if (text.length < 1 || text.length > 30000)
+      throw new Error(`"${lesson.title}": reference ${i + 1} text must be 1 to 30,000 characters`)
+    return {
+      id: crypto.randomUUID(),
+      lesson_id: id,
+      kind: 'reference',
+      content: { title, text, position: i + 1 },
+    }
+  })
   const forValidation: LessonForPublication = {
     title: lesson.title,
     goal: lesson.goal,
@@ -109,7 +125,7 @@ function build(lesson: SeedLesson, adminId: string, files: ContentFiles) {
     content_language: lesson.contentLanguage,
     created_by: adminId,
   }
-  return { lesson, row, activities, questions, keys, captions, flashcards, forValidation }
+  return { lesson, row, activities, questions, keys, captions, flashcards, references, forValidation }
 }
 
 const must = ({ error }: { error: { message: string } | null }, what: string) => {
@@ -156,6 +172,8 @@ export async function insertContent(
   must(await client.from('quiz_questions').insert(built.flatMap((b) => b.questions)), 'questions')
   must(await client.from('quiz_question_keys').insert(built.flatMap((b) => b.keys)), 'keys')
   must(await client.from('lesson_flashcards').insert(built.flatMap((b) => b.flashcards)), 'flashcards')
+  const references = built.flatMap((b) => b.references)
+  if (references.length > 0) must(await client.from('lesson_sources').insert(references), 'references')
 
   // A published lesson refuses new parts, so it is published after its parts exist.
   const published = built.filter((b) => b.lesson.status === 'published').map((b) => b.row.id)

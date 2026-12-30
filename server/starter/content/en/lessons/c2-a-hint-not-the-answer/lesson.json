@@ -11,7 +11,9 @@
       "description": "What Mây does on a quiz, what she does on a video, and why.",
       "url": "https://www.youtube.com/watch?v=TWDc37OaFe0",
       "transcript": "transcript.srt",
-      "captions": { "vi": "captions.vi.srt" }
+      "captions": {
+        "vi": "captions.vi.srt"
+      }
     },
     {
       "kind": "quiz",
@@ -83,6 +85,12 @@
     {
       "front": "How does Mây help on a quiz, and how on a video?",
       "back": "On a quiz, a hint. On a video, an explanation or another example."
+    }
+  ],
+  "references": [
+    {
+      "title": "How Mây hints and helps you think deeper",
+      "text": "On a quiz question, before you check your answer, Mây offers up to two hints using Socratic questioning.\n\n- Mây asks one or two guiding questions at a time, and asks a simpler question if you stay stuck. It never names the correct choice before you check, even if a reference mentions it.\n- After you submit your answer, Mây can see your choice and whether it was right, and help you unpack why.\n- On a video or slide, you can ask Mây to explain that part or give another example.\n- In any conversation, you can also ask Mây to question you through an idea in 3 to 5 steps and connect it to your own work.\n- Asking for hints or chatting with Mây earns nothing and costs nothing."
     }
   ]
 }

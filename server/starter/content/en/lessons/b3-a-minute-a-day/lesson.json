@@ -86,5 +86,11 @@
       "front": "In review, what do Hard and Easy do?",
       "back": "Hard brings it back sooner. Easy lets it wait longer."
     }
+  ],
+  "references": [
+    {
+      "title": "How Daily review and My Ocean rewards work",
+      "text": "When you finish a lesson, its answered quiz questions and flashcards enter Daily review, starting the next day.\n\n- Each day Onda offers at most 3 due items, mixing questions and flashcards. You can stop after any item and keep what you rated.\n- A wrong quiz answer counts as Again and lets you revisit the Video or Slides. A right answer is rated Hard, Good, or Easy; a flashcard is rated Again, Hard, Good, or Easy. Onda schedules each item's next return from your ratings using FSRS.\n- Onda never shows a backlog count, never sends reminders, and never mentions missed days.\n- Finishing the day's review earns 1 star (once per day) and counts as a learning day for your daily star (1 star) and streak. Reaching 3, 7, 14, 30, 90, or 365 consecutive learning days earns bonus stars.\n- Stars and reef pieces in My Ocean never decrease."
+    }
   ]
 }

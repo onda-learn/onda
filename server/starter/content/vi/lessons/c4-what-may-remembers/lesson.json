@@ -86,5 +86,11 @@
       "front": "Mây ghi lại những gì?",
       "back": "Những điều lâu dài về công việc và cách bạn học. Không ghi gì về sức khỏe, gia đình hay tiền bạc."
     }
+  ],
+  "references": [
+    {
+      "title": "Ký ức, nhật ký hằng ngày và quyền kiểm soát của bạn",
+      "text": "Mây lưu hai phần dữ liệu riêng tư để hỗ trợ bạn sát hơn qua các lần học: ký ức và nhật ký hằng ngày. Không thành viên, quản trị viên hay quản lý nào khác xem được.\n\n- Ký ức lưu tối đa 40 thông tin lâu dài về công việc, mục tiêu hoặc cách bạn thích học (mỗi mục tối đa 300 ký tự). Mây ghi lại khi bạn nhờ nhớ, sửa lời Mây hoặc chia sẻ điều lâu dài về công việc và học tập. Mây không bao giờ lưu chuyện sức khỏe, gia đình, tiền bạc, chính trị, tôn giáo hay tên đồng nghiệp.\n- Nhật ký lưu một bản tóm tắt ngắn cho mỗi ngày bạn trò chuyện với Mây, được viết 30 phút sau tin nhắn cuối cùng. Mây đọc đầy đủ 7 ngày gần nhất và tiêu đề của tối đa 60 ngày cũ hơn.\n- Mây cũng đọc trực tiếp tiến trình hiện tại của bạn trên Onda (các bài mới xong, câu mới sai, sao, chuỗi ngày học và hôm nay có lượt ôn hay không) nhưng không bao giờ nhắc ngày bỏ lỡ.\n- Mở mục \"Mây nhớ gì về bạn\" trong Hồ sơ để xem toàn bộ ký ức và nhật ký, xóa từng mục hoặc xóa tất cả cùng lúc (xóa hết không thể hoàn tác)."
+    }
   ]
 }

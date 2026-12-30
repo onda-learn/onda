@@ -86,5 +86,11 @@
       "front": "Cách nhỏ nhất để chia sẻ điều bạn biết là gì?",
       "back": "Kể cho một đồng nghiệp. Hai phút, bên ly cà phê."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách mỗi thành viên soạn và chia sẻ bài học",
+      "text": "Bất kỳ thành viên đang hoạt động nào cũng có thể tạo bài học từ nút \"Chia sẻ điều bạn biết\" và soạn bản nháp cùng Mây.\n\nQuy trình soạn bài:\n- Mây sẽ hỏi trước ba điều: bạn biết gì, bài dành cho ai và người học cần nhớ điều gì. Sau đó Mây phác thảo tiêu đề, mục tiêu, 5 đến 8 slide và 2 đến 3 câu hỏi.\n- Bạn có thể tự sửa tay tiêu đề, mục tiêu, slide, câu hỏi và tài liệu tham khảo, hoặc soạn bài thông qua AI agent riêng đã kết nối với Onda.\n- Bản nháp là riêng tư cho đến khi bạn chia sẻ. Bạn có thể học thử bản nháp mà không lưu tiến trình.\n- Khi chia sẻ, bài có đường dẫn riêng gắn nhãn chưa duyệt và vào danh sách chờ quản trị viên duyệt. Sau khi được duyệt, bài xuất bản cho mọi người và có thể đưa vào các khóa học.\n- Bạn có thể cập nhật bài đã chia sẻ hoặc đã xuất bản tại chỗ mà vẫn giữ nguyên đường dẫn và tiến trình của người học."
+    }
   ]
 }
