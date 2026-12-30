@@ -86,5 +86,11 @@
       "front": "What does Mây answer about?",
       "back": "Your lessons, and how Onda works."
     }
+  ],
+  "references": [
+    {
+      "title": "Where Mây helps and what Mây can read",
+      "text": "You have one private conversation with Mây inside each lesson, and one general conversation outside lessons (from Home, My Ocean, Review, or Profile). Every conversation stays private to you.\n\n- Inside a lesson, Mây reads the lesson's title, goal, video transcript, slides, questions, and references. Mây does not read answer keys, choice explanations, or private author notes, and does not answer from general knowledge when the lesson does not cover something.\n- Outside lessons, Mây can search across the lessons you are allowed to open and answer questions about how Onda works.\n- Opening Mây pauses a playing video, and returning resumes it.\n- Mây focuses only on lessons and Onda. It declines sensitive or off-topic subjects with a brief, non-judgmental reply and never reports you to anyone."
+    }
   ]
 }

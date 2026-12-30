@@ -86,5 +86,11 @@
       "front": "Mây trả lời về những gì?",
       "back": "Bài học của bạn, và cách dùng Onda."
     }
+  ],
+  "references": [
+    {
+      "title": "Nơi gặp Mây và những gì Mây đọc được",
+      "text": "Bạn có một cuộc trò chuyện riêng với Mây trong từng bài học, và một cuộc trò chuyện chung ngoài bài học (mở từ Trang chủ, Đại dương của tôi, Ôn tập hoặc Hồ sơ). Mọi cuộc trò chuyện đều riêng tư chỉ mình bạn xem được.\n\n- Trong bài học, Mây đọc tiêu đề, mục tiêu, lời thoại video, nội dung slide, câu hỏi và tài liệu tham khảo của bài. Mây không đọc đáp án, lời giải thích hay ghi chú riêng của tác giả, và không tự suy diễn ngoài nội dung bài học.\n- Ngoài bài học, Mây có thể tìm câu trả lời trong các bài học bạn có quyền mở và giải đáp cách dùng Onda.\n- Mở Mây sẽ tự tạm dừng video đang phát, quay lại thì video tiếp tục.\n- Mây chỉ hỗ trợ về bài học và Onda. Với các chủ đề nhạy cảm hoặc ngoài phạm vi, Mây từ chối ngắn gọn, không phán xét và không báo cáo ai."
+    }
   ]
 }

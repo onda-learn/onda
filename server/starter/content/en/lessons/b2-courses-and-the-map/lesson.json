@@ -86,5 +86,11 @@
       "front": "What does the marker on the map show?",
       "back": "Your next stop: the first lesson you have not finished."
     }
+  ],
+  "references": [
+    {
+      "title": "Course map, access, and the course quiz",
+      "text": "A course arranges existing lessons into ordered lectures so you can build a larger skill step by step.\n\n- No joining is required and nothing is locked. You can open any lesson in any order.\n- The marker on the map always points to the first unfinished stop in course order. Completing a lesson anywhere marks it done in every course that includes it.\n- Explore lists every published course you can read. Home shows \"My courses\" — the courses you were added to or have started.\n- Finishing every stop in a course awards a treasure chest in My Ocean (from a set of 36 items; unopened chests never expire) and unlocks the optional course quiz when enabled.\n- The course quiz draws questions from the course's lessons. It has no pass mark, shows no score, and is not required to finish the course."
+    }
   ]
 }

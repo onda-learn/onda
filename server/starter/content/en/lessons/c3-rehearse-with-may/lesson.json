@@ -86,5 +86,11 @@
       "front": "What does Mây tell you after a role play?",
       "back": "What worked, and one thing to try next time."
     }
+  ],
+  "references": [
+    {
+      "title": "How role play works with Mây",
+      "text": "At the end of a lesson, the summary offers a short role play with Mây to practice the lesson's goal before trying it with real people.\n\n- Mây takes the role of a colleague and speaks in character while you write your replies.\n- After three replies, Mây steps out of character, tells you what worked well, and suggests one concrete thing to try next.\n- The role play stays focused on the lesson's goal, and you can stop at any time.\n- Role play is private to you, earns no extra stars, and costs nothing."
+    }
   ]
 }

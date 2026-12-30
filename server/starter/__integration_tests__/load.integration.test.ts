@@ -51,6 +51,7 @@ type Course = {
           quiz_questions: unknown[]
         }[]
         lesson_flashcards: unknown[]
+        lesson_sources: { kind: string; content: { title?: string; text?: string; position?: number } }[]
       }
     }[]
   }[]
@@ -96,7 +97,7 @@ describe('loadStarter', () => {
     const { data, error } = await service
       .from('courses')
       .select(
-        'status, lectures(title, position, lecture_lessons(position, lessons(title, status, published_by, lesson_activities(kind, transcript, lesson_captions(language), quiz_questions(id)), lesson_flashcards(id))))',
+        'status, lectures(title, position, lecture_lessons(position, lessons(title, status, published_by, lesson_activities(kind, transcript, lesson_captions(language), quiz_questions(id)), lesson_flashcards(id), lesson_sources(kind, content))))',
       )
       .eq('title', tagged('vi').courses[0]!.title)
       .eq('is_deleted', false)
@@ -117,6 +118,13 @@ describe('loadStarter', () => {
       expect(video.lesson_captions).toEqual([{ language: 'en' }])
       expect(l.lesson_activities.find((a) => a.kind === 'quiz')!.quiz_questions).toHaveLength(3)
       expect(l.lesson_flashcards.length).toBeGreaterThan(0)
+      const refs = l.lesson_sources.filter((s) => s.kind === 'reference')
+      expect(refs.length).toBeGreaterThan(0)
+      expect(refs[0]!.content).toMatchObject({
+        title: expect.any(String),
+        text: expect.any(String),
+        position: 1,
+      })
     }
 
     // The course is for everyone: a member who was never added to it reads all of it.

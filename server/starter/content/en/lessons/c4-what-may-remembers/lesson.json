@@ -86,5 +86,11 @@
       "front": "What does Mây keep notes about?",
       "back": "Lasting things about your work and how you learn. Nothing about health, family or money."
     }
+  ],
+  "references": [
+    {
+      "title": "Memories, the daily journal, and your control",
+      "text": "Mây keeps two private records to stay helpful across visits: memories and a daily journal. No other member, admin, or manager can read them.\n\n- Memories hold up to 40 lasting facts about your work, goals, or how you like to learn (at most 300 characters each). Mây saves one when you ask, correct it, or share something lasting about work or learning. It never keeps health, family, money, politics, religion, or named colleagues.\n- The journal keeps one short summary for each day you chat with Mây, written 30 minutes after your last message. Mây sees the last 7 days in full and titles up to 60 older days.\n- Mây also reads your current Onda path live (recent finished lessons, recent wrong questions, stars, streak, and whether review waits today) and never mentions missed days.\n- Open \"What Mây remembers\" in your profile to read every memory and journal entry, delete any single item, or clear everything at once (clearing cannot be undone)."
+    }
   ]
 }

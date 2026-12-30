@@ -5,6 +5,8 @@ export type SeedChoice = { text: string; explanation: string; correct?: true }
 export type SeedQuestion = { prompt: string; choices: SeedChoice[] }
 // A card of review: the front is at most 200 characters, the back at most 500.
 export type SeedFlashcard = { front: string; back: string }
+// Background text that Mây reads to answer learners: at most 5 per lesson, title 1-120 chars, text 1-30,000.
+export type SeedReference = { title: string; text: string }
 // A slide without its id: the loader makes one for each.
 type WithoutId<T> = T extends unknown ? Omit<T, 'id'> : never
 export type SeedSlide = WithoutId<Slide>
@@ -26,6 +28,7 @@ export type SeedLesson = {
   status: 'draft' | 'published'
   activities: SeedActivity[]
   flashcards?: SeedFlashcard[]
+  references?: SeedReference[]
 }
 
 export type SeedCourse = {

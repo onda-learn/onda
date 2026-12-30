@@ -86,5 +86,11 @@
       "front": "Ba điều nào giúp một bài học nhỏ ở lại?",
       "back": "Một ý. Nó quay lại. Bạn dùng nó."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách Onda cấu trúc một bài học nhỏ",
+      "text": "Mỗi bài học trên Onda tập trung vào một mục tiêu rõ ràng và chia thành các hoạt động ngắn theo thứ tự: Video, Slide và Câu hỏi.\n\n- Một hoạt động Slide gồm 1 đến 10 trang ngắn gọn.\n- Hoạt động Câu hỏi rút ngẫu nhiên từ ngân hàng câu hỏi, đảo thứ tự các lựa chọn và giải thích rõ vì sao mỗi lựa chọn đúng hoặc sai.\n- Trả lời sai không bao giờ chặn bạn đi tiếp. Luyện tập là nơi an toàn để bạn tự kiểm tra mức hiểu của mình.\n- Nghiên cứu về học tập ủng hộ việc tự nhớ lại câu trả lời rồi xem giải thích, và quay lại kiến thức sau một khoảng thời gian thay vì học dồn một lúc."
+    }
   ]
 }

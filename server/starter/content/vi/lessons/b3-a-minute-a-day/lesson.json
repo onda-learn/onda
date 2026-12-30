@@ -86,5 +86,11 @@
       "front": "Khi ôn, chọn Khó và Dễ thì khác gì nhau?",
       "back": "Khó thì gặp lại sớm hơn. Dễ thì lâu hơn mới gặp lại."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách hoạt động của Ôn tập và phần thưởng Đại dương của tôi",
+      "text": "Khi bạn học xong một bài, các câu hỏi bạn đã trả lời và thẻ ghi nhớ của bài sẽ vào mục Ôn tập từ ngày hôm sau.\n\n- Mỗi ngày Onda gợi ý tối đa 3 mục đến hạn, trộn lẫn câu hỏi và thẻ ghi nhớ. Bạn dừng sau bất kỳ mục nào cũng giữ nguyên kết quả đã đánh giá.\n- Câu hỏi trả lời sai được tính là Học lại và cho phép quay lại xem Video hoặc Slide. Câu trả lời đúng được đánh giá Khó, Tốt hoặc Dễ; thẻ ghi nhớ có bốn mức Học lại, Khó, Tốt, Dễ. Onda dùng lịch FSRS để hẹn ngày quay lại theo chính đánh giá của bạn.\n- Onda không hiện số bài tồn, không gửi thông báo nhắc và không nhắc ngày bạn bỏ lỡ.\n- Hoàn thành lượt Ôn tập trong ngày nhận 1 sao (mỗi ngày một lần) và được tính là một ngày học để nhận sao hằng ngày (1 sao) và nối chuỗi. Các mốc 3, 7, 14, 30, 90 và 365 ngày liên tiếp đều có sao thưởng.\n- Sao và các mảnh san hô trong Đại dương của tôi không bao giờ giảm."
+    }
   ]
 }

@@ -86,5 +86,11 @@
       "front": "Mây giúp gì ở phần câu hỏi, và ở phần video?",
       "back": "Ở phần câu hỏi, một gợi ý. Ở phần video, một lời giải thích hoặc một ví dụ khác."
     }
+  ],
+  "references": [
+    {
+      "title": "Cách Mây gợi ý và cùng bạn đào sâu ý tưởng",
+      "text": "Trước khi bạn bấm kiểm tra một câu hỏi, Mây hỗ trợ tối đa hai lượt gợi ý theo phương pháp đặt câu hỏi gợi mở (Socratic).\n\n- Mây hỏi một đến hai câu mỗi lần và hạ độ khó nếu bạn vẫn bí. Mây không bao giờ nói ra đáp án đúng trước khi bạn kiểm tra, kể cả khi tài liệu tham khảo có nhắc tới.\n- Sau khi bạn nộp bài, Mây biết bạn đã chọn gì và đúng hay sai để giúp bạn hiểu sâu hơn.\n- Khi xem video hoặc slide, bạn có thể nhờ Mây giải thích đoạn đó hoặc lấy thêm ví dụ khác.\n- Trong bất kỳ cuộc trò chuyện nào, bạn cũng có thể nhờ Mây hỏi ngược 3 đến 5 bước để đào sâu một ý tưởng và liên hệ với công việc thực tế của mình.\n- Xin gợi ý hay trò chuyện với Mây không mất gì và không cộng thêm sao."
+    }
   ]
 }
