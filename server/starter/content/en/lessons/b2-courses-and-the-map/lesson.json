@@ -57,7 +57,7 @@
           ]
         },
         {
-          "prompt": "You finished stop seven early. Where is your marker now?",
+          "prompt": "Your marker is on stop three. You finish stop seven early. Where is your marker now?",
           "choices": [
             {
               "text": "On stop eight.",
