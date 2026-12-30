@@ -67,6 +67,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0049](0049-public-api-for-member-agents.md) | Serve a public API that acts as the signed-in member | Proposed |
 | [0050](0050-lesson-updates.md) | Update a shared lesson in place through a draft | Accepted |
 | [0051](0051-lesson-references.md) | Index a lesson's references with its other text | Proposed |
+| [0052](0052-policies-look-up-the-parent-row.md) | Look up the parent of each row in a policy | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

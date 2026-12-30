@@ -67,7 +67,7 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - Write seeds in TypeScript. Create an Auth user through the Admin API, never with raw SQL.
 - Never query inside a loop over the rows of another query. Fetch related rows in one batch.
 - Read a list that can pass 1,000 rows with `readAll`. Read rows by a list of ids with `readByIds`. A longer answer loses rows, and a long `.in()` list makes the request URL too long.
-- A policy that depends on a parent row looks up that row by id with `exists`. Never compare with a list of all readable parents.
+- A policy that depends on a parent row looks up that row by id with `exists`. Never compare with a list of all readable parents ([ADR-0052](../adr/0052-policies-look-up-the-parent-row.md)).
 - Read the [data-model pages](../data-models/README.md) before you change a table, a policy or a function. Change the page in the same pull request.
 
 ## Agent tools

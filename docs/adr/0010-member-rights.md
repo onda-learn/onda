@@ -24,6 +24,8 @@ tags: [access, rls, roles, suspension, privacy]
 
 [ADR-0045](0045-learning-counts.md) replaces decision 13: more than one function returns counts.
 
+[ADR-0052](0052-policies-look-up-the-parent-row.md) replaces the second sentence of decision 9: a policy looks up the parent of each row.
+
 ## Context
 
 [ADR-0002](0002-access-and-realtime.md) sets fixed roles and makes RLS the judge of each read. It does not say where a role is stored.
