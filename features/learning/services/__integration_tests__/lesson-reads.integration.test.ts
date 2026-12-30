@@ -1,5 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest'
-import { getLessonView, getReviewQuestion, listLessons, listReview } from '@/features/learning/services/lesson-reads'
+import {
+  getLessonView,
+  getReviewQuestion,
+  listLessons,
+  listReview,
+  listSearchLessons,
+} from '@/features/learning/services/lesson-reads'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
 import { seed } from '@/supabase/seed'
 import {
@@ -58,6 +64,28 @@ describe('listLessons (E01-REQ-01.1, 01.2)', () => {
       const r = await listLessons(who.client, who.id)
       expect(r.success && JSON.stringify(r.data)).not.toContain(title)
     }
+  })
+})
+
+describe('listSearchLessons', () => {
+  it('names the course of a lesson when there are more than 1,000 lectures', async () => {
+    const t = await lessonTree({ publishedBy: c.admin.id })
+    const title = `Long ${crypto.randomUUID()}`
+    const courseId = (await insert('courses', { title, status: 'published', audience: 'everyone' })).id as string
+    // The holder has the last id and is written last, so a read of one request leaves it out.
+    const last = `ffffffff-ffff-4fff-bfff-${crypto.randomUUID().slice(-12)}`
+    const lectures = Array.from({ length: 1_005 }, (_, i) => ({
+      id: i === 1_004 ? last : crypto.randomUUID(),
+      course_id: courseId,
+      title: 'Lecture',
+      position: i + 1,
+    }))
+    expect((await service.from('lectures').insert(lectures)).error).toBeNull()
+    await insert('lecture_lessons', { lecture_id: last, course_id: courseId, lesson_id: t.lessonId, position: 1 })
+
+    const r = await listSearchLessons(c.member.client, c.member.id)
+    if (!r.success) throw new Error(r.error)
+    expect(r.data.find((l) => l.id === t.lessonId)!.courses.map((x) => x.title)).toEqual([title])
   })
 })
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadOlderMessagesAction } from '@/features/companion/actions/agent-run-fetch-actions'
 import {
   openMayAction,
@@ -67,11 +67,17 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     return () => stop.abort()
   }, [runId, supabase])
 
+  // A tap on stop can come before the server names the run, or before the screen shows the name.
+  const stopEarly = useRef(false)
+  const startedRun = useRef<string | null>(null)
+
   // One run at a time: the screen disables its controls while a run is open, and a late tap does nothing.
   const send = useCallback(
     async (text: string, context: MessageContext) => {
       if (status === 'replying') return
       const message = { id: newAttemptId(), role: 'user' as const, text, context, at: new Date().toISOString() }
+      stopEarly.current = false
+      startedRun.current = null
       dispatch({ type: 'send', message })
       const started = await attempt(() =>
         startAgentRunAction({
@@ -83,14 +89,19 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
           entrySkill: entrySkill(context.choice),
         }),
       )
-      if (started.success) dispatch({ type: 'started', runId: started.data.runId })
-      else if (!leave(started.error)) dispatch({ type: 'refused' })
+      if (started.success) {
+        startedRun.current = started.data.runId
+        dispatch({ type: 'started', runId: started.data.runId })
+        if (stopEarly.current) void attempt(() => stopAgentRunAction(started.data.runId))
+      } else if (!leave(started.error)) dispatch({ type: 'refused' })
     },
     [status, lessonId, agentKey, leave],
   )
 
   const stop = useCallback(() => {
-    if (runId) void attempt(() => stopAgentRunAction(runId))
+    const id = runId ?? startedRun.current
+    if (id) void attempt(() => stopAgentRunAction(id))
+    else stopEarly.current = true
   }, [runId])
 
   // The last message goes again as a new one. The failed run keeps its own record.

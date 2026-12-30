@@ -176,7 +176,7 @@ AD-3 keeps the service client out of every future agent tool.
 - **Rule:** A member is active when the status is `active` and the row is not deleted.
 - **Rule:** Two helper functions answer "is the caller active" and "is the caller an admin". Each reads current rows, never a token claim.
 - **Rule:** Every RLS policy on an Onda table calls the active check through `(select …)`. Every draft policy also calls the admin check.
-- **Rule:** A helper call in a policy takes no column of the row. A policy on a child row filters by the set of allowed parent ids.
+- **Rule:** A helper call in a policy takes no column of the row. A policy on a child row looks up its parent by id with `exists` (ADR-0052).
 - **Rule:** The sign-in action signs out a member who is not active.
 - **Rule:** All active members form the one audience. They read every published lesson.
 - **Why:** PostgREST accepts a token until it expires, by default for one hour, even after an Auth ban. Only a database check meets release check 9.

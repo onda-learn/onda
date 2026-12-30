@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { loadCourse, readRow, refused } from '@/features/courses/services/member-courses'
 import { fail, ok, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
+import { readAll } from '@/server/supabase/read-all'
 import type { Database } from '@/server/supabase/database.types'
 
 // What an admin's own tool decides about any course. Every task checks the right first, from the current row, so a
@@ -33,10 +34,12 @@ const failed = (where: string, error: { code?: string }) =>
 export async function listOpenings(client: Client, memberId: string) {
   const admin = await adminOnly(client, memberId)
   if (!admin.success) return admin
-  const { data, error } = await client.rpc('courses_to_review')
+  const { rows, error } = await readAll((from, to) =>
+    client.rpc('courses_to_review').order('public_requested_at').order('id').range(from, to),
+  )
   if (error) return failed('openings', error)
   return ok({
-    items: data.map((c) => ({
+    items: rows.map((c) => ({
       courseId: c.id,
       title: c.title,
       owner: c.owner_display_name,

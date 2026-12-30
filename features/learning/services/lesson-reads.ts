@@ -16,7 +16,7 @@ import {
 } from '@/server/lessons/lesson-content'
 import { z } from 'zod'
 import { fail, ok, type Result } from '@/server/result'
-import { readAll } from '@/server/supabase/read-all'
+import { readAll, readByIds } from '@/server/supabase/read-all'
 import type { Database } from '@/server/supabase/database.types'
 
 // A link with a malformed id is a lesson that is not there.
@@ -80,14 +80,20 @@ export async function listLessons(
   memberId: string,
 ): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
   const [courses, lectures, placements, lessons, progress] = await Promise.all([
-    client
-      .from('courses')
-      .select('id, title, theme, is_featured, published_at, has_final_quiz')
-      .eq('status', 'published')
-      .order('published_at')
-      .order('title'),
-    client.from('lectures').select('id, course_id, title, position'),
-    client.from('lecture_lessons').select('lecture_id, lesson_id, position'),
+    readAll((from, to) =>
+      client
+        .from('courses')
+        .select('id, title, theme, is_featured, published_at, has_final_quiz')
+        .eq('status', 'published')
+        .order('published_at')
+        .order('title')
+        .order('id')
+        .range(from, to),
+    ),
+    readAll((from, to) => client.from('lectures').select('id, course_id, title, position').order('id').range(from, to)),
+    readAll((from, to) =>
+      client.from('lecture_lessons').select('lecture_id, lesson_id, position').order('id').range(from, to),
+    ),
     readAll((from, to) =>
       client
         .from('lessons')
@@ -112,9 +118,9 @@ export async function listLessons(
   const activityCounts = Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
   return ok(
     buildLessonList({
-      courses: courses.data!,
-      lectures: lectures.data!,
-      placements: placements.data!,
+      courses: courses.rows!,
+      lectures: lectures.rows!,
+      placements: placements.rows!,
       lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts,
       completedCounts: countCompleted(progress.rows!),
@@ -125,8 +131,10 @@ export async function listLessons(
 // The Lessons tab: every lesson the member can read, with the readable courses that hold it. RLS decides what each read returns.
 export async function listSearchLessons(client: Client, memberId: string): Promise<Result<SearchLesson[]>> {
   const [courses, lectures, placements, lessons, progress] = await Promise.all([
-    client.from('courses').select('id, title').eq('status', 'published'),
-    client.from('lectures').select('id, course_id'),
+    readAll((from, to) =>
+      client.from('courses').select('id, title').eq('status', 'published').order('id').range(from, to),
+    ),
+    readAll((from, to) => client.from('lectures').select('id, course_id').order('id').range(from, to)),
     readAll((from, to) => client.from('lecture_lessons').select('lecture_id, lesson_id').order('id').range(from, to)),
     readAll((from, to) =>
       client
@@ -150,8 +158,8 @@ export async function listSearchLessons(client: Client, memberId: string): Promi
     if (r.error) return failure('listSearchLessons', r.error)
   return ok(
     buildSearchLessons({
-      courses: courses.data!,
-      lectures: lectures.data!,
+      courses: courses.rows!,
+      lectures: lectures.rows!,
       placements: placements.rows!,
       lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts: Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
@@ -259,21 +267,31 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
 
-  const attempts = await client.from('question_attempts').select('question_id').eq('member_id', memberId)
+  const attempts = await readAll((from, to) =>
+    client.from('question_attempts').select('question_id').eq('member_id', memberId).order('id').range(from, to),
+  )
   if (attempts.error) return failure('listReview attempts', attempts.error)
-  const questionIds = [...new Set(attempts.data.map((a) => a.question_id))]
+  const questionIds = [...new Set(attempts.rows.map((a) => a.question_id))]
   if (questionIds.length === 0) return ok([])
 
   // A question of a deleted lesson is hidden by RLS and drops out here.
-  const questions = await client
-    .from('quiz_questions')
-    .select('id, lesson_id, activity_id, position, content')
-    .in('id', questionIds)
+  const questions = await readByIds(questionIds, (ids, from, to) =>
+    client
+      .from('quiz_questions')
+      .select('id, lesson_id, activity_id, position, content')
+      .in('id', ids)
+      .order('id')
+      .range(from, to),
+  )
   if (questions.error) return failure('listReview questions', questions.error)
-  const lessonIds = [...new Set(questions.data.map((q) => q.lesson_id))]
+  const lessonIds = [...new Set(questions.rows.map((q) => q.lesson_id))]
   const [lessons, activities, list] = await Promise.all([
-    client.from('lessons').select('id, title').in('id', lessonIds).eq('status', 'published'),
-    client.from('lesson_activities').select('id, position').in('lesson_id', lessonIds),
+    readByIds(lessonIds, (ids, from, to) =>
+      client.from('lessons').select('id, title').in('id', ids).eq('status', 'published').order('id').range(from, to),
+    ),
+    readByIds(lessonIds, (ids, from, to) =>
+      client.from('lesson_activities').select('id, position').in('lesson_id', ids).order('id').range(from, to),
+    ),
     listLessons(client, memberId),
   ])
   if (lessons.error) return failure('listReview lessons', lessons.error)
@@ -288,14 +306,14 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
     const i = listed.indexOf(id)
     return i < 0 ? listed.length : i
   }
-  const activityPosition = new Map(activities.data.map((a) => [a.id, a.position]))
+  const activityPosition = new Map(activities.rows.map((a) => [a.id, a.position]))
 
   return ok(
-    lessons.data
+    lessons.rows
       .map((l) => ({
         lessonId: l.id,
         title: l.title ?? '',
-        questions: questions.data
+        questions: questions.rows
           .filter((q) => q.lesson_id === l.id)
           .sort(
             (a, b) =>

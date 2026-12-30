@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { StepCompletion } from '@/features/ocean/services/derive-ocean'
 import { requireActiveMember } from '@/server/auth/active-member'
-import { readAll } from '@/server/supabase/read-all'
+import { readAll, readByIds } from '@/server/supabase/read-all'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -64,28 +64,23 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   if (ratings.error) return failure('ratings', ratings.error)
 
   const lessonIds = [...new Set([...progress.rows.map((r) => r.lesson_id), ...attempts.rows.map((r) => r.lesson_id)])]
-  const [lessons, activities, readable] =
-    lessonIds.length === 0
-      ? [
-          { rows: [] as { id: string; title: string | null; is_deleted: boolean }[], error: null },
-          { rows: [] as { id: string; lesson_id: string; retired_at: string | null }[], error: null },
-          { rows: [] as { id: string }[], error: null },
-        ]
-      : await Promise.all([
-          readAll((from, to) =>
-            service.from('lessons').select('id, title, is_deleted').in('id', lessonIds).order('id').range(from, to),
-          ),
-          readAll((from, to) =>
-            service
-              .from('lesson_activities')
-              .select('id, lesson_id, retired_at')
-              .in('lesson_id', lessonIds)
-              .order('id')
-              .range(from, to),
-          ),
-          // RLS lists the lessons this member may read now: a lesson this member can no longer read shows no title (ADR-0040 decision 9).
-          readAll((from, to) => member.from('lessons').select('id').in('id', lessonIds).order('id').range(from, to)),
-        ])
+  const [lessons, activities, readable] = await Promise.all([
+    readByIds(lessonIds, (ids, from, to) =>
+      service.from('lessons').select('id, title, is_deleted').in('id', ids).order('id').range(from, to),
+    ),
+    readByIds(lessonIds, (ids, from, to) =>
+      service
+        .from('lesson_activities')
+        .select('id, lesson_id, retired_at')
+        .in('lesson_id', ids)
+        .order('id')
+        .range(from, to),
+    ),
+    // RLS lists the lessons this member may read now: a lesson this member can no longer read shows no title (ADR-0040 decision 9).
+    readByIds(lessonIds, (ids, from, to) =>
+      member.from('lessons').select('id').in('id', ids).order('id').range(from, to),
+    ),
+  ])
   if (lessons.error) return failure('lessons', lessons.error)
   if (activities.error) return failure('activities', activities.error)
   if (readable.error) return failure('readable lessons', readable.error)

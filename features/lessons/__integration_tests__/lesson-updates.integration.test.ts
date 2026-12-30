@@ -1,5 +1,6 @@
 import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { readAll } from '@/server/supabase/read-all'
 import { fakeEmbedding } from '@/tests/support/fake-model'
 import {
   draftLesson,
@@ -631,7 +632,8 @@ describe('the review of an update', () => {
     call(admin, 'approve_lesson', { p_lesson: id, p_version: v ?? (await version(id)) })
   const save = async (id: string) =>
     call(author, 'save_lesson_draft', { p_lesson_id: id, p_version: await version(id), p_basics: { title: 'Newer' } })
-  const toReview = async () => (await call(admin, 'lessons_to_review')) as Row[]
+  const toReview = async () =>
+    (await readAll((from, to) => admin.client.rpc('lessons_to_review').range(from, to))).rows as Row[]
 
   it('is approved only with the version that was read, and applies', async () => {
     const { t, updateId } = await submitted()

@@ -20,6 +20,8 @@ tags: [access, rls, roles, realtime]
 
 [ADR-0010](0010-member-rights.md) stores the roles and sets one audience for v0.1. Groups and channels wait for a later release. [ADR-0018](0018-integration-tests.md) names the test tool.
 
+[ADR-0052](0052-policies-look-up-the-parent-row.md) replaces the set filter in decision 2: a policy looks up the parent of each row.
+
 ## Context
 
 [ADR-0001](0001-nextjs-and-supabase.md) makes Row Level Security (RLS) the judge of who can read data. It also selects Supabase Broadcast for live progress, group study and quiz contests.

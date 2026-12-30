@@ -1,5 +1,6 @@
 import { requireActiveMember } from '../auth/active-member.ts'
 import { fail, ok, type Result } from '../result.ts'
+import { readByIds } from '../supabase/read-all.ts'
 import { signReads } from './storage.ts'
 import { READ_URL_SECONDS, type Deps } from './slide-images.ts'
 
@@ -23,10 +24,9 @@ export async function courseCoverUrls(
   const active = await requireActiveMember(deps.member, memberId)
   if (!active.success) return active
   if (courseIds.length === 0) return ok(new Map())
-  const { data: courses, error } = await deps.member
-    .from('courses')
-    .select('id, cover_file_id, cover_preset')
-    .in('id', courseIds)
+  const { rows: courses, error } = await readByIds(courseIds, (ids, from, to) =>
+    deps.member.from('courses').select('id, cover_file_id, cover_preset').in('id', ids).order('id').range(from, to),
+  )
   if (error) {
     console.error(`course-covers courses: ${error.code}: ${error.message}`)
     return fail('unavailable')
@@ -38,13 +38,17 @@ export async function courseCoverUrls(
     if (course.cover_file_id) uploads.set(course.id, course.cover_file_id)
   }
   if (uploads.size === 0) return ok(covers)
-  const { data: files, error: fileError } = await deps.service
-    .from('files')
-    .select('id')
-    .in('id', [...uploads.values()])
-    .eq('purpose', 'course_cover')
-    .eq('status', 'verified')
-    .eq('is_deleted', false)
+  const { rows: files, error: fileError } = await readByIds([...uploads.values()], (ids, from, to) =>
+    deps.service
+      .from('files')
+      .select('id')
+      .in('id', ids)
+      .eq('purpose', 'course_cover')
+      .eq('status', 'verified')
+      .eq('is_deleted', false)
+      .order('id')
+      .range(from, to),
+  )
   if (fileError) {
     console.error(`course-covers files: ${fileError.code}: ${fileError.message}`)
     return covers.size ? ok(covers) : fail('unavailable')
