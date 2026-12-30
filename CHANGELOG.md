@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.19.0
+
+- An author can add up to 5 references to a draft lesson: background text that the video and the slides leave out. Mây reads them to answer learners who can open the lesson.
+- A reference is typed text, or the text of a PDF, DOCX, Markdown or text file of at most 4 MB. The author checks the text before saving. Onda keeps no file.
+- Notes stay private to the author and the admins.
+- An admin sees the references when they review a lesson. Search finds a published lesson by the text of its references.
+- `onda lesson save` takes `references`, and `{"$file": "background.pdf"}` also reads a PDF or a DOCX. The skill tells an agent how to use them.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.19.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.19.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+The command-line tool of 0.18.0 still works with this release. References need the tool and the installation at 0.19.0.
+
+One server process reads two PDF or DOCX files at once. A third is refused, and its author can send it again.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.18.0
 
 - The choices of each quiz question come in random order, in lessons and course quizzes.
