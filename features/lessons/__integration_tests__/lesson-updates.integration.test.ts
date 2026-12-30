@@ -1,3 +1,4 @@
+import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { fakeEmbedding } from '@/tests/support/fake-model'
 import {
@@ -482,6 +483,24 @@ describe('applying an update', () => {
       { content: { text: 'New note' } },
       { content: { title: 'New', text: 'New body' } },
     ])
+  })
+
+  it('keeps the references in the order the author saved them, in the update and after it', async () => {
+    const t = await fullLesson('published', author, true)
+    const titles = async (id: string) =>
+      (await readLessonExtras(author.client as never, id)).data!.references.map((r) => r.title)
+    const wanted = ['1', '2', '3', '4', '5']
+    await applied(t, async (_, updateId) => {
+      const references = wanted.map((title) => ({ id: crypto.randomUUID(), title, text: 'Body' }))
+      const p_document = { references }
+      await call(author, 'save_lesson_document', {
+        p_lesson_id: updateId,
+        p_version: await version(updateId),
+        p_document,
+      })
+    })
+    expect(await titles(t.id)).toEqual(wanted)
+    expect(await titles(await start(t.id))).toEqual(wanted)
   })
 
   it('changes the content language to that of a former caption track', async () => {

@@ -21,7 +21,7 @@ describe('the author saves references from the draft screen', () => {
     const who = await newCaller()
     const id = await draftLesson({ created_by: who.id })
     expect(await save(who, id, 1, [reference])).toMatchObject({ success: true, data: { version: 2 } })
-    expect((await stored(id)).map((r) => r.content)).toEqual([reference])
+    expect((await stored(id)).map((r) => r.content)).toEqual([{ ...reference, position: 1 }])
   })
 
   it('refuses another member', async () => {

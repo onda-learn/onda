@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_FILE_BYTES, titleFromFile, withoutReference, withReference } from '@/features/lessons/reference-form'
+import {
+  MAX_FILE_BYTES,
+  rebaseReference,
+  titleFromFile,
+  withoutReference,
+  withReference,
+} from '@/features/lessons/reference-form'
 import { MAX_DOCUMENT_BYTES } from '@/server/lessons/document-text'
 import { draftLimits } from '@/server/lessons/save-draft'
 
@@ -23,6 +29,12 @@ describe('the reference form', () => {
 
   it('sends an item that is gone by now as a new one, so its text is not refused', () => {
     expect(withReference([b], { id: 'a', title: 'A', text: 'One' })).toEqual([b, { title: 'A', text: 'One' }])
+  })
+
+  it('keeps what the author typed and takes the rest from the reloaded reference', () => {
+    const now = { ...a, title: 'New title', text: 'New text' }
+    expect(rebaseReference({ title: 'Typed', text: a.text }, a, now)).toEqual({ title: 'Typed', text: 'New text' })
+    expect(rebaseReference({ title: a.title, text: 'Typed' }, a, now)).toEqual({ title: 'New title', text: 'Typed' })
   })
 
   it('removes one item and keeps the rest', () => {

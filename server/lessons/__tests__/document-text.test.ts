@@ -60,6 +60,14 @@ describe('documentText', () => {
     expect(ticks).toBeGreaterThan(10)
   })
 
+  it('reads two files at once, refuses a third, and reads again after them', async () => {
+    const file = docx(['Hello'])
+    const answers = await Promise.all([text(file, 'a.docx'), text(file, 'b.docx'), text(file, 'c.docx')])
+    expect(answers.map((a) => a.success)).toEqual([true, true, false])
+    expect(answers[2]).toEqual(refused('unavailable'))
+    expect(await text(file, 'a.docx')).toMatchObject({ success: true })
+  })
+
   it('stops a PDF that unpacks past the memory limit', async () => {
     expect(await text(pdfBomb(800 * 1024 * 1024), 'a.pdf')).toEqual(refused('file_too_large'))
   }, 30_000)

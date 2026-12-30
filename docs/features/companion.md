@@ -60,7 +60,7 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 - It reads only what the learner may read. It does not find a draft lesson.
 - In a lesson, Mây reads that lesson only. It never takes another lesson from the learner's words.
 - Mây does not speak for the lesson from a model's general knowledge. When neither the lesson nor its references cover a question, Mây says so.
-- Mây never names the correct choice before the learner checks an answer.
+- Mây never names the correct choice before the learner checks an answer, even when a reference holds it.
 - Mây reads no answer key, no explanation and no private [note](lesson-media.md#notes).
 - After the check, Mây sees the learner's choice. It sees whether the choice was right.
 

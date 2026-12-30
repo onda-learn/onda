@@ -11,6 +11,17 @@ export const titleFromFile = (filename: string) =>
     .replace(/\.[^.]+$/, '')
     .slice(0, draftLimits.referenceTitle)
 
+// After a reload: a field that the author did not touch takes the new value, so a save cannot undo another writer's change.
+export const rebaseReference = <T extends { title: string; text: string }>(
+  form: T,
+  was: { title: string; text: string },
+  now: { title: string; text: string },
+): T => ({
+  ...form,
+  title: form.title === was.title ? now.title : form.title,
+  text: form.text === was.text ? now.text : form.text,
+})
+
 // A save replaces the whole list, so each item of it travels. An item that is gone by now is sent as a new one.
 export function withReference(list: ReferenceInput[], item: ReferenceInput): ReferenceInput[] {
   if (list.some((r) => r.id === item.id)) return list.map((r) => (r.id === item.id ? item : r))

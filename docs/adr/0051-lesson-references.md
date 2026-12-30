@@ -48,7 +48,7 @@ An author can give a lesson [references](../features/lesson-media.md#references)
 We will treat typed text and the text of a file as one kind of lesson text, and index it with the lesson.
 
 1. A reference is stored as text. A file is one way to enter that text, with the formats of [ADR-0007](0007-document-ingestion.md).
-2. The server extracts the text of a file inside the request and returns it to the author, who saves it. Onda keeps no file, so a reference has no pending state and needs no worker job. The readers of PDF and DOCX files run in a thread of their own, which the server stops at a limit of memory or time. A small file can unpack to gigabytes or keep a reader busy for minutes.
+2. The server extracts the text of a file inside the request and returns it to the author, who saves it. Onda keeps no file, so a reference has no pending state and needs no worker job. The readers of PDF and DOCX files run in a thread of their own, which the server stops at a limit of memory or time. Two of them run at once, and the server refuses a third file for that moment. A small file can unpack to gigabytes or keep a reader busy for minutes.
 3. The index job adds the references of a published lesson to that lesson's passages.
 4. Inside a lesson, a tool reads the references directly, with the caller's rights. It uses no index.
 5. A private note is a different kind. No learner-facing tool and no passage holds one.

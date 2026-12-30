@@ -41,7 +41,7 @@ export async function indexLessons(sql: postgres.Sql, opts: { env?: Record<strin
       // The worker reads past RLS, and every member who opens the lesson reads the pieces: only the kind filter keeps notes out.
       const references = await sql<{ title: string; text: string }[]>`
         select s.content->>'title' as title, s.content->>'text' as text from public.lesson_sources s
-        where s.lesson_id = ${lesson.id} and s.kind = 'reference' order by s.created_at, s.id`
+        where s.lesson_id = ${lesson.id} and s.kind = 'reference' order by s.content->'position', s.created_at, s.id`
       const pieces = buildPassages({ title: lesson.title, goal: lesson.goal, videos, slides, references })
       const { vectors } = await embed(
         pieces.map((p) => p.text),

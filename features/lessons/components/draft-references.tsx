@@ -6,6 +6,7 @@ import { useAccessRedirect } from '@/features/access/components/use-access-redir
 import { Field, MiniButton } from '@/features/lessons/components/draft-fields'
 import {
   MAX_FILE_BYTES,
+  rebaseReference,
   titleFromFile,
   withoutReference,
   withReference,
@@ -277,7 +278,12 @@ type FormText = { title: string; text: string; pending: string | null }
 // What the author typed, and what is wrong with it.
 function useFields(initial: DraftReference | undefined, onSave: (item: ReferenceInput) => void) {
   const [form, setForm] = useState<FormText>({ title: initial?.title ?? '', text: initial?.text ?? '', pending: null })
+  const [base, setBase] = useState(initial)
   const [attempted, setAttempted] = useState(false)
+  if (initial && base && initial !== base) {
+    setForm(rebaseReference(form, base, initial))
+    setBase(initial)
+  }
   const title = form.title.trim()
   const text = form.text.trim()
   return {

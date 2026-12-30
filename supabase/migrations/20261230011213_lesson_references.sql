@@ -154,12 +154,13 @@ begin
   end if;
 
   if p_document ? 'references' then
+    -- The position travels in `content`, so a copy of the lesson keeps the order.
     delete from public.lesson_sources s
     where s.lesson_id = p_lesson_id and s.kind = 'reference'
       and s.id not in (select (e ->> 'id')::uuid from jsonb_array_elements(p_document -> 'references') e);
     insert into public.lesson_sources (id, lesson_id, kind, content)
-    select (e ->> 'id')::uuid, p_lesson_id, 'reference', jsonb_build_object('title', e ->> 'title', 'text', e ->> 'text')
-    from jsonb_array_elements(p_document -> 'references') e
+    select (e ->> 'id')::uuid, p_lesson_id, 'reference', jsonb_build_object('title', e ->> 'title', 'text', e ->> 'text', 'position', n)
+    from jsonb_array_elements(p_document -> 'references') with ordinality as t(e, n)
     on conflict (id) do update set content = excluded.content
     where public.lesson_sources.lesson_id = p_lesson_id and public.lesson_sources.kind = 'reference';
   end if;

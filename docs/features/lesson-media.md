@@ -157,7 +157,7 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 - Before the author saves a reference, Onda says that learners can get its content through Mây.
 - A reference is no learner step. Learners get no list of references and no file to download.
 - Source text that must stay private belongs in a [note](#notes). A note never becomes a reference by itself.
-- Mây never gives the answer to an unchecked question, even when a reference holds it.
+- Mây keeps an [unchecked answer](companion.md#what-mây-knows-about-a-lesson) to itself, also with references.
 - A file that fails leaves the draft as it is.
 - After sharing, the author changes references in an [update](lesson-publication.md#updating-a-lesson).
 

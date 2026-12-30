@@ -40,7 +40,7 @@ const lessonOf = ({ conversation }: BodyContext) => {
 // their notes under RLS too, and a note never reaches a learner's answer (ADR-0051).
 const referencesOf = (tx: Db, lessonId: string) =>
   tx<{ id: string; title: string }[]>`
-    select id, content->>'title' as title from public.lesson_sources where lesson_id = ${lessonId} and kind = 'reference' order by created_at, id`
+    select id, content->>'title' as title from public.lesson_sources where lesson_id = ${lessonId} and kind = 'reference' order by content->'position', created_at, id`
 
 // RLS decides what the member may read: another member's draft, a deleted lesson and a lesson of a suspended member all come back as not found.
 const getLesson = defineTool({

@@ -192,6 +192,17 @@ describe('saving a draft', () => {
     expect(data(await read(c.member, id))).toMatchObject({ references: [], notes: kept })
   })
 
+  it('keeps the references in the order of the last save', async () => {
+    const id = await draft()
+    const titles = async () => data(await read(c.member, id)).references.map((r) => r.title)
+    const references = ['1', '2', '3', '4', '5'].map((title) => ({ title, text: 'Body' }))
+    data(await save(c.member, id, { version: 1, references }))
+    expect(await titles()).toEqual(['1', '2', '3', '4', '5'])
+    const held = data(await read(c.member, id)).references
+    data(await save(c.member, id, { version: 2, references: held.toReversed() }))
+    expect(await titles()).toEqual(['5', '4', '3', '2', '1'])
+  })
+
   it('takes five full Vietnamese references over the public address', async () => {
     const id = await draft()
     const { data: session } = await c.member.client.auth.getSession()

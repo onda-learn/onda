@@ -29,6 +29,7 @@ One document, note or reference kept with a lesson. **Built.**
 | `note` | `text` | The note as the author gave it. |
 | `reference` | `title` | What the reference is about. 1 to 120 characters. |
 | `reference` | `text` | The text that the companion reads. 1 to 30,000 characters. |
+| `reference` | `position` | Place among the references of the lesson, from 1. |
 
 ## Constraints
 

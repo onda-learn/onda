@@ -19,6 +19,8 @@ export async function readLessonExtras(client: SupabaseClient<Database>, lessonI
       .select('id, content')
       .eq('lesson_id', lessonId)
       .eq('kind', kind)
+      // Only a reference holds a position.
+      .order('content->position')
       .order('created_at')
       .order('id')
   const [flashcards, notes, references] = await Promise.all([

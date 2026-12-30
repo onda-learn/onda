@@ -361,7 +361,7 @@ test('an author adds a reference by typing and one from a file, and finds both l
   await expect(text).toHaveValue(fromFile.text)
   await save.click()
   await expect(section.getByRole('listitem').filter({ hasText: fromFile.title })).toBeVisible()
-  expect(await stored()).toEqual([typed, fromFile])
+  expect(await stored()).toMatchObject([typed, fromFile])
 
   // The production build runs the reader of PDF files in a thread of its own.
   for (const [name, buffer] of [
@@ -378,7 +378,9 @@ test('an author adds a reference by typing and one from a file, and finds both l
   }
 })
 
-test('an author keeps what they typed when the reference was removed elsewhere (ADR-0051)', async ({ page }) => {
+test('an author keeps what they typed when the reference was changed, then removed elsewhere (ADR-0051)', async ({
+  page,
+}) => {
   const who = await newMember()
   const d = await draft(who.id)
   const reference = await insert('lesson_sources', {
@@ -393,6 +395,17 @@ test('an author keeps what they typed when the reference was removed elsewhere (
   const save = section.getByRole('button', { name: m('draft.save'), exact: true })
   await section.getByRole('button', { name: m('draft.referenceEdit', { name: 'Handbook' }) }).click()
   await text.fill('What I just typed')
+  await service
+    .from('lesson_sources')
+    .update({ content: { title: 'New handbook', text: 'Old text' } })
+    .eq('id', reference.id)
+  await service.from('lessons').update({ version: 40 }).eq('id', d.id)
+  await save.click()
+  await expect(section.getByRole('textbox', { name: m('draft.referenceTitle'), exact: true })).toHaveValue(
+    'New handbook',
+  )
+  await expect(text).toHaveValue('What I just typed')
+
   await service.from('lesson_sources').delete().eq('id', reference.id)
   await service.from('lessons').update({ version: 50 }).eq('id', d.id)
 
