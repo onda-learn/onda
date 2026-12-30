@@ -57,7 +57,7 @@
           ]
         },
         {
-          "prompt": "Bạn đã học xong bài bảy trước. Giờ dấu mốc ở đâu?",
+          "prompt": "Dấu mốc đang ở bài ba. Bạn mở và học xong bài bảy trước. Giờ dấu mốc ở đâu?",
           "choices": [
             {
               "text": "Ở bài tám.",
