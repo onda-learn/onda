@@ -135,8 +135,9 @@ describe('public schema', () => {
     const rows = await sql`
       select tablename, policyname from pg_policies
       where schemaname = 'public'
-        and coalesce(qual, '') || coalesce(with_check, '') ~ 'IN \\( SELECT l\\.id\\s+FROM lessons'
-        and coalesce(qual, '') || coalesce(with_check, '') !~ 'draft'`
+        and coalesce(qual, '') || coalesce(with_check, '') ~ 'IN \\( SELECT \\w+\\.id\\s+FROM lessons'
+        and coalesce(qual, '') || coalesce(with_check, '')
+          !~ '\\w+\\.status = ''draft''::text\\) AND \\(NOT \\w+\\.is_deleted\\) AND \\(\\w+\\.created_by'`
     expect(rows).toEqual([])
   })
 

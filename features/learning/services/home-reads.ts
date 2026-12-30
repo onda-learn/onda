@@ -40,7 +40,15 @@ export type Home = {
 // Resolve both rows together so a failed membership read cannot promote a course from My courses.
 async function homeCourses(client: Client, memberId: string, courses: Course[]) {
   const [added, progress] = await Promise.all([
-    client.from('course_members').select('course_id, created_at').eq('member_id', memberId).eq('is_deleted', false),
+    readAll((from, to) =>
+      client
+        .from('course_members')
+        .select('course_id, created_at')
+        .eq('member_id', memberId)
+        .eq('is_deleted', false)
+        .order('id')
+        .range(from, to),
+    ),
     readAll((from, to) =>
       client
         .from('activity_progress')
@@ -57,7 +65,7 @@ async function homeCourses(client: Client, memberId: string, courses: Course[]) 
   const learned = new Map<string, string>()
   for (const p of progress.rows)
     if (p.created_at > (learned.get(p.lesson_id) ?? '')) learned.set(p.lesson_id, p.created_at)
-  const mine = chooseMyCourses(courses, added.data, learned)
+  const mine = chooseMyCourses(courses, added.rows, learned)
   const featured = chooseFeatured(courses, mine)
   const cards = await withCovers(client, memberId, [...mine, ...featured])
   return { courses: cards.slice(0, mine.length), featured: cards.slice(mine.length) }
