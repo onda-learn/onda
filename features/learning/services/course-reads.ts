@@ -5,6 +5,7 @@ import { toTheme, type Theme } from '@/features/learning/theme'
 import { LIVE_STEP } from '@/features/learning/services/lesson-reads'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { fail, ok, type Result } from '@/server/result'
+import { readByIds } from '@/server/supabase/read-all'
 import type { Database } from '@/server/supabase/database.types'
 
 export type CourseMapView = {
@@ -41,16 +42,24 @@ export async function getCourseMap(
 
   const lessonIds = [...new Set(placements.data.map((p) => p.lesson_id))]
   const [lessons, progress] = await Promise.all([
-    client
-      .from('lessons')
-      .select('id, title, status, lesson_activities(count)')
-      .in('id', lessonIds)
-      .eq('status', 'published'),
-    client
-      .from('activity_progress')
-      .select(`lesson_id, activity_id, ${LIVE_STEP}`)
-      .eq('member_id', memberId)
-      .in('lesson_id', lessonIds),
+    readByIds(lessonIds, (ids, from, to) =>
+      client
+        .from('lessons')
+        .select('id, title, status, lesson_activities(count)')
+        .in('id', ids)
+        .eq('status', 'published')
+        .order('id')
+        .range(from, to),
+    ),
+    readByIds(lessonIds, (ids, from, to) =>
+      client
+        .from('activity_progress')
+        .select(`lesson_id, activity_id, ${LIVE_STEP}`)
+        .eq('member_id', memberId)
+        .in('lesson_id', ids)
+        .order('id')
+        .range(from, to),
+    ),
   ])
   if (lessons.error) return unavailable('lessons', lessons.error)
   if (progress.error) return unavailable('progress', progress.error)
@@ -58,9 +67,9 @@ export async function getCourseMap(
   const map = buildCourseMap({
     lectures: lectures.data,
     placements: placements.data,
-    lessons: lessons.data.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
-    activityCounts: Object.fromEntries(lessons.data.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
-    completedCounts: countCompleted(progress.data),
+    lessons: lessons.rows.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
+    activityCounts: Object.fromEntries(lessons.rows.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
+    completedCounts: countCompleted(progress.rows),
   })
   const { has_final_quiz: hasFinalQuiz, theme, ...row } = course.data
   return ok({ course: { ...row, theme: toTheme(theme), hasFinalQuiz }, map })

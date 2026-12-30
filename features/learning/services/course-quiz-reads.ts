@@ -6,7 +6,7 @@ import { replayPositionOf } from '@/features/learning/services/replay-position'
 import { questionsShown } from '@/server/lessons/lesson-content'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
-import { readAll } from '@/server/supabase/read-all'
+import { readByIds } from '@/server/supabase/read-all'
 
 export type CourseQuizQuestion = LessonQuestion & { activityId: string; lessonId: string; replayPosition: number }
 export type CourseQuizView = { title: string; questions: CourseQuizQuestion[] }
@@ -26,20 +26,20 @@ export async function getCourseQuiz(
 
   const lessonIds = map.lectures.flatMap((l) => l.stops.map((s) => s.lessonId))
   const [activities, questions] = await Promise.all([
-    readAll((from, to) =>
+    readByIds(lessonIds, (ids, from, to) =>
       client
         .from('lesson_activities')
         .select('id, lesson_id, kind, position, content')
-        .in('lesson_id', lessonIds)
+        .in('lesson_id', ids)
         .order('position')
         .order('id')
         .range(from, to),
     ),
-    readAll((from, to) =>
+    readByIds(lessonIds, (ids, from, to) =>
       client
         .from('quiz_questions')
         .select('id, activity_id, lesson_id, position, content')
-        .in('lesson_id', lessonIds)
+        .in('lesson_id', ids)
         .order('position')
         .order('id')
         .range(from, to),

@@ -7,6 +7,7 @@ import { fail, ok, type Result } from '../result.ts'
 import { systemClock } from '../review/clock.ts'
 import { dayBounds } from '../review/local-day.ts'
 import type { Database } from '../supabase/database.types.ts'
+import { readByIds } from '../supabase/read-all.ts'
 import { requestSlideImageUpload, type Deps, type UploadInput, type UploadTarget } from './slide-images.ts'
 import { readObject, readStart, removeObject, signUpload, storedSize, type StoredFile } from './storage.ts'
 
@@ -211,13 +212,17 @@ export async function ownFiles(
 ): Promise<Result<string[]>> {
   const wanted = ids.filter(isId)
   if (wanted.length === 0) return ok([])
-  const { data, error } = await service
-    .from('files')
-    .select('id')
-    .in('id', wanted)
-    .eq('purpose', purpose)
-    .eq('created_by', memberId)
-    .eq('status', 'verified')
-    .eq('is_deleted', false)
-  return error ? failure('ownFiles', error) : ok(data.map((file) => file.id))
+  const { rows, error } = await readByIds(wanted, (chunk, from, to) =>
+    service
+      .from('files')
+      .select('id')
+      .in('id', chunk)
+      .eq('purpose', purpose)
+      .eq('created_by', memberId)
+      .eq('status', 'verified')
+      .eq('is_deleted', false)
+      .order('id')
+      .range(from, to),
+  )
+  return error ? failure('ownFiles', error) : ok(rows.map((file) => file.id))
 }

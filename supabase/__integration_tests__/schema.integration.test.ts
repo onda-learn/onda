@@ -129,6 +129,17 @@ describe('public schema', () => {
     expect(row?.anon).toBe(false)
   })
 
+  // A policy on the parts of a lesson looks up that one lesson. A list of every readable lesson costs a check for each.
+  // A list of the member's own drafts is short and has an index.
+  it('checks only the lesson of the row, never the list of all readable lessons', async () => {
+    const rows = await sql`
+      select tablename, policyname from pg_policies
+      where schemaname = 'public'
+        and coalesce(qual, '') || coalesce(with_check, '') ~ 'IN \\( SELECT l\\.id\\s+FROM lessons'
+        and coalesce(qual, '') || coalesce(with_check, '') !~ 'draft'`
+    expect(rows).toEqual([])
+  })
+
   it('makes every policy call the active check through select, and no helper takes an argument', async () => {
     const rows =
       await sql`select tablename, policyname, coalesce(qual, '') || ' ' || coalesce(with_check, '') as expr from pg_policies where schemaname = 'public'`

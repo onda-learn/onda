@@ -10,6 +10,7 @@ import { moveFailure } from '@/features/lessons/services/lesson-sharing'
 import { requireActiveMember } from '@/server/auth/active-member'
 import { singleChoiceKeySchema } from '@/server/lessons/lesson-content'
 import { fail, ok, type Result } from '@/server/result'
+import { readAll } from '@/server/supabase/read-all'
 import type { Database } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
@@ -32,10 +33,10 @@ export type LessonForReview = {
 export async function listLessonsToReview(client: Client, memberId: string): Promise<Result<LessonToReview[]>> {
   const active = await requireActiveMember(client, memberId)
   if (!active.success) return active
-  const { data, error } = await client.rpc('lessons_to_review')
+  const { rows, error } = await readAll((from, to) => client.rpc('lessons_to_review').range(from, to))
   if (error) return moveFailure('listLessonsToReview', error)
   return ok(
-    data.map((l) => ({
+    rows.map((l) => ({
       id: l.id,
       title: l.title ?? '',
       author: l.author_name,

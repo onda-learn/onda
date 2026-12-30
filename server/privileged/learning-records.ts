@@ -6,6 +6,7 @@ import { systemClock, type Clock } from '@/server/review/clock'
 import { localMidnight } from '@/server/review/local-day'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
+import { readByIds } from '@/server/supabase/read-all'
 
 // Scoring and learning-record writes (ADR-0011). The member client proves the right first; the service
 // client then reads a key or writes a record. It never returns one member's records to another member (AD-7).
@@ -91,13 +92,17 @@ async function completeQuizIfAnswered(
   const questions = await deps.member.from('quiz_questions').select('id').eq('activity_id', activityId)
   if (questions.error) return dbFailure('completeQuiz questions', questions.error)
   const ids = questions.data.map((q) => q.id)
-  const attempts = await deps.member
-    .from('question_attempts')
-    .select('question_id')
-    .eq('member_id', memberId)
-    .in('question_id', ids)
+  const attempts = await readByIds(ids, (chunk, from, to) =>
+    deps.member
+      .from('question_attempts')
+      .select('question_id')
+      .eq('member_id', memberId)
+      .in('question_id', chunk)
+      .order('id')
+      .range(from, to),
+  )
   if (attempts.error) return dbFailure('completeQuiz attempts', attempts.error)
-  const answered = new Set(attempts.data.map((a) => a.question_id))
+  const answered = new Set(attempts.rows.map((a) => a.question_id))
   if (ids.length === 0 || answered.size < Math.min(questionsShown(activity.data.content), ids.length)) return ok(false)
   const stored = await insertProgress(deps, memberId, activityId, lessonId)
   return stored.success ? ok(true) : stored

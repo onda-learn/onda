@@ -3,7 +3,7 @@ title: "Implementation rules"
 type: reference
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-30
 related: [../README.md, ../adr/0006-agent-runs.md, ../adr/0011-database-clients.md, ../adr/0018-integration-tests.md, ../data-models/README.md]
 tags: [development-guide, implementation, conventions, testing]
 ---
@@ -66,6 +66,8 @@ These rules bind every person and agent that writes Onda code. The [architecture
 - Regenerate the database types after every schema change.
 - Write seeds in TypeScript. Create an Auth user through the Admin API, never with raw SQL.
 - Never query inside a loop over the rows of another query. Fetch related rows in one batch.
+- Read a list that can pass 1,000 rows with `readAll`. Read rows by a list of ids with `readByIds`. A longer answer loses rows, and a long `.in()` list makes the request URL too long.
+- A policy that depends on a parent row looks up that row by id with `exists`. Never compare with a list of all readable parents.
 - Read the [data-model pages](../data-models/README.md) before you change a table, a policy or a function. Change the page in the same pull request.
 
 ## Agent tools

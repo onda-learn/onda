@@ -111,12 +111,15 @@ export async function signReads(
 ): Promise<Result<Map<string, string>>> {
   const urls = new Map<string, string>()
   for (const [bucket, group] of Object.entries(Object.groupBy(files, (f) => placeOf(f).bucket))) {
-    const { data, error } = await service.storage.from(bucket).createSignedUrls(
-      group!.map((f) => f.id),
-      seconds,
-    )
-    if (error) return failure('signReads', error)
-    for (const item of data) if (item.signedUrl && item.path) urls.set(item.path, item.signedUrl)
+    // Storage takes at most 1,000 paths in one request.
+    for (let from = 0; from < group!.length; from += 500) {
+      const { data, error } = await service.storage.from(bucket).createSignedUrls(
+        group!.slice(from, from + 500).map((f) => f.id),
+        seconds,
+      )
+      if (error) return failure('signReads', error)
+      for (const item of data) if (item.signedUrl && item.path) urls.set(item.path, item.signedUrl)
+    }
   }
   return ok(urls)
 }

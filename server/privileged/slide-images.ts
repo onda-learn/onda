@@ -10,6 +10,7 @@ import { systemClock, type Clock } from '../review/clock.ts'
 import { dayBounds } from '../review/local-day.ts'
 import { fail, ok, type Result } from '../result.ts'
 import type { Database } from '../supabase/database.types.ts'
+import { readByIds } from '../supabase/read-all.ts'
 
 // Slide images (E11, ADR-0036). The member client proves who the caller is and what they may read; the service client
 // writes `files` and signs storage. An uploaded image and a generated one are the same kind of row.
@@ -206,8 +207,10 @@ export async function generateSlideImage(
 // The facts the image check needs, for the files that content names.
 async function imageFacts(service: Client, ids: string[]): Promise<Result<ImageFileFact[]>> {
   if (ids.length === 0) return ok([])
-  const { data, error } = await service.from('files').select('id, purpose, status, is_deleted').in('id', ids)
-  return error ? failure('imageFacts', error) : ok(data)
+  const { rows, error } = await readByIds(ids, (chunk, from, to) =>
+    service.from('files').select('id, purpose, status, is_deleted').in('id', chunk).order('id').range(from, to),
+  )
+  return error ? failure('imageFacts', error) : ok(rows)
 }
 
 // E11-REQ-66: every file that Slides content names is a verified, kept `slide_image`. `invalid` when one is not.
