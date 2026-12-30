@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
 import { service } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -37,9 +38,12 @@ test.describe('Explore (E13-REQ-30, 31)', () => {
       page.getByRole('navigation', { name: m('nav.label') }).getByRole('link', { name: m('nav.explore'), exact: true }),
     ).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { level: 1, name: m('explore.title') })).toBeVisible()
+    await searchList(page, 'explore', INVITED)
     await expect(page.getByRole('link', { name: new RegExp(INVITED) })).toBeVisible()
-    await expect(page.getByRole('link', { name: new RegExp(OPEN) })).toBeVisible()
-    await expect(page.getByText(RETIRED)).toHaveCount(0)
+    const search = page.getByRole('searchbox', { name: m('explore.search') })
+    await search.fill(RETIRED)
+    await expect(page.getByText(m('explore.noMatch'))).toBeVisible()
+    await searchList(page, 'explore', OPEN)
 
     // The cover of the course that has one is an image that loads.
     const cover = page.getByRole('link', { name: new RegExp(OPEN) }).locator('img')
@@ -49,14 +53,13 @@ test.describe('Explore (E13-REQ-30, 31)', () => {
     await cover.scrollIntoViewIfNeeded()
     await expect.poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
 
-    const search = page.getByRole('searchbox', { name: m('explore.search') })
     await search.fill('team')
     await expect(page.getByRole('link', { name: new RegExp(INVITED) })).toBeVisible()
     await expect(page.getByRole('link', { name: new RegExp(OPEN) })).toHaveCount(0)
     await search.fill('zzzz')
     await expect(page.getByText(m('explore.noMatch'))).toBeVisible()
 
-    await search.fill('')
+    await searchList(page, 'explore', OPEN)
     await page.getByRole('link', { name: new RegExp(OPEN) }).click()
     await expect(page).toHaveURL(new RegExp(`/courses/${await courseId(OPEN)}$`))
   })

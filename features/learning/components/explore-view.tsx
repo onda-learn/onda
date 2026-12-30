@@ -1,14 +1,15 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { CourseArt } from '@/features/learning/components/course-art'
 import type { Course } from '@/features/learning/components/lesson-list'
 import { courseState } from '@/features/learning/course-state'
-import { filterByTitle } from '@/features/shared/filter-by-title'
+import { LoadMore } from '@/features/shared/components/load-more'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { Input } from '@/features/shared/components/ui/input'
+import { MAX_SEARCH, type LoadPage, type Paged } from '@/features/shared/paged'
+import { usePagedList } from '@/features/shared/use-paged-list'
 
 // What a cover card needs. `done` and `total` count the course's stops (E13-REQ-30).
 export type ExploreCourse = Pick<Course, 'id' | 'title' | 'theme' | 'cover' | 'started' | 'done' | 'total' | 'href'>
@@ -44,15 +45,22 @@ function State({ c }: { c: ExploreCourse }) {
   )
 }
 
-// Every course the member can read, as cover cards, with a search by title over the cards the page holds (E13-REQ-30, 31).
-export function ExploreView({ courses, initialQuery = '' }: { courses: ExploreCourse[]; initialQuery?: string }) {
+// Every course the member can read, as cover cards, page by page, with a search by title (E13-REQ-30, 31).
+export function ExploreView<C>({
+  first,
+  load,
+  initialQuery,
+}: {
+  first: Paged<ExploreCourse, C>
+  load: LoadPage<ExploreCourse, C>
+  initialQuery?: string
+}) {
   const t = useTranslations('explore')
-  const [query, setQuery] = useState(initialQuery)
-  const shown = filterByTitle(courses, query)
+  const list = usePagedList(first, load, 'onda:explore', initialQuery)
   return (
     <>
       <ScreenHeading title={t('title')} />
-      {courses.length === 0 ? (
+      {list.none ? (
         <StateNotice>{t('none')}</StateNotice>
       ) : (
         <>
@@ -60,15 +68,16 @@ export function ExploreView({ courses, initialQuery = '' }: { courses: ExploreCo
             type="search"
             aria-label={t('search')}
             placeholder={t('search')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            maxLength={MAX_SEARCH}
+            value={list.query}
+            onChange={(e) => list.type(e.target.value)}
             className="mb-5"
           />
-          {shown.length === 0 ? (
-            <StateNotice>{t('noMatch')}</StateNotice>
+          {list.items.length === 0 ? (
+            !list.loading && !list.failed && <StateNotice>{t('noMatch')}</StateNotice>
           ) : (
             <ul className="grid grid-cols-2 gap-3 wide:grid-cols-3 wide:gap-4 min-[1100px]:grid-cols-4">
-              {shown.map((c) => (
+              {list.items.map((c) => (
                 <li key={c.id}>
                   <a
                     href={c.href}
@@ -84,6 +93,13 @@ export function ExploreView({ courses, initialQuery = '' }: { courses: ExploreCo
               ))}
             </ul>
           )}
+          <LoadMore
+            hasMore={list.hasMore}
+            loading={list.loading}
+            failed={list.failed}
+            onMore={list.loadMore}
+            onRetry={list.retry}
+          />
         </>
       )}
     </>

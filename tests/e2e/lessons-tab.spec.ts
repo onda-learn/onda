@@ -1,7 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed, seedAccounts } from '@/supabase/seed'
+import { draftLesson, lessonTree, publish, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -24,7 +26,7 @@ test('a course member finds lessons with readable course names, a lesson of an u
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
   await expect(page.getByRole('heading', { level: 1, name: en.lessonList!.title })).toBeVisible()
-  await expect(lessonLink(page, 'Welcome to the team')).toBeVisible()
+  await searchList(page, 'lessonList', 'A retired topic')
   const retired = page.getByRole('listitem').filter({ has: lessonLink(page, 'A retired topic') })
   await expect(retired).toHaveCount(1)
   await expect(retired).not.toContainText('Retired catalogue')
@@ -32,6 +34,7 @@ test('a course member finds lessons with readable course names, a lesson of an u
     page.getByRole('navigation', { name: en.nav!.label }).getByRole('link', { name: en.nav!.lessons, exact: true }),
   ).toHaveAttribute('aria-current', 'page')
 
+  await searchList(page, 'lessonList', 'Welcome to the team')
   const card = page
     .getByRole('listitem')
     .filter({ has: lessonLink(page, 'Welcome to the team') })
@@ -39,6 +42,37 @@ test('a course member finds lessons with readable course names, a lesson of an u
   await card.getByRole('link', { name: 'Team onboarding' }).click()
   await expect(page).toHaveURL(/\/courses\/[0-9a-f-]{36}$/)
   await expect(page.getByRole('heading', { level: 1, name: 'Team onboarding' })).toBeVisible()
+})
+
+// E13-REQ-33, 34
+test('a member scrolls a long search to its end, opens the last lesson and comes back to the same place', async ({
+  page,
+}) => {
+  const token = `t${crypto.randomUUID().slice(0, 8)}`
+  const admin = (await service.from('members').select('id').eq('is_admin', true).limit(1).single()).data!.id as string
+  await Promise.all(
+    Array.from({ length: 34 }, async (_, i) =>
+      publish(await draftLesson({ title: `${token} ${String(i + 1).padStart(2, '0')}` }), admin),
+    ),
+  )
+  // The last one has steps, so it opens.
+  const { lessonId } = await lessonTree({ publishedBy: admin })
+  await update('lessons', { id: lessonId }, { title: `${token} 35` })
+
+  await signInAs(page, seedAccounts.member)
+  await page.goto('/lessons')
+  await searchList(page, 'lessonList', token)
+  const last = page.getByRole('link', { name: `${token} 35` })
+  await expect(async () => {
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await expect(last).toBeInViewport({ timeout: 1000 })
+  }).toPass()
+  await last.click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${lessonId}/1$`))
+
+  await page.goBack()
+  await expect(page.getByRole('searchbox', { name: en.lessonList!.search })).toHaveValue(token)
+  await expect(last).toBeInViewport()
 })
 
 // E13-REQ-33

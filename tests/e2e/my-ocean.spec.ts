@@ -4,6 +4,7 @@ import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
 import { shownSlots } from '@/tests/support/reef'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -40,6 +41,7 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 // lesson, and the retry comes after the completion.
 async function finishSample(page: Page) {
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await player(page, 'ended')
   // The first quiz asks one of its two questions.

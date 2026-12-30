@@ -1,11 +1,6 @@
-import { beforeAll, describe, expect, it } from 'vitest'
-import {
-  getLessonView,
-  getReviewQuestion,
-  listLessons,
-  listReview,
-  listSearchLessons,
-} from '@/features/learning/services/lesson-reads'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { getLessonView, getReviewQuestion, listLessons, listReview } from '@/features/learning/services/lesson-reads'
+import { listLessonsPage } from '@/features/learning/services/list-pages'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
 import { seed } from '@/supabase/seed'
 import {
@@ -19,6 +14,11 @@ import {
   videoContent,
   type Callers,
 } from '@/tests/support/onda-db'
+
+// The Lessons tab reads no cover. The real module is server-only.
+vi.mock('@/server/privileged/course-covers-server', () => ({
+  coverUrlsOfCourses: async () => ({ success: false, error: 'unavailable' }),
+}))
 
 let c: Callers
 beforeAll(async () => {
@@ -67,7 +67,7 @@ describe('listLessons (E01-REQ-01.1, 01.2)', () => {
   })
 })
 
-describe('listSearchLessons', () => {
+describe('listLessonsPage', () => {
   it('names the course of a lesson when there are more than 1,000 lectures', async () => {
     const t = await lessonTree({ publishedBy: c.admin.id })
     const title = `Long ${crypto.randomUUID()}`
@@ -82,10 +82,11 @@ describe('listSearchLessons', () => {
     }))
     expect((await service.from('lectures').insert(lectures)).error).toBeNull()
     await insert('lecture_lessons', { lecture_id: last, course_id: courseId, lesson_id: t.lessonId, position: 1 })
+    await update('lessons', { id: t.lessonId }, { title })
 
-    const r = await listSearchLessons(c.member.client, c.member.id)
+    const r = await listLessonsPage(c.member.client, { search: title, after: null })
     if (!r.success) throw new Error(r.error)
-    expect(r.data.find((l) => l.id === t.lessonId)!.courses.map((x) => x.title)).toEqual([title])
+    expect(r.data.items.find((l) => l.id === t.lessonId)!.courses.map((x) => x.title)).toEqual([title])
   })
 })
 

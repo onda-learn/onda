@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-30
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
@@ -100,7 +100,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 
 ### Explore
 
-Explore lists every published course the member can read. A member can search it by title. The search ignores accents. Each course shows how far the member is.
+Explore lists every published course the member can read. A member can search it by title. The search ignores accents. Each course shows how far the member is. The list [loads as the member scrolls](#long-lists).
 
 ### My courses
 
@@ -112,7 +112,16 @@ The [home page](home-page.md) lists the member's own courses. These are the publ
 
 ### Lessons tab
 
-The Lessons tab lists every published lesson the member can read, in a course or not. A member can search it by title, and the search ignores accents. Each lesson shows the member's progress and names the courses that hold it. It names only courses the member can read.
+The Lessons tab lists every published lesson the member can read, in a course or not. A member can search it by title, and the search ignores accents. Each lesson shows the member's progress and names the courses that hold it. It names only courses the member can read. Lessons are in order of title. The list [loads as the member scrolls](#long-lists).
+
+### Long lists
+
+Explore and the Lessons tab load a few items first.
+
+- More items load near the end of the list. A member can also ask for more.
+- Search covers every item the member can read, loaded or not.
+- When loading more fails, the loaded items stay. After a failed search, the list is empty. In both cases, the member can try again.
+- A member who opens an item and goes back finds the same search and the same place, up to the first 300 items.
 
 ### Course map
 
@@ -194,7 +203,7 @@ Only an admin can feature a course or remove the mark. An admin can feature any 
 
 Featuring a course grants no access. Only published courses the learner can read appear on [Home](home-page.md#featured-courses) or in Explore.
 
-Explore lists each course once, with no limit. Search keeps the same order. Within each group, the most recently published course comes first.
+Explore lists each course once. Search keeps the same order. Within each group, the most recently published course comes first.
 
 1. Featured courses the learner has yet to start.
 2. Other courses the learner has yet to start.

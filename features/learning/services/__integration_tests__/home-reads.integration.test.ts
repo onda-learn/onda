@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { listExplore } from '@/features/learning/services/explore-reads'
 import { getHome } from '@/features/learning/services/home-reads'
+import { listCoursesPage } from '@/features/learning/services/list-pages'
 import { draftLesson, insert, newCaller, publish, service } from '@/tests/support/onda-db'
 
 // Covers are signed by the server-only service client. This test reads no cover.
@@ -46,8 +46,9 @@ it('moves a featured course to My courses on the first activity for this learner
   const admin = await newCaller({ is_admin: true })
   const learner = await newCaller()
   const other = await newCaller()
-  const pick = await course('Featured', 2, admin.id)
-  const ordinary = await course('Ordinary', 1, admin.id)
+  const token = crypto.randomUUID()
+  const pick = await course(`Featured ${token}`, 2, admin.id)
+  const ordinary = await course(`Ordinary ${token}`, 1, admin.id)
   const mark = await admin.client.from('courses').update({ is_featured: true }).eq('id', pick.courseId)
   expect(mark.error).toBeNull()
 
@@ -56,8 +57,8 @@ it('moves a featured course to My courses on the first activity for this learner
     return home.success && home.data.featured.some((c) => c.id === pick.courseId)
   }
   const order = async () => {
-    const list = await listExplore(learner.client, learner.id)
-    return list.success && list.data.map((c) => c.id).filter((id) => id === pick.courseId || id === ordinary.courseId)
+    const list = await listCoursesPage(learner.client, learner.id, { search: token, after: null })
+    return list.success && list.data.items.map((c) => c.id)
   }
   expect(await featured(learner)).toBe(true)
   expect(await order()).toEqual([pick.courseId, ordinary.courseId])

@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -50,6 +51,7 @@ test('a learner reads the slides by control, swipe and keys, finishes them once 
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   const lessonId = /lessons\/([0-9a-f-]{36})\/1/.exec(page.url())![1]!
@@ -126,6 +128,7 @@ test('a wide screen keeps a readable column for a slide (E11-REQ-2)', async ({ p
   await signInAs(page, who)
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expectAt(page, 1)
   await noSidewaysScroll(page)

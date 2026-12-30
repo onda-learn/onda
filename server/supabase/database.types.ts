@@ -812,6 +812,11 @@ isOneToOne: false
               "description": string,"owner_display_name": string,"title": string
             }[]
                            },
+"courses_page":
+{ Args: { "p_after_group"?: number,"p_after_id"?: string,"p_after_order"?: number,"p_after_title"?: string,"p_limit"?: number,"p_search"?: string }; Returns: {
+              "done_count": number,"id": string,"position_group": number,"published_order": number,"started": boolean,"stop_count": number,"theme": string,"title": string
+            }[]
+                           },
 "courses_to_review":
 { Args: Record<PropertyKey, never>; Returns: {
               "id": string,"owner_display_name": string,"public_requested_at": string,"title": string
@@ -848,6 +853,11 @@ isOneToOne: false
 "lesson_learning_counts":
 { Args: { "p_lesson": string }; Returns: {
               "finished": number,"hidden": boolean,"started": number
+            }[]
+                           },
+"lessons_page":
+{ Args: { "p_after_id"?: string,"p_after_title"?: string,"p_limit"?: number,"p_search"?: string }; Returns: {
+              "activity_count": number,"completed_count": number,"courses": Json,"id": string,"title": string
             }[]
                            },
 "lessons_to_review":
