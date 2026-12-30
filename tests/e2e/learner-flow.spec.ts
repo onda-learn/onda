@@ -4,6 +4,7 @@ import { seed, seedAccounts } from '@/supabase/seed'
 import { draftLesson, insert, publish, service, update, videoContent } from '@/tests/support/onda-db'
 import { quizUrl } from '@/tests/support/quiz-url'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -79,23 +80,19 @@ const progressOf = async (memberId: string) =>
 const attemptsOf = async (memberId: string) =>
   (await service.from('question_attempts').select('id').eq('member_id', memberId)).data ?? []
 
-test('the list shows every readable lesson A–Z with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({
+test('a search finds each readable lesson with its course, never a draft; one tap opens a lesson (E01-REQ-01, E13-REQ-33)', async ({
   page,
 }) => {
   await signInAs(page, seedAccounts.member)
   await page.goto('/lessons')
-  const titles = await page.locator('main a[href^="/lessons/"] > span:first-child').allTextContents()
-  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b)))
-  expect(titles).toEqual(
-    expect.arrayContaining([
-      'Ask follow-up questions',
-      'Open and closed questions',
-      'Questions that open a one-on-one',
-    ]),
-  )
-  expect(titles).not.toContain('Listen before you ask (draft)')
+  for (const title of ['Ask follow-up questions', 'Questions that open a one-on-one', SAMPLE])
+    await searchList(page, 'lessonList', title)
   await expect(page.getByRole('link', { name: 'Asking better questions' }).first()).toBeVisible()
+  const search = page.getByRole('searchbox', { name: m('lessonList.search') })
+  await search.fill('Listen before you ask (draft)')
+  await expect(page.getByText(m('lessonList.noMatch'))).toBeVisible()
 
+  await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
 })
@@ -105,6 +102,7 @@ test('take, resume and review the four-activity sample (E01-REQ-02 to 17)', asyn
   const id = await lessonId(SAMPLE)
   await signInAs(page, who)
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
 
   // Activity 1: position, then the video ends and the first question takes focus.

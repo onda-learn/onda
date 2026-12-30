@@ -4,6 +4,7 @@ import { seed } from '@/supabase/seed'
 import { service, update } from '@/tests/support/onda-db'
 import { shownSlots } from '@/tests/support/reef'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -310,6 +311,7 @@ test('home lists each of my courses as a card that opens its map; the Lessons ta
   await expect(page).toHaveURL(/\/lessons$/)
 
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
+  await searchList(page, 'lessonList', SAMPLE)
   const lesson = page.getByRole('link', { name: new RegExp(SAMPLE) })
   await expect(lesson).toBeVisible()
   await expect(page.getByRole('link', { name: COURSE }).first()).toBeVisible()
@@ -360,9 +362,14 @@ test('the bottom bar sits on the five screens with the current item marked, and 
   }
 
   // Content scrolls clear of the bar: the end of a long screen sits above it.
+  // The list grows as it is scrolled, so a search and a low screen make a long screen with an end.
+  const full = page.viewportSize()!
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', SECOND)
+  await page.setViewportSize({ width: full.width, height: 300 })
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await aboveBar(page, page.locator('main a').last())
+  await page.setViewportSize(full)
 
   // Not inside a lesson, a review question, first run or sign-in.
   await page.goto(`/lessons/${who.lessonId}/2`)

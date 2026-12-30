@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { insert, lessonTree, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 // Brand screenshots for docs/brand/screens/. Run: ONDA_SCREENSHOTS=1 pnpm exec playwright test screenshots --project=phone
 test.skip(!process.env.ONDA_SCREENSHOTS, 'set ONDA_SCREENSHOTS=1')
@@ -131,6 +132,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await shot(page, 'profile')
 
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', 'Open and closed questions')
   await page.getByRole('link', { name: /Open and closed questions/ }).click()
   await player(page, 'ready')
   await shot(page, 'video')
@@ -183,6 +185,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
     .click()
   await expect(page.getByRole('heading', { level: 1, name: m('lessonList.title') })).toBeVisible()
   await shot(page, 'lesson-list')
+  await searchList(page, 'lessonList', 'Open and closed questions')
   await page.getByRole('link', { name: 'Asking better questions' }).first().click()
   await expect(page.getByRole('heading', { level: 1, name: 'Asking better questions' })).toBeVisible()
   await shot(page, 'course-map')

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
 import { insert, lessonTree, service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 type Messages = Record<string, Record<string, string>>
 const en = JSON.parse(readFileSync('messages/en.json', 'utf8')) as Messages
@@ -69,6 +70,7 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
 }) => {
   await signInAs(page, await newMember())
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', FIRST)
   await page.getByRole('link', { name: COURSE }).first().click()
   await expect(page).toHaveURL(new RegExp(`/courses/${await courseId()}$`))
 
@@ -86,6 +88,7 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   await page.getByRole('link', { name: m('summary.nextLesson') }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${await lessonId(SECOND)}/1$`))
   await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
+  await searchList(page, 'lessonList', FIRST)
   await page.getByRole('link', { name: COURSE }).first().click()
   await expect(page.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))

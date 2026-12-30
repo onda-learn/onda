@@ -4,6 +4,7 @@ import { storeObject } from '@/server/privileged/storage'
 import { seed } from '@/supabase/seed'
 import { insert, lessonTree, newFlashcard, service, share, stored, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 // An admin finds the lessons that wait, reads one with its answers, declines it and approves another (E11-REQ-50..54).
 type Messages = Record<string, Record<string, string>>
@@ -101,6 +102,7 @@ test('an admin reads the waiting lessons oldest first, declines one with a note 
     published_by: admin.id,
   })
   await member.goto('/lessons')
+  await searchList(member, 'lessonList', `Second ${tag}`)
   await expect(member.getByText(`Second ${tag}`)).toBeVisible()
   await context.close()
 

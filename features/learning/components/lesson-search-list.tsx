@@ -1,12 +1,13 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { LessonListItem } from '@/features/learning/components/lesson-list'
-import { filterByTitle } from '@/features/shared/filter-by-title'
+import { LoadMore } from '@/features/shared/components/load-more'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { Input } from '@/features/shared/components/ui/input'
+import { MAX_SEARCH, type LoadPage, type Paged } from '@/features/shared/paged'
+import { usePagedList } from '@/features/shared/use-paged-list'
 
 // A lesson with the readable courses that hold it. A course name opens its map (E13-REQ-33).
 export type SearchLesson = LessonListItem & { courses: { id: string; title: string; href: string }[] }
@@ -32,15 +33,22 @@ function State({ l }: { l: SearchLesson }) {
   )
 }
 
-// One flat list of every lesson the member can read, with a search by title (E13-REQ-33, 34).
-export function LessonSearchList({ lessons, initialQuery = '' }: { lessons: SearchLesson[]; initialQuery?: string }) {
+// One flat list of every lesson the member can read, page by page, with a search by title (E13-REQ-33, 34).
+export function LessonSearchList<C>({
+  first,
+  load,
+  initialQuery,
+}: {
+  first: Paged<SearchLesson, C>
+  load: LoadPage<SearchLesson, C>
+  initialQuery?: string
+}) {
   const t = useTranslations('lessonList')
-  const [query, setQuery] = useState(initialQuery)
-  const shown = filterByTitle(lessons, query)
+  const list = usePagedList(first, load, 'onda:lessons', initialQuery)
   return (
     <>
       <ScreenHeading title={t('title')} />
-      {lessons.length === 0 ? (
+      {list.none ? (
         <StateNotice title={t('emptyTitle')}>{t('emptyBody')}</StateNotice>
       ) : (
         <>
@@ -48,15 +56,16 @@ export function LessonSearchList({ lessons, initialQuery = '' }: { lessons: Sear
             type="search"
             aria-label={t('search')}
             placeholder={t('search')}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            maxLength={MAX_SEARCH}
+            value={list.query}
+            onChange={(e) => list.type(e.target.value)}
             className="mb-5"
           />
-          {shown.length === 0 ? (
-            <StateNotice>{t('noMatch')}</StateNotice>
+          {list.items.length === 0 ? (
+            !list.loading && !list.failed && <StateNotice>{t('noMatch')}</StateNotice>
           ) : (
             <ul className="flex flex-col gap-2 wide:grid wide:grid-cols-2 wide:gap-3 min-[1100px]:grid-cols-3">
-              {shown.map((l) => (
+              {list.items.map((l) => (
                 <li
                   key={l.id}
                   className="flex flex-col rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]"
@@ -80,6 +89,13 @@ export function LessonSearchList({ lessons, initialQuery = '' }: { lessons: Sear
               ))}
             </ul>
           )}
+          <LoadMore
+            hasMore={list.hasMore}
+            loading={list.loading}
+            failed={list.failed}
+            onMore={list.loadMore}
+            onRetry={list.retry}
+          />
         </>
       )}
     </>

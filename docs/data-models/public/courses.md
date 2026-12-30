@@ -3,7 +3,7 @@ title: "public.courses"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-25
+updated: 2026-12-30
 related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
@@ -62,10 +62,11 @@ One ordered path through existing lessons. **Built.**
 
 ## Functions
 
-Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. `public.arrange_course` is the exception: it runs as the caller, and [lectures](lectures.md#notes) describes it. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters, `ON031` the file may not be used, `ON032` the lesson cannot be placed.
+Each function runs with its owner's right, reads the caller from the session and checks the caller's right in current rows. `public.arrange_course` and `public.courses_page` are the exceptions: they run as the caller. [Lectures](lectures.md#notes) describes the first. A refusal carries one SQLSTATE: `ON030` the course is not there for this caller in this state, `ON022` the caller has no right, `ON023` the note is not 1 to 500 characters, `ON031` the file may not be used, `ON032` the lesson cannot be placed.
 
 | Function | Run by | Does |
 | :--- | :--- | :--- |
+| `public.courses_page(search, after_group, after_order, after_title, after_id, limit)` | A member | Returns one page of the published courses that the caller can read and that place a published lesson the caller can read, after the given sort key. The order is the one of [Explore](../../features/courses.md#featured-courses). The search ignores case and accents. Each row holds its sort key, whether the caller started it, and the counts of finished and all stops. Returns at most 301 rows. |
 | `public.set_course_cover(course, preset, file)` | The owner | Sets `cover_preset` or `cover_file_id` and clears the other column, or clears both. The file is a verified `course_cover` that the caller sent, or the one that the course holds. Refuses any other with `ON031`. |
 | `public.publish_course(course)` | The owner | Moves a draft or unpublished course to `published`. |
 | `public.unpublish_course(course)` | The owner | Moves a published course to `unpublished`. |

@@ -3,8 +3,6 @@ import type { Course, LessonListItem } from '@/features/learning/components/less
 import { countCompleted } from '@/features/learning/services/build-course-map'
 import { replayPositionOf } from '@/features/learning/services/replay-position'
 import { buildLessonList } from '@/features/learning/services/build-lesson-list'
-import { buildSearchLessons } from '@/features/learning/services/build-search-lessons'
-import type { SearchLesson } from '@/features/learning/components/lesson-search-list'
 import { requireActiveMember } from '@/server/auth/active-member'
 import {
   questionsShown,
@@ -123,46 +121,6 @@ export async function listLessons(
       placements: placements.rows!,
       lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
       activityCounts,
-      completedCounts: countCompleted(progress.rows!),
-    }),
-  )
-}
-
-// The Lessons tab: every lesson the member can read, with the readable courses that hold it. RLS decides what each read returns.
-export async function listSearchLessons(client: Client, memberId: string): Promise<Result<SearchLesson[]>> {
-  const [courses, lectures, placements, lessons, progress] = await Promise.all([
-    readAll((from, to) =>
-      client.from('courses').select('id, title').eq('status', 'published').order('id').range(from, to),
-    ),
-    readAll((from, to) => client.from('lectures').select('id, course_id').order('id').range(from, to)),
-    readAll((from, to) => client.from('lecture_lessons').select('lecture_id, lesson_id').order('id').range(from, to)),
-    readAll((from, to) =>
-      client
-        .from('lessons')
-        .select('id, title, status, lesson_activities(count)')
-        .eq('status', 'published')
-        .order('id')
-        .range(from, to),
-    ),
-    readAll((from, to) =>
-      client
-        .from('activity_progress')
-        .select(`lesson_id, activity_id, ${LIVE_STEP}`)
-        .eq('member_id', memberId)
-        .order('created_at')
-        .order('id')
-        .range(from, to),
-    ),
-  ])
-  for (const r of [courses, lectures, placements, lessons, progress])
-    if (r.error) return failure('listSearchLessons', r.error)
-  return ok(
-    buildSearchLessons({
-      courses: courses.rows!,
-      lectures: lectures.rows!,
-      placements: placements.rows!,
-      lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
-      activityCounts: Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0])),
       completedCounts: countCompleted(progress.rows!),
     }),
   )

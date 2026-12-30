@@ -75,6 +75,12 @@
     "courses": "My courses",
     "featured": "Featured courses"
   },
+  "list": {
+    "more": "Show more",
+    "loading": "Loading…",
+    "failed": "Couldn’t load the list.",
+    "retry": "Try again"
+  },
   "lessonList": {
     "title": "Lessons",
     "emptyTitle": "No lessons yet.",

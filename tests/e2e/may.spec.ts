@@ -4,6 +4,7 @@ import { seed } from '@/supabase/seed'
 import { FAKE_DRAFT, FAKE_LONG_REPLY, FAKE_MARKDOWN_REPLY, FAKE_REPLY } from '@/tests/support/fake-model'
 import { service, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
+import { searchList } from '@/tests/support/search-list'
 
 // The one journey with Mây. It runs on its own copy of the app, with a worker and a fake model (playwright.config.ts).
 type Messages = Record<string, Record<string, string>>
@@ -65,6 +66,7 @@ test('a learner asks Mây on a video, reads the reply as it is written, stops on
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', 'Open and closed questions')
   await page.getByRole('link', { name: /Open and closed questions/ }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   await playerReady(page)
@@ -368,6 +370,7 @@ test("Mây's reply renders as Markdown: bold and a list, no image, no sideways s
   page.on('request', (r) => requested.push(r.url()))
   await signInAs(page, who)
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', 'Open and closed questions')
   await page.getByRole('link', { name: /Open and closed questions/ }).click()
   await playerReady(page)
   await page.getByRole('button', { name: new RegExp(m('companion.askTitle')) }).click()
@@ -402,6 +405,7 @@ test('on a slide, Mây offers to explain it and the message carries the slide (E
   const who = await newMember()
   await signInAs(page, who)
   await page.goto('/lessons')
+  await searchList(page, 'lessonList', 'Phản hồi đồng nghiệp')
   await page.getByRole('link', { name: /Phản hồi đồng nghiệp/ }).click()
   await expect(page).toHaveURL(/\/lessons\/[0-9a-f-]{36}\/1$/)
   // The keys work once the page has hydrated, so the press is tried until the slide moves.

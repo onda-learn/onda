@@ -75,6 +75,12 @@
     "courses": "Khóa học của tôi",
     "featured": "Khóa học nổi bật"
   },
+  "list": {
+    "more": "Xem thêm",
+    "loading": "Đang tải…",
+    "failed": "Chưa tải được danh sách.",
+    "retry": "Thử lại"
+  },
   "lessonList": {
     "title": "Bài học",
     "emptyTitle": "Chưa có bài học nào.",

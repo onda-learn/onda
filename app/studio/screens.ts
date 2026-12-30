@@ -79,8 +79,11 @@ const defs = {
       'chests',
     ],
   },
-  lessons: { title: 'Lessons tab: all lessons', states: ['many', 'no-match', 'none'] },
-  explore: { title: 'Explore: course cover cards', states: ['many', 'few', 'no-match', 'none'] },
+  lessons: { title: 'Lessons tab: all lessons', states: ['many', 'loading-more', 'more-failed', 'no-match', 'none'] },
+  explore: {
+    title: 'Explore: course cover cards',
+    states: ['many', 'few', 'loading-more', 'more-failed', 'no-match', 'none'],
+  },
   'course-map': {
     title: 'Course map',
     states: ['space', 'islands', 'mountains', 'long', 'complete', 'not-found', 'stage', 'travel'],
