@@ -84,7 +84,7 @@ describe('listLessonsPage', () => {
     await insert('lecture_lessons', { lecture_id: last, course_id: courseId, lesson_id: t.lessonId, position: 1 })
     await update('lessons', { id: t.lessonId }, { title })
 
-    const r = await listLessonsPage(c.member.client, { search: title, after: null })
+    const r = await listLessonsPage(c.member.client, c.member.id, { search: title, after: null })
     if (!r.success) throw new Error(r.error)
     expect(r.data.items.find((l) => l.id === t.lessonId)!.courses.map((x) => x.title)).toEqual([title])
   })

@@ -1,5 +1,6 @@
 -- One page of the Lessons tab and of Explore. Both run as the caller, so RLS decides what each page holds.
 -- A page starts after the sort key of the last row of the page before, so a row published meanwhile repeats nothing.
+-- A course that changes its group meanwhile can be missed or come twice. The screen drops the second, and the next visit is right.
 
 create function public.lessons_page(
   p_search text default '', p_after_title text default null, p_after_id uuid default null, p_limit integer default 30

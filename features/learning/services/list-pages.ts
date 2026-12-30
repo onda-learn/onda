@@ -6,6 +6,7 @@ import { isLessonDone } from '@/features/learning/services/build-course-map'
 import { withCovers } from '@/features/learning/services/explore-reads'
 import { toTheme } from '@/features/learning/theme'
 import { MAX_RETURN, MAX_SEARCH, type Paged, type PageRequest } from '@/features/shared/paged'
+import { requireActiveMember } from '@/server/auth/active-member'
 import { fail, ok, type Result } from '@/server/result'
 import type { Database } from '@/server/supabase/database.types'
 
@@ -43,11 +44,14 @@ function cut<R>(rows: R[], size: number) {
 
 export async function listLessonsPage(
   client: Client,
+  memberId: string,
   input: PageRequest<LessonCursor>,
 ): Promise<Result<Paged<SearchLesson, LessonCursor>>> {
   const parsed = lessonRequest.safeParse(input)
   if (!parsed.success) return fail('invalid')
   const { search, after, limit = LESSON_PAGE } = parsed.data
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
   const { data, error } = await client.rpc('lessons_page', {
     p_search: search,
     p_after_title: after?.title,
@@ -78,6 +82,8 @@ export async function listCoursesPage(
   const parsed = courseRequest.safeParse(input)
   if (!parsed.success) return fail('invalid')
   const { search, after, limit = COURSE_PAGE } = parsed.data
+  const active = await requireActiveMember(client, memberId)
+  if (!active.success) return active
   const { data, error } = await client.rpc('courses_page', {
     p_search: search,
     p_after_group: after?.group,

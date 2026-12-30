@@ -9,8 +9,8 @@ import { ScreenShell } from '@/features/shared/components/screen-shell'
 // The server reads the first page; the list asks for the rest and for searches.
 // A member opens any listed lesson directly (INV-2).
 export default async function Page() {
-  return memberPage(async ({ client }) => {
-    const lessons = await listLessonsPage(client, { search: '', after: null })
+  return memberPage(async ({ client, memberId }) => {
+    const lessons = await listLessonsPage(client, memberId, { search: '', after: null })
     if (!lessons.success) return <Unavailable />
     return (
       <ScreenShell nav={{ current: 'lessons' }} width="wide">

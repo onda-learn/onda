@@ -12,7 +12,7 @@ import type { PageRequest } from '@/features/shared/paged'
 export async function loadLessonsAction(request: PageRequest<LessonCursor>) {
   const session = await requireSession()
   if (!session.success) return session
-  return listLessonsPage(session.data.client, request)
+  return listLessonsPage(session.data.client, session.data.memberId, request)
 }
 
 export async function loadCoursesAction(request: PageRequest<CourseCursor>) {

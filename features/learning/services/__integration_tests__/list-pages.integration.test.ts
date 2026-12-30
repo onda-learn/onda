@@ -44,7 +44,7 @@ const done = (lessonId: string, activityId: string) =>
   insert('activity_progress', { member_id: c.member.id, lesson_id: lessonId, activity_id: activityId })
 
 async function lessons(search: string, limit?: number, who = c.member) {
-  const r = await listLessonsPage(who.client, { search, after: null, limit })
+  const r = await listLessonsPage(who.client, who.id, { search, after: null, limit })
   if (!r.success) throw new Error(r.error)
   return r.data
 }
@@ -78,7 +78,7 @@ describe('listLessonsPage', () => {
     const first = await lessons(t)
     expect(first.items).toHaveLength(30)
     expect(first.next).toEqual({ title: first.items[29]!.title, id: first.items[29]!.id })
-    const second = await listLessonsPage(c.member.client, { search: t, after: first.next })
+    const second = await listLessonsPage(c.member.client, c.member.id, { search: t, after: first.next })
     if (!second.success) throw new Error(second.error)
     expect(second.data.items).toHaveLength(5)
     expect(second.data.next).toBeNull()
@@ -244,7 +244,7 @@ describe('the page requests', () => {
       { search: '', after: null, limit: 1.5 },
     ]
     for (const request of [...bad, { search: '', after: { title: '', id: 'no' } }])
-      expect(await listLessonsPage(c.member.client, request)).toEqual({ success: false, error: 'invalid' })
+      expect(await listLessonsPage(c.member.client, c.member.id, request)).toEqual({ success: false, error: 'invalid' })
     const cursors = [
       { ...cursor, id: 'no' },
       { ...cursor, group: 4 },
@@ -253,6 +253,15 @@ describe('the page requests', () => {
     ]
     for (const request of [...bad, ...cursors.map((after) => ({ search: '', after }))])
       expect(await listCoursesPage(c.member.client, c.member.id, request)).toEqual({ success: false, error: 'invalid' })
+  })
+
+  // An empty page would read as "no match" and leave the member on the screen.
+  it('refuse a suspended and a removed member', async () => {
+    const request = { search: '', after: null }
+    for (const who of [c.suspended, c.removed]) {
+      expect(await listLessonsPage(who.client, who.id, request)).toEqual({ success: false, error: 'forbidden' })
+      expect(await listCoursesPage(who.client, who.id, request)).toEqual({ success: false, error: 'forbidden' })
+    }
   })
 
   it('are closed to a signed-out caller and to the service role', async () => {
