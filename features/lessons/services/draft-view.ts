@@ -1,6 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { readLessonExtras, type DraftFlashcard, type DraftNote } from '@/features/lessons/services/lesson-extras'
+import {
+  readLessonExtras,
+  type DraftFlashcard,
+  type DraftNote,
+  type DraftReference,
+} from '@/features/lessons/services/lesson-extras'
 import { fail, ok, type Result } from '@/server/result'
 import {
   questionsShown,
@@ -38,6 +43,7 @@ export type DraftView = {
   labels: { slides: DraftLabel | null; quiz: DraftLabel | null }
   flashcards: DraftFlashcard[]
   notes: DraftNote[]
+  references: DraftReference[]
   unmet: PublicationRule[]
   imageUrls: Record<string, string>
 }

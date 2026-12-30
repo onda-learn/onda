@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import type { Stats } from 'node:fs'
-import { stat } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { hostname } from 'node:os'
 import { basename, extname, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
@@ -11,7 +11,7 @@ import { CliError, exitCodes, invalid, unreachable, usage } from './errors.ts'
 import { readInput } from './input.ts'
 import { installSkill } from './skill.ts'
 import { drop, read, signOut, store, update, type Entry, type Pending, type Session } from './store.ts'
-import { sendFile, type Upload } from './upload.ts'
+import { sendFile, uploadTimeoutMs, type Upload } from './upload.ts'
 
 export type Context = {
   command: Command
@@ -26,7 +26,8 @@ export type Command = {
   summary: string
   arguments: { name: string; required: boolean; summary: string }[]
   options: { name: string; value: string; summary: string }[]
-  input?: { description: string; example: unknown }
+  /** `since` names the input fields that need a newer installation than the command does. */
+  input?: { description: string; example: unknown; since?: Record<string, string> }
   since: string
   operation?: Operation
   run: (context: Context) => Promise<Outcome>
@@ -37,7 +38,7 @@ const input = {
   name: 'input',
   value: 'file|-',
   summary:
-    'A JSON file, or - for standard input. {"$file": "path"} in it stands for the text of a file. The path starts at the folder of the JSON file, or at the current folder with -.',
+    'A JSON file, or - for standard input. {"$file": "path"} in it stands for the text of a file. A .pdf or .docx file is sent to the installation, which answers with its text. The path starts at the folder of the JSON file, or at the current folder with -.',
 }
 const search = { name: 'search', value: 'text', summary: 'Only the items that match this text.' }
 const cursor = { name: 'cursor', value: 'cursor', summary: 'The next value of the page before.' }
@@ -59,6 +60,30 @@ const fillPath = (path: string, values: string[]) => {
   return path.replace(/\{\w+\}/g, () => encodeURIComponent(values[next++]!))
 }
 
+// The first version that reads the text out of a file.
+const documentsSince = '0.19.0'
+// Above this a host may refuse the request with an answer that is not Onda's.
+const maxDocumentBytes = 4 * 1024 * 1024
+
+async function documentText(context: Context, path: string): Promise<string> {
+  const info = await stat(path).catch(() => null)
+  if (!info?.isFile()) throw invalid(`Cannot read ${path}.`)
+  if (info.size > maxDocumentBytes) throw invalid(`${path} is larger than 4 MB.`)
+  const address = await signedIn(context)
+  await requireVersion(address, documentsSince)
+  // An address lands in access logs, so it carries the kind of the file and not its name.
+  const operation: Operation = { method: 'POST', path: `/documents/text?name=file${extname(path).toLowerCase()}` }
+  try {
+    return (await authorised<{ text: string }>(address, operation, await readFile(path), uploadTimeoutMs)).text
+  } catch (error) {
+    if (!(error instanceof CliError)) throw error
+    throw new CliError(error.exit, { ...error.body, message: `${basename(path)}: ${error.message}` })
+  }
+}
+
+const inputOf = (context: Context) =>
+  readInput(context.options.input!, process.stdin, (path) => documentText(context, path))
+
 /**
  * The whole run of a command that is one operation of the signed-in member. Arguments fill the {names} of the path in
  * order, `--input` is the body, and `--search` and `--cursor` are the query.
@@ -67,8 +92,10 @@ async function callOperation(context: Context): Promise<Outcome> {
   const { command, arguments: values, options } = context
   const { method, path } = command.operation!
   if (command.input && !options.input) throw usage(`${command.name} needs --input <file|->.`)
-  const body = command.input ? await readInput(options.input!, process.stdin) : method === 'POST' ? {} : undefined
+  const body = command.input ? await inputOf(context) : method === 'POST' ? {} : undefined
   const address = await signedIn(context)
+  for (const [field, since] of Object.entries(command.input?.since ?? {}))
+    if (typeof body === 'object' && body !== null && field in body) await requireVersion(address, since)
   const filled = fillPath(path, values)
   const query = new URLSearchParams()
   for (const name of ['search', 'cursor']) if (options[name] !== undefined) query.set(name, options[name])
@@ -90,7 +117,7 @@ const sendOption =
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
 async function create(context: Context): Promise<Outcome> {
   const { command, options } = context
-  const given = options.input ? await readInput(options.input, process.stdin) : {}
+  const given = options.input ? await inputOf(context) : {}
   if (typeof given !== 'object' || given === null || Array.isArray(given)) throw invalid('The input is not an object.')
   const body = { id: randomUUID(), ...given }
   const address = await signedIn(context)
@@ -555,6 +582,8 @@ export const commands: Command[] = [
         'Slide layouts and their fields: title (title, subtitle?), points (title, points: 1 to 5),',
         'image (image, title?, caption?), quote (quote, attribution?), steps (title, steps: 2 to 5),',
         'comparison (title?, left and right: each a label and points: 1 to 4). Any slide takes an image.',
+        'References are background that Mây answers learners from, so learners can get their content.',
+        'Keep private source text in notes.',
       ].join(' '),
       example: {
         version: 1,
@@ -590,7 +619,9 @@ export const commands: Command[] = [
         ],
         flashcards: [{ front: 'Open question', back: 'One that needs more than yes or no' }],
         notes: [{ text: 'Source: the author.' }],
+        references: [{ title: 'Why Wednesday is three', text: { $file: 'background.pdf' } }],
       },
+      since: { references: documentsSince },
     },
     since: '0.13.0',
     operation: { method: 'PUT', path: '/lessons/{id}' },

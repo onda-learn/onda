@@ -40,6 +40,7 @@ const base = (): DraftView => {
     questionsShown: 1,
     flashcards: [],
     notes: [],
+    references: [],
     unmet: [],
     imageUrls: {},
   }

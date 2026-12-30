@@ -31,6 +31,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
           keys={found.data.keys}
           flashcards={found.data.flashcards}
           notes={found.data.notes}
+          references={found.data.references}
           waiting={found.data.waiting}
           version={found.data.version}
           isUpdate={found.data.isUpdate}

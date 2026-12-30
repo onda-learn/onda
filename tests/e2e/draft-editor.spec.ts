@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { seed } from '@/supabase/seed'
+import { docx, pdf } from '@/tests/support/documents'
 import { insert, service, stored, update } from '@/tests/support/onda-db'
 import { signInAs } from '@/tests/support/sign-in'
 
@@ -319,4 +320,86 @@ test('an empty draft names no list that is not there; a written one does (E11-RE
   await page.goto(`/lessons/${written.id}/draft`)
   await expect(page.getByText(m('draft.shareWait'))).toBeVisible()
   await expect(page.getByRole('heading', { name: m('draft.readyTitle') })).toBeVisible()
+})
+
+test('an author adds a reference by typing and one from a file, and finds both listed and stored (ADR-0051)', async ({
+  page,
+}) => {
+  const who = await newMember()
+  const d = await draft(who.id)
+  await signInAs(page, who)
+  await page.goto(`/lessons/${d.id}/draft`)
+  const section = page.getByRole('region', { name: m('draft.references'), exact: true })
+  const form = section.getByRole('form', { name: m('draft.referenceForm') })
+  const title = form.getByRole('textbox', { name: m('draft.referenceTitle'), exact: true })
+  const text = form.getByRole('textbox', { name: m('draft.referenceText'), exact: true })
+  const save = form.getByRole('button', { name: m('draft.save'), exact: true })
+  const stored = async () =>
+    (
+      await service
+        .from('lesson_sources')
+        .select('content')
+        .eq('lesson_id', d.id)
+        .eq('kind', 'reference')
+        .order('created_at')
+    ).data!.map((r) => r.content as { title: string; text: string })
+
+  const typed = { title: `Typed ${crypto.randomUUID()}`, text: 'Say what you saw.' }
+  await section.getByRole('button', { name: m('draft.referenceAdd') }).click()
+  await title.fill(typed.title)
+  await text.fill(typed.text)
+  await save.click()
+  await expect(section.getByRole('listitem').filter({ hasText: typed.title })).toBeVisible()
+
+  const fromFile = { title: `guide-${crypto.randomUUID()}`, text: 'Then ask a question.' }
+  await section.getByRole('button', { name: m('draft.referenceAdd') }).click()
+  await form
+    .getByLabel(m('draft.referenceFile'), { exact: true })
+    .and(form.locator('input'))
+    .setInputFiles({ name: `${fromFile.title}.txt`, mimeType: 'text/plain', buffer: Buffer.from(fromFile.text) })
+  await expect(title).toHaveValue(fromFile.title)
+  await expect(text).toHaveValue(fromFile.text)
+  await save.click()
+  await expect(section.getByRole('listitem').filter({ hasText: fromFile.title })).toBeVisible()
+  expect(await stored()).toEqual([typed, fromFile])
+
+  // The production build runs the reader of PDF files in a thread of its own.
+  for (const [name, buffer] of [
+    ['a.pdf', pdf([[['Read from the PDF', 700]]])],
+    ['a.docx', docx(['Read from the DOCX'])],
+  ] as const) {
+    await section.getByRole('button', { name: m('draft.referenceAdd') }).click()
+    await form
+      .getByLabel(m('draft.referenceFile'), { exact: true })
+      .and(form.locator('input'))
+      .setInputFiles({ name, mimeType: 'application/octet-stream', buffer })
+    await expect(text).toHaveValue(`Read from the ${name === 'a.pdf' ? 'PDF' : 'DOCX'}`)
+    await form.getByRole('button', { name: m('draft.discard'), exact: true }).click()
+  }
+})
+
+test('an author keeps what they typed when the reference was removed elsewhere (ADR-0051)', async ({ page }) => {
+  const who = await newMember()
+  const d = await draft(who.id)
+  const reference = await insert('lesson_sources', {
+    lesson_id: d.id,
+    kind: 'reference',
+    content: { title: 'Handbook', text: 'Old text' },
+  })
+  await signInAs(page, who)
+  await page.goto(`/lessons/${d.id}/draft`)
+  const section = page.getByRole('region', { name: m('draft.references'), exact: true })
+  const text = section.getByRole('textbox', { name: m('draft.referenceText'), exact: true })
+  const save = section.getByRole('button', { name: m('draft.save'), exact: true })
+  await section.getByRole('button', { name: m('draft.referenceEdit', { name: 'Handbook' }) }).click()
+  await text.fill('What I just typed')
+  await service.from('lesson_sources').delete().eq('id', reference.id)
+  await service.from('lessons').update({ version: 50 }).eq('id', d.id)
+
+  await save.click()
+  await expect(section.getByText(m('draft.conflict'))).toBeVisible()
+  await expect(text).toHaveValue('What I just typed')
+  await save.click()
+  await expect(section.getByRole('listitem').filter({ hasText: 'What I just typed' })).toBeVisible()
+  await expect(section.getByRole('listitem')).toHaveCount(1)
 })

@@ -3,7 +3,7 @@ title: Companion
 type: feature
 status: draft
 created: 2026-12-22
-updated: 2026-12-26
+updated: 2026-12-30
 description: "What Mây, the learner's AI companion, answers, where a learner meets it, what it knows and which topics it declines."
 audience: [learner]
 shipped: true
@@ -55,13 +55,13 @@ A learner can write to Mây at each step of a lesson and at its summary. Mây al
 
 ## What Mây knows about a lesson
 
-- Mây reads the lesson's title and goal, the video's transcript, the slides' text and the questions.
+- Mây reads the lesson's title and goal, the video's transcript, the slides' text, the questions and the [references](lesson-media.md#references).
 - Mây sees every part of the lesson in order: its kind, its [title and description](lesson-activities.md#what-counts-as-an-activity), and whether it has text to read.
 - It reads only what the learner may read. It does not find a draft lesson.
 - In a lesson, Mây reads that lesson only. It never takes another lesson from the learner's words.
-- Mây does not speak for the lesson from a model's general knowledge. When the lesson does not cover a question, Mây says so.
+- Mây does not speak for the lesson from a model's general knowledge. When neither the lesson nor its references cover a question, Mây says so.
 - Mây never names the correct choice before the learner checks an answer.
-- Mây reads no answer key and no explanation.
+- Mây reads no answer key, no explanation and no private [note](lesson-media.md#notes).
 - After the check, Mây sees the learner's choice. It sees whether the choice was right.
 
 ### Hints, explanations and role play
@@ -192,6 +192,5 @@ A lesson may teach a listed topic, such as workplace safety or a code of conduct
 
 ## Planned: sources
 
-- Mây answers a learner's question from the lesson's sources. It points to the passage it used.
-- When the sources hold no answer, Mây says so.
+- Mây points to the passage it used.
 - Mây offers a different example after a learner had difficulty with a question.

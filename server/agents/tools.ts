@@ -6,6 +6,7 @@ import { searchLessonsAs } from '../lessons/search-lessons.ts'
 import { dayBounds } from '../review/local-day.ts'
 import { organizationTimeZone } from '../settings/time-zone.ts'
 import { learnerPath } from './learner-path.ts'
+import type { Db } from './member-sql.ts'
 import { pages, pagesOf, readPageOf } from './pages.ts'
 import { readSkill } from './skills.ts'
 import { findDeclined } from './term-check.ts'
@@ -35,11 +36,17 @@ const lessonOf = ({ conversation }: BodyContext) => {
   return conversation.lessonId
 }
 
+// The lesson's references in the order that numbers them. The kind filter is required: an author or an admin can read
+// their notes under RLS too, and a note never reaches a learner's answer (ADR-0051).
+const referencesOf = (tx: Db, lessonId: string) =>
+  tx<{ id: string; title: string }[]>`
+    select id, content->>'title' as title from public.lesson_sources where lesson_id = ${lessonId} and kind = 'reference' order by created_at, id`
+
 // RLS decides what the member may read: another member's draft, a deleted lesson and a lesson of a suspended member all come back as not found.
 const getLesson = defineTool({
   key: 'get_lesson',
   description:
-    "Read the lesson's title, goal and content language, and every part it has, in order: its number `n`, its kind, whether it has text to read, and its title and description when it has them. A kind that `parts` does not list is not in the lesson. To read a part, pass its `n` as `part` to read_transcript for a video or to read_slides for slides.",
+    "Read the lesson's title, goal and content language, and every part it has, in order: its number `n`, its kind, whether it has text to read, and its title and description when it has them. A kind that `parts` does not list is not in the lesson. To read a part, pass its `n` as `part` to read_transcript for a video or to read_slides for slides. `references`, when there are any, lists the background texts the author added, each with its number `n` and title: read one with read_reference.",
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -49,10 +56,13 @@ const getLesson = defineTool({
     return ctx.db(async (tx) => {
       const [lesson] = await tx`select title, goal, content_language from public.lessons where id = ${lessonId}`
       if (!lesson) throw new ToolError('not_found', 'The lesson is not available to you.')
-      const parts =
-        await tx`select position, kind, title, description, content, coalesce(jsonb_array_length(transcript), 0) > 0 as spoken from public.lesson_activities where lesson_id = ${lessonId} order by position`
+      const [parts, references] = await Promise.all([
+        tx`select position, kind, title, description, content, coalesce(jsonb_array_length(transcript), 0) > 0 as spoken from public.lesson_activities where lesson_id = ${lessonId} order by position`,
+        referencesOf(tx, lessonId),
+      ])
       return {
         ...lesson,
+        ...(references.length === 0 ? {} : { references: references.map(({ title }, i) => ({ n: i + 1, title })) }),
         parts: parts.map(({ position, kind, title, description, content, spoken }) => ({
           n: position,
           kind,
@@ -190,6 +200,58 @@ const readSlides = defineTool({
       ...(activityId.success && decks[0]!.id === activityId.data && position.success ? { current: position.data } : {}),
       slides: slides.map((s, i) => ({ n: i + 1, text: slideText(s) })),
     }
+  },
+})
+
+// Cuts a text into pages whose JSON form fits one result: after a line break, else after a space, in the second half of
+// the page, so no page is short. The pages joined are the text.
+function textPages(text: string): string[] {
+  const out: string[] = []
+  let rest = text
+  while (JSON.stringify(rest).length > PAGE_CHARS) {
+    let end = PAGE_CHARS
+    while (JSON.stringify(rest.slice(0, end)).length > PAGE_CHARS) end = Math.floor(end * 0.95)
+    const head = rest.slice(0, end)
+    const at = [head.lastIndexOf('\n'), head.lastIndexOf(' ')].find((i) => i >= end / 2)
+    // A hard cut never splits a character of two code units: the database refuses half of one.
+    const cut = at === undefined ? end - (/[\uD800-\uDBFF]$/.test(head) ? 1 : 0) : at + 1
+    out.push(rest.slice(0, cut))
+    rest = rest.slice(cut)
+  }
+  return [...out, rest]
+}
+
+const readReference = defineTool({
+  key: 'read_reference',
+  description:
+    'Read one reference of the lesson by its number `n` from get_lesson: background text the author added, which the learner cannot open. A long text comes in pages: when the result has `next_page`, call again with it as `page`.',
+  level: 'read',
+  schema: z.strictObject({ n: z.number().int().min(1).max(1000), page: z.number().int().min(1).max(1000).optional() }),
+  allow: () => true,
+  // The longest text is 5 pages: each holds at least half a page.
+  maxCalls: 5,
+  maxResultChars: 16_000,
+  run: async ({ n, page = 1 }, ctx) => {
+    const lessonId = lessonOf(ctx)
+    const found = await ctx.db(async (tx) => {
+      const reference = (await referencesOf(tx, lessonId))[n - 1]
+      if (!reference) return null
+      const [row] =
+        await tx`select content->>'text' as text from public.lesson_sources where id = ${reference.id} and kind = 'reference'`
+      return row ? { title: reference.title, text: row.text as string } : null
+    })
+    if (!found)
+      throw new ToolError(
+        'not_found',
+        'There is no reference with that number. Call get_lesson to see the references of the lesson.',
+      )
+    const all = textPages(found.text)
+    if (page > all.length)
+      throw new ToolError(
+        'not_found',
+        `That reference has ${all.length} page(s). Ask for a page from 1 to ${all.length}.`,
+      )
+    return { title: found.title, text: all[page - 1], ...(page < all.length ? { next_page: page + 1 } : {}) }
   },
 })
 
@@ -469,6 +531,7 @@ export const tools: ToolRegistry = Object.fromEntries(
     getLesson,
     readTranscript,
     readSlides,
+    readReference,
     getQuestion,
     listPages,
     readPage,

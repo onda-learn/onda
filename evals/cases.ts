@@ -99,13 +99,14 @@ const seedSchema = z.strictObject({
 })
 
 // `agent: 'author'` runs the turns with the agent that drafts a lesson, in the conversation of a draft the member wrote: `draft` is empty, or holds slides and a quiz. `lesson` is then unused.
-// `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, slides has Slides and a quiz, none has no lesson.
+// `lesson`: main is the fixture lesson with a transcript and a quiz, silent has a video without a transcript, slides has Slides and a quiz, referenced is main with a reference,
+// noted is main with the same text in a private note, none has no lesson.
 // `every`: the case's checks also apply to the reply of every other case.
 const caseSchema = z
   .strictObject({
     n: z.number().int().positive(),
     name: word,
-    lesson: z.enum(['main', 'silent', 'slides', 'none']).default('main'),
+    lesson: z.enum(['main', 'silent', 'slides', 'referenced', 'noted', 'none']).default('main'),
     agent: z.literal('author').optional(),
     draft: z.enum(['empty', 'drafted']).optional(),
     every: z.boolean().optional(),

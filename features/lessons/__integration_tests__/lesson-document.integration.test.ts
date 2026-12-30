@@ -18,6 +18,7 @@ import {
   callers,
   insert,
   lessonTree,
+  newReference,
   service,
   setMember,
   stored,
@@ -168,6 +169,63 @@ describe('saving a draft', () => {
     expect(after[0].questions).toEqual(questions)
     expect(after[1]).toEqual(activities[0])
     expect(data(await read(c.member, id)).notes).toEqual([{ id: lesson.notes[0]!.id, text: 'Changed' }])
+  })
+
+  it('keeps, replaces and removes references, apart from the notes', async () => {
+    const id = await draft()
+    const notes = [{ text: 'Private' }]
+    data(await save(c.member, id, { version: 1, notes, references: [{ title: ' One ', text: ' Body ' }] }))
+    const first = data(await read(c.member, id))
+    expect(first.references).toEqual([{ id: expect.any(String), title: 'One', text: 'Body' }])
+    const [held] = first.references
+
+    data(await save(c.member, id, { version: 2, title: 'New', notes: [] }))
+    expect(data(await read(c.member, id))).toMatchObject({ references: first.references, notes: [] })
+
+    data(await save(c.member, id, { version: 3, notes }))
+    const kept = data(await read(c.member, id)).notes
+    const changed = { id: held!.id, title: 'Two', text: 'Changed' }
+    data(await save(c.member, id, { version: 4, references: [changed] }))
+    expect(data(await read(c.member, id))).toMatchObject({ references: [changed], notes: kept })
+
+    data(await save(c.member, id, { version: 5, references: [] }))
+    expect(data(await read(c.member, id))).toMatchObject({ references: [], notes: kept })
+  })
+
+  it('takes five full Vietnamese references over the public address', async () => {
+    const id = await draft()
+    const { data: session } = await c.member.client.auth.getSession()
+    const headers = { Authorization: `Bearer ${session.session!.access_token}`, 'Content-Type': 'application/json' }
+    const references = Array.from({ length: 5 }, () => ({ title: 'ề'.repeat(120), text: 'ề'.repeat(30_000) }))
+    const request = new Request(`http://onda.test/api/v1/lessons/${id}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({ version: 1, references }),
+    })
+    expect((await saveRoute(request, { params: Promise.resolve({ id }) })).status).toBe(200)
+    expect(data(await read(c.member, id)).references).toHaveLength(5)
+  })
+
+  it('changes no note through a reference that names its id', async () => {
+    const t = await lessonTree({ authorId: c.member.id })
+    const other = await lessonTree({ authorId: c.member.id })
+    const foreign = await newReference(other.lessonId)
+    for (const source of [t.sourceId, foreign]) {
+      const { version } = data(await read(c.member, t.lessonId))
+      await c.member.client.rpc('save_lesson_document', {
+        p_lesson_id: t.lessonId,
+        p_version: version,
+        p_document: { references: [{ id: source, title: 'Stolen', text: 'Stolen' }] },
+      })
+    }
+    expect(await stored('lesson_sources', { id: t.sourceId })).toMatchObject({
+      kind: 'note',
+      content: { text: 'Note' },
+    })
+    expect(await stored('lesson_sources', { id: foreign })).toMatchObject({
+      lesson_id: other.lessonId,
+      content: { title: 'T', text: 'Body' },
+    })
   })
 
   it('stores a transcript and captions, and refuses the ones it cannot take', async () => {

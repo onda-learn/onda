@@ -7,7 +7,7 @@ import {
 } from '@/server/lessons/lesson-document'
 import { acceptedVideoUrls, rejectedVideoUrls } from './video-url-cases'
 
-const empty: CurrentLesson = { content_language: 'en', activities: [], notes: [] }
+const empty: CurrentLesson = { content_language: 'en', activities: [], notes: [], references: [] }
 const prepare = (save: Omit<LessonSave, 'version'>, current = empty) =>
   prepareDocument(saveLessonSchema.parse({ version: 1, ...save }), current)
 const issuesOf = (save: Omit<LessonSave, 'version'>, current = empty) => {
@@ -39,6 +39,10 @@ describe('the limits of a save', () => {
         ],
         flashcards: [{ front: long(201), back: long(501) }],
         notes: [{ text: long(6001) }],
+        references: [
+          { title: long(121), text: long(30_001) },
+          { title: ' ', text: ' ' },
+        ],
       }),
     ).toEqual([
       'title',
@@ -52,6 +56,10 @@ describe('the limits of a save', () => {
       'flashcards.0.front',
       'flashcards.0.back',
       'notes.0.text',
+      'references.0.title',
+      'references.0.text',
+      'references.1.title',
+      'references.1.text',
     ])
   })
 
@@ -62,8 +70,9 @@ describe('the limits of a save', () => {
         activities: [{ kind: 'quiz', questions: [{ prompt: 'p', choices: five }] }],
         flashcards: Array.from({ length: 11 }, () => ({ front: 'f', back: 'b' })),
         notes: Array.from({ length: 4 }, () => ({ text: 'n' })),
+        references: Array.from({ length: 6 }, () => ({ title: 't', text: 'b' })),
       }),
-    ).toEqual(['activities.0.questions.0.choices', 'flashcards', 'notes'])
+    ).toEqual(['activities.0.questions.0.choices', 'flashcards', 'notes', 'references'])
   })
 
   it('refuses a slide past its limits and names the field', () => {
@@ -168,6 +177,7 @@ describe('ids', () => {
     const id = crypto.randomUUID()
     expect(issuesOf({ activities: [{ id, kind: 'video' }] })[0]?.field).toBe('activities.0.id')
     expect(issuesOf({ notes: [{ id, text: 'n' }] })[0]?.field).toBe('notes.0.id')
+    expect(issuesOf({ references: [{ id, title: 't', text: 'b' }] })[0]?.field).toBe('references.0.id')
   })
 })
 

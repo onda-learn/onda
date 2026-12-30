@@ -9,7 +9,7 @@ import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { SlideCard } from '@/features/learning/components/slide-card'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
 import { DraftExtras } from '@/features/lessons/components/draft-extras'
-import type { DraftFlashcard, DraftNote } from '@/features/lessons/services/lesson-extras'
+import type { DraftFlashcard, DraftNote, DraftReference } from '@/features/lessons/services/lesson-extras'
 import type { ReviewKey } from '@/features/lessons/services/lesson-review'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
@@ -47,6 +47,35 @@ function ReviewNotices(props: { isUpdate: boolean; changed: boolean; failed: boo
   )
 }
 
+// Read-only, and apart from the private notes: learners get this through Mây.
+function ReviewReferences({ references }: { references: DraftReference[] }) {
+  const t = useTranslations('lessonReview')
+  const draft = useTranslations('draft')
+  if (references.length === 0) return null
+  return (
+    <section aria-labelledby="review-references" className="flex flex-col gap-3">
+      <div>
+        <h2 id="review-references" className="text-lg font-bold">
+          {draft('references')}
+        </h2>
+        <p className="text-sm text-muted">{t('referencesHint')}</p>
+      </div>
+      <ul className="flex flex-col gap-3">
+        {references.map((r) => (
+          <li key={r.id} className="rounded-lg border border-line">
+            <details>
+              <summary className="min-h-11 cursor-pointer rounded-lg px-4 py-2.5 text-base font-bold break-words">
+                {r.title}
+              </summary>
+              <p className="px-4 pb-4 text-base break-words whitespace-pre-wrap">{r.text}</p>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 // A waiting lesson as a learner reads it, with the correct choice and every explanation of each question, and the
 // admin's three answers: approve, decline with a note, remove after one confirmation. An update of a published lesson
 // is approved or declined: removing is for lessons.
@@ -55,6 +84,7 @@ export function LessonReviewScreen({
   keys,
   flashcards,
   notes,
+  references = [],
   waiting,
   version,
   isUpdate = false,
@@ -71,6 +101,7 @@ export function LessonReviewScreen({
   keys: Record<string, ReviewKey>
   flashcards?: DraftFlashcard[]
   notes?: DraftNote[]
+  references?: DraftReference[]
   waiting: boolean
   version: number
   isUpdate?: boolean
@@ -186,6 +217,7 @@ export function LessonReviewScreen({
       </ol>
 
       <div className="mt-6 flex flex-col gap-6 empty:hidden">
+        <ReviewReferences references={references} />
         <DraftExtras flashcards={flashcards ?? []} notes={notes ?? []} notesHint={t('notesPrivate')} heading="h2" />
       </div>
 

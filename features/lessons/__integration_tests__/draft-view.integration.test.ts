@@ -89,6 +89,7 @@ describe('getDraftView (E11-REQ-26)', () => {
           { id: low, text: low },
           { id: high, text: high },
         ],
+        references: [],
         unmet: [],
         imageUrls: {},
       },

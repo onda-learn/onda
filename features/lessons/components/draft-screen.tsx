@@ -17,8 +17,10 @@ import {
   requestImageUploadAction,
   saveDraftAction,
 } from '@/features/lessons/actions/lesson-mutation-actions'
+import { readDocumentAction, saveReferencesAction } from '@/features/lessons/actions/lesson-reference-mutation-actions'
 import { useSupabaseSettings } from '@/features/shared/supabase-settings'
 import { isBlankDraft } from '@/features/lessons/draft-form'
+import type { ReferenceInput } from '@/features/lessons/reference-form'
 import { uploadImage } from '@/features/lessons/upload-image'
 import { DraftLayout } from '@/features/lessons/components/draft-layout'
 import type { DraftView } from '@/features/lessons/services/draft-view'
@@ -68,6 +70,13 @@ export function DraftScreen({
   const actions = {
     save: (version: number, parts: DraftParts) => saveDraftAction(initial.id, version, parts),
     reload,
+    saveReferences: (version: number, references: ReferenceInput[]) =>
+      saveReferencesAction(initial.id, version, references),
+    readFile: (file: File) => {
+      const form = new FormData()
+      form.set('file', file)
+      return readDocumentAction(form)
+    },
     uploadImage: (file: File) =>
       uploadImage({ request: requestImageUploadAction, confirm: confirmImageUploadAction }, file, publishableKey),
   }

@@ -9,6 +9,7 @@ import {
   newCaller,
   newCaptions,
   newFlashcard,
+  newReference,
   service,
   share,
   stored,
@@ -40,6 +41,7 @@ async function sharedLesson(status: 'shared' | 'published' = 'shared') {
   const t = await lessonTree({ authorId: c.member.id })
   const flashcardId = await newFlashcard(t.lessonId)
   const captionId = await newCaptions(t)
+  const referenceId = await newReference(t.lessonId)
   await share(t.lessonId)
   if (status === 'published')
     await update(
@@ -47,7 +49,7 @@ async function sharedLesson(status: 'shared' | 'published' = 'shared') {
       { id: t.lessonId },
       { status: 'published', published_at: new Date().toISOString(), published_by: c.admin.id },
     )
-  return { ...t, flashcardId, captionId }
+  return { ...t, flashcardId, captionId, referenceId }
 }
 
 async function invite(lessonId: string, who: Caller) {
@@ -61,7 +63,7 @@ async function invite(lessonId: string, who: Caller) {
 }
 
 describe.each(['shared', 'published'] as const)('a %s lesson', (status) => {
-  it('opens itself and its parts to the callers the rules name, and keys and sources to author and admin', async () => {
+  it('opens itself and its parts to the callers the rules name, and keys and notes to author and admin', async () => {
     const l = await sharedLesson(status)
     await invite(l.lessonId, invited)
     expect((await accept(reader, l.lessonId)).error).toBeNull()
@@ -83,6 +85,7 @@ describe.each(['shared', 'published'] as const)('a %s lesson', (status) => {
       expect(await sees(who, 'quiz_questions', l.questionId), `${name} question`).toBe(open)
       expect(await sees(who, 'lesson_flashcards', l.flashcardId), `${name} flashcard`).toBe(open)
       expect(await sees(who, 'lesson_captions', l.captionId), `${name} captions`).toBe(open)
+      expect(await sees(who, 'lesson_sources', l.referenceId), `${name} reference`).toBe(open)
       const keys = await who.client.from('quiz_question_keys').select('question_id').eq('question_id', l.questionId)
       expect((keys.data?.length ?? 0) > 0, `${name} key`).toBe(secret)
       expect(await sees(who, 'lesson_sources', l.sourceId), `${name} source`).toBe(secret)

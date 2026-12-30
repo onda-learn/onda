@@ -78,6 +78,11 @@ const messages: Record<string, string> = {
   conflict: 'Onda cannot do this in the current state.',
   invalid: 'Onda refused the input.',
   daily_limit: 'A limit is reached. Try again later.',
+  unsupported_file: 'Onda reads the text of a PDF, DOCX, Markdown or plain text file, and this is none of them.',
+  file_too_large: 'The file is larger than 4 MB, or holds too many pages.',
+  file_no_text: 'The file holds no text. A scan is a picture.',
+  file_unreadable: 'Onda cannot read the file. It may be damaged or protected by a password.',
+  text_too_long: 'The text of the file is over 30,000 characters. Use a shorter file, or split it.',
 }
 
 /** One operation below /api/v1. Returns its data, or throws the refusal. */
@@ -86,13 +91,15 @@ export async function request<T>(
   { method, path }: Operation,
   { token, body, timeout = timeoutMs }: { token?: string; body?: unknown; timeout?: number } = {},
 ): Promise<T> {
+  // Bytes are a file, sent as they are.
+  const file = body instanceof Uint8Array
   const answer = await fetchJson(
     `${address}/api/v1${path}`,
     {
       method,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : file ? (body as Uint8Array<ArrayBuffer>) : JSON.stringify(body),
       headers: {
-        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(body === undefined ? {} : { 'content-type': file ? 'application/octet-stream' : 'application/json' }),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
     },
@@ -148,14 +155,19 @@ function renew(address: string, rejected?: string): Promise<Session> {
 }
 
 /** An operation as the signed-in member. */
-export async function authorised<T>(address: string, operation: Operation, body?: unknown): Promise<T> {
+export async function authorised<T>(
+  address: string,
+  operation: Operation,
+  body?: unknown,
+  timeout?: number,
+): Promise<T> {
   let session = (await read())[address]?.session
   if (!session || Date.parse(session.expiresAt) - Date.now() <= renewBeforeMs) session = await renew(address)
   try {
-    return await request<T>(address, operation, { token: session.accessToken, body })
+    return await request<T>(address, operation, { token: session.accessToken, body, timeout })
   } catch (error) {
     if (!(error instanceof CliError) || error.exit !== exitCodes.signedOut) throw error
     session = await renew(address, session.accessToken)
-    return request<T>(address, operation, { token: session.accessToken, body })
+    return request<T>(address, operation, { token: session.accessToken, body, timeout })
   }
 }

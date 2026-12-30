@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { readLessonExtras } from '@/features/lessons/services/lesson-extras'
+import { readLessonExtras, type DraftReference } from '@/features/lessons/services/lesson-extras'
 import { shareLesson, startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { deleteDraft, stateOf, type MyLessonState } from '@/features/lessons/services/member-lessons'
 import { prepareDocument, toFieldPath, type saveLessonSchema } from '@/server/lessons/lesson-document'
@@ -45,6 +45,7 @@ export type Lesson = {
   activities: Record<string, unknown>[]
   flashcards: { front: string; back: string }[]
   notes: { id: string; text: string }[]
+  references: DraftReference[]
   unmet: Unmet[]
 }
 
@@ -197,6 +198,7 @@ export async function readLesson(
     activities: l.activities.map(activityView),
     flashcards: l.flashcards.map(({ front, back }) => ({ front, back })),
     notes: l.notes,
+    references: l.references,
     unmet: unmetOf(unmet),
   })
 }

@@ -3,7 +3,16 @@ import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
 import { DraftMock } from './_components/draft-mock'
 import { toEdit } from '@/features/lessons/draft-form'
-import { afterDraft, drafted, empty, interviewing, noQuiz, withImage } from './_data/draft'
+import {
+  afterDraft,
+  drafted,
+  empty,
+  fullReferences,
+  interviewing,
+  noQuiz,
+  withImage,
+  withReferences,
+} from './_data/draft'
 
 // The conversation and the draft of a lesson Mây helps write. `draft-tab` is the phone with the draft in front; wide shows both.
 export default async function Page({ searchParams }: StudioProps) {
@@ -144,6 +153,48 @@ export default async function Page({ searchParams }: StudioProps) {
           status="idle"
           initialTab="draft"
         />
+      )}
+      {state === 'references-none' && (
+        <DraftMock key={state} draft={empty} items={[]} status="idle" initialTab="draft" />
+      )}
+      {state === 'references' && (
+        <DraftMock key={state} draft={withReferences} items={[]} status="idle" initialTab="draft" />
+      )}
+      {state === 'references-form' && (
+        <DraftMock
+          key={state}
+          draft={withReferences}
+          items={[]}
+          status="idle"
+          initialTab="draft"
+          start={{ reference: { open: 'new' } }}
+        />
+      )}
+      {state === 'references-reading' && (
+        <DraftMock
+          key={state}
+          draft={withReferences}
+          items={[]}
+          status="idle"
+          initialTab="draft"
+          start={{ reference: { open: 'new', reading: true } }}
+        />
+      )}
+      {state === 'references-file-error' && (
+        <DraftMock
+          key={state}
+          draft={withReferences}
+          items={[]}
+          status="idle"
+          initialTab="draft"
+          start={{ reference: { open: 'new', fileError: 'file_no_text' } }}
+        />
+      )}
+      {state === 'references-limit' && (
+        <DraftMock key={state} draft={fullReferences} items={[]} status="idle" initialTab="draft" />
+      )}
+      {state === 'references-locked' && (
+        <DraftMock key={state} draft={withReferences} items={[]} status="replying" initialTab="draft" />
       )}
     </ScreenShell>
   )

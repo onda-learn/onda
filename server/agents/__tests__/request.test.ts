@@ -24,7 +24,7 @@ const run = (id: string, ...messages: { role: string; content: unknown; context:
   messages.map((m) => ({ ...m, run_id: id }))
 
 describe('the agent declaration', () => {
-  it('holds the key, the prompt file, the thirteen tools, the eight skills, and two limits', () => {
+  it('holds the key, the prompt file, the fourteen tools, the eight skills, and two limits', () => {
     expect(agents.may).toBe(may)
     expect(may).toMatchObject({
       key: 'may',
@@ -33,6 +33,7 @@ describe('the agent declaration', () => {
         'get_lesson',
         'read_transcript',
         'read_slides',
+        'read_reference',
         'get_question',
         'list_pages',
         'read_page',

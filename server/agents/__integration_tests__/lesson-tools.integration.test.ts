@@ -144,6 +144,106 @@ describe('get_lesson', () => {
   })
 })
 
+describe('the references of a lesson (ADR-0051)', () => {
+  // Written one by one, so their order is the order they were made in.
+  async function withReferences(admin: Caller, references: { title: string; text: string }[], publishIt = true) {
+    const tree = await lesson(admin, { publish: false })
+    for (const content of references)
+      await insert('lesson_sources', { lesson_id: tree.lessonId, kind: 'reference', content })
+    if (publishIt) await publish(tree.lessonId, admin.id)
+    return tree
+  }
+  type Read = { title: string; text: string; next_page?: number }
+
+  it('lists the references and never a note, also to the author and an admin', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const other = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const tree = await withReferences(admin, [
+      { title: 'First', text: 'one' },
+      { title: 'Second', text: 'two' },
+    ])
+    for (const [who, isAdmin] of [
+      [member, false],
+      [admin, true],
+      [other, true],
+    ] as const) {
+      const listed = await call('get_lesson', who, {}, at(tree.lessonId), isAdmin)
+      expect(listed).toMatchObject({
+        value: {
+          references: [
+            { n: 1, title: 'First' },
+            { n: 2, title: 'Second' },
+          ],
+        },
+      })
+      expect(JSON.stringify(listed)).not.toContain('Note')
+      expect(await call('read_reference', who, { n: 2 }, at(tree.lessonId), isAdmin)).toEqual({
+        ok: true,
+        value: { title: 'Second', text: 'two' },
+      })
+      // The note of the lesson is no third reference.
+      expect(await call('read_reference', who, { n: 3 }, at(tree.lessonId), isAdmin)).toMatchObject({
+        ok: false,
+        code: 'not_found',
+        message: expect.stringContaining('get_lesson'),
+      })
+    }
+    const bare = await lesson(admin)
+    const outcome = await call('get_lesson', member, {}, at(bare.lessonId))
+    expect(outcome.ok && Object.keys(outcome.value as object)).not.toContain('references')
+  })
+
+  it.each([
+    ['Vietnamese paragraphs', 'Câu hỏi mở mời người kia kể "chuyện" của mình.\n\n'],
+    ['quotes and line breaks', '"\n'],
+    ['no space at all', 'ệ'],
+    ['two code units each, with no space', 'a😀'],
+  ])('pages a full text of %s to the end without loss', async (_name, unit) => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    // The database counts characters, not code units.
+    const text = Array.from(unit.repeat(30_000)).slice(0, 30_000).join('')
+    const tree = await withReferences(admin, [{ title: 'Long', text }])
+    const pages: string[] = []
+    let page: number | undefined = 1
+    while (page) {
+      const outcome = await call('read_reference', member, { n: 1, page }, at(tree.lessonId))
+      if (!outcome.ok) throw new Error(outcome.code)
+      const read = outcome.value as Read
+      pages.push(read.text)
+      expect(read.text.isWellFormed()).toBe(true)
+      page = read.next_page
+    }
+    expect(pages.join('')).toBe(text)
+    expect(pages.length).toBeGreaterThan(1)
+    // A text of nothing but escapes is no real text: every other one fits the calls of one run.
+    if (!unit.startsWith('"')) expect(pages.length).toBeLessThanOrEqual(tools.read_reference!.maxCalls!)
+    expect(await call('read_reference', member, { n: 1, page: pages.length + 1 }, at(tree.lessonId))).toMatchObject({
+      ok: false,
+      code: 'not_found',
+    })
+  })
+
+  it("finds no reference of another lesson, of another member's draft, or outside a lesson", async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const mine = await lesson(admin)
+    await withReferences(admin, [{ title: 'Elsewhere', text: 'other' }])
+    const draft = await withReferences(admin, [{ title: 'Unfinished', text: 'draft' }], false)
+    for (const lessonId of [mine.lessonId, draft.lessonId])
+      expect(await call('read_reference', member, { n: 1 }, at(lessonId))).toMatchObject({
+        ok: false,
+        code: 'not_found',
+      })
+    expect(await call('read_reference', member, { n: 1 }, at(null))).toMatchObject({ ok: false, code: 'no_lesson' })
+    expect(await call('read_reference', member, { n: 1, lesson_id: mine.lessonId }, at(null))).toMatchObject({
+      ok: false,
+      code: 'invalid_arguments',
+    })
+  })
+})
+
 describe('read_slides (E11-REQ-6)', () => {
   const id = () => crypto.randomUUID()
   const content = {

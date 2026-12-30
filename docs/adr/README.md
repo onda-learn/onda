@@ -3,7 +3,7 @@ title: "ADR Index"
 type: index
 status: accepted
 created: 2026-12-20
-updated: 2026-12-28
+updated: 2026-12-30
 related: [../README.md, ../data-models/README.md]
 tags: [index, adr, decisions]
 ---
@@ -66,6 +66,7 @@ Each record holds one technical decision, its reasons, its costs and the rejecte
 | [0048](0048-visitor-language-cookie.md) | Keep a visitor's language in a cookie | Accepted |
 | [0049](0049-public-api-for-member-agents.md) | Serve a public API that acts as the signed-in member | Proposed |
 | [0050](0050-lesson-updates.md) | Update a shared lesson in place through a draft | Accepted |
+| [0051](0051-lesson-references.md) | Index a lesson's references with its other text | Proposed |
 
 The [architecture spine](../../_bmad-output/initiative-onda-v1/arch-spine-onda-v1/arch-spine-onda-v1.md) shows how these decisions fit together for v0.1.
 

@@ -3,17 +3,17 @@ title: Video and lesson sources
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
-description: "Which video sources a lesson can play, how captions work, which image a slide can show and which notes a draft keeps."
+updated: 2026-12-30
+description: "Which video sources a lesson can play, how captions work, which image a slide can show, and which notes and references a lesson keeps."
 audience: [learner, admin]
 shipped: true
-related: [README.md, companion.md, agent-access.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md]
-tags: [video, captions, documents, notes]
+related: [README.md, companion.md, agent-access.md, ../adr/0003-file-storage.md, ../workflows/prepare-lesson.md, ../adr/0007-document-ingestion.md, ../adr/0038-video-captions.md, ../adr/0051-lesson-references.md]
+tags: [video, captions, documents, notes, references]
 ---
 
 # Video and lesson sources
 
-Each Video of a lesson plays from one source and can show captions. A slide can show an image. A draft can keep notes.
+Each Video of a lesson plays from one source and can show captions. A slide can show an image. A draft can keep notes and references.
 
 ## Playback
 
@@ -145,6 +145,24 @@ A Video can have a transcript. It holds what is said, in time-marked passages, i
 - No other member reads a note. Publishing keeps notes private.
 - Mây reads the notes when it prepares the same draft in a later conversation.
 
+## References
+
+**Built.** A reference gives [Mây](companion.md) background that the video and the slides leave out. The lesson's author adds it to a draft as typed text or as a file, on the draft's screen or through [their own agent](agent-access.md).
+
+- A lesson holds at most 5 references. Each has a title of at most 120 characters and a text of at most 30,000 characters.
+- A file is a text-based PDF, a DOCX file, a Markdown file or a plain text file, of at most 4 MB. Onda takes the text out of it and does not keep the file.
+- The author can check and correct that text before saving. Pictures in the file are not part of it.
+- Onda refuses a file without text, such as a scan, and says why.
+- A reference follows its lesson. Mây uses it to answer any member who can open the lesson, and nobody else.
+- Before the author saves a reference, Onda says that learners can get its content through Mây.
+- A reference is no learner step. Learners get no list of references and no file to download.
+- Source text that must stay private belongs in a [note](#notes). A note never becomes a reference by itself.
+- Mây never gives the answer to an unchecked question, even when a reference holds it.
+- A file that fails leaves the draft as it is.
+- After sharing, the author changes references in an [update](lesson-publication.md#updating-a-lesson).
+
+The [decision on lesson references](../adr/0051-lesson-references.md) holds the mechanism.
+
 ## Planned: choosing a video on a screen
 
 The lesson's author chooses what learners watch for each Video, without an agent.
@@ -163,19 +181,3 @@ A [flashcard](daily-review.md#flashcards) can carry a picture, a sound or a vide
 - The author can also ask Mây to make a picture, as for a slide.
 - A picture follows the [image limits](#image-limits) of a slide.
 - A member who can open the lesson can open the media. No other member can.
-
-## Planned: supporting material
-
-The lesson's author can attach several documents to a [draft](../workflows/prepare-lesson.md). Each is a text-based PDF, a DOCX file or a Markdown file.
-
-- Replacing or removing a document leaves the videos and quizzes intact.
-- A document is read by the same people as a [note](#notes). Publishing keeps it private.
-- Manual quiz entry works even when an attachment fails.
-
-## Planned: later use of supporting material
-
-The pilot only stores the material. See the [document ingestion decision](../adr/0007-document-ingestion.md).
-
-- Later, an author could select sources for a quiz draft and check each referenced answer.
-- A companion could cite only passages the member may read in the current lesson.
-- It must exclude removed material, private author notes and answer keys.

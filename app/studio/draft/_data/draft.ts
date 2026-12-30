@@ -15,6 +15,7 @@ export const empty: DraftView = {
   labels: { slides: null, quiz: null },
   flashcards: [],
   notes: [],
+  references: [],
   unmet: ['lesson_title', 'lesson_goal', 'lesson_has_video_or_slides', 'lesson_has_quiz'],
   imageUrls: {},
 }
@@ -30,6 +31,7 @@ export const drafted: DraftView = {
     { id: id(30), front: 'What do you say first?', back: 'What you saw.' },
     { id: id(31), front: 'What do you end with?', back: 'A question.' },
   ],
+  references: [],
   notes: [{ id: id(40), text: 'I use this with new team leads.\nThey skip the question most often.' }],
   title: 'Giving feedback that helps',
   goal: 'Say what you saw, what it caused, and ask a question.',
@@ -115,3 +117,28 @@ export const afterDraft: ThreadItem[] = [
   say(5, 'learner', 'Judging words. Use “You were rude” as the bad example.'),
   say(6, 'may', 'I wrote a first draft: four slides and two questions. Tell me what to change.'),
 ]
+
+// A blank draft with references, so the section is in view.
+export const withReferences: DraftView = {
+  ...empty,
+  references: [
+    {
+      id: id(50),
+      title: 'Feedback handbook',
+      text: 'Start with what you saw. Name the moment and the words, not the person.\nThen say what it caused, and ask what they make of it.',
+    },
+    {
+      id: id(51),
+      title: 'Questions new team leads ask after their first month on the job',
+      text: 'What if they disagree?',
+    },
+  ],
+}
+export const fullReferences: DraftView = {
+  ...empty,
+  references: Array.from({ length: 5 }, (_, i) => ({
+    id: id(60 + i),
+    title: `Handout ${i + 1}`,
+    text: 'Say what you saw.',
+  })),
+}

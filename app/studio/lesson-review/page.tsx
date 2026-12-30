@@ -1,7 +1,7 @@
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 import { pickState, type StudioProps } from '../_lib/pick-state'
 import { statesOf } from '../screens'
-import { keys, lesson, flashcards, notes } from './_data/lesson'
+import { keys, lesson, flashcards, notes, references } from './_data/lesson'
 import { MockLessonReview } from './mock-review'
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -14,6 +14,7 @@ export default async function Page({ searchParams }: StudioProps) {
         keys={keys}
         flashcards={flashcards}
         notes={notes}
+        references={state === 'no-references' ? [] : references}
         waiting={state !== 'published'}
         version={3}
         isUpdate={state === 'update'}
