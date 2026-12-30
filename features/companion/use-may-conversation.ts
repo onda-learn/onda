@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { loadOlderMessagesAction } from '@/features/companion/actions/agent-run-fetch-actions'
 import {
   openMayAction,
@@ -67,11 +67,15 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
     return () => stop.abort()
   }, [runId, supabase])
 
+  // The learner tapped stop before the server named the run.
+  const stopEarly = useRef(false)
+
   // One run at a time: the screen disables its controls while a run is open, and a late tap does nothing.
   const send = useCallback(
     async (text: string, context: MessageContext) => {
       if (status === 'replying') return
       const message = { id: newAttemptId(), role: 'user' as const, text, context, at: new Date().toISOString() }
+      stopEarly.current = false
       dispatch({ type: 'send', message })
       const started = await attempt(() =>
         startAgentRunAction({
@@ -83,14 +87,17 @@ export function useMayConversation(lessonId: string | null, loaded: LoadedConver
           entrySkill: entrySkill(context.choice),
         }),
       )
-      if (started.success) dispatch({ type: 'started', runId: started.data.runId })
-      else if (!leave(started.error)) dispatch({ type: 'refused' })
+      if (started.success) {
+        dispatch({ type: 'started', runId: started.data.runId })
+        if (stopEarly.current) void attempt(() => stopAgentRunAction(started.data.runId))
+      } else if (!leave(started.error)) dispatch({ type: 'refused' })
     },
     [status, lessonId, agentKey, leave],
   )
 
   const stop = useCallback(() => {
     if (runId) void attempt(() => stopAgentRunAction(runId))
+    else stopEarly.current = true
   }, [runId])
 
   // The last message goes again as a new one. The failed run keeps its own record.

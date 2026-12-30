@@ -218,6 +218,17 @@ test('while Mây writes the form is read-only, and it is editable again when the
 
   const chat = page.getByRole('region', { name: m('draft.chat') })
   const field = chat.getByRole('textbox', { name: m('companion.message') })
+  // The answer that names the run waits for the tap on stop: an early tap must still stop the run.
+  const tapped = Promise.withResolvers<void>()
+  await page.route(
+    '**/draft',
+    async (route) => {
+      const response = await route.fetch()
+      await tapped.promise
+      await route.fulfill({ response })
+    },
+    { times: 1 },
+  )
   await field.fill('Reply slowly please')
   await field.press('Enter')
   await expect(chat.getByRole('button', { name: m('companion.stop') })).toBeVisible()
@@ -225,6 +236,7 @@ test('while Mây writes the form is read-only, and it is editable again when the
   await expect(panel.getByText(m('draft.locked'))).toBeVisible()
   await expect(panel.getByRole('button', { name: m('draft.save'), exact: true })).toBeDisabled()
   await chat.getByRole('button', { name: m('companion.stop') }).click()
+  tapped.resolve()
   await expect(title).toBeEditable()
 })
 
