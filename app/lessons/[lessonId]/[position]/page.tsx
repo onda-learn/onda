@@ -14,6 +14,7 @@ import type { VideoLesson } from '@/features/learning/components/lesson-video-vi
 import { getCaptions } from '@/features/learning/services/caption-reads'
 import { leftAfter, nextTarget, resumeTarget, type Left } from '@/features/learning/resume'
 import { drawQuestions } from '@/features/learning/services/draw-questions'
+import { courseOfLesson } from '@/features/learning/services/learner-courses'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
 import { LessonAuthorNote } from '@/features/lessons/components/lesson-author-note'
@@ -37,6 +38,7 @@ export default async function Page({ params, searchParams }: Props) {
   const t = await getTranslations('lesson')
   const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
+  const ts = await getTranslations('shell')
   return memberPage(async ({ client, memberId }) => {
     const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
@@ -92,8 +94,11 @@ export default async function Page({ params, searchParams }: Props) {
     // The screen is wrapped only when Mây is there, so a lesson without a model renders as before.
     const withMay = (screen: React.ReactNode) => (may ? <MayProvider {...may}>{screen}</MayProvider> : screen)
     // A member's own draft is previewed from the draft screen, and an admin previews a member's update from its review.
+    const courseId = view.preview ? null : await courseOfLesson(client, lessonId)
     const exit = !view.preview
-      ? { exitHref: '/lessons' }
+      ? courseId
+        ? { exitHref: `/courses/${courseId}`, exitLabel: ts('course') }
+        : { exitHref: '/lessons' }
       : theirs
         ? { exitHref: `/lessons/${lessonId}/review`, exitLabel: tr('open') }
         : { exitHref: `/lessons/${lessonId}/draft`, exitLabel: td('backToDraft') }

@@ -9,6 +9,7 @@ import { LessonFinish } from '@/features/learning/components/lesson-finish'
 import { leftOf } from '@/features/learning/resume'
 import { finishStep } from '@/features/learning/services/finish-step'
 import { lessonContext } from '@/features/learning/services/learner-courses'
+import { courseHolding } from '@/features/learning/services/choose-keep-learning'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { getCompletion } from '@/features/ocean/services/ocean-reads'
 import { getTreasures } from '@/features/ocean/services/treasure-reads'
@@ -22,6 +23,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
   const t = await getTranslations('summary')
   const td = await getTranslations('draft')
   const tr = await getTranslations('lessonReview')
+  const ts = await getTranslations('shell')
   return memberPage(async ({ client, memberId }) => {
     const found = await openLesson(client, memberId, lessonId)
     if (!found.success) return lessonFailure(found.error)
@@ -46,10 +48,14 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
         : [],
     )
     const { finishedCourse, ...step } = finishStep(context?.success ? context.data : null, id, earned, chests)
+    // The same course as the tile below it.
+    const courseHref = context?.success ? courseHolding(context.data.courses, id)?.href : undefined
     const screen = (
       <ScreenShell
         {...(!preview
-          ? { exitHref: '/lessons' }
+          ? courseHref
+            ? { exitHref: courseHref, exitLabel: ts('course') }
+            : { exitHref: '/lessons' }
           : theirs
             ? { exitHref: `/lessons/${id}/review`, exitLabel: tr('open') }
             : { exitHref: `/lessons/${id}/draft`, exitLabel: td('backToDraft') })}

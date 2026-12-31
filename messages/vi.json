@@ -2,7 +2,8 @@
   "shell": {
     "brand": "Onda",
     "home": "Trang chủ",
-    "lessons": "Bài học"
+    "lessons": "Bài học",
+    "course": "Khóa học"
   },
   "signIn": {
     "title": "Đăng nhập",

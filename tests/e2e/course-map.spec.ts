@@ -87,9 +87,8 @@ test('list, map, continue, finish a lesson, return: the marker moves and the cou
   // One tap opens the course's next lesson.
   await page.getByRole('link', { name: m('summary.nextLesson') }).click()
   await expect(page).toHaveURL(new RegExp(`/lessons/${await lessonId(SECOND)}/1$`))
-  await page.getByRole('link', { name: m('shell.lessons'), exact: true }).click()
-  await searchList(page, 'lessonList', FIRST)
-  await page.getByRole('link', { name: COURSE }).first().click()
+  // The lesson leads back to its course.
+  await page.getByRole('link', { name: m('shell.course'), exact: true }).click()
   await expect(page.getByText(m('courseMap.progress').replace('{done}', '1').replace('{total}', '2'))).toBeVisible()
   await expect(stop(page, FIRST)).toContainText(m('courseMap.stopDone'))
   await expect(stop(page, SECOND)).toContainText(m('courseMap.stopCurrent'))

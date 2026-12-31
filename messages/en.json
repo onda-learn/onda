@@ -2,7 +2,8 @@
   "shell": {
     "brand": "Onda",
     "home": "Home",
-    "lessons": "Lessons"
+    "lessons": "Lessons",
+    "course": "Course"
   },
   "signIn": {
     "title": "Sign in",

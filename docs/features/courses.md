@@ -96,6 +96,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 
 - A course needs no joining.
 - A course never locks a lesson. A member opens any lesson they can read, in any order.
+- A lesson leads back to its course. When several courses hold it, it leads to the one published first. A lesson in no course that the member can read leads to the [Lessons tab](#lessons-tab).
 - A lesson that a member cannot read stays hidden, even inside a published course. So does a lecture with no lesson they can read.
 
 ### Explore
