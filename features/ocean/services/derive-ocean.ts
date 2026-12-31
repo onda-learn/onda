@@ -8,15 +8,15 @@ export type OceanInput = {
   attempts: { lessonId: string; at: string }[]
   // One row per review rating (`review_ratings`). A rated item counts as learning that day (E09-REQ-8).
   ratings?: { at: string; endsReview?: boolean }[]
-  // Activities in use per lesson, removed lessons included. A lesson is complete when all of them are.
+  // Required activities in use per lesson, removed lessons included. A lesson is complete when all of them are.
   activityCounts: Record<string, number>
   // IANA name of the organization's time zone.
   timeZone: string
   now: string
 }
 
-// `retired`: an update of the lesson replaced the step. It was learning, and it no longer counts toward the lesson.
-export type StepCompletion = { lessonId: string; activityId: string; at: string; retired?: true }
+// `extra`: an optional step, or one an update of the lesson replaced. It was learning, and it does not count toward the lesson.
+export type StepCompletion = { lessonId: string; activityId: string; at: string; extra?: true }
 
 export type Stars = { daily: number; lesson: number; review: number; bonus: number; total: number }
 // `lastDay` and `today` are learning-day numbers in the organization's zone. `lastDay` is null before any learning.
@@ -92,10 +92,10 @@ export function deriveOcean({ completions, attempts, ratings = [], activityCount
   const lastRun = runs.at(-1)
   const streak = lastRun && lastRun.start + lastRun.length - 1 >= today - 1 ? lastRun.length : 0
 
-  // A lesson is complete when each of its activities has a row; it completed when the last of them did.
+  // A lesson is complete when each of its required activities has a row; it completed when the last of them did.
   const firstDone = new Map<string, Map<string, string>>()
   for (const c of known(completions)) {
-    if (c.retired) continue
+    if (c.extra) continue
     const byActivity = firstDone.get(c.lessonId) ?? new Map<string, string>()
     const earlier = byActivity.get(c.activityId)
     if (earlier === undefined || Date.parse(c.at) < Date.parse(earlier)) byActivity.set(c.activityId, c.at)

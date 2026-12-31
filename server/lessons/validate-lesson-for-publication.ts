@@ -14,6 +14,7 @@ export type PublicationRule =
   | 'lesson_goal'
   | 'lesson_has_video_or_slides'
   | 'lesson_has_quiz'
+  | 'lesson_has_required'
   | 'video_source'
   | 'slide_image'
   | 'quiz_has_question'
@@ -31,6 +32,7 @@ export type LessonForPublication = {
     kind: 'video' | 'slides' | 'quiz'
     content: unknown
     file_id?: string | null
+    isOptional?: boolean
     questions?: { content: unknown; key: unknown }[]
   }[]
   // The `files` rows that the Slides name. Without them a slide that names an image is refused.
@@ -49,6 +51,8 @@ export function validateLessonForPublication(lesson: LessonForPublication): Unme
   if (!lesson.activities.some((a) => a.kind === 'video' || a.kind === 'slides'))
     add('lesson_has_video_or_slides', 'activities')
   if (!lesson.activities.some((a) => a.kind === 'quiz')) add('lesson_has_quiz', 'activities')
+  if (lesson.activities.length > 0 && lesson.activities.every((a) => a.isOptional))
+    add('lesson_has_required', 'activities')
 
   lesson.activities.forEach((activity, i) => {
     const at = `activities[${i}]`

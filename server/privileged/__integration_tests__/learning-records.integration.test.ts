@@ -394,3 +394,49 @@ describe('a shared lesson (E11-REQ-44)', () => {
     })
   })
 })
+
+describe('optional activities', () => {
+  const optional = (activityId: string) => update('lesson_activities', { id: activityId }, { is_optional: true })
+  const items = async (memberId: string, lessonId: string) =>
+    (await service.from('review_items').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId))
+      .data ?? []
+
+  it('finishes a lesson without its optional Quiz, and reviews an answer given to it later', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    await finish(who, f.videoId)
+    expect(await items(who.id, f.lessonId)).toEqual([])
+    const [q] = f.questions
+    await answer(who, q!, q!.right)
+    expect(await items(who.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+  })
+
+  it('reviews a wrong answer to an optional Quiz of a finished lesson, once', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    const [q] = f.questions
+    await answer(who, q!, q!.wrong)
+    expect(await items(who.id, f.lessonId)).toEqual([])
+    await finish(who, f.videoId)
+    expect(await items(who.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+
+    const later = await newCaller()
+    await finish(later, f.videoId)
+    await answer(later, q!, q!.wrong)
+    await answer(later, q!, q!.wrong)
+    expect(await items(later.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+    expect(await progress(later.id, f.lessonId)).toEqual([{ activity_id: f.videoId }])
+  })
+
+  it('does not finish a lesson with only its optional step done', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    const [q] = f.questions
+    await answer(who, q!, q!.right)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+    expect(await items(who.id, f.lessonId)).toEqual([])
+  })
+})

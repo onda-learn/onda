@@ -47,29 +47,23 @@ export default async function Page({ params, searchParams }: Props) {
     const at = (i: number) => `/lessons/${lessonId}/${i}`
     // An update can remove steps while a learner is on one, so a place past the end leads on.
     if (n > 0 && pos > n) {
-      const resume = resumeTarget(
-        view.activities.map((a) => a.id),
-        view.completed,
-      )
+      const resume = resumeTarget(view.activities, view.completed)
       redirect(resume.kind === 'activity' ? at(resume.position) : `/lessons/${lessonId}/summary`)
     }
     const activity = view.activities[pos - 1]
     if (!activity) return lessonFailure('not_found')
 
     const done = new Set(view.completed)
-    const next = nextTarget(
-      view.activities.map((a) => a.id),
-      done,
-      pos,
-    )
+    const next = nextTarget(view.activities, done, pos)
     const nextHref = next.kind === 'activity' ? at(next.position) : `/lessons/${lessonId}/summary`
     // Continue to a summary that would send the learner back says what is left instead. A preview saves nothing.
     const whatIsLeft = (complete: boolean): Left | undefined => {
-      const ids = view.activities.map((a) => a.id)
-      const place = view.preview ? null : leftAfter(ids, done, pos, complete)
+      const place = view.preview ? null : leftAfter(view.activities, done, pos, complete)
       if (place === null) return
       return { kind: view.activities[place - 1]!.kind, here: place === pos }
     }
+    // An optional activity still open can be skipped.
+    const skipHref = activity.isOptional && !done.has(activity.id) ? nextHref : undefined
     const header: VideoLesson = {
       lessonTitle: view.title,
       videoTitle: activity.title ?? view.title,
@@ -81,6 +75,7 @@ export default async function Page({ params, searchParams }: Props) {
       activityTitle: activity.title,
       activityDescription: activity.description,
       activityTitles: view.activities.map((a) => a.title),
+      activityOptional: activity.isOptional,
     }
     // An empty Quiz draws nothing: it is not found below, with no redirect.
     let questions: typeof activity.questions = []
@@ -174,6 +169,7 @@ export default async function Page({ params, searchParams }: Props) {
             slides={activity.slides}
             activityId={activity.id}
             nextHref={nextHref}
+            skipHref={skipHref}
             left={whatIsLeft(true)}
             imageUrls={imageUrls}
           />
@@ -199,7 +195,7 @@ export default async function Page({ params, searchParams }: Props) {
           titles={header.activityTitles}
         />
         {/* The title alone, so the question stays in view on a phone. Not a heading: the question is the h1. */}
-        <ActivityLabel as="p" title={activity.title} className="mb-3" />
+        <ActivityLabel as="p" title={activity.title} isOptional={activity.isOptional} className="mb-3" />
         <LessonQuizActivity
           // A new draw of the same Quiz starts afresh, even on the same question.
           key={`${drawId}:${question.id}`}
@@ -212,6 +208,7 @@ export default async function Page({ params, searchParams }: Props) {
           activityId={activity.id}
           replayHref={at(replay ? replay.position : 1)}
           nextHref={index + 1 < questions.length ? `${at(pos)}?draw=${drawId}&q=${index + 2}` : nextHref}
+          skipHref={skipHref}
           finish={
             index + 1 < questions.length ? undefined : { complete: whatIsLeft(true), incomplete: whatIsLeft(false) }
           }

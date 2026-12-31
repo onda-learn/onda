@@ -271,3 +271,21 @@ describe('a lesson after an update', () => {
     expect((await view()).updatedSince).toBe(false)
   })
 })
+
+describe('a lesson with an optional activity', () => {
+  it('says which activity is optional, and tells a member who did only the required ones about an update', async () => {
+    const who = await newCaller()
+    const t = await lessonTree({ publishedBy: c.admin.id })
+    await update('lesson_activities', { id: t.quizId }, { is_optional: true })
+    const view = async () => {
+      const r = await getLessonView(who.client, who.id, t.lessonId)
+      if (!r.success) throw new Error(r.error)
+      return r.data
+    }
+    expect((await view()).activities.map((a) => a.isOptional)).toEqual([false, true])
+    await insert('activity_progress', { member_id: who.id, activity_id: t.videoId, lesson_id: t.lessonId })
+    expect((await view()).updatedSince).toBe(false)
+    await update('lessons', { id: t.lessonId }, { edition: 2 })
+    expect((await view()).updatedSince).toBe(true)
+  })
+})

@@ -65,6 +65,13 @@ describe('buildLessonList', () => {
     expect(buildLessonList(input).courses[0]).toMatchObject({ done: 1, total: 2, href: '/courses/c1' })
   })
 
+  it('starts a course with any step done, optional ones too', () => {
+    const started = (completedCounts: Record<string, number>) =>
+      buildLessonList({ ...input, completedCounts }).courses[0]!.started
+    expect(started({ l1: 0 })).toBe(true)
+    expect(started({ l3: 1 })).toBe(false)
+  })
+
   it('lists published lessons of no course after the courses, never a draft', () => {
     expect(buildLessonList(input).otherLessons.map((l) => l.title)).toEqual(['Loose'])
   })

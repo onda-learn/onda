@@ -122,3 +122,18 @@ describe('course progress (E05-REQ-02.1, 01.3)', () => {
     expect(r.success && r.data.map.done).toBe(0)
   })
 })
+
+it('counts a lesson done with its optional step open, on the map and the list', async () => {
+  const who = (await callers()).member
+  const { courseId, published } = await course()
+  await update('lesson_activities', { id: published.quizId }, { is_optional: true })
+  await insert('activity_progress', {
+    member_id: who.id,
+    activity_id: published.videoId,
+    lesson_id: published.lessonId,
+  })
+  const r = await getCourseMap(who.client, who.id, courseId)
+  expect(r.success && r.data.map.done).toBe(1)
+  const list = await lessonContext(who.client, who.id, published.lessonId)
+  expect(list.success && list.data.courses.find((x) => x.id === courseId)).toMatchObject({ done: 1, total: 2 })
+})

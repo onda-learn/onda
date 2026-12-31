@@ -211,11 +211,13 @@ function DraftContent({ draft, saved, toolbar }: { draft: DraftView; saved: bool
 }
 
 function PartLabel({ label }: { label: DraftLabel | null }) {
-  if (!label?.title && !label?.description) return null
+  const t = useTranslations('draft')
+  if (!label?.title && !label?.description && !label?.optional) return null
   return (
     <div className="break-words">
       {label.title && <p className="text-base font-bold">{label.title}</p>}
       {label.description && <p className="text-base text-muted">{label.description}</p>}
+      {label.optional && <p className="text-sm text-muted">{t('optional')}</p>}
     </div>
   )
 }

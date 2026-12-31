@@ -61,7 +61,7 @@ export async function shareLesson(
   const [activities, questions, keys] = await Promise.all([
     client
       .from('lesson_activities')
-      .select('id, kind, position, content, file_id')
+      .select('id, kind, position, content, file_id, is_optional')
       .eq('lesson_id', lessonId)
       .order('position'),
     client
@@ -87,6 +87,7 @@ export async function shareLesson(
               kind: a.kind,
               content: a.content,
               file_id: a.file_id,
+              isOptional: a.is_optional,
               questions: questions
                 .data!.filter((q) => q.activity_id === a.id)
                 .map((q) => ({ content: q.content, key: keyOf.get(q.id) })),

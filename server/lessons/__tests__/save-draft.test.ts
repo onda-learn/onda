@@ -178,6 +178,14 @@ describe('prepareDraft questions shown', () => {
   })
 })
 
+describe('prepareDraft optional parts', () => {
+  it.each(['slides', 'quiz'] as const)('takes `optional` for the %s', (kind) => {
+    const labels = { [kind]: { optional: true } }
+    expect(prepareDraft({ labels }, [])).toMatchObject({ ok: true, args: { labels } })
+    expect(prepareDraft({ labels: { [kind]: { optional: null } } as never }, [])).toMatchObject({ ok: false })
+  })
+})
+
 describe('saveDraft questions shown', () => {
   it('refuses it when the draft has no quiz', async () => {
     // The only query before the save asks which parts the draft has: none.

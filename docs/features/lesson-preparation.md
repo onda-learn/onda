@@ -3,7 +3,7 @@ title: Lesson preparation
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-30
+updated: 2026-12-31
 description: "How a member prepares a draft lesson with Mây: what Mây asks, what it writes and what it never does."
 audience: [learner, admin]
 shipped: true
@@ -40,6 +40,7 @@ A member prepares a lesson by talking with Mây. **Built.** [Lesson publication]
 | The author | Mây |
 | --- | --- |
 | Asks for an image | Makes one [image](lesson-media.md#slide-images) for one slide. With no image model, Mây says the author can upload one. |
+| Asks to make the slides or the quiz optional | Makes that part [optional](lesson-activities.md#optional-activities), or required again. |
 | Asks for flashcards | Writes the lesson's [flashcards](daily-review.md#flashcards). After the first draft, Mây says once that it can. |
 | Pastes source text, or asks Mây to keep something | Saves it unchanged as a [note](lesson-media.md#notes). Mây reads the notes in a later conversation. |
 | Wants learners to get a text through Mây | Says that the author can add it as a [reference](lesson-media.md#references) in the draft. Mây cannot add one. |

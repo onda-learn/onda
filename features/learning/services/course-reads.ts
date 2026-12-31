@@ -48,6 +48,7 @@ export async function getCourseMap(
         .select('id, title, status, lesson_activities(count)')
         .in('id', ids)
         .eq('status', 'published')
+        .eq('lesson_activities.is_optional', false)
         .order('id')
         .range(from, to),
     ),
@@ -57,6 +58,7 @@ export async function getCourseMap(
         .select(`lesson_id, activity_id, ${LIVE_STEP}`)
         .eq('member_id', memberId)
         .in('lesson_id', ids)
+        .eq('lesson_activities.is_optional', false)
         .order('id')
         .range(from, to),
     ),

@@ -172,6 +172,13 @@ function QuizPrimaryAction({
   }[phase]
 }
 
+// Skip leaves an optional Quiz, unless the Continue of this phase already leads there.
+function SkipAction({ href, continueHref }: { href?: string; continueHref?: string }) {
+  const tl = useTranslations('lesson')
+  if (!href || href === continueHref) return null
+  return <QuietAction href={href}>{tl('skipOptional')}</QuietAction>
+}
+
 // Used for practice and for review. The learner can change the choice until it is checked.
 // `feedback` is the explanation of the chosen choice, supplied by the server after Check.
 export function QuizView({
@@ -186,6 +193,7 @@ export function QuizView({
   earlierRevealed = false,
   replayHref,
   nextHref,
+  skipHref,
   left,
   companion,
   onSelect,
@@ -205,6 +213,8 @@ export function QuizView({
   earlierRevealed?: boolean
   replayHref: string
   nextHref: string
+  // Where Skip leads: the activity after this optional Quiz, while it is not complete.
+  skipHref?: string
   // The last question only: what the learner still has to finish. It takes the place of Continue.
   left?: Left
   // The invitation to Mây, when the installation has a model configured.
@@ -221,6 +231,10 @@ export function QuizView({
   useEffect(() => heading.current?.focus(), [])
   const feedbackBox = useFeedbackFocus(phase, earlierRevealed)
   const lead = earlierRevealed ? undefined : feedbackBox
+
+  // Try again already leads to what is left when that is this quiz.
+  const quietContinue = phase === 'wrong' && !left?.here
+  const continues = quietContinue || phase === 'correct'
 
   const locked = LOCKED.includes(phase)
   const resultByPhase: Partial<Record<QuizPhase, Result>> = {
@@ -288,10 +302,8 @@ export function QuizView({
           left={left}
           onPrimary={onPrimary}
         />
-        {/* Try again already leads to what is left when that is this quiz. */}
-        {phase === 'wrong' && !left?.here && (
-          <QuietAction href={nextHref}>{left ? tl(finishKey[left.kind]) : t('continue')}</QuietAction>
-        )}
+        {quietContinue && <QuietAction href={nextHref}>{left ? tl(finishKey[left.kind]) : t('continue')}</QuietAction>}
+        <SkipAction href={skipHref} continueHref={continues ? nextHref : undefined} />
       </Footer>
     </>
   )

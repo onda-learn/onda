@@ -95,7 +95,7 @@ async function loadLesson(client: Client, memberId: string, lessonId: string) {
   const [activities, captions, questions, keys, extras] = await Promise.all([
     client
       .from('lesson_activities')
-      .select('id, kind, title, description, content, file_id, transcript')
+      .select('id, kind, title, description, is_optional, content, file_id, transcript')
       .eq('lesson_id', lessonId)
       .order('position'),
     client
@@ -125,7 +125,7 @@ async function loadLesson(client: Client, memberId: string, lessonId: string) {
 type Loaded = Extract<Awaited<ReturnType<typeof loadLesson>>, { success: true }>['data']
 
 function activityView(a: Loaded['activities'][number]) {
-  const part = { id: a.id, kind: a.kind, title: a.title, description: a.description }
+  const part = { id: a.id, kind: a.kind, title: a.title, description: a.description, optional: a.is_optional }
   if (a.kind === 'video') {
     const content = videoContentSchema.safeParse(a.content).data
     return {
@@ -182,7 +182,11 @@ export async function readLesson(
     title: l.title,
     goal: l.goal,
     imageFiles: images.data,
-    activities: l.activities.map((a) => ({ ...a, kind: a.kind as 'video' | 'slides' | 'quiz' })),
+    activities: l.activities.map((a) => ({
+      ...a,
+      kind: a.kind as 'video' | 'slides' | 'quiz',
+      isOptional: a.is_optional,
+    })),
   })
   return ok({
     id: l.id,

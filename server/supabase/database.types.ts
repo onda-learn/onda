@@ -365,14 +365,14 @@ isOneToOne: false
                   ]
                 },"lesson_activities": {
                   Row: {
-                    "content": NonNullable<Json>,"created_at": string,"description": string | null,"file_id": string | null,"id": string,"kind": string,"lesson_id": string,"position": number,"retired_at": string | null,"title": string | null,"transcript": Json | null,"updated_at": string
+                    "content": NonNullable<Json>,"created_at": string,"description": string | null,"file_id": string | null,"id": string,"is_optional": boolean,"kind": string,"lesson_id": string,"position": number,"retired_at": string | null,"title": string | null,"transcript": Json | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind": string,"lesson_id": string,"position": number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"is_optional"?: boolean,"kind": string,"lesson_id": string,"position": number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Update: {
-                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"kind"?: string,"lesson_id"?: string,"position"?: number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
+                    "content"?: NonNullable<Json>,"created_at"?: string,"description"?: string | null,"file_id"?: string | null,"id"?: string,"is_optional"?: boolean,"kind"?: string,"lesson_id"?: string,"position"?: number,"retired_at"?: string | null,"title"?: string | null,"transcript"?: Json | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -755,6 +755,9 @@ isOneToOne: false
           Functions: {
             "accept_lesson_share":
 { Args: { "p_lesson": string }; Returns: undefined
+                           },
+"add_review_items":
+{ Args: { "p_due_at": string,"p_lesson": string,"p_member": string }; Returns: undefined
                            },
 "answer_agent_pairing":
 { Args: { "p_answer": string,"p_code": string,"p_member": string }; Returns: string

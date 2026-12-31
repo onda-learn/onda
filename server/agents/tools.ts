@@ -417,11 +417,11 @@ const getLearningPath = defineTool({
         lessonIds.length === 0
           ? []
           : await tx`select id, title from public.lessons where id in ${tx(lessonIds)} and status = 'published'`
-      // RLS hides a retired step, so a completion of a step not read here does not count toward its lesson.
+      // Required steps only, and RLS hides a retired one. A completion of a step not read here does not count toward its lesson.
       const steps =
         lessonIds.length === 0
           ? []
-          : await tx`select id, lesson_id from public.lesson_activities where lesson_id in ${tx(lessonIds)}`
+          : await tx`select id, lesson_id from public.lesson_activities where lesson_id in ${tx(lessonIds)} and not is_optional`
       const live = new Set(steps.map((r) => r.id as string))
       const activityCounts: Record<string, number> = {}
       for (const r of steps) activityCounts[r.lesson_id] = (activityCounts[r.lesson_id] ?? 0) + 1
@@ -436,7 +436,7 @@ const getLearningPath = defineTool({
           lessonId: r.lesson_id,
           activityId: r.activity_id,
           at: new Date(r.created_at).toISOString(),
-          ...(!live.has(r.activity_id) && { retired: true as const }),
+          ...(!live.has(r.activity_id) && { extra: true as const }),
         })),
         attempts: answers.map((r) => ({
           questionId: r.question_id,

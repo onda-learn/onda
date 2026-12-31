@@ -15,6 +15,7 @@ type Input = {
   placements: { lecture_id: string; lesson_id: string; position: number }[]
   lessons: { id: string; title: string; status: string }[]
   activityCounts: Record<string, number>
+  // 0 for a lesson with only optional steps done, absent for one not started.
   completedCounts: Record<string, number>
 }
 
@@ -64,7 +65,7 @@ export function buildLessonList({ courses, lectures, placements, lessons, activi
             featured: c.is_featured,
             publishedAt: c.published_at ?? undefined,
             hasFinalQuiz: c.has_final_quiz,
-            started: stops.some((lesson) => lesson.completed > 0),
+            started: stops.some((lesson) => completedCounts[lesson.id] !== undefined),
             lectures: lecs,
             done,
             total: stops.length,

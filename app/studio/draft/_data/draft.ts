@@ -36,8 +36,12 @@ export const drafted: DraftView = {
   title: 'Giving feedback that helps',
   goal: 'Say what you saw, what it caused, and ask a question.',
   labels: {
-    slides: { title: 'The three steps', description: 'What to say, in order, with a good and a bad example.' },
-    quiz: { title: 'Check yourself', description: 'Two questions about describing what you saw.' },
+    slides: {
+      title: 'The three steps',
+      description: 'What to say, in order, with a good and a bad example.',
+      optional: false,
+    },
+    quiz: { title: 'Check yourself', description: 'Two questions about describing what you saw.', optional: false },
   },
   slides: [
     { id: id(10), layout: 'title', title: 'Giving feedback that helps', subtitle: 'Three steps, one minute' },
@@ -101,6 +105,7 @@ export const withImage: DraftView = {
     ...drafted.slides.slice(1),
   ],
   imageUrls: { [id(10)]: '/brand/may.svg' },
+  labels: { ...drafted.labels, quiz: { ...drafted.labels.quiz!, optional: true } },
 }
 
 const say = (n: number, kind: 'learner' | 'may', text: string): ThreadItem => ({ id: `m${n}`, kind, text })

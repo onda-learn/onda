@@ -165,6 +165,7 @@ export function LessonReviewScreen({
             <div>
               <h2 className="text-lg font-bold">{t(a.kind)}</h2>
               <ActivityLabel as="h3" title={a.title} description={a.description} className="mt-1" />
+              {a.isOptional && <p className="mt-1 text-sm text-muted">{draft('optional')}</p>}
               {a.kind === 'quiz' && a.questions.length > 1 && (
                 <p className="mt-1 text-base text-muted">
                   {draft('questionsAsked', {

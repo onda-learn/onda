@@ -36,7 +36,10 @@ const base = (): DraftView => {
         ],
       },
     ],
-    labels: { slides: { title: 'Basics', description: 'The idea' }, quiz: { title: '', description: '' } },
+    labels: {
+      slides: { title: 'Basics', description: 'The idea', optional: false },
+      quiz: { title: '', description: '', optional: false },
+    },
     questionsShown: 1,
     flashcards: [],
     notes: [],
@@ -140,7 +143,7 @@ describe('labels', () => {
   it('sends a typed title with the first slides, and no label for a kind with nothing in it', () => {
     const view: DraftView = { ...base(), slides: [], labels: { slides: null, quiz: null } }
     const edit = toEdit(view)
-    expect(edit.labels.slides).toEqual({ title: '', description: '' })
+    expect(edit.labels.slides).toEqual({ title: '', description: '', optional: false })
     edit.labels.slides.title = 'Basics'
     expect(toParts(edit, view)).toEqual({})
     edit.slides = [newSlide('points')]
@@ -154,11 +157,14 @@ describe('labels', () => {
     const now: DraftView = {
       ...was,
       version: 4,
-      labels: { slides: { title: 'Theirs', description: 'New' }, quiz: { title: 'Quiz', description: '' } },
+      labels: {
+        slides: { title: 'Theirs', description: 'New', optional: false },
+        quiz: { title: 'Quiz', description: '', optional: false },
+      },
     }
     expect(rebase(edit, was, now).labels).toEqual({
-      slides: { title: 'Mine', description: 'New' },
-      quiz: { title: 'Quiz', description: '' },
+      slides: { title: 'Mine', description: 'New', optional: false },
+      quiz: { title: 'Quiz', description: '', optional: false },
     })
   })
 
@@ -225,5 +231,27 @@ describe('isBlankDraft', () => {
     const view = base()
     expect(isBlankDraft(view)).toBe(false)
     expect(isBlankDraft({ ...view, title: '', goal: '', slides: [], questions: [] })).toBe(true)
+  })
+})
+
+describe('an optional part', () => {
+  it('sends only the tick that changed', () => {
+    const view = base()
+    const edit = toEdit(view)
+    edit.labels.quiz.optional = true
+    expect(toParts(edit, view)).toEqual({ labels: { quiz: { optional: true } } })
+  })
+
+  it('takes the saved value of a tick the author did not touch', () => {
+    const was = base()
+    const now: DraftView = {
+      ...was,
+      version: 4,
+      labels: { ...was.labels, slides: { ...was.labels.slides!, optional: true } },
+    }
+    const edit = toEdit(was)
+    edit.labels.quiz.optional = true
+    const next = rebase(edit, was, now)
+    expect([next.labels.slides.optional, next.labels.quiz.optional]).toEqual([true, true])
   })
 })

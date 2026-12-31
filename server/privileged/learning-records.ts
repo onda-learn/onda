@@ -61,20 +61,21 @@ async function storedAttempt({ member }: Deps, memberId: string, attemptId: stri
   return error ? dbFailure('storedAttempt', error) : ok(data)
 }
 
-// One transaction stores the completion and, when it finishes the lesson, the member's review items of that lesson,
-// due at the start of the next day in the organization's time zone (E09-REQ-3).
+// A new review item is due at the start of the next day in the organization's time zone (E09-REQ-3).
+const reviewDue = ({ clock = systemClock() }: Deps) => localMidnight(clock.now(), clock.timeZone, 1).toISOString()
+
+// One transaction stores the completion and, when the lesson is finished, the member's review items of that lesson.
 async function insertProgress(
-  { service, clock = systemClock() }: Deps,
+  deps: Deps,
   memberId: string,
   activityId: string,
   lessonId: string,
 ): Promise<Result<null>> {
-  const dueAt = localMidnight(clock.now(), clock.timeZone, 1).toISOString()
-  const { error } = await service.rpc('complete_activity', {
+  const { error } = await deps.service.rpc('complete_activity', {
     p_member: memberId,
     p_activity: activityId,
     p_lesson: lessonId,
-    p_due_at: dueAt,
+    p_due_at: reviewDue(deps),
   })
   return error ? dbFailure('insertProgress', error) : ok(null)
 }
@@ -113,7 +114,15 @@ async function completeQuizIfRight(
       .eq('activity_id', activityId)
       .maybeSingle()
     if (earlier.error) return dbFailure('completeQuiz progress', earlier.error)
-    if (!earlier.data) return ok(false)
+    if (!earlier.data) {
+      // An optional Quiz can stay open in a finished lesson. The question still enters review.
+      const review = await deps.service.rpc('add_review_items', {
+        p_member: memberId,
+        p_lesson: lessonId,
+        p_due_at: reviewDue(deps),
+      })
+      return review.error ? dbFailure('completeQuiz review', review.error) : ok(false)
+    }
   }
   const stored = await insertProgress(deps, memberId, activityId, lessonId)
   return stored.success ? ok(true) : stored

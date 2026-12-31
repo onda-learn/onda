@@ -3,7 +3,7 @@ title: Courses
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-30
+updated: 2026-12-31
 description: "How a course arranges lessons, who owns and reads it, what an admin decides, how a learner finishes it, and how its quiz works."
 audience: [learner, admin]
 shipped: true
@@ -128,7 +128,7 @@ Explore and the Lessons tab load a few items first.
 **Built.** Each published course has a map. The map shows the member's place in the course.
 
 - Each published lesson is one stop, in course order.
-- A stop is done when the member has completed every activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
+- A stop is done when the member has completed every required activity of its lesson, wherever they took it. Practice outside a course counts in every course that places the lesson.
 - The current stop is the first stop in course order that is not done.
 - A member can finish a later stop first. It stays done.
 - A done stop opens its lesson [to learn it again](learning-progress.md#learning-a-lesson-again).

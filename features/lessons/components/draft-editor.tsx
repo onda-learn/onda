@@ -281,7 +281,7 @@ function BasicsSection({
   )
 }
 
-// The optional name and short description of one part.
+// The optional name and short description of one part, and whether a learner may skip it.
 function LabelFields({
   label,
   bad,
@@ -294,6 +294,7 @@ function LabelFields({
   onChange: (label: EditLabels['slides']) => void
 }) {
   const t = useTranslations('draft')
+  const hint = useId()
   return (
     <>
       <Field
@@ -313,6 +314,22 @@ function LabelFields({
         disabled={off}
         onChange={(description) => onChange({ ...label, description })}
       />
+      <div>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-bold">
+          <input
+            type="checkbox"
+            checked={label.optional}
+            disabled={off}
+            aria-describedby={hint}
+            onChange={(e) => onChange({ ...label, optional: e.target.checked })}
+            className="size-5 accent-primary"
+          />
+          {t('optional')}
+        </label>
+        <p id={hint} className="text-sm text-muted">
+          {t('optionalHint')}
+        </p>
+      </div>
     </>
   )
 }

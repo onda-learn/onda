@@ -6,7 +6,7 @@ import { mayForLesson } from '@/features/companion/services/may-for-lesson'
 import { memberPage } from '@/features/access/components/member-page'
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonFinish } from '@/features/learning/components/lesson-finish'
-import { resumeTarget } from '@/features/learning/resume'
+import { leftOf } from '@/features/learning/resume'
 import { finishStep } from '@/features/learning/services/finish-step'
 import { lessonContext } from '@/features/learning/services/learner-courses'
 import { openLesson } from '@/features/learning/services/open-lesson'
@@ -14,7 +14,7 @@ import { getCompletion } from '@/features/ocean/services/ocean-reads'
 import { getTreasures } from '@/features/ocean/services/treasure-reads'
 import { ScreenShell } from '@/features/shared/components/screen-shell'
 
-// The summary exists only when every activity is complete in the database (E01-REQ-15.1, 15.2).
+// The summary exists only when every required activity is complete in the database (E01-REQ-15.1, 15.2).
 // A preview stores nothing, so an admin may open it directly and earns nothing.
 // A learner sent back to an unfinished activity is told so there (`left`).
 export default async function Page({ params }: { params: Promise<{ lessonId: string }> }) {
@@ -29,11 +29,8 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     const { id, activities, completed, preview, isAuthor, title } = found.data
     // An admin previews a member's update from its review, and cannot start a run of Mây on it.
     const theirs = preview && !isAuthor
-    const target = resumeTarget(
-      activities.map((a) => a.id),
-      completed,
-    )
-    if (!preview && target.kind === 'activity') redirect(`/lessons/${id}/${target.position}?left=1`)
+    const left = leftOf(activities, completed)
+    if (!preview && left !== null) redirect(`/lessons/${id}/${left}?left=1`)
     // A failed read only leaves its own part out: the summary still stands.
     const [completion, context, treasures, may] = await Promise.all([
       preview ? null : getCompletion(client, memberId, id),

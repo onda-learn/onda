@@ -3,7 +3,7 @@ title: Prepare a lesson
 type: workflow
 status: draft
 created: 2026-12-21
-updated: 2026-12-30
+updated: 2026-12-31
 description: "How a member turns existing material into an ordered draft lesson."
 audience: [learner]
 shipped: false
@@ -29,7 +29,7 @@ Prepare a [lesson](../features/lesson-activities.md) from existing material in o
 2. For the first Video, the author pastes an HTTPS link or uploads a video. Onda shows a preview. Onda has no screen for this yet. The author adds a [link](../features/lesson-media.md#adding-a-video-link) or a [file](../features/lesson-media.md#sending-a-video-file) through their own agent.
 3. The author can add a [transcript](../features/lesson-media.md#transcript) to the Video. They paste it or upload a caption file. Learners see it as [captions](../features/lesson-media.md#captions) in the lesson's language.
 4. The author enters quiz questions, correct answers and explanations. The author can set [how many questions the quiz asks](../features/lesson-activities.md#questions-of-a-quiz).
-5. The author arranges the activities in the order learners will see them. The [publication rules](../features/lesson-publication.md#publication-rules) say which activities a lesson needs.
+5. The author arranges the activities in the order learners will see them. The [publication rules](../features/lesson-publication.md#publication-rules) say which activities a lesson needs. The author can make an activity [optional](../features/lesson-activities.md#optional-activities).
 6. The author can add [references](../features/lesson-media.md#references) that Mây uses to answer learners. They can also keep private [notes](../features/lesson-media.md#notes).
 7. The author previews the draft and checks that each quiz still has the intended answers and feedback.
 

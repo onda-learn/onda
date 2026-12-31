@@ -25,8 +25,9 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | A video ends just before a quiz | Open the first question immediately. |
 | A video ends before another video | Offer to play the next video. |
-| Nothing follows, but an activity is incomplete | The button to go on names it: finish the video, the slides or the quiz. A video that is all that is left offers no such button until it counts as complete. A video that plays to its end leads there by itself, and Onda says why there. |
+| Nothing follows, but a required activity is incomplete | The button to go on names it: finish the video, the slides or the quiz. A video that is all that is left offers no such button until it counts as complete. A video that plays to its end leads there by itself, and Onda says why there. |
 | The learner finishes an activity they had skipped | Lead to the next incomplete activity. A quiz they already completed does not open again. |
+| The next activity is [optional](lesson-activities.md#optional-activities) | Lead to it in its place, and say that it is optional. The learner can skip it. |
 | Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
 | The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |
 | The answer is right | Celebrate briefly, with a sound. |
@@ -34,7 +35,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. They cannot continue when this quiz is all that is left. After a right one, they continue. |
 | The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
 | A progress save fails | Say so. Retry saving, with no new attempt. |
-| The final activity ends | Show the [lesson summary](#the-lesson-summary). Earlier quizzes do not end the lesson. |
+| The final activity ends | Show the [lesson summary](#the-lesson-summary) when every required activity is complete. Earlier quizzes do not end the lesson. |
 
 ## When an activity counts as complete
 
@@ -43,7 +44,9 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | Video | Playback reaches 90% of its length. The video plays on to its end. |
 | Slides | The learner reaches the last slide. |
 | Quiz | The learner has answered as many different questions correctly as the quiz [asks](lesson-activities.md#questions-of-a-quiz). Correct answers from an earlier visit count. |
-| Lesson | Every activity is complete. |
+| Lesson | Every required activity is complete. |
+
+An [optional activity](lesson-activities.md#optional-activities) completes by the same rules. It never counts toward the lesson, and Onda never sends a learner back to it. Completing one counts as learning that day.
 
 A learner can move the video forward. Reaching 90% that way counts too.
 
@@ -59,7 +62,7 @@ Onda has not tested these rules with learners.
 
 ## The lesson summary
 
-The summary appears only when every activity is complete. It lists the [rewards](my-ocean.md#the-lesson-summary) and leads to one next step. The first row that fits decides the step:
+The summary appears only when every required activity is complete. It lists the [rewards](my-ocean.md#the-lesson-summary) and leads to one next step. The first row that fits decides the step:
 
 | Situation | What leads |
 | --- | --- |
@@ -84,7 +87,7 @@ Onda saves progress by activity. [Resuming](../workflows/take-lesson.md) brings 
 
 - Resuming opens the activity after the furthest one the learner completed.
 - A learner with no completed activity starts at the first.
-- If only later activities are complete, resuming opens the first incomplete one.
+- If only later activities are complete, resuming opens the first incomplete required one.
 
 [Review](../workflows/review-lesson.md) lists the lessons with the learner's attempts and the questions they answered. The learner's earlier answer stays hidden until they choose to see it. A correct retry alone does not establish that they can apply the idea in a new situation.
 
@@ -107,6 +110,7 @@ A learner can learn a finished lesson again at any time.
 - A member who finished the lesson stays finished, in every course that holds it. They keep their stars and reef pieces, and the update earns nothing.
 - When that member opens the lesson again, Onda says that it changed. The message goes once they complete an activity in the new version.
 - A member who is under way continues in the new version. Activities and questions that did not change still count. A replaced activity is open again.
+- When an update makes an activity optional, a member who completed the others has finished the lesson.
 - A Quiz that the member completed stays complete, even when all its questions changed.
 - When the member's place no longer exists, Onda opens their next open activity, or the summary when none is open.
 - A changed question is a new question. Onda keeps the member's answers to the old one, and asks the old one nowhere.

@@ -10,7 +10,7 @@ import type { Database } from '@/server/supabase/database.types'
 // What one learner needs of the courses and lessons, never the whole installation. RLS decides what each read returns.
 type Client = SupabaseClient<Database>
 export type LearnerList = { courses: Course[]; otherLessons: LessonListItem[] }
-// `completed` counts the live steps done per lesson. `learned` holds the newest progress time per lesson.
+// `completed` counts the required live steps done per lesson. A lesson with only optional ones done holds 0: it is started. `learned` holds the newest progress time per lesson.
 export type Progress = { completed: Record<string, number>; learned: Map<string, string> }
 
 function failure(where: string, error: { code?: string; message: string }): Result<never> {
@@ -22,16 +22,20 @@ export async function readProgress(client: Client, memberId: string): Promise<Re
   const read = await readAll((from, to) =>
     client
       .from('activity_progress')
-      .select('lesson_id, activity_id, created_at, lesson_activities(id)')
+      .select('lesson_id, activity_id, created_at, lesson_activities(is_optional)')
       .eq('member_id', memberId)
       .order('created_at')
       .order('id')
       .range(from, to),
   )
   if (read.error) return failure('progress', read.error)
+  // Progress keeps the rows of retired steps. RLS hides those steps, so their rows leave the count.
+  const live = read.rows.filter((r) => r.lesson_activities)
   return ok({
-    // Progress keeps the rows of retired steps. RLS hides those steps, so their rows leave the count.
-    completed: countCompleted(read.rows.filter((r) => r.lesson_activities)),
+    completed: {
+      ...Object.fromEntries(live.map((r) => [r.lesson_id, 0])),
+      ...countCompleted(live.filter((r) => !r.lesson_activities!.is_optional)),
+    },
     // The rows come oldest first, so the newest time of a lesson stays.
     learned: new Map(read.rows.map((r) => [r.lesson_id, r.created_at])),
   })
@@ -90,6 +94,7 @@ export async function readCourses(
         .select('id, title, status, lesson_activities(count)')
         .in('id', chunk)
         .eq('status', 'published')
+        .eq('lesson_activities.is_optional', false)
         .order('id')
         .range(from, to),
   )
@@ -140,6 +145,7 @@ async function firstOpen(client: Client, completed: Record<string, number>): Pro
       .from('lessons')
       .select('id, title, status, lesson_activities(count)')
       .eq('status', 'published')
+      .eq('lesson_activities.is_optional', false)
       .order('title')
       .order('id')
       .range(from, from + size - 1)

@@ -453,7 +453,9 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
   await page.getByRole('link', { name: m('summary.newPiece') }).click()
   await page.getByRole('link', { name: m('ocean.lessons') }).click()
   await onHome()
+  // A second Back while the first still loads is aborted, so each one waits for its page.
   await page.goBack()
+  await expect(page.getByRole('link', { name: m('ocean.lessons') })).toBeVisible()
   await page.goBack()
   await page.getByRole('link', { name: m('summary.later') }).click()
   await onHome()

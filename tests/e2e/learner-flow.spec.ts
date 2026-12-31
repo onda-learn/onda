@@ -663,3 +663,17 @@ async function twoVideoLesson({ quizFirst = false } = {}) {
   await publish(id, admin.data!.id as string)
   return { id }
 }
+
+test('a learner skips the optional quiz of a lesson and reaches the summary', async ({ page }) => {
+  const who = await newMember()
+  const { id } = await twoQuestionLesson()
+  await update('lesson_activities', { lesson_id: id, kind: 'quiz' }, { is_optional: true })
+  await signInAs(page, who)
+  await page.goto(`/lessons/${id}/1`)
+  await player(page, 'ended')
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?draw=[0-9a-f-]{36}$`))
+  await page.getByRole('link', { name: m('lesson.skipOptional'), exact: true }).click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/summary$`))
+  expect(await progressOf(who.id)).toHaveLength(1)
+  expect(await attemptsOf(who.id)).toHaveLength(0)
+})

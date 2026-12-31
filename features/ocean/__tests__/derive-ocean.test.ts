@@ -363,8 +363,8 @@ describe('deriveOcean review star (E09)', () => {
   })
 })
 
-describe('deriveOcean retired steps (lesson updates)', () => {
-  const retired = { ...done('A', 2, undefined, 'A-old'), retired: true as const }
+describe('deriveOcean extra steps (retired by a lesson update, or optional)', () => {
+  const retired = { ...done('A', 2, undefined, 'A-old'), extra: true as const }
   const completions = [done('A', 1), retired]
 
   it('keeps stars and learning days when a finished lesson has a replaced step', () => {
@@ -379,7 +379,7 @@ describe('deriveOcean retired steps (lesson updates)', () => {
     expect(after.lastDay).toBe(before.lastDay)
   })
 
-  it('does not count a retired step toward finishing the lesson, and counts it as a learning day', () => {
+  it('does not count an extra step toward finishing the lesson, and counts it as a learning day', () => {
     const o = deriveOcean(input({ completions, activityCounts: { A: 2 }, now: at(2) }))
     expect(o.lessons).toEqual([])
     expect(o.stars).toMatchObject({ daily: 2, lesson: 0 })

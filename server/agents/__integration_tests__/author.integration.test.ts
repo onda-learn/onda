@@ -49,6 +49,8 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
         goal: null,
         slides_label: { title: null, description: null },
         quiz_label: { title: null, description: null },
+        slides_optional: false,
+        quiz_optional: false,
         questions_shown: 1,
         slides: [],
         questions: [],
@@ -110,6 +112,28 @@ describe('the draft tools act as the member (E11-REQ-25)', () => {
     ])
     expect(await slidesOf(id)).toHaveLength(1)
     expect(await call('set_quiz', who, { version: 5 }, id)).toMatchObject({ ok: false, code: 'invalid_content' })
+  })
+
+  it('makes the slides or the quiz optional, keeps it through other saves, and reads it back', async () => {
+    const who = await newCaller()
+    const id = await empty(who)
+    const optional = async () => {
+      const read = (await call('read_draft', who, {}, id)) as { value: Record<string, unknown> }
+      return [read.value.slides_optional, read.value.quiz_optional]
+    }
+    await call('set_slides', who, { version: 1, slides: [slide('One')] }, id)
+    await call('set_quiz', who, { version: 2, questions: [question('Q1')] }, id)
+    expect(await call('set_slides', who, { version: 3, is_optional: true }, id)).toMatchObject({
+      ok: true,
+      value: { version: 4, saved: 'slides optional' },
+    })
+    await call('set_slides', who, { version: 4, slides: [slide('Two')] }, id)
+    expect(await optional()).toEqual([true, false])
+    expect(await call('set_quiz', who, { version: 5, is_optional: true }, id)).toMatchObject({
+      ok: true,
+      value: { saved: 'quiz optional' },
+    })
+    expect(await optional()).toEqual([true, true])
   })
 
   it('sets how many questions one learner gets, keeps it through other saves, and reads it back', async () => {

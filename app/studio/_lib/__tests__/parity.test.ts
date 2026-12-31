@@ -61,6 +61,15 @@ it.each([
 })
 
 it.each([
+  [Slides, '/studio/video'],
+  [Quiz, '/studio/summary'],
+] as const)('%#: the optional state says so and offers Skip', async (page, href) => {
+  const html = await render(page, 'optional')
+  expect(html).toContain(en.lesson.optional)
+  expect(html).toMatch(new RegExp(`href="${href}"[^>]*>${en.lesson.skipOptional}</a>`))
+})
+
+it.each([
   ['video', Video, 'ready', 'Watch the question land'],
   ['slides', Slides, 'preview', drafted.labels.slides!.title],
   ['quiz', Quiz, 'question', 'Spot the open question'],

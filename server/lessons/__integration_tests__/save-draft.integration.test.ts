@@ -127,6 +127,20 @@ describe('save_lesson_draft (E11-REQ-22, 25)', () => {
     expect(long.error?.code).toBe('23514')
   })
 
+  it('sets a step optional through its label, and keeps the flag of a label without the key', async () => {
+    const author = await newCaller()
+    const id = await lesson(author.id)
+    await save(author.id, id, 1, { slides: [{ layout: 'title', title: 'Hello' }] })
+    const label = async (version: number, slides: Record<string, unknown>) => {
+      const args = { p_lesson_id: id, p_version: version, p_labels: { slides } }
+      expect((await author.client.rpc('save_lesson_draft', args)).error).toBeNull()
+      return (await stored('lesson_activities', { lesson_id: id }))!.is_optional
+    }
+    expect(await label(2, { optional: true })).toBe(true)
+    expect(await label(3, { title: 'T' })).toBe(true)
+    expect(await label(4, { optional: false })).toBe(false)
+  })
+
   it('keeps a question and its choices by id, in a new order', async () => {
     const author = await newCaller()
     const id = await lesson(author.id)

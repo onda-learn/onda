@@ -32,6 +32,8 @@ export type LessonActivity = {
   position: number
   title: string | null
   description: string | null
+  // The lesson is complete without it.
+  isOptional: boolean
   video: VideoContent | null
   slides: Slide[]
   // Every question of a Quiz, in the author's order. One visit asks `questionsShown` of them, drawn at random.
@@ -92,7 +94,7 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
   const [activities, questions, progress, attempts, placement, author] = await Promise.all([
     client
       .from('lesson_activities')
-      .select('id, kind, position, title, description, content')
+      .select('id, kind, position, title, description, content, is_optional')
       .eq('lesson_id', lessonId)
       .order('position'),
     client
@@ -121,9 +123,11 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
   // A preview records nothing, so it has nothing to be behind.
   const preview = lesson.data.status === 'draft'
   const done = new Set(progress.data!.map((p) => p.activity_id))
+  const required = activities.data!.filter((a) => !a.is_optional)
   const updatedSince =
     !preview &&
-    activities.data!.every((a) => done.has(a.id)) &&
+    required.length > 0 &&
+    required.every((a) => done.has(a.id)) &&
     Math.max(...progress.data!.map((p) => p.edition)) < lesson.data.edition
 
   return ok({
@@ -151,6 +155,7 @@ export async function getLessonView(client: Client, memberId: string, lessonId: 
           position: a.position,
           title: a.title,
           description: a.description,
+          isOptional: a.is_optional,
           video: video?.success ? video.data : null,
           slides: slides?.success ? slides.data.slides : [],
           questions: kind === 'quiz' ? questions.data!.filter((q) => q.activity_id === a.id).flatMap(toQuestion) : [],

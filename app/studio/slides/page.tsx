@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: StudioProps) {
           activityCount: hrefs.length,
           activityHrefs: hrefs,
           completed: hrefs.map(() => false),
+          activityOptional: state === 'optional',
           ...(preview && {
             activityTitle: drafted.labels.slides!.title,
             activityDescription: drafted.labels.slides!.description,
@@ -30,6 +31,7 @@ export default async function Page({ searchParams }: StudioProps) {
           }),
         }}
         nextHref={state === 'video-left' ? '/studio/summary' : hrefs[1]!}
+        skipHref={state === 'optional' ? hrefs[1] : undefined}
         left={state === 'video-left' ? { kind: 'video', here: false } : undefined}
         slides={preview ? drafted.slides : slides}
         start={START[state] ?? 0}

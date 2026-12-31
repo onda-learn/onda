@@ -67,7 +67,10 @@ describe('getDraftView (E11-REQ-26)', () => {
         title: 'T',
         goal: 'G',
         slides: [{ id: slideId, layout: 'title', title: 'Hello' }],
-        labels: { slides: { title: 'The steps', description: 'What to say.' }, quiz: { title: '', description: '' } },
+        labels: {
+          slides: { title: 'The steps', description: 'What to say.', optional: false },
+          quiz: { title: '', description: '', optional: false },
+        },
         questions: [
           {
             id: q,
@@ -229,5 +232,18 @@ describe('getDraftConversation (E11-REQ-20)', () => {
     expect(lesson.success && lesson.data.messages.map((m) => m.text)).toEqual(['about the lesson'])
     const none = await getDraftConversation(author.client, author.id, await draftLesson({ created_by: author.id }))
     expect(none).toEqual({ success: true, data: { messages: [], activeRunId: null, failed: false } })
+  })
+})
+
+describe('an optional activity', () => {
+  it('is read with its part, and one activity must stay required', async () => {
+    const author = await newCaller()
+    const id = await draftLesson({ created_by: author.id })
+    const content = { slides: [{ id: crypto.randomUUID(), layout: 'title', title: 'Hello' }] }
+    await insert('lesson_activities', { lesson_id: id, kind: 'slides', position: 1, content, is_optional: true })
+    await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 2, is_optional: true })
+    const view = await getDraftView(author.client, author.id, id, images)
+    expect(view).toMatchObject({ data: { labels: { slides: { optional: true }, quiz: { optional: true } } } })
+    expect(view.success && view.data.unmet).toContain('lesson_has_required')
   })
 })

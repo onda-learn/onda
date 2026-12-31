@@ -221,3 +221,20 @@ it('shows stored treasures while the learner row is locked, whether or not anoth
     await sql.end()
   }
 })
+
+it('reserves a treasure with an optional step open, and none for the optional step alone', async () => {
+  const [done, peeked, admin] = await Promise.all([newCaller(), newCaller(), newCaller({ is_admin: true })])
+  const tree = await lessonTree()
+  await update('lesson_activities', { id: tree.quizId }, { is_optional: true })
+  await publish(tree.lessonId, admin.id)
+  const course = (await insert('courses', { title: 'Voyage', status: 'published', audience: 'everyone' })).id as string
+  const lecture = await insert('lectures', { title: 'Island', course_id: course, position: 1 })
+  await insert('lecture_lessons', { lecture_id: lecture.id, course_id: course, lesson_id: tree.lessonId, position: 1 })
+  for (const [member_id, activity_id] of [
+    [done.id, tree.videoId],
+    [peeked.id, tree.quizId],
+  ])
+    await insert('activity_progress', { member_id, activity_id, lesson_id: tree.lessonId })
+  expect(await stored('course_treasures', { member_id: done.id, course_id: course })).not.toBeNull()
+  expect(await stored('course_treasures', { member_id: peeked.id, course_id: course })).toBeNull()
+})
