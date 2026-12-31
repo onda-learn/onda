@@ -4,10 +4,10 @@ type: adr
 id: ADR-0052
 template: decision-record
 version: 1.0.0
-status: proposed
+status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-30
-updated: 2026-12-30
+updated: 2026-12-31
 related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0040-course-gate.md]
 tags: [access, rls, performance]
 ---
@@ -16,7 +16,7 @@ tags: [access, rls, performance]
 
 ## Status
 
-**Proposed** on 2026-12-30.
+**Accepted** by Lưu Trọng Hiếu on 2026-12-31.
 
 It replaces the set filter in decision 2 of [ADR-0002](0002-access-and-realtime.md) and the second sentence of decision 9 of [ADR-0010](0010-member-rights.md).
 
