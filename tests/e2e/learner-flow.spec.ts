@@ -236,7 +236,7 @@ test('the video states: loading, error with Retry, save failed with Retry saving
 
   await expect(page.getByText(m('lesson.loading'))).toBeVisible()
   await expect(heading(page, SAMPLE)).toBeVisible()
-  await expect(page.getByRole('link', { name: m('shell.lessons') })).toBeVisible()
+  await expect(page.getByRole('link', { name: m('shell.course') })).toBeVisible()
 
   await player(page, 'error')
   await expect(page.getByRole('alert').filter({ hasText: m('lesson.error') })).toBeVisible()

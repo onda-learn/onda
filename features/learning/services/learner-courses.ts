@@ -44,6 +44,34 @@ export async function readProgress(client: Client, memberId: string): Promise<Re
 // The text keeps the microseconds that a Date drops.
 const byTime = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
+// The course a lesson page leads back to: the first published course that holds the lesson, as on the summary.
+// Null for a lesson in no course the member reads, and for a failed read: the page then leads to all lessons.
+export async function courseOfLesson(client: Client, lessonId: string): Promise<string | null> {
+  const holders = await readAll((from, to) =>
+    client.from('lecture_lessons').select('course_id').eq('lesson_id', lessonId).order('id').range(from, to),
+  )
+  if (holders.error) {
+    failure('lesson course', holders.error)
+    return null
+  }
+  if (holders.rows.length === 0) return null
+  const first = await client
+    .from('courses')
+    .select('id')
+    .in(
+      'id',
+      holders.rows.map((h) => h.course_id),
+    )
+    .eq('status', 'published')
+    .order('published_at')
+    .order('title')
+    .order('id')
+    .limit(1)
+    .maybeSingle()
+  if (first.error) failure('lesson course', first.error)
+  return first.data?.id ?? null
+}
+
 // The given published courses and those that hold the given lessons, the first published first, each with its lessons.
 // `otherLessons` holds the given lessons that none of these courses places.
 export async function readCourses(

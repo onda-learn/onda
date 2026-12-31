@@ -17,7 +17,7 @@ function Summary({ state }: { state: StateOf<'summary'> }) {
   const open = state === 'card' || state === 'role-play'
   const may = state === 'no-may' ? null : cardFor('summary', open ? state : 'next', 'next')
   return (
-    <LessonFrame kind="summary" state={state}>
+    <LessonFrame kind="summary" state={state} courseHref={example.course?.mapHref ?? null}>
       <LessonFinish
         {...example}
         headline={finishedCourse ? t('courseHeadline', { title: finishedCourse }) : t('headline', { title })}

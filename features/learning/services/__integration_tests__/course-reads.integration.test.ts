@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { getCourseMap } from '@/features/learning/services/course-reads'
-import { lessonContext } from '@/features/learning/services/learner-courses'
+import { courseOfLesson, lessonContext } from '@/features/learning/services/learner-courses'
 import { callers, insert, lessonTree, update, type Callers } from '@/tests/support/onda-db'
 
 let c: Callers
@@ -136,4 +136,13 @@ it('counts a lesson done with its optional step open, on the map and the list', 
   expect(r.success && r.data.map.done).toBe(1)
   const list = await lessonContext(who.client, who.id, published.lessonId)
   expect(list.success && list.data.courses.find((x) => x.id === courseId)).toMatchObject({ done: 1, total: 2 })
+})
+
+it('gives a lesson page the course that holds the lesson, and none for a lesson in no course or in a draft one', async () => {
+  const { courseId, published } = await course()
+  expect(await courseOfLesson(c.member.client, published.lessonId)).toBe(courseId)
+  const draft = await course({ status: 'draft' })
+  expect(await courseOfLesson(c.admin.client, draft.published.lessonId)).toBeNull()
+  const alone = await lessonTree({ publishedBy: c.admin.id })
+  expect(await courseOfLesson(c.member.client, alone.lessonId)).toBeNull()
 })

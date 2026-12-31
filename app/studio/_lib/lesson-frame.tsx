@@ -9,21 +9,25 @@ const leftKey = { video: 'leftVideo', slides: 'leftSlides', quiz: 'leftQuiz' } a
 export function LessonFrame({
   kind,
   state,
+  courseHref = '/studio/course-map',
   children,
 }: {
   kind: keyof typeof leftKey | 'summary'
   state: string
+  // Null for a lesson outside every course, or for one whose course is not known.
+  courseHref?: string | null
   children: React.ReactNode
 }) {
   const t = useTranslations('lesson')
   const draft = useTranslations('draft')
   const review = useTranslations('lessonReview')
+  const shell = useTranslations('shell')
   const preview = state === 'preview'
   return (
     <ScreenShell
       width={kind === 'video' ? 'media' : 'column'}
-      exitHref={preview ? '/studio/draft?state=draft-tab' : '/studio/lessons'}
-      exitLabel={preview ? draft('backToDraft') : undefined}
+      exitHref={preview ? '/studio/draft?state=draft-tab' : (courseHref ?? '/studio/lessons')}
+      exitLabel={preview ? draft('backToDraft') : courseHref ? shell('course') : undefined}
     >
       {(state === 'admin' || state === 'by-member' || state === 'not-reviewed') && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3">
