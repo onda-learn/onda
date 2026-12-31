@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.20.0
+
+- An author can make an activity optional, by hand, with Mây or through their own agent. A learner finishes the lesson without it.
+- A video counts as complete at 90% of its length. A quiz counts as complete on right answers only, with no limit on retries. Activities completed before stay complete.
+- When something is left to finish, the lesson's button names it.
+- A lesson and its summary lead back to the course that holds it.
+- A wrong answer to an optional quiz enters the daily review, even after the lesson is finished.
+- The Lessons tab and Explore load page by page and search on the server. The course review queue and My courses are paged too.
+- Large installations read lessons and courses faster.
+- Stopping Mây's reply now works when tapped right after sending.
+- Course covers show at 16:9.
+- The starter lessons carry references for Mây.
+- `onda lesson save` takes `optional` on an activity.
+
+### Upgrade notes
+
+Four database migrations are new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.20.0/docs/operator-guide/upgrade-onda.md) apply them. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.20.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+The command-line tool of 0.19.0 still works with this release. Optional activities need the installation at 0.20.0.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.19.0
 
 - An author can add up to 5 references to a draft lesson: background text that the video and the slides leave out. Mây reads them to answer learners who can open the lesson.
