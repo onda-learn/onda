@@ -75,12 +75,12 @@ async function move(
   return loadCourse(client, memberId, courseId)
 }
 
-const declined = 'The request was declined. The owner can ask again.'
+const declined = 'The request was declined. Ask again first.'
 
 // Why no waiting request can be answered.
 function unanswerable(c: Row) {
   if (c.audience === 'everyone') return 'The course is open to everyone already.'
-  if (!c.public_requested_at) return 'The owner has not asked to open this course.'
+  if (!c.public_requested_at) return 'Nobody has asked to open this course. Ask first.'
   if (c.public_declined_at) return declined
   if (c.status === 'disabled') return 'The course is disabled. Enable it first.'
   return c.status === 'published' ? null : 'The course is not published. Publish it first.'

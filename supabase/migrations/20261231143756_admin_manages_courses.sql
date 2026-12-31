@@ -18,7 +18,11 @@ drop function private.course_owner_writes();
 create function private.course_feature_mark() returns trigger
 language plpgsql set search_path = '' as $$
 begin
-  if current_user = 'authenticated' and not private.is_admin() then
+  -- A statement of its own: the service role may not run is_admin(), and one condition would check that right too.
+  if current_user <> 'authenticated' then
+    return new;
+  end if;
+  if not private.is_admin() then
     raise insufficient_privilege using message = 'only an admin features a course';
   end if;
   return new;

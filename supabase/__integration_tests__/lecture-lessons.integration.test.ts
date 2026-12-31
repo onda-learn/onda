@@ -47,8 +47,8 @@ describe('lecture_lessons: create', () => {
     }
   }
 
-  it('lets only the owner place a lesson in a lecture', async () => {
-    expect(await inserters(c, table, async () => place(await publishedLesson()))).toEqual(only('member'))
+  it('lets only the owner or an admin place a lesson in a lecture', async () => {
+    expect(await inserters(c, table, async () => place(await publishedLesson()))).toEqual(only('admin', 'member'))
   })
 
   it("takes a published lesson or the owner's shared one, and no other", async () => {
@@ -101,7 +101,7 @@ describe('lecture_lessons: read', () => {
 })
 
 describe('lecture_lessons: update', () => {
-  it('lets only the owner reorder a placement at any time', async () => {
+  it('lets only the owner or an admin reorder a placement at any time', async () => {
     expect(
       await updaters(
         c,
@@ -109,7 +109,7 @@ describe('lecture_lessons: update', () => {
         async () => ({ id: (await courseTree(await publishedLesson(), { published: true })).placementId }),
         { position: 4 },
       ),
-    ).toEqual(only('member'))
+    ).toEqual(only('admin', 'member'))
   })
 
   it('lets the owner move a placement to another lecture of the same course only', async () => {
@@ -127,12 +127,12 @@ describe('lecture_lessons: update', () => {
 })
 
 describe('lecture_lessons: delete', () => {
-  it('lets only the owner hard-delete a placement, and the lesson stays', async () => {
+  it('lets only the owner or an admin hard-delete a placement, and the lesson stays', async () => {
     expect(
       await deleters(c, table, async () => ({
         id: (await courseTree(await publishedLesson(), { published: true })).placementId,
       })),
-    ).toEqual(only('member'))
+    ).toEqual(only('admin', 'member'))
     const lessonId = await publishedLesson()
     const t = await courseTree(lessonId)
     await c.member.client.from(table).delete().eq('id', t.placementId)

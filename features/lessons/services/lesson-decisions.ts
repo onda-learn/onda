@@ -16,7 +16,8 @@ import type { Database } from '@/server/supabase/database.types'
 
 type Client = SupabaseClient<Database>
 
-const version = z.number().int().positive()
+// The database holds a version as a 32-bit integer.
+const version = z.int32().positive()
 export const approvalSchema = z.strictObject({ version })
 export const refusalSchema = z.strictObject({
   version,

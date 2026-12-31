@@ -118,10 +118,11 @@ A course arranges lessons that exist already. Write and share the lessons first.
 - Lessons can share a title. Search with more words, and show the person the lesson's link when you cannot tell two apart.
 - The cover is an illustration, a picture or nothing. `onda commands course` lists the illustrations. Send a picture with `onda file send <path> --for course_cover` and use the `id` that it prints.
 - The quiz is on at the start. A learner who finishes the course can then take it. Its questions come from the lessons.
+- The owner and an admin can both arrange a course, and the last list wins. Run `onda course show <id>` right before you arrange, also after you waited for a yes. Apply only the change that the person asked for to what came back.
 - When Onda refuses an arrangement, it names the lesson and changes nothing.
 - An arrangement of a published course changes at once for its learners. Say so before you save one.
 
-The owner changes what a course holds, and so does an admin, from Onda 0.21.0. `owned` says whether the person you help is the owner. An admin who is not the owner says yes to each change: name the course, and say that it belongs to someone else. Keep the owner's shared lessons in the list when you arrange it.
+The owner changes what a course holds, and so does an admin, from Onda 0.21.0. `owned` says whether the person you help is the owner. An admin who is not the owner says yes to each change: name the course, and say that it belongs to someone else. Keep the owner's shared lessons in the list when you arrange it. For such a course, take only `published` lessons from `onda lesson placeable`: it does not list the owner's shared ones. `onda lesson reviews` lists those that wait.
 
 ## Publish, unpublish or delete a course
 
@@ -169,7 +170,7 @@ Only for a person whose `role` in `onda session show` is `admin`. Ask first, eac
 - `onda course enable <id>` ends that. The course is then unpublished. Its owner or an admin publishes it again. It stays open to everyone and featured when it was.
 - `onda course delete <id>` works on any course for an admin.
 
-An admin also builds, publishes and shares any course, as its owner does. The sections above hold those commands.
+An admin also arranges, publishes and unpublishes any course, and decides who reads it, as its owner does. The sections above hold those commands.
 
 ## Sign out
 
