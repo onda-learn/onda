@@ -85,7 +85,7 @@ Ask the person first, each time, and name the lesson. Their yes covers that less
 
 - `onda lesson share <id>` opens the lesson to others. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
-- `onda lesson remove <id>` removes a lesson that left draft. The person removes their own shared lesson. Only an admin removes a published one, and an admin removes anyone's. Say when you ask that the link stops working for everyone, that it leaves every course, and that Onda has no way to bring it back.
+- `onda lesson remove <id>` removes a lesson that left draft. The person removes their own shared lesson. Only an admin removes a published one, and an admin removes anyone's. Say when you ask that the link stops working for everyone, that it leaves every course, that an open update of it is deleted too, and that Onda has no way to bring it back.
 - `onda lesson copy <id>` makes a new draft from a shared or published lesson that the person wrote. It needs no yes. To change the lesson itself, start an update instead. After a lost answer, run `onda lesson list` before you copy again: a repeat makes a second copy.
 
 To remove several lessons, such as all of a course, show the person the whole list by title and ask once for that list. `onda course show` gives the ids. A lesson can sit in other courses too, and Onda does not tell you which. Remove one at a time, and report each that Onda refused.

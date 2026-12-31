@@ -68,7 +68,7 @@ We will give a course one owner, keep course moves in functions, and compute the
 2. The write policies of a course, its lectures, its placements and its course members check the caller against [who manages a course](../features/courses.md#who-manages-a-course).
 3. A member never writes `status` or `audience`. One Postgres function makes each move and checks the caller's right in current rows, as for a lesson.
 4. The moves of decision 3 are the ones that [Publication and removal](../features/courses.md#publication-and-removal) and [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) define. Those pages say who may make each move.
-5. One function lets a member join a course. It writes the same row of `course_members` as an addition by the owner or an admin. It checks the [rules for course members](../features/courses.md#course-members) itself.
+5. One function lets a member join a course. It writes the same row of `course_members` as an addition by someone who [manages the course](../features/courses.md#who-manages-a-course). It checks the [rules for course members](../features/courses.md#course-members) itself.
 6. The database checks each placement against the [rules for lessons in a course](../features/courses.md#lessons-in-a-course).
 7. The service role writes every column of a course directly. The guards are column grants and policies for members.
 
