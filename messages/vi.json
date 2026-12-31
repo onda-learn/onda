@@ -60,8 +60,8 @@
     "label": "Điều hướng chính",
     "home": "Trang chủ",
     "lessons": "Bài học",
-    "review": "Ôn tập",
-    "explore": "Khám phá"
+    "explore": "Khám phá",
+    "members": "Bạn học"
   },
   "home": {
     "keepLearning": "Học tiếp",
@@ -108,6 +108,16 @@
     "notFoundTitle": "Khóa học này không có sẵn.",
     "notFoundBody": "Khóa học có thể đã bị gỡ.",
     "quiz": "Làm quiz tổng kết"
+  },
+  "members": {
+    "title": "Bạn học",
+    "you": "Bạn",
+    "treasures": "Kho báu",
+    "ocean": "Đại dương của {name}",
+    "noTreasures": "Chưa có kho báu nào.",
+    "loadError": "Chưa tải được danh sách bạn học.",
+    "notFoundTitle": "Không tìm thấy người này.",
+    "notFoundBody": "Có thể họ không còn ở trong Onda này."
   },
   "courseTreasure": {
     "long": "Lắng nghe và đặt câu hỏi để hiểu nhau hơn trong những cuộc trò chuyện hằng ngày",
@@ -250,8 +260,9 @@
   },
   "privacy": {
     "title": "Ai xem được tiến độ của bạn",
-    "mine": "Vị trí, câu trả lời, kết quả và Đại dương của tôi chỉ mình bạn xem được.",
+    "mine": "Vị trí, câu trả lời và kết quả chỉ mình bạn xem được.",
     "others": "Thành viên khác, kể cả quản trị viên, không xem được.",
+    "ocean": "Thành viên khác thấy bạn trong Bạn học, với ảnh đại diện và biệt danh, hoặc tên hiển thị nếu bạn không có biệt danh. Họ xem được rạn và kho báu bạn đã mở. Họ không xem được số sao, chuỗi ngày học, tên bài học và tên khóa học của bạn.",
     "counts": "Tác giả bài học, chủ khoá học và quản trị viên xem được có bao nhiêu thành viên đã bắt đầu và đã học xong. Họ không thấy tên ai.",
     "operator": "Người vận hành bản cài Onda này có quyền truy cập cơ sở dữ liệu nên vẫn có thể đọc.",
     "back": "Về hồ sơ"

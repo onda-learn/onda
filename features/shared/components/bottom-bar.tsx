@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
 
-export type NavItem = 'home' | 'explore' | 'lessons' | 'review'
+export type NavItem = 'home' | 'explore' | 'lessons' | 'members'
 // `base` puts the links under another path, so a mock links to mocks.
 // A screen that is no item of the bar, such as Me, passes no `current`: no item is marked.
 export type Nav = { current?: NavItem; base?: string }
@@ -23,23 +23,23 @@ const ICONS: Record<NavItem, React.ReactNode> = {
       <circle cx="4.5" cy="18" r="1" />
     </>
   ),
-  review: (
-    <>
-      <path d="M20 11a8 8 0 0 0-14.3-4.5L4 8" />
-      <path d="M4 4v4h4" />
-      <path d="M4 13a8 8 0 0 0 14.3 4.5L20 16" />
-      <path d="M20 20v-4h-4" />
-    </>
-  ),
   explore: (
     <>
       <circle cx="12" cy="12" r="8.5" />
       <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </>
   ),
+  members: (
+    <>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5" />
+      <circle cx="16.8" cy="9.5" r="2.4" />
+      <path d="M16.5 14.2c2.3.2 3.8 1.8 4.2 4.3" />
+    </>
+  ),
 }
 
-const ORDER: NavItem[] = ['home', 'explore', 'lessons', 'review']
+const ORDER: NavItem[] = ['home', 'explore', 'lessons', 'members']
 
 // The places a learner returns to (E06-REQ-10.1). Fixed to the bottom edge. The screen shell keeps its content clear of it.
 // From 761 px the same links stand in a left rail under the Onda mark (E08-REQ-25).
@@ -50,7 +50,7 @@ export function BottomBar({ current, base = '' }: Nav) {
     home: base ? `${base}/home` : '/',
     explore: `${base}/explore`,
     lessons: `${base}/lessons`,
-    review: `${base}/review`,
+    members: `${base}/members`,
   }
   return (
     <nav

@@ -51,13 +51,19 @@ export default async function Page({ searchParams }: StudioProps) {
       return (
         <ScreenShell nav={{ current: 'home', base: '/studio' }} width="wide">
           <MayCorner>{entry}</MayCorner>
-          <MyOceanView view={oceans.small} homeHref="/studio/home" avatar="turtle" displayName="Lan" />
+          <MyOceanView
+            view={oceans.small}
+            homeHref="/studio/home"
+            avatar="turtle"
+            displayName="Lan"
+            members={{ href: '/studio/members', faces: [] }}
+          />
         </ScreenShell>
       )
     }
     if (stored.behind === 'review') {
       return (
-        <ScreenShell nav={{ current: 'review', base: '/studio' }}>
+        <ScreenShell nav={{ current: 'home', base: '/studio' }}>
           <MayCorner>{entry}</MayCorner>
           <ReviewListView lessons={reviewLessons} lessonsHref="/studio/lessons" dailyHref="/studio/daily-review" />
         </ScreenShell>
@@ -88,7 +94,12 @@ export default async function Page({ searchParams }: StudioProps) {
           target={chooseKeepLearning({ courses, otherLessons }, null)}
           courses={courses}
           hasLessons
-          links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
+          links={{
+            ocean: '/studio/ocean',
+            lessons: '/studio/lessons',
+            profile: '/studio/profile',
+            reviewList: '/studio/review',
+          }}
           may={entry}
         />
       </ScreenShell>
@@ -112,7 +123,12 @@ export default async function Page({ searchParams }: StudioProps) {
           target={chooseKeepLearning({ courses, otherLessons }, null)}
           courses={courses}
           hasLessons
-          links={{ ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }}
+          links={{
+            ocean: '/studio/ocean',
+            lessons: '/studio/lessons',
+            profile: '/studio/profile',
+            reviewList: '/studio/review',
+          }}
           may={<MockHomeMay key={state} defaultOpen items={items} status={status} />}
         />
       </ScreenShell>

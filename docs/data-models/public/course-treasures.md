@@ -3,8 +3,8 @@ title: "public.course_treasures"
 type: data-model
 status: draft
 created: 2026-12-25
-updated: 2026-12-25
-related: [README.md, members.md, courses.md, activity-progress.md, ../../features/my-ocean.md]
+updated: 2027-01-01
+related: [README.md, ../../adr/0053-member-ocean-functions.md, members.md, courses.md, activity-progress.md, ../../features/my-ocean.md]
 tags: [data-model, learning, rewards]
 ---
 
@@ -33,10 +33,21 @@ One [treasure](../../features/my-ocean.md#course-treasures) reserved for a learn
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Server | On completion through progress, course edits or access changes. Also at upgrade or on recovery. |
-| **Read** | Active member | Own rows only. Only the collection function returns course details and revealed items. |
+| **Read** | Active member | Own rows only. Only the functions below return revealed items. |
 | **Update** | Server | Set the caller's first opening time once through `open_course_treasure`. |
 | **Delete** | Never | Permanent record. |
 
+## Functions
+
+| Function | Returns | Caller |
+| :--- | :--- | :--- |
+| `my_course_treasures` | The caller's treasures, with the course where they can still read it | Active member |
+| `open_course_treasure` | The item, after setting its first opening time | The learner |
+| `member_list` | Each active member with a name: place, id, name, avatar and the 16 newest opened items | Active member |
+| `member_ocean` | One active member: name, avatar, the number of finished lessons and every opened item | Active member |
+
 ## Notes
+
+`member_list` and `member_ocean` return no date, no course and no unopened treasure ([ADR-0053](../../adr/0053-member-ocean-functions.md)).
 
 `my_course_treasures` returns the course id and title only for a published course the caller can still read. The chest id stays available after access ends.

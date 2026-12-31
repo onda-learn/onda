@@ -191,7 +191,7 @@ Run these checks on the pilot installation with an admin and an invited member. 
 
 V1 excludes mandatory assignments, deadlines and required completion. Learning groups, Living Lessons and personal goals remembered across subjects remain future options.
 
-A shared ocean for the organization is an idea for later exploration.
+One common ocean for the organization is an idea for later exploration. Members can visit each other's ocean through story 6.5.
 
 Organization charts, workforce skill inventories and general knowledge management fall outside Onda's purpose.
 
@@ -352,7 +352,7 @@ Start with standalone learning (E01). Include course activity when course naviga
 Check that a learner can explain what changed in their reef and distinguish a streak bonus from a lesson reward.
 Supports voluntary return (OKR-1). Use the [behavioral design guide](../../../docs/research/02-behavioral-science/behavioral-design-guide.md) to check for pressure after a break.
 
-Saved for this epic: [ASSUMPTION: Start with one private reef. The first completed lesson adds coral. Later learning adds visible growth. A break leaves the reef intact, even if a streak ends.]
+Saved for this epic: [ASSUMPTION: Start with one reef. The first completed lesson adds coral. Later learning adds visible growth. A break leaves the reef intact, even if a streak ends.]
 
 During the My Ocean trial, ask returning learners what they remember learning when they look at the reef. Track independent application separately.
 
@@ -460,7 +460,7 @@ In scope:
 - **Featured courses.** Admins can [feature courses](../../../docs/features/courses.md#featured-courses) for discovery on Home and in Explore. The starter loader features new courses.
 - **Explore.** A new tab lists every course the member can read as cover cards, finished ones included, with a search by title. Owners can upload a cover or choose from 24 images.
 - **Lessons tab.** One searchable list of every lesson the member can read. Each lesson names its courses.
-- **Navigation.** The bar holds Home, Explore, Lessons and Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
+- **Navigation.** The bar holds Home, Explore, Lessons and People. Home always links to Review. The home greeting opens Me, and shows the learner on the left and Mây on the right.
 
 Groups, deadlines, required completion and reminders are out of scope. The screens to manage a course belong to the next initiative.
 Check that an unpublished course and its lessons disappear for every member, and that their progress returns when it is published again. Check that a member who is not invited finds an invited course nowhere: the home page, the Lessons tab, its link, a link to one of its lessons, the daily review and Mây. Check that a learner with two hundred readable courses sees their own courses and up to eight other featured courses on Home. Explore lists all two hundred once.

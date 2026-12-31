@@ -250,6 +250,11 @@ const defs = {
       'may',
     ],
   },
+  members: { title: 'Members', states: ['many', 'few', 'long', 'alone', 'error'] },
+  'member-ocean': {
+    title: "Another member's ocean",
+    states: ['treasures', 'new-member', 'large', 'long-name', 'not-found'],
+  },
   review: {
     title: 'Review',
     states: ['question', 'earlier', 'checked', 'empty', 'list', 'due', 'not-answered', 'may'],

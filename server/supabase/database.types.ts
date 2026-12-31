@@ -868,6 +868,16 @@ isOneToOne: false
               "author_name": string,"id": string,"is_update": boolean,"shared_at": string,"title": string
             }[]
                            },
+"member_list":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar": string,"id": string,"items": (number)[],"name": string,"place": number
+            }[]
+                           },
+"member_ocean":
+{ Args: { "p_member": string }; Returns: {
+              "avatar": string,"items": (number)[],"name": string,"pieces": number
+            }[]
+                           },
 "my_course_treasures":
 { Args: { "p_lesson"?: string }; Returns: {
               "course_id": string,"created_at": string,"id": string,"item": number,"opened_at": string,"title": string

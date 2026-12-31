@@ -11,7 +11,12 @@ import { myCourses, featured } from './_data/my-courses'
 import { longCourses, longName } from './_data/long-names'
 import { reefTreasures } from '../ocean/_data/discoveries'
 
-const links = { ocean: '/studio/ocean', lessons: '/studio/lessons', profile: '/studio/profile' }
+const links = {
+  ocean: '/studio/ocean',
+  lessons: '/studio/lessons',
+  profile: '/studio/profile',
+  reviewList: '/studio/review',
+}
 
 // The home page. The first four states differ by greeting; the others change what the card and the row hold.
 // `reef-failed` is the reef read failing.

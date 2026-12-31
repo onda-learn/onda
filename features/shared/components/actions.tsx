@@ -46,6 +46,9 @@ function Action({
 // One prominent action per view.
 export const PrimaryAction = (p: ActionProps) => <Action {...p} />
 
+// A second destination that must stay easy to find beside the primary action.
+export const SecondaryAction = (p: ActionProps) => <Action {...p} variant="secondary" />
+
 // The quieter exit or side action.
 export const QuietAction = (p: ActionProps) => <Action {...p} variant="quiet" size="compact" />
 

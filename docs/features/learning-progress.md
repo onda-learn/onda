@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-31
+updated: 2027-01-01
 description: "How a learner moves through a lesson, gets feedback, what the summary leads to, and how they resume and review."
 audience: [learner, admin]
 shipped: true
@@ -118,7 +118,7 @@ A learner can learn a finished lesson again at any time.
 
 ## Who sees learning
 
-Only the learner can see their position, answers, results and My Ocean. Other members, including admins, cannot view them. An author and a course owner get [counts](#counts) only. The installation operator has database access and could read every record. The privacy page, linked from the profile, tells learners this and names the counts.
+Only the learner can see their position, answers and results. Other members, including admins, cannot view them. [My Ocean](my-ocean.md#who-can-see-it) says what others see of a reef and its treasures. An author and a course owner get [counts](#counts) only. The installation operator has database access and could read every record. The privacy page, linked from the profile, tells learners this and names the counts.
 
 ### Counts
 

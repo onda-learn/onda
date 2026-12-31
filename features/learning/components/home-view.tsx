@@ -10,10 +10,10 @@ import { HomeReef } from '@/features/ocean/components/home-reef'
 import type { OceanView } from '@/features/ocean/services/build-ocean-view'
 import type { TreasureId } from '@/features/ocean/services/treasures'
 import { greetingKey } from '@/features/ocean/services/greeting-key'
-import { QuietAction } from '@/features/shared/components/actions'
+import { QuietAction, SecondaryAction } from '@/features/shared/components/actions'
 
 // `review` is set only while items wait: it is the offer of today's review.
-export type HomeLinks = { ocean: string; lessons: string; profile: string; review?: string }
+export type HomeLinks = { ocean: string; lessons: string; profile: string; review?: string; reviewList: string }
 
 // The learner's first screen answers one question, "what do I learn today?" (E06-REQ-08): a greeting from Mây,
 // the reef and one keep-learning card, then the courses. The full lesson list lives on its own tab (E06-REQ-09.2).
@@ -51,6 +51,7 @@ export function HomeView({
   chest?: WaitingChest
 }) {
   const oceanText = useTranslations('ocean')
+  const reviewText = useTranslations('review')
   return (
     <div className="wide:grid wide:grid-cols-[58fr_42fr] wide:items-start wide:gap-x-10">
       <HomeGreeting
@@ -74,6 +75,9 @@ export function HomeView({
       )}
       <KeepLearningCard target={target} hasLessons={hasLessons} lessonsHref={links.lessons} />
       {links.review && <ReviewInvite href={links.review} />}
+      <div className="mb-6 wide:col-start-2">
+        <SecondaryAction href={links.reviewList}>{reviewText('tag')}</SecondaryAction>
+      </div>
       {share && <div className="mb-2 wide:col-start-2">{share}</div>}
       <CourseRow courses={courses} heading="courses" />
       {featured && <CourseRow courses={featured} heading="featured" />}

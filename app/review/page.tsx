@@ -15,7 +15,7 @@ export default async function Page() {
     // A failed read of today's session leaves out the invitation; the list stands.
     const hasDaily = daily.success && daily.data.length > 0
     return (
-      <ScreenShell nav={{ current: 'review' }}>
+      <ScreenShell nav={{ current: 'home' }}>
         <MayEntry from="review" />
         {review.data.length === 0 && !hasDaily ? (
           <ReviewEmptyView lessonsHref="/lessons" />
