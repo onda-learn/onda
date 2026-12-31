@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-25
-updated: 2026-12-28
+updated: 2026-12-31
 related: [README.md, 0043-course-quiz-draw.md, 0012-lesson-version-and-lock.md, 0016-json-for-kind-content.md, 0050-lesson-updates.md, ../features/lesson-activities.md, ../features/courses.md, ../features/learning-progress.md, ../data-models/public/lesson-activities.md, ../data-models/public/question-attempts.md]
 tags: [quiz, lessons, courses]
 ---
@@ -47,7 +47,7 @@ We will keep the draw in the link, for a Quiz in a lesson and for the course qui
 2. The server orders the questions of a Quiz by a hash of that UUID and the question id. It takes the first ones, as many as the Quiz asks.
 3. The number is an optional field of the Quiz's [`content`](../data-models/public/lesson-activities.md#content-shape). The code reads an absent number as the default, so no published lesson is rewritten.
 4. An answer is an ordinary row of [`question_attempts`](../data-models/public/question-attempts.md). It does not record the draw.
-5. The server decides that a Quiz is [complete](../features/learning-progress.md#when-an-activity-counts-as-complete) from the attempts alone, not from the draw.
+5. The server decides whether a Quiz is [complete](../features/learning-progress.md#when-an-activity-counts-as-complete). The draw plays no part in it.
 
 ## Consequences
 

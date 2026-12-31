@@ -113,6 +113,7 @@ const defs = {
       'admin',
       'left',
       'watched',
+      'no-quiz-video-left',
     ],
   },
   slides: {

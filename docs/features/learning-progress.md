@@ -25,7 +25,7 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | A video ends just before a quiz | Open the first question immediately. |
 | A video ends before another video | Offer to play the next video. |
-| Nothing follows, but an activity is incomplete | The button to go on names it: finish the video, the slides or the quiz. A video that plays to its end leads there by itself, and Onda says why there. |
+| Nothing follows, but an activity is incomplete | The button to go on names it: finish the video, the slides or the quiz. A video that is all that is left offers no such button until it counts as complete. A video that plays to its end leads there by itself, and Onda says why there. |
 | The learner finishes an activity they had skipped | Lead to the next incomplete activity. A quiz they already completed does not open again. |
 | Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
 | The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |

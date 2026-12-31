@@ -128,7 +128,7 @@ export default async function Page({ params, searchParams }: Props) {
     )
 
     if (activity.kind === 'video') {
-      // The manual action opens the next quiz, or the next activity when no quiz follows (E01-REQ-07.1). A quiz still
+      // The manual action opens the next quiz, or goes on when no quiz follows (E01-REQ-07.1). A quiz still
       // open comes first, so a finished one does not hide it.
       const quizzes = view.activities.filter((a, i) => i >= pos && a.kind === 'quiz')
       const openQuiz = quizzes.find((a) => !done.has(a.id))
@@ -150,9 +150,9 @@ export default async function Page({ params, searchParams }: Props) {
             signed={upload.success}
             activityId={activity.id}
             captions={await getCaptions(client, activity.id)}
-            quizHref={nextQuiz ? at(nextQuiz.position) : nextHref}
+            quizHref={nextQuiz && at(nextQuiz.position)}
             nextHref={nextHref}
-            left={whatIsLeft(true)}
+            finish={{ complete: whatIsLeft(true), incomplete: whatIsLeft(done.has(activity.id)) }}
             nextIsVideo={next.kind === 'activity' && view.activities[next.position - 1]?.kind === 'video'}
             quizDone={!done.has(activity.id) && quizzes.length > 0 && !openQuiz}
             reviewHref={from === 'review' ? '/review/daily' : undefined}

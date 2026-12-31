@@ -326,6 +326,7 @@ it.each([
   [Quiz, 'correct-quiz-left', en.lesson.finishQuiz, '/studio/summary', true],
   [Slides, 'video-left', en.lesson.finishVideo, '/studio/summary', true],
   [Video, 'watched', en.quiz.continue, '/studio/summary', true],
+  [Video, 'no-quiz-video-left', en.lesson.finishVideo, '/studio/summary', true],
 ] as const)('%#: the %s state names what is left, or leads on', async (page, state, label, href, main) => {
   const found = stateLink(await render(page, state), href)
   expect(found).toContain(label)

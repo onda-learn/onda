@@ -26,18 +26,22 @@ type Props = {
   signed?: boolean
   activityId: string
   captions: Captions
-  quizHref: string
+  // Undefined when no quiz follows.
+  quizHref?: string
   // Where the activity after this one is. A video that ends before a quiz opens it at once;
   // before another video it offers to play it (E01-REQ-05.1, 06.1).
   nextHref: string
   nextIsVideo: boolean
-  // What is left once this video is complete, when the summary is next.
-  left?: Left
+  // What is left once this video is complete, and while it is not, when the summary is next.
+  finish?: { complete?: Left; incomplete?: Left }
   // Every quiz after this video is complete and the video is not.
   quizDone?: boolean
   // Set when the learner came from the daily review.
   reviewHref?: string
 }
+
+// The playback time arrives several times a second, so a failed save at 90% waits before the next one.
+const SAVE_AGAIN_MS = 10_000
 
 async function saveCompletion(activityId: string): Promise<Result<{ saved: boolean }>> {
   try {
@@ -57,18 +61,18 @@ export function LessonVideoActivity({
   nextHref: nextHrefNow,
   nextIsVideo: nextIsVideoNow,
   quizDone: quizDoneNow,
-  left: leftNow,
+  finish: finishNow,
   reviewHref,
 }: Props) {
   // They stay as they were when the video opened: the page can render again after the save at 90%, as a repeat.
-  const [{ quizHref, nextHref, nextIsVideo, quizDone, left }] = useState({
+  const [{ quizHref, nextHref, nextIsVideo, quizDone, finish: whatIsLeft }] = useState({
     quizHref: quizHrefNow,
     nextHref: nextHrefNow,
     nextIsVideo: nextIsVideoNow,
     quizDone: quizDoneNow,
-    left: leftNow,
+    finish: finishNow,
   })
-  // The one save at 90%, and whether the server confirmed it.
+  // The save at 90%, and whether the server confirmed it.
   const early = useRef<Promise<boolean> | null>(null)
   const [watched, setWatched] = useState(false)
   const router = useRouter()
@@ -123,7 +127,7 @@ export function LessonVideoActivity({
     else router.push(nextHref)
   }, [activityId, nextHref, nextIsVideo, router, leave])
 
-  // At 90% the video counts, silently, and plays on. A failed save waits for the end.
+  // At 90% the video counts, silently, and plays on. A failed save is sent again as the video plays, and at its end.
   const { onTime: captionTime } = caption
   const onTime = useCallback(
     (seconds: number, duration?: number) => {
@@ -131,6 +135,7 @@ export function LessonVideoActivity({
       if (early.current || !watchedEnough(seconds, duration)) return
       early.current = saveCompletion(activityId).then((saved) => {
         if (saved.success) setWatched(true)
+        else setTimeout(() => (early.current = null), SAVE_AGAIN_MS)
         return saved.success
       })
     },
@@ -164,7 +169,7 @@ export function LessonVideoActivity({
       quizHref={quizHref}
       quizDone={quizDone}
       watched={watched}
-      left={left}
+      left={watched ? whatIsLeft?.complete : whatIsLeft?.incomplete}
       playNextHref={nextHref}
       reviewHref={reviewHref}
       captions={captionArea}

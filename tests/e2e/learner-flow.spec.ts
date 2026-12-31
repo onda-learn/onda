@@ -480,6 +480,55 @@ test('a video watched to 90% names the other video still to finish', async ({ pa
   await expect(page).toHaveURL(new RegExp(`/lessons/${id}/1\\?left=1$`))
 })
 
+test('a video with no quiz after it never offers one, and names the video still to finish', async ({ page }) => {
+  const who = await newMember()
+  const { id } = await twoVideoLesson({ quizFirst: true })
+  await insert('activity_progress', { member_id: who.id, lesson_id: id, activity_id: await activityAt(id, 1) })
+  await signInAs(page, who)
+  const toQuiz = page.getByRole('link', { name: m('lesson.startQuiz') })
+  const finishVideo = page.getByRole('link', { name: m('lesson.finishVideo') })
+  const onward = page.getByRole('link', { name: m('quiz.continue') })
+
+  await page.goto(`/lessons/${id}/3`)
+  await player(page, 'time', 90, 100)
+  await expect(finishVideo).toBeVisible()
+  await expect(toQuiz).toHaveCount(0)
+  await finishVideo.click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/2\\?left=1$`))
+
+  // This video is all that is left: nothing leads on until it counts.
+  await player(page, 'ready')
+  await expect(page.getByText(m('lesson.loading'))).toHaveCount(0)
+  await expect(toQuiz.or(finishVideo).or(onward)).toHaveCount(0)
+  await player(page, 'time', 90, 100)
+  await onward.click()
+  await expect(page).toHaveURL(new RegExp(`/lessons/${id}/summary$`))
+})
+
+test('a failed save at 90% is sent again while the video plays', async ({ page }) => {
+  const who = await newMember()
+  const { id } = await twoVideoLesson()
+  await signInAs(page, who)
+  await page.clock.install()
+  await page.goto(`/lessons/${id}/1`)
+  let sent = 0
+  await page.route('**/*', (route) => {
+    if (!isAction(route.request())) return route.continue()
+    sent++
+    return route.abort()
+  })
+  await player(page, 'time', 90, 100)
+  await expect.poll(() => sent).toBe(1)
+  await player(page, 'time', 91, 100)
+  expect(sent).toBe(1)
+  await page.unroute('**/*')
+  await expect(async () => {
+    await page.clock.fastForward(11_000)
+    await player(page, 'time', 95, 100)
+    expect(await progressOf(who.id)).toHaveLength(1)
+  }).toPass()
+})
+
 // Only a right answer completes a quiz: a wrong one keeps the learner on it until each question asked is right.
 test('a wrong answer does not complete the quiz; right answers lead to the summary', async ({ page }) => {
   const who = await newMember()
@@ -572,13 +621,24 @@ async function twoQuestionLesson() {
   return { id }
 }
 
-// Two videos then a quiz, published, for the video-to-video offer.
-async function twoVideoLesson() {
+// Two videos then a quiz, published, for the video-to-video offer. `quizFirst` puts the quiz before them.
+async function twoVideoLesson({ quizFirst = false } = {}) {
   const admin = await service.from('members').select('id').eq('is_admin', true).limit(1).single()
   const id = await draftLesson({ title: `Two videos ${crypto.randomUUID().slice(0, 6)}` })
-  await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 1, content: videoContent })
-  await insert('lesson_activities', { lesson_id: id, kind: 'video', position: 2, content: videoContent })
-  const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: 3 })).id as string
+  await insert('lesson_activities', {
+    lesson_id: id,
+    kind: 'video',
+    position: quizFirst ? 2 : 1,
+    content: videoContent,
+  })
+  await insert('lesson_activities', {
+    lesson_id: id,
+    kind: 'video',
+    position: quizFirst ? 3 : 2,
+    content: videoContent,
+  })
+  const quiz = (await insert('lesson_activities', { lesson_id: id, kind: 'quiz', position: quizFirst ? 1 : 3 }))
+    .id as string
   const [a, b] = [crypto.randomUUID(), crypto.randomUUID()]
   const q = (
     await insert('quiz_questions', {
