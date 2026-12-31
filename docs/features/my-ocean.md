@@ -70,6 +70,7 @@ A lesson completes when its last required activity does, under the [progress rul
 
 ## Who can see it
 
+- Every active member can see the avatar and the [name](#people) of every other active member.
 - Every active member can see the reef and the opened treasures of every other active member. There is no setting for this.
 - Only the learner sees their stars, their streak, their unopened chests and the date of each treasure. An admin sees no more than any other member.
 - A visitor sees no lesson name and no course name.

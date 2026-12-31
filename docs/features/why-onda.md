@@ -42,7 +42,7 @@ Learning is the learner's own choice, so a break is not a debt. Stars and the re
 
 ### Members visit each other's ocean
 
-Learning is easier to enjoy beside other people. Members can see who else learns and visit their reef and treasures. The list puts the largest collection first. It gives nobody a rank, because Onda is not a contest. This is the author's belief, and it is untested. See [People](my-ocean.md#people).
+Learning is easier to enjoy beside other people. So members can visit each other. Onda is still not a contest with colleagues, and nobody has to keep up. This is the author's belief, and it is untested. [People](my-ocean.md#people) holds the rules.
 
 ### Mây asks before it answers a quiz
 

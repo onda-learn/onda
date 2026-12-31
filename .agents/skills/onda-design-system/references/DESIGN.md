@@ -9,6 +9,8 @@ colors:
   primary: '#5849DC'
   primary-foreground: '#FFFFFF'
   primary-edge: '#3930A7'
+  secondary: '#DCD6FF'
+  secondary-foreground: '#3930A7'
   disabled: '#E8EBF7'
   disabled-foreground: '#5C6486'
   border: '#DFE4F1'

@@ -19,6 +19,7 @@
   --color-selected: #f2f0ff;
   --color-selected-line: #7061ee;
   --color-selected-lip: #b8adff;
+  --color-secondary-fill: #dcd6ff;
   --color-tile: #f1f3fc;
   --color-tile-ink: #586184;
   --color-progress: #1bc3a9;
@@ -119,7 +120,7 @@
   --popover-foreground: var(--color-ink);
   --primary: var(--color-primary);
   --primary-foreground: #ffffff;
-  --secondary: #dcd6ff;
+  --secondary: var(--color-secondary-fill);
   --secondary-foreground: var(--color-primary-edge);
   --muted: var(--color-tile);
   --muted-foreground: var(--color-muted);

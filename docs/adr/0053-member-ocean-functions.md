@@ -22,7 +22,7 @@ Decision 11 of [ADR-0010](0010-member-rights.md) stays: no policy lets a member 
 
 ## Context
 
-[People](../features/my-ocean.md#people) shows each member's name, avatar, reef and opened treasures to the others. The policies of `members`, `course_treasures` and `activity_progress` return a member's own rows only.
+[People](../features/my-ocean.md#people) shows members to each other. The policies of `members`, `course_treasures` and `activity_progress` return a member's own rows only.
 
 - A reef is derived from progress rows. Those rows also hold the lesson and the time of each step.
 - A treasure row holds the course and the date.
