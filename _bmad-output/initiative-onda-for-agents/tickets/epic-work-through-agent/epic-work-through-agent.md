@@ -151,6 +151,12 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - **E14-REQ-88 — Disable:** WHEN an admin's tool disables a published or an unpublished course with a note of 1 to 500 characters, the API shall disable it.
 - **E14-REQ-89 — Enable:** WHEN an admin's tool enables a disabled course, the API shall set it to unpublished.
 - **E14-REQ-90 — Not an admin:** IF a tool asks for an admin task and its member is no admin, THEN the API shall refuse it.
+- **E14-REQ-98 — Any course:** WHEN an admin's tool does an owner's task on a course of someone else, the API shall do it as for the owner, and the owner shall stay the owner.
+- **E14-REQ-99 — Owner's lessons:** IF anyone places a shared lesson that the course's owner did not write, THEN the API shall refuse the arrangement.
+- **E14-REQ-100 — Reviews:** WHEN an admin's tool asks, the API shall list the lessons and updates that wait for review and return every part of one.
+- **E14-REQ-101 — Decide:** WHEN an admin's tool approves or declines the version that it read, the API shall store the decision. IF the lesson changed since, THEN the API shall refuse it.
+- **E14-REQ-102 — Remove a lesson:** WHEN a tool removes a lesson, the API shall apply the rule of [Removing a lesson](../../../../docs/features/lesson-publication.md#removing-a-lesson).
+- **E14-REQ-103 — Copy a lesson:** WHEN an author's tool copies their shared or published lesson, the API shall make a new draft of it.
 - **E14-REQ-91 (OKR-9) — Operator guide:** The operator guide shall hold no course task that needs a database edit.
 
 ## Story Coverage Matrix
@@ -162,7 +168,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 | **3** | An author adds a private video file through their agent | E14-REQ-53, E14-REQ-54, E14-REQ-56 | INV-12, INV-15 | OKR-9 |
 | **4** | An owner builds and publishes a course through their agent | E14-REQ-61, E14-REQ-62, E14-REQ-63, E14-REQ-64, E14-REQ-65, E14-REQ-66, E14-REQ-67, E14-REQ-68, E14-REQ-69, E14-REQ-70, E14-REQ-71, E14-REQ-72, E14-REQ-73, E14-REQ-74, E14-REQ-75, E14-REQ-76, E14-REQ-93, E14-REQ-77, E14-REQ-78, E14-REQ-79, E14-REQ-92 | INV-11, INV-12, INV-15, INV-16 | OKR-8, OKR-9 |
 | **5** | An owner decides who reads their course through their agent | E14-REQ-80, E14-REQ-81, E14-REQ-82, E14-REQ-83, E14-REQ-94, E14-REQ-95, E14-REQ-96 | INV-12, INV-15 | OKR-9 |
-| **6** | An admin manages any course through their agent | E14-REQ-84, E14-REQ-85, E14-REQ-86, E14-REQ-87, E14-REQ-88, E14-REQ-89, E14-REQ-90, E14-REQ-91 | INV-12, INV-15 | OKR-9 |
+| **6** | An admin manages any course through their agent | E14-REQ-84, E14-REQ-85, E14-REQ-86, E14-REQ-87, E14-REQ-88, E14-REQ-89, E14-REQ-90, E14-REQ-91, E14-REQ-98, E14-REQ-99, E14-REQ-100, E14-REQ-101, E14-REQ-102, E14-REQ-103 | INV-12, INV-15 | OKR-9 |
 
 ## Done when
 
@@ -178,8 +184,6 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - Non-goal: a way for a member to see or end a tool's access from Onda (OQ-20).
 - Non-goal: an MCP server, a keychain of the operating system for the tokens, and a link that carries the pairing code.
 - Non-goal: trying a draft as a learner through the tool. The author tries it on the learner screens.
-- Non-goal: review of a shared lesson. An admin reviews on the screens as today.
-- Non-goal: copying a lesson and removing a shared or published one. Both stay on the screens.
 - Non-goal: a picture or a transcript that Onda generates, flashcard media and supporting documents.
 - Non-goal: the counts of members who started and finished a course. Reports come later.
 - Non-goal: a group of members, and a screen for any course task.
@@ -212,6 +216,7 @@ The [PRD](../../prd-onda-for-agents/prd-onda-for-agents.md#okrs) holds the bands
 - Decision (2026-12-26): The maintainer decided that the author chooses the lesson's language when they create or change a draft. The interface language is the fallback (E14-REQ-60).
 - Decision (2026-12-26): The maintainer decided that the owner searches members by name or email and chooses one from the list (E14-REQ-96).
 - Decision (2026-12-26): The tool never goes past a business rule. An admin opens a course only after its owner asked, as the courses page says. The row of Manage a course is corrected.
+- Decision (2026-12-31): The maintainer decided that an admin does every task of a course's owner on any course, and that review, removal and copy of a lesson work through the tool (E14-REQ-98 to E14-REQ-103).
 - Dropped: E14-REQ-22, the check of the session end on a hosted sign-in service. The maintainer decided on 2026-12-26 that the organization that runs Onda checks its own sign-in service. The project tests on the local stack.
 - Assumption: How Onda counts five wrong entries (E14-REQ-06), the limit of E14-REQ-10 and the limits of a video file are set by the `arch-epic`.
 - Assumption: Captions in other languages, the course description and deleting a course are in scope. The counts are not.

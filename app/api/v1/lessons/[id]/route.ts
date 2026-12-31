@@ -1,4 +1,4 @@
-import { deleteLesson, readLesson, saveLesson } from '@/features/lessons/services/lesson-document'
+import { deleteLesson, saveLesson, showLesson } from '@/features/lessons/services/lesson-document'
 import { memberFromRequest } from '@/server/api/member-from-request'
 import { readBody } from '@/server/api/read-body'
 import { answer } from '@/server/api/respond'
@@ -12,7 +12,7 @@ export async function GET(request: Request, { params }: Context) {
   return answer(async () => {
     const member = await memberFromRequest(request)
     if (!member.success) return member
-    return readLesson(member.data.client, member.data.memberId, (await params).id, imageFactsOfContents)
+    return showLesson(member.data.client, member.data.memberId, (await params).id, imageFactsOfContents)
   })
 }
 

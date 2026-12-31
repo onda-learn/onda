@@ -154,6 +154,11 @@ describe('commands', () => {
       'lesson share',
       'lesson update',
       'lesson delete',
+      'lesson remove',
+      'lesson copy',
+      'lesson reviews',
+      'lesson approve',
+      'lesson decline',
       'lesson placeable',
       'course list',
       'course show',
@@ -178,7 +183,15 @@ describe('commands', () => {
       'file send',
     ])
     for (const command of list) {
-      const since = command.name === 'lesson update' ? '0.17.0' : '0.13.0'
+      const newer: Record<string, string> = {
+        'lesson update': '0.17.0',
+        'lesson remove': '0.21.0',
+        'lesson copy': '0.21.0',
+        'lesson reviews': '0.21.0',
+        'lesson approve': '0.21.0',
+        'lesson decline': '0.21.0',
+      }
+      const since = newer[command.name] ?? '0.13.0'
       expect(command).toMatchObject({ summary: expect.any(String), since })
       expect(command.arguments).toBeInstanceOf(Array)
       expect(command.options).toBeInstanceOf(Array)
@@ -994,6 +1007,50 @@ describe('lesson', () => {
 
     one.routes['GET /api/health'] = () => ({ body: { version: '0.16.0', database: 'current' } })
     expect((await onda('lesson', 'update', 'l1')).out.message).toContain('0.17.0')
+  })
+
+  const current: Route = () => ({ body: { version: '0.21.0', database: 'current' } })
+
+  it.each([
+    [['remove', 'l1'], 'POST /api/v1/lessons/l1/remove', {}],
+    [['copy', 'l1'], 'POST /api/v1/lessons/l1/copy', {}],
+    [['reviews'], 'GET /api/v1/reviews', undefined],
+    [['approve', 'l1', '--version', '3'], 'POST /api/v1/lessons/l1/approve', { version: 3 }],
+    [
+      ['decline', 'l1', '--version', '12', '--note', 'Add a source'],
+      'POST /api/v1/lessons/l1/decline',
+      { version: 12, note: 'Add a source' },
+    ],
+  ])('%j calls one operation of Onda 0.21.0', async (args, route, body) => {
+    const one = await signedIn({ 'GET /api/health': current, [route]: () => data({ done: true }) })
+    const { code, out } = await onda('lesson', ...args)
+    expect([code, out]).toEqual([0, { done: true }])
+    expect(calls(one).map((s) => [`${s.method} ${s.path}`, s.body])).toEqual([[route, body]])
+
+    one.routes['GET /api/health'] = () => ({ body: { version: '0.20.0', database: 'current' } })
+    const old = await onda('lesson', ...args)
+    expect(old.code).toBe(3)
+    expect(old.out.message).toContain('0.21.0')
+    expect(calls(one)).toHaveLength(1)
+  })
+
+  it.each([
+    [['approve', 'l1'], 'lesson approve needs --version <n>.'],
+    [['decline', 'l1', '--note', 'No'], 'lesson decline needs --version <n>.'],
+    [['decline', 'l1', '--version', '1'], 'lesson decline needs --note <text>.'],
+    ...['abc', '0', '1.5'].flatMap((version) => [
+      [['approve', 'l1', '--version', version], 'lesson approve needs --version to be a positive whole number.'],
+      [
+        ['decline', 'l1', '--version', version, '--note', 'No'],
+        'lesson decline needs --version to be a positive whole number.',
+      ],
+    ]),
+  ] as [string[], string][])('refuses %j before any request', async (args, message) => {
+    const one = await signedIn({ 'GET /api/health': current })
+    const { code, out } = await onda('lesson', ...args)
+    expect(code).toBe(1)
+    expect(out).toMatchObject({ error: 'usage', message })
+    expect(one.seen).toEqual([])
   })
 
   it('saves the input, with the text of a named file', async () => {

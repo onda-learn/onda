@@ -337,20 +337,26 @@ describe('courses.status and audience', () => {
 })
 
 describe('course_members', () => {
-  it('lets the owner add and soft-delete a member, and no one else', async () => {
+  it('lets the owner or an admin add and soft-delete a member, and no one else', async () => {
     const courseId = await newCourse('invited', 'published', false)
     const row = { id: crypto.randomUUID(), course_id: courseId, member_id: other.id }
-    for (const who of [other, admin]) await who.client.from('course_members').insert(row)
+    await other.client.from('course_members').insert(row)
     expect(await stored('course_members', { id: row.id })).toBeNull()
     expect(await errorCode(owner.client.from('course_members').insert(row))).toBeNull()
     expect(await stored('course_members', { id: row.id })).toMatchObject({ created_by: owner.id })
-    for (const who of [other, admin])
-      await who.client.from('course_members').update({ is_deleted: true }).eq('id', row.id)
+    await other.client.from('course_members').update({ is_deleted: true }).eq('id', row.id)
     expect(await stored('course_members', { id: row.id })).toMatchObject({ is_deleted: false })
     await owner.client.from('course_members').update({ is_deleted: true }).eq('id', row.id)
     expect(await stored('course_members', { id: row.id })).toMatchObject({ is_deleted: true, deleted_by: owner.id })
     await owner.client.from('course_members').delete().eq('id', row.id)
     expect(await stored('course_members', { id: row.id })).not.toBeNull()
+
+    const byAdmin = { id: crypto.randomUUID(), course_id: courseId, member_id: other.id }
+    expect(await errorCode(admin.client.from('course_members').insert(byAdmin))).toBeNull()
+    expect(await errorCode(admin.client.from('course_members').update({ is_deleted: true }).eq('id', byAdmin.id))).toBe(
+      null,
+    )
+    expect(await stored('course_members', { id: byAdmin.id })).toMatchObject({ is_deleted: true, deleted_by: admin.id })
   })
 
   it('shows a member their own row, and the owner and an admin every live row', async () => {
@@ -491,13 +497,14 @@ describe('the course cover', () => {
   })
 })
 
-it('reserves featuring for admins and cover presets for owners', async () => {
+it('reserves featuring for admins and cover presets for owners and admins', async () => {
   const id = await newCourse('everyone', 'published', false)
   const change = (who: Caller, patch: Record<string, unknown>) =>
     who.client.from('courses').update(patch).eq('id', id).select('is_featured, cover_preset').single()
   expect((await change(owner, { is_featured: true })).error?.code).toBe('42501')
   expect((await change(admin, { is_featured: true })).data?.is_featured).toBe(true)
-  expect((await change(admin, { cover_preset: 'falls' })).error?.code).toBe('42501')
+  expect((await change(other, { cover_preset: 'falls' })).data).toBeNull()
+  expect((await change(admin, { cover_preset: 'palm' })).data?.cover_preset).toBe('palm')
   expect((await change(owner, { cover_preset: 'unknown' })).error?.code).toBe('23514')
   expect((await change(owner, { cover_preset: 'falls' })).data).toEqual({ is_featured: true, cover_preset: 'falls' })
   const deps = { member: other.client, service }

@@ -124,7 +124,7 @@ An author can write a whole draft through [their own agent](agent-access.md).
 
 ## Review
 
-- Admins find the shared lessons and the [updates](#updating-a-lesson) that wait under "Lessons to review" in their profile, the oldest first. No other member has this list.
+- Admins find the shared lessons and the [updates](#updating-a-lesson) that wait under "Lessons to review" in their profile, the oldest first. No other member has this list. An admin can also review through [their own agent](agent-access.md#what-an-agent-can-do).
 - An admin reads the lesson with the correct choice and every explanation of each question. They can also open it as a learner does.
 - The admin also sees the lesson's [flashcards](daily-review.md#flashcards) and [references](lesson-media.md#references), and the author's [notes](lesson-media.md#notes).
 
@@ -178,7 +178,7 @@ The author [updates](../workflows/update-lesson.md) a shared or published lesson
 - The author removes their own shared lesson. They cannot remove a published one.
 - An admin removes any shared or published lesson.
 - Onda asks for confirmation first. The lesson's link then stops working for everyone. An open update is deleted with it.
-- Onda keeps the lesson's record. Members keep their attempts and progress.
+- Onda keeps the lesson's record. Members keep their attempts and progress. Onda has no way to bring the lesson back.
 
 Mây never shares, publishes or removes a lesson.
 

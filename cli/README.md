@@ -66,7 +66,7 @@ For a private recording, give the agent an MP4 file of at most 500 MB in place o
 
 1. The agent writes a draft and corrects what Onda says it still lacks.
 2. Open the draft in Onda and try it as a learner.
-3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares or deletes one.
+3. Tell your agent what to change, or tell it to share the lesson. It asks you before it shares, deletes or removes one.
 4. To change a lesson that you shared, tell your agent what to change. It saves the change as an update of the lesson, then shares the update.
 
 [Lesson publication](https://github.com/onda-learn/onda/blob/main/docs/features/lesson-publication.md) says what happens after you share, and when an update waits for an admin.
@@ -85,7 +85,7 @@ A course puts lessons in order. Share its lessons first, then say what you want.
 
 A lesson that waits for review can be in your course at once. The course shows it after an admin approves it. Until then, the people in your course can open it through the lesson's own link. An admin reads a course too, in every state.
 
-An admin can also ask their agent what waits for a decision, and have it open, decline, feature, disable or enable a course.
+An admin can change any course in the same way. They can also ask their agent what waits for a decision, and have it approve or decline a lesson, remove one, or open, decline, feature, disable or enable a course.
 
 [Courses](https://github.com/onda-learn/onda/blob/main/docs/features/courses.md) holds the rules.
 

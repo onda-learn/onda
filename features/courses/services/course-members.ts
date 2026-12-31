@@ -1,13 +1,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
-import { ownCourse } from '@/features/courses/services/member-courses'
+import { managedCourse } from '@/features/courses/services/member-courses'
 import { titlePage } from '@/features/shared/title-page'
 import type { ListQuery } from '@/server/api/list-query'
 import { fail, ok, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
 import type { Database } from '@/server/supabase/database.types'
 
-// The members of a course, for its owner's own tool. Every task checks the owner first.
+// The members of a course, for the own tool of its owner or of an admin. Every task checks that right first.
 
 type Client = SupabaseClient<Database>
 
@@ -22,7 +22,7 @@ function refused(where: string, error: { code?: string }): Result<never> {
   // Text that cannot be stored: Postgres refuses U+0000 (22P05), PostgREST a lone surrogate (PGRST102).
   if (error.code === '22P05' || error.code === 'PGRST102')
     return fail('invalid', [{ field: 'search', message: 'The text holds a character that cannot be stored' }])
-  // Deleted since the owner check.
+  // Deleted since the first check.
   if (error.code === sqlstates.courseMoveNotFound) return fail('not_found')
   // A code only: an error message can hold row data.
   console.error(`course-members ${where} failed code=${error.code ?? 'unknown'}`)
@@ -35,16 +35,16 @@ export async function findCandidates(
   courseId: string,
   { search }: z.output<typeof candidateSearchSchema>,
 ) {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   const { data, error } = await client.rpc('course_candidates', { p_course: courseId, p_search: search })
   // The function gives one past what is shown.
   return error ? refused('candidates', error) : ok({ items: data.slice(0, SHOWN), more: data.length > SHOWN })
 }
 
 export async function pageMembers(client: Client, memberId: string, courseId: string, query: ListQuery) {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   const page = await titlePage(async (after, limit) => {
     const { data, error } = await client.rpc('course_member_names', {
       p_course: courseId,
@@ -61,8 +61,8 @@ export async function pageMembers(client: Client, memberId: string, courseId: st
 
 // A direct insert, so the policy decides who may be added.
 export async function addMember(client: Client, memberId: string, courseId: string, added: string) {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   if (!isId(added)) return notActive()
   // Already on the list, even when suspended since: the insert policy would refuse that member.
   const live = await client
@@ -82,8 +82,8 @@ export async function addMember(client: Client, memberId: string, courseId: stri
 }
 
 export async function removeMember(client: Client, memberId: string, courseId: string, removed: string) {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   if (!isId(removed)) return ok({})
   const { error } = await client
     .from('course_members')

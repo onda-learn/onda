@@ -140,9 +140,12 @@ describe('members', () => {
     expect((await members(owner, id)).data.items).toMatchObject([{ id: learner.id }])
   })
 
-  it('lets only the owner do any of it', async () => {
+  it('lets only the owner or an admin do any of it', async () => {
     const id = await publishedCourse()
+    const revoked = await newCaller({ is_admin: true })
+    await setMember(revoked.id, { is_admin: false })
     await add(owner, id, learner.id)
+    await add(owner, id, revoked.id)
     const tasks = [
       (who: Caller) => find(who, id, tag),
       (who: Caller) => members(who, id),
@@ -151,10 +154,20 @@ describe('members', () => {
       (who: Caller) => ask(who, id),
     ]
     for (const task of tasks) {
-      for (const who of [learner, admin]) expect(await task(who)).toEqual({ success: false, error: 'forbidden' })
+      for (const who of [learner, revoked]) expect(await task(who)).toEqual({ success: false, error: 'forbidden' })
       expect(await task(other)).toEqual({ success: false, error: 'not_found' })
     }
-    expect((await members(owner, id)).data.items).toMatchObject([{ id: learner.id }])
+    expect((await members(owner, id)).data.items).toHaveLength(2)
+  })
+
+  it("lets an admin do each of them on another member's course", async () => {
+    const id = await publishedCourse()
+    expect((await find(admin, id, tag)).data.items).toMatchObject([{ id: learner.id, added: false }])
+    expect(await add(admin, id, learner.id)).toEqual({ success: true, data: {} })
+    expect((await members(admin, id)).data.items).toMatchObject([{ id: learner.id }])
+    expect(await remove(admin, id, learner.id)).toEqual({ success: true, data: {} })
+    expect((await members(owner, id)).data.items).toEqual([])
+    expect((await ask(admin, id)).data).toMatchObject({ owned: false, opening: { state: 'waiting' } })
   })
 })
 

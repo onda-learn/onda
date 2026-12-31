@@ -3,7 +3,7 @@ title: "Data Models — public schema"
 type: index
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-31
 related: [../README.md, ../../adr/0003-file-storage.md, ../../adr/0010-member-rights.md, ../../adr/0011-database-clients.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0016-json-for-kind-content.md, ../../adr/0017-soft-delete.md]
 tags: [index, data-model, schema, public]
 ---
@@ -28,10 +28,10 @@ The `public` schema holds every Onda table: members, lessons, courses, files and
 | [`quiz_question_keys`](quiz-question-keys.md) | Built | The answer key of one question. | Its lesson's creator. Admins, once it is shared. | As its lesson |
 | [`lesson_sources`](lesson-sources.md) | Built | One document or note kept with a lesson. | Its creator. Admins once shared | As its lesson |
 | [`files`](files.md) | Built | One object in storage. | Admins | Server |
-| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Its owner. Admins. Members, once it is published and open to them. | Its owner. An admin opens it to everyone or disables it. |
-| [`course_members`](course-members.md) | Built | One member added to one course. | The course owner. Admins. That member. | The course owner. That member, through a function |
-| [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | The course owner |
-| [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | The course owner |
+| [`courses`](courses.md) | Built | One ordered path through existing lessons. | Its owner. Admins. Members, once it is published and open to them. | Its owner. Admins |
+| [`course_members`](course-members.md) | Built | One member added to one course. | The course owner. Admins. That member. | The course owner. Admins. That member, through a function |
+| [`lectures`](lectures.md) | Built | One ordered section of a course. | As its course | The course owner. Admins |
+| [`lecture_lessons`](lecture-lessons.md) | Built | One lesson placed in a lecture. | As its course | The course owner. Admins |
 | [`question_attempts`](question-attempts.md) | Built | One answer that a member submitted to a question. | That member | Server |
 | [`activity_progress`](activity-progress.md) | Built | One activity that a member completed. | That member | Server |
 | [`course_treasures`](course-treasures.md) | Built | One reserved course treasure. | That member | Server |

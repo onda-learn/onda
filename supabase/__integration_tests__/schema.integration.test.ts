@@ -154,13 +154,13 @@ describe('public schema', () => {
       const calls = expr.match(/private\.\w+\([^)]*\)/g) ?? []
       for (const call of calls)
         expect(call).toMatch(
-          /^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open|owns_course|is_invited_to|member_is_active)\([\w.]+\))$/,
+          /^private\.((is_active_member|is_admin|lesson_states)\(\)|(can_read_course|lesson_is_open|owns_course|manages_course|is_invited_to|member_is_active)\([\w.]+\))$/,
         )
       // lesson_states() is a set to filter by, read in a FROM clause.
       const bare = expr
         .replace(/\( SELECT private\.(is_active_member|is_admin)\(\) AS (is_active_member|is_admin)\)/g, '')
         .replace(
-          /\( SELECT private\.(can_read_course|lesson_is_open|owns_course|is_invited_to|member_is_active)\([\w.]+\) AS \w+\)/g,
+          /\( SELECT private\.(can_read_course|lesson_is_open|owns_course|manages_course|is_invited_to|member_is_active)\([\w.]+\) AS \w+\)/g,
           '',
         )
         .replace(/FROM private\.lesson_states\(\) s\(/g, '')

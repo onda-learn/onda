@@ -66,5 +66,5 @@ The member opens the course in Onda and finds each published lesson in its place
 - **A lesson [cannot be placed](../features/courses.md#lessons-in-a-course).** The agent leaves it out, or waits until it is published, and arranges the course again.
 - **Two members share a name.** The agent shows [what Onda tells about each](../features/courses.md#finding-members) and asks which one is meant.
 - **An admin declined to open the course.** The agent reads the admin's note. The member changes the course and asks again.
-- **An admin disabled the course.** Its owner cannot publish it. An admin [enables it](../features/courses.md#disabling-a-course) first.
+- **An admin disabled the course.** Nobody can publish it. An admin [enables it](../features/courses.md#disabling-a-course) first.
 - **The installation is too old.** The tool names the release that the installation needs.

@@ -71,8 +71,8 @@ const conflict = (message: string) => ({
   issues: [{ field: 'status', message }],
 })
 const badNote = { success: false, error: 'invalid', issues: [{ field: 'note' }] }
-const notAsked = 'The owner has not asked to open this course.'
-const wasDeclined = 'The request was declined. The owner can ask again.'
+const notAsked = 'Nobody has asked to open this course. Ask first.'
+const wasDeclined = 'The request was declined. Ask again first.'
 
 describe('who may', () => {
   it('refuses every task to who is no admin now, before reading the course', async () => {
@@ -140,10 +140,7 @@ describe('requests to open', () => {
     for (const [id, message] of [
       [await published(), notAsked],
       [declined, wasDeclined],
-      [
-        await newCourse({ status: 'unpublished', ...closed }),
-        'The course is not published. Its owner publishes it first.',
-      ],
+      [await newCourse({ status: 'unpublished', ...closed }), 'The course is not published. Publish it first.'],
       [
         await newCourse({
           status: 'disabled',

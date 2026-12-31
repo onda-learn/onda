@@ -4,6 +4,7 @@ import { themes } from '@/features/learning/theme'
 import { stateOf, type MyLessonState } from '@/features/lessons/services/member-lessons'
 import { titlePage } from '@/features/shared/title-page'
 import type { ListQuery } from '@/server/api/list-query'
+import { requireAdmin } from '@/server/auth/require-admin'
 import { fail, ok, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
 import type { Database } from '@/server/supabase/database.types'
@@ -126,11 +127,13 @@ export async function readRow(client: Client, courseId: string) {
   return data ? ok(data) : notFound()
 }
 
-// The course of an owner's task. An admin who is not the owner is refused too.
-export async function ownCourse(client: Client, memberId: string, courseId: string) {
+// The course of a task that belongs to its owner and to every admin.
+export async function managedCourse(client: Client, memberId: string, courseId: string) {
   const course = await readRow(client, courseId)
-  if (!course.success) return course
-  return course.data.created_by === memberId ? course : fail('forbidden')
+  if (!course.success || course.data.created_by === memberId) return course
+  const admin = await requireAdmin(client, memberId)
+  if (admin.success) return course
+  return admin.error === 'not_admin' ? fail('forbidden') : admin
 }
 
 export async function loadCourse(client: Client, memberId: string, courseId: string): Promise<Result<Course>> {
@@ -229,13 +232,13 @@ export async function changeCourse(
   { cover, quiz, ...fields }: z.output<typeof changeCourseSchema>,
   ownCovers: OwnCovers,
 ): Promise<Result<Course>> {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   const file = cover && 'file' in cover ? cover.file : null
   const badFile = () =>
     fail('invalid', [{ field: 'cover.file', message: 'Send the picture first, then use the id that Onda returned' }])
   // Checked before the first write, so a refused picture changes nothing.
-  if (file && file !== own.data.cover_file_id) {
+  if (file && file !== course.data.cover_file_id) {
     const mine = await ownCovers(memberId, 'course_cover', [file])
     if (!mine.success) return mine
     if (mine.data.length === 0) return badFile()
@@ -264,8 +267,8 @@ export async function arrangeCourse(
   courseId: string,
   { lectures }: z.output<typeof arrangementSchema>,
 ): Promise<Result<Course>> {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   const stored = await client.from('lectures').select('id').eq('course_id', courseId)
   if (stored.error) return refused('lectures', stored.error)
 
@@ -295,7 +298,7 @@ export async function arrangeCourse(
     return fail('invalid', [
       {
         field: fieldOf.get(error.details) ?? 'lectures',
-        message: `Lesson ${error.details} cannot be placed. Use a published lesson or your own shared one.`,
+        message: `Lesson ${error.details} cannot be placed. Use a published lesson, or a shared one that the owner of the course wrote.`,
       },
     ])
   return error ? refused('arrange', error) : loadCourse(client, memberId, courseId)
@@ -322,11 +325,11 @@ export async function moveCourse(
   courseId: string,
   to: keyof typeof moves,
 ): Promise<Result<Course>> {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
   const { fn, refusals } = moves[to]
-  if (own.data.status !== to) {
-    const message = (refusals as Record<string, string>)[own.data.status]
+  if (course.data.status !== to) {
+    const message = (refusals as Record<string, string>)[course.data.status]
     if (message) return fail('conflict', [{ field: 'status', message }])
     const { error } = await client.rpc(fn, { p_course: courseId })
     if (error?.code === sqlstates.courseMoveNotFound) {
@@ -374,11 +377,11 @@ function openRefusal({ status, audience }: CourseRow) {
 
 // Asking again would move a waiting request to the back of the admins' list, so it is left as it is.
 export async function askToOpen(client: Client, memberId: string, courseId: string): Promise<Result<Course>> {
-  const own = await ownCourse(client, memberId, courseId)
-  if (!own.success) return own
-  const early = openRefusal(own.data)
+  const course = await managedCourse(client, memberId, courseId)
+  if (!course.success) return course
+  const early = openRefusal(course.data)
   if (early) return early
-  if (!waits(own.data)) {
+  if (!waits(course.data)) {
     const { error } = await client.rpc('request_public_course', { p_course: courseId })
     if (error?.code === sqlstates.courseMoveNotFound) {
       // The course changed since the check.

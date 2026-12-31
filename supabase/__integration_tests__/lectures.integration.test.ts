@@ -34,12 +34,12 @@ const tree = async (state: { published?: boolean; deleted?: boolean } = {}) => {
 }
 
 describe('lectures: create', () => {
-  it('lets only the owner add a lecture to a course', async () => {
+  it('lets only the owner or an admin add a lecture to a course', async () => {
     const make = async () => {
       const id = crypto.randomUUID()
       return { row: { id, course_id: await newCourse(), title: 'L', position: 1 }, key: { id } }
     }
-    expect(await inserters(c, table, make)).toEqual(only('member'))
+    expect(await inserters(c, table, make)).toEqual(only('admin', 'member'))
   })
 
   it('refuses adding a lecture to a deleted course', async () => {
@@ -60,20 +60,20 @@ describe('lectures: read', () => {
 })
 
 describe('lectures: update', () => {
-  it('lets only the owner change a lecture at any time', async () => {
+  it('lets only the owner or an admin change a lecture at any time', async () => {
     expect(await updaters(c, table, async () => ({ id: (await tree()).lectureId }), { title: 'Changed' })).toEqual(
-      only('member'),
+      only('admin', 'member'),
     )
     expect(
       await updaters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }), { position: 3 }),
-    ).toEqual(only('member'))
+    ).toEqual(only('admin', 'member'))
   })
 })
 
 describe('lectures: delete', () => {
-  it('lets only the owner hard-delete a lecture, with its placements', async () => {
+  it('lets only the owner or an admin hard-delete a lecture, with its placements', async () => {
     expect(await deleters(c, table, async () => ({ id: (await tree({ published: true })).lectureId }))).toEqual(
-      only('member'),
+      only('admin', 'member'),
     )
     const t = await tree()
     await c.member.client.from(table).delete().eq('id', t.lectureId)

@@ -9,6 +9,7 @@ import {
   insert,
   newCaller,
   publish,
+  setMember,
   share,
   stored,
   update,
@@ -297,9 +298,12 @@ describe('readers', () => {
     expect((await list(other, tag)).data.items).toEqual([])
   })
 
-  it('refuses an owner task to everyone else', async () => {
+  it('refuses an owner task to everyone but the owner and an admin', async () => {
     const id = await newCourse()
+    const revoked = await newCaller({ is_admin: true })
+    await setMember(revoked.id, { is_admin: false })
     await invite(id, learner.id)
+    await invite(id, revoked.id)
     const tasks = [
       (who: Caller) => patch(who, id, { title: 'Theirs' }),
       (who: Caller) => arrange(who, id, []),
@@ -309,9 +313,36 @@ describe('readers', () => {
     for (const task of tasks) expect(await task(learner)).toEqual({ success: false, error: 'not_found' })
     await publishIt(owner, id)
     for (const task of tasks) {
-      for (const who of [learner, admin]) expect(await task(who)).toEqual({ success: false, error: 'forbidden' })
+      for (const who of [learner, revoked]) expect(await task(who)).toEqual({ success: false, error: 'forbidden' })
       expect(await task(other)).toEqual({ success: false, error: 'not_found' })
     }
+  })
+})
+
+describe("an admin on another member's course", () => {
+  it('changes, publishes and unpublishes it, and its owner stays', async () => {
+    const id = await newCourse()
+    const file = await coverFile(admin.id)
+    const changed = await patch(admin, id, { title: 'By admin', cover: { file } })
+    expect(changed.data).toMatchObject({ title: 'By admin', cover: { file }, owned: false })
+    expect((await publishIt(admin, id)).data).toMatchObject({ status: 'published', owned: false })
+    expect((await unpublishIt(admin, id)).data).toMatchObject({ status: 'unpublished', owned: false })
+    expect((await read(owner, id)).data.owned).toBe(true)
+  })
+
+  it("arranges it with the owner's shared lessons, never a third member's", async () => {
+    const id = await newCourse()
+    const [kept, more, third] = await Promise.all(
+      [owner, owner, other].map((who) => draftLesson({ title: 'Shared', created_by: who.id })),
+    )
+    await Promise.all([kept!, more!, third!].map(share))
+    expect((await arrange(owner, id, [{ title: 'One', lessons: [kept] }])).success).toBe(true)
+    const arranged = await arrange(admin, id, [{ title: 'One', lessons: [kept, more] }])
+    expect(arranged.data).toMatchObject({ owned: false })
+    expect((arranged.data.lectures[0].lessons as Row[]).map((l) => l.id)).toEqual([kept, more])
+    const refused = await arrange(admin, id, [{ title: 'One', lessons: [kept, third] }])
+    expect(refused).toMatchObject({ error: 'invalid', issues: [{ field: 'lectures.0.lessons.1' }] })
+    expect((await read(owner, id)).data.lectures).toEqual(arranged.data.lectures)
   })
 })
 

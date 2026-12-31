@@ -1,6 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { loadCourse, readRow, refused } from '@/features/courses/services/member-courses'
+import { requireAdmin } from '@/server/auth/require-admin'
 import { fail, ok, type Result } from '@/server/result'
 import { sqlstates } from '@/server/sqlstates'
 import { readAll } from '@/server/supabase/read-all'
@@ -21,18 +22,12 @@ export const noteSchema = z.strictObject({
     .refine((note) => [...note].length <= 500, 'A note holds at most 500 characters'),
 })
 
-async function adminOnly(client: Client, memberId: string): Promise<Result<null>> {
-  const { data, error } = await client.from('members').select('is_admin').eq('id', memberId).maybeSingle()
-  if (error) return refused('admin right', error)
-  return data?.is_admin ? ok(null) : fail('not_admin')
-}
-
 const failed = (where: string, error: { code?: string }) =>
   // The right went away after the check.
   error.code === sqlstates.lessonMoveForbidden ? fail('not_admin') : refused(where, error)
 
 export async function listOpenings(client: Client, memberId: string) {
-  const admin = await adminOnly(client, memberId)
+  const admin = await requireAdmin(client, memberId)
   if (!admin.success) return admin
   const { rows, error } = await readAll((from, to) =>
     client.rpc('courses_to_review').order('public_requested_at').order('id').range(from, to),
@@ -61,7 +56,7 @@ async function move(
   check: Check,
   run: () => PromiseLike<{ error: { code?: string } | null }>,
 ): Promise<Result<unknown>> {
-  const admin = await adminOnly(client, memberId)
+  const admin = await requireAdmin(client, memberId)
   if (!admin.success) return admin
   const course = await readRow(client, courseId)
   if (!course.success) return course
@@ -80,15 +75,15 @@ async function move(
   return loadCourse(client, memberId, courseId)
 }
 
-const declined = 'The request was declined. The owner can ask again.'
+const declined = 'The request was declined. Ask again first.'
 
 // Why no waiting request can be answered.
 function unanswerable(c: Row) {
   if (c.audience === 'everyone') return 'The course is open to everyone already.'
-  if (!c.public_requested_at) return 'The owner has not asked to open this course.'
+  if (!c.public_requested_at) return 'Nobody has asked to open this course. Ask first.'
   if (c.public_declined_at) return declined
   if (c.status === 'disabled') return 'The course is disabled. Enable it first.'
-  return c.status === 'published' ? null : 'The course is not published. Its owner publishes it first.'
+  return c.status === 'published' ? null : 'The course is not published. Publish it first.'
 }
 
 export const approveOpening = (client: Client, memberId: string, courseId: string) =>
@@ -136,7 +131,7 @@ export const enableCourse = (client: Client, memberId: string, courseId: string)
 
 // No function for this one: the policy lets an admin write the mark.
 export async function featureCourse(client: Client, memberId: string, courseId: string, featured: boolean) {
-  const admin = await adminOnly(client, memberId)
+  const admin = await requireAdmin(client, memberId)
   if (!admin.success) return admin
   const course = await readRow(client, courseId)
   if (!course.success) return course
@@ -148,7 +143,7 @@ export async function featureCourse(client: Client, memberId: string, courseId: 
     .select('id')
   if (error || data.length === 0) {
     // The right went away after the check, or the course did.
-    const still = await adminOnly(client, memberId)
+    const still = await requireAdmin(client, memberId)
     if (!still.success) return still
     return error ? refused('feature', error) : fail('not_found')
   }

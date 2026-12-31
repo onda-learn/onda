@@ -1,6 +1,6 @@
 ---
 name: onda
-description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share, update or delete a lesson or a course there, to decide who reads a course, to approve, feature or disable a course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "cập nhật bài trên Onda", "tạo khoá học trên Onda").
+description: Work in Onda, a microlearning platform, as the person you help, through the `onda` command-line tool. Use when the person names Onda, or asks you to write, correct, list, share, update, copy, remove or delete a lesson or a course there, to decide who reads a course, to review lessons or manage any course as an admin, to connect to or sign out of their Onda, or who you act as there, in any language ("turn this video into an Onda lesson", "kết nối Onda", "soạn bài học trên Onda", "chia sẻ bài trên Onda", "cập nhật bài trên Onda", "tạo khoá học trên Onda", "duyệt bài trên Onda", "gỡ bài trên Onda").
 ---
 
 # Onda
@@ -79,12 +79,16 @@ What a good save holds:
 
 `onda lesson list` finds the lessons that the person wrote, and `--search` narrows them by title. A declined one carries the admin's `note`.
 
-## Share or delete a lesson
+## Share, copy, remove or delete a lesson
 
 Ask the person first, each time, and name the lesson. Their yes covers that lesson only. "Write it and share it" is not a yes yet: they have not seen the draft. Ask when it is ready.
 
 - `onda lesson share <id>` opens the lesson to others. A member's lesson then waits for an admin's review. An admin's lesson is published at once. Give the person its link.
 - `onda lesson delete <id>` deletes a draft. It cannot be undone through the tool.
+- `onda lesson remove <id>` removes a lesson that left draft. The person removes their own shared lesson. Only an admin removes a published one, and an admin removes anyone's. Say when you ask that the link stops working for everyone, that it leaves every course, that an open update of it is deleted too, and that Onda has no way to bring it back.
+- `onda lesson copy <id>` makes a new draft from a shared or published lesson that the person wrote. It needs no yes. To change the lesson itself, start an update instead. After a lost answer, run `onda lesson list` before you copy again: a repeat makes a second copy.
+
+To remove several lessons, such as all of a course, show the person the whole list by title and ask once for that list. `onda course show` gives the ids. A lesson can sit in other courses too, and Onda does not tell you which. Remove one at a time, and report each that Onda refused.
 
 ## Update a shared or published lesson
 
@@ -101,7 +105,7 @@ A shared or published lesson changes through an update: a draft that holds the l
 
 ## Build a course
 
-A course arranges lessons that exist already. Write and share the lessons first. A course takes any published lesson, and a shared lesson that the person wrote. It never takes a draft.
+A course arranges lessons that exist already. Write and share the lessons first. A course takes any published lesson, and a shared lesson that the course's owner wrote. It never takes a draft.
 
 1. Agree on the outline with the person: the title, the lectures in order, and the lessons of each.
 2. `onda lesson placeable --search <words>` finds the lessons that a course can take, with their ids.
@@ -114,10 +118,11 @@ A course arranges lessons that exist already. Write and share the lessons first.
 - Lessons can share a title. Search with more words, and show the person the lesson's link when you cannot tell two apart.
 - The cover is an illustration, a picture or nothing. `onda commands course` lists the illustrations. Send a picture with `onda file send <path> --for course_cover` and use the `id` that it prints.
 - The quiz is on at the start. A learner who finishes the course can then take it. Its questions come from the lessons.
+- The owner and an admin can both arrange a course, and the last list wins. Run `onda course show <id>` right before you arrange, also after you waited for a yes. Apply only the change that the person asked for to what came back.
 - When Onda refuses an arrangement, it names the lesson and changes nothing.
 - An arrangement of a published course changes at once for its learners. Say so before you save one.
 
-Only the owner changes what a course holds. `owned` says whether that is the person you help.
+The owner changes what a course holds, and so does an admin, from Onda 0.21.0. `owned` says whether the person you help is the owner. An admin who is not the owner says yes to each change: name the course, and say that it belongs to someone else. Keep the owner's shared lessons in the list when you arrange it. For such a course, take only `published` lessons from `onda lesson placeable`: it does not list the owner's shared ones. `onda lesson reviews` lists those that wait.
 
 ## Publish, unpublish or delete a course
 
@@ -135,9 +140,22 @@ Ask the person first, each time, and name the course. Building it is not a yes t
 - `onda course remove-member <id> <member>` takes one off the list. Ask first. The member then loses a course for invited members and cannot come back by themself.
 - `onda course ask-opening <id>` asks an admin to open a published course to everyone. Ask first. `opening` in `onda course show <id>` holds the answer: `waiting`, or `declined` with the admin's `note`. Once it is approved, `audience` is `everyone`.
 
-Only the owner does these tasks. Never collect names or emails for another purpose.
+The owner does these tasks, and an admin on any course. Never collect names or emails for another purpose.
 
-An admin can disable a course. Its owner then cannot publish it. Give the person the admin's note, `disabledNote`.
+An admin can disable a course. Nobody can publish it then. Give the person the admin's note, `disabledNote`.
+
+## Review lessons as an admin
+
+Only for a person whose `role` in `onda session show` is `admin`.
+
+1. `onda lesson reviews` lists the lessons and updates that wait, the oldest first. `update: true` marks an update of a published lesson.
+2. `onda lesson show <id>` reads every part, with the correct answers, the references and the author's notes. Keep its `version`.
+3. Show the person what the lesson teaches and what you found wrong. The decision is theirs. Ask, and name the lesson and its author.
+4. `onda lesson approve <id> --version <version>` publishes it to every member, or puts the update in place. `onda lesson decline <id> --version <version> --note <text>` sends it back. The author reads the note. Use the admin's own words, or show them yours first.
+
+On `conflict` for `version`, the lesson changed since you read it. Read it again, tell the person what changed, and ask again. Never send the new version on the old yes. On `conflict` for `id`, it no longer waits.
+
+An admin does not edit someone else's lesson.
 
 ## Do an admin's tasks on any course
 
@@ -148,11 +166,11 @@ Only for a person whose `role` in `onda session show` is `admin`. Ask first, eac
 - `onda course approve <id>` opens the course to every member. The owner can still change it later.
 - `onda course decline <id> --note <text>` keeps it for invited members. The owner reads the note. Use the admin's own words, or show them yours first.
 - `onda course feature <id>` puts a course first in Explore and among the suggestions on Home, for those who can read it. `onda course unfeature <id>` removes the mark.
-- `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops its owner from publishing it. The owner reads the note. Warn each time you ask: when the owner has left Onda, nobody can publish the course again after this. Onda does not tell you whether they have left.
-- `onda course enable <id>` ends that. The course is then unpublished, and its owner publishes it again. It stays open to everyone and featured when it was.
+- `onda course disable <id> --note <text>` takes a published or unpublished course away from its learners and stops anyone from publishing it. The owner reads the note.
+- `onda course enable <id>` ends that. The course is then unpublished. Its owner or an admin publishes it again. It stays open to everyone and featured when it was.
 - `onda course delete <id>` works on any course for an admin.
 
-An admin does not change the content, the cover or the members of someone else's course.
+An admin also arranges, publishes and unpublishes any course, and decides who reads it, as its owner does. The sections above hold those commands.
 
 ## Sign out
 
