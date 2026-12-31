@@ -23,7 +23,7 @@ export function CourseRow({ courses, heading }: { courses: Course[]; heading: 'c
               href={c.href}
               className="flex h-full flex-col rounded-lg border-2 border-line p-3 shadow-[0_3px_var(--color-lip)]"
             >
-              <CourseArt theme={c.theme} cover={c.cover} className="mb-2 aspect-[16/10] w-full" />
+              <CourseArt theme={c.theme} cover={c.cover} className="mb-2 aspect-video w-full" />
               <span className="break-words font-extrabold leading-tight">{c.title}</span>
               <span className="mt-1 text-sm text-muted">{map('progress', { done: c.done, total: c.total })}</span>
             </a>

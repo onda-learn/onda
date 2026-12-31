@@ -83,7 +83,7 @@ export function ExploreView<C>({
                     href={c.href}
                     className="flex h-full flex-col overflow-hidden rounded-lg border-2 border-line shadow-[0_3px_var(--color-lip)]"
                   >
-                    <CourseArt theme={c.theme} cover={c.cover} className="aspect-[16/10] w-full rounded-none" />
+                    <CourseArt theme={c.theme} cover={c.cover} className="aspect-video w-full rounded-none" />
                     <span className="flex flex-1 flex-col justify-between gap-2 p-3">
                       <span className="line-clamp-2 break-words font-extrabold leading-tight">{c.title}</span>
                       <State c={c} />
