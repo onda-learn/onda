@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.21.0
+
+- An admin manages any course as its owner does: its content, cover, quiz, members and publication. The owner stays the owner.
+- When the owner of a course has left Onda, an admin can keep the course going.
+- `onda lesson remove` removes a shared or published lesson. An author removes their own shared lesson, and an admin removes anyone's.
+- `onda lesson copy` starts a new draft from a shared or published lesson that the member wrote.
+- An admin reviews lessons through their own agent with `onda lesson reviews`, `onda lesson approve` and `onda lesson decline`. An answer counts only for the version that the admin read.
+- The skill tells an agent to ask an admin before each change to someone else's course.
+
+### Upgrade notes
+
+One database migration is new. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.21.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.21.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+The command-line tool of 0.20.0 still works with this release. The new commands need the tool and the installation at 0.21.0.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.20.0
 
 - An author can make an activity optional, by hand, with Mây or through their own agent. A learner finishes the lesson without it.
