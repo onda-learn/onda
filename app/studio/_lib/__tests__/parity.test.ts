@@ -316,3 +316,18 @@ it('leads from the finished course quiz to the chest, and keeps the map', async 
   expect(chest).toContain('href="/studio/course-map?state=complete"')
   expect(primary(await render(CourseQuiz, 'done'))).toContain('href="/studio/course-map?state=complete"')
 })
+
+const stateLink = (html: string, href: string) =>
+  html.match(new RegExp(`<a[^>]*href="${href.replace('?', '\\?')}"[^>]*>[^<]*`))?.[0]
+
+it.each([
+  [Quiz, 'correct-video-left', en.lesson.finishVideo, '/studio/summary', true],
+  [Quiz, 'wrong-video-left', en.lesson.finishVideo, '/studio/summary', false],
+  [Quiz, 'correct-quiz-left', en.lesson.finishQuiz, '/studio/summary', true],
+  [Slides, 'video-left', en.lesson.finishVideo, '/studio/summary', true],
+  [Video, 'watched', en.quiz.continue, '/studio/summary', true],
+] as const)('%#: the %s state names what is left, or leads on', async (page, state, label, href, main) => {
+  const found = stateLink(await render(page, state), href)
+  expect(found).toContain(label)
+  expect(found?.includes('bg-primary')).toBe(main)
+})

@@ -148,7 +148,7 @@
     "error": "The video couldn’t load.",
     "retry": "Try again",
     "leftVideo": "Finish this video to complete the lesson.",
-    "leftQuiz": "Finish this quiz to complete the lesson.",
+    "leftQuiz": "Answer correctly to complete the lesson.",
     "slidePlace": "{current} of {total}",
     "slideLabel": "Slide {current} of {total}",
     "slideNext": "Next",
@@ -157,7 +157,10 @@
     "leftSlides": "Read these slides to complete the lesson.",
     "notReviewed": "Not reviewed yet",
     "authorBy": "By {name}",
-    "updatedSince": "This lesson has changed since you finished it."
+    "updatedSince": "This lesson has changed since you finished it.",
+    "finishVideo": "Finish the video",
+    "finishSlides": "Finish the slides",
+    "finishQuiz": "Finish the quiz"
   },
   "quiz": {
     "tag": "Question {current} of {total}",

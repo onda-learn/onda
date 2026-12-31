@@ -196,7 +196,7 @@ describe('a member’s own records (E01-REQ-20.1)', () => {
 
     const deps = { member: c.member.client, service }
     await completeActivity(deps, c.member.id, { activityId: videoId })
-    await scoreAnswer(deps, c.member.id, { attemptId: crypto.randomUUID(), questionId, choiceId: wrong })
+    await scoreAnswer(deps, c.member.id, { attemptId: crypto.randomUUID(), questionId, choiceId: right })
 
     const own = await getLessonView(c.member.client, c.member.id, lessonId)
     expect(own).toMatchObject({
@@ -223,7 +223,7 @@ describe('a member’s own records (E01-REQ-20.1)', () => {
     ).toBe(true)
 
     const q = await getReviewQuestion(c.member.client, c.member.id, questionId)
-    expect(q).toMatchObject({ success: true, data: { lessonId, earlierChoiceId: wrong } })
+    expect(q).toMatchObject({ success: true, data: { lessonId, earlierChoiceId: right } })
     // Someone who never answered it gets the lesson to open, and no earlier answer.
     expect(await getReviewQuestion(c.other.client, c.other.id, questionId)).toMatchObject({
       success: true,

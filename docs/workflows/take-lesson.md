@@ -38,10 +38,12 @@ Sign in as a member with access to a published [lesson](../features/lesson-activ
    - A quiz follows a video: Onda shows the first question when playback ends.
    - Another video follows a video: the learner can start it.
    - The learner finishes an activity they had skipped: Onda passes the ones already complete.
+   - The learner opens the quiz before the video [counts as complete](../features/learning-progress.md#when-an-activity-counts-as-complete): the video stays incomplete.
    - The learner reaches the last slide: Onda saves the activity and offers the next one.
 6. In a quiz, Onda [draws the questions](../features/lesson-activities.md#questions-of-a-quiz). The learner submits an answer. The server scores it. Onda explains the result.
 7. The learner retries or continues. Onda saves progress by activity.
-8. After the final activity, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
+   When another activity is still incomplete after the last one, Onda names it and leads there.
+8. When every activity is complete, Onda shows the summary. It lists each [reward](../features/my-ocean.md#the-lesson-summary) that finishing earned. A repeat that earned nothing lists none.
    If this finishes a course, the learner can [open its chest](collect-treasure.md) now or later.
 9. The learner takes the [next step](../features/learning-progress.md#the-lesson-summary) that the summary leads to.
    - **A lesson.** One tap opens it. Continue at step 3.

@@ -24,8 +24,8 @@ export function VideoPlayer({
   onReady: () => void
   onEnded: () => void
   onError: () => void
-  // The playback time in seconds, while the video plays and after a seek.
-  onTime?: (seconds: number) => void
+  // The playback time and the video's length in seconds, while the video plays and after a seek.
+  onTime?: (seconds: number, duration?: number) => void
   // The player's media element, so the lesson can pause and resume the video around Mây's conversation.
   mediaRef?: React.Ref<HTMLVideoElement>
 }) {
@@ -44,7 +44,8 @@ export function VideoPlayer({
   }, [onReady, onEnded, onError, onTime])
 
   if (!playable || TEST_HOOK || url === null) return null
-  const reportTime = (event: React.SyntheticEvent<HTMLVideoElement>) => onTime?.(event.currentTarget.currentTime)
+  const reportTime = (event: React.SyntheticEvent<HTMLVideoElement>) =>
+    onTime?.(event.currentTarget.currentTime, event.currentTarget.duration)
   // react-player's own `onReady` rides on `loadstart`, which a YouTube embed fires before React attaches its listener
   // and again only after play. `loadedmetadata` fires when the embed's API is ready, with the player already on screen.
   // `seeked` is there for a seek made while paused: Vimeo knows its new time only then.

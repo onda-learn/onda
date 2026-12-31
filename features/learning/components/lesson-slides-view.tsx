@@ -9,6 +9,7 @@ import type { VideoLesson } from '@/features/learning/components/lesson-video-vi
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
+import { finishKey, type Left } from '@/features/learning/resume'
 import type { Slide } from '@/server/lessons/lesson-content'
 
 export type SlidesLesson = Pick<
@@ -31,6 +32,7 @@ export function LessonSlidesView({
   index,
   onIndex,
   nextHref,
+  left,
   saveFailed = false,
   imageUrls,
   companion,
@@ -42,6 +44,8 @@ export function LessonSlidesView({
   onIndex: (index: number) => void
   // Where the activity after this one is.
   nextHref: string
+  // What the learner still has to finish. It takes the place of Continue on the last slide.
+  left?: Left
   saveFailed?: boolean
   // A signed address for each slide id that has a picture.
   imageUrls?: Record<string, string>
@@ -124,7 +128,7 @@ export function LessonSlidesView({
             <QuietAction href={nextHref}>{t('slideContinue')}</QuietAction>
           </>
         ) : index === last ? (
-          <PrimaryAction href={nextHref}>{t('slideContinue')} →</PrimaryAction>
+          <PrimaryAction href={nextHref}>{left ? t(finishKey[left.kind]) : t('slideContinue')} →</PrimaryAction>
         ) : (
           <PrimaryAction onClick={() => go(index + 1)}>{t('slideNext')} →</PrimaryAction>
         )}

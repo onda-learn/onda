@@ -32,7 +32,7 @@ for (const locale of ['en', 'vi'] as const) {
     await insert('activity_progress', { member_id: id, lesson_id: tree.lessonId, activity_id: tree.videoId })
     await signInAs(page, member)
     await page.goto(`/lessons/${tree.lessonId}/2`)
-    await page.getByRole('group', { name: m.quiz.choices }).getByRole('button', { name: /B$/ }).click()
+    await page.getByRole('group', { name: m.quiz.choices }).getByRole('button', { name: /A$/ }).click()
     await page.getByRole('button', { name: m.quiz.check, exact: true }).click()
     await page.getByRole('link', { name: m.quiz.continue }).click()
     // A course with a quiz offers the chest beside it. Without one, the chest is the next step.

@@ -3,12 +3,14 @@
 import { imageUrls } from '../_data/slides'
 import { useState } from 'react'
 import { LessonSlidesView, type SlidesLesson } from '@/features/learning/components/lesson-slides-view'
+import type { Left } from '@/features/learning/resume'
 import type { Slide } from '@/server/lessons/lesson-content'
 
 // The slides screen with its own index, so the controls, the swipe and the keys work in the mock. Nothing is saved.
 export function SlidesMock({
   lesson,
   nextHref,
+  left,
   slides,
   start,
   saveFailed,
@@ -16,6 +18,7 @@ export function SlidesMock({
 }: {
   lesson: SlidesLesson
   nextHref: string
+  left?: Left
   slides: Slide[]
   start: number
   saveFailed: boolean
@@ -29,6 +32,7 @@ export function SlidesMock({
       index={index}
       onIndex={setIndex}
       nextHref={nextHref}
+      left={left}
       imageUrls={imageUrls}
       saveFailed={saveFailed && index === slides.length - 1}
       companion={companion}

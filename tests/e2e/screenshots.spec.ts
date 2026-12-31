@@ -151,7 +151,7 @@ test('capture brand screens', async ({ page, browser, baseURL }) => {
   await shot(page, 'quiz-correct')
 
   await page.getByRole('link', { name: m('quiz.continue') }).click()
-  await choice(page, 'Move on to the next topic').click()
+  await choice(page, 'Ask "How do you see it').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')

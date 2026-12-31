@@ -12,7 +12,7 @@ import { LessonVideoActivity } from '@/features/learning/components/lesson-video
 import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import type { VideoLesson } from '@/features/learning/components/lesson-video-view'
 import { getCaptions } from '@/features/learning/services/caption-reads'
-import { nextTarget, resumeTarget } from '@/features/learning/resume'
+import { leftAfter, nextTarget, resumeTarget, type Left } from '@/features/learning/resume'
 import { drawQuestions } from '@/features/learning/services/draw-questions'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { isAdminNow } from '@/features/lessons/services/lesson-review'
@@ -63,6 +63,13 @@ export default async function Page({ params, searchParams }: Props) {
       pos,
     )
     const nextHref = next.kind === 'activity' ? at(next.position) : `/lessons/${lessonId}/summary`
+    // Continue to a summary that would send the learner back says what is left instead. A preview saves nothing.
+    const whatIsLeft = (complete: boolean): Left | undefined => {
+      const ids = view.activities.map((a) => a.id)
+      const place = view.preview ? null : leftAfter(ids, done, pos, complete)
+      if (place === null) return
+      return { kind: view.activities[place - 1]!.kind, here: place === pos }
+    }
     const header: VideoLesson = {
       lessonTitle: view.title,
       videoTitle: activity.title ?? view.title,
@@ -145,6 +152,7 @@ export default async function Page({ params, searchParams }: Props) {
             captions={await getCaptions(client, activity.id)}
             quizHref={nextQuiz ? at(nextQuiz.position) : nextHref}
             nextHref={nextHref}
+            left={whatIsLeft(true)}
             nextIsVideo={next.kind === 'activity' && view.activities[next.position - 1]?.kind === 'video'}
             quizDone={!done.has(activity.id) && quizzes.length > 0 && !openQuiz}
             reviewHref={from === 'review' ? '/review/daily' : undefined}
@@ -166,6 +174,7 @@ export default async function Page({ params, searchParams }: Props) {
             slides={activity.slides}
             activityId={activity.id}
             nextHref={nextHref}
+            left={whatIsLeft(true)}
             imageUrls={imageUrls}
           />
         </ScreenShell>,
@@ -192,7 +201,8 @@ export default async function Page({ params, searchParams }: Props) {
         {/* The title alone, so the question stays in view on a phone. Not a heading: the question is the h1. */}
         <ActivityLabel as="p" title={activity.title} className="mb-3" />
         <LessonQuizActivity
-          key={question.id}
+          // A new draw of the same Quiz starts afresh, even on the same question.
+          key={`${drawId}:${question.id}`}
           mode="practice"
           questionId={question.id}
           prompt={question.prompt}
@@ -202,6 +212,9 @@ export default async function Page({ params, searchParams }: Props) {
           activityId={activity.id}
           replayHref={at(replay ? replay.position : 1)}
           nextHref={index + 1 < questions.length ? `${at(pos)}?draw=${drawId}&q=${index + 2}` : nextHref}
+          finish={
+            index + 1 < questions.length ? undefined : { complete: whatIsLeft(true), incomplete: whatIsLeft(false) }
+          }
         />
       </ScreenShell>,
     )

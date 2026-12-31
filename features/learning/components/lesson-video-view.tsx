@@ -4,6 +4,7 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { ActivityLabel } from './activity-label'
 import { ActivityProgress } from './activity-progress'
+import { finishKey, type Left } from '@/features/learning/resume'
 import { VideoSlot, type VideoSlotState } from './video-slot'
 
 export type VideoLesson = {
@@ -43,6 +44,8 @@ function VideoActions({
   state,
   quizHref,
   quizDone,
+  watched,
+  left,
   playNextHref,
   reviewHref,
   onRetry,
@@ -51,6 +54,8 @@ function VideoActions({
   state: VideoViewState
   quizHref: string
   quizDone: boolean
+  watched: boolean
+  left?: Left
   playNextHref?: string
   reviewHref?: string
   onRetry?: () => void
@@ -82,7 +87,12 @@ function VideoActions({
       )}
       {(state === 'ready' || state === 'loading') &&
         (quizDone ? (
-          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          <>
+            {watched && playNextHref && (
+              <PrimaryAction href={playNextHref}>{left ? t(finishKey[left.kind]) : tq('continue')} →</PrimaryAction>
+            )}
+            <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          </>
         ) : (
           <PrimaryAction href={quizHref}>{quizLabel} →</PrimaryAction>
         ))}
@@ -97,6 +107,8 @@ export function LessonVideoView({
   state,
   quizHref,
   quizDone = false,
+  watched = false,
+  left,
   playNextHref,
   reviewHref,
   children,
@@ -110,6 +122,10 @@ export function LessonVideoView({
   quizHref: string
   // Every quiz after this video is complete and the video is not, so a quiz is no longer the main action.
   quizDone?: boolean
+  // The server confirmed this video as watched while it still plays.
+  watched?: boolean
+  // What is left once this video is complete. It takes the place of Continue.
+  left?: Left
   playNextHref?: string
   // Set when the learner came from the daily review: the way back to it.
   reviewHref?: string
@@ -159,6 +175,8 @@ export function LessonVideoView({
         state={state}
         quizHref={quizHref}
         quizDone={quizDone}
+        watched={watched}
+        left={left}
         playNextHref={playNextHref}
         reviewHref={reviewHref}
         onRetry={onRetry}

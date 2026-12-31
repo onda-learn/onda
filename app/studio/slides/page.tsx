@@ -29,7 +29,8 @@ export default async function Page({ searchParams }: StudioProps) {
             activityTitles: [drafted.labels.slides!.title, drafted.labels.quiz!.title],
           }),
         }}
-        nextHref={hrefs[1]!}
+        nextHref={state === 'video-left' ? '/studio/summary' : hrefs[1]!}
+        left={state === 'video-left' ? { kind: 'video', here: false } : undefined}
         slides={preview ? drafted.slides : slides}
         start={START[state] ?? 0}
         saveFailed={state === 'save-failed'}

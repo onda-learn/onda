@@ -11,7 +11,7 @@ const scoreSchema = z.strictObject({ attemptId: z.uuid(), questionId: z.uuid(), 
 // The browser sends one attempt id per submission (ADR-0011 decision 11). The member id comes from the session only.
 export async function checkAnswerAction(
   input: z.input<typeof scoreSchema>,
-): Promise<Result<{ isCorrect: boolean; explanation: string; progressSaved: boolean }>> {
+): Promise<Result<{ isCorrect: boolean; explanation: string; progressSaved: boolean; quizComplete: boolean }>> {
   const session = await requireSession()
   if (!session.success) return session
   const parsed = scoreSchema.safeParse(input)
