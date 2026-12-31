@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { getHome } from '@/features/learning/services/home-reads'
 import { listCoursesPage } from '@/features/learning/services/list-pages'
-import { draftLesson, insert, newCaller, publish, service } from '@/tests/support/onda-db'
+import { draftLesson, insert, lessonTree, newCaller, publish, service } from '@/tests/support/onda-db'
 
 // Covers are signed by the server-only service client. This test reads no cover.
 vi.mock('@/server/privileged/course-covers-server', () => ({
@@ -75,4 +75,20 @@ it('moves a featured course to My courses on the first activity for this learner
   const clear = await admin.client.from('courses').update({ is_featured: false }).eq('id', pick.courseId)
   expect(clear.error).toBeNull()
   expect(await featured(other)).toBe(false)
+})
+
+it('offers the lesson of a learner whose only work is an answer', async () => {
+  const admin = await newCaller({ is_admin: true })
+  const learner = await newCaller()
+  const t = await lessonTree({ publishedBy: admin.id })
+  await insert('question_attempts', {
+    id: crypto.randomUUID(),
+    member_id: learner.id,
+    lesson_id: t.lessonId,
+    question_id: t.questionId,
+    response: { choice_id: 'a' },
+    is_correct: false,
+  })
+  const home = await getHome(learner.client, learner.id)
+  expect(home.success && home.data.target?.id).toBe(t.lessonId)
 })

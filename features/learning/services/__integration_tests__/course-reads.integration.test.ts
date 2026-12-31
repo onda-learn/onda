@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { getCourseMap } from '@/features/learning/services/course-reads'
-import { listLessons } from '@/features/learning/services/lesson-reads'
+import { lessonContext } from '@/features/learning/services/learner-courses'
 import { callers, insert, lessonTree, update, type Callers } from '@/tests/support/onda-db'
 
 let c: Callers
@@ -103,7 +103,7 @@ describe('course progress (E05-REQ-02.1, 01.3)', () => {
     const other = await getCourseMap(c.other.client, c.other.id, courseId)
     expect(other.success && other.data.map.done).toBe(0)
 
-    const list = await listLessons(c.member.client, c.member.id)
+    const list = await lessonContext(c.member.client, c.member.id, published.lessonId)
     expect(list.success && list.data.courses.find((x) => x.id === courseId)).toMatchObject({
       done: 1,
       total: 2,

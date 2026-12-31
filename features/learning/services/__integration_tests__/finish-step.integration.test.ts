@@ -1,6 +1,6 @@
 import { beforeAll, expect, it } from 'vitest'
 import { finishStep } from '@/features/learning/services/finish-step'
-import { listLessons } from '@/features/learning/services/lesson-reads'
+import { lessonContext } from '@/features/learning/services/learner-courses'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { insert, lessonTree, newCaller, update, type Caller, type Tree } from '@/tests/support/onda-db'
 
@@ -14,9 +14,9 @@ const complete = async (who: Caller, t: Tree) => {
     await insert('activity_progress', { member_id: who.id, activity_id: activityId, lesson_id: t.lessonId })
 }
 const stepAfter = async (who: Caller, lessonId: string) => {
-  const list = await listLessons(who.client, who.id)
-  if (!list.success) throw new Error(list.error)
-  return finishStep(list.data, lessonId, { rewards: { daily: 1, lesson: 3, bonus: null }, finished: [lessonId] })
+  const context = await lessonContext(who.client, who.id, lessonId)
+  if (!context.success) throw new Error(context.error)
+  return finishStep(context.data, lessonId, { rewards: { daily: 1, lesson: 3, bonus: null }, finished: [lessonId] })
 }
 
 it('offers the quiz of a finished course only while its owner has it on', async () => {

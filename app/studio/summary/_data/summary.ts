@@ -1,5 +1,6 @@
 import type { FinishChest } from '@/features/learning/components/lesson-finish'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+import { nextOf } from '@/features/learning/services/choose-keep-learning'
 import { finishStep } from '@/features/learning/services/finish-step'
 import type { Rewards } from '@/features/ocean/services/derive-ocean'
 import { drafted } from '../../draft/_data/draft'
@@ -43,7 +44,7 @@ function after(list: List, lessonId: string, mapState: string, rewards: Rewards)
     href: '/studio/course-treasure',
   }))
   const completion = { rewards, finished: [...others, lessonId] }
-  const { next, course, finishedCourse } = finishStep(list, lessonId, completion, chests)
+  const { next, course, finishedCourse } = finishStep(nextOf(list, lessonId), lessonId, completion, chests)
   return {
     title: lessons.find((l) => l.id === lessonId)!.title,
     next: next.kind === 'quiz' ? { ...next, href: '/studio/course-quiz' } : next,

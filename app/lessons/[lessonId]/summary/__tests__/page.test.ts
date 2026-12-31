@@ -3,17 +3,18 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
+import { nextOf } from '@/features/learning/services/choose-keep-learning'
 import en from '@/messages/en.json'
 import Page from '../page'
 
 const reads = vi.hoisted(() => ({
   openLesson: vi.fn(),
-  listLessons: vi.fn(),
+  lessonContext: vi.fn(),
   getCompletion: vi.fn(),
   getTreasures: vi.fn(),
 }))
 vi.mock('@/features/learning/services/open-lesson', () => ({ openLesson: reads.openLesson }))
-vi.mock('@/features/learning/services/lesson-reads', () => ({ listLessons: reads.listLessons }))
+vi.mock('@/features/learning/services/learner-courses', () => ({ lessonContext: reads.lessonContext }))
 vi.mock('@/features/ocean/services/ocean-reads', () => ({ getCompletion: reads.getCompletion }))
 vi.mock('@/features/ocean/services/treasure-reads', () => ({ getTreasures: reads.getTreasures }))
 vi.mock('@/features/companion/services/may-for-lesson', () => ({ mayForLesson: async () => null }))
@@ -63,7 +64,10 @@ beforeEach(() => {
   vi.clearAllMocks()
   reads.getTreasures.mockResolvedValue({ success: true, data: [] })
   reads.openLesson.mockResolvedValue(opened())
-  reads.listLessons.mockResolvedValue({ success: true, data: { courses: [course], otherLessons: [] } })
+  reads.lessonContext.mockResolvedValue({
+    success: true,
+    data: nextOf({ courses: [course], otherLessons: [] }, 'a'),
+  })
   reads.getCompletion.mockResolvedValue({
     success: true,
     data: { rewards: { daily: 1, lesson: 3, bonus: null }, finished: ['a'] },
@@ -95,7 +99,10 @@ it('announces the course that this lesson finished and leads with its quiz', asy
     done: 2,
     lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
   }
-  reads.listLessons.mockResolvedValue({ success: true, data: { courses: [finished], otherLessons: [] } })
+  reads.lessonContext.mockResolvedValue({
+    success: true,
+    data: nextOf({ courses: [finished], otherLessons: [] }, 'a'),
+  })
   const html = await show()
   expect(html).toContain(en.summary.courseHeadline.replace('{title}', 'Course one'))
   expect(primary(html)).toContain('href="/courses/c1/quiz"')
@@ -103,23 +110,26 @@ it('announces the course that this lesson finished and leads with its quiz', asy
 
 const finishedCourse = (hasFinalQuiz: boolean) => ({
   success: true,
-  data: {
-    courses: [
-      {
-        ...course,
-        hasFinalQuiz,
-        done: 2,
-        lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
-      },
-    ],
-    otherLessons: [],
-  },
+  data: nextOf(
+    {
+      courses: [
+        {
+          ...course,
+          hasFinalQuiz,
+          done: 2,
+          lectures: [{ id: 'lec', title: 'Lecture', lessons: [item('a', true), item('b', true)] }],
+        },
+      ],
+      otherLessons: [],
+    },
+    'a',
+  ),
 })
 const waiting = { success: true, data: [{ id: 't1', course_id: 'c1', title: 'Course one', item: null }] }
 const offer = en.courseTreasure.offer.replace('{title}', 'Course one')
 
 it('leads to the chest of a finished course without a quiz, and offers it once', async () => {
-  reads.listLessons.mockResolvedValue(finishedCourse(false))
+  reads.lessonContext.mockResolvedValue(finishedCourse(false))
   reads.getTreasures.mockResolvedValue(waiting)
   const html = await show()
   expect(primary(html)).toContain('href="/ocean/treasures/t1"')
@@ -129,7 +139,7 @@ it('leads to the chest of a finished course without a quiz, and offers it once',
 })
 
 it('offers the chest above My Ocean while the quiz leads', async () => {
-  reads.listLessons.mockResolvedValue(finishedCourse(true))
+  reads.lessonContext.mockResolvedValue(finishedCourse(true))
   reads.getTreasures.mockResolvedValue(waiting)
   const html = await show()
   expect(primary(html)).toContain('href="/courses/c1/quiz"')
@@ -138,7 +148,7 @@ it('offers the chest above My Ocean while the quiz leads', async () => {
 })
 
 it('leads Home and claims nothing when the lessons cannot be read', async () => {
-  reads.listLessons.mockResolvedValue(failed)
+  reads.lessonContext.mockResolvedValue(failed)
   const html = await show()
   expect(primary(html)).toContain('href="/"')
   expect(html).not.toContain('/courses/')
@@ -160,7 +170,7 @@ it('leads a preview Home, earns nothing and exits to the draft', async () => {
   expect(primary(html)).toContain('href="/"')
   expect(html).toContain('href="/lessons/a/draft"')
   expect(html).not.toContain(en.summary.rewardsTitle)
-  expect(reads.listLessons).not.toHaveBeenCalled()
+  expect(reads.lessonContext).not.toHaveBeenCalled()
   expect(reads.getCompletion).not.toHaveBeenCalled()
   expect(reads.getTreasures).not.toHaveBeenCalled()
 })

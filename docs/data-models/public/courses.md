@@ -3,7 +3,7 @@ title: "public.courses"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-30
+updated: 2026-12-31
 related: [README.md, lectures.md, lecture-lessons.md, course-members.md, files.md, ../../adr/0044-member-courses-and-lesson-readers.md, ../../adr/0045-learning-counts.md, ../../adr/0040-course-gate.md, ../../adr/0017-soft-delete.md, ../../features/courses.md]
 tags: [data-model, courses]
 ---
@@ -93,3 +93,4 @@ Each function runs with its owner's right, reads the caller from the session and
 - The write that deletes a course is the last one that can see it.
 - The system sets `published_at` when `status` becomes `published` and clears it when the course leaves that status.
 - A course opens a shared lesson to its course members ([lessons](lessons.md#reading-a-lesson)).
+- An index on `published_at`, `title` and `id` of the published courses serves the search for the [next lesson](../../features/home-page.md#which-lesson-comes-next).

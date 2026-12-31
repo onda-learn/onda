@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { lessonImageFacts } from '@/server/privileged/slide-images'
 import { copyLesson, removeSharedLesson, shareLesson } from '@/features/lessons/services/lesson-sharing'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
-import { listLessons } from '@/features/learning/services/lesson-reads'
+import { readCourses } from '@/features/learning/services/learner-courses'
 import {
   callers,
   draftLesson,
@@ -69,7 +69,7 @@ describe('shareLesson (E11-REQ-40, E11-REQ-45)', () => {
   it('publishes in the same step when the author is an admin', async () => {
     const t = await lessonTree({ authorId: c.admin.id })
     expect(await share(c.admin, t.lessonId)).toEqual({ success: true, data: { outcome: 'published' } })
-    const list = await listLessons(c.other.client, c.other.id)
+    const list = await readCourses(c.other.client, { lessonIds: [t.lessonId] }, {})
     expect(list.success && list.data.otherLessons.map((l) => l.id)).toContain(t.lessonId)
   })
 
@@ -130,7 +130,7 @@ describe('a shared lesson is hidden (E11-REQ-43)', () => {
     const mine = await listMyLessons(c.member.client, c.member.id)
     expect(mine.success && mine.data.find((l) => l.id === t.lessonId)).toMatchObject({ state: 'waiting' })
     for (const who of [c.member, c.other, c.admin]) {
-      const list = await listLessons(who.client, who.id)
+      const list = await readCourses(who.client, { lessonIds: [t.lessonId] }, {})
       expect(list.success && list.data.otherLessons.map((l) => l.id)).not.toContain(t.lessonId)
       const theirs = await listMyLessons(who.client, who.id)
       if (who !== c.member) expect(theirs.success && theirs.data.map((l) => l.id)).not.toContain(t.lessonId)

@@ -8,7 +8,7 @@ import { lessonFailure } from '@/features/learning/components/lesson-failure'
 import { LessonFinish } from '@/features/learning/components/lesson-finish'
 import { resumeTarget } from '@/features/learning/resume'
 import { finishStep } from '@/features/learning/services/finish-step'
-import { listLessons } from '@/features/learning/services/lesson-reads'
+import { lessonContext } from '@/features/learning/services/learner-courses'
 import { openLesson } from '@/features/learning/services/open-lesson'
 import { getCompletion } from '@/features/ocean/services/ocean-reads'
 import { getTreasures } from '@/features/ocean/services/treasure-reads'
@@ -35,9 +35,9 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
     )
     if (!preview && target.kind === 'activity') redirect(`/lessons/${id}/${target.position}?left=1`)
     // A failed read only leaves its own part out: the summary still stands.
-    const [completion, list, treasures, may] = await Promise.all([
+    const [completion, context, treasures, may] = await Promise.all([
       preview ? null : getCompletion(client, memberId, id),
-      preview ? null : listLessons(client, memberId),
+      preview ? null : lessonContext(client, memberId, id),
       preview ? null : getTreasures(client, id),
       theirs ? null : mayForLesson(client, memberId, found.data),
     ])
@@ -48,7 +48,7 @@ export default async function Page({ params }: { params: Promise<{ lessonId: str
         ? [{ id: row.id, courseId: row.course_id, title: row.title, href: `/ocean/treasures/${row.id}` }]
         : [],
     )
-    const { finishedCourse, ...step } = finishStep(list?.success ? list.data : null, id, earned, chests)
+    const { finishedCourse, ...step } = finishStep(context?.success ? context.data : null, id, earned, chests)
     const screen = (
       <ScreenShell
         {...(!preview
