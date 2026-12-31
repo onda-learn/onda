@@ -1,8 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { z } from 'zod'
 import { readLessonExtras, type DraftReference } from '@/features/lessons/services/lesson-extras'
-import { shareLesson, startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
+import { copyLesson, shareLesson, startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { deleteDraft, stateOf, type MyLessonState } from '@/features/lessons/services/member-lessons'
+import { requireAdmin } from '@/server/auth/require-admin'
 import { prepareDocument, toFieldPath, type saveLessonSchema } from '@/server/lessons/lesson-document'
 import {
   questionsShown,
@@ -72,25 +73,35 @@ function unavailable(where: string, error: { code?: string }): Result<never> {
   return fail('unavailable')
 }
 
-// The member's own lesson. Another member's lesson, shared or not, is not found here.
-async function ownLesson(client: Client, memberId: string, lessonId: string) {
+async function findLesson(client: Client, lessonId: string, author?: string) {
   if (!z.uuid().safeParse(lessonId).success) return fail('not_found')
-  const { data, error } = await client
+  const lesson = client
     .from('lessons')
     .select(
       'id, title, goal, content_language, version, status, declined_at, decline_note, submitted_at, edition, updates_lesson_id',
     )
     .eq('id', lessonId)
-    .eq('created_by', memberId)
     .eq('is_deleted', false)
-    .maybeSingle()
+  const { data, error } = await (author ? lesson.eq('created_by', author) : lesson).maybeSingle()
   if (error) return unavailable('lesson', error)
   return data ? ok(data) : fail('not_found')
 }
 
-// The rows of one lesson of the member. The lesson is read first, so a save in between shows as a stale version.
-async function loadLesson(client: Client, memberId: string, lessonId: string) {
-  const lesson = await ownLesson(client, memberId, lessonId)
+// The member's own lesson. Another member's lesson, shared or not, is not found here.
+const ownLesson = (client: Client, memberId: string, lessonId: string) => findLesson(client, lessonId, memberId)
+
+// The member's own lesson, or for an admin one that its author sent. RLS hides another member's draft from both.
+async function sentOrOwnLesson(client: Client, memberId: string, lessonId: string) {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (own.success || own.error !== 'not_found') return own
+  const admin = await requireAdmin(client, memberId)
+  if (!admin.success) return admin.error === 'not_admin' ? own : admin
+  return findLesson(client, lessonId)
+}
+
+// The rows of one lesson. The lesson is read first, so a save in between shows as a stale version.
+async function loadLesson(client: Client, memberId: string, lessonId: string, find = ownLesson) {
+  const lesson = await find(client, memberId, lessonId)
   if (!lesson.success) return lesson
   const [activities, captions, questions, keys, extras] = await Promise.all([
     client
@@ -172,8 +183,9 @@ export async function readLesson(
   memberId: string,
   lessonId: string,
   imageFacts: ImageFacts,
+  find = ownLesson,
 ): Promise<Result<Lesson>> {
-  const loaded = await loadLesson(client, memberId, lessonId)
+  const loaded = await loadLesson(client, memberId, lessonId, find)
   if (!loaded.success) return loaded
   const l = loaded.data
   const images = await imageFacts(l.activities.filter((a) => a.kind === 'slides').map((a) => a.content))
@@ -206,6 +218,10 @@ export async function readLesson(
     unmet: unmetOf(unmet),
   })
 }
+
+// Reading alone reaches past the member's own lessons. Every write stays with the author.
+export const showLesson = (client: Client, memberId: string, lessonId: string, imageFacts: ImageFacts) =>
+  readLesson(client, memberId, lessonId, imageFacts, sentOrOwnLesson)
 
 // The caller makes the id, so a repeat after a lost answer finds the same draft.
 export async function createLesson(
@@ -303,6 +319,23 @@ export async function startOwnUpdate(
     return fail('conflict', [{ field: 'id', message: 'This lesson is a draft. Save it instead.' }])
   const started = await startLessonUpdate(client, memberId, lessonId)
   return started.success ? readLesson(client, memberId, started.data.id, imageFacts) : started
+}
+
+// A repeat makes a second copy: the database picks the id.
+export async function copyOwnLesson(
+  client: Client,
+  memberId: string,
+  lessonId: string,
+  imageFacts: ImageFacts,
+): Promise<Result<Lesson>> {
+  const own = await ownLesson(client, memberId, lessonId)
+  if (!own.success) return own
+  if (own.data.status === 'draft')
+    return fail('conflict', [
+      { field: 'id', message: 'This lesson is a draft. Only a shared or published one is copied.' },
+    ])
+  const copied = await copyLesson(client, memberId, lessonId)
+  return copied.success ? readLesson(client, memberId, copied.data.id, imageFacts) : copied
 }
 
 export async function shareOwnLesson(

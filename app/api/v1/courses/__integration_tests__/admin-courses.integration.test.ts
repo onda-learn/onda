@@ -140,10 +140,7 @@ describe('requests to open', () => {
     for (const [id, message] of [
       [await published(), notAsked],
       [declined, wasDeclined],
-      [
-        await newCourse({ status: 'unpublished', ...closed }),
-        'The course is not published. Its owner publishes it first.',
-      ],
+      [await newCourse({ status: 'unpublished', ...closed }), 'The course is not published. Publish it first.'],
       [
         await newCourse({
           status: 'disabled',

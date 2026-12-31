@@ -21,24 +21,25 @@ A course arranges existing lessons into an ordered path. Any member can build on
 - A course places a lesson by reference. The lesson itself stays unchanged.
 - A lesson appears at most once in a course.
 - A lesson can belong to several courses or to none.
-- The owner can upload a cover or choose one of 24 illustrations. A cover is a PNG, JPEG or WebP picture of at most 5 MB. A member uploads at most 20 a day. Onda checks the picture before the course shows it. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
+- The owner or an admin can upload a cover or choose one of 24 illustrations. A cover is a PNG, JPEG or WebP picture of at most 5 MB. A member uploads at most 20 a day. Onda checks the picture before the course shows it. Any illustration works with any map theme. Without a cover, the course shows its theme artwork.
 - A course has one of three themes: islands, mountains or space. The theme changes the artwork only.
 
 ### Who manages a course
 
 - Any active member can create a course. That member is its owner. The owner never changes.
-- Only the owner edits course content, chooses the cover and manages course members.
-- An admin can [feature](#featured-courses), [open to everyone](#opening-a-course-to-everyone), [disable](#disabling-a-course) or delete any course.
+- The owner edits course content, chooses the cover, manages course members, and publishes, unpublishes or deletes the course.
+- An admin does the same on any course. The owner stays its owner.
+- Only an admin can [feature](#featured-courses), [open to everyone](#opening-a-course-to-everyone) or [disable](#disabling-a-course) a course.
 - The owner and an admin can learn [how many members started and finished](learning-progress.md#counts) the course and each of its lessons. They never see one member's progress.
 - The [starter course](installation-and-upgrades.md#the-starter-course) belongs to the admin who has been a member the longest.
 
-An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). They also manage its members there and ask to open it to everyone. An admin does the tasks of an admin in the same way. Onda has no screen for managing a course yet. [Manage a course](../workflows/manage-course.md) holds the steps.
+An owner builds, arranges, publishes and deletes a course through [their own AI agent](agent-access.md). They also manage its members there and ask to open it to everyone. An admin does these tasks on any course, and the tasks of an admin, in the same way. Onda has no screen for managing a course yet. [Manage a course](../workflows/manage-course.md) holds the steps.
 
 ### Lessons in a course
 
-- The owner places any published lesson, whoever wrote it.
-- The owner also places a shared lesson that they wrote themself.
-- The owner cannot place a draft, or another member's shared lesson.
+- A course takes any published lesson, whoever wrote it.
+- It also takes a shared lesson that its owner wrote. This holds when an admin arranges the course too.
+- It takes no draft, and no shared lesson of anyone else.
 - Onda refuses a whole arrangement when it holds such a lesson, and names the lesson. The former arrangement stays.
 
 ## Who reads a course
@@ -47,28 +48,28 @@ A course is for invited members or for everyone. A new course is for invited mem
 
 ### Course members
 
-- The owner adds members to a course one at a time. There is no group.
-- A member who has the course's link can also join by themself, once the course is published. Onda has no screen for this yet, so the owner adds each member.
-- Both ways put the member on the same list. The owner can remove a member from it.
-- A member whom the owner removed cannot join again by themself. Only the owner adds them back.
+- The owner or an admin adds members to a course one at a time. There is no group.
+- A member who has the course's link can also join by themself, once the course is published. Onda has no screen for this yet, so the owner or an admin adds each member.
+- Both ways put the member on the same list. The owner or an admin can remove a member from it.
+- A removed member cannot join again by themself. The owner or an admin adds them back.
 - Adding a member to a course for everyone grants no access. It only puts the course among the member's courses.
 - Being added to a course sets no deadline, no required completion and no reminder.
 
 ### Finding members
 
-- The owner of a course searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
-- When more than 20 members match, Onda says so, and the owner narrows the search.
+- The owner of a course or an admin searches the active members by name or email, and chooses the member to add from the results. The search takes at least 2 characters and shows at most 20 members.
+- When more than 20 members match, Onda says so, and the person narrows the search.
 - A part of the name that Onda shows finds a member. An email finds a member only when it is complete. A result shows the name and a part of the email.
-- Only the owner searches members for their course. Their agent also lists the members of the course.
+- Nobody else searches members for a course. The agent of the owner or an admin also lists the members of the course.
 
 ### Opening a course to everyone
 
 - Only an admin opens a course to everyone.
-- The owner of a published course asks for it. Admins find the request in a list, the oldest first. Asking again while a request waits keeps its place.
+- The owner of a published course asks for it, or an admin asks in their place. Admins find the request in a list, the oldest first. Asking again while a request waits keeps its place.
 - An admin approves or declines. A decline needs a note of 1 to 500 characters. The owner can ask again.
 - An admin asks and approves for their own course in the same way.
 - The members of the course keep the shared lessons they could read.
-- The approval covers no later change. The owner still changes the course, and it stays for everyone. An admin who objects to a change [disables](#disabling-a-course) the course.
+- The approval covers no later change. The course can still change, and it stays for everyone. An admin who objects to a change corrects it or [disables](#disabling-a-course) the course.
 
 ### Reading a course
 
@@ -85,7 +86,7 @@ A course is for invited members or for everyone. A new course is for invited mem
 
 ### Losing a course
 
-- A member loses a course when its owner unpublishes it, when an admin disables it, or when the owner removes them from a course for invited members. The loss takes effect at the next check.
+- A member loses a course when it is unpublished or disabled, or when they are removed from a course for invited members. The loss takes effect at the next check.
 - They also lose the course's shared lessons. A shared lesson stays open to a member who accepted its own link, and a member who has that link can still [accept it](lesson-publication.md#what-members-see).
 - Their progress, stars, reef and review records stay.
 - The [daily review](daily-review.md) offers no item of a lesson they cannot read. It offers the item again when access returns.
@@ -143,7 +144,7 @@ Explore and the Lessons tab load a few items first.
 
 ### When the quiz opens
 
-- Each course has the quiz on or off. The default is on. The owner can change it at any time.
+- Each course has the quiz on or off. The default is on. The owner or an admin can change it at any time.
 - The map offers the quiz when every stop is done. The [summary](learning-progress.md#the-lesson-summary) of the lesson that finished the course offers it too.
 - Before that, or when the quiz is off, a link to the quiz leads to the map.
 - A lesson added to a finished course closes the quiz until the learner finishes that lesson.
@@ -181,9 +182,9 @@ These rules also apply:
 
 A course is a draft, published, unpublished or disabled.
 
-- A course is a draft until its owner publishes it. A published course never returns to draft. Only the owner and admins read a draft. The [course map](#course-map) opens once the course is published.
-- The owner can change the arrangement of a published course at any time. This changes no lesson and no learning record.
-- The owner can unpublish a published course and publish it again. Publishing it again shows everything as before.
+- A course is a draft until its owner or an admin publishes it. A published course never returns to draft. Only the owner and admins read a draft. The [course map](#course-map) opens once the course is published.
+- The owner or an admin can change the arrangement of a published course at any time. This changes no lesson and no learning record.
+- The owner or an admin can unpublish a published course and publish it again. Publishing it again shows everything as before.
 - The owner or an admin can delete a course. Onda hides a deleted course and keeps its lessons. Its members lose the course and its shared lessons, as when it is [unpublished](#losing-a-course).
 
 An unpublished course follows these rules:
@@ -195,8 +196,8 @@ An unpublished course follows these rules:
 
 - An admin can disable a published or an unpublished course, whoever owns it. The admin writes a note of 1 to 500 characters.
 - A disabled course follows the rules of an unpublished one.
-- The owner still changes its content. The owner cannot publish it.
-- Only an admin enables it again. It is then unpublished, and its owner publishes it. When the owner has left Onda, nobody can.
+- Its content can still change. Nobody can publish it.
+- Only an admin enables it again. It is then unpublished, and the owner or an admin publishes it.
 
 ## Featured courses
 

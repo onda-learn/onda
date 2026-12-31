@@ -3,8 +3,8 @@ title: Manage a course
 type: workflow
 status: draft
 created: 2026-12-23
-updated: 2026-12-26
-description: "How the owner of a course or an admin changes it through their own agent: its audience, its members, its cover, its quiz and its status."
+updated: 2026-12-31
+description: "How the owner of a course or an admin changes it through their own agent: its content, its audience, its members, its cover, its quiz and its status."
 audience: [learner, admin]
 shipped: true
 related: [README.md, ../features/courses.md, connect-agent.md, take-lesson.md]
@@ -31,13 +31,14 @@ Change a [course](../features/courses.md) that exists already. The owner or an a
 
 | Change | Who | What the person supplies | Rules |
 | --- | --- | --- | --- |
-| Add or remove a member | The owner | The member's name or email | [Finding members](../features/courses.md#finding-members) |
-| Ask to open the course to everyone | The owner | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
+| Add or remove a member | The owner or an admin | The member's name or email | [Finding members](../features/courses.md#finding-members) |
+| Ask to open the course to everyone | The owner or an admin | The course | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
 | Approve or decline that request | An admin | A note, to decline | [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) |
 | Feature the course, or remove the mark | An admin | The course | [Featured courses](../features/courses.md#featured-courses) |
-| Set or clear the cover | The owner | An illustration or an image | [How a course is built](../features/courses.md#how-a-course-is-built) |
-| Turn the course quiz on or off | The owner | The choice | [Course quiz](../features/courses.md#course-quiz) |
-| Unpublish or publish again | The owner | The choice | [Publication and removal](../features/courses.md#publication-and-removal) |
+| Change the title, the description, the theme, the lectures or the lessons | The owner or an admin | The change | [How a course is built](../features/courses.md#how-a-course-is-built) |
+| Set or clear the cover | The owner or an admin | An illustration or an image | [How a course is built](../features/courses.md#how-a-course-is-built) |
+| Turn the course quiz on or off | The owner or an admin | The choice | [Course quiz](../features/courses.md#course-quiz) |
+| Unpublish or publish again | The owner or an admin | The choice | [Publication and removal](../features/courses.md#publication-and-removal) |
 | Delete the course | The owner or an admin | The course | [Publication and removal](../features/courses.md#publication-and-removal) |
 | Disable or enable | An admin | A note, to disable | [Disabling a course](../features/courses.md#disabling-a-course) |
 
@@ -69,9 +70,9 @@ Sign in as an added member. The course is on Home with its cover.
 | What happens | How to continue |
 | --- | --- |
 | The person is not the owner or an admin. | Onda refuses. The person asks someone who can. |
-| An admin wants to open a course whose owner has not asked. | The owner asks first. |
+| An admin wants to open a course that nobody asked to open. | The admin asks first, then approves. |
 | An admin declines the request. | The owner reads the note, changes the course and asks again. |
 | The owner wants to publish a disabled course. | An admin enables it first. |
-| The owner of a course has left Onda. | Before an admin [disables it](../features/courses.md#disabling-a-course), they ask the operator whether the owner is still active. |
-| The owner wants a published course to be a draft again. | The owner unpublishes it instead. |
+| The owner of a course has left Onda. | An admin manages the course. |
+| Someone wants a published course to be a draft again. | They unpublish it instead. |
 | The member is already in the course. | Nothing changes. |

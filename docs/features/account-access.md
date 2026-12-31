@@ -3,7 +3,7 @@ title: Account access
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-31
 description: "Who can sign in, sign up with a company email, join by invitation or recover an account, and what an operator, an admin and a member may do."
 audience: [learner, admin, operator]
 shipped: true
@@ -22,10 +22,10 @@ An installation operator manages accounts for one organization. Members use Onda
 | Installation operator | Look up accounts, invite members, request recovery emails, suspend or reactivate accounts, remove members and manage admin rights |
 | Person with a company email | [Sign up](#sign-up-by-company-email) |
 | Member | Sign in and out, set a password or enter a sign-in code, open the lessons they have access to, [prepare a draft](lesson-preparation.md), [share it](lesson-publication.md#sharing-a-lesson), and [build a course](courses.md#who-manages-a-course) |
-| Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
+| Admin | Everything a member may do, [review shared lessons](lesson-publication.md#review), publish their own lessons, [manage any course](courses.md#who-manages-a-course), [open a course to everyone](courses.md#opening-a-course-to-everyone) and [disable a course](courses.md#disabling-a-course) |
 
 - [Who can see a draft](lesson-publication.md#who-can-see-a-draft) does not depend on admin rights. Neither does [who can change it](lesson-publication.md#drafts).
-- Only the owner edits course content. An admin can [feature a course](courses.md#featured-courses) by any owner.
+- The owner or an admin [manages a course](courses.md#who-manages-a-course).
 - An admin publishes without operator access.
 - An invitation alone grants no admin rights.
 - Onda checks [content access](../adr/0002-access-and-realtime.md) independently of sign-in.

@@ -42,6 +42,11 @@ const released = [
   'POST /courses/{id}/enable',
   'POST /lessons/{id}/update',
   'POST /documents/text',
+  'GET /reviews',
+  'POST /lessons/{id}/approve',
+  'POST /lessons/{id}/decline',
+  'POST /lessons/{id}/remove',
+  'POST /lessons/{id}/copy',
 ]
 
 const commands: { name: string; operation?: { method: string; path: string } }[] = JSON.parse(

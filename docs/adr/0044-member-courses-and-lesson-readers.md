@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2026-12-31
 related: [README.md, 0002-access-and-realtime.md, 0010-member-rights.md, 0012-lesson-version-and-lock.md, 0035-member-drafts-and-shared-lessons.md, 0040-course-gate.md, ../data-models/public/courses.md, ../data-models/public/course-members.md, ../data-models/public/lesson-readers.md, ../data-models/public/lessons.md, ../features/courses.md, ../features/lesson-publication.md]
 tags: [access, rls, courses, lessons, sharing, publication]
 ---
@@ -68,7 +68,7 @@ We will give a course one owner, keep course moves in functions, and compute the
 2. The write policies of a course, its lectures, its placements and its course members check the caller against [who manages a course](../features/courses.md#who-manages-a-course).
 3. A member never writes `status` or `audience`. One Postgres function makes each move and checks the caller's right in current rows, as for a lesson.
 4. The moves of decision 3 are the ones that [Publication and removal](../features/courses.md#publication-and-removal) and [Opening a course to everyone](../features/courses.md#opening-a-course-to-everyone) define. Those pages say who may make each move.
-5. One function lets a member join a course. It writes the same row of `course_members` as an addition by the owner. It checks the [rules for course members](../features/courses.md#course-members) itself.
+5. One function lets a member join a course. It writes the same row of `course_members` as an addition by the owner or an admin. It checks the [rules for course members](../features/courses.md#course-members) itself.
 6. The database checks each placement against the [rules for lessons in a course](../features/courses.md#lessons-in-a-course).
 7. The service role writes every column of a course directly. The guards are column grants and policies for members.
 
@@ -99,10 +99,10 @@ We will give a course one owner, keep course moves in functions, and compute the
 
 - A course for invited members does not hide a published lesson. An author who wants a small audience leaves the lesson unreviewed, and an admin's approval then opens it to everyone.
 - The structural rules exist twice. A new structural rule needs a change in SQL and in the server.
-- A course without an owner has nobody who can change it through the app.
 - Anyone who learns a course's id can join it once it is published. The id is a random UUID.
 - Losing a course does not keep a member from a shared lesson whose id they know. They can accept its share, as any member with the link can.
-- A course has no lock. Its owner changes it after an admin opened it to everyone.
+- A course has no lock. It can change after an admin opened it to everyone.
+- An admin's change of a course leaves no sign for its owner.
 - A learning record can name a lesson that its member can no longer read. A reader of records must expect a missing lesson, as before.
 
 ### Not decided
@@ -117,8 +117,8 @@ We will give a course one owner, keep course moves in functions, and compute the
 - An integration test reads a published lesson, placed only in a course for invited members, as a member outside that course. The member gets it.
 - An integration test reads a shared lesson and each of its parts as the author, an admin, a reader, a course member, a removed course member and another member.
 - An integration test runs each course function as the owner, an admin and another member, in each status.
-- An integration test writes a course, a lecture, a placement and a course member as a member who is not the owner. Each is refused.
-- An integration test places another member's shared lesson in a course and is refused.
+- An integration test writes a course, a lecture, a placement and a course member as a member who is neither the owner nor an admin. Each is refused.
+- An integration test places a shared lesson that the course's owner did not write, as the owner and as an admin. Each is refused.
 - A test loads the starter course and finds it published for everyone.
 
 ## Links

@@ -1,10 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   callers,
+  canDelete,
+  canInsert,
+  canUpdate,
   draftLesson,
   insert,
   lessonTree,
+  newCaller,
   service,
+  setMember,
   share,
   stored,
   type Caller,
@@ -139,12 +144,72 @@ describe('arrange_course', () => {
     expect(await arrangement(theirs)).toEqual(foreign)
   })
 
-  it('refuses a course member, an admin who is not the owner, a non-active member and an anonymous caller', async () => {
+  it("lets an admin arrange another member's course, whose owner alone brings shared lessons", async () => {
+    const id = await newCourse()
+    const open = (await published()).lessonId
+    const [kept, more, third, draft] = (await Promise.all(
+      [c.member, c.member, c.other, c.member].map((who) => draftLesson({ created_by: who.id })),
+    )) as [string, string, string, string]
+    const admins = await draftLesson({ created_by: c.admin.id })
+    await Promise.all([kept, more, third, admins].map(share))
+    expect((await arrange(c.member, id, [lecture([kept])])).code).toBeNull()
+
+    const byAdmin = [lecture([open, kept, more])]
+    expect((await arrange(c.admin, id, byAdmin)).code).toBeNull()
+    expect(await arrangement(id)).toEqual(byAdmin)
+    for (const bad of [third, admins, draft]) {
+      expect(await arrange(c.admin, id, [lecture([open, bad])])).toEqual({ code: 'ON032', detail: bad })
+    }
+    expect(await arrangement(id)).toEqual(byAdmin)
+    expect(await stored('courses', { id })).toMatchObject({ created_by: c.member.id })
+  })
+
+  it("lets an admin write lectures and placements of another member's course, and no other member", async () => {
+    const id = await newCourse()
+    const former = await newCaller({ is_admin: true })
+    await setMember(former.id, { is_admin: false })
+    const refused = [c.other, former, c.suspended, c.removed]
+    const owners = await draftLesson({ created_by: c.member.id })
+    const thirds = await draftLesson({ created_by: c.other.id })
+    const admins = await draftLesson({ created_by: c.admin.id })
+    const draft = await draftLesson({ created_by: c.member.id })
+    await Promise.all([owners, thirds, admins].map(share))
+
+    const lectureRow = { id: crypto.randomUUID(), course_id: id, title: 'L', position: 1 }
+    const lectureKey = { id: lectureRow.id }
+    for (const who of refused) expect(await canInsert(who, 'lectures', lectureRow, lectureKey)).toBe(false)
+    expect(await canInsert(c.admin, 'lectures', lectureRow, lectureKey)).toBe(true)
+
+    const place = (lesson_id: string) => ({ lecture_id: lectureRow.id, course_id: id, lesson_id, position: 1 })
+    for (const bad of [thirds, admins, draft]) {
+      expect(await canInsert(c.admin, 'lecture_lessons', place(bad), { course_id: id, lesson_id: bad })).toBe(false)
+    }
+    const placed = { course_id: id, lesson_id: owners }
+    for (const who of refused) expect(await canInsert(who, 'lecture_lessons', place(owners), placed)).toBe(false)
+    expect(await canInsert(c.admin, 'lecture_lessons', place(owners), placed)).toBe(true)
+
+    for (const [table, key] of [
+      ['lecture_lessons', placed],
+      ['lectures', lectureKey],
+    ] as const) {
+      for (const who of refused) {
+        expect(await canUpdate(who, table, key, { position: 2 })).toBe(false)
+        expect(await canDelete(who, table, key)).toBe(false)
+      }
+      expect(await canUpdate(c.admin, table, key, { position: 2 })).toBe(true)
+    }
+    expect(await canDelete(c.admin, 'lecture_lessons', placed)).toBe(true)
+    expect(await canDelete(c.admin, 'lectures', lectureKey)).toBe(true)
+  })
+
+  it('refuses a course member, a former admin, a non-active member and an anonymous caller', async () => {
     const id = await newCourse({ status: 'published' })
     await insert('course_members', { course_id: id, member_id: c.other.id })
     const former = [lecture([(await published()).lessonId])]
     expect((await arrange(c.member, id, former)).code).toBeNull()
-    for (const who of [c.other, c.admin, c.suspended, c.removed]) {
+    const revoked = await newCaller({ is_admin: true })
+    await setMember(revoked.id, { is_admin: false })
+    for (const who of [c.other, revoked, c.suspended, c.removed]) {
       expect((await arrange(who, id, [])).code).toBe('ON030')
     }
     expect((await arrange(c.anon, id, [])).code).toBe('42501')
@@ -206,12 +271,22 @@ describe('set_course_cover', () => {
     expect(await covers(id)).toEqual([null, null])
   })
 
-  it('refuses anyone but the owner of a live course', async () => {
+  it("lets an admin set the cover of another member's course, with the admin's own file", async () => {
+    const id = await newCourse()
+    const file = await newCover({ created_by: c.admin.id })
+    expect(await cover(c.admin, id, 'palm', null)).toBeNull()
+    expect(await covers(id)).toEqual(['palm', null])
+    expect(await cover(c.admin, id, null, file)).toBeNull()
+    expect(await covers(id)).toEqual([null, file])
+  })
+
+  it('refuses a member who is not the owner, and everyone for a deleted course', async () => {
     const id = await newCourse({ status: 'published' })
     await insert('course_members', { course_id: id, member_id: c.other.id })
-    for (const who of [c.other, c.admin, c.suspended, c.removed]) {
+    for (const who of [c.other, c.suspended, c.removed]) {
       expect(await cover(who, id, 'palm', null)).toBe('ON030')
     }
+    expect(await cover(c.admin, await newCourse({ is_deleted: true }), 'palm', null)).toBe('ON030')
     expect(await cover(c.anon, id, 'palm', null)).toBe('42501')
     expect(await cover(c.member, await newCourse({ is_deleted: true }), 'palm', null)).toBe('ON030')
     expect(await covers(id)).toEqual([null, null])

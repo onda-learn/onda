@@ -62,7 +62,8 @@ In now:
 - A command-line tool that calls the API and answers in a form an agent reads.
 - A skill that teaches an agent to use the tool. The skill grows with each epic.
 - Lessons: a draft with its video, transcript, slides, quiz, flashcards and notes, then sharing.
-- Courses: every task of the owner and of an admin.
+- Lessons that left draft: update, copy, removal, and an admin's review.
+- Courses: every task of the owner and of an admin. An admin does the owner's tasks on any course.
 - Accounts: an admin looks up members, invites a person, and suspends or reactivates a member. This right is new.
 
 Later:

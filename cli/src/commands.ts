@@ -46,6 +46,11 @@ const lesson = { name: 'id', required: true, summary: 'The id of the lesson.' }
 const course = { name: 'id', required: true, summary: 'The id of the course.' }
 const courseMember = [course, { name: 'member', required: true, summary: 'The id of the member.' }]
 const note = { name: 'note', value: 'text', summary: 'Required. The reason, at most 500 characters.' }
+const version = {
+  name: 'version',
+  value: 'n',
+  summary: 'Required. The version that lesson show gave you, so that you decide on what you read.',
+}
 const startAgain = 'onda connect start <address>'
 const collect: Operation = { method: 'POST', path: '/pairings/collect' }
 
@@ -102,16 +107,23 @@ async function callOperation(context: Context): Promise<Outcome> {
   return { value: await authorised(address, { method, path: query.size ? `${filled}?${query}` : filled }, body) }
 }
 
-// The option goes in the body, never the address: a search may be a member's email, which must stay out of server logs.
+// The options go in the body, never the address: a search may be a member's email, which must stay out of server logs.
 const sendOption =
-  (name: string) =>
+  (...names: string[]) =>
   async (context: Context): Promise<Outcome> => {
     const { command, arguments: values, options } = context
-    const value = options[name]
-    if (!value) throw usage(`${command.name} needs --${name} <text>.`)
+    const body: Record<string, string | number> = {}
+    for (const name of names) {
+      const value = options[name]
+      if (!value)
+        throw usage(`${command.name} needs --${name} <${command.options.find((o) => o.name === name)!.value}>.`)
+      if (name !== version.name) body[name] = value
+      else if (/^[1-9]\d*$/.test(value)) body[name] = Number(value)
+      else throw usage(`${command.name} needs --${name} to be a positive whole number.`)
+    }
     const address = await signedIn(context)
     const { method, path } = command.operation!
-    return { value: await authorised(address, { method, path: fillPath(path, values) }, { [name]: value }) }
+    return { value: await authorised(address, { method, path: fillPath(path, values) }, body) }
   }
 
 // The id is made here, so a repeat after a lost answer names the same lesson and cannot create a second one.
@@ -564,7 +576,7 @@ export const commands: Command[] = [
   },
   {
     name: 'lesson show',
-    summary: 'Read every part of a lesson you wrote.',
+    summary: 'Read every part of a lesson you wrote, or for an admin of any lesson that its author sent.',
     arguments: [lesson],
     options: [at],
     since: '0.13.0',
@@ -656,6 +668,51 @@ export const commands: Command[] = [
     since: '0.13.0',
     operation: { method: 'DELETE', path: '/lessons/{id}' },
     run: callOperation,
+  },
+  {
+    name: 'lesson remove',
+    summary: 'Remove a lesson you shared, or for an admin any shared or published lesson. Onda cannot bring it back.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.21.0',
+    operation: { method: 'POST', path: '/lessons/{id}/remove' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson copy',
+    summary: 'Copy a lesson you shared or published into a new draft.',
+    arguments: [lesson],
+    options: [at],
+    since: '0.21.0',
+    operation: { method: 'POST', path: '/lessons/{id}/copy' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson reviews',
+    summary: 'For an admin: list the lessons and updates that wait for review, the oldest first.',
+    arguments: [],
+    options: [at],
+    since: '0.21.0',
+    operation: { method: 'GET', path: '/reviews' },
+    run: callOperation,
+  },
+  {
+    name: 'lesson approve',
+    summary: 'For an admin: publish a lesson that waits for review, or let its update take effect.',
+    arguments: [lesson],
+    options: [at, version],
+    since: '0.21.0',
+    operation: { method: 'POST', path: '/lessons/{id}/approve' },
+    run: sendOption('version'),
+  },
+  {
+    name: 'lesson decline',
+    summary: 'For an admin: decline a lesson or an update that waits for review.',
+    arguments: [lesson],
+    options: [at, version, note],
+    since: '0.21.0',
+    operation: { method: 'POST', path: '/lessons/{id}/decline' },
+    run: sendOption('version', 'note'),
   },
   {
     name: 'lesson placeable',

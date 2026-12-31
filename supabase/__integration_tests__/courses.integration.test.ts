@@ -66,13 +66,13 @@ describe('courses: read', () => {
 })
 
 describe('courses: update', () => {
-  it('lets only the owner change a course, draft or published', async () => {
+  it('lets only the owner or an admin change a course, draft or published', async () => {
     expect(await updaters(c, table, async () => ({ id: await newCourse() }), { title: 'Changed' })).toEqual(
-      only('member'),
+      only('admin', 'member'),
     )
     expect(
       await updaters(c, table, async () => ({ id: await newCourse('published') }), { description: 'Changed' }),
-    ).toEqual(only('member'))
+    ).toEqual(only('admin', 'member'))
   })
 
   it('refuses every member writing the system columns', async () => {
@@ -99,12 +99,6 @@ describe('courses: update', () => {
     await c.admin.client.from(table).update({ is_deleted: true }).eq('id', id)
     expect(await stored(table, { id })).toMatchObject({ is_deleted: true, deleted_by: c.admin.id })
     expect(await canRead(c.admin, table, { id })).toBe(false)
-  })
-
-  it('refuses an admin changing anything else along with the soft delete', async () => {
-    const id = await newCourse()
-    expect(await canUpdate(c.admin, table, { id }, { is_deleted: true, title: 'Changed' })).toBe(false)
-    expect(await stored(table, { id })).toMatchObject({ is_deleted: false, title: 'Course' })
   })
 
   it('refuses restoring a deleted course', async () => {

@@ -8,6 +8,7 @@ import {
   errorCode,
   insert,
   lessonTree,
+  newCaller,
   only,
   readers,
   service,
@@ -59,10 +60,31 @@ describe('publish_course and unpublish_course', () => {
     expect((await course(id))?.published_at).not.toBeNull()
   })
 
-  it('refuses anyone but the owner, an admin too', async () => {
+  it('lets an admin publish and unpublish the course of another member, who stays its owner', async () => {
+    const id = await newCourse()
+    for (const [fn, status] of [
+      ['publish_course', 'published'],
+      ['unpublish_course', 'unpublished'],
+    ] as const) {
+      expect(await code(c.admin, fn, { p_course: id })).toBeNull()
+      expect(await course(id)).toMatchObject({ status, created_by: c.member.id })
+    }
+  })
+
+  it('lets an admin enable the course of a suspended owner, then publish it', async () => {
+    const id = await newCourse({ ...disabled(), created_by: c.suspended.id })
+    expect(await code(c.suspended, 'publish_course', { p_course: id })).toBe('ON022')
+    expect(await code(c.admin, 'enable_course', { p_course: id })).toBeNull()
+    expect(await code(c.admin, 'publish_course', { p_course: id })).toBeNull()
+    expect(await course(id)).toMatchObject({ status: 'published', created_by: c.suspended.id })
+  })
+
+  it('refuses a member who is not the owner, a former admin too', async () => {
     const draft = await newCourse()
     const live = await newCourse({ status: 'published' })
-    for (const who of [c.other, c.admin]) {
+    const former = await newCaller({ is_admin: true })
+    await setMember(former.id, { is_admin: false })
+    for (const who of [c.other, former]) {
       expect(await code(who, 'publish_course', { p_course: draft })).toBe('ON030')
       expect(await code(who, 'unpublish_course', { p_course: live })).toBe('ON030')
     }
@@ -101,8 +123,7 @@ describe('request, approve and decline a public course', () => {
 
   it('refuses a request by another, or on a course that is not published and invited', async () => {
     const id = await newCourse({ status: 'published' })
-    for (const who of [c.other, c.admin])
-      expect(await code(who, 'request_public_course', { p_course: id })).toBe('ON030')
+    expect(await code(c.other, 'request_public_course', { p_course: id })).toBe('ON030')
     expect(await code(c.suspended, 'request_public_course', { p_course: id })).toBe('ON022')
     for (const state of [
       {},
@@ -112,6 +133,12 @@ describe('request, approve and decline a public course', () => {
       { status: 'published', is_deleted: true },
     ])
       expect(await code(c.member, 'request_public_course', { p_course: await newCourse(state) })).toBe('ON030')
+  })
+
+  it('lets an admin ask for the course of another member', async () => {
+    const id = await newCourse({ status: 'published' })
+    expect(await code(c.admin, 'request_public_course', { p_course: id })).toBeNull()
+    expect((await course(id))?.public_requested_at).not.toBeNull()
   })
 
   it('lets an admin approve a request: the course is for everyone', async () => {
@@ -279,12 +306,14 @@ describe('course_members', () => {
     return { id, row: { id, course_id: courseId, member_id: c.other.id } }
   }
 
-  it('lets only the owner add an active member', async () => {
+  it('lets only the owner or an admin add an active member', async () => {
     const courseId = await newCourse()
-    for (const who of [c.other, c.admin, c.suspended]) {
+    for (const who of [c.other, c.suspended, c.removed]) {
       const { id, row } = await newRow(courseId)
       expect(await canInsert(who, 'course_members', row, { id })).toBe(false)
     }
+    const byAdmin = await newRow(await newCourse())
+    expect(await canInsert(c.admin, 'course_members', byAdmin.row, { id: byAdmin.id })).toBe(true)
     const id = crypto.randomUUID()
     expect(
       await canInsert(c.member, 'course_members', { id, course_id: courseId, member_id: c.suspended.id }, { id }),
@@ -293,9 +322,14 @@ describe('course_members', () => {
     expect(await canInsert(c.member, 'course_members', ok.row, { id: ok.id })).toBe(true)
   })
 
-  it('lets only the owner remove a member', async () => {
+  it('lets only the owner or an admin remove a member', async () => {
+    const byAdmin = await addMember(await newCourse(), c.other)
+    expect(
+      (await c.admin.client.from('course_members').update({ is_deleted: true }).eq('id', byAdmin)).error,
+    ).toBeNull()
+    expect(await stored('course_members', { id: byAdmin })).toMatchObject({ is_deleted: true, deleted_by: c.admin.id })
     const id = await addMember(await newCourse(), c.other)
-    for (const who of [c.other, c.admin]) {
+    for (const who of [c.other, c.suspended, c.removed]) {
       await who.client.from('course_members').update({ is_deleted: true }).eq('id', id)
       expect(await stored('course_members', { id })).toMatchObject({ is_deleted: false })
     }

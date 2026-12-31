@@ -196,13 +196,22 @@ describe('join_course beside a removal', () => {
 })
 
 describe('who may call', () => {
-  it('refuses everyone but the active owner of a course that is not deleted', async () => {
+  it("lets an admin find and list the members of another member's course", async () => {
+    const id = await newCourse()
+    const t = token()
+    const added = await person({ display_name: `Admin sees ${t}` })
+    await insert('course_members', { course_id: id, member_id: added })
+    expect((await candidates(c.admin, id, t)).rows.map((r) => [r.id, r.added])).toEqual([[added, true]])
+    expect((await names(c.admin, id)).rows.map((r) => r.id)).toEqual([added])
+  })
+
+  it('refuses everyone but the active owner or an admin, and everyone for a deleted course', async () => {
     const id = await newCourse({ status: 'published' })
     await insert('course_members', { course_id: id, member_id: c.other.id })
     const [held, gone] = await Promise.all([newCourse({ created_by: c.suspended.id }), newCourse({ is_deleted: true })])
     const refused: [Caller, string, string][] = [
       [c.other, id, 'ON030'],
-      [c.admin, id, 'ON030'],
+      [c.admin, gone, 'ON030'],
       [c.suspended, id, 'ON030'],
       [c.suspended, held, 'ON030'],
       [c.removed, id, 'ON030'],
