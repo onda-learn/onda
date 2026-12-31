@@ -784,6 +784,22 @@ describe('optional activities', () => {
     expect(await done(partial, t.id)).toEqual([t.videoId])
   })
 
+  it('keeps the day a lesson was finished when the member did an optional step later', async () => {
+    const who = await newCaller()
+    const t = await fullLesson()
+    await optional(t.slidesId)
+    await optional(t.quizId)
+    const at = (activity_id: unknown, created_at: string) =>
+      insert('activity_progress', { member_id: who.id, lesson_id: t.id, activity_id, created_at })
+    await at(t.videoId, '2026-01-01T08:00:00+00:00')
+    await at(t.quizId, '2026-02-01T08:00:00+00:00')
+
+    await applied(t, async ({ slides }) => optional(slides.id, false))
+
+    const row = await stored('activity_progress', { member_id: who.id, activity_id: t.slidesId })
+    expect(Date.parse(row!.created_at as string)).toBe(Date.parse('2026-01-01T08:00:00Z'))
+  })
+
   it('records no untouched optional step after an update, a kept or a new one', async () => {
     const who = await newCaller()
     const t = await fullLesson()

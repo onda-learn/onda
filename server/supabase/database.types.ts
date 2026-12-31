@@ -756,6 +756,9 @@ isOneToOne: false
             "accept_lesson_share":
 { Args: { "p_lesson": string }; Returns: undefined
                            },
+"add_review_items":
+{ Args: { "p_due_at": string,"p_lesson": string,"p_member": string }; Returns: undefined
+                           },
 "answer_agent_pairing":
 { Args: { "p_answer": string,"p_code": string,"p_member": string }; Returns: string
                            },

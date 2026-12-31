@@ -14,23 +14,11 @@ language sql stable set search_path = '' as $$
     )
 $$;
 
--- As before. An optional Quiz answered after the lesson finished still joins the review.
-create or replace function public.complete_activity(p_member uuid, p_activity uuid, p_lesson uuid, p_due_at timestamptz) returns void
+-- The review items a member misses of a lesson they finished. Does nothing for a lesson not finished, and nothing twice.
+create function public.add_review_items(p_member uuid, p_lesson uuid, p_due_at timestamptz) returns void
 language plpgsql set search_path = '' as $$
-declare
-  v_edition integer := (select l.edition from public.lessons l where l.id = p_lesson);
 begin
-  insert into public.activity_progress as p (member_id, activity_id, lesson_id, edition)
-  values (p_member, p_activity, p_lesson, v_edition)
-  on conflict (member_id, activity_id) do update set edition = excluded.edition where p.edition < excluded.edition;
-
-  if exists (select 1 from public.lesson_activities a where a.lesson_id = p_lesson and a.retired_at is null and not a.is_optional)
-    and not exists (
-      select 1 from public.lesson_activities a
-      where a.lesson_id = p_lesson and a.retired_at is null and not a.is_optional
-        and not exists (select 1 from public.activity_progress ap where ap.member_id = p_member and ap.activity_id = a.id)
-    )
-  then
+  if private.finished_lesson(p_member, p_lesson) then
     insert into public.review_items (member_id, lesson_id, question_id, due_at)
       select p_member, p_lesson, q.id, p_due_at from public.quiz_questions q
       where q.lesson_id = p_lesson and q.retired_at is null
@@ -40,6 +28,20 @@ begin
       select p_member, p_lesson, f.id, p_due_at from public.lesson_flashcards f where f.lesson_id = p_lesson and f.retired_at is null
       on conflict do nothing;
   end if;
+end $$;
+revoke all on function public.add_review_items(uuid, uuid, timestamptz) from public, anon, authenticated;
+grant execute on function public.add_review_items(uuid, uuid, timestamptz), private.finished_lesson(uuid, uuid) to service_role;
+
+create or replace function public.complete_activity(p_member uuid, p_activity uuid, p_lesson uuid, p_due_at timestamptz) returns void
+language plpgsql set search_path = '' as $$
+declare
+  v_edition integer := (select l.edition from public.lessons l where l.id = p_lesson);
+begin
+  insert into public.activity_progress as p (member_id, activity_id, lesson_id, edition)
+  values (p_member, p_activity, p_lesson, v_edition)
+  on conflict (member_id, activity_id) do update set edition = excluded.edition where p.edition < excluded.edition;
+
+  perform public.add_review_items(p_member, p_lesson, p_due_at);
 end $$;
 
 create or replace function public.share_lesson(p_lesson uuid, p_version integer) returns text
@@ -121,6 +123,7 @@ declare
   v_activity public.lesson_activities;
   v_question record;
   v_finished uuid[];
+  v_required uuid[];
   v_kept uuid[] := '{}';
   v_kept_questions uuid[] := '{}';
   v_kept_flashcards uuid[] := '{}';
@@ -138,6 +141,9 @@ begin
     select s.member_id from (select distinct p.member_id from public.activity_progress p where p.lesson_id = v_lesson.id) s
     where private.finished_lesson(s.member_id, v_lesson.id)
     order by s.member_id
+  );
+  v_required := array(
+    select a.id from public.lesson_activities a where a.lesson_id = v_lesson.id and a.retired_at is null and not a.is_optional
   );
 
   -- Before the language changes: a track may not have the lesson's language, even for a moment.
@@ -234,10 +240,10 @@ begin
   insert into public.lesson_sources (lesson_id, kind, file_id, content)
   select v_lesson.id, s.kind, s.file_id, s.content from public.lesson_sources s where s.lesson_id = p_update;
 
-  -- A finished member stays finished: each new required step takes the moment and the edition of what they finished, so it
-  -- adds no learning day and no star. An optional step is never recorded for a member who did not do it.
+  -- A finished member stays finished: each new required step takes the moment they finished the lesson and their newest
+  -- edition, so it adds no learning day and no star. An optional step they did later does not move that moment. An optional step is never recorded for a member who did not do it.
   insert into public.activity_progress (member_id, activity_id, lesson_id, created_at, edition)
-  select p.member_id, a.id, v_lesson.id, max(p.created_at), max(p.edition)
+  select p.member_id, a.id, v_lesson.id, max(p.created_at) filter (where p.activity_id = any (v_required)), max(p.edition)
   from public.activity_progress p
   cross join public.lesson_activities a
   where p.lesson_id = v_lesson.id and p.member_id = any (v_finished) and a.lesson_id = v_lesson.id and a.retired_at is null

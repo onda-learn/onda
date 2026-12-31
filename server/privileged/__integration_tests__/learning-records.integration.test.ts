@@ -412,6 +412,24 @@ describe('optional activities', () => {
     expect(await items(who.id, f.lessonId)).toEqual([{ question_id: q!.id }])
   })
 
+  it('reviews a wrong answer to an optional Quiz of a finished lesson, once', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    const [q] = f.questions
+    await answer(who, q!, q!.wrong)
+    expect(await items(who.id, f.lessonId)).toEqual([])
+    await finish(who, f.videoId)
+    expect(await items(who.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+
+    const later = await newCaller()
+    await finish(later, f.videoId)
+    await answer(later, q!, q!.wrong)
+    await answer(later, q!, q!.wrong)
+    expect(await items(later.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+    expect(await progress(later.id, f.lessonId)).toEqual([{ activity_id: f.videoId }])
+  })
+
   it('does not finish a lesson with only its optional step done', async () => {
     const f = await fixture(c.admin.id)
     await optional(f.quizId)
