@@ -61,8 +61,8 @@ risk: high
 - **E01-REQ-12.3 — Confirmed only:** Onda shall show saved progress only after the server confirms it.
 - **E01-REQ-13.1 — Resume:** WHEN a member reopens a lesson, Onda shall open the activity after the furthest completed one, or the first.
 - **E01-REQ-14.1 — Free order:** Onda shall let a member open any activity from the progress bar in any order.
-- **E01-REQ-15.1 — Summary:** WHEN every activity is complete, Onda shall show the lesson summary.
-- **E01-REQ-15.2 — Not early:** WHILE any activity is incomplete, Onda shall not show the lesson summary.
+- **E01-REQ-15.1 — Summary:** WHEN every required activity is complete, Onda shall show the lesson summary.
+- **E01-REQ-15.2 — Not early:** WHILE any required activity is incomplete, Onda shall not show the lesson summary.
 - **E01-REQ-16.1 — Review list:** The review screen shall list lessons with the member's attempts, or "Nothing to review yet." with a link to lessons.
 - **E01-REQ-17.1 — Question first:** WHEN a member reviews a question, Onda shall show it unanswered first, with the earlier result behind a reveal and replay available.
 - **E01-REQ-18.1 — Offline:** IF a submission fails for lost connection, THEN Onda shall keep the choice and offer Retry.

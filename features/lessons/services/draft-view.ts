@@ -26,8 +26,8 @@ export type DraftQuestion = {
   prompt: string
   choices: { id: string; text: string; correct: boolean; explanation: string }[]
 }
-// The title and the description of one activity. '' when it has none.
-export type DraftLabel = { title: string; description: string }
+// The title and the description of one activity ('' when it has none), and whether a learner may skip it.
+export type DraftLabel = { title: string; description: string; optional: boolean }
 // `labels`: null for a kind the draft has no activity of yet. `unmet`: the rules that stop the lesson from being shared, as the saved draft stands (E11-REQ-35). `imageUrls`: a signed link for each slide that has a picture, by slide id.
 export type DraftView = {
   id: string
@@ -80,7 +80,7 @@ export async function getDraftView(
   const [activities, questions, keys, extras] = await Promise.all([
     client
       .from('lesson_activities')
-      .select('id, kind, title, description, content, file_id')
+      .select('id, kind, title, description, is_optional, content, file_id')
       .eq('lesson_id', lessonId)
       .order('position'),
     client.from('quiz_questions').select('id, activity_id, content').eq('lesson_id', lessonId).order('position'),
@@ -95,7 +95,7 @@ export async function getDraftView(
   const keyOf = new Map(keys.data!.map((k) => [k.question_id, singleChoiceKeySchema.safeParse(k.key)]))
   const labelOf = (kind: string) => {
     const a = activities.data!.find((x) => x.kind === kind)
-    return a ? { title: a.title ?? '', description: a.description ?? '' } : null
+    return a ? { title: a.title ?? '', description: a.description ?? '', optional: a.is_optional } : null
   }
   const slides = deck.success ? deck.data.slides : []
   // The same rules as sharing, over what is saved. A lesson that names an image is checked against the file's facts.
@@ -109,6 +109,7 @@ export async function getDraftView(
       kind: a.kind as 'video' | 'slides' | 'quiz',
       content: a.content,
       file_id: a.file_id,
+      isOptional: a.is_optional,
       questions: questions
         .data!.filter((q) => q.activity_id === a.id)
         .map((q) => ({ content: q.content, key: keys.data!.find((k) => k.question_id === q.id)?.key ?? null })),

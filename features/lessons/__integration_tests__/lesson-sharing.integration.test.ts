@@ -224,3 +224,30 @@ describe('removeSharedLesson (E11-REQ-47)', () => {
     expect(await stored('lessons', { id: shared.lessonId })).toMatchObject({ is_deleted: false })
   })
 })
+
+describe('optional activities', () => {
+  it('refuses a lesson with no required step', async () => {
+    const t = await lessonTree({ authorId: c.member.id })
+    await service.from('lesson_activities').update({ is_optional: true }).eq('lesson_id', t.lessonId)
+    const version = (await stored('lessons', { id: t.lessonId }))!.version
+    const r = await c.member.client.rpc('share_lesson', { p_lesson: t.lessonId, p_version: version })
+    expect(r.error?.code).toBe('ON024')
+  })
+
+  it('keeps the flag in a copy', async () => {
+    const t = await lessonTree({ authorId: c.member.id })
+    await service.from('lesson_activities').update({ is_optional: true }).eq('id', t.videoId)
+    await share(c.member, t.lessonId)
+    const copy = await copyLesson(c.member.client, c.member.id, t.lessonId)
+    if (!copy.success) throw new Error('copy expected')
+    const { data } = await service
+      .from('lesson_activities')
+      .select('kind, is_optional')
+      .eq('lesson_id', copy.data.id)
+      .order('position')
+    expect(data).toEqual([
+      { kind: 'video', is_optional: true },
+      { kind: 'quiz', is_optional: false },
+    ])
+  })
+})

@@ -37,7 +37,7 @@ export const opensWithVerdict = (text: string) =>
 
 const version = z.number().int().min(1).describe('The version from read_draft, or from the last tool that saved.')
 
-// What the author's Slides or Quiz is called. The learner and Mây find a part of the lesson by it.
+// What the author's Slides or Quiz is called, and whether a learner may skip it.
 const label = {
   title: z
     .string()
@@ -55,11 +55,30 @@ const label = {
     .nullable()
     .optional()
     .describe('What this part covers, in one short sentence. Absent keeps it, null removes it.'),
+  is_optional: z
+    .boolean()
+    .optional()
+    .describe(
+      'True: a learner finishes the lesson without this part. One part must stay required. Set it only when the author asks. Absent keeps it.',
+    ),
 }
-const labelOf = ({ title, description }: { title?: string | null; description?: string | null }) =>
-  title === undefined && description === undefined
+type Named = { title?: string | null; description?: string | null; is_optional?: boolean }
+const labelOf = ({ title, description, is_optional }: Named) =>
+  title === undefined && description === undefined && is_optional === undefined
     ? undefined
-    : { ...(title === undefined ? {} : { title }), ...(description === undefined ? {} : { description }) }
+    : {
+        ...(title === undefined ? {} : { title }),
+        ...(description === undefined ? {} : { description }),
+        ...(is_optional === undefined ? {} : { optional: is_optional }),
+      }
+// What a save of the label alone changed, for the summary.
+const namedOf = ({ title, description, is_optional }: Named, part: string) =>
+  [
+    (title !== undefined || description !== undefined) && `title and description of the ${part}`,
+    is_optional !== undefined && `${part} ${is_optional ? 'optional' : 'required'}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
 
 const outcomeOf = (result: SaveResult, summary: string) => {
   if (result.success) return { version: result.data.version, saved: summary }
@@ -84,7 +103,7 @@ const ownDraft = async (tx: Db, ctx: BodyContext, lessonId: string) => {
 const readDraft = defineTool({
   key: 'read_draft',
   description:
-    'Read the draft as it is now: its version, title, goal, the title and the description of the slides and of the quiz, `questions_shown` (how many quiz questions one learner gets each time), slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
+    'Read the draft as it is now: its version, title, goal, the title and the description of the slides and of the quiz, `slides_optional` and `quiz_optional` (a learner finishes the lesson without that part), `questions_shown` (how many quiz questions one learner gets each time), slides (each with an id), quiz questions with the correct choice and the explanations, flashcards, and notes (each with an id and its opening words). Call it before each change.',
   level: 'read',
   schema: z.strictObject({}),
   allow: () => true,
@@ -95,7 +114,7 @@ const readDraft = defineTool({
     return ctx.db(async (tx) => {
       const [lesson, activities, questions, flashcards, notes] = await Promise.all([
         ownDraft(tx, ctx, lessonId),
-        tx`select id, kind, title, description, content from public.lesson_activities where lesson_id = ${lessonId} order by position`,
+        tx`select id, kind, title, description, is_optional, content from public.lesson_activities where lesson_id = ${lessonId} order by position`,
         tx`select q.id, q.activity_id, q.content, k.key from public.quiz_questions q left join public.quiz_question_keys k on k.question_id = q.id where q.lesson_id = ${lessonId} order by q.position`,
         tx`select front, back from public.lesson_flashcards where lesson_id = ${lessonId} order by position`,
         tx`select id, left(content->>'text', 80) as opening from public.lesson_sources where lesson_id = ${lessonId} and kind = 'note' order by created_at, id`,
@@ -109,6 +128,8 @@ const readDraft = defineTool({
         goal: lesson.goal,
         slides_label: { title: deck?.title ?? null, description: deck?.description ?? null },
         quiz_label: { title: quiz?.title ?? null, description: quiz?.description ?? null },
+        slides_optional: deck?.is_optional ?? false,
+        quiz_optional: quiz?.is_optional ?? false,
         questions_shown: questionsShown(quiz?.content),
         slides: slides.success
           ? slides.data.slides.map(({ image, ...slide }) => (image ? { ...slide, has_image: true } : slide))
@@ -179,20 +200,23 @@ const setLessonBasics = defineTool({
 const setSlides = defineTool({
   key: 'set_slides',
   description:
-    'Change the list of slides: the first draft, or adding, removing or reordering slides. To change the text of a slide that stays, use set_slide instead. Replaces all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id. It can also set the title and the description of the slides as a whole: send no `slides` to change only those.',
+    'Change the list of slides: the first draft, or adding, removing or reordering slides. To change the text of a slide that stays, use set_slide instead. Replaces all the slides of the draft with this ordered list, 1 to 10 slides. Pass the id from read_draft to keep a slide you do not rewrite, with its image if it has one; a slide with no id is new. A slide left out is deleted. Layout `image` is only for a slide that already has an image: pass its id. It can also set the title and the description of the slides as a whole, and `is_optional`: send no `slides` to change only those.',
   level: 'write',
   schema: z.strictObject({ version, slides: z.array(modelSlide).min(1).max(10).optional(), ...label }),
   allow: () => true,
   maxCalls: 6,
   run: async ({ version: read, slides, ...named }, ctx) => {
     const slidesLabel = labelOf(named)
-    if (!slides && !slidesLabel) throw new ToolError('invalid_content', 'Send slides, a title or a description.')
+    if (!slides && !slidesLabel)
+      throw new ToolError('invalid_content', 'Send slides, a title, a description or is_optional.')
     return outcomeOf(
       await saveDraft(ctx.db, draftOf(ctx), read, {
         ...(slides ? { slides } : {}),
         ...(slidesLabel ? { labels: { slides: slidesLabel } } : {}),
       }),
-      slides ? `${slides.length} slides` : 'title and description of the slides',
+      [slides && `${slides.length} slides`, namedOf(slides ? { is_optional: named.is_optional } : named, 'slides')]
+        .filter(Boolean)
+        .join(', '),
     )
   },
 })
@@ -225,7 +249,7 @@ const setSlide = defineTool({
 const setQuiz = defineTool({
   key: 'set_quiz',
   description:
-    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice. It can also set the title and the description of the quiz, and `questions_shown`: send no `questions` to change only those.',
+    'Replace the whole quiz: 1 to 5 questions, each with 2 to 4 choices, an explanation for every choice (the reason only: never open it with a verdict word such as Đúng, Sai, Correct or Wrong, because the learner screen shows its own verdict), and `correct_index`, the 0-based place of the correct choice. It can also set the title and the description of the quiz, `is_optional` and `questions_shown`: send no `questions` to change only those.',
   level: 'write',
   schema: z.strictObject({
     version,
@@ -276,10 +300,10 @@ const setQuiz = defineTool({
         ? { ...text, ...(questions_shown === undefined ? {} : { questions_shown }) }
         : undefined
     if (!questions && !quizLabel)
-      throw new ToolError('invalid_content', 'Send questions, a title, a description or questions_shown.')
+      throw new ToolError('invalid_content', 'Send questions, a title, a description, is_optional or questions_shown.')
     const saved = [
       questions && `${questions.length} questions`,
-      !questions && text && 'title and description of the quiz',
+      namedOf(questions ? { is_optional: named.is_optional } : named, 'quiz'),
       questions_shown !== undefined && `${questions_shown} questions per visit`,
     ]
     return outcomeOf(

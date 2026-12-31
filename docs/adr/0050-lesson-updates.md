@@ -7,7 +7,7 @@ version: 1.0.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-28
-updated: 2026-12-28
+updated: 2026-12-31
 related: [README.md, 0012-lesson-version-and-lock.md, 0031-lesson-passage-search.md, 0035-member-drafts-and-shared-lessons.md, 0046-quiz-question-draw.md, ../features/lesson-publication.md, ../features/learning-progress.md, ../workflows/update-lesson.md, ../data-models/public/lessons.md, ../data-models/public/activity-progress.md]
 tags: [lessons, publication, versioning, progress]
 ---
@@ -69,7 +69,7 @@ We will make each update a draft that names its lesson, and merge it into the le
 
 11. `edition` is the number of the lesson that learners see. It rises by one with each applied update. `version` still counts saves, as [ADR-0012](0012-lesson-version-and-lock.md) decides.
 12. A completion stores the edition in which the member completed the activity. A repeat raises that number.
-13. When a member had finished the lesson, the merge gives them a completion for each new activity, with the date and the edition of their last one. They stay finished. No star, learning day or new edition comes from it.
+13. When a member had finished the lesson, the merge gives them a completion for each new activity that the lesson requires, with the date and the edition of their last one. They stay finished. No star, learning day or new edition comes from it.
 14. The merge deletes the lesson's [search passages](0031-lesson-passage-search.md). The worker indexes the lesson again.
 
 ## Consequences

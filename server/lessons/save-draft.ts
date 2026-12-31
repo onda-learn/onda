@@ -34,7 +34,8 @@ export const draftLimits = {
 } as const
 
 // An absent field keeps its value. Null clears it.
-export type ActivityLabel = { title?: string | null; description?: string | null }
+// `optional`: a learner finishes the lesson without this activity.
+export type ActivityLabel = { title?: string | null; description?: string | null; optional?: boolean }
 // `questions_shown`: how many of the Quiz's questions one visit asks.
 export type QuizLabel = ActivityLabel & { questions_shown?: number }
 
@@ -43,7 +44,7 @@ export type DraftParts = {
   // Slides in order. A slide with the `id` of an existing one keeps that slide's image when it names none; `image: null` removes it.
   slides?: Record<string, unknown>[]
   questions?: QuestionInput[]
-  // The title and the description of the draft's Slides and of its Quiz, and the Quiz's number of questions per visit.
+  // The title, the description and `optional` of the draft's Slides and of its Quiz, and the Quiz's number of questions per visit.
   labels?: { slides?: ActivityLabel; quiz?: QuizLabel }
   // Replaces every flashcard of the draft, in order. An empty list removes them all.
   flashcards?: { front: string; back: string }[]
@@ -102,6 +103,7 @@ export const notesSchema = z.strictObject({
 export const labelSchema = z.strictObject({
   title: z.string().trim().min(1).max(activityLabelLimits.title).nullable().optional(),
   description: z.string().trim().min(1).max(activityLabelLimits.description).nullable().optional(),
+  optional: z.boolean().optional(),
 })
 const labelsSchema = z.strictObject({
   slides: labelSchema.optional(),

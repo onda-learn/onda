@@ -71,7 +71,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
     readByIds(lessonIds, (ids, from, to) =>
       service
         .from('lesson_activities')
-        .select('id, lesson_id, retired_at')
+        .select('id, lesson_id, retired_at, is_optional')
         .in('lesson_id', ids)
         .order('id')
         .range(from, to),
@@ -87,9 +87,9 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
   const open = new Set(readable.rows.map((l) => l.id))
 
   const activityCounts: Record<string, number> = {}
-  const retired = new Set<string>()
+  const extra = new Set<string>()
   for (const a of activities.rows) {
-    if (a.retired_at) retired.add(a.id)
+    if (a.retired_at || a.is_optional) extra.add(a.id)
     else activityCounts[a.lesson_id] = (activityCounts[a.lesson_id] ?? 0) + 1
   }
   return ok({
@@ -97,7 +97,7 @@ export async function readOceanFacts({ member, service }: Deps, memberId: string
       lessonId: r.lesson_id,
       activityId: r.activity_id,
       at: r.created_at,
-      ...(retired.has(r.activity_id) && { retired: true as const }),
+      ...(extra.has(r.activity_id) && { extra: true as const }),
     })),
     attempts: attempts.rows.map((r) => ({ lessonId: r.lesson_id, at: r.created_at })),
     ratings: ratings.rows.map((r) => ({ at: r.created_at, endsReview: r.ends_review })),

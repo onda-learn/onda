@@ -87,6 +87,25 @@ describe('get_learning_path', () => {
     expect(path.stars).toBe(7)
   })
 
+  it('counts a lesson finished without its optional step, not one with only that step', async () => {
+    const admin = await newCaller({ is_admin: true })
+    const member = await newCaller()
+    const trees = [await lessonTree(), await lessonTree()]
+    for (const [i, tree] of trees.entries()) {
+      await update('lessons', { id: tree.lessonId }, { title: ['Done', 'Peeked'][i] })
+      await update('lesson_activities', { id: tree.quizId }, { is_optional: true })
+      await publish(tree.lessonId, admin.id)
+      await insert('activity_progress', {
+        member_id: member.id,
+        activity_id: i === 0 ? tree.videoId : tree.quizId,
+        lesson_id: tree.lessonId,
+      })
+    }
+    const path = await call('get_learning_path', member)
+    expect(path.lessons.map((l) => l.lesson)).toEqual(['Done'])
+    expect(path.stars).toBe(4)
+  })
+
   it('shows nothing of another member', async () => {
     const admin = await newCaller({ is_admin: true })
     const member = await newCaller()

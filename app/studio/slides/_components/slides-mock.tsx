@@ -10,6 +10,7 @@ import type { Slide } from '@/server/lessons/lesson-content'
 export function SlidesMock({
   lesson,
   nextHref,
+  skipHref,
   left,
   slides,
   start,
@@ -18,6 +19,7 @@ export function SlidesMock({
 }: {
   lesson: SlidesLesson
   nextHref: string
+  skipHref?: string
   left?: Left
   slides: Slide[]
   start: number
@@ -32,6 +34,7 @@ export function SlidesMock({
       index={index}
       onIndex={setIndex}
       nextHref={nextHref}
+      skipHref={skipHref}
       left={left}
       imageUrls={imageUrls}
       saveFailed={saveFailed && index === slides.length - 1}

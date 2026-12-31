@@ -278,6 +278,20 @@ describe('saving a draft', () => {
     expect((await parts(id))[0].captions).toMatchObject([{ language: 'en' }])
   })
 
+  it('stores is_optional of an activity, false when the document names none', async () => {
+    const id = await draft()
+    const activity = crypto.randomUUID()
+    const flag = async (version: number, extra: Record<string, unknown>) => {
+      const p_document = { activities: [{ id: activity, kind: 'quiz', content: {}, ...extra }] }
+      const args = { p_lesson_id: id, p_version: version, p_document }
+      expect((await c.member.client.rpc('save_lesson_document', args)).error).toBeNull()
+      return (await stored('lesson_activities', { id: activity }))!.is_optional
+    }
+    expect(await flag(1, { is_optional: true })).toBe(true)
+    expect(await flag(2, {})).toBe(false)
+    expect(await flag(3, { is_optional: true })).toBe(true)
+  })
+
   it('refuses an activity id of another lesson, and an id whose kind changed', async () => {
     const [mine, yours] = [await draft(), await draft()]
     data(await save(c.member, mine, { version: 1, activities: [video] }))
@@ -635,5 +649,23 @@ describe('listing', () => {
     expect(all.find((l) => l.id === waiting.lessonId)).toMatchObject({ status: 'waiting', note: null })
     expect((await list('search=L100')).items.map((l) => l.title)).toEqual(['L100'])
     expect(parseListQuery(new Request('http://onda.test/?cursor=nope'))).toMatchObject({ error: 'invalid' })
+  })
+})
+
+describe('an optional activity in the document', () => {
+  it('is returned, kept when left out, and one activity must stay required', async () => {
+    const id = await draft()
+    data(await save(c.member, id, { ...complete, activities: [{ ...video, optional: true }, quiz] }))
+    const [first, second] = await parts(id)
+    expect([first.optional, second.optional]).toEqual([true, false])
+
+    const kept = [
+      { id: first.id, kind: 'video' as const },
+      { id: second.id, kind: 'quiz' as const, optional: true },
+    ]
+    const saved = data(await save(c.member, id, { version: 2, activities: kept }))
+    expect(saved.unmet).toEqual([{ rule: 'lesson_has_required', field: 'activities' }])
+    expect((await parts(id)).map((a) => a.optional)).toEqual([true, true])
+    expect(await share(c.member, id)).toMatchObject({ success: false, error: 'invalid' })
   })
 })

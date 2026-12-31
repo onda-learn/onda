@@ -24,6 +24,7 @@ export function LessonSlidesActivity({
   slides,
   activityId,
   nextHref,
+  skipHref,
   left,
   imageUrls,
 }: {
@@ -31,6 +32,7 @@ export function LessonSlidesActivity({
   slides: Slide[]
   activityId: string
   nextHref: string
+  skipHref?: string
   left?: Left
   imageUrls?: Record<string, string>
 }) {
@@ -38,6 +40,8 @@ export function LessonSlidesActivity({
   const may = useMay()
   const [index, setIndex] = useState(0)
   const [saveFailed, setSaveFailed] = useState(false)
+  // Going back from the last slide does not offer Skip again.
+  const [reachedEnd, setReachedEnd] = useState(false)
   const requested = useRef(false)
 
   const finish = useCallback(async () => {
@@ -60,8 +64,12 @@ export function LessonSlidesActivity({
       lesson={lesson}
       slides={slides}
       index={index}
-      onIndex={setIndex}
+      onIndex={(to) => {
+        setIndex(to)
+        if (to === slides.length - 1) setReachedEnd(true)
+      }}
       nextHref={nextHref}
+      skipHref={reachedEnd ? undefined : skipHref}
       left={left}
       saveFailed={saveFailed}
       imageUrls={imageUrls}

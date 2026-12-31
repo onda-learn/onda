@@ -21,6 +21,7 @@ export type SlidesLesson = Pick<
   | 'activityHrefs'
   | 'activityTitle'
   | 'activityDescription'
+  | 'activityOptional'
   | 'activityTitles'
 >
 
@@ -32,6 +33,7 @@ export function LessonSlidesView({
   index,
   onIndex,
   nextHref,
+  skipHref,
   left,
   saveFailed = false,
   imageUrls,
@@ -44,6 +46,8 @@ export function LessonSlidesView({
   onIndex: (index: number) => void
   // Where the activity after this one is.
   nextHref: string
+  // Where Skip leads, on an optional activity still open.
+  skipHref?: string
   // What the learner still has to finish. It takes the place of Continue on the last slide.
   left?: Left
   saveFailed?: boolean
@@ -89,7 +93,11 @@ export function LessonSlidesView({
         titles={lesson.activityTitles}
       />
       <ScreenHeading title={lesson.lessonTitle} />
-      <ActivityLabel title={lesson.activityTitle} description={lesson.activityDescription} />
+      <ActivityLabel
+        title={lesson.activityTitle}
+        description={lesson.activityDescription}
+        isOptional={lesson.activityOptional}
+      />
       <section
         aria-label={t('slideLabel', { current: index + 1, total: slides.length })}
         data-slide={slide.layout}
@@ -135,6 +143,8 @@ export function LessonSlidesView({
         <QuietAction disabled={index === 0} onClick={() => go(index - 1)}>
           {t('slideBack')}
         </QuietAction>
+        {/* Continue already leads there on the last slide and after a failed save. */}
+        {skipHref && !saveFailed && index !== last && <QuietAction href={skipHref}>{t('skipOptional')}</QuietAction>}
       </Footer>
     </>
   )

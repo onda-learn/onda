@@ -3,7 +3,7 @@ title: Lessons and learning activities
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-31
 description: "How a lesson is built from one learning goal and an ordered sequence of videos, slides and quizzes, and how a learner reads slides."
 audience: [admin, learner]
 shipped: true
@@ -49,6 +49,17 @@ A lesson records the [language of its content](#the-lessons-language).
 Each choice of a question has its own explanation. An explanation gives the reason only. It never opens with a verdict word, because Onda already says right or wrong.
 
 A lesson stands on its own. It can also be part of one or more [courses](courses.md). The entire lesson is one stop in each course. The done state follows the lesson, so it stays when the stop moves.
+
+## Optional activities
+
+**Built.** An author can make an activity optional. A learner finishes the lesson without it.
+
+- A new activity is required. An activity stays required until the author changes it.
+- A lesson keeps at least one required activity. The [publication rules](lesson-publication.md#publication-rules) check it.
+- The author changes the slides and the quiz of a draft by hand or with Mây. Their agent can change every activity. After sharing, they do so in an [update](lesson-publication.md#updating-a-lesson).
+- A learner sees that an activity is optional before they start it. An admin who reviews the lesson sees it too.
+- An optional activity keeps its place in the order. The learner can do it or skip it.
+- [Practice and progress](learning-progress.md#when-an-activity-counts-as-complete) says what an optional activity counts toward.
 
 ## Questions of a quiz
 

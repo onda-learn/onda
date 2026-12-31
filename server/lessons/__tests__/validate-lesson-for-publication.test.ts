@@ -76,6 +76,15 @@ describe('validateLessonForPublication', () => {
   it('names a lesson with no Quiz', () => {
     expect(rules(lesson({ activities: [video] }))).toEqual(['lesson_has_quiz'])
   })
+  it('keeps one activity required', () => {
+    const optional = { ...video, isOptional: true }
+    expect(rules(lesson({ activities: [optional, quiz()] }))).toEqual([])
+    expect(validateLessonForPublication(lesson({ activities: [optional, { ...quiz(), isOptional: true }] }))).toEqual([
+      { rule: 'lesson_has_required', at: 'activities' },
+    ])
+    expect(rules(lesson({ activities: [] }))).not.toContain('lesson_has_required')
+  })
+
   it('names a Video with no accepted source', () => {
     const bad = { kind: 'video', content: { source: 'link', url: 'http://youtu.be/x', provider: 'youtube' } } as const
     expect(rules(lesson({ activities: [bad, quiz()] }))).toEqual(['video_source'])

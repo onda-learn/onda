@@ -27,7 +27,9 @@ export const MAX_SLIDES = 10
 export const MAX_CHOICES = 4
 export const MIN_CHOICES = 2
 
-const toLabel = (label: DraftLabel | null): DraftLabel => ({ ...(label ?? { title: '', description: '' }) })
+const toLabel = (label: DraftLabel | null): DraftLabel => ({
+  ...(label ?? { title: '', description: '', optional: false }),
+})
 
 export const toEdit = (view: DraftView): EditDraft => ({
   title: view.title,
@@ -93,7 +95,11 @@ function labelChange(edit: DraftLabel, was: DraftLabel): ActivityLabel | null {
   const changed = (['title', 'description'] as const).flatMap((key) =>
     value(edit[key]) === value(was[key]) ? [] : [[key, value(edit[key])] as const],
   )
-  return changed.length > 0 ? Object.fromEntries(changed) : null
+  const out: ActivityLabel = {
+    ...Object.fromEntries(changed),
+    ...(edit.optional === was.optional ? {} : { optional: edit.optional }),
+  }
+  return Object.keys(out).length > 0 ? out : null
 }
 
 // Only what differs from `base` is sent: a part the author left alone is never overwritten.
@@ -142,6 +148,7 @@ export function rebase(edit: EditDraft, was: DraftView, now: DraftView): EditDra
     return {
       title: mine.title === old.title ? next.title : mine.title,
       description: mine.description === old.description ? next.description : mine.description,
+      optional: mine.optional === old.optional ? next.optional : mine.optional,
     }
   }
   return {

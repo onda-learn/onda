@@ -119,6 +119,7 @@ describe('the one Slides and the one Quiz of a lesson', () => {
     kind,
     title: null,
     description: null,
+    is_optional: false,
     content: {},
     file_id: null,
     transcript: null,
@@ -198,5 +199,35 @@ describe('the text of a transcript', () => {
     expect(issuesOf(video(passages))).toEqual([
       { field: 'activities.0.transcript', message: 'The text is larger than 256 KiB' },
     ])
+  })
+})
+
+describe('an optional activity', () => {
+  const video = { kind: 'video' as const }
+  const held = {
+    id: crypto.randomUUID(),
+    kind: 'video',
+    title: null,
+    description: null,
+    is_optional: true,
+    content: { source: 'upload' },
+    file_id: null,
+    transcript: null,
+    captions: [],
+    questions: [],
+  }
+  const optionalOf = (save: Omit<LessonSave, 'version'>, current = empty) => {
+    const result = prepare(save, current)
+    return result.ok && (result.document.activities as { is_optional: boolean }[]).map((a) => a.is_optional)
+  }
+
+  it('is required unless the save says otherwise', () => {
+    expect(optionalOf({ activities: [video, { ...video, optional: true }] })).toEqual([false, true])
+  })
+
+  it('keeps what it holds when the save leaves `optional` out', () => {
+    const current = { ...empty, activities: [held] }
+    expect(optionalOf({ activities: [{ ...video, id: held.id }] }, current)).toEqual([true])
+    expect(optionalOf({ activities: [{ ...video, id: held.id, optional: false }] }, current)).toEqual([false])
   })
 })

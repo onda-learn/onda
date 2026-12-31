@@ -3,7 +3,7 @@ title: "public.lesson_activities"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-31
 related: [README.md, lessons.md, files.md, quiz-questions.md, lesson-captions.md, ../../adr/0012-lesson-version-and-lock.md, ../../adr/0013-video-playback.md, ../../adr/0016-json-for-kind-content.md, ../../features/lesson-activities.md, ../../features/lesson-media.md]
 tags: [data-model, lessons, activities, video]
 ---
@@ -20,6 +20,7 @@ One step of a lesson: a Video, Slides or a Quiz. **Built.**
 | `position` | `integer` | Order within the lesson, lowest first. |
 | `title` | `text` | _Nullable._ What the activity is called. |
 | `description` | `text` | _Nullable._ What the activity covers. |
+| `is_optional` | `boolean` | Default `false`. The lesson can be complete without this activity. |
 | `file_id` | `uuid` | _Nullable._ FK to `public.files`. The uploaded video. |
 | `content` | `jsonb` | Kind-specific content. Default `{}`. Shape below. |
 | `transcript` | `jsonb` | _Nullable._ What a Video says, in time-marked passages. Shape below. |

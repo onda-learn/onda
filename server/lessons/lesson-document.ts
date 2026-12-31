@@ -32,7 +32,12 @@ const transcriptSchema = z.union([
     .array(z.strictObject({ start: z.number().min(0), text: z.string().trim().min(1) }))
     .refine((list) => list.length <= 20_000, 'The list holds more than 20,000 passages'),
 ])
-const part = { id: z.uuid().optional(), title: labelSchema.shape.title, description: labelSchema.shape.description }
+const part = {
+  id: z.uuid().optional(),
+  title: labelSchema.shape.title,
+  description: labelSchema.shape.description,
+  optional: labelSchema.shape.optional,
+}
 
 const activitySchema = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -117,6 +122,7 @@ export type CurrentLesson = {
     kind: string
     title: string | null
     description: string | null
+    is_optional: boolean
     content: unknown
     file_id: string | null
     transcript: unknown
@@ -233,6 +239,7 @@ export function prepareDocument(save: ParsedSave, current: CurrentLesson): Prepa
       kind: input.kind,
       title: input.title === undefined ? (held?.title ?? null) : input.title,
       description: input.description === undefined ? (held?.description ?? null) : input.description,
+      is_optional: input.optional ?? held?.is_optional ?? false,
       file_id: null as string | null,
       content: (held?.content ?? {}) as unknown,
       transcript: (held?.transcript ?? null) as unknown,

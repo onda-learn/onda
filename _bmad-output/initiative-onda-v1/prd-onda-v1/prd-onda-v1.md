@@ -120,7 +120,7 @@ The first release covered account access (E08) and standalone learning (E01). Th
 
 ### Learning activities
 
-Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart. A quiz holds a pool of questions and asks a number that the author sets, one by default. Each visit draws them at random.
+Start the form with one Video followed by one Quiz. An admin can add, remove and reorder activities of either type. Keep at least one of each for publication. Preview the sequence in learner order. An activity can have an optional title and short description, so a learner and Mây can tell the parts apart. A quiz holds a pool of questions and asks a number that the author sets, one by default. Each visit draws them at random. An author can make an activity optional: a learner finishes the lesson without it. A lesson keeps at least one required activity.
 
 For example, a lesson on asking open questions can show a short demonstration, ask learners to identify an open question, show a workplace conversation and ask how they would respond.
 

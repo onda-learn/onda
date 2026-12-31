@@ -23,6 +23,8 @@ type Props = {
   activityId?: string
   replayHref: string
   nextHref: string
+  // The activity after this optional Quiz, while it is not complete.
+  skipHref?: string
   // The last question only: what is left, if the Quiz is complete after it and if it is not.
   finish?: { complete?: Left; incomplete?: Left }
   // Review only: the member's last answer, shown behind a reveal.
@@ -48,6 +50,7 @@ export function LessonQuizActivity({
   activityId,
   replayHref,
   nextHref: nextHrefNow,
+  skipHref,
   earlier: earlierNow,
   finish: finishNow,
 }: Props) {
@@ -117,6 +120,7 @@ export function LessonQuizActivity({
       earlierRevealed={earlierBesideResult}
       replayHref={replayHref}
       nextHref={nextHref}
+      skipHref={state.quizComplete ? undefined : skipHref}
       left={state.quizComplete ? finish?.complete : finish?.incomplete}
       onSelect={(index) => dispatch({ type: 'select', index })}
       onPrimary={onPrimary}

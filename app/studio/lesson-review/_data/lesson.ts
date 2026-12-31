@@ -20,6 +20,7 @@ export const lesson: LessonView = {
     {
       id: id(2),
       kind: 'video',
+      isOptional: false,
       position: 1,
       title: 'Watch the question land',
       description: 'One minute: the same moment, asked two ways.',
@@ -31,6 +32,7 @@ export const lesson: LessonView = {
     {
       id: id(3),
       kind: 'slides',
+      isOptional: true,
       position: 2,
       title: 'Open or closed',
       description: 'Spot the question that hands over the answer.',
@@ -50,6 +52,7 @@ export const lesson: LessonView = {
     {
       id: id(6),
       kind: 'quiz',
+      isOptional: false,
       position: 3,
       title: 'Spot the open question',
       description: null,

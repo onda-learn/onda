@@ -158,3 +158,20 @@ it('gives the summary every course of the lesson and the next stop of the first'
   ])
   expect(r.data).toMatchObject({ hasLessons: true, target: { id: b.lessonId } })
 })
+
+it('leaves optional steps out of both counts, and keeps them in when a lesson was last learned', async () => {
+  const who = await newCaller()
+  const t = await lessonTree({ publishedBy: c.admin.id })
+  await update('lesson_activities', { id: t.quizId }, { is_optional: true })
+  await insert('activity_progress', { member_id: who.id, activity_id: t.quizId, lesson_id: t.lessonId })
+  const progress = await readProgress(who.client, who.id)
+  if (!progress.success) throw new Error(progress.error)
+  expect(progress.data.completed).toEqual({ [t.lessonId]: 0 })
+  expect([...progress.data.learned.keys()]).toEqual([t.lessonId])
+  const list = await readCourses(who.client, { lessonIds: [t.lessonId] }, progress.data.completed)
+  expect(list.success && list.data.otherLessons).toMatchObject([{ activityCount: 1, completed: 0, done: false }])
+  // Every step optional: the lesson stays listed, with nothing to count.
+  await update('lesson_activities', { id: t.videoId }, { is_optional: true })
+  const empty = await readCourses(who.client, { lessonIds: [t.lessonId] }, {})
+  expect(empty.success && empty.data.otherLessons).toMatchObject([{ activityCount: 0, done: false }])
+})

@@ -756,3 +756,69 @@ describe('a second update', () => {
     ])
   })
 })
+
+describe('optional activities', () => {
+  const optional = (activityId: unknown, is_optional = true) =>
+    update('lesson_activities', { id: activityId }, { is_optional })
+  const done = async (who: Caller, lessonId: string) =>
+    (await rows('activity_progress', { member_id: who.id, lesson_id: lessonId }, 'activity_id')).map(
+      (r) => r.activity_id,
+    )
+
+  it('keeps a finished member finished when an optional step becomes required, and copies the flag', async () => {
+    const [finished, partial] = await Promise.all([newCaller(), newCaller()])
+    const t = await fullLesson()
+    await optional(t.slidesId)
+    await complete(finished, t.id, t.videoId)
+    await complete(finished, t.id, t.quizId)
+    await complete(partial, t.id, t.videoId)
+
+    await applied(t, async ({ slides }) => {
+      expect(slides.is_optional).toBe(true)
+      await optional(slides.id, false)
+    })
+
+    expect((await liveIds(t.id)).activities).toEqual(t.activities)
+    expect((await stored('lesson_activities', { id: t.slidesId }))!.is_optional).toBe(false)
+    expect((await done(finished, t.id)).sort()).toEqual([...t.activities].sort())
+    expect(await done(partial, t.id)).toEqual([t.videoId])
+  })
+
+  it('records no untouched optional step after an update, a kept or a new one', async () => {
+    const who = await newCaller()
+    const t = await fullLesson()
+    await optional(t.slidesId)
+    await complete(who, t.id, t.videoId)
+    await complete(who, t.id, t.quizId)
+
+    await applied(t, async () => {})
+    expect(await done(who, t.id)).not.toContain(t.slidesId)
+    await applied(t, async ({ slides }) => update('lesson_activities', { id: slides.id }, { content: slide('Two') }))
+    const [, newSlides] = (await live('lesson_activities', t.id)).map((r) => r.id)
+    expect(newSlides).not.toBe(t.slidesId)
+    expect((await stored('lesson_activities', { id: newSlides }))!.is_optional).toBe(true)
+    expect(await done(who, t.id)).not.toContain(newSlides)
+  })
+
+  it('finishes a member who had the rest when a required step becomes optional', async () => {
+    const who = await newCaller()
+    const t = await fullLesson()
+    for (const q of t.questions) await attempt(who, t.id, q)
+    await complete(who, t.id, t.videoId)
+    await complete(who, t.id, t.quizId)
+    expect(await rows('review_items', { member_id: who.id })).toEqual([])
+
+    await applied(t, async ({ slides }) => optional(slides.id))
+
+    expect(await rows('review_items', { member_id: who.id })).toHaveLength(5)
+    expect(await done(who, t.id)).not.toContain(t.slidesId)
+  })
+
+  it('lets the author set the flag on their draft', async () => {
+    const id = await draftLesson({ created_by: author.id })
+    const row = { lesson_id: id, kind: 'quiz', position: 1, is_optional: true }
+    const made = (await ok(author.client.from('lesson_activities').insert(row).select().single())) as Row
+    await ok(author.client.from('lesson_activities').update({ is_optional: false }).eq('id', made.id))
+    expect((await stored('lesson_activities', { id: made.id }))!.is_optional).toBe(false)
+  })
+})

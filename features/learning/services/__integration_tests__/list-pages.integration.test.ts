@@ -269,3 +269,39 @@ describe('the page requests', () => {
       for (const fn of ['lessons_page', 'courses_page']) expect((await client.rpc(fn)).error?.code).toBe('42501')
   })
 })
+
+describe('optional activities', () => {
+  const optional = (id: string) => update('lesson_activities', { id }, { is_optional: true })
+
+  it('counts required steps only, and a course started by an optional one', async () => {
+    const t = token()
+    const who = await callers()
+    const started = await lesson(`Started ${t}`, 2)
+    const finished = await lesson(`Finished ${t}`, 2)
+    const none = await lesson(`None ${t}`, 1)
+    for (const id of [started.activities[1]!, finished.activities[1]!, none.activities[0]!]) await optional(id)
+    for (const [l, activity] of [
+      [started, started.activities[1]!],
+      [finished, finished.activities[0]!],
+      [none, none.activities[0]!],
+    ] as const)
+      await insert('activity_progress', { member_id: who.member.id, lesson_id: l.id, activity_id: activity })
+
+    const counts = (await lessons(t, undefined, who.member)).items.map((l) => [l.title, l.activityCount, l.completed])
+    expect(counts).toEqual([
+      [`Finished ${t}`, 1, 1],
+      [`None ${t}`, 0, 0],
+      [`Started ${t}`, 1, 0],
+    ])
+    const ids = {
+      started: await course(`A ${t}`, [started.id]),
+      finished: await course(`B ${t}`, [finished.id]),
+      none: await course(`C ${t}`, [none.id]),
+    }
+    const cards = (await courses(t, null, undefined, who.member)).items
+    const card = (id: string) => cards.find((x) => x.id === id)
+    expect(card(ids.started)).toMatchObject({ started: true, done: 0 })
+    expect(card(ids.finished)).toMatchObject({ started: true, done: 1 })
+    expect(card(ids.none)).toMatchObject({ started: true, done: 0 })
+  })
+})

@@ -394,3 +394,31 @@ describe('a shared lesson (E11-REQ-44)', () => {
     })
   })
 })
+
+describe('optional activities', () => {
+  const optional = (activityId: string) => update('lesson_activities', { id: activityId }, { is_optional: true })
+  const items = async (memberId: string, lessonId: string) =>
+    (await service.from('review_items').select('question_id').eq('member_id', memberId).eq('lesson_id', lessonId))
+      .data ?? []
+
+  it('finishes a lesson without its optional Quiz, and reviews an answer given to it later', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    await finish(who, f.videoId)
+    expect(await items(who.id, f.lessonId)).toEqual([])
+    const [q] = f.questions
+    await answer(who, q!, q!.right)
+    expect(await items(who.id, f.lessonId)).toEqual([{ question_id: q!.id }])
+  })
+
+  it('does not finish a lesson with only its optional step done', async () => {
+    const f = await fixture(c.admin.id)
+    await optional(f.quizId)
+    const who = await newCaller()
+    const [q] = f.questions
+    await answer(who, q!, q!.right)
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+    expect(await items(who.id, f.lessonId)).toEqual([])
+  })
+})

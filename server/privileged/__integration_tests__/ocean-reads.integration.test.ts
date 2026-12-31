@@ -113,7 +113,21 @@ describe('readOceanFacts after a lesson update', () => {
 
     const { facts: f, ocean: o } = await ocean(member)
     expect(f.activityCounts[tree.lessonId]).toBe(1)
-    expect(f.completions.find((x) => x.activityId === tree.videoId)?.retired).toBe(true)
+    expect(f.completions.find((x) => x.activityId === tree.videoId)?.extra).toBe(true)
     expect(o.lessons.map((l) => l.lessonId)).toEqual([tree.lessonId])
   })
+})
+
+it('counts an optional step as a learning day, not toward the lesson', async () => {
+  const member = (await callers()).member
+  const tree = await lessonTree({ publishedBy: c.admin.id })
+  await update('lesson_activities', { id: tree.quizId }, { is_optional: true })
+  const complete = (activity_id: string) =>
+    insert('activity_progress', { member_id: member.id, activity_id, lesson_id: tree.lessonId })
+  await complete(tree.quizId)
+  const before = await ocean(member)
+  expect(before.facts.activityCounts[tree.lessonId]).toBe(1)
+  expect(before.ocean.stars).toMatchObject({ daily: 1, lesson: 0 })
+  await complete(tree.videoId)
+  expect((await ocean(member)).ocean.stars).toMatchObject({ daily: 1, lesson: 3 })
 })

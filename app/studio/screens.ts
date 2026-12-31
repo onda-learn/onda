@@ -121,6 +121,7 @@ const defs = {
     states: [
       'title',
       'preview',
+      'optional',
       'left',
       'points',
       'image',
@@ -139,6 +140,7 @@ const defs = {
     states: [
       'question',
       'preview',
+      'optional',
       'left',
       'checking',
       'wrong',

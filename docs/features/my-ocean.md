@@ -3,7 +3,7 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-26
+updated: 2026-12-31
 description: "How a learner earns stars, keeps a streak, grows a private reef and collects course treasures, and who can see them."
 audience: [learner]
 shipped: true
@@ -38,7 +38,7 @@ Each learner has My Ocean, one private reef. **Built.** Every lesson they finish
 
 One new lesson a day for seven days earns 41 stars: 7 daily, 21 lesson and 13 bonus.
 
-A lesson completes when its last activity does, under the [progress rules](learning-progress.md#when-an-activity-counts-as-complete). A [shared lesson](lesson-publication.md#sharing-a-lesson) earns stars and grows the reef like a published one.
+A lesson completes when its last required activity does, under the [progress rules](learning-progress.md#when-an-activity-counts-as-complete). A [shared lesson](lesson-publication.md#sharing-a-lesson) earns stars and grows the reef like a published one.
 
 ## What never happens
 

@@ -14,6 +14,7 @@ import { CORRECT_INDEX, correctFeedback, quiz, WRONG_INDEX, wrongFeedback } from
 
 const PHASE: Record<StateOf<'quiz'>, { phase: QuizPhase; selected: number | null; feedback?: string }> = {
   left: { phase: 'question', selected: null },
+  optional: { phase: 'question', selected: null },
   preview: { phase: 'question', selected: null },
   question: { phase: 'question', selected: null },
   card: { phase: 'question', selected: null },
@@ -56,7 +57,7 @@ export default async function Page({ searchParams }: StudioProps) {
         hrefs={hrefs}
         titles={titles}
       />
-      <ActivityLabel as="p" title={titles.at(-1)} className="mb-3" />
+      <ActivityLabel as="p" title={titles.at(-1)} isOptional={state === 'optional'} className="mb-3" />
       <QuizView
         key={state}
         quiz={
@@ -74,6 +75,7 @@ export default async function Page({ searchParams }: StudioProps) {
         feedback={feedback}
         replayHref={preview ? '/studio/slides?state=preview' : '/studio/video'}
         nextHref={preview ? '/studio/summary?state=preview' : '/studio/summary'}
+        skipHref={state === 'optional' ? '/studio/summary' : undefined}
         left={LEFT[state]}
         companion={may && <MayChat key={state} {...may} />}
       />

@@ -584,6 +584,7 @@ export const commands: Command[] = [
         'comparison (title?, left and right: each a label and points: 1 to 4). Any slide takes an image.',
         'References are background that Mây answers learners from, so learners can get their content.',
         'Keep private source text in notes.',
+        'A learner finishes the lesson without an activity that is optional: true (Onda 0.20.0 or later).',
       ].join(' '),
       example: {
         version: 1,
@@ -599,6 +600,7 @@ export const commands: Command[] = [
           },
           {
             kind: 'slides',
+            optional: true,
             slides: [
               { layout: 'points', title: 'Open', points: ['Start with how'], image: { fileId: 'uuid', alt: '…' } },
             ],

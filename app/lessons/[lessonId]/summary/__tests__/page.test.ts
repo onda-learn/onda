@@ -180,6 +180,14 @@ it('sends an unfinished lesson back to its open step', async () => {
   await expect(show()).rejects.toThrow('redirect /lessons/a/2?left=1')
 })
 
+it('opens with an optional step left, and never sends the learner back to one', async () => {
+  const steps = [{ id: '1' }, { id: '2', isOptional: true }]
+  reads.openLesson.mockResolvedValue(opened({ activities: steps }))
+  await expect(show()).resolves.toContain('href="/lessons/b"')
+  reads.openLesson.mockResolvedValue(opened({ activities: [...steps].reverse(), completed: [] }))
+  await expect(show()).rejects.toThrow('redirect /lessons/a/2?left=1')
+})
+
 it('links to each unopened chest of the lesson and keeps the next step in the lead', async () => {
   reads.getTreasures.mockResolvedValue({
     success: true,

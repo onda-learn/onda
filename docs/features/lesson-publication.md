@@ -3,7 +3,7 @@ title: Lesson publication
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-30
+updated: 2026-12-31
 description: "Who can see and change a draft lesson, who reads a shared lesson, how an admin reviews it, and how an author updates it after sharing."
 audience: [learner, admin]
 shipped: true
@@ -37,7 +37,7 @@ A publishable lesson meets every rule below. Onda names each unmet rule when it 
 
 | Part | Rule |
 | --- | --- |
-| Lesson | Has a title and one goal. Has at least one Video or one Slides activity, and at least one Quiz. |
+| Lesson | Has a title and one goal. Has at least one Video or one Slides activity, and at least one Quiz. At least one activity is not [optional](lesson-activities.md#optional-activities). |
 | Video | Has one source: an accepted link, or an uploaded file that Onda has verified. |
 | Slides | Follows the slide shape: 1 to 10 slides, each with only the fields of its layout. |
 | Slide picture | When a slide has one, its file is one that Onda has verified. |
@@ -69,6 +69,7 @@ The author can change these parts without Mây:
 - the title and the goal;
 - the slides: add one of a chosen layout, delete it, reorder it, and change each field of its layout;
 - the questions: add, delete or reorder them, and change the question, its choices, the correct choice and the explanation of each choice;
+- whether the slides or the quiz are [optional](lesson-activities.md#optional-activities);
 - the [references](lesson-media.md#references): add, change or remove one.
 
 The author cannot edit by hand while Mây writes. When the author changes the correct choice, Onda asks them to check the explanations. Onda does not rewrite them.

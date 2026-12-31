@@ -19,6 +19,7 @@ export type VideoLesson = {
   // The optional label of the activity in view, and each activity's title for its segment of the bar.
   activityTitle?: string | null
   activityDescription?: string | null
+  activityOptional?: boolean
   activityTitles?: (string | null)[]
 }
 
@@ -33,11 +34,15 @@ const SLOT: Record<VideoViewState, VideoSlotState> = {
   'save-failed': 'ready',
 }
 
-// On a wide, low screen a full-width video would push the captions behind the pinned action. A label takes room too.
-const widthBesideCaptions = ({ activityTitle, activityDescription }: VideoLesson) =>
-  activityTitle || activityDescription
+// On a wide, low screen a full-width video would push the captions behind the pinned action. The label and the
+// optional line take room too.
+function widthBesideCaptions({ activityTitle, activityDescription, activityOptional }: VideoLesson) {
+  const labelled = Boolean(activityTitle || activityDescription)
+  if (labelled && activityOptional) return 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-30rem)*16/9))]'
+  return labelled || activityOptional
     ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-28rem)*16/9))]'
     : 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
+}
 
 // The way on, which names what is left. None while this video is all that is left.
 function Onward({ href, left }: { href?: string; left?: Left }) {
@@ -72,6 +77,25 @@ function PlayingActions({
   )
 }
 
+// Leaves an optional video when no other button leads on: it failed, or only a finished quiz follows.
+function SkipVideo({
+  href,
+  state,
+  quizHref,
+  onlyDoneQuiz,
+}: {
+  href?: string
+  state: VideoViewState
+  quizHref?: string
+  onlyDoneQuiz: boolean
+}) {
+  const t = useTranslations('lesson')
+  const failed = state === 'error' || state === 'save-failed'
+  const stuck = failed ? href !== quizHref : state !== 'ended' && onlyDoneQuiz
+  if (!href || !stuck) return null
+  return <QuietAction href={href}>{t('skipOptional')}</QuietAction>
+}
+
 // The pinned actions of each video state.
 function VideoActions({
   state,
@@ -80,6 +104,7 @@ function VideoActions({
   watched,
   left,
   playNextHref,
+  skipHref,
   reviewHref,
   onRetry,
   onRetrySave,
@@ -90,6 +115,7 @@ function VideoActions({
   watched: boolean
   left?: Left
   playNextHref?: string
+  skipHref?: string
   reviewHref?: string
   onRetry?: () => void
   onRetrySave?: () => void
@@ -131,6 +157,7 @@ function VideoActions({
           playNextHref={playNextHref}
         />
       )}
+      <SkipVideo href={skipHref} state={state} quizHref={quizHref} onlyDoneQuiz={quizDone && !watched} />
       {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
     </Footer>
   )
@@ -185,7 +212,11 @@ export function LessonVideoView({
         titles={lesson.activityTitles}
       />
       <ScreenHeading title={lesson.lessonTitle} />
-      <ActivityLabel title={lesson.activityTitle} description={lesson.activityDescription} />
+      <ActivityLabel
+        title={lesson.activityTitle}
+        description={lesson.activityDescription}
+        isOptional={lesson.activityOptional}
+      />
       <div className={captions === undefined ? undefined : widthBesideCaptions(lesson)}>
         <VideoSlot title={lesson.videoTitle} state={SLOT[state]}>
           {children}
@@ -214,6 +245,7 @@ export function LessonVideoView({
         watched={watched}
         left={left}
         playNextHref={playNextHref}
+        skipHref={lesson.activityOptional ? playNextHref : undefined}
         reviewHref={reviewHref}
         onRetry={onRetry}
         onRetrySave={onRetrySave}
