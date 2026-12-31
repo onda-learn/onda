@@ -439,7 +439,7 @@ test('sign-in, the end of a lesson and My Ocean lead home; back-to-lessons links
   await page.goto(`/lessons/${id}`)
   await player(page, 'ended')
   // The first quiz asks one of its two questions.
-  await choice(page, 'What went well in the release|Move on to the next topic').click()
+  await choice(page, 'What went well in the release|Ask "How do you see it').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')

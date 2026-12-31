@@ -3,6 +3,7 @@ import { ActivityLabel } from '@/features/learning/components/activity-label'
 import { ActivityProgress } from '@/features/learning/components/activity-progress'
 import { MayChat } from '@/features/companion/components/may-chat'
 import { QuizView } from '@/features/learning/components/quiz-view'
+import type { Left } from '@/features/learning/resume'
 import type { QuizPhase } from '@/features/learning/quiz-state'
 import { activityHrefs, activityTitles, previewHrefs } from '../_lib/activities'
 import { LessonFrame } from '../_lib/lesson-frame'
@@ -23,6 +24,19 @@ const PHASE: Record<StateOf<'quiz'>, { phase: QuizPhase; selected: number | null
   correct: { phase: 'correct', selected: CORRECT_INDEX, feedback: correctFeedback },
   offline: { phase: 'offline', selected: CORRECT_INDEX },
   'save-failed': { phase: 'save-failed', selected: CORRECT_INDEX, feedback: correctFeedback },
+  'correct-video-left': { phase: 'correct', selected: CORRECT_INDEX, feedback: correctFeedback },
+  'wrong-video-left': { phase: 'wrong', selected: WRONG_INDEX, feedback: wrongFeedback },
+  'correct-quiz-left': { phase: 'correct', selected: CORRECT_INDEX, feedback: correctFeedback },
+  'wrong-quiz-left': { phase: 'wrong', selected: WRONG_INDEX, feedback: wrongFeedback },
+}
+
+const videoLeft: Left = { kind: 'video', here: false }
+const quizLeft: Left = { kind: 'quiz', here: true }
+const LEFT: Partial<Record<StateOf<'quiz'>, Left>> = {
+  'correct-video-left': videoLeft,
+  'wrong-video-left': videoLeft,
+  'correct-quiz-left': quizLeft,
+  'wrong-quiz-left': quizLeft,
 }
 
 export default async function Page({ searchParams }: StudioProps) {
@@ -60,6 +74,7 @@ export default async function Page({ searchParams }: StudioProps) {
         feedback={feedback}
         replayHref={preview ? '/studio/slides?state=preview' : '/studio/video'}
         nextHref={preview ? '/studio/summary?state=preview' : '/studio/summary'}
+        left={LEFT[state]}
         companion={may && <MayChat key={state} {...may} />}
       />
     </LessonFrame>

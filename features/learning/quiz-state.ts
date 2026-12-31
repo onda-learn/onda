@@ -10,15 +10,17 @@ export type QuizState = {
   feedback: string | null
   // True only after the server confirmed the progress save (E01-REQ-12.3).
   saved: boolean
+  // The member has answered enough different questions right for the Quiz to be complete.
+  quizComplete: boolean
 }
 
 export type QuizEvent =
   | { type: 'select'; index: number }
   | { type: 'check'; attemptId: string }
-  | { type: 'scored'; isCorrect: boolean; explanation: string; progressSaved: boolean }
+  | { type: 'scored'; isCorrect: boolean; explanation: string; progressSaved: boolean; quizComplete: boolean }
   | { type: 'failed' }
   | { type: 'retry' }
-  | { type: 'saved' }
+  | { type: 'saved'; quizComplete: boolean }
   | { type: 'tryAgain' }
 
 export const initialQuizState: QuizState = {
@@ -28,6 +30,7 @@ export const initialQuizState: QuizState = {
   outcome: null,
   feedback: null,
   saved: false,
+  quizComplete: false,
 }
 
 export function quizReducer(state: QuizState, event: QuizEvent): QuizState {
@@ -47,6 +50,7 @@ export function quizReducer(state: QuizState, event: QuizEvent): QuizState {
         outcome,
         feedback: event.explanation,
         saved: event.progressSaved,
+        quizComplete: event.quizComplete,
       }
     }
     case 'failed':
@@ -54,7 +58,9 @@ export function quizReducer(state: QuizState, event: QuizEvent): QuizState {
     case 'retry':
       return state.phase === 'offline' ? { ...state, phase: 'checking' } : state
     case 'saved':
-      return state.phase === 'save-failed' && state.outcome ? { ...state, phase: state.outcome, saved: true } : state
+      return state.phase === 'save-failed' && state.outcome
+        ? { ...state, phase: state.outcome, saved: true, quizComplete: event.quizComplete }
+        : state
     case 'tryAgain':
       return state.phase === 'wrong' ? initialQuizState : state
   }

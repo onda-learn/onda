@@ -7,6 +7,7 @@ const scored = (isCorrect: boolean, progressSaved = true): QuizEvent => ({
   isCorrect,
   explanation: 'why',
   progressSaved,
+  quizComplete: isCorrect && progressSaved,
 })
 
 describe('quizReducer', () => {
@@ -69,7 +70,11 @@ describe('quizReducer', () => {
     expect(pending.saved).toBe(false)
     const unsaved = run([scored(true, false)], pending)
     expect(unsaved).toMatchObject({ phase: 'save-failed', saved: false, outcome: 'correct' })
-    expect(run([{ type: 'saved' }], unsaved)).toMatchObject({ phase: 'correct', saved: true })
+    expect(run([{ type: 'saved', quizComplete: true }], unsaved)).toMatchObject({
+      phase: 'correct',
+      saved: true,
+      quizComplete: true,
+    })
   })
 
   it('keeps a wrong result when the save fails and returns to it after saving (E01-REQ-18.2)', () => {
@@ -77,7 +82,7 @@ describe('quizReducer', () => {
       { type: 'select', index: 0 },
       { type: 'check', attemptId: 'id-1' },
       scored(false, false),
-      { type: 'saved' },
+      { type: 'saved', quizComplete: false },
     ])
     expect(s).toMatchObject({ phase: 'wrong', saved: true, feedback: 'why' })
   })

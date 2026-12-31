@@ -7,7 +7,7 @@ version: 1.4.0
 status: accepted
 deciders: [Lưu Trọng Hiếu]
 created: 2026-12-21
-updated: 2026-12-23
+updated: 2026-12-31
 related: [README.md, 0003-file-storage.md, ../features/lesson-media.md, ../features/learning-progress.md, ../workflows/take-lesson.md, 0038-video-captions.md]
 tags: [video, playback, security, csp]
 ---
@@ -18,7 +18,7 @@ tags: [video, playback, security, csp]
 
 **Accepted** by Lưu Trọng Hiếu on 2026-12-21.
 
-[ADR-0038](0038-video-captions.md) extends decision 4: the component also reports the playback time.
+[ADR-0038](0038-video-captions.md) extends decision 4: the component also reports the playback time. The video's length comes with it.
 
 ## Context
 
@@ -53,7 +53,7 @@ We will play every video through one component, and one server function will dec
 3. The server never fetches the URL.
 4. One client component plays every source, in the preview and in lessons. It wraps react-player and reports `ready`, `ended` and `error` only. `ready` ends the loading state.
 5. No other code imports the player library.
-6. The browser reports a finished video. The server records it as progress, never as a score.
+6. The browser reports when a video [counts as complete](../features/learning-progress.md#when-an-activity-counts-as-complete). The server records it as progress, never as a score.
 7. The manual quiz action stays visible on every video. No flow depends on `ended` alone.
 8. The Content Security Policy lists the frame hosts of the allow-list. A new provider changes the classifier and the policy together.
 9. An uploaded file plays from a signed URL, as [ADR-0003](0003-file-storage.md) requires. The player requests a new URL after a playback error.

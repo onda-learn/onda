@@ -18,9 +18,11 @@ export default async function Page({ searchParams }: StudioProps) {
           state === 'loading' || state === 'error' || state === 'save-failed' || state === 'ended' ? state : 'ready'
         }
         reviewHref={state === 'from-review' ? '/studio/daily-review' : undefined}
-        quizHref="/studio/quiz"
-        quizDone={state === 'left'}
-        playNextHref="/studio/quiz"
+        quizHref={state === 'no-quiz-video-left' ? undefined : '/studio/quiz'}
+        quizDone={state === 'left' || state === 'watched'}
+        watched={state === 'watched' || state === 'no-quiz-video-left'}
+        left={state === 'no-quiz-video-left' ? { kind: 'video', here: false } : undefined}
+        playNextHref={state === 'watched' || state === 'no-quiz-video-left' ? '/studio/summary' : '/studio/quiz'}
         captions={state === 'captions' ? <StudioCaptions /> : undefined}
         companion={may && <MayChat key={state} {...may} />}
       />

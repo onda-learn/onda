@@ -3,7 +3,7 @@ title: Practice and progress
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-28
+updated: 2026-12-31
 description: "How a learner moves through a lesson, gets feedback, what the summary leads to, and how they resume and review."
 audience: [learner, admin]
 shipped: true
@@ -25,12 +25,13 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 | --- | --- |
 | A video ends just before a quiz | Open the first question immediately. |
 | A video ends before another video | Offer to play the next video. |
+| Nothing follows, but an activity is incomplete | The button to go on names it: finish the video, the slides or the quiz. A video that is all that is left offers no such button until it counts as complete. A video that plays to its end leads there by itself, and Onda says why there. |
 | The learner finishes an activity they had skipped | Lead to the next incomplete activity. A quiz they already completed does not open again. |
 | Playback pauses or fails | Keep the activity incomplete. After a failure, offer Retry. |
 | The learner submits an answer | The server scores the answer. Explain why the choice was correct or incorrect. The response holds the explanation of the chosen choice only. |
 | The answer is right | Celebrate briefly, with a sound. |
 | The answer is wrong | Respond briefly, with a soft and friendly sound. |
-| The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. After a right one, they continue. |
+| The learner reads quiz feedback | After a wrong answer, the learner can try again, go back to the Video or Slides before the quiz, or continue. They cannot continue when this quiz is all that is left. After a right one, they continue. |
 | The connection drops on Check | Keep the choice. Retry sends the same attempt, so the server stores it once. |
 | A progress save fails | Say so. Retry saving, with no new attempt. |
 | The final activity ends | Show the [lesson summary](#the-lesson-summary). Earlier quizzes do not end the lesson. |
@@ -39,18 +40,22 @@ The author of a draft can try it as a learner. Onda scores each answer and store
 
 | Item | Complete when |
 | --- | --- |
-| Video | Playback reaches the end. |
+| Video | Playback reaches 90% of its length. The video plays on to its end. |
 | Slides | The learner reaches the last slide. |
-| Quiz | The learner has answered as many different questions as the quiz [asks](lesson-activities.md#questions-of-a-quiz), correctly or not. Answers from an earlier visit count. |
+| Quiz | The learner has answered as many different questions correctly as the quiz [asks](lesson-activities.md#questions-of-a-quiz). Correct answers from an earlier visit count. |
 | Lesson | Every activity is complete. |
 
-A wrong answer never blocks the next activity. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz has no pass mark in v0.1.
+A learner can move the video forward. Reaching 90% that way counts too.
 
-Complete does not mean correct. Onda shows the result of each attempt and makes no claim of mastery.
+A wrong answer never blocks the next activity, but the quiz stays incomplete. A learner can retry a question without limit, and Onda keeps every attempt. A Quiz gives no score.
 
-A learner can open any activity of a lesson in any order. A learner who opens a Quiz before the video ends leaves that Video incomplete. After the last quiz, Onda leads back to an incomplete activity and says what to finish.
+A learner can reach the right answer by trying each choice. Onda shows the result of each attempt and makes no claim of mastery.
 
-These rules follow the usual practice for ungraded quizzes in other learning products. Onda has not tested them with learners.
+A completed activity stays complete. A later wrong answer does not reopen a quiz.
+
+A learner can open any activity of a lesson in any order. A learner who opens a Quiz before the video reaches 90% leaves that Video incomplete.
+
+Onda has not tested these rules with learners.
 
 ## The lesson summary
 

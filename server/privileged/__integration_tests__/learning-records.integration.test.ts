@@ -95,10 +95,13 @@ describe('scoreAnswer', () => {
     const wrong = await answer(c.member, q!, q!.wrong)
     expect(wrong).toEqual({
       success: true,
-      data: { isCorrect: false, explanation: 'why 1 wrong', progressSaved: true },
+      data: { isCorrect: false, explanation: 'why 1 wrong', progressSaved: true, quizComplete: false },
     })
     const right = await answer(c.member, q!, q!.right)
-    expect(right).toEqual({ success: true, data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true } })
+    expect(right).toEqual({
+      success: true,
+      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true, quizComplete: true },
+    })
     for (const r of [wrong, right]) expect(JSON.stringify(r)).not.toContain(q!.right.slice(0, 8))
   })
 
@@ -140,24 +143,68 @@ describe('scoreAnswer', () => {
     expect(rows.every((r) => Date.parse(r.created_at as string) > 0)).toBe(true)
   })
 
-  it('stores Quiz progress once, after one answer by default (E01-REQ-12.2)', async () => {
+  it('stores Quiz progress once, after one right answer by default (E01-REQ-12.2)', async () => {
     const f = await fixture(c.admin.id)
     const [q1, q2] = f.questions
-    const first = await answer(c.member, q1!, q1!.wrong)
-    expect(first).toMatchObject({ success: true, data: { progressSaved: true } })
-    expect(await progress(c.member.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
-    await answer(c.member, q2!, q2!.right)
-    expect(await progress(c.member.id, f.lessonId)).toHaveLength(1)
+    const who = await newCaller()
+    const first = await answer(who, q1!, q1!.right)
+    expect(first).toMatchObject({ success: true, data: { progressSaved: true, quizComplete: true } })
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+    // A wrong answer in a complete Quiz changes nothing about its completion.
+    expect(await answer(who, q2!, q2!.wrong)).toMatchObject({ data: { quizComplete: true } })
+    expect(await progress(who.id, f.lessonId)).toHaveLength(1)
   })
 
-  it('counts distinct questions up to the number the Quiz shows', async () => {
+  it('does not complete a Quiz on wrong answers, and completes it on the right one after', async () => {
+    const f = await fixture(c.admin.id)
+    const [q1, q2] = f.questions
+    const who = await newCaller()
+    for (const q of [q1!, q2!]) {
+      expect(await answer(who, q, q.wrong)).toMatchObject({ data: { progressSaved: true, quizComplete: false } })
+    }
+    expect(await progress(who.id, f.lessonId)).toEqual([])
+    expect(await answer(who, q1!, q1!.right)).toMatchObject({ data: { quizComplete: true } })
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  it('counts distinct questions answered right up to the number the Quiz shows', async () => {
     const f = await fixture(c.admin.id, c.admin.id, 2)
     const [q1, q2] = f.questions
-    await answer(c.member, q1!, q1!.wrong)
-    await answer(c.member, q1!, q1!.right)
-    expect(await progress(c.member.id, f.lessonId)).toEqual([])
-    await answer(c.member, q2!, q2!.wrong)
-    expect(await progress(c.member.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+    const who = await newCaller()
+    await answer(who, q1!, q1!.wrong)
+    await answer(who, q1!, q1!.right)
+    await answer(who, q1!, q1!.right)
+    expect(await answer(who, q2!, q2!.wrong)).toMatchObject({ data: { quizComplete: false } })
+    expect(await progress(who.id, f.lessonId)).toEqual([])
+    expect(await answer(who, q2!, q2!.right)).toMatchObject({ data: { quizComplete: true } })
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+  })
+
+  // The right answer of the earlier visit is stored as an attempt only, as after a visit that was left.
+  it('counts right answers from an earlier visit', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 2)
+    const [q1, q2] = f.questions
+    const who = await newCaller()
+    await insert('question_attempts', {
+      id: crypto.randomUUID(),
+      member_id: who.id,
+      question_id: q1!.id,
+      lesson_id: f.lessonId,
+      response: { choice_id: q1!.right },
+      is_correct: true,
+      created_at: '2026-01-01T00:00:00Z',
+    })
+    expect(await answer(who, q2!, q2!.right)).toMatchObject({ data: { quizComplete: true } })
+  })
+
+  it('keeps a Quiz completed under the old rule complete after a wrong answer', async () => {
+    const f = await fixture(c.admin.id, c.admin.id, 2)
+    const q = f.questions[0]!
+    const who = await newCaller()
+    await insert('activity_progress', { member_id: who.id, activity_id: f.quizId, lesson_id: f.lessonId })
+    expect(await answer(who, q, q.wrong)).toMatchObject({ data: { quizComplete: true } })
+    expect(await progress(who.id, f.lessonId)).toEqual([{ activity_id: f.quizId }])
+    expect(await finish(who, f.quizId)).toEqual({ success: true, data: { saved: true } })
   })
 
   it('needs every question of a Quiz that shows more than it holds', async () => {
@@ -231,12 +278,17 @@ describe('completeActivity', () => {
     expect(await progress(c.member.id, f.lessonId)).toEqual([])
   })
 
-  it('refuses to complete a Quiz with too few questions answered', async () => {
+  it('saves nothing for a Quiz with too few right answers, and saves it once they are there', async () => {
     const f = await fixture(c.admin.id, c.admin.id, 2)
-    await answer(c.member, f.questions[0]!, f.questions[0]!.right)
-    expect(await finish(c.member, f.quizId)).toEqual({ success: false, error: 'conflict' })
-    await answer(c.member, f.questions[1]!, f.questions[1]!.right)
-    expect(await finish(c.member, f.quizId)).toEqual({ success: true, data: { saved: true } })
+    const [q1, q2] = f.questions
+    const who = await newCaller()
+    expect(await finish(who, f.quizId)).toEqual({ success: true, data: { saved: false } })
+    await answer(who, q1!, q1!.right)
+    await answer(who, q2!, q2!.wrong)
+    expect(await finish(who, f.quizId)).toEqual({ success: true, data: { saved: false } })
+    expect(await progress(who.id, f.lessonId)).toEqual([])
+    await answer(who, q2!, q2!.right)
+    expect(await finish(who, f.quizId)).toEqual({ success: true, data: { saved: true } })
   })
 })
 
@@ -246,7 +298,7 @@ describe("the author's preview of a draft (E01-REQ-22.2)", () => {
     const q = f.questions[0]!
     expect(await answer(c.admin, q, q.right)).toEqual({
       success: true,
-      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true, quizComplete: true },
     })
     expect(await answer(c.admin, f.questions[1]!, f.questions[1]!.wrong)).toMatchObject({
       success: true,
@@ -264,7 +316,7 @@ describe("the author's preview of a draft (E01-REQ-22.2)", () => {
     const [q1, q2] = f.questions
     expect(await answer(c.member, q1!, q1!.right)).toEqual({
       success: true,
-      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+      data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true, quizComplete: true },
     })
     expect(await answer(c.member, q2!, q2!.wrong)).toMatchObject({
       success: true,
@@ -307,7 +359,7 @@ describe('a shared lesson (E11-REQ-44)', () => {
       const [q0, q1] = f.questions
       expect(await answer(who, q0!, q0!.right)).toEqual({
         success: true,
-        data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true },
+        data: { isCorrect: true, explanation: 'why 1 right', progressSaved: true, quizComplete: true },
       })
       await answer(who, q1!, q1!.wrong)
       expect(await finish(who, f.videoId)).toEqual({ success: true, data: { saved: true } })

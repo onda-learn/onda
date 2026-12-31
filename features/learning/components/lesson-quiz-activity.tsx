@@ -8,6 +8,7 @@ import { QuizView, type EarlierAnswer } from '@/features/learning/components/qui
 import { playCorrect, playWrong, readyAnswer } from '@/features/learning/correct-sound'
 import { newAttemptId } from '@/features/learning/new-attempt-id'
 import { initialQuizState, quizReducer } from '@/features/learning/quiz-state'
+import type { Left } from '@/features/learning/resume'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import { fail, type Result } from '@/server/result'
 
@@ -22,6 +23,8 @@ type Props = {
   activityId?: string
   replayHref: string
   nextHref: string
+  // The last question only: what is left, if the Quiz is complete after it and if it is not.
+  finish?: { complete?: Left; incomplete?: Left }
   // Review only: the member's last answer, shown behind a reveal.
   earlier?: EarlierAnswer
 }
@@ -46,6 +49,7 @@ export function LessonQuizActivity({
   replayHref,
   nextHref: nextHrefNow,
   earlier: earlierNow,
+  finish: finishNow,
 }: Props) {
   const may = useMay()
   const leave = useLearningFailure()
@@ -53,11 +57,13 @@ export function LessonQuizActivity({
   // Try again remounts the view so its local selection clears.
   const [round, setRound] = useState(0)
   const [revealed, setRevealed] = useState(false)
-  // Both stay as they were when the question opened: the page can render again after Check, with this attempt counted.
+  // These stay as they were when the question opened: the page can render again after Check, with this attempt counted.
   // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
   const [nextHref] = useState(nextHrefNow)
   // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
   const [earlier] = useState(earlierNow)
+  // react-doctor-disable-next-line react-doctor/no-derived-useState -- the first value is kept on purpose
+  const [finish] = useState(finishNow)
 
   async function submit(attemptId: string, index: number) {
     const choice = choices[index]
@@ -74,7 +80,7 @@ export function LessonQuizActivity({
   async function retrySave() {
     if (!activityId) return
     const r = await attempt(() => completeActivityAction(activityId))
-    if (r.success) dispatch({ type: 'saved' })
+    if (r.success) dispatch({ type: 'saved', quizComplete: r.data.saved })
     else leave(r.error)
   }
 
@@ -111,6 +117,7 @@ export function LessonQuizActivity({
       earlierRevealed={earlierBesideResult}
       replayHref={replayHref}
       nextHref={nextHref}
+      left={state.quizComplete ? finish?.complete : finish?.incomplete}
       onSelect={(index) => dispatch({ type: 'select', index })}
       onPrimary={onPrimary}
       onReveal={() => setRevealed(true)}

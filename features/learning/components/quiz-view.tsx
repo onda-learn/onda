@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Confetti } from '@/features/learning/components/confetti'
+import { finishKey, type Left } from '@/features/learning/resume'
 import type { Outcome, QuizPhase } from '@/features/learning/quiz-state'
 import { Footer, PrimaryAction, QuietAction } from '@/features/shared/components/actions'
 import { StateNotice } from '@/features/shared/components/state-notice'
@@ -144,15 +145,18 @@ function QuizPrimaryAction({
   phase,
   answered,
   nextHref,
+  left,
   onPrimary,
 }: {
   phase: QuizPhase
   answered: boolean
   nextHref: string
+  left?: Left
   onPrimary?: () => void
 }) {
   const t = useTranslations('quiz')
   const tr = useTranslations('review')
+  const tl = useTranslations('lesson')
   return {
     question: (
       <PrimaryAction disabled={!answered} onClick={onPrimary}>
@@ -161,7 +165,7 @@ function QuizPrimaryAction({
     ),
     checking: <PrimaryAction disabled>{t('check')}</PrimaryAction>,
     wrong: <PrimaryAction onClick={onPrimary}>{t('tryAgain')}</PrimaryAction>,
-    correct: <PrimaryAction href={nextHref}>{t('continue')}</PrimaryAction>,
+    correct: <PrimaryAction href={nextHref}>{left ? tl(finishKey[left.kind]) : t('continue')}</PrimaryAction>,
     offline: <PrimaryAction onClick={onPrimary}>{t('retry')}</PrimaryAction>,
     'save-failed': <PrimaryAction onClick={onPrimary}>{t('retrySave')}</PrimaryAction>,
     earlier: <PrimaryAction href={nextHref}>{tr('done')}</PrimaryAction>,
@@ -182,6 +186,7 @@ export function QuizView({
   earlierRevealed = false,
   replayHref,
   nextHref,
+  left,
   companion,
   onSelect,
   onPrimary,
@@ -200,6 +205,8 @@ export function QuizView({
   earlierRevealed?: boolean
   replayHref: string
   nextHref: string
+  // The last question only: what the learner still has to finish. It takes the place of Continue.
+  left?: Left
   // The invitation to Mây, when the installation has a model configured.
   companion?: React.ReactNode
   onSelect?: (index: number) => void
@@ -207,6 +214,7 @@ export function QuizView({
   onReveal?: () => void
 }) {
   const t = useTranslations('quiz')
+  const tl = useTranslations('lesson')
   const [selected, setSelected] = useState(selectedIndex)
   const heading = useRef<HTMLHeadingElement>(null)
   // The question takes focus when it opens, for a learner who arrives from a video (E01-REQ-05.1).
@@ -273,8 +281,17 @@ export function QuizView({
       {companion && <div className="mt-4">{companion}</div>}
       {phase === 'correct' && <Confetti />}
       <Footer pinned>
-        <QuizPrimaryAction phase={phase} answered={selected !== null} nextHref={nextHref} onPrimary={onPrimary} />
-        {phase === 'wrong' && <QuietAction href={nextHref}>{t('continue')}</QuietAction>}
+        <QuizPrimaryAction
+          phase={phase}
+          answered={selected !== null}
+          nextHref={nextHref}
+          left={left}
+          onPrimary={onPrimary}
+        />
+        {/* Try again already leads to what is left when that is this quiz. */}
+        {phase === 'wrong' && !left?.here && (
+          <QuietAction href={nextHref}>{left ? tl(finishKey[left.kind]) : t('continue')}</QuietAction>
+        )}
       </Footer>
     </>
   )

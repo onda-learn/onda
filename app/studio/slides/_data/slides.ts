@@ -59,5 +59,6 @@ export const START: Record<string, number> = {
   comparison: 4,
   steps: 5,
   last: 5,
+  'video-left': 5,
   'save-failed': 5,
 }

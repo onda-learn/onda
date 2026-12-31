@@ -17,7 +17,7 @@ const UNIQUE_VIOLATION = '23505'
 const CHECK_VIOLATION = '23514'
 
 export type ScoreInput = { attemptId: string; questionId: string; choiceId: string }
-export type ScoreResult = { isCorrect: boolean; explanation: string; progressSaved: boolean }
+export type ScoreResult = { isCorrect: boolean; explanation: string; progressSaved: boolean; quizComplete: boolean }
 
 // The raw error stays in the server log. The caller gets a registry code only.
 function dbFailure(where: string, error: { code?: string; message: string }): Result<never> {
@@ -79,9 +79,9 @@ async function insertProgress(
   return error ? dbFailure('insertProgress', error) : ok(null)
 }
 
-// Stores the Quiz's progress once the member has answered as many of its questions as a visit asks, or all of them
-// when it holds fewer (E01-REQ-12.2). Returns true when the Quiz is complete and stored, false while it is not.
-async function completeQuizIfAnswered(
+// Stores the Quiz's progress once the member has answered right as many different questions as a visit asks, or all of
+// them when it holds fewer (E01-REQ-12.2). Returns true when the Quiz is complete and stored, false while it is not.
+async function completeQuizIfRight(
   deps: Deps,
   memberId: string,
   activityId: string,
@@ -97,13 +97,24 @@ async function completeQuizIfAnswered(
       .from('question_attempts')
       .select('question_id')
       .eq('member_id', memberId)
+      .eq('is_correct', true)
       .in('question_id', chunk)
       .order('id')
       .range(from, to),
   )
   if (attempts.error) return dbFailure('completeQuiz attempts', attempts.error)
-  const answered = new Set(attempts.rows.map((a) => a.question_id))
-  if (ids.length === 0 || answered.size < Math.min(questionsShown(activity.data.content), ids.length)) return ok(false)
+  const right = new Set(attempts.rows.map((a) => a.question_id))
+  if (ids.length === 0 || right.size < Math.min(questionsShown(activity.data.content), ids.length)) {
+    // A Quiz completed earlier stays complete, and an answer in it still reaches review through insertProgress.
+    const earlier = await deps.member
+      .from('activity_progress')
+      .select('activity_id')
+      .eq('member_id', memberId)
+      .eq('activity_id', activityId)
+      .maybeSingle()
+    if (earlier.error) return dbFailure('completeQuiz progress', earlier.error)
+    if (!earlier.data) return ok(false)
+  }
   const stored = await insertProgress(deps, memberId, activityId, lessonId)
   return stored.success ? ok(true) : stored
 }
@@ -141,7 +152,7 @@ export async function scoreAnswer(
   if (!scored.success) return scored
   const isCorrect = stored.data?.is_correct ?? scored.data.isCorrect
   const result = { isCorrect, explanation: scored.data.explanation }
-  if (lesson.data.preview) return ok({ ...result, progressSaved: true })
+  if (lesson.data.preview) return ok({ ...result, progressSaved: true, quizComplete: true })
 
   if (!stored.data) {
     const { error } = await deps.service.from('question_attempts').insert({
@@ -162,8 +173,8 @@ export async function scoreAnswer(
   }
 
   // A failed progress save does not undo the attempt: the learner retries the save only (E01-REQ-18.2).
-  const progress = await completeQuizIfAnswered(deps, memberId, activityId, lessonId)
-  return ok({ ...result, progressSaved: progress.success })
+  const progress = await completeQuizIfRight(deps, memberId, activityId, lessonId)
+  return ok({ ...result, progressSaved: progress.success, quizComplete: progress.success && progress.data })
 }
 
 // Video: the browser reported `ended` (E01-REQ-12.1). Quiz: used to retry a failed save.
@@ -186,9 +197,9 @@ export async function completeActivity(
   if (lesson.data.preview) return ok({ saved: false })
 
   if (data.kind === 'quiz') {
-    const done = await completeQuizIfAnswered(deps, memberId, activityId, data.lesson_id)
-    if (!done.success) return done
-    return done.data ? ok({ saved: true }) : fail('conflict')
+    const done = await completeQuizIfRight(deps, memberId, activityId, data.lesson_id)
+    // Not an error: the retry may follow a wrong answer whose progress read failed.
+    return done.success ? ok({ saved: done.data }) : done
   }
   const stored = await insertProgress(deps, memberId, activityId, data.lesson_id)
   return stored.success ? ok({ saved: true }) : stored

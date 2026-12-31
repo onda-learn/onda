@@ -4,6 +4,7 @@ import { ScreenHeading } from '@/features/shared/components/screen-heading'
 import { StateNotice } from '@/features/shared/components/state-notice'
 import { ActivityLabel } from './activity-label'
 import { ActivityProgress } from './activity-progress'
+import { finishKey, type Left } from '@/features/learning/resume'
 import { VideoSlot, type VideoSlotState } from './video-slot'
 
 export type VideoLesson = {
@@ -38,19 +39,56 @@ const widthBesideCaptions = ({ activityTitle, activityDescription }: VideoLesson
     ? 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-28rem)*16/9))]'
     : 'wide:mx-auto wide:w-full wide:max-w-[max(20rem,calc((100dvh-24rem)*16/9))]'
 
+// The way on, which names what is left. None while this video is all that is left.
+function Onward({ href, left }: { href?: string; left?: Left }) {
+  const t = useTranslations('lesson')
+  const tq = useTranslations('quiz')
+  if (!href || left?.here) return null
+  return <PrimaryAction href={href}>{left ? t(finishKey[left.kind]) : tq('continue')} →</PrimaryAction>
+}
+
+// While the video plays: the quiz after it, unless that is done or there is none.
+function PlayingActions({
+  quizHref,
+  quizDone,
+  watched,
+  left,
+  playNextHref,
+}: {
+  quizHref?: string
+  quizDone: boolean
+  watched: boolean
+  left?: Left
+  playNextHref?: string
+}) {
+  const t = useTranslations('lesson')
+  if (!quizHref) return <Onward href={playNextHref} left={left} />
+  if (!quizDone) return <PrimaryAction href={quizHref}>{t('startQuiz')} →</PrimaryAction>
+  return (
+    <>
+      {watched && <Onward href={playNextHref} left={left} />}
+      <QuietAction href={quizHref}>{t('redoQuiz')}</QuietAction>
+    </>
+  )
+}
+
 // The pinned actions of each video state.
 function VideoActions({
   state,
   quizHref,
   quizDone,
+  watched,
+  left,
   playNextHref,
   reviewHref,
   onRetry,
   onRetrySave,
 }: {
   state: VideoViewState
-  quizHref: string
+  quizHref?: string
   quizDone: boolean
+  watched: boolean
+  left?: Left
   playNextHref?: string
   reviewHref?: string
   onRetry?: () => void
@@ -60,32 +98,39 @@ function VideoActions({
   const tq = useTranslations('quiz')
   const td = useTranslations('dailyReview')
   const quizLabel = quizDone ? t('redoQuiz') : t('startQuiz')
+  const quiz = quizHref && <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+  const playing = state === 'ready' || state === 'loading'
+  // Nothing leads on while this video is all that is left.
+  if (playing && !quizHref && left?.here && !reviewHref) return null
   return (
     <Footer pinned>
       {state === 'error' && (
         <>
           <PrimaryAction onClick={onRetry}>{t('retry')}</PrimaryAction>
-          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          {quiz}
         </>
       )}
       {state === 'save-failed' && (
         <>
           <PrimaryAction onClick={onRetrySave}>{tq('retrySave')}</PrimaryAction>
-          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          {quiz}
         </>
       )}
       {state === 'ended' && playNextHref && (
         <>
           <PrimaryAction href={playNextHref}>{t('playNext')} →</PrimaryAction>
-          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
+          {quiz}
         </>
       )}
-      {(state === 'ready' || state === 'loading') &&
-        (quizDone ? (
-          <QuietAction href={quizHref}>{quizLabel}</QuietAction>
-        ) : (
-          <PrimaryAction href={quizHref}>{quizLabel} →</PrimaryAction>
-        ))}
+      {playing && (
+        <PlayingActions
+          quizHref={quizHref}
+          quizDone={quizDone}
+          watched={watched}
+          left={left}
+          playNextHref={playNextHref}
+        />
+      )}
       {reviewHref && <QuietAction href={reviewHref}>{td('backToReview')}</QuietAction>}
     </Footer>
   )
@@ -97,6 +142,8 @@ export function LessonVideoView({
   state,
   quizHref,
   quizDone = false,
+  watched = false,
+  left,
   playNextHref,
   reviewHref,
   children,
@@ -107,9 +154,14 @@ export function LessonVideoView({
 }: {
   lesson: VideoLesson
   state: VideoViewState
-  quizHref: string
+  // Undefined when no quiz follows: the action goes on instead.
+  quizHref?: string
   // Every quiz after this video is complete and the video is not, so a quiz is no longer the main action.
   quizDone?: boolean
+  // The server confirmed this video as watched while it still plays.
+  watched?: boolean
+  // What is left, when the summary is next. It takes the place of Continue.
+  left?: Left
   playNextHref?: string
   // Set when the learner came from the daily review: the way back to it.
   reviewHref?: string
@@ -159,6 +211,8 @@ export function LessonVideoView({
         state={state}
         quizHref={quizHref}
         quizDone={quizDone}
+        watched={watched}
+        left={left}
         playNextHref={playNextHref}
         reviewHref={reviewHref}
         onRetry={onRetry}

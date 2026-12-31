@@ -147,8 +147,8 @@
     "loading": "Đang chuẩn bị video cho bạn…",
     "error": "Không tải được video.",
     "retry": "Thử phát lại",
-    "leftVideo": "Hãy xem hết video này để hoàn thành bài học.",
-    "leftQuiz": "Hãy làm xong câu hỏi để hoàn thành bài học.",
+    "leftVideo": "Hãy xem nốt video này để hoàn thành bài học.",
+    "leftQuiz": "Hãy trả lời đúng để hoàn thành bài học.",
     "slidePlace": "{current}/{total}",
     "slideLabel": "Slide {current}/{total}",
     "slideNext": "Tiếp",
@@ -157,7 +157,10 @@
     "leftSlides": "Hãy xem hết slide để hoàn thành bài học.",
     "notReviewed": "Chưa được duyệt",
     "authorBy": "Tác giả: {name}",
-    "updatedSince": "Bài học này đã thay đổi từ lần bạn học xong."
+    "updatedSince": "Bài học này đã thay đổi từ lần bạn học xong.",
+    "finishVideo": "Xem nốt video",
+    "finishSlides": "Xem nốt slide",
+    "finishQuiz": "Làm nốt quiz"
   },
   "quiz": {
     "tag": "Câu {current}/{total}",

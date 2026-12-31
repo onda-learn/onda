@@ -5,6 +5,7 @@ import { LessonMay } from '@/features/companion/components/lesson-may'
 import { useMay } from '@/features/companion/components/may-provider'
 import { completeActivityAction } from '@/features/learning/actions/learning-mutation-actions'
 import { LessonSlidesView, type SlidesLesson } from '@/features/learning/components/lesson-slides-view'
+import type { Left } from '@/features/learning/resume'
 import { useLearningFailure } from '@/features/learning/use-learning-failure'
 import type { Slide } from '@/server/lessons/lesson-content'
 import { fail, type Result } from '@/server/result'
@@ -23,12 +24,14 @@ export function LessonSlidesActivity({
   slides,
   activityId,
   nextHref,
+  left,
   imageUrls,
 }: {
   lesson: SlidesLesson
   slides: Slide[]
   activityId: string
   nextHref: string
+  left?: Left
   imageUrls?: Record<string, string>
 }) {
   const leave = useLearningFailure()
@@ -59,6 +62,7 @@ export function LessonSlidesActivity({
       index={index}
       onIndex={setIndex}
       nextHref={nextHref}
+      left={left}
       saveFailed={saveFailed}
       imageUrls={imageUrls}
       onRetrySave={() => {

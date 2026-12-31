@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isPlayable, mayRenew } from '@/features/learning/services/video-source'
+import { isPlayable, mayRenew, watchedEnough } from '@/features/learning/services/video-source'
 
 const signedUrl =
   'http://127.0.0.1:54321/storage/v1/object/sign/lesson-videos/5eed0000-0000-4000-8000-000000000002?token=abc'
@@ -21,5 +21,15 @@ describe('mayRenew', () => {
     expect(mayRenew(true, 0)).toBe(true)
     expect(mayRenew(true, 1)).toBe(false)
     expect(mayRenew(false, 0)).toBe(false)
+  })
+})
+
+describe('watchedEnough', () => {
+  it('counts a video at 90% of its length', () => {
+    expect(watchedEnough(89.9, 100)).toBe(false)
+    expect(watchedEnough(90, 100)).toBe(true)
+  })
+  it('never counts without a known length', () => {
+    for (const duration of [undefined, Number.NaN, 0, Infinity]) expect(watchedEnough(1e9, duration)).toBe(false)
   })
 })

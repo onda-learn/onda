@@ -21,3 +21,25 @@ export function nextTarget(
   const next = activityIds.findIndex((id, i) => i >= position && (repeat || !done.has(id)))
   return next === -1 ? { kind: 'summary' } : { kind: 'activity', position: next + 1 }
 }
+
+// The position still to finish when the activity at `position` leads to the summary, which would send the learner back
+// there. `complete` says whether this activity will be complete. Null when the summary opens, or is not next.
+export function leftAfter(
+  activityIds: readonly string[],
+  completed: Iterable<string>,
+  position: number,
+  complete: boolean,
+): number | null {
+  if (nextTarget(activityIds, completed, position).kind !== 'summary') return null
+  const done = new Set(completed)
+  const id = activityIds[position - 1]!
+  if (complete) done.add(id)
+  else done.delete(id)
+  const target = resumeTarget(activityIds, done)
+  return target.kind === 'activity' ? target.position : null
+}
+
+// What is left, as the button to the summary names it. `here`: it is the activity in view. The link stays the summary's:
+// it reads the progress again, so a save that landed since this page rendered counts.
+export type Left = { kind: 'video' | 'quiz' | 'slides'; here: boolean }
+export const finishKey = { video: 'finishVideo', quiz: 'finishQuiz', slides: 'finishSlides' } as const

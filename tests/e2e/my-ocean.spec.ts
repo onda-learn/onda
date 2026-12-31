@@ -37,15 +37,15 @@ const player = async (page: Page, event: 'ready' | 'ended') => {
 const choice = (page: Page, text: string) => page.getByRole('button', { name: new RegExp(text) })
 const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), exact: true })
 
-// Finishes the four activities of the sample lesson from the first one. The last answer is wrong at first: it completes the
-// lesson, and the retry comes after the completion.
+// Finishes the four activities of the sample lesson from the first one. The last answer is wrong at first: only the retry
+// completes the lesson.
 async function finishSample(page: Page) {
   await page.goto('/lessons')
   await searchList(page, 'lessonList', SAMPLE)
   await page.getByRole('link', { name: new RegExp(SAMPLE) }).click()
   await player(page, 'ended')
   // The first quiz asks one of its two questions.
-  await choice(page, 'What went well in the release|Move on to the next topic').click()
+  await choice(page, 'What went well in the release|Ask "How do you see it').click()
   await check(page).click()
   await page.getByRole('link', { name: m('quiz.continue') }).click()
   await player(page, 'ended')
