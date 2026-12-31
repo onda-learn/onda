@@ -22,16 +22,25 @@ async function post(request: APIRequestContext, path: string, data: object) {
   return (await response.json()).data
 }
 
-async function enterCode(page: Page, code: string, how: 'type' | 'paste') {
+// The field drops the dash once the page has hydrated, so the code is entered until the field holds its letters only.
+async function fillCode(page: Page, code: string, how: 'type' | 'paste') {
   const field = page.getByRole('textbox', { name: m('pair.code') })
-  if (how === 'type') await field.pressSequentially(code)
-  else {
-    await field.evaluate((input, text) => {
-      const clipboardData = new DataTransfer()
-      clipboardData.setData('text/plain', text)
-      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
-    }, code)
-  }
+  await expect(async () => {
+    await field.fill('')
+    if (how === 'type') await field.pressSequentially(code)
+    else {
+      await field.evaluate((input, text) => {
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', text)
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }))
+      }, code)
+    }
+    await expect(field).toHaveValue(code.replace('-', ''), { timeout: 1000 })
+  }).toPass()
+}
+
+async function enterCode(page: Page, code: string, how: 'type' | 'paste') {
+  await fillCode(page, code, how)
   await sendCode(page, code)
 }
 
@@ -81,7 +90,7 @@ test('a lost connection says so instead of waiting', async ({ page, request }) =
   const outage = page.getByText(m('unavailable.body'))
 
   await drop()
-  await page.getByRole('textbox', { name: m('pair.code') }).pressSequentially(code)
+  await fillCode(page, code, 'type')
   await page.getByRole('button', { name: m('pair.submit') }).click()
   await expect(outage).toBeVisible()
 
