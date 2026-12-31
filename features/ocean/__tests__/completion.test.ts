@@ -57,7 +57,11 @@ it('still announces the finished course and its quiz after a retry of the last q
   }
   const completion = await completionOf('second')
   expect(
-    finishStep({ courses: [course], otherLessons: [] }, 'second', completion.success ? completion.data : null),
+    finishStep(
+      { courses: [course], target: null, hasLessons: true },
+      'second',
+      completion.success ? completion.data : null,
+    ),
   ).toEqual({
     next: { kind: 'quiz', href: '/courses/c1/quiz' },
     course: { title: 'Course one', done: 2, total: 2, mapHref: '/courses/c1?from=second' },

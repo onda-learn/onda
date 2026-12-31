@@ -1,8 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
-import { countCompleted } from '@/features/learning/services/build-course-map'
 import { replayPositionOf } from '@/features/learning/services/replay-position'
-import { buildLessonList } from '@/features/learning/services/build-lesson-list'
+import { readCourses } from '@/features/learning/services/learner-courses'
 import { requireActiveMember } from '@/server/auth/active-member'
 import {
   questionsShown,
@@ -71,59 +69,6 @@ export const toQuestion = (row: { id: string; position: number; content: unknown
   return parsed.success
     ? [{ id: row.id, position: row.position, prompt: parsed.data.prompt, choices: parsed.data.choices }]
     : []
-}
-
-export async function listLessons(
-  client: Client,
-  memberId: string,
-): Promise<Result<{ courses: Course[]; otherLessons: LessonListItem[] }>> {
-  const [courses, lectures, placements, lessons, progress] = await Promise.all([
-    readAll((from, to) =>
-      client
-        .from('courses')
-        .select('id, title, theme, is_featured, published_at, has_final_quiz')
-        .eq('status', 'published')
-        .order('published_at')
-        .order('title')
-        .order('id')
-        .range(from, to),
-    ),
-    readAll((from, to) => client.from('lectures').select('id, course_id, title, position').order('id').range(from, to)),
-    readAll((from, to) =>
-      client.from('lecture_lessons').select('lecture_id, lesson_id, position').order('id').range(from, to),
-    ),
-    readAll((from, to) =>
-      client
-        .from('lessons')
-        .select('id, title, status, lesson_activities(count)')
-        .eq('status', 'published')
-        .order('id')
-        .range(from, to),
-    ),
-    readAll((from, to) =>
-      client
-        .from('activity_progress')
-        .select(`lesson_id, activity_id, ${LIVE_STEP}`)
-        .eq('member_id', memberId)
-        .order('created_at')
-        .order('id')
-        .range(from, to),
-    ),
-  ])
-  for (const r of [courses, lectures, placements, lessons, progress])
-    if (r.error) return failure('listLessons', r.error)
-
-  const activityCounts = Object.fromEntries(lessons.rows!.map((l) => [l.id, l.lesson_activities[0]?.count ?? 0]))
-  return ok(
-    buildLessonList({
-      courses: courses.rows!,
-      lectures: lectures.rows!,
-      placements: placements.rows!,
-      lessons: lessons.rows!.map((l) => ({ id: l.id, title: l.title ?? '', status: l.status })),
-      activityCounts,
-      completedCounts: countCompleted(progress.rows!),
-    }),
-  )
 }
 
 export async function getLessonView(client: Client, memberId: string, lessonId: string): Promise<Result<LessonView>> {
@@ -250,7 +195,7 @@ export async function listReview(client: Client, memberId: string): Promise<Resu
     readByIds(lessonIds, (ids, from, to) =>
       client.from('lesson_activities').select('id, position').in('lesson_id', ids).order('id').range(from, to),
     ),
-    listLessons(client, memberId),
+    readCourses(client, { lessonIds }, {}),
   ])
   if (lessons.error) return failure('listReview lessons', lessons.error)
   if (activities.error) return failure('listReview activities', activities.error)

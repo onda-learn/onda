@@ -1,6 +1,6 @@
 import type { FinishChest, FinishCourse, FinishNext } from '@/features/learning/components/lesson-finish'
-import type { Course, LessonListItem } from '@/features/learning/components/lesson-list'
-import { chooseKeepLearning, courseHolding } from '@/features/learning/services/choose-keep-learning'
+import type { Course } from '@/features/learning/components/lesson-list'
+import { courseHolding, type NextLesson } from '@/features/learning/services/choose-keep-learning'
 import type { Completion } from '@/features/ocean/services/derive-ocean'
 
 const holds = (course: Course, id: string) => courseHolding([course], id) !== undefined
@@ -12,26 +12,25 @@ function placeOf(course: Course | undefined, targetId: string, lessonId: string)
   return ids.indexOf(targetId) < ids.indexOf(lessonId) ? 'earlier' : 'next'
 }
 
-// What the summary of a finished lesson offers next. The home page's rule picks the lesson, and the course shown is the one
+// What the summary of a finished lesson offers next. The home page's rule picks `target`, and the course shown is the one
 // that rule walks, so the tile, its map and the next lesson agree when several courses hold the lesson.
-// `list` is null for a preview or a failed read, `completion` is null when the rewards are unknown: neither claims anything.
+// `context` holds every course of the lesson, in list order. It is null for a preview or a failed read, `completion` is null when the rewards are unknown: neither claims anything.
 export function finishStep(
-  list: { courses: Course[]; otherLessons: LessonListItem[] } | null,
+  context: (NextLesson & { courses: Course[] }) | null,
   lessonId: string,
   completion: Completion | null,
   // The learner's unopened chests of this lesson.
   chests: FinishChest[] = [],
 ): { next: FinishNext; course: FinishCourse | null; finishedCourse: string | null } {
-  if (!list || list.courses.length + list.otherLessons.length === 0)
-    return { next: { kind: 'unknown' }, course: null, finishedCourse: null }
+  if (!context?.hasLessons) return { next: { kind: 'unknown' }, course: null, finishedCourse: null }
 
-  const course = courseHolding(list.courses, lessonId)
+  const course = courseHolding(context.courses, lessonId)
   const earned = !!completion && completion.rewards.lesson > 0
   // An older lesson keeps its rewards too, so the reward alone proves nothing.
   const closing = course && completion?.finished.findLast((id) => holds(course, id)) === lessonId
   const finished = course && earned && closing && course.done === course.total ? course : null
 
-  const target = chooseKeepLearning(list, lessonId)
+  const { target } = context
   const chest = finished && chests.find((c) => c.courseId === finished.id)
   const next: FinishNext = finished?.hasFinalQuiz
     ? { kind: 'quiz', href: `${finished.href}/quiz` }

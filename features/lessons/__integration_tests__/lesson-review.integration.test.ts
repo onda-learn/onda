@@ -8,7 +8,8 @@ import {
 } from '@/features/lessons/services/lesson-review'
 import { startLessonUpdate } from '@/features/lessons/services/lesson-sharing'
 import { listMyLessons } from '@/features/lessons/services/member-lessons'
-import { getLessonView, listLessons } from '@/features/learning/services/lesson-reads'
+import { readCourses } from '@/features/learning/services/learner-courses'
+import { getLessonView } from '@/features/learning/services/lesson-reads'
 import {
   callers,
   insert,
@@ -135,7 +136,7 @@ describe('approveLesson (E11-REQ-52, E11-REQ-56)', () => {
       success: true,
       data: null,
     })
-    const list = await listLessons(c.other.client, c.other.id)
+    const list = await readCourses(c.other.client, { lessonIds: [t.lessonId] }, {})
     expect(list.success && list.data.otherLessons.map((l) => l.id)).toContain(t.lessonId)
     expect(await getLessonView(c.other.client, c.other.id, t.lessonId)).toMatchObject({
       success: true,

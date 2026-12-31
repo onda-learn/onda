@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { getLessonView, getReviewQuestion, listLessons, listReview } from '@/features/learning/services/lesson-reads'
+import { getLessonView, getReviewQuestion, listReview } from '@/features/learning/services/lesson-reads'
+import { readCourses, readProgress } from '@/features/learning/services/learner-courses'
 import { listLessonsPage } from '@/features/learning/services/list-pages'
 import { completeActivity, scoreAnswer } from '@/server/privileged/learning-records'
 import { seed } from '@/supabase/seed'
@@ -31,41 +32,6 @@ const titles = (items: { title: string }[]) => items.map((i) => i.title)
 async function idOf(title: string) {
   return (await service.from('lessons').select('id').eq('title', title).single()).data!.id as string
 }
-
-describe('listLessons (E01-REQ-01.1, 01.2)', () => {
-  it('lists the seeded course, its lectures and lessons in order, then the loose lessons', async () => {
-    const r = await listLessons(c.member.client, c.member.id)
-    expect(r.success).toBe(true)
-    if (!r.success) return
-    const course = r.data.courses.find((x) => x.title === 'Asking better questions')!
-    expect(titles(course.lectures)).toEqual(['Open questions', 'Follow-up questions'])
-    expect(titles(course.lectures[0]!.lessons)).toEqual(['Open and closed questions'])
-    expect(course.lectures[0]!.lessons[0]!.activityCount).toBe(4)
-    expect(titles(r.data.otherLessons)).toContain('Questions that open a one-on-one')
-  })
-
-  it('hides a draft lesson from a member', async () => {
-    const r = await listLessons(c.member.client, c.member.id)
-    const all = r.success
-      ? [...r.data.otherLessons, ...r.data.courses.flatMap((x) => x.lectures.flatMap((l) => l.lessons))]
-      : []
-    expect(titles(all)).not.toContain('Listen before you ask (draft)')
-  })
-
-  it('lists no shared lesson, loose or placed in a course, to anyone (E11-REQ-15)', async () => {
-    const title = `Shared ${crypto.randomUUID()}`
-    const t = await lessonTree({ authorId: c.member.id, shared: true })
-    await update('lessons', { id: t.lessonId }, { title })
-    const courseId = (await insert('courses', { title: 'Shared holder', status: 'published', audience: 'everyone' }))
-      .id as string
-    const lectureId = (await insert('lectures', { course_id: courseId, title: 'Lecture', position: 1 })).id as string
-    await insert('lecture_lessons', { lecture_id: lectureId, course_id: courseId, lesson_id: t.lessonId, position: 1 })
-    for (const who of [c.member, c.other, c.admin]) {
-      const r = await listLessons(who.client, who.id)
-      expect(r.success && JSON.stringify(r.data)).not.toContain(title)
-    }
-  })
-})
 
 describe('listLessonsPage', () => {
   it('names the course of a lesson when there are more than 1,000 lectures', async () => {
@@ -282,7 +248,9 @@ describe('a lesson after an update', () => {
       return r.data
     }
     const listed = async () => {
-      const r = await listLessons(reader.client, reader.id)
+      const progress = await readProgress(reader.client, reader.id)
+      if (!progress.success) throw new Error(progress.error)
+      const r = await readCourses(reader.client, { lessonIds: [t.lessonId] }, progress.data.completed)
       if (!r.success) throw new Error(r.error)
       return r.data.otherLessons.find((l) => l.id === t.lessonId)
     }
