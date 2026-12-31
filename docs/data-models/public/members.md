@@ -3,7 +3,7 @@ title: "public.members"
 type: data-model
 status: draft
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2027-01-01
 related: [README.md, ../../adr/0010-member-rights.md, ../../adr/0017-soft-delete.md, ../../workflows/remove-member.md, ../../adr/0005-language-and-time.md, ../../adr/0048-visitor-language-cookie.md, ../../features/account-access.md]
 tags: [data-model, members, access]
 ---
@@ -36,7 +36,7 @@ One person with an account in the installation. **Built.**
 | Operation | Who can access | Conditions |
 | :--- | :--- | :--- |
 | **Create** | Server | The system adds the row when Supabase Auth creates the user. |
-| **Read** | Member | The member's own row, while the member is active. |
+| **Read** | Member | The member's own row, while the member is active. Two [functions](course-treasures.md#functions) return the name and avatar of other active members. |
 | **Update** | Member, Installation operator | A member changes `display_name`, `nickname`, `locale` and `avatar` on their own row. The operator changes `status` and `is_admin` in Studio. |
 | **Delete** | Installation operator | Soft delete only, in Studio. |
 

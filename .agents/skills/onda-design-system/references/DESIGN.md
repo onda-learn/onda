@@ -88,7 +88,7 @@ Use the rounded scale above. Reserve pills for progress tracks and small badges.
 
 ## Components
 
-- Give one full-width primary action a clear verb. Use quiet text for replay and exit. Keep interactive targets at least 44 × 44px. Explain unavailable actions.
+- Give one full-width primary action a clear verb. Use the soft violet secondary button for a second destination that must stay easy to find. Use quiet text for replay and exit. Keep interactive targets at least 44 × 44px. Explain unavailable actions.
 - Make the whole answer row a single control. Use a 2px border, a 33px letter tile, left-aligned wrapping text and a visible selection mark. Expose selected state to assistive technology.
 - Pair a 7px segmented track with a localized activity count. For long sequences use a continuous bar if segments no longer fit.
 - Put feedback directly after the choices. Pair a result label with a concrete explanation and a next action. Announce changes in reading order.
@@ -104,7 +104,7 @@ Add one with `pnpm dlx shadcn@latest add <name>`. It writes one file there and i
 
 | Component | Used by |
 | --- | --- |
-| `Button` | `PrimaryAction` and `QuietAction` (`actions.tsx`) |
+| `Button` | `PrimaryAction`, `SecondaryAction` and `QuietAction` (`actions.tsx`) |
 | `Dialog` | The course map's stage card on a phone |
 | `Progress` | The course progress bar and the keep-learning card. Both stay `aria-hidden`; the text count carries the meaning. Plain markup in the shadcn shape, without the Radix primitive |
 | `Card` | `StageCard` and `KeepLearningCard` (`asChild` keeps the `<section>`) |

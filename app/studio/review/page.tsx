@@ -15,7 +15,7 @@ export default async function Page({ searchParams }: StudioProps) {
     // The bar shows on the review list, never inside a question (E06-REQ-10.1).
     <ScreenShell
       {...(state === 'empty' || state === 'list' || state === 'due' || state === 'may'
-        ? { nav: { current: 'review' as const, base: '/studio' } }
+        ? { nav: { current: 'home' as const, base: '/studio' } }
         : { exitHref: '/studio/lessons' })}
     >
       {state === 'may' && (

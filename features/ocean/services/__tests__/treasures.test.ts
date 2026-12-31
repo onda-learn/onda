@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import en from '@/messages/en.json'
 import vi from '@/messages/vi.json'
-import { reefFloor, treasureIds, treasureImage, type Discovery, type TreasureId } from '../treasures'
+import { reefFloorOf, reefFloor, treasureIds, treasureImage, type Discovery, type TreasureId } from '../treasures'
 
 it('covers both languages and one distinct illustration per permanent item number', () => {
   expect(treasureIds).toHaveLength(36)
@@ -33,4 +33,8 @@ it('lets the 21st opening replace the oldest without moving the others, even for
   const full = treasureIds.slice(0, 20)
   const late = find(treasureIds[20], 21)
   expect(reefFloor([...full.map((item, n) => find(item, n + 1)), late])).toEqual([late.item, ...full.slice(1)])
+})
+
+it('lays an ordered list of treasures on the same floor', () => {
+  expect(reefFloorOf(treasureIds.slice(0, 21))).toEqual([treasureIds[20], ...treasureIds.slice(1, 20)])
 })

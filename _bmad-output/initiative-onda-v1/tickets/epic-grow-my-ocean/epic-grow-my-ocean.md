@@ -32,7 +32,8 @@ Each learner sees a lasting private view of their activity and separate rewards 
 
 ## Boundaries
 
-- Non-goal: reminders, leaderboards, a shared ocean, levels and streak freezes.
+- Non-goal: reminders, rank numbers, one common ocean, levels and streak freezes.
+- Decision (2027-01-01, maintainer): members can visit each other's ocean, through story 6.5.
 
 
 ## References

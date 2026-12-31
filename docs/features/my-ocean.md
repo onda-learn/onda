@@ -3,8 +3,8 @@ title: My Ocean and learning rewards
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-31
-description: "How a learner earns stars, keeps a streak, grows a private reef and collects course treasures, and who can see them."
+updated: 2027-01-01
+description: "How a learner earns stars, keeps a streak, grows a reef and collects course treasures, what other members see of them, and how the list of people is ordered."
 audience: [learner]
 shipped: true
 related: [README.md, home-page.md, learning-progress.md, courses.md, ../workflows/take-lesson.md, ../adr/0005-language-and-time.md, ../adr/0010-member-rights.md, ../data-models/public/activity-progress.md, ../data-models/public/question-attempts.md, ../data-models/public/review-ratings.md, daily-review.md]
@@ -13,7 +13,7 @@ tags: [rewards, streak, my-ocean, reef]
 
 # My Ocean and learning rewards
 
-Each learner has My Ocean, one private reef. **Built.** Every lesson they finish adds one piece: a coral, plant, shell, fish or sea friend. My Ocean also shows the learner's star total and streak.
+Each learner has My Ocean, one reef of their own. **Built.** Every lesson they finish adds one piece: a coral, plant, shell, fish or sea friend. My Ocean also shows the learner's star total and streak.
 
 ## Rules
 
@@ -43,7 +43,7 @@ A lesson completes when its last required activity does, under the [progress rul
 ## What never happens
 
 - Stars and reef pieces never decrease. A break, a removed lesson or a rearranged course changes neither.
-- Onda sends no reminder. It shows no countdown, leaderboard or shared ocean.
+- Onda sends no reminder. It shows no countdown.
 - After a break, My Ocean welcomes the learner. It never says a streak was lost.
 
 ## How the reef grows
@@ -70,9 +70,24 @@ A lesson completes when its last required activity does, under the [progress rul
 
 ## Who can see it
 
-- Only the learner sees their stars, streak, reef and treasures. No other member and no admin can read them through the app ([ADR-0010](../adr/0010-member-rights.md)).
+- Every active member can see the reef and the opened treasures of every other active member. There is no setting for this.
+- Only the learner sees their stars, their streak, their unopened chests and the date of each treasure. An admin sees no more than any other member.
+- A visitor sees no lesson name and no course name.
+- The size of a reef still tells a visitor roughly how many lessons the learner finished.
 - The installation operator has database access and could read the underlying records.
 - The privacy page says so in plain words and covers My Ocean. The profile links to it.
+
+## People
+
+**Built.** People lists the active members of the organization. A member opens it from the main navigation or from My Ocean.
+
+- Each person shows their avatar, their name and up to 16 of their newest opened treasures.
+- The name is the nickname. Without a nickname, it is the display name.
+- The person with the most opened treasures comes first. People with the same number follow in order of name. Onda shows no rank and no number.
+- A member finds themself in the list too.
+- Choosing a person opens their reef with all their opened treasures. Choosing oneself opens My Ocean.
+- A person who has not entered a name yet is not in the list.
+- A suspended or removed member is not in the list. Their ocean cannot be opened.
 
 ## Decisions and limits
 

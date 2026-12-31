@@ -119,8 +119,8 @@
   --popover-foreground: var(--color-ink);
   --primary: var(--color-primary);
   --primary-foreground: #ffffff;
-  --secondary: var(--color-selected);
-  --secondary-foreground: var(--color-ink);
+  --secondary: #dcd6ff;
+  --secondary-foreground: var(--color-primary-edge);
   --muted: var(--color-tile);
   --muted-foreground: var(--color-muted);
   --accent: var(--color-selected);

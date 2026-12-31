@@ -3,7 +3,7 @@ title: Why Onda works this way
 type: feature
 status: draft
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2027-01-01
 description: "Why Onda's author built it, the author's beliefs about learning, who the author is, what the name means and the reasons behind its design choices."
 audience: [learner]
 shipped: true
@@ -36,9 +36,13 @@ Lưu Hiếu is the author of Onda.
 
 ## Why the product is designed this way
 
-### No reminders, rankings or lost rewards
+### No reminders or lost rewards
 
-Learning is the learner's own choice, so a break is not a debt. A ranking would turn learning into a contest with colleagues. Stars and the reef only grow, so a learner can come back at any time. See [My Ocean](my-ocean.md#what-never-happens).
+Learning is the learner's own choice, so a break is not a debt. Stars and the reef only grow, so a learner can come back at any time. See [My Ocean](my-ocean.md#what-never-happens).
+
+### Members visit each other's ocean
+
+Learning is easier to enjoy beside other people. Members can see who else learns and visit their reef and treasures. The list puts the largest collection first. It gives nobody a rank, because Onda is not a contest. This is the author's belief, and it is untested. See [People](my-ocean.md#people).
 
 ### Mây asks before it answers a quiz
 

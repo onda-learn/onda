@@ -19,6 +19,7 @@ import MapPage from '../../course-map/page'
 import Draft from '../../draft/page'
 import { chooseKeepLearning } from '@/features/learning/services/choose-keep-learning'
 import { courses, otherLessons } from '../../lessons/_data/courses'
+import { BottomBar } from '@/features/shared/components/bottom-bar'
 import { drafted } from '../../draft/_data/draft'
 import type { StudioProps } from '../pick-state'
 
@@ -340,4 +341,103 @@ it.each([
   const found = stateLink(await render(page, state), href)
   expect(found).toContain(label)
   expect(found?.includes('bg-primary')).toBe(main)
+})
+
+// The bottom bar is a list too.
+const content = (html: string) => html.split('<nav')[0]!
+const rows = (html: string) => content(html).match(/<li[ >][\s\S]*?<\/li>/g) ?? []
+const messagesFor = (locale: string) => (locale === 'en' ? en : vi)
+
+it.each(['en', 'vi'])('lists members in the given order with their newest treasures (%s)', async (locale) => {
+  const { default: Members } = await import('../../members/page')
+  const m = messagesFor(locale)
+  const html = await render(Members, 'many', locale)
+  const list = rows(html)
+  expect(list).toHaveLength(8)
+  const names = list.map((row) => row.match(/class="font-extrabold">([^<]+)/)?.[1])
+  expect(names).toEqual(['Phương', 'Minh', 'Bảo', 'Lan', 'Hà', 'Tú', 'Huy', 'Mai'])
+  expect(list[0]!.match(/rewards\/treasures\/small/g)).toHaveLength(16)
+  expect(list[0]).toContain(m.treasureNames.pearl)
+  expect(list[3]).toContain('bg-selected')
+  expect(list[3]).toContain(`>${m.members.you}<`)
+  expect(list[3]).toContain('href="/studio/ocean"')
+  expect(list[0]).toContain('href="/studio/member-ocean"')
+  expect(list[6]).toContain('data-avatar="none"')
+  expect(list[7]).not.toContain('sr-only')
+})
+
+it.each(['many', 'few', 'long', 'alone', 'error'])('keeps the %s member list links inside Studio', async (state) => {
+  const { default: Members } = await import('../../members/page')
+  const body = (await render(Members, state)).replace(/<header[\s\S]*?<\/header>/, '')
+  expect(body).not.toMatch(/<a[^>]* href="\/(?!studio)/)
+})
+
+it.each(['en', 'vi'])('offers a retry when the members cannot be read (%s)', async (locale) => {
+  const { default: Members } = await import('../../members/page')
+  const html = await render(Members, 'error', locale)
+  expect(link(html, '/studio/members')).toContain(messagesFor(locale).courseTreasure.retry)
+  expect(content(html)).not.toContain('<ul')
+})
+
+it.each(['treasures', 'new-member', 'large', 'long-name'])(
+  'shows a visitor the reef and treasures only (%s)',
+  async (state) => {
+    const { default: Visit } = await import('../../member-ocean/page')
+    for (const locale of ['en', 'vi']) {
+      const m = messagesFor(locale)
+      const html = await render(Visit, state, locale)
+      const body = html.replace(/<header[\s\S]*?<\/header>/, '').replace(/<nav[\s\S]*?<\/nav>/, '')
+      expect(body).not.toContain('data-reef-overlay')
+      expect(body).not.toContain('lesson-')
+      expect(body).not.toContain('Everyday conversations')
+      expect(body).not.toContain(m.courseTreasure.collection)
+      // The only link is the way back: treasure tiles are plain.
+      expect(body.match(/<a [^>]*href="[^"]*"/g)).toEqual([expect.stringContaining('href="/studio/members"')])
+      expect(html.includes(m.members.noTreasures)).toBe(state === 'new-member')
+    }
+  },
+)
+
+it.each(['en', 'vi'])('leads back to People when a member is not found (%s)', async (locale) => {
+  const { default: Visit } = await import('../../member-ocean/page')
+  const html = await render(Visit, 'not-found', locale)
+  expect(html).toContain(messagesFor(locale).members.notFoundTitle)
+  expect(content(html)).toContain('href="/studio/members"')
+})
+
+it.each(['en', 'vi'])('holds People in place of Review in both bars (%s)', async (locale) => {
+  const m = messagesFor(locale)
+  const items = async (base?: string) =>
+    rows(
+      (await render(async () => createElement(BottomBar, { base }), 'many', locale)).replace(/<\/?nav[^>]*>/g, ''),
+    ).map((row) => [row.match(/href="([^"]*)"/)?.[1], row.match(/<\/span>([^<]+)<\/a>/)?.[1]])
+  const bar = (base: string, home: string) => [
+    [home, m.nav.home],
+    [`${base}/explore`, m.nav.explore],
+    [`${base}/lessons`, m.nav.lessons],
+    [`${base}/members`, m.nav.members],
+  ]
+  expect(await items('/studio')).toEqual(bar('/studio', '/studio/home'))
+  expect(await items()).toEqual(bar('', '/'))
+})
+
+it.each(['en', 'vi'])('says on the privacy page what other members see (%s)', async (locale) => {
+  const { default: Privacy } = await import('../../privacy/page')
+  expect(await render(async () => createElement(Privacy), 'success', locale)).toContain(
+    messagesFor(locale).privacy.ocean,
+  )
+})
+
+it.each(['en', 'vi'])('reaches Review from Home (%s)', async (locale) => {
+  const label = messagesFor(locale).review.tag
+  for (const state of ['courses', 'review'])
+    expect(link(await render(Home, state, locale), '/studio/review')).toContain(`>${label}</a>`)
+})
+
+it.each(['en', 'vi'])('links My Ocean to the member list (%s)', async (locale) => {
+  const { default: Ocean } = await import('../../ocean/page')
+  for (const state of ['empty', 'collection', 'full-4'])
+    expect(link(content(await render(Ocean, state, locale)), '/studio/members')).toContain(
+      messagesFor(locale).members.title,
+    )
 })

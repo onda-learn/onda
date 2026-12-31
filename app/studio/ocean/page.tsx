@@ -37,6 +37,13 @@ export default async function Page({ searchParams }: StudioProps) {
         homeHref="/studio/home"
         avatar="turtle"
         displayName="Lan"
+        members={{
+          href: '/studio/members',
+          faces: [
+            { avatar: 'octopus', name: 'Phương' },
+            { avatar: 'seal', name: 'Minh' },
+          ],
+        }}
         growLessonId={state === 'new-coral' ? 'lesson-3' : undefined}
       />
     </ScreenShell>

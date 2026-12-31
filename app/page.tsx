@@ -44,6 +44,7 @@ export default async function HomePage() {
             ocean: '/ocean',
             lessons: '/lessons',
             profile: '/profile',
+            reviewList: '/review',
             review: daily.success && daily.data.length > 0 ? '/review/daily' : undefined,
           }}
           share={isModelConfigured(undefined, 'tool-heavy') ? <ShareLesson create={createDraftAction} /> : undefined}

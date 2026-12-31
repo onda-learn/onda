@@ -75,7 +75,7 @@ Onda aims to bring the playful, self-directed rhythm of a Duolingo lesson to wor
 ## Core Vision & Pillars
 
 - **Multi-format micro-units (3–5 minutes):** Short lessons that naturally blend a quick video clip or 3–5 swipeable slides with 2–3 scenario-based review questions and instant feedback.
-- **Low-pressure rewards:** Stars, a streak and a private reef that grows with each lesson. No reminders, no rankings, and nothing is lost after a break.
+- **Low-pressure rewards:** Stars, a streak and a reef that grows with each lesson. Members can visit each other's reef. No reminders, and nothing is lost after a break.
 - **Purpose-built AI Agents:**
   - *Authoring Agent:* Breaks long SOPs, slide decks, and training videos into draft micro-lessons and quizzes for fast human review.
   - *Companion & Spaced-Repetition Agent:* Tracks knowledge gaps, schedules short review sessions, and acts as an on-demand practice partner.

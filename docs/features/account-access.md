@@ -3,7 +3,7 @@ title: Account access
 type: feature
 status: draft
 created: 2026-12-21
-updated: 2026-12-31
+updated: 2027-01-01
 description: "Who can sign in, sign up with a company email, join by invitation or recover an account, and what an operator, an admin and a member may do."
 audience: [learner, admin, operator]
 shipped: true
@@ -118,7 +118,7 @@ An admin does some account tasks without the operator. Onda has no screen for th
 
 - A member can change their interface language in Onda at any time. **Built.**
 - Each member has a display name. The member enters it on first sign-in.
-- A member can also choose a nickname.
+- A member can also choose a nickname. Other members see it in [People](my-ocean.md#people).
 - A member edits both names. A member cannot change their own status or admin rights.
 
 ## Avatar
@@ -128,7 +128,7 @@ An admin does some account tasks without the operator. Onda has no screen for th
 - A member picks a portrait on their profile or on first sign-in. They can change it at any time.
 - Until a member picks one, Onda shows the first letter of their display name.
 - Onda never picks for them and never requires a choice.
-- Other members see the avatar only beside the author's name on a lesson the member shared.
+- Other members see the avatar in [People](my-ocean.md#people), and beside the author's name on a lesson the member shared.
 - The pilot has no avatar upload.
 - The mascot Mây stays distinct from member avatars.
 
@@ -138,4 +138,4 @@ An admin does some account tasks without the operator. Onda has no screen for th
 
 ## Not in the pilot
 
-The pilot has no member directory, group management or separate publisher role.
+The pilot has no group management or separate publisher role.

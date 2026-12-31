@@ -4,8 +4,19 @@ import { QuietAction } from '@/features/shared/components/actions'
 import { treasureThumb, type Discovery } from '../services/treasures'
 import { ChestLink } from './chest-link'
 
-type Entry = Omit<Discovery, 'course_id' | 'opened_at'> & { href: string }
-export function Collection({ items, retryHref }: { items: Entry[] | null; retryHref: string }) {
+type Entry = Omit<Discovery, 'course_id' | 'opened_at'> & { href?: string }
+export function Collection({
+  items,
+  retryHref,
+  heading,
+  emptyText,
+}: {
+  items: Entry[] | null
+  retryHref: string
+  // For a visitor: the default heading and empty text speak to the owner.
+  heading?: string
+  emptyText?: string
+}) {
   const t = useTranslations('courseTreasure')
   // A waiting chest must never be folded away, so it leads and widens the first page.
   const sorted = [...(items ?? [])].sort((a, b) => Number(!!a.item) - Number(!!b.item))
@@ -13,7 +24,7 @@ export function Collection({ items, retryHref }: { items: Entry[] | null; retryH
   return (
     <section id="treasures" aria-labelledby="collection-heading" className="mt-5">
       <h2 id="collection-heading" className="mb-3 text-lg font-extrabold">
-        {t('collection')}
+        {heading ?? t('collection')}
       </h2>
       {items === null ? (
         <>
@@ -21,7 +32,7 @@ export function Collection({ items, retryHref }: { items: Entry[] | null; retryH
           <QuietAction href={retryHref}>{t('retry')}</QuietAction>
         </>
       ) : items.length === 0 ? (
-        <p className="text-muted">{t('empty')}</p>
+        <p className="text-muted">{emptyText ?? t('empty')}</p>
       ) : (
         <>
           <Grid items={sorted.slice(0, shown)} />
@@ -54,11 +65,12 @@ function Grid({ items }: { items: Entry[] }) {
 function Tile({ entry }: { entry: Entry }) {
   const t = useTranslations('courseTreasure')
   const names = useTranslations('treasureNames')
-  const Anchor = entry.item ? 'a' : ChestLink
+  // Without an address the tile is a picture, not a link.
+  const Anchor = !entry.href ? 'div' : entry.item ? 'a' : ChestLink
   return (
     <Anchor
       className="flex h-full min-h-11 flex-col items-center justify-center rounded-xl bg-tile p-2 text-center text-xs font-bold text-tile-ink"
-      href={entry.href}
+      href={entry.href!}
     >
       {entry.item ? (
         <>

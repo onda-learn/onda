@@ -74,7 +74,7 @@ const check = (page: Page) => page.getByRole('button', { name: m('quiz.check'), 
 const reefLink = (page: Page) => page.getByRole('link', { name: m('ocean.link'), exact: true })
 const keepLearning = (page: Page) => page.getByRole('link', { name: m('home.keepLearning'), exact: true })
 const bar = (page: Page) => page.getByRole('navigation', { name: m('nav.label') })
-const tab = (page: Page, key: 'home' | 'explore' | 'lessons' | 'review') =>
+const tab = (page: Page, key: 'home' | 'explore' | 'lessons' | 'members') =>
   bar(page).getByRole('link', { name: m(`nav.${key}`), exact: true })
 
 // True when `a` comes before `b` in the document, which is the reading order of a screen reader.
@@ -324,17 +324,18 @@ test('home lists each of my courses as a card that opens its map; the Lessons ta
 })
 
 // E06-REQ-10.1
-test('the bottom bar sits on the five screens with the current item marked, and on no lesson, review question or first-run screen', async ({
+test('the bottom bar sits on the six screens with the current item marked, and on no lesson, review question or first-run screen', async ({
   page,
 }) => {
   const who = await memberMidway()
   await signInAs(page, who)
-  const items = ['home', 'explore', 'lessons', 'review'] as const
+  const items = ['home', 'explore', 'lessons', 'members'] as const
   // Me is no item of the bar: on it, no item is current.
   const screens: [string, (typeof items)[number] | null][] = [
     ['/', 'home'],
     ['/lessons', 'lessons'],
-    ['/review', 'review'],
+    ['/review', 'home'],
+    ['/members', 'members'],
     ['/profile', null],
     ['/ocean', 'home'],
   ]
@@ -411,7 +412,7 @@ for (const width of [390, 761]) {
       m('nav.home'),
       m('nav.explore'),
       m('nav.lessons'),
-      m('nav.review'),
+      m('nav.members'),
     ])
     await page.locator('[data-learner]').click()
     await expect(page).toHaveURL(/\/profile$/)
@@ -624,7 +625,7 @@ test('every real screen fits wide displays: a rail, no sideways scroll, stock si
     m('nav.home'),
     m('nav.explore'),
     m('nav.lessons'),
-    m('nav.review'),
+    m('nav.members'),
   ])
   const reef = (await page.locator('[data-home-reef]').boundingBox())!
   const card = (await page.getByRole('link', { name: m('home.keepLearning'), exact: true }).boundingBox())!

@@ -94,7 +94,7 @@
   "references": [
     {
       "title": "Why Onda is designed this way",
-      "text": "Onda means \"wave\" in Spanish and Portuguese: small waves follow one another and gather momentum over time. Onda was created by Lưu Hiếu around the belief that people learn best by their own choice, in small steps they can use at work right away.\n\nKey design choices in Onda:\n- No reminders, countdowns, or leaderboards. Taking a break never creates overdue work or a penalty.\n- Your learning stays private. Only you see your answers, results, streak, and My Ocean. No colleague, manager, or admin can view your individual records. Lesson authors and course owners see anonymous started and finished counts only after at least five members have started.\n- Everyone can both learn and teach. Any member can turn what they know into a short lesson."
+      "text": "Onda means \"wave\" in Spanish and Portuguese: small waves follow one another and gather momentum over time. Onda was created by Lưu Hiếu around the belief that people learn best by their own choice, in small steps they can use at work right away.\n\nKey design choices in Onda:\n- No reminders, countdowns, or leaderboards. Taking a break never creates overdue work or a penalty.\n- Your learning stays private. Only you see your answers, results, stars, and streak. No colleague, manager, or admin can view your individual records. Other members can see your reef in My Ocean and the treasures you opened. Lesson authors and course owners see anonymous started and finished counts only after at least five members have started.\n- Everyone can both learn and teach. Any member can turn what they know into a short lesson."
     }
   ]
 }

@@ -3,7 +3,7 @@ title: Home page
 type: feature
 status: draft
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2027-01-01
 description: "What a learner finds on the home page, which lesson it offers next and what it never shows."
 audience: [learner]
 shipped: true
@@ -22,13 +22,14 @@ The home page answers one question: what do I learn today? **Built.** It opens a
 | Next lesson | One lesson to continue, with the learner's progress in it. It opens at the [saved position](learning-progress.md#resuming-and-reviewing). |
 | [Unopened chest](my-ocean.md#course-treasures) | One tap opens it. With several, the offer leads to the list in My Ocean. |
 | [Daily review](daily-review.md) | An offer while an item is due and the learner rated fewer than three today |
+| [Review](learning-progress.md#resuming-and-reviewing) | The questions the learner answered. The link is always there. |
 | [My courses](courses.md#my-courses) | The learner's own courses, each with its count of done stops |
 | [Featured courses](#featured-courses) | Courses to try next |
 | [My Ocean](my-ocean.md) | The reef with its [treasures](my-ocean.md#course-treasures), the star total and the streak |
 | Mây | [Her conversation](companion.md#the-conversation-outside-lessons), when a model is configured |
 | Me | The learner's profile. Their avatar opens it. |
 
-The main navigation leads to Home, Explore, Lessons and Review. [Courses](courses.md#what-members-see) defines what Explore and Lessons hold.
+The main navigation leads to Home, Explore, Lessons and [People](my-ocean.md#people). [Courses](courses.md#what-members-see) defines what Explore and Lessons hold.
 
 ## Which lesson comes next
 

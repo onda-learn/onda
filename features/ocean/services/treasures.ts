@@ -53,11 +53,16 @@ export type Discovery = {
 const REEF_SPOTS = 20
 // In the order the learner opened them. A new find takes the next free spot and, once the floor is full, replaces the
 // oldest without moving the others.
-export function reefFloor(found: Discovery[]): TreasureId[] {
+export function reefFloorOf(opened: TreasureId[]): TreasureId[] {
   const floor: TreasureId[] = []
-  found
-    .flatMap(({ item, opened_at }) => (item && opened_at ? [{ item, opened_at }] : []))
-    .sort((a, b) => (a.opened_at < b.opened_at ? -1 : 1))
-    .forEach(({ item }, n) => (floor[n % REEF_SPOTS] = item))
+  opened.forEach((item, n) => (floor[n % REEF_SPOTS] = item))
   return floor
 }
+
+export const reefFloor = (found: Discovery[]) =>
+  reefFloorOf(
+    found
+      .flatMap(({ item, opened_at }) => (item && opened_at ? [{ item, opened_at }] : []))
+      .sort((a, b) => (a.opened_at < b.opened_at ? -1 : 1))
+      .map(({ item }) => item),
+  )
