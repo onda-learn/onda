@@ -51,12 +51,13 @@ describe('readCourses (E01-REQ-01.1, 01.2)', () => {
 
   it('puts the first published course first, and leaves out the courses that the member may not read', async () => {
     const { lessonId } = await lessonTree({ publishedBy: c.admin.id })
-    const first = await course([lessonId])
-    const second = await course([lessonId])
+    // Six, since the ids come back in a random order.
+    const open: string[] = []
+    for (let i = 0; i < 6; i++) open.push(await course([lessonId]))
     const invited = await course([lessonId], { audience: 'invited' })
     const draft = await course([lessonId], { status: 'draft' })
-    const r = await readCourses(c.member.client, { courseIds: [invited, draft, second], lessonIds: [lessonId] }, {})
-    expect(r.success && r.data.courses.map((x) => x.id)).toEqual([first, second])
+    const r = await readCourses(c.member.client, { courseIds: [invited, draft, open[5]!], lessonIds: [lessonId] }, {})
+    expect(r.success && r.data.courses.map((x) => x.id)).toEqual(open)
     expect(r.success && r.data.otherLessons).toEqual([])
   })
 
@@ -80,7 +81,8 @@ describe('nextLesson', () => {
     expect(first.data).toMatchObject({ hasLessons: true, target: { completed: 0 } })
     const { id, activityCount } = first.data.target
     const second = await nextLesson(who.client, none, null, { [id]: activityCount })
-    expect(second.success && second.data.target?.id).not.toBe(id)
+    if (!second.success || !second.data.target) throw new Error('another lesson expected')
+    expect(second.data.target.id).not.toBe(id)
   })
 
   it('reads on past finished courses and lessons to the last open one, a lesson in a course first', async () => {
@@ -88,9 +90,9 @@ describe('nextLesson', () => {
     const placed = await lessonTree({ publishedBy: c.admin.id })
     const loose = await lessonTree({ publishedBy: c.admin.id })
     await update('lessons', { id: loose.lessonId }, { title: 'zz last' })
-    // One page of finished courses, then the one with an open lesson.
+    // One page of finished courses and part of the next, then the one with an open lesson.
     const courseIds: string[] = []
-    for (let i = 0; i < 20; i++) courseIds.push(await course([finished.lessonId]))
+    for (let i = 0; i < 25; i++) courseIds.push(await course([finished.lessonId]))
     courseIds.push(await course([placed.lessonId]))
     // One page of finished lessons before the open one.
     const filler = await Promise.all(Array.from({ length: 100 }, () => draftLesson({ title: 'aa finished' })))

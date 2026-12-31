@@ -37,8 +37,11 @@ export async function readProgress(client: Client, memberId: string): Promise<Re
   })
 }
 
+// The text keeps the microseconds that a Date drops.
+const byTime = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
+
 // The given published courses and those that hold the given lessons, the first published first, each with its lessons.
-// `otherLessons` holds the given lessons that no readable course places.
+// `otherLessons` holds the given lessons that none of these courses places.
 export async function readCourses(
   client: Client,
   { courseIds = [], lessonIds = [] }: { courseIds?: string[]; lessonIds?: string[] },
@@ -95,9 +98,7 @@ export async function readCourses(
     buildLessonList({
       courses: courses.rows.sort(
         (a, b) =>
-          Date.parse(a.published_at!) - Date.parse(b.published_at!) ||
-          a.title.localeCompare(b.title) ||
-          a.id.localeCompare(b.id),
+          byTime(a.published_at!, b.published_at!) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
       ),
       lectures: lectures.rows,
       placements: placements.rows,
@@ -108,13 +109,16 @@ export async function readCourses(
   )
 }
 
+// The first page of `firstOpen`. Each miss doubles the page, up to what one request returns, so a learner who has finished
+// nearly everything makes few requests.
 const COURSES = 20
 const LESSONS = 100
+const grow = (size: number) => Math.min(size * 2, 1000)
 
 // The first unfinished published lesson: courses first, in their order, then the rest by title. It reads until it finds one,
-// so a learner with much left reads one page. `hasLessons` is false when nothing is published for them.
+// so a learner with much left reads one short page. `hasLessons` is false when nothing is published for them.
 async function firstOpen(client: Client, completed: Record<string, number>): Promise<Result<NextLesson>> {
-  for (let from = 0; ; from += COURSES) {
+  for (let from = 0, size = COURSES; ; from += size, size = grow(size)) {
     const page = await client
       .from('courses')
       .select('id')
@@ -122,23 +126,23 @@ async function firstOpen(client: Client, completed: Record<string, number>): Pro
       .order('published_at')
       .order('title')
       .order('id')
-      .range(from, from + COURSES - 1)
+      .range(from, from + size - 1)
     if (page.error) return failure('course order', page.error)
     const list = await readCourses(client, { courseIds: page.data.map((c) => c.id) }, completed)
     if (!list.success) return list
     const target = chooseFirstOpen(list.data)
     if (target) return ok({ target, hasLessons: true })
-    if (page.data.length < COURSES) break
+    if (page.data.length < size) break
   }
   // Every lesson in a course is finished, so an unfinished one stands in none.
-  for (let from = 0; ; from += LESSONS) {
+  for (let from = 0, size = LESSONS; ; from += size, size = grow(size)) {
     const page = await client
       .from('lessons')
       .select('id, title, status, lesson_activities(count)')
       .eq('status', 'published')
       .order('title')
       .order('id')
-      .range(from, from + LESSONS - 1)
+      .range(from, from + size - 1)
     if (page.error) return failure('lesson order', page.error)
     const { otherLessons } = buildLessonList({
       courses: [],
@@ -149,7 +153,7 @@ async function firstOpen(client: Client, completed: Record<string, number>): Pro
       completedCounts: completed,
     })
     const target = chooseFirstOpen({ courses: [], otherLessons })
-    if (target || page.data.length < LESSONS) return ok({ target, hasLessons: from > 0 || page.data.length > 0 })
+    if (target || page.data.length < size) return ok({ target, hasLessons: from > 0 || page.data.length > 0 })
   }
 }
 
