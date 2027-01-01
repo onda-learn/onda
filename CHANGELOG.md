@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.22.0
+
+- People is new in the main navigation. It lists every active member with their avatar, their name and up to 16 of their newest opened treasures. The largest collection comes first. Onda shows no rank and no number.
+- A member can open another member's reef and see all their opened treasures.
+- Stars, streaks, unopened chests, dates, lesson names, course names and answers stay private. An admin sees no more than any other member.
+- People takes the place of Review in the main navigation. The home page now always links to Review.
+
+### Upgrade notes
+
+**Tell your members before you upgrade.** Every active member appears in People, under their nickname or else their display name. Their reef and opened treasures become visible to all other active members. No setting turns this off.
+
+The reference of the starter lesson "What is Onda?" said that only the learner sees My Ocean. Mây answers from it. The new text is correct, but an upgrade does not change a course that is already loaded. Correct that reference by hand.
+
+One database migration is new. It adds two functions and changes no stored data. The [upgrade steps](https://github.com/onda-learn/onda/blob/v0.22.0/docs/operator-guide/upgrade-onda.md) apply it. On Vercel, use the [upgrade script](https://github.com/onda-learn/onda/blob/v0.22.0/docs/operator-guide/run-onda-on-vercel.md#upgrade). No setting is new.
+
+The command-line tool has no new command. The tool of 0.21.0 still works with this release.
+
+### Tested with
+
+- Supabase CLI 3.7.0
+- Postgres 17
+
 ## 0.21.0
 
 - An admin manages any course as its owner does: its content, cover, quiz, members and publication. The owner stays the owner.
