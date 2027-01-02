@@ -8,10 +8,10 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.111",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@supabase/ssr": "0.12.7",
-    "@supabase/supabase-js": "2.120",
-    "ai": "^7.1.18",
+    "@supabase/supabase-js": "2.121",
+    "ai": "^7.1.23",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "input-otp": "^1.5.0",
@@ -20,14 +20,14 @@
     "next-intl": "4.17",
     "pg-boss": "^12.43.0",
     "postgres": "^4.3.0",
-    "radix-ui": "^1.9.1",
+    "radix-ui": "^1.10.0",
     "react": "19.3",
     "react-dom": "19.3",
     "react-player": "3.4.0",
     "server-only": "^0.0.1",
     "streamdown": "^2.8.4",
     "ts-fsrs": "^6.0.1",
-    "unpdf": "3.1.0",
+    "unpdf": "3.1.1",
     "zod": "4.6"
   },
   "devDependencies": {
@@ -41,7 +41,7 @@
     "prettier": "3.10",
     "react-doctor": "0.9.23",
     "sharp": "^0.35.6",
-    "supabase": "3.7",
+    "supabase": "3.8",
     "tailwindcss": "4.3",
     "typescript": "5.9",
     "vitest": "5.1"
